@@ -69,8 +69,12 @@ export const lgvKeyboardShortcuts: readonly LgvShortcut[] = [
 ]
 
 // The only view answers before anything is clicked where the app owns the page:
-// web and desktop, whose roots keep an undo history. An embed shares its page.
+// web and desktop, whose roots keep an undo history. An embed shares its page,
+// and its `holdsKeys` is false once the reader presses outside it.
 function takesShortcuts(self: LinearGenomeViewModel) {
+  if (getRoot<{ holdsKeys?: boolean }>(self).holdsKeys === false) {
+    return false
+  }
   const session = getSession(self)
   const { focusedViewId } = session
   return focusedViewId === undefined

@@ -1,7 +1,7 @@
 import { createViewStateAsync } from './createViewState.ts'
 
 import type { JBrowseProps, ManagedView } from './JBrowse/index.ts'
-import type { SessionObservers, SessionSnapshot } from './types.ts'
+import type { SessionSnapshot } from './types.ts'
 
 /**
  * A declarative description of the app to mount. This is the framework-agnostic
@@ -25,12 +25,11 @@ import type { SessionObservers, SessionSnapshot } from './types.ts'
  * ```
  */
 // `headerButtons` is dropped along with `ref`: both are React values, and this
-// is the shape a host that doesn't write JSX passes in. The read-backs are added
-// rather than inherited for the same reason in reverse — a React host observes
-// the engine it already holds a ref to; these exist for a host whose state lives
-// off the page, and only createApp can reach one.
-export interface CreateAppOptions
-  extends Omit<JBrowseProps, 'ref' | 'headerButtons'>, SessionObservers {}
+// is the shape a host that doesn't write JSX passes in.
+export interface CreateAppOptions extends Omit<
+  JBrowseProps,
+  'ref' | 'headerButtons'
+> {}
 
 // The `views`-derived session, narrowed from the open SessionSnapshot shape so
 // viewsToSession's mapping is checked. Assignable to SessionSnapshot (whose
@@ -87,6 +86,7 @@ function viewStateOptionsFromProps(opts: CreateAppOptions) {
     session,
     sessionName = 'session',
     localFiles,
+    menuBar,
   } = opts
   return {
     config: {
@@ -106,6 +106,7 @@ function viewStateOptionsFromProps(opts: CreateAppOptions) {
     plugins,
     onPluginsUpdated,
     makeWorkerInstance,
+    menuBar,
     // forwarded rather than resolved here: the substitution needs the plugin
     // manager (to expand a `{ type, uri }` adapter into the location keys it
     // then rewrites), and that does not exist until createViewState builds it

@@ -20,6 +20,9 @@ export type {
   CreateCircularGenomeViewOptions,
 } from './createCircularGenomeView.ts'
 export { useCreateViewState } from './useCreateViewState.ts'
+// the callbacks <CircularGenomeView> takes, for a host that renders <JBrowseCircularGenomeView>
+// itself
+export { useSessionObservers } from '@jbrowse/product-core'
 // tear down an engine the host built and is discarding — React unmount alone
 // leaves its RPC workers and autoruns running
 export { destroyViewState } from './destroyViewState.ts'

@@ -1,6 +1,10 @@
 import { useImperativeHandle } from 'react'
 
-import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
+import { LoadingEllipses } from '@jbrowse/core/ui'
+import {
+  useAsyncEngineLifecycle,
+  useSessionObservers,
+} from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseCircularGenomeView from '../JBrowseCircularGenomeView/index.ts'
@@ -8,9 +12,13 @@ import createViewState from '../createViewState.ts'
 
 import type { ViewModel } from '../createModel/createModel.ts'
 import type { CreateViewStateBaseOptions } from '../createViewState.ts'
+import type { SessionObservers } from '@jbrowse/product-core'
 import type { Ref } from 'react'
 
-export interface CircularGenomeViewProps extends CreateViewStateBaseOptions {
+export interface CircularGenomeViewProps
+  extends
+    CreateViewStateBaseOptions,
+    Pick<SessionObservers, 'onFeatureSelect' | 'onSessionChange'> {
   /** a genome hosted at genomes.jbrowse.org, or several, in place of `assembly` */
   jbrowseHub?: string | string[]
   // ref to the live engine, for imperative control after launch (showTrack,
@@ -41,6 +49,8 @@ export interface CircularGenomeViewProps extends CreateViewStateBaseOptions {
  */
 const CircularGenomeView = observer(function CircularGenomeView({
   ref,
+  onFeatureSelect,
+  onSessionChange,
   ...rest
 }: CircularGenomeViewProps) {
   // `view` is passed straight through: createViewState takes the same blob and
@@ -55,9 +65,14 @@ const CircularGenomeView = observer(function CircularGenomeView({
   // whole orphaned worker pool per mount.
   const state = useAsyncEngineLifecycle(() => createViewState(rest))
 
+  useSessionObservers(state, { onFeatureSelect, onSessionChange })
   useImperativeHandle(ref, () => state, [state])
 
-  return state ? <JBrowseCircularGenomeView viewState={state} /> : null
+  return state ? (
+    <JBrowseCircularGenomeView viewState={state} />
+  ) : (
+    <LoadingEllipses />
+  )
 })
 
 export default CircularGenomeView

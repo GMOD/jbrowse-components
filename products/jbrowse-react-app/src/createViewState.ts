@@ -45,6 +45,11 @@ export interface CreateViewStateOptions {
    * file stays indexed: only the bytes the current view needs are touched.
    */
   localFiles?: LocalFileInput
+  /**
+   * `{ show: false }` leaves out the app bar: the menus, the session name and
+   * your `headerButtons`. For a page with its own controls.
+   */
+  menuBar?: { show?: boolean }
   /** Builds the RPC worker; without it, data loads on the main thread: https://jbrowse.org/jb2/docs/embedded_components/#the-rpc-worker */
   makeWorkerInstance?: () => Worker
   /**
@@ -92,7 +97,7 @@ function finishCreateViewState(
   model: ReturnType<typeof createModel>['model'],
   pluginManager: ReturnType<typeof createModel>['pluginManager'],
 ): ViewModel {
-  const { config, session, onPluginsUpdated, localFiles } = opts
+  const { config, session, onPluginsUpdated, localFiles, menuBar } = opts
   // the config model's own default for this slot, restated because a root with
   // no session at all is a different (broken) state than one with an empty
   // session — `session` is a types.maybe, so passing undefined means "no
@@ -144,6 +149,7 @@ function finishCreateViewState(
         // at all, so for those this is the only place they are written down.
         plugins: dedupePlugins([...(config.plugins ?? []), ...loaded]),
       },
+      menuBar,
     },
     { pluginManager },
   )

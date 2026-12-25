@@ -1,8 +1,10 @@
 import { Suspense, lazy } from 'react'
 
+import { readConfObject } from '@jbrowse/core/configuration'
 import { LoadingEllipses } from '@jbrowse/core/ui'
 import { StyleThemeProvider } from '@jbrowse/core/ui/PaletteContext'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { useHoldsKeys } from '@jbrowse/product-core'
 import { ScopedCssBaseline, ThemeProvider } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -42,12 +44,13 @@ const JBrowseApp = observer(function JBrowseApp({
   headerButtons?: React.ReactElement
 }) {
   const { classes } = useStyles()
-  const { session } = viewState
+  const { session, menuBar } = viewState
+  const holdsKeysProps = useHoldsKeys(viewState)
 
   return (
     <ThemeProvider theme={session.theme}>
       <StyleThemeProvider theme={session.styleTheme}>
-        <div className={classes.avoidParentStyle}>
+        <div className={classes.avoidParentStyle} {...holdsKeysProps}>
           <ScopedCssBaseline sx={{ height: '100%' }}>
             <Suspense fallback={<LoadingEllipses />}>
               {/* key forces React to remount App when the session is replaced
@@ -57,6 +60,7 @@ const JBrowseApp = observer(function JBrowseApp({
                 key={session.id}
                 session={session}
                 HeaderButtons={headerButtons}
+                menuBar={readConfObject(menuBar, 'show')}
               />
             </Suspense>
           </ScopedCssBaseline>

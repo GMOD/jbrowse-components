@@ -11,10 +11,12 @@ import {
   processMutableMenuActions,
 } from '@jbrowse/app-core'
 import assemblyConfigSchemaFactory from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
+import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
 import { dedupePlugins } from '@jbrowse/core/pluginDefinitions'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import {
   BaseRootModelFactory,
+  HoldsKeysMixin,
   InternetAccountsRootModelMixin,
   getShareableSessionSnapshot,
   openConnectionMenuItem,
@@ -84,7 +86,17 @@ export default function RootModel({
       InternetAccountsRootModelMixin(pluginManager),
       RootAppMenuMixin(),
       PluginsUpdatedMixin(),
+      HoldsKeysMixin(),
     )
+    .props({
+      /**
+       * #property
+       * The app bar across the top, a [](/docs/config/viewpart) object:
+       * `{ show: false }` leaves out the menus, the session name and the
+       * host's `headerButtons`.
+       */
+      menuBar: types.stripDefault(viewPartConfigSchema, {}),
+    })
 
     .volatile(() => ({
       /**

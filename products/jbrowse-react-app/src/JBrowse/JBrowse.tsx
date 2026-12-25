@@ -1,6 +1,11 @@
 import { useImperativeHandle } from 'react'
 
-import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
+import { LoadingEllipses } from '@jbrowse/core/ui'
+import { useEventCallback } from '@jbrowse/core/util/useEventCallback'
+import {
+  useAsyncEngineLifecycle,
+  useSessionObservers,
+} from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseApp from '../JBrowseApp/index.ts'
@@ -8,8 +13,9 @@ import { createViewStateFromPropsAsync } from '../createViewStateFromProps.ts'
 
 import type { ViewModel } from '../createModel.ts'
 import type { CreateViewStateOptions } from '../createViewState.ts'
+import type { PluginsUpdate } from '../rootModel/rootModel.ts'
 import type { Config, PluginInput, SessionSnapshot } from '../types.ts'
-import type { LocalFileInput } from '@jbrowse/product-core'
+import type { LocalFileInput, SessionObservers } from '@jbrowse/product-core'
 import type { Ref } from 'react'
 
 /**
@@ -29,7 +35,7 @@ export interface ManagedView {
   [key: string]: unknown
 }
 
-export interface JBrowseProps {
+export interface JBrowseProps extends SessionObservers {
   assemblies: Config['assemblies']
   tracks?: Config['tracks']
   connections?: Config['connections']
@@ -52,6 +58,8 @@ export interface JBrowseProps {
   // Hands back the plugins to load and the session to restore, so the host can
   // loadPlugins + remount; without it the change is only reported to the user.
   onPluginsUpdated?: CreateViewStateOptions['onPluginsUpdated']
+  /** `{ show: false }` leaves out the app bar, `headerButtons` included */
+  menuBar?: CreateViewStateOptions['menuBar']
 
   // declarative description of the session to open: the views to show, each
   // with its type and its settings written directly on it. mirrors a
@@ -82,7 +90,9 @@ export interface JBrowseProps {
  * `views` lists the views to open at launch, each with its settings written
  * directly on it, or `session` restores a previously serialized one. Props are
  * initial values; the engine is built once (remount via React `key` to swap
- * assemblies/plugins). For imperative control after launch (session.addView,
+ * assemblies/plugins), except that the callbacks are always the latest ones.
+ * A build that fails throws from render, for an error boundary around this. For
+ * imperative control after launch (session.addView,
  * navToLocString, ...) take a `ref` to the live engine.
  *
  * React owns the engine: it is destroyed, with its RPC worker threads and
@@ -96,20 +106,28 @@ const JBrowse = observer(function JBrowse({
   headerButtons,
   ...opts
 }: JBrowseProps) {
+  const pluginsUpdated = useEventCallback((update: PluginsUpdate) => {
+    opts.onPluginsUpdated?.(update)
+  })
   // `useAsyncEngineLifecycle`, not `useState(() => …)`: StrictMode double-invokes
   // a state initializer and discards the second result, which for an engine is a
   // whole orphaned worker pool per mount. Async because `views`/`session` name
-  // view and display types whose state models are loaded on demand — nothing
-  // renders for that frame.
+  // view and display types whose state models are loaded on demand.
   const state = useAsyncEngineLifecycle(() =>
-    createViewStateFromPropsAsync(opts),
+    createViewStateFromPropsAsync({
+      ...opts,
+      onPluginsUpdated: opts.onPluginsUpdated ? pluginsUpdated : undefined,
+    }),
   )
 
+  useSessionObservers(state, opts)
   useImperativeHandle(ref, () => state, [state])
 
   return state ? (
     <JBrowseApp viewState={state} headerButtons={headerButtons} />
-  ) : null
+  ) : (
+    <LoadingEllipses />
+  )
 })
 
 export default JBrowse

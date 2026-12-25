@@ -31,6 +31,8 @@ export {
 export type { CreateViewStateOptions } from './createViewState.ts'
 export type { PluginsUpdate } from './rootModel/rootModel.ts'
 export { useCreateViewState } from './useCreateViewState.ts'
+// the callbacks <JBrowse> takes, for a host that renders <JBrowseApp> itself
+export { useSessionObservers } from '@jbrowse/product-core'
 // Pin the page to one rendering backend — the same switch jbrowse-web's
 // `?renderer=` throws, and the embedded host's only way to throw it, since there
 // is no URL of ours to put a parameter in. It is the host that can make this

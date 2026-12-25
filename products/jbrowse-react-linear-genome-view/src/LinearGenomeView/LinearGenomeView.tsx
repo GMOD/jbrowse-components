@@ -1,16 +1,20 @@
 import { useImperativeHandle } from 'react'
 
+import { LoadingEllipses } from '@jbrowse/core/ui'
 import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseLinearGenomeView from '../JBrowseLinearGenomeView/index.ts'
 import { createViewStateAsync } from '../createViewState.ts'
+import { useSessionObservers } from '../sessionObservers.ts'
 
 import type { ViewModel } from '../createModel/createModel.ts'
 import type { CreateViewStateBaseOptions } from '../createViewState.ts'
+import type { LinearSessionObservers } from '../sessionObservers.ts'
 import type { Ref } from 'react'
 
-export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
+export interface LinearGenomeViewProps
+  extends CreateViewStateBaseOptions, LinearSessionObservers {
   /** a genome hosted at genomes.jbrowse.org, in place of `assembly` */
   jbrowseHub?: string
   // ref to the live engine, for imperative control after launch
@@ -41,6 +45,9 @@ export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
  */
 const LinearGenomeView = observer(function LinearGenomeView({
   ref,
+  onLocationChange,
+  onFeatureSelect,
+  onSessionChange,
   ...rest
 }: LinearGenomeViewProps) {
   // `useAsyncEngineLifecycle`, not `useState(() => …)`: StrictMode double-invokes
@@ -48,9 +55,18 @@ const LinearGenomeView = observer(function LinearGenomeView({
   // an effect, so a server render (Next.js prerender) builds no engine.
   const state = useAsyncEngineLifecycle(() => createViewStateAsync(rest))
 
+  useSessionObservers(state, {
+    onLocationChange,
+    onFeatureSelect,
+    onSessionChange,
+  })
   useImperativeHandle(ref, () => state, [state])
 
-  return state ? <JBrowseLinearGenomeView viewState={state} /> : null
+  return state ? (
+    <JBrowseLinearGenomeView viewState={state} />
+  ) : (
+    <LoadingEllipses />
+  )
 })
 
 export default LinearGenomeView

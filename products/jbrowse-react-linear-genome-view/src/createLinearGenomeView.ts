@@ -6,13 +6,14 @@ import {
 
 import JBrowseLinearGenomeView from './JBrowseLinearGenomeView/index.ts'
 import { createViewStateAsync } from './createViewState.ts'
+import { toSessionObservers } from './sessionObservers.ts'
 
 import type { ViewModel } from './createModel/createModel.ts'
 import type { ViewStateOptions } from './createViewState.ts'
+import type { LinearSessionObservers } from './sessionObservers.ts'
 import type {
   AssemblyInput,
   LocalFileInput,
-  SessionObservers,
   TrackInput,
 } from '@jbrowse/product-core'
 
@@ -54,7 +55,8 @@ export interface LinearGenomeViewState {
   localFiles?: LocalFileInput
 }
 
-export interface CreateLinearGenomeViewOptions extends LinearGenomeViewState {
+export interface CreateLinearGenomeViewOptions
+  extends LinearGenomeViewState, LinearSessionObservers {
   /**
    * The genome, as a sequence file URL (`.fa.gz`, `.2bit`), a hub name like
    * `'hg38'` or a GenArk accession, a whole hub config, or a bare assembly
@@ -78,15 +80,6 @@ export interface CreateLinearGenomeViewOptions extends LinearGenomeViewState {
   plugins?: ViewStateOptions['plugins']
   makeWorkerInstance?: ViewStateOptions['makeWorkerInstance']
   configuration?: ViewStateOptions['configuration']
-  /** fires with the throttled visible region as the user pans/zooms */
-  onLocationChange?: (location: string) => void
-  /** fires with the serialized feature and its trackId when one is clicked/selected */
-  onFeatureSelect?: SessionObservers['onFeatureSelect']
-  /**
-   * fires with the layout as plain JSON when it settles, in the shape
-   * the `session` option takes — for a host offering "save this view"
-   */
-  onSessionChange?: SessionObservers['onSessionChange']
   /**
    * fires when a build fails — a genome that won't resolve, a plugin that won't
    * fetch, a bad track config. Building is asynchronous, so the throw cannot
@@ -140,24 +133,13 @@ export function createLinearGenomeView(
   el: HTMLElement,
   opts: CreateLinearGenomeViewOptions,
 ): LinearGenomeViewController {
-  const { onLocationChange } = opts
   return createEmbeddedController(el, {
     assembly: opts.assembly,
     session: opts.session,
     state: opts,
     onError: opts.onError,
     Component: JBrowseLinearGenomeView,
-    observers: {
-      onFeatureSelect: opts.onFeatureSelect,
-      onSessionChange: opts.onSessionChange,
-      onLocationChange: onLocationChange
-        ? ([loc]) => {
-            if (typeof loc === 'string') {
-              onLocationChange(loc)
-            }
-          }
-        : undefined,
-    },
+    observers: toSessionObservers(opts),
     // a gene-name hit opens the track it was found in only for a host that
     // opens none of its own
     launchFor: (

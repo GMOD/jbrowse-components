@@ -9,6 +9,7 @@ import {
   EmbeddedViewContainer,
   AppReadyMarker,
   ModalWidget,
+  useHoldsKeys,
 } from '@jbrowse/product-core'
 import { ScopedCssBaseline, ThemeProvider } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -34,11 +35,12 @@ const JBrowseCircularGenomeView = observer(function JBrowseCircularGenomeView({
   const { pluginManager } = getEnv(session)
   const { ReactComponent } = pluginManager.getViewType(view.type)
   const { classes } = useStyles()
+  const holdsKeysProps = useHoldsKeys(viewState)
 
   return (
     <ThemeProvider theme={theme}>
       <StyleThemeProvider theme={styleTheme}>
-        <div className={classes.avoidParentStyle}>
+        <div className={classes.avoidParentStyle} {...holdsKeysProps}>
           <ScopedCssBaseline>
             <EmbeddedViewContainer key={`view-${view.id}`} view={view}>
               <Suspense fallback={<LoadingEllipses />}>

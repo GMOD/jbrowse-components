@@ -14,6 +14,7 @@ import {
 } from '../RootModel/index.ts'
 import { migrateSessionSnapshot } from '../sessionMigrations/index.ts'
 import { dropUnloadableTracks } from '../sessionUtils.ts'
+import { HoldsKeysMixin } from './HoldsKeysMixin.ts'
 
 import type { RootSession } from '../RootModel/index.ts'
 import type { BaseSessionRoot } from '../Session/index.ts'
@@ -186,6 +187,7 @@ export function createEmbeddedRootModel<
           ),
         })),
       InternetAccountsRootModelMixin(pluginManager),
+      HoldsKeysMixin(),
     )
     .preProcessSnapshot(snap =>
       isObject(snap) && 'session' in snap

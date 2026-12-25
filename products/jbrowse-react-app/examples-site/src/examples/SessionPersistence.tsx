@@ -1,12 +1,9 @@
-import { useEffect } from 'react'
-
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import {
   JBrowseApp,
   createViewStateAsync,
   useCreateViewState,
+  useSessionObservers,
 } from '@jbrowse/react-app2'
-import { autorun } from 'mobx'
 
 const STORAGE_KEY = 'jbrowse-app-example-session'
 
@@ -54,17 +51,11 @@ async function build() {
 export default function SessionPersistence() {
   const state = useCreateViewState(build)
 
-  useEffect(() => {
-    if (state) {
-      return autorun(() => {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(getSnapshot(state.session)),
-        )
-      })
-    }
-    return undefined
-  }, [state])
+  useSessionObservers(state, {
+    onSessionChange: session => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    },
+  })
 
   return state ? (
     <JBrowseApp
@@ -73,8 +64,7 @@ export default function SessionPersistence() {
         <button
           type="button"
           onClick={() => {
-            localStorage.removeItem(STORAGE_KEY)
-            location.reload()
+            state.setDefaultSession()
           }}
         >
           Reset saved session

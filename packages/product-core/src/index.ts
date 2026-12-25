@@ -146,7 +146,12 @@ export {
 // the JS -> host direction of an embedded controller: where each view is
 // looking, what got selected, and the layout as plain JSON
 export { getSessionSnapshot, observeSession } from './observeSession.ts'
-export type { SessionObservers, ViewLocation } from './observeSession.ts'
+export type {
+  ObservedRoot,
+  SessionObservers,
+  ViewLocation,
+} from './observeSession.ts'
+export { useSessionObservers } from './useSessionObservers.ts'
 export {
   migrateSessionSnapshot,
   migratedDisplayInstanceKeys,
@@ -157,6 +162,9 @@ export { dropUnloadableTracks } from './sessionUtils.ts'
 export type { DroppedSessionNode } from './sessionUtils.ts'
 export { default as EmbeddedViewContainer } from './embedded/EmbeddedViewContainer.tsx'
 export { createEmbeddedRootModel } from './embedded/createEmbeddedRootModel.ts'
+// an embed answers the keyboard only while the reader is in it
+export { HoldsKeysMixin } from './embedded/HoldsKeysMixin.ts'
+export { useHoldsKeys } from './embedded/useHoldsKeys.ts'
 export { EmbeddedSessionMixin } from './embedded/EmbeddedSessionMixin.ts'
 export type { EmbeddedSessionParent } from './embedded/EmbeddedSessionMixin.ts'
 export { EmbeddedSessionThemeMixin } from './embedded/EmbeddedSessionThemeMixin.ts'

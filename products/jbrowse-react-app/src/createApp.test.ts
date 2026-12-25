@@ -241,7 +241,9 @@ test('the read-backs survive a setSession', async () => {
     views: [{ type: 'LinearGenomeView', id: 'first' }],
     onSessionChange: session => sessions.push(session),
   })
-  expect(sessions).toHaveLength(1)
+  await waitFor(() => {
+    expect(sessions).toHaveLength(1)
+  })
 
   await controller.setSession({
     name: 'restored',
@@ -249,12 +251,16 @@ test('the read-backs survive a setSession', async () => {
   })
 
   // the restore itself reports, against the NEW session node
-  expect(sessions.length).toBeGreaterThan(1)
+  await waitFor(() => {
+    expect(sessions.length).toBeGreaterThan(1)
+  })
 
   // and the new node is still observed: opening another view reports again
   const before = sessions.length
   await controller.launchView({ type: 'CircularView', id: 'later' })
-  expect(sessions.length).toBeGreaterThan(before)
+  await waitFor(() => {
+    expect(sessions.length).toBeGreaterThan(before)
+  })
 
   controller.destroy()
 })

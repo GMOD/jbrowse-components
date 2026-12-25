@@ -97,12 +97,12 @@ test('hiding a chromosome reports the session', async () => {
   await waitFor(() => {
     expect(regionNames(view)).toEqual(['ctgA', 'ctgB'])
   })
-  onSessionChange.mockClear()
 
   view.setDisplayedRegions(view.displayedRegions.slice(1))
 
-  expect(onSessionChange).toHaveBeenCalledTimes(1)
-  expect(regionNames(onSessionChange.mock.calls[0][0].view)).toEqual(['ctgB'])
+  await waitFor(() => {
+    expect(regionNames(onSessionChange.mock.lastCall[0].view)).toEqual(['ctgB'])
+  })
   controller.destroy()
 })
 

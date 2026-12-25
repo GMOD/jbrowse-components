@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
 
-import { getSnapshot, onSnapshot } from '@jbrowse/mobx-state-tree'
 import {
   JBrowseLinearGenomeView,
   createViewStateAsync,
   useCreateViewState,
+  useSessionObservers,
 } from '@jbrowse/react-linear-genome-view2'
 
 const STORAGE_KEY = 'jbrowse-lgv-example-session'
@@ -43,16 +43,16 @@ async function build() {
 export default function SessionPersistence() {
   const state = useCreateViewState(build)
 
-  useEffect(() => {
-    if (state) {
-      const save = (snap: unknown) => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snap))
+  const resetting = useRef(false)
+
+  useSessionObservers(state, {
+    onSessionChange: session => {
+      // a change still waiting is reported as the page closes
+      if (!resetting.current) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
       }
-      save(getSnapshot(state.session))
-      return onSnapshot(state.session, save)
-    }
-    return undefined
-  }, [state])
+    },
+  })
 
   return state ? (
     <div>
@@ -61,6 +61,7 @@ export default function SessionPersistence() {
         where you left it.{' '}
         <button
           onClick={() => {
+            resetting.current = true
             localStorage.removeItem(STORAGE_KEY)
             location.reload()
           }}

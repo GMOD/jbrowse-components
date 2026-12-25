@@ -52,10 +52,10 @@ test('<LinearGenomeView /> builds its own engine and navigates via view', async 
   )
 }, 40000)
 
-test('a server render (Next.js prerender) builds no engine and renders nothing', () => {
+test('a server render (Next.js prerender) builds no engine and renders the loading label', () => {
   expect(
     renderToString(<LinearGenomeView assembly={assembly} tracks={[]} />),
-  ).toBe('')
+  ).toContain('Loading')
 })
 
 test('swapping <LinearGenomeView /> by key destroys the engine it replaces', async () => {

@@ -1,10 +1,12 @@
 import { isFeature } from '@jbrowse/core/util'
+import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
 import { autorun, untracked } from 'mobx'
 
 import { getShareableSessionSnapshot } from './Session/shareableSnapshot.ts'
 
 import type { SessionSnapshot } from './sessionUrl.ts'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
+import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // The JS -> host read-backs of a running embedded product, for a host that
 // keeps its state somewhere other than this page: a notebook kernel, an R
@@ -16,15 +18,10 @@ import type { AbstractSessionModel } from '@jbrowse/core/util'
 
 // The root and its views are duck-typed rather than imported, so every
 // product's root satisfies one shape.
-type OpenTracks = { configuration: { trackId: string } }[]
-
 interface ObservedView {
   id?: string
   coarseVisibleLocStrings?: string
   views?: { coarseVisibleLocStrings?: string }[]
-  displayedRegions?: { assemblyName: string; refName: string }[]
-  tracks?: OpenTracks
-  levels?: { tracks: OpenTracks }[]
 }
 
 export interface ObservedSession {
@@ -32,13 +29,11 @@ export interface ObservedSession {
   views: ObservedView[]
   selection?: unknown
   selectionTrackId?: string
-  trackConfigDeltas?: unknown
-  connectionTextSearchAdapters?: unknown
 }
 
 // `session` is a `types.maybe` on every root model, so this is the shape a
 // controller actually holds
-interface ObservedRoot {
+export interface ObservedRoot {
   session?: ObservedSession
 }
 
@@ -46,7 +41,7 @@ interface ObservedRoot {
 export type ViewLocation = string | string[] | undefined
 
 export interface SessionObservers {
-  /** fires with every view's visible region when the layout settles */
+  /** fires with every view's visible region, once a pan or zoom settles */
   onLocationChange?: (locations: ViewLocation[]) => void
   /**
    * fires with the serialized feature when one is selected in any view, and
@@ -55,9 +50,11 @@ export interface SessionObservers {
    */
   onFeatureSelect?: (feature: unknown, trackId: string | undefined) => void
   /**
-   * fires with a plain-JSON snapshot of the layout the user built, in the shape
-   * the `session` option takes — so "save this arrangement" is storing this
-   * value and reopening it is passing it back
+   * fires with the session as plain JSON, in the shape the `session` option
+   * takes, so storing the value saves the user's work and passing it back
+   * restores it. Fires once as the app opens, then after any change a saved
+   * session keeps, at most every 400ms, and with a change still waiting when
+   * the page or the app closes
    */
   onSessionChange?: (session: SessionSnapshot) => void
 }
@@ -68,9 +65,8 @@ export interface SessionObservers {
  * uncompressed twin of `encodeSession`, for hosts that move JSON rather than
  * URLs — a notebook kernel, an R session, a "save this layout" button.
  *
- * Not a plain `getSnapshot`, and for the same reason `encodeSession` isn't: a
- * workspace arrangement turned on by the sender's preference is not in the
- * snapshot, so a raw one replays as a classic stack for whoever opens it.
+ * Not a plain `getSnapshot`, which leaves out a track edit still waiting to be
+ * saved.
  */
 export function getSessionSnapshot(session: ObservedSession): SessionSnapshot {
   // `name` is restated rather than the whole thing cast: the bake returns an
@@ -92,38 +88,11 @@ function viewLocation(view: ObservedView): ViewLocation {
         .filter(loc => loc !== undefined)
 }
 
-// Every trackId a view has open. A synteny view keeps its tracks per level
-// rather than in one flat list, so reading `tracks` alone reports none of them —
-// and the read-back then never fired when a synteny track was opened.
-function viewTracks(view: ObservedView) {
-  return (view.tracks ?? view.levels?.flatMap(l => l.tracks) ?? [])
-    .map(t => t.configuration.trackId)
-    .join(',')
-}
+// as often as jbrowse-web autosaves
+const SESSION_REPORT_DELAY_MS = 400
 
-// The coarse signal the read-backs ride on: which views exist, what each has
-// open, and where each is looking. Deliberately NOT the whole snapshot —
-// depending on that would pull in offsetPx, and a snapshot is kilobytes, so a
-// drag would push one per pointer event across the host's wire.
-// coarseVisibleLocStrings is JBrowse's own throttled location, so this settles
-// after a pan rather than firing during it.
-//
-// A plain function, not an action: actions run untracked, and computing this is
-// precisely what subscribes the autorun below.
-function layoutSignal(views: ObservedView[]) {
-  return views
-    .map(v => `${v.id}:${JSON.stringify(viewLocation(v))}:${viewTracks(v)}`)
-    .join('|')
-}
-
-function savedSettingsSignal(session: ObservedSession) {
-  void session.trackConfigDeltas
-  void session.connectionTextSearchAdapters
-  for (const view of session.views) {
-    if (typeof view.coarseVisibleLocStrings !== 'string') {
-      void view.displayedRegions
-    }
-  }
+function snapshotOf(session: ObservedSession) {
+  return getSnapshot(session as ObservedSession & IStateTreeNode)
 }
 
 /**
@@ -144,26 +113,38 @@ export function observeSession(
       autorun(() => {
         const { session } = root
         if (session) {
-          layoutSignal(session.views)
-          onLocationChange(session.views.map(viewLocation))
+          const locations = session.views.map(viewLocation)
+          untracked(() => {
+            onLocationChange(locations)
+          })
         }
       }),
     )
   }
 
   if (onSessionChange) {
-    disposers.push(
-      autorun(() => {
-        const { session } = root
-        if (session) {
-          layoutSignal(session.views)
-          savedSettingsSignal(session)
-          // untracked, so reading the snapshot adds no dependencies of its own
-          // eslint-disable-next-line no-restricted-syntax -- effect input: the callback consumes the snapshot, the two signals are the trigger
-          onSessionChange(untracked(() => getSessionSnapshot(session)))
-        }
-      }),
-    )
+    let reported: unknown
+    const report = () => {
+      const { session } = root
+      // MST hands back the same snapshot object until something changes
+      if (session && snapshotOf(session) !== reported) {
+        untracked(() => {
+          const snapshot = getSessionSnapshot(session)
+          // read again, since taking the snapshot saves pending track edits
+          reported = snapshotOf(session)
+          onSessionChange(snapshot)
+        })
+      }
+    }
+    const stop = autorun(report, { delay: SESSION_REPORT_DELAY_MS })
+    window.addEventListener('pagehide', report)
+    disposers.push(() => {
+      stop()
+      window.removeEventListener('pagehide', report)
+      if (isAlive(root)) {
+        report()
+      }
+    })
   }
 
   if (onFeatureSelect) {

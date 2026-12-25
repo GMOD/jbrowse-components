@@ -58,10 +58,12 @@ interface Props {
   HeaderButtons?: React.ReactElement
   session: AppSession
   fileDrop?: FileDropRoutes
+  /** false leaves out the app bar: menus, session name and `HeaderButtons` */
+  menuBar?: boolean
 }
 
 const App = observer(function App(props: Props) {
-  const { session, fileDrop } = props
+  const { session, fileDrop, HeaderButtons, menuBar = true } = props
   const { classes } = useStyles()
   const {
     drawerVisible,
@@ -104,13 +106,15 @@ const App = observer(function App(props: Props) {
             element whose rect is the top-left of the whole frame, so a caption
             that belongs to the picture rather than to any track has something
             to hang off other than a measured pixel */}
-        <AppBar
-          className={classes.appBar}
-          position="static"
-          data-testid="app-bar"
-        >
-          <AppToolbar {...props} />
-        </AppBar>
+        {menuBar ? (
+          <AppBar
+            className={classes.appBar}
+            position="static"
+            data-testid="app-bar"
+          >
+            <AppToolbar session={session} HeaderButtons={HeaderButtons} />
+          </AppBar>
+        ) : null}
         <ViewsContainer session={session} />
       </div>
       <AppFab session={session} />

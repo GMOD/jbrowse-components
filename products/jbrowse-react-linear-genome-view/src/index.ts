@@ -32,6 +32,10 @@ export {
   getSessionSnapshot,
 } from './sessionUrl.ts'
 export { useCreateViewState } from './useCreateViewState.ts'
+// the callbacks <LinearGenomeView> takes, for a host that renders <JBrowseLinearGenomeView>
+// itself
+export { useSessionObservers } from './sessionObservers.ts'
+export type { LinearSessionObservers } from './sessionObservers.ts'
 // pin the page to one rendering backend, jbrowse-web's `?renderer=` for a host
 // with no URL of ours; page-wide, and read by canvases mounted after the call
 export { setGpuOverride } from '@jbrowse/render-core/gpuDevice'

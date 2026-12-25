@@ -11,6 +11,7 @@ import {
   AppReadyMarker,
   DrawerWidget,
   drawerGridTemplateColumns,
+  useHoldsKeys,
 } from '@jbrowse/product-core'
 import { ScopedCssBaseline, ThemeProvider } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -49,6 +50,7 @@ const JBrowseLinearGenomeView = observer(function JBrowseLinearGenomeView({
   const { pluginManager } = getEnv(session)
   const { ReactComponent } = pluginManager.getViewType(view.type)
   const { classes } = useStyles()
+  const holdsKeysProps = useHoldsKeys(viewState)
 
   const { drawerPosition, effectiveDrawerWidth, drawerVisible } = session
   const gridTemplateColumns = drawerGridTemplateColumns({
@@ -73,7 +75,7 @@ const JBrowseLinearGenomeView = observer(function JBrowseLinearGenomeView({
   return (
     <ThemeProvider theme={theme}>
       <StyleThemeProvider theme={styleTheme}>
-        <div className={classes.avoidParentStyle}>
+        <div className={classes.avoidParentStyle} {...holdsKeysProps}>
           <ScopedCssBaseline>
             <div className={classes.root} style={style}>
               <EmbeddedAppBar viewState={viewState} />
