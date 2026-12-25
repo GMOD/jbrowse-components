@@ -57,8 +57,8 @@ import type { MarkValueScale } from './valueScale.ts'
  * `x2` at `y` on the value scale. The caller hands each series' instances
  * together; a change of row or series starts a new run, and absent, a row is
  * one series. `gapBp` is the linear variant's break: a midpoint further than
- * that from the previous one starts a new run, one stretch for all or one per
- * series, by its number. Both ride with the data, as
+ * that from the previous one starts a new run where the two spans do not
+ * touch, one stretch for all or one per series, by its number. Both ride with the data, as
  * the neighbour fields the packer derives from them do, so both backends
  * break in the same place.
  */
@@ -158,7 +158,8 @@ function abutsBefore(s: LineSpans, i: number) {
 }
 
 // Whether the linear variant links instance `i` to the one before it: the same
-// row and series, within `gapBp` midpoint to midpoint.
+// row and series, within `gapBp` midpoint to midpoint or with no base between
+// them, as a long row of a run-length file stands beside its neighbours.
 function linksBefore(s: LineSpans, i: number) {
   const { x, x2, stride, series } = s
   const gapBp =
@@ -167,6 +168,7 @@ function linksBefore(s: LineSpans, i: number) {
     i > 0 &&
     sameRun(s, i - 1, i) &&
     (gapBp === undefined ||
+      x[i * stride]! <= x2[(i - 1) * stride]! ||
       (x[i * stride]! + x2[i * stride]!) / 2 -
         (x[(i - 1) * stride]! + x2[(i - 1) * stride]!) / 2 <=
         gapBp)

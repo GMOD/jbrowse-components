@@ -133,6 +133,32 @@ test('the linear record links each instance to the previous one on its row withi
   expect(u32(joined, words, 1, center.INSTANCE_OFFSET_U32.prevX)).toBe(10)
 })
 
+// A run-length file holds one value over a long stretch in one row, whose middle
+// lies far from its neighbours' though no base is missing.
+test('a long span links to the spans it touches, and a hole past the gap still breaks', () => {
+  const runs = channels(
+    [
+      { x: 0, x2: 2, y: 2 },
+      { x: 2, x2: 4, y: 3 },
+      { x: 4, x2: 60, y: 6 },
+      { x: 60, x2: 62, y: 4 },
+      { x: 80, x2: 82, y: 5 },
+    ],
+    4,
+  )
+  const buf = lineCenterMark.pass.pack(runs) as ArrayBuffer
+  expect(
+    [0, 1, 2, 3, 4].map(i =>
+      u32(
+        buf,
+        center.INSTANCE_STRIDE_WORDS,
+        i,
+        center.INSTANCE_OFFSET_U32.prevX,
+      ),
+    ),
+  ).toEqual([NO_PREV_X, 0, 2, 4, NO_PREV_X])
+})
+
 test('a gap per series breaks each at its own', () => {
   const rows = [0, 30, 60].map(x => ({ x, x2: x + 10, y: 2 }))
   const buf = lineCenterMark.pass.pack({

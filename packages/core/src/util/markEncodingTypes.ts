@@ -537,7 +537,7 @@ export interface LayerRequest {
  * A path's series, as Vega-Lite draws a line: one per row and, within a row,
  * one per distinct value of `by`, a categorical color's field, each in start
  * order. `gapBp` breaks a series where the next instance's middle lies further
- * on than that; absent, a `window` step among the layer's steps breaks each
+ * on than that and the two do not touch; absent, a `window` step among the layer's steps breaks each
  * series where its rows leave a stretch their frame cannot reach across and
  * their own spacing does not explain, and with none a series is one run.
  */

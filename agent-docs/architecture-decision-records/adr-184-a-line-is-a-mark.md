@@ -37,9 +37,10 @@ picture a quantitative track is usually read as.
   edge, so a translucent joint inks once. Two verticals still overlap, and
   blend twice, where a joined bin or a gap is narrower than the stroke. **The
   linear variant links an instance to the previous one on its row within
-  `gapBp`**, one stretch or one per series, a channel the caller stamps per
+  `gapBp`, or touching it**, one stretch or one per series, a channel the caller stamps per
   payload so both backends break a run in the same place; absent, a row is one
-  run. Its capsules union under a
+  run. A `window` step's own gap breaks at introns by design: bridged, real
+  exome depth draws a level where no read lies. Its capsules union under a
   max blend with analytic coverage, as wiggle's centre line did.
 - **`mark: 'line'` on the mark display**, `interpolate` a mark slot with the
   wiggle display's two values, `encoding.size` the stroke width defaulting to
