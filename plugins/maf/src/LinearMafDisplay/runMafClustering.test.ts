@@ -110,8 +110,7 @@ describe('runMafClustering', () => {
     })
   })
 
-  // A hand-pasted order from the dialog's R tab is the one that can be short or
-  // duplicated. Rejected rather than silently dropping or doubling rows.
+  // Rejected rather than silently dropping or doubling rows.
   it('rejects an order that does not cover the drawn rows', () => {
     expect(() =>
       clusteredCladeLayout({

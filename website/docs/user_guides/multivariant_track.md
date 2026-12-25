@@ -339,8 +339,8 @@ does.
 ## Clustering samples by genotype
 
 **Clustering → Cluster rows by genotype...** in the track menu reorders samples
-by genotype similarity. See [](/docs/user_guides/clustering) for the modes, the
-dendrogram, and how to share a result in a session URL.
+by genotype similarity. See [](/docs/user_guides/clustering) for the dendrogram,
+and how to share a result in a session URL.
 
 <Figure caption="The Cluster rows by genotype dialog (top), and the rows reordered with a dendrogram (bottom)." src="/img/variants/cluster_dialog.png" />
 

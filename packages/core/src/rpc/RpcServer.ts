@@ -108,9 +108,8 @@ export function rpcResult<T>(
 // Walks one level into plain-object, Map and Set fields, because a packer that
 // groups its arrays (`{ ...featureData, instanceData }`) is otherwise back to
 // maintaining the nested half by hand, which is where the bug this guards
-// against lived. A Map counts because a matrix keyed by sample name, what the
-// wiggle score matrix and the variant genotype matrix return, is blank to
-// `Object.entries`. Never into an array, which is plain data (featureIds).
+// against lived. A Map counts because one, such as a matrix keyed by sample
+// name, is blank to `Object.entries`. Never into an array, which is plain data (featureIds).
 //
 // `depth` walks further for a producer that nests a group inside a group, and
 // is that producer's promise that every buffer down there is its own per-call

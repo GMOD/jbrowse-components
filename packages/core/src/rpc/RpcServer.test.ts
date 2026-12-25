@@ -399,8 +399,8 @@ describe('rpcResultWithArrayBuffers', () => {
     expect(transferables).toEqual([owned.buffer])
   })
 
-  // The result IS the Map for both matrix RPCs, so the derivation has to start
-  // there rather than at a field holding one.
+  // The result can BE the Map, so the derivation has to start there rather than
+  // at a field holding one.
   test('derives one transferable per row of a Map result', () => {
     const a = new Float32Array(2)
     const b = new Float32Array(2)
