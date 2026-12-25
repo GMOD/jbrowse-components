@@ -11,18 +11,20 @@ similarity, drawing a dendrogram beside them. The **Clustering** submenu in the
 track menu is the same on all of them; only the item that runs it differs,
 naming what is being clustered.
 
-| Track type                                                    | Runs it with                  | Clusters on                  |
-| ------------------------------------------------------------- | ----------------------------- | ---------------------------- |
-| [Multi-sample variant](/docs/user_guides/multivariant_track)  | Cluster rows by genotype...   | per-sample genotypes         |
-| [Quantitative](/docs/user_guides/quantitative_track)          | Cluster rows by score...      | each source's signal profile |
-| [Multi-row feature](/docs/user_guides/multirow_feature_track) | Cluster rows by similarity... | a feature attribute per bin  |
+| Track type                                                    | Runs it with                  | Clusters on                        |
+| ------------------------------------------------------------- | ----------------------------- | ---------------------------------- |
+| [Multi-sample variant](/docs/user_guides/multivariant_track)  | Cluster rows by genotype...   | per-sample genotypes               |
+| [Quantitative](/docs/user_guides/quantitative_track)          | Cluster rows by score...      | each source's signal profile       |
+| [Multi-row feature](/docs/user_guides/multirow_feature_track) | Cluster rows by similarity... | a feature attribute per bin        |
+| [Multiple alignment](/docs/user_guides/maf_track)             | Cluster rows by identity...   | identity to the reference, per bin |
 
 <Video src="/media/pangenome/hprc_cluster_callset.mp4" caption="Cluster rows by genotype on a multi-sample variant track, which reorders the rows and draws a dendrogram." />
 
 Clustering reads **only the region currently in view**, so a clustered painting
 is genome-wide relatedness only when the view is the whole genome. After a run,
-the locus the tree was computed from is shown beside the dendrogram and in an
-SVG export.
+the **Clustering** submenu names the region and filters the tree came from, as
+in "Clustered on ctgA:1,001..2,000". The track itself does not show it, and the
+tree stays when you navigate away.
 
 Hierarchical clustering returns a fully resolved tree for any input, including
 one with no structure in it, so a grouping found by re-running across loci until
@@ -37,62 +39,64 @@ phylogeny:
   distances
 - **No support values:** a crisply drawn group is not a well-supported one
 - **A real phylogeny:** a [](/docs/user_guides/maf_track) draws one, read from
-  an `.nh` file, with no locus caption beside it
+  an `.nh` file, and its **Clustering** submenu then names no region
 
-On genotype data a haplotype is a mosaic of segments with different histories,
-so past the first recombination breakpoint a window-averaged distance averages
-over segments with different histories. **Sort rows by genotype here**, from a
-variant's right-click menu on a multi-sample variant track, orders rows by their
-allele at that variant and then by how far they agree outward, so the shared
-block reads as a solid rectangle and breaks up where recombination ends it.
+On genotype data, a window past the first recombination breakpoint averages over
+segments with different histories. To follow one shared haplotype instead,
+right-click a variant on a multi-sample variant track and choose **Sort rows by
+genotype here**. Rows are ordered by their allele at that variant, then by how
+far they agree outward, so the shared block is a solid rectangle that breaks up
+where recombination ends it.
 
 ## Auto and manual modes
 
 Every display opens the same dialog, with two modes:
 
-- **Auto** runs hierarchical clustering (hclust, compiled to WebAssembly) in a
-  worker, reporting progress as it goes; it is the usual choice.
-- **Manual** is for clustering outside JBrowse: it exports the matrix, either as
-  an R script that runs `hclust` and prints the row order, or as a plain TSV for
-  any other tool. Paste the resulting order back into the dialog and click
-  **Apply clustering**.
+- **Run in-app clustering** runs hierarchical clustering (hclust, compiled to
+  WebAssembly) in a worker. It is the usual choice, and the one that draws a
+  dendrogram.
+- **Download R script** is for clustering outside JBrowse. It exports the
+  matrix, either as an R script that runs `hclust` and prints the row order, or
+  as a plain TSV for any other tool. Paste the order back into the dialog and
+  click **Apply clustering**. The rows reorder, with no dendrogram.
 
-Both modes cluster the same rows with the same linkage by default (average, or
-UPGMA), so manual mode reproduces auto mode.
+Both cluster the same rows, by default with average linkage (UPGMA), so they
+give the same groups. The R script also offers single and complete linkage.
 
 The multi-row feature display clusters on what colors its blocks, binned across
-the window: the color's field, or each feature's own color. A numeric field is
-averaged per bin and rows with similar values sort closer together; any other
-color is categorical, compared bin by bin. Under one color for everything, the
-display clusters on which bins each row covers at all.
+the window:
+
+- a numeric field is averaged per bin, and rows with similar values sort closer
+  together
+- any other field, or each feature's own color, is compared bin by bin as a
+  category
+- with one color for everything, only which bins each row covers counts
 
 ## Reading and using the dendrogram
 
 <Figure src="/img/clustering/kept_rows.png" caption="A 1000 Genomes track across LCT, one row per haplotype, narrowed to a few samples and clustered: the dendrogram beside their rows, and the chip counting the rows shown." />
 
-- **Show → Show tree** toggles the dendrogram. It stays disabled until
-  clustering has been run; the row labels have a separate toggle beside it.
+- **Show → Show tree** toggles the dendrogram, and is in the menu once there is
+  a tree. The row labels have a separate toggle.
 - **Show → Show tree branch lengths** draws the tree with branch lengths, so the
   horizontal extent of each branch reflects distance.
 - Click any internal node and pick **Show only subtree** to filter the track
   down to it; **Show → Show all rows** in the track menu, or the chip above the
   rows, shows every row again.
-- A chip at the top of the sidebar names the locus the tree was computed from.
-  Navigating away from that region marks it; re-run clustering, or reset the row
-  order, to bring the two back together.
-- On a track banded by `facet` (a multi-sample variant track's samples column,
-  or a multi-row track's `group`), clustering runs within each band and draws a
+- On a track banded by `facet`, clustering runs within each band and draws a
   dendrogram per band, all on one depth scale. A tree run before the bands were
-  set draws only in the bands that happen to be one of its clades, and the chip
-  counts the bands left without one until clustering runs again.
+  set draws only in the bands that match one of its clades. A chip counts the
+  bands left without one until clustering runs again.
 - Reordering the rows by hand drops a clustering run's tree, and the message
-  that says so has an **Undo**. A tree your config supplies stays: it turns to
-  follow the new order, or hides while the order splits one of its clades.
+  that says so has an **Undo**. **Reset row order** in the track menu undoes the
+  clustering itself.
+- A tree your config supplies stays: it turns to follow the new order, or hides
+  while the order splits one of its clades.
 
 ## Encoding a clustering result in a session URL
 
-A finished clustering can be embedded in a session snapshot, so a shared link
-can hold a pre-computed result. The field that holds it depends on the display.
+A shared link or session can hold a finished clustering, in the display's `rows`
+setting.
 
 On a quantitative track the order, tree and focus are the display's
 [`rows`](/docs/config/linearwiggledisplay/#slot-rows) setting, written on the
