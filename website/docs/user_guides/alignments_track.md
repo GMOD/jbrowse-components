@@ -26,9 +26,9 @@ toggles turn either panel off independently:
 
 ## Sorting reads
 
-**Right-click a base in the pileup** and choose _Sort by base at position_.
-Reads group by the nucleotide they have there, so haplotype-correlated SNPs line
-up.
+**Right-click a mismatch in the pileup** and choose **SNP/Mismatch → Sort by
+base at position**. Reads group by the nucleotide they have there, so
+haplotype-correlated SNPs line up.
 
 <Figure caption="Sort by base groups reads by the nucleotide they have at the sorted position." src="/img/alignments_sort_by_base.png" />
 
@@ -103,9 +103,9 @@ Modifications** paints them in two modes:
   such as 5mC
 - **Color by → Show unmethylated in blue** (IGV's "2-color") paints unmethylated
   cytosines blue: every CpG in context, including ones the basecaller left
-  implicit. Other modification types, such as 6mA, draw as they do by type.
-  **Color by → Cytosine context** picks CpG, CHG, CHH, non-CpG (CHG and CHH
-  together) or all cytosines
+  implicit. It applies no probability cutoff. Other modification types, such as
+  6mA, draw as they do by type. **Color by → Cytosine context** picks CpG, CHG,
+  CHH, non-CpG (CHG and CHH together) or all cytosines
 
 A file with MM calls and no ML tag gives them no probability, so each draws as
 modified at full strength, passes any cutoff and reads 100% in its details.
@@ -205,8 +205,8 @@ Each section has a label chip that controls the section's height:
 - **Show all reads:** appears when the section's reads were clipped to fit the
   shared height budget; it gives that one section the track's full row cap, and
   turns into **Fit to view** to hand it back.
-- **Hide:** right-click a chip to hide that section. Its reads leave the shared
-  coverage scale, the legend and the arcs, so the rest of the stack reads
+- **Hide:** click the × on a chip to hide that section. Its reads leave the
+  shared coverage scale, the legend and the arcs, so the rest of the stack reads
   without the section that dominates it. **Show → Show N hidden groups** puts
   them back.<!-- menu-path-ok -->
 - **Pick:** **Sections...** in the track menu lists every section the track
@@ -310,15 +310,15 @@ size; hover it for the counts.
 
 <!-- END GENERATED COLOR_TABLE alignments-indicators -->
 
-<Figure caption="Clip indicators above the coverage track: blue marks soft clips, red marks hard clips." src="/img/alignment_clipping_indicators.png" />
+<Figure caption="A soft clip indicator, the blue triangle over the base where the reads stop aligning. The blue bars below it are the clipped read ends." src="/img/alignment_clipping_indicators.png" />
 
-JBrowse also draws a purple rectangle in the pileup for insertions larger than
-10bp. A long read spanning the insertion shows the mark. A short read ends at
+JBrowse also draws a purple rectangle in the pileup for insertions of 10 bp or
+more. A long read spanning the insertion shows the mark. A short read ends at
 the insertion's edge, and [**Show → Show soft clipping**](#soft-clipping) draws
 its unaligned bases past that edge, as on the Illumina track below (GIAB HG002
 reads at `1:55,705,770-55,706,090` on hg19).
 
-<Figure caption="A large insertion across GIAB HG002 nanopore, PacBio and Illumina reads, drawn as purple insertion marks." src="/img/insertion.png" />
+<Figure caption="One insertion in GIAB HG002 reads: purple boxes in the nanopore and PacBio reads, and soft-clipped bases in the Illumina reads." src="/img/insertion.png" />
 
 ## Soft clipping
 
@@ -338,20 +338,22 @@ clip's length as `(S30)`.
 The track menu's **Filter by** has two kinds of filter.
 
 - **Which reads count**: SAM flags (drop duplicates and secondaries, or keep
-  only properly-paired reads), a tag value (`HP:1` for one haplotype, `HP:*` for
-  any read with the tag), and **Mapping quality**, which hides reads under a
-  minimum MAPQ as `samtools view -q` does. The coverage histogram, the aggregate
-  arcs and the insert-size colors count only the reads these keep.
+  only properly-paired reads), a tag value (`HP` with the value 1 for one
+  haplotype, or with no value for any read with the tag), and **Mapping
+  quality**, which hides reads under a minimum MAPQ as `samtools view -q` does.
+  The coverage histogram, the aggregate arcs and the insert-size colors count
+  only the reads these keep.
 - **Which reads are drawn**: the read name, the splicing radios (only spliced
   reads, with a reference skip `N` in the CIGAR, or only unspliced ones), split
   reads, SV evidence, and reads with no mate in view. These hide rows and leave
   the coverage counting every read. To see one category's depth, group by it.
 
-**Filter by → More filters...** lists them under those two headings. On RNA-seq,
-**Filter by → Spliced reads → Only spliced reads** leaves the reads that cross a
-junction, and **Hide spliced reads** leaves the rest.
+**Filter by → More filters...** has the ones the submenu leaves out, under those
+two headings. On RNA-seq, **Filter by → Spliced reads → Only spliced reads**
+leaves the reads that cross a junction, and **Hide spliced reads** leaves the
+rest.
 
-<Figure caption="The Filter options dialog with HP typed as the tag. A value of * keeps every read with the tag." src="/img/alignments/filter_dialog.png" />
+<Figure caption="The More filters dialog with HP typed as the tag and no value, which keeps every read with the tag." src="/img/alignments/filter_dialog.png" />
 
 Right-click a read for the **Filter** submenu: _Filter for this read_, _Filter
 for this haplotype (HP:n)_ and _Filter for this read group (RG:x)_ read their
@@ -553,8 +555,6 @@ for what each pattern means.
   insertion split arc leaves out the distance, since its ends mark where the
   read's two pieces overlap or miss on the reference.
 
-Dragging the track taller re-fits the arcs.
-
 <Figure caption="Choosing Per-read arcs from the Read connections submenu." src="/img/alignments/select_arc_display.png" />
 
 ### Read cloud
@@ -604,10 +604,10 @@ record's `SA` tag, drawn as separate rows in the pileup.
 Right-click any of them and choose **Launch → Linear read vs ref...** to put
 them back together. The read becomes a separate assembly along one row, every
 reference locus it touches lies along the other, and each alignment segment is a
-ribbon between them in read order. An insertion shows as a gap in the diagonal.
-Dragging over the read row extracts that sequence.
+ribbon between them in read order. An insertion shows as a white gap that widens
+toward the read. Dragging over the read row extracts that sequence.
 
-<Figure caption="Linear read vs ref for a PacBio read: the pileup above and the read drawn against the reference below. Each gap in the diagonal is inserted sequence." src="/img/read_vs_ref_insertion.png" />
+<Figure caption="Linear read vs ref for a PacBio read: the pileup above and the read drawn against the reference below. Each white gap that widens toward the read is inserted sequence." src="/img/read_vs_ref_insertion.png" />
 
 `Dotplot of read vs ref...` plots the same alignment as a dotplot, clearer when
 a read aligns to one locus several times. The
