@@ -6,45 +6,75 @@ description:
   Desktop or a browser agent to JBrowse Web
 ---
 
-An AI agent works with JBrowse in two ways:
+Ask an AI agent in plain words for a figure and it draws one with JBrowse, or
+have it work in the JBrowse you have open. This prompt asks for the figure below
+it:
 
-- **Making a figure from a prompt.** Ask a coding agent such as Claude Code for
-  a picture, as in "screenshot the gene track and a multi-way synteny display
-  around this gene". It writes a `config.json` or session spec, validates it,
-  and renders it with `@jbrowse/capture` or `@jbrowse/img`. The tutorial figures
-  on this site were made this way, and [](/docs/agents_authoring) covers the
-  loop.
-- **Driving the open app.** JBrowse Desktop runs an MCP server, and JBrowse Web
-  publishes a helper library on `window`, so an agent can open genomes, add
-  tracks, read the data and screenshot the result in the app you already have
-  open. The sections below set that up.
+```text
+Make a screenshot with JBrowse of the TP53 region on human chr17, with the
+multi-way synteny display over the other primates, ribbons colored by strand.
+The data is in https://jbrowse.org/demos/primate_orthologs/config.json
+```
+
+<Figure src="/img/multiway_synteny/primate_tp53_lanes.png" caption="TP53 on human chr17, with a lane of genes per primate and a ribbon joining genes of the same symbol, blue where two lanes run opposite ways." />
+
+## Which route to use
+
+| Route                                                                          | What comes back                                                      | What you set up                                                                                       | Where your data can be               |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| [Make a figure](#make-a-figure)                                                | A PNG, SVG or PDF, and the command or JSON file that redraws it      | A coding agent with a shell, such as Claude Code or Codex CLI, Node.js 23.5 or later, and the skills  | Files on disk, or URLs               |
+| [Work in JBrowse Desktop](#claude-desktop-or-claude-code-with-jbrowse-desktop) | Views and tracks in the app's window, and answers read from the data | JBrowse Desktop 5, and one entry in the MCP settings of Claude Desktop, Claude Code or another client | Files on disk, or URLs               |
+| [Work in JBrowse Web](#a-browser-agent-with-jbrowse-web)                       | The same in a browser tab                                            | A browser agent such as Claude in Chrome                                                              | URLs on a host that allows web pages |
 
 <Figure src="/img/agent_routes.png" caption="The agent either writes a session spec that @jbrowse/capture renders to an image, or runs JavaScript in the JBrowse you have open."/>
 
-Install the [JBrowse skills](#skills) in a coding agent: they brief it on
-configs, hosted data, rendering, and driving a running JBrowse.
+## Make a figure
 
-To start from a figure in these docs, open its **Open or rebuild this view**
-button and copy the **Agent** tab's prompt: it names the view's config, tracks
-and session spec, and leaves the first line for your goal.
+1. [Install the skills](#skills), which brief the agent on configs, hosted
+   genomes and rendering. To try it without installing, start from the prompt in
+   the **Command line** tab of **Help → Connect an AI agent...**.
+2. Name the genome, the region or gene, and the tracks or files:
+   - screenshot _BRCA1_ in hg38 with the RefSeq genes and ClinVar
+   - draw the reads in `sample.bam` over chr17:43,044,295-43,170,245, colored by
+     strand, as an SVG
+   - make one image per record in `calls.vcf.gz`, with the tumor and normal
+     reads
+3. Look at the image and say what to change.
 
-## What it looks like
+A figure in these docs is also a place to start: open its **Open or rebuild this
+view** button and copy the **Agent** tab's prompt. It names the view's config,
+tracks and session spec, and leaves the first line for your goal.
 
-The first video is a real Claude Code session driving JBrowse Desktop through
-its four MCP tools alone, with no shell and no files. The terminal is in frame,
-so the questions and the code the agent ran are both on screen. The bigWigs
-stream from GEO by range request, and the agent computes the ratio in the live
-session the way deepTools `bigwigCompare` does: depth-normalized, finely binned
-and smoothed.
+[](/docs/agents_authoring) has the commands the agent runs. The tutorial figures
+on this site were made this way.
 
-<Video src="/media/mcp/agent_geo_ratio_take2.mp4" caption="An agent opening hg38 at CDKN1A, adding four GEO ATAC-seq bigWigs, deriving a log2 ratio track and checking it against control loci." />
+### Install the skills {#skills}
 
-In the next two the agent also has a shell beside the app. Only the questions
-were written in advance.
+A skill is a folder with a `SKILL.md` that a coding agent loads when a task
+matches its description, so you go on asking in plain words.
+[cmdcolin/jbrowse-skills](https://github.com/cmdcolin/jbrowse-skills) mirrors
+[the JBrowse repository's](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills).
+Copy them into your agent's skills folder:
 
-<Video src="/media/mcp/agent_ecoli_take2.mp4" caption="An agent aligning E. coli K-12 against O157:H7 Sakai with minimap2, opening both genomes with the alignment and a dotplot, and zooming to a Sakai-only island at the Shiga toxin 2 genes." />
+- `~/.agents/skills/`: Codex, Gemini CLI, Cursor and other agents that read
+  `SKILL.md` folders
+- `~/.claude/skills/`: Claude Code
 
-<Video src="/media/mcp/agent_derivative_take2.mp4" caption="An agent rebuilding a three-chromosome derivative allele from tumor reads, then grouping the reads on it and on the reference by the allele each one runs through." />
+```bash
+mkdir -p ~/.agents/skills
+curl -sL https://github.com/cmdcolin/jbrowse-skills/archive/refs/heads/main.tar.gz |
+  tar -xz --strip-components=2 -C ~/.agents/skills jbrowse-skills-main/skills
+```
+
+Rerun it to update. You can also ask the agent to install the skills from
+https://github.com/cmdcolin/jbrowse-skills into its skills folder.
+
+| Skill                                                                                                          | Use it to                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [jbrowse-authoring](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-authoring)     | write a config or session spec, plot a file's fields with the grammar of graphics, and check it with the validator |
+| [jbrowse-hosted-data](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-hosted-data) | find a hosted assembly and its tracks                                                                              |
+| [jbrowse-capture](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-capture)         | render a view to an image and know when it finished drawing                                                        |
+| [jbrowse-mcp](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-mcp)                 | drive a running JBrowse: Desktop over its MCP server, or a JBrowse Web page through `window.jb`                    |
 
 ## Claude Desktop or Claude Code, with JBrowse Desktop
 
@@ -53,8 +83,9 @@ AI agent...** is missing, the build is older: it ignores `--mcp`, and the client
 opens the app's window and then waits on a server that never answers.
 
 1. Install JBrowse Desktop, launch it, and leave it running.
-2. Point the client at the app binary with `--mcp`. Claude Desktop, under
-   Settings, Developer, Edit Config:
+2. Point the client at the app binary with `--mcp`. The **MCP** tab of **Help →
+   Connect an AI agent...** has both forms below with your install's own path,
+   ready to copy. Claude Desktop, under Settings, Developer, Edit Config:
 
    ```json
    {
@@ -80,14 +111,13 @@ opens the app's window and then waits on a server that never answers.
 3. Restart the client and ask it to open JBrowse. If it lists your recent
    sessions, the client, the app and the bridge are all connected.
 
-The relay reaches the running app over a local socket that only your user
-account can open. Then ask in plain words:
+4. Ask in plain words:
 
-- open hg38 at BRCA1 with ClinVar
-- how many pathogenic variants are on screen
-- add this bigWig from GEO
-- make the gene track compact
-- save a figure of each of these loci
+   - open hg38 at _BRCA1_ with ClinVar
+   - how many pathogenic variants are on screen
+   - add this bigWig from GEO
+   - make the gene track compact
+   - save a figure of each of these loci
 
 The agent gets four tools:
 
@@ -95,6 +125,20 @@ The agent gets four tools:
 - `screenshot` captures the window
 - `open` loads a config, a saved session or a hosted genome
 - `docs` reads the reference bundled into the app
+
+The first video is a real Claude Code session with these four tools alone, no
+shell and no files. The bigWigs stream from GEO, and the agent computes the
+ratio in the live session as deepTools `bigwigCompare` does: depth-normalized,
+finely binned and smoothed.
+
+<Video src="/media/mcp/agent_geo_ratio_take2.mp4" caption="An agent opening hg38 at CDKN1A, adding four GEO ATAC-seq bigWigs, deriving a log2 ratio track and checking it against control loci." />
+
+In the next two the agent also has a shell. Only the questions were written in
+advance.
+
+<Video src="/media/mcp/agent_ecoli_take2.mp4" caption="An agent aligning E. coli K-12 against O157:H7 Sakai with minimap2, opening both genomes with the alignment and a dotplot, and zooming to a Sakai-only island at the Shiga toxin 2 genes." />
+
+<Video src="/media/mcp/agent_derivative_take2.mp4" caption="An agent rebuilding a three-chromosome derivative allele from tumor reads, then grouping the reads on it and on the reference by the allele each one runs through." />
 
 ## A browser agent, with JBrowse Web
 
@@ -114,95 +158,34 @@ agent that can run JavaScript in the page can use it.
 A browser cannot read local files or run tools, so a file the agent adds has to
 be a URL that a web page on that host may fetch.
 
-## A coding agent, with the JBrowse skills {#skills}
-
-The JBrowse repository keeps
-[agent skills](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills),
-folders with a `SKILL.md` that brief a coding agent before it writes a config,
-picks hosted data, renders a view or drives a running JBrowse. The agent loads a
-skill when a task matches its description, so after installing them you ask in
-plain words.
-
-| Skill                                                                                                          | Use it to                                                                                                          |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [jbrowse-authoring](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-authoring)     | write a config or session spec, plot a file's fields with the grammar of graphics, and check it with the validator |
-| [jbrowse-hosted-data](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-hosted-data) | find a hosted assembly and its tracks                                                                              |
-| [jbrowse-capture](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-capture)         | render a view to an image and know when it finished drawing                                                        |
-| [jbrowse-mcp](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-mcp)                 | drive a running JBrowse: Desktop over its MCP server, or a JBrowse Web page through `window.jb`                    |
-
-An
-[eval](https://github.com/GMOD/jbrowse-components/blob/main/scripts/agent-evals/configDocsEval.ts)
-tests them: an agent given only the skills writes a track config or a link for
-each task, and `jbrowse validate` plus a check of what the task asked for grade
-the result.
-
-The skills are mirrored at
-[cmdcolin/jbrowse-skills](https://github.com/cmdcolin/jbrowse-skills) for
-installing without the JBrowse repository. Copy them into your agent's skills
-folder:
-
-- `~/.agents/skills/`: Codex, Gemini CLI, Cursor and other agents that read
-  `SKILL.md` folders
-- `~/.claude/skills/`: Claude Code
-
-```bash
-mkdir -p ~/.agents/skills
-curl -sL https://github.com/cmdcolin/jbrowse-skills/archive/refs/heads/main.tar.gz |
-  tar -xz --strip-components=2 -C ~/.agents/skills jbrowse-skills-main/skills
-```
-
-Rerun it to update. An agent with a shell can do the same; ask it to install the
-skills from https://github.com/cmdcolin/jbrowse-skills into its skills folder.
-
-In JBrowse Web or Desktop, the **Command line** tab of **Help → Connect an AI
-agent...** copies a prompt that has the agent follow jbrowse-authoring,
-jbrowse-hosted-data and jbrowse-capture from GitHub without installing them.
-
 ## What to watch for
 
-- **It runs code.** Every call your client asks you to approve is JavaScript
-  executed in the app. Read what it is about to do, and do not point it at data
-  you do not trust: a hostile track description can ask an agent to run
-  something. `JBROWSE_DISABLE_MCP=1` removes the Desktop endpoint entirely.
-- **Ask it to verify, and read the screenshot yourself.** A track over its fetch
-  size limit, a file whose chromosome names do not match the assembly, or a
-  track id that does not exist each draws nothing and looks fine in a picture.
-  The agent's settle report names any track that did not draw.
-- **A person clicking between calls changes the state.** The agent re-reads the
-  session each call; if it seems confused, tell it what you did.
-- **Work the app cannot do needs a shell.** An aligner or a fold: Claude Code
-  runs them with its own tools and permissions. A client with no shell leaves
-  that step to you; the agent then loads the result.
-- **Claude Code is the better-briefed client.** It shows the agent the server's
-  instructions; Claude Desktop currently does not
+- **The agent runs code.** Every call your client asks you to approve is
+  JavaScript run in the app, so read it first. Do not point an agent at data you
+  do not trust, since a hostile track description can ask it to run something.
+- **Desktop listens for your account only**, over a local socket no other user
+  can open. `JBROWSE_DISABLE_MCP=1` removes it.
+- **An empty track looks fine in a picture.** A track over its fetch size limit,
+  a file whose chromosome names do not match the assembly and a wrong track id
+  each draw nothing. The agent's settle report names any track that did not
+  draw, so ask it to check, and read the image yourself.
+- **Your clicks change what the agent sees.** It re-reads the session each call.
+  If it seems confused, tell it what you did.
+- **An aligner or a fold needs a shell.** Claude Code runs them with its own
+  tools and permissions. A client without a shell leaves that step to you, then
+  loads the result.
+- **Claude Desktop hides the server's instructions from the agent**
   ([anthropics/claude-ai-mcp#93](https://github.com/anthropics/claude-ai-mcp/issues/93)),
-  so there the agent learns the `jb` helpers from its first tool result and from
-  `docs`. If a Desktop session guesses at the model instead, ask it to read
-  `docs topic:"live-model"`.
+  where Claude Code shows them. If a Claude Desktop session guesses at the
+  model, ask it to read `docs topic:"live-model"`.
 
-## How it works
+## What the agent reads
 
-However the agent got in, it drives JBrowse by running JavaScript against the
-live session with `jb` as its standard library:
+- [](/docs/agents_authoring): write a config, check it and render it.
+- [](/docs/agents_hosted_data): every UCSC and GenArk genome as a ready config.
+- [](/docs/agents_live_model): `jb`, the helper library for driving a running
+  JBrowse, on Desktop and Web alike.
+- [](/docs/agents_recipes): a tested snippet per task.
 
-```js
-jb.sessionSummary() // views, tracks, assemblies, visible regions
-jb.session.trackCatalog.filter(t => t.name.includes('SNP')).map(t => t.trackId) // trackIds
-jb.loadSessionSpec(spec) // build views declaratively
-jb.getFeatures({ trackId }) // a track's data, as Feature objects
-view.getTrack(trackId).applyDisplaySettings(s) // restyle, and report what landed
-jb.waitReady(ms) // wait for drawing, and report what did not draw
-```
-
-`jb` adds only what the session model lacks: building views from a spec, reading
-features on the data worker, and waiting for drawing while reporting any track
-that drew nothing. Everything else is a getter or action on the model itself.
-
-- [](/docs/agents_live_model) is the reference the agent reads.
-- [](/docs/agents_recipes) is a verified snippet per ask.
-- [](/docs/agents_hosted_data) is every UCSC and GenArk genome as a ready
-  config.
-- Inside Desktop the same three are `docs` topics, so an agent never needs this
-  site.
-- [](/docs/agents_authoring) is the figure route: write a config, then render
-  it.
+Desktop bundles the last three as `docs` topics, so an agent there never needs
+this site.
