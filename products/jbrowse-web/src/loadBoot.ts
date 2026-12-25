@@ -1,4 +1,8 @@
-import { deleteQueryParams, resolveShareUrl } from '@jbrowse/app-core'
+import {
+  deleteQueryParams,
+  resolveShareUrl,
+  sessionLastUsed,
+} from '@jbrowse/app-core'
 import {
   dropVendoredPlugins,
   holdsPlugin,
@@ -15,13 +19,18 @@ import {
   markPermanentPluginLoadFinished,
 } from './permanentPlugins.ts'
 import { configKey, resolveConfigPath } from './resolveConfigPath.ts'
-import { FROM_ANOTHER_CONFIG, copyNotice, namedAsCopy } from './sessionCopy.ts'
+import {
+  FROM_ANOTHER_CONFIG,
+  SAVED_ELSEWHERE,
+  copyNotice,
+  namedAsCopy,
+} from './sessionCopy.ts'
 import {
   fetchRemoteConfig,
   loadPluginRecords,
-  readSessionConfigKey,
   readSessionFromIDB,
   readSessionFromStorage,
+  readSessionMetadata,
   writeSessionToIDB,
 } from './sessionLoaderHelpers.ts'
 import { RELOAD_LOCK_WAIT_MS, claimSessionId } from './sessionLock.ts'
@@ -284,8 +293,33 @@ function loadsFromAnyOf(
 }
 
 /**
- * The session saved under an id, in sessionStorage (this tab's current) or
- * IndexedDB (the shared autosave).
+ * The two places a session is saved: sessionStorage, which is this tab's and
+ * the fresher of the two after a reload, and the IndexedDB row any tab saves.
+ *
+ * A reopened tab can hold a copy from before another tab went on with the
+ * session, and restoring that would autosave over the later work, so `tab` is
+ * left out where the row is newer. The exception is a copy with changes the row
+ * never got: neither holds the other's, so `diverged` says to keep both.
+ */
+async function readSavedCopies(id: string) {
+  const tab = readSessionFromStorage(id)
+  const [row, metadata] = await Promise.all([
+    readSessionFromIDB(id),
+    readSessionMetadata(id),
+  ])
+  const rowIsNewer =
+    tab && row && metadata && sessionLastUsed(metadata) > tab.takenAt
+  return {
+    tab: rowIsNewer && !tab.unsaved ? undefined : tab?.snapshot,
+    row,
+    diverged: rowIsNewer && tab.unsaved,
+    savedWith: metadata?.configPath,
+  }
+}
+
+/**
+ * The session saved under an id, from whichever of its two saved copies is
+ * newer (readSavedCopies).
  *
  * It keeps the id only when this config saved it. Another config's, or one
  * recorded under a relative path that could be, opens under a fresh id, since
@@ -306,23 +340,28 @@ async function readLocalSession(
   id: string,
   pageConfig: string,
 ): Promise<{ snapshot: SessionSnap; notice?: string }> {
-  const fromStorage = readSessionFromStorage(id)
-  const snapshot = fromStorage ?? (await readSessionFromIDB(id))
+  const { tab, row, diverged, savedWith } = await readSavedCopies(id)
+  const snapshot = tab ?? row
   if (!snapshot) {
     throw new Error('Local session not found')
   }
-  const savedWith = await readSessionConfigKey(id)
-  const unsavedInThisTab = fromStorage && savedWith === undefined
-  if (savedWith !== pageConfig && !unsavedInThisTab) {
+  const unsavedInThisTab = tab && savedWith === undefined
+  const copyBecause =
+    savedWith !== pageConfig && !unsavedInThisTab
+      ? FROM_ANOTHER_CONFIG
+      : diverged
+        ? SAVED_ELSEWHERE
+        : undefined
+  if (copyBecause) {
     return {
       snapshot: withFreshId(namedAsCopy(snapshot)),
-      notice: copyNotice(FROM_ANOTHER_CONFIG),
+      notice: copyNotice(copyBecause),
     }
   }
   const claim = await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
   return {
     snapshot:
-      claim === 'claimed' || (claim === 'unsupported' && fromStorage)
+      claim === 'claimed' || (claim === 'unsupported' && tab)
         ? { ...snapshot, id }
         : withFreshId(snapshot),
   }
@@ -335,10 +374,10 @@ async function readLocalSession(
  * returns on the next boot.
  *
  * Starting fresh first saves the session as an ordinary autosave row, since
- * the new session is about to overwrite the sessionStorage copy, the fresher
- * of the two. A session the database refuses is offered again, marked
- * `unsaved`, and a second refusal lets it go. No sessionStorage copy means it
- * is already a row.
+ * the new session is about to overwrite the sessionStorage copy. A session the
+ * database refuses is offered again, marked `unsaved`, and a second refusal
+ * lets it go. No sessionStorage copy, or one older than the row, means it is
+ * already a row (readSavedCopies).
  *
  * The URL then stops naming it, or the next reload would restore it with no
  * marker left to stop that.
@@ -350,10 +389,13 @@ async function reopensCrashedSession(
 ) {
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
-    const snapshot = readSessionFromStorage(crashed.id)
+    const { tab, diverged } = await readSavedCopies(crashed.id)
     if (
-      snapshot &&
-      !(await writeSessionToIDB(snapshot, configKey(configPath)))
+      tab &&
+      !(await writeSessionToIDB(
+        diverged ? withFreshId(namedAsCopy(tab)) : tab,
+        configKey(configPath),
+      ))
     ) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
     }

@@ -13,20 +13,25 @@ jest.mock('./sessionLock.ts', () => ({
 
 const saved = { id: 'abc', name: 'Mine' }
 
-function saveRow(configPath: string, session = saved) {
+function saveRow(configPath: string, session = saved, updatedAt?: Date) {
   const { sessions, metadata, db } = makeTestSessionDB()
   sessions.set(session.id, session)
   metadata.set(session.id, {
     ...session,
     configPath,
     favorite: false,
-    createdAt: new Date(),
+    createdAt: new Date(0),
+    updatedAt,
   })
   jest.mocked(getSessionDB).mockResolvedValue(db)
+  return { sessions }
 }
 
-function mirrorInThisTab(session: Record<string, unknown> = saved) {
-  sessionStorage.setItem('current', JSON.stringify({ session }))
+function mirrorInThisTab(
+  session: Record<string, unknown> = saved,
+  record: { createdAt?: Date; unsaved?: boolean } = {},
+) {
+  sessionStorage.setItem('current', JSON.stringify({ session, ...record }))
 }
 
 async function openLocalSource(configPath?: string, id = saved.id) {
@@ -115,4 +120,78 @@ test('a session open in another tab forks with no notice', async () => {
   expect(snapshot.name).toBe('Mine')
   expect(snapshot.id).not.toBe('abc')
   expect(notice).toBeUndefined()
+})
+
+describe('a session this tab and the database both hold', () => {
+  const config = 'http://localhost/config.json'
+  const morning = new Date('2026-01-01T09:00:00Z')
+  const afternoon = new Date('2026-01-01T15:00:00Z')
+  const inTab = { id: 'abc', name: 'Tab' }
+  const inRow = { id: 'abc', name: 'Row' }
+
+  test('opens as the row, where another tab has saved it since', async () => {
+    saveRow(config, inRow, afternoon)
+    mirrorInThisTab(inTab, { createdAt: morning })
+    expect(await openLocalSource()).toEqual({
+      type: 'snapshot',
+      snapshot: inRow,
+    })
+  })
+
+  test.each([
+    ['later than the row', afternoon, morning],
+    ['at the same moment', morning, morning],
+    ['at no recorded time', undefined, afternoon],
+  ])(
+    'opens as the tab’s copy taken %s',
+    async (_when, createdAt, updatedAt) => {
+      saveRow(config, inRow, updatedAt)
+      mirrorInThisTab(inTab, { createdAt, unsaved: true })
+      expect(await openLocalSource()).toEqual({
+        type: 'snapshot',
+        snapshot: inTab,
+      })
+    },
+  )
+
+  test('opens the tab’s copy where the row cannot be read', async () => {
+    const { sessions } = saveRow(config, inRow, afternoon)
+    sessions.clear()
+    mirrorInThisTab(inTab, { createdAt: morning })
+    expect(await openLocalLink()).toEqual(inTab)
+  })
+
+  test('opens changes the newer row never got beside it, saying so', async () => {
+    const { sessions } = saveRow(config, inRow, afternoon)
+    mirrorInThisTab(inTab, { createdAt: morning, unsaved: true })
+    const { snapshot, notice } = await openLocalSource()
+    expect(snapshot.name).toBe('Tab (copy)')
+    expect(snapshot.id).not.toBe('abc')
+    expect(notice).toBe(
+      'That session has since been saved from another tab, so a copy was opened here',
+    )
+    expect(sessions.get('abc')).toEqual(inRow)
+  })
+
+  test.each([
+    [false, ['Row']],
+    [true, ['Row', 'Tab (copy)']],
+  ])(
+    'starting over from a crash leaves the newer row alone, with unsaved changes: %p',
+    async (unsaved, names) => {
+      const { sessions } = saveRow(config, inRow, afternoon)
+      mirrorInThisTab(inTab, { createdAt: morning, unsaved })
+      sessionStorage.setItem(
+        'crashedSession',
+        JSON.stringify({ id: 'abc', message: 'boom', at: '' }),
+      )
+      const { sessionSource } = await loadBoot(
+        { configSnapshot: {}, link: { type: 'local', id: 'abc' } },
+        async () => false,
+      )
+      expect(sessionSource).toEqual({ type: 'default' })
+      expect(sessions.get('abc')).toEqual(inRow)
+      expect([...sessions.values()].map(s => s.name)).toEqual(names)
+    },
+  )
 })

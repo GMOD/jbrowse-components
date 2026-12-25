@@ -119,6 +119,7 @@ export async function saveSessionSnapshot(
 ) {
   const { id, name } = session
   const snap = getSnapshot<Session>(session)
+  const takenAt = new Date()
   const prev = snapshotWrites.get(session)
   if (prev?.snap === snap && prev.landed) {
     return undefined
@@ -133,6 +134,7 @@ export async function saveSessionSnapshot(
       name,
       configPath: configKey(configPath),
       edited,
+      takenAt,
     })
     write.landed = true
     return meta
@@ -251,12 +253,17 @@ function setupThumbnailCapture(self: WebRootModel) {
 // The one place the session snapshot is written. Takes the snapshot rather than
 // the session so each caller does its own getSnapshot — which is what keeps the
 // autorun below tracking it (see the MST notes in CLAUDE.md).
-function writeSessionSnapshot(sessionSnap: unknown) {
+//
+// `createdAt` is when the snapshot was taken, as the database row's `updatedAt`
+// is, so the next load can tell which of the two is newer. `unsaved` says the
+// row never got this state, so a newer row does not hold it either.
+function writeSessionSnapshot(sessionSnap: unknown, unsaved = false) {
   sessionStorage.setItem(
     'current',
     JSON.stringify({
       session: sessionSnap,
       createdAt: new Date(),
+      unsaved,
     }),
   )
 }
@@ -298,7 +305,9 @@ function setupUnloadFlush(self: WebRootModel) {
     if (session && isAlive(self)) {
       try {
         session.savePendingTrackEdits()
-        writeSessionSnapshot(getSnapshot(session))
+        const snap = getSnapshot(session)
+        const write = snapshotWrites.get(session)
+        writeSessionSnapshot(snap, !(write?.landed && write.snap === snap))
       } catch {
         // nothing useful left to do with it
       }

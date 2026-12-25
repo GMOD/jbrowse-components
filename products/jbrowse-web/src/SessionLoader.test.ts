@@ -769,7 +769,7 @@ describe('crash recovery', () => {
       CRASHED,
       'http://localhost/config.json',
     )
-    expect(readSessionFromStorage('abc')).toEqual(CRASHED)
+    expect(readSessionFromStorage('abc')?.snapshot).toEqual(CRASHED)
     expect(loader.sessionSource).toEqual({ type: 'default' })
     expect(readCrashedSession()).toBeUndefined()
     // and the URL stops pointing at it, or the next reload restores it with
@@ -798,7 +798,7 @@ describe('readSessionFromStorage', () => {
     expect(readSessionFromStorage('mine')).toBeUndefined()
     const session = { id: 'mine', name: 'Test' }
     sessionStorage.setItem('current', JSON.stringify({ session }))
-    expect(readSessionFromStorage('mine')).toEqual(session)
+    expect(readSessionFromStorage('mine')?.snapshot).toEqual(session)
     expect(readSessionFromStorage('other')).toBeUndefined()
   })
 })

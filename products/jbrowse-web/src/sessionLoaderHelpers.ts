@@ -59,14 +59,30 @@ export async function loadPluginRecords(defs: PluginDefinition[]) {
   return { records, failures: [...unresolved, ...failures] }
 }
 
-export function readSessionFromStorage(query: string) {
+/** This tab's own copy of a session, as persistence.ts writes it */
+export interface TabCopy {
+  snapshot: Snap
+  /** an invalid date, which compares as neither older nor newer, if not recorded */
+  takenAt: Date
+  /** whether it holds changes the database never got */
+  unsaved: boolean
+}
+
+export function readSessionFromStorage(query: string): TabCopy | undefined {
   try {
     const str = sessionStorage.getItem('current')
     if (str) {
       const parsed: unknown = JSON.parse(str)
-      const snap = isObject(parsed) ? parsed.session : undefined
-      if (isObject(snap) && query === snap.id) {
-        return snap
+      if (
+        isObject(parsed) &&
+        isObject(parsed.session) &&
+        query === parsed.session.id
+      ) {
+        return {
+          snapshot: parsed.session,
+          takenAt: new Date(String(parsed.createdAt)),
+          unsaved: parsed.unsaved === true,
+        }
       }
     }
   } catch (e) {
@@ -85,11 +101,10 @@ export async function readSessionFromIDB(query: string) {
   }
 }
 
-/** The config a saved session is recorded under, or undefined with no record */
-export async function readSessionConfigKey(id: string) {
+export async function readSessionMetadata(id: string) {
   try {
     const db = await getSessionDB()
-    return (await db?.get('metadata', id))?.configPath
+    return await db?.get('metadata', id)
   } catch (e) {
     console.error(e)
     return undefined
@@ -121,7 +136,7 @@ export async function writeSessionToIDB(snap: Snap, configPath: string) {
       await upsertSessionRows(
         db,
         { ...snap, id, name },
-        { id, name, configPath, edited: true },
+        { id, name, configPath, edited: true, takenAt: new Date() },
       )
       return true
     }
