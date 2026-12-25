@@ -7,12 +7,9 @@ guide_category: Track types
 ---
 
 A track's appearance is set by a few objects that mean the same thing on every
-track type. `encoding.color` sets how features are colored, `encoding.y` how a
-value is plotted, `facet` how features split into sections, `rows` how a row
-display orders and labels its rows, and `filter` which features are drawn. They
-follow the grammar of graphics as Vega-Lite spells it, so a color written for a
-gene track is written the same way for reads or variants, and the track menu,
-the legend, "Edit plot..." and a share link all read and write the same object.
+track type, so a color for a gene track is written the same way for reads or
+variants. They follow the grammar of graphics as Vega-Lite spells it. The track
+menu, **Edit plot...** and a share link read and write the same objects.
 
 | Setting          | Says                                                                         |
 | ---------------- | ---------------------------------------------------------------------------- |
@@ -23,11 +20,11 @@ the legend, "Edit plot..." and a share link all read and write the same object.
 | `filter`         | a list of tests on fields; a feature failing any test is not drawn           |
 | `marks`          | on the [mark display](/docs/config_guides/mark_display), the layers it draws |
 
-Not every display takes every one, so each section below ends with a table of
-the displays that take its setting. A dotted setting such as `ribbons.filter`
-belongs to one part of a display. Each display's page in the
-[config reference](/docs/config) describes the members, and each layer in
-`marks` takes its own `encoding` and `filter`.
+- Each section below ends with a table of the displays that take its setting. A
+  dotted setting such as `ribbons.filter` belongs to one part of a display
+- Each display's page in the [config reference](/docs/config) describes the
+  members
+- Each layer in `marks` takes its own `encoding` and `filter`
 
 Synteny drawn between or around genomes is the exception: the
 [linear synteny](/docs/urlparams#linear-synteny-view-properties),
@@ -38,13 +35,18 @@ and apply them to their synteny tracks.
 
 ## Color
 
-`encoding.color` is in one of three states. Unset, the track paints its own
-default. A `value` paints every feature one color; on the mark display a `name`
-beside it gives that color an entry in the key, and marks sharing a name share
-the entry. A `field` paints each feature by its value through a `scale`, and the
-track's key comes from the same object, under its `legend`. A bare field name is
-short for `{ "field": … }`. The same threshold object applies to mapping quality
-on reads and to score on genes:
+`encoding.color` is in one of three states:
+
+- **Unset**, the track paints its default color
+- **A `value`**, `{ "value": "steelblue" }`, paints every feature one color. On
+  the mark display a `name` beside it adds an entry to the key, and marks
+  sharing a name share the entry
+- **A `field`** paints each feature by its value through a `scale`, and the key
+  comes from the same object, under its `legend`. A bare field name is short for
+  `{ "field": … }`
+
+The same threshold object applies to mapping quality on reads and to score on
+genes:
 
 ```json addtrack
 {
@@ -121,12 +123,21 @@ file's own colors) are in the [cookbook](/docs/cookbook#colors).
 
 ## Value scale
 
-`encoding.y.scale` sets how a plotted value maps to height: its `type`
-(`linear`, `log` or `symlog`), and `domainMin` and `domainMax` to pin its ends,
-which otherwise follow the loaded data. Tracks giving the same name in `share`
-autoscale on one axis. A display has one value scale, shared by everything it
-plots and read by its axis. [](/docs/config_guides/quantitative_track) covers it
-in full.
+`encoding.y.scale` sets how a plotted value maps to height. A display has one
+value scale, shared by everything it plots:
+
+- **`type`** is `linear`, `log` or `symlog`
+- **`domainMin`** and **`domainMax`** pin its ends, which otherwise follow the
+  values on screen
+- **`share`** is a name, and tracks giving the same one autoscale on one axis
+
+```json
+"displayDefaults": {
+  "encoding": { "y": { "scale": { "type": "log", "domainMin": 1 } } }
+}
+```
+
+[](/docs/config_guides/quantitative_track) has more, including reference lines.
 
 Where `encoding.y` takes `field` alone, it names the plotted value and has no
 scale or axis to set.
@@ -151,9 +162,16 @@ scale or axis to set.
 ## Facet
 
 `facet` names the field whose values split features into sections, and its
-`sort` list names the sections that stack first. A `sort` orders sections and
-never creates them. On a row display the field is a row attribute, such as a
-sample sheet's `population`, and each section is a band of rows.
+`sort` lists the sections that stack first:
+
+```json
+"displayDefaults": {
+  "facet": { "field": "strand", "sort": ["-1", "1"] }
+}
+```
+
+On a row display the field is a row attribute, such as a sample sheet's
+`population`, and each section is a band of rows.
 [](/docs/config_guides/grouping_and_ordering) works it through on gene,
 alignments, variant and synteny tracks.
 
@@ -176,13 +194,20 @@ alignments, variant and synteny tracks.
 ## Rows
 
 A row display, such as a multi-sample variant track or a multi-signal
-quantitative track, describes its rows in one `rows` object: the `field` that
-names them, their `sort`, their `labels`, a clustering `tree` and a row `color`
-read off sample metadata. On the variant and mark displays, where rows scroll,
-`step` sets the row height or `"fit"`. The
-[variant track guide](/docs/config_guides/variant_track) shows rows read from a
-sample sheet. A multi-way synteny track's rows are lanes, which have no
-clustering tree or row `color`.
+quantitative track, describes its rows in one `rows` object:
+
+- **`field`** names what each row is, `sort` orders the rows and `labels`
+  renames them
+- **`color`** maps a column of the sample metadata to row colors, as the
+  [variant track guide](/docs/config_guides/variant_track#auto-coloring-samples-by-metadata)
+  shows
+- **`tree`** draws a dendrogram beside them, from a clustering run or a Newick
+  string you write
+- **`step`** is the row height in px, or `"fit"`, on the displays whose rows
+  scroll
+
+A multi-way synteny track's rows are lanes, which take a species `tree` and have
+no row `color`.
 
 <!-- BEGIN GENERATED SHARED_SETTING rows -->
 
@@ -254,11 +279,10 @@ a cell's `observed` count, and on its `control` count while the color field is
 
 ## Editing the settings in the app
 
-The track menu's **Advanced → Edit plot...** shows a track's grammar settings as
-JSON, the same objects a config writes, with worked examples to start from. The
-**Color by** and **Group by** menus write the same `encoding.color` and `facet`
-objects, so an edit made from a menu reads back in Edit plot, is kept across a
-reload and included in a share link.
+The track menu's **Advanced → Edit plot...** shows a track's settings as JSON,
+the same objects a config writes, with worked examples to start from. The
+**Color by** and **Group by** menus write the same objects, so an edit made from
+a menu can be copied from Edit plot into a config.
 
 ## For plugin developers
 
