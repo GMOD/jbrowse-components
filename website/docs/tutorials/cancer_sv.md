@@ -385,6 +385,11 @@ bedGraphToBigWig cov.bg hg38.chrom.sizes COLO829_tumor.coverage.bw
 }
 ```
 
+Open `chr3:20,000,000-30,000,000`. The der(3) junctions, at 25.36 Mb, are inside
+a stretch of raised depth from about 24.5 to 26.6 Mb. The depth before that
+stretch is about half the depth after it, so the tumor has also lost copies of
+the end of this arm.
+
 ## Reproduce it end to end
 
 [`scripts/build_cancer_sv_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cancer_sv_demo.sh)
