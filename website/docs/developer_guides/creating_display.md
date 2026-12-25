@@ -7,19 +7,55 @@ guide_category: Plugins
 sidebar_label: Tracks and displays
 ---
 
-A new way to visualize data in an existing view is a display type; a track type
-is a new conceptual category of track.
-
-A track owns the high-level identity (an ID, a name, a default set of displays);
-a display shows that track inside a particular view and owns the drawing.
+For a plugin author deciding how to draw data in a view that already exists. A
+track holds the identity (an ID, a name, an adapter), and a display draws that
+track inside one kind of view.
 
 ```text
 Track  ─owns→  Display(s)  ─draw→  canvas
 ```
 
-A track holds little beyond its identity. The table lists every in-tree
-registration and the view each display renders in; `SyntenyTrack` and
-`VariantTrack` are the two that reach past `LinearGenomeView`:
+## Which route to take
+
+Take the first one that draws your data:
+
+| Your data needs                                     | Write                                                                                                               | Plugin |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------ |
+| a field drawn as a bar, point, line, box or label   | [a `marks` config](/docs/config_guides/mark_display) on `LinearMarkDisplay`                                         | no     |
+| a file format JBrowse does not read                 | [an adapter](/docs/developer_guides/creating_adapter), drawn by the displays already there                          | yes    |
+| a menu item or setting on a display that exists     | [`addDisplayMenuItems` or `extendDisplayType`](/docs/developer_guides/extension_points#core-extendpluggableelement) | yes    |
+| a payload or layout the mark display cannot express | [a display over a library shape](/docs/developer_guides/plotting_features)                                          | yes    |
+| a drawing no library shape makes                    | [a Canvas2D draw function](/docs/developer_guides/plotting_features#drawing-no-library-shape-fits)                  | yes    |
+| that drawing, past about 100,000 features a frame   | [a shape with its own shader](/docs/developer_guides/creating_gpu_display)                                          | yes    |
+
+## When to add a custom display type
+
+- Drawing chrome over the rendered content, such as a y-axis or soft-clip
+  indicators
+- Adding settings, and the track-menu items that change them, for a drawing of
+  your own
+- Opening a [custom widget](/docs/developer_guides/creating_widget) on a feature
+  click, as `VariantFeatureWidget` does
+- Bundling a specific adapter with drawing code tuned for it. The generic
+  pairing a plugin skips here is `FeatureTrack` with `LinearBasicDisplay`.
+
+A display's component builds its rendering backend itself. Plugins do not
+register one.
+
+## When to add a track type
+
+Add a track type only for a new conceptual category of track, a config schema
+for that category, or behavior several displays share. Register it with
+`pluginManager.addTrackType(...)`, reusing the base track config schema.
+
+Every track gets each display registered for its type, except a display whose
+`adapterCapabilities` name a
+[capability](/docs/developer_guides/creating_adapter) the track's adapter lacks.
+The pangenome graph display, for one, declares
+`adapterCapabilities: ['getSubgraph']`, so other tracks' **Display types** menu
+does not offer it. A config that names the display keeps it.
+
+The in-tree registrations, and the view each display renders in:
 
 <!-- BEGIN GENERATED DISPLAY_VIEW_TYPES -->
 
@@ -57,43 +93,10 @@ registration and the view each display renders in; `SyntenyTrack` and
 
 <!-- END GENERATED DISPLAY_VIEW_TYPES -->
 
-Add a track type only when you need a new conceptual track category, a custom
-config schema for that category, or behavior shared across multiple displays.
-Register it with `pluginManager.addTrackType(...)`, reusing the base track
-config schema.
-
-Every track is given each display registered for its type. A display that can
-draw from only some adapters declares the adapter
-[capabilities](/docs/developer_guides/creating_adapter) it needs, as the
-pangenome graph display does with `adapterCapabilities: ['getSubgraph']`, and a
-track whose adapter lacks one is not given it, so its **Display types** menu
-does not offer it. A config that names the display keeps it.
-
-## When to add a custom display type
-
-- Drawing chrome over the rendered content (e.g. the Y-scale axis in wiggle
-  tracks, soft-clip indicators in alignments)
-- Adding track-menu items that toggle display-only state (e.g. "Show soft
-  clipping", "Modifications")
-- Wiring a [custom widget](/docs/developer_guides/creating_widget) into feature
-  clicks (e.g. `VariantFeatureWidget`)
-- Bundling a specific adapter with drawing code tuned for it, so users get the
-  right combination by default. The generic pairing a plugin skips here is
-  `FeatureTrack` with `LinearBasicDisplay`.
-
-The display owns view-specific state, menu items, overlays, and the drawing
-itself. A rendering backend is built, never registered: the plugin ABI has no
-rendering-backend element type, so the display declares what it draws as a mark
-list and its component calls `createMarkBackend`, which walks the WebGPU →
-WebGL2 → Canvas2D ladder over that list — or `createCanvas2DBackend` for a
-drawing that is not instances of a shape. Per-base text over marks, such as the
-reference sequence's letters, is an `OverlayCanvas` beside the backend.
-
 ## Display foundations
 
-LGV (LinearGenomeView) displays compose one **foundation mixin** on
-`BaseDisplay`, all sharing `baseLinearDisplayConfigSchema`. The foundation sets
-how the display _fetches_; how it _renders_ is a separate axis on top.
+Displays of the linear genome view compose one **foundation mixin** on
+`BaseDisplay`. It sets how the display _fetches_:
 
 <!-- BEGIN GENERATED DISPLAY_FOUNDATIONS -->
 
@@ -106,24 +109,18 @@ how the display _fetches_; how it _renders_ is a separate axis on top.
 
 <!-- END GENERATED DISPLAY_FOUNDATIONS -->
 
-The two walkthroughs below use `MultiRegionDisplayMixin`, the common case. The
-[architecture spec](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#display-stacks)
-goes further into why fetch and render are split.
+The walkthroughs below use `MultiRegionDisplayMixin`, the common case.
 
-If your display holds onto what the pointer is over, read
-[the hover rules](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#a-stored-hover-is-a-volatile-the-viewport-can-invalidate)
-first: a zoom, a side-scroll, an internal scroll and the region-too-large banner
-all move content under a stationary cursor without firing a pointer event, so a
-stored hit keeps naming the content that was there before.
+A display that stores what the pointer is over should store it through
+`StoredHoverMixin`, which clears it when a zoom, a scroll or the too-large
+banner moves the content under a still cursor.
 
 ## Cross-cutting mixins
 
-These mixins are independent of the foundation; compose any of them on top of
-whichever one you picked. Each is one mixin with one overridable hook, and
-composing it **is** the opt-in: a display that never overrides the hook gets the
-default. Reach for one before writing the behavior yourself; **Composed by** is
-read off the `types.compose(...)` calls, so it also shows whether anything else
-already does this.
+These add one behavior each to whichever foundation you picked. Composing one
+turns the behavior on, and you override a hook to change its default. Look here
+before writing the behavior yourself; **Composed by** lists displays to copy
+from.
 
 <!-- BEGIN GENERATED CROSS_CUTTING_MIXINS -->
 
@@ -153,24 +150,22 @@ or the other, never both.
 
 ## Walkthroughs
 
-Two end-to-end guides build the same display, differing only in whether the
-display writes a custom shape. Start with the first:
+Two guides build the same display. Start with the first:
 
-- [](/docs/developer_guides/plotting_features) - fetch in a worker, declare a
-  mark over a shared shape. Most displays stop here.
-- [](/docs/developer_guides/creating_gpu_display) - the same display over a
-  custom shape: a `.slang`, a uniform write, a painter and a hit test.
+- [](/docs/developer_guides/plotting_features) - fetch in a worker, declare what
+  to draw. Most displays stop here.
+- [](/docs/developer_guides/creating_gpu_display) - write the shape it draws: a
+  shader, a uniform write, a painter and a hit test.
 
-Each walkthrough is a build-step plugin;
-[](/docs/developer_guides/simple_plugin) covers the scaffold and build setup
-they assume.
+Both are build-step plugins; [](/docs/developer_guides/simple_plugin) covers the
+scaffold.
 
-For a worked in-tree display, read `plugins/wiggle/src/LinearWiggleDisplay` for
-an overlay drawn over rendered content, or
-`plugins/alignments/src/LinearAlignmentsDisplay` for many toggleable menu items
-and a custom feature widget.
+In the source tree, read `plugins/wiggle/src/LinearWiggleDisplay` for an overlay
+drawn over rendered content, or `plugins/alignments/src/LinearAlignmentsDisplay`
+for many toggleable menu items and a custom feature widget.
 
 ## See also
 
 - [](/docs/developer_guides/data_fetching)
 - [](/docs/developer_guides/svg_export)
+- [Architecture spec: display stacks](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#display-stacks)
