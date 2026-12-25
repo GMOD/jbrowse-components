@@ -30,7 +30,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes"
         }
       },
@@ -80,7 +80,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/panTro6/bigZips/panTro6.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/panTro6/bigZips/panTro6.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/panTro6/panTro6.chrom.sizes"
         }
       },
@@ -130,7 +130,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/gorGor6/bigZips/gorGor6.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/gorGor6/bigZips/gorGor6.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/gorGor6/gorGor6.chrom.sizes"
         }
       },
@@ -174,7 +174,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/ponAbe3/bigZips/ponAbe3.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/ponAbe3/bigZips/ponAbe3.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/ponAbe3/ponAbe3.chrom.sizes"
         }
       },
@@ -218,7 +218,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/rheMac10/bigZips/rheMac10.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/rheMac10/bigZips/rheMac10.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/rheMac10/rheMac10.chrom.sizes"
         }
       },
@@ -268,7 +268,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/calJac4/bigZips/calJac4.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/calJac4/bigZips/calJac4.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/calJac4/calJac4.chrom.sizes"
         }
       },
@@ -318,7 +318,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/mm39/mm39.chrom.sizes"
         }
       },
@@ -368,7 +368,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam6/bigZips/canFam6.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam6/bigZips/canFam6.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/canFam6/canFam6.chrom.sizes"
         }
       },
@@ -412,7 +412,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/bosTau9/bosTau9.chrom.sizes"
         }
       },

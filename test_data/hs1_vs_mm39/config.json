@@ -8,10 +8,10 @@
         "adapter": {
           "type": "TwoBitAdapter",
           "twoBitLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.2bit"
           },
           "chromSizesLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.chrom.sizes.txt"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chrom.sizes.txt"
           }
         }
       },
@@ -19,7 +19,7 @@
         "adapter": {
           "type": "RefNameAliasAdapter",
           "location": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.chromAlias.txt",
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chromAlias.txt",
             "locationType": "UriLocation"
           }
         }
@@ -33,10 +33,10 @@
         "adapter": {
           "type": "TwoBitAdapter",
           "twoBitLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.2bit"
           },
           "chromSizesLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.chrom.sizes"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.chrom.sizes"
           }
         }
       }
@@ -96,7 +96,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hs1/bbi/ncbiRefSeq.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hs1/bbi/ncbiRefSeq.bb",
           "locationType": "UriLocation"
         }
       },
@@ -109,7 +109,7 @@
       "adapter": {
         "type": "ChainAdapter",
         "chainLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/liftOver/hs1ToMm39.over.chain.gz",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/liftOver/hs1ToMm39.over.chain.gz",
           "locationType": "UriLocation"
         },
         "targetAssembly": "hs1",

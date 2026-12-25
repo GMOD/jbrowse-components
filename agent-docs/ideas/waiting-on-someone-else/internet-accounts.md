@@ -17,13 +17,10 @@ crypto. Not release-blocking.
   headers on the RPC envelope and keep only `internetAccountId` on the location.
   Do not copy `blobMap`'s shape: it is a module global the worker replaces per
   call, and a credential should not outlive its call. MST drops unknown
-  snapshot properties, so removing the location slot fails no old session. Waits
-  on move 2, since Dropbox and Drive need more than headers.
-- **Move 2: Dropbox's and Drive's protocol rewriting becomes a location
-  handler.** The accounts stay: each browses its provider from the add-track
-  form with its own token or client id, and the five config type names are in
-  user configs and docs. Their `validateToken` probes are cheaper than a HEAD,
-  so `validateTokenWithProbe` shrinks and stays.
+  snapshot properties, so removing the location slot fails no old session.
+- **Move 2 is settled**: Drive and Dropbox left core (ADR-307). An account from
+  a plugin may still rewrite requests in `getFetcher`, so move 1 has to carry
+  more than headers for one.
 - **Move 3: the HTTP Basic 401 retry stops being an account.** On
   `AuthNeededError`: prompt, store under the origin, retry.
   `findAppropriateInternetAccount` also calls `createEphemeralInternetAccount`,

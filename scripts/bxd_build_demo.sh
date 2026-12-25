@@ -105,7 +105,7 @@ cat > "$APP"/config.json <<'JSON'
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/mm10/bigZips/latest/mm10.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm10/bigZips/latest/mm10.chromAlias.txt"
         }
       },
       "cytobands": {

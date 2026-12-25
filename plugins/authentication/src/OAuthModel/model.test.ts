@@ -186,9 +186,6 @@ test('the authorization request carries a generated state and no provider-specif
   // the config leaves `state` empty, so the flow mints a nonce rather than
   // shipping the redirect's CSRF check turned off
   expect(state).toMatch(/^[\w-]{16,}$/)
-  // token_access_type is Dropbox's spelling of offline access and lives on the
-  // Dropbox account now, not on every OAuth request
-  expect(url.searchParams.has('token_access_type')).toBe(false)
 
   window.dispatchEvent(
     new MessageEvent('message', {
@@ -389,7 +386,7 @@ test('a 401 with no refresh token surfaces the validation error', async () => {
 })
 
 // An account with no refresh token to fall back on — which is every account
-// using the implicit flow, Google Drive included — used to keep the dead token
+// using the implicit flow — used to keep the dead token
 // cached, so it threw the same error on every later request and never asked the
 // user to log in again
 test('a token that fails validation is dropped, so the next read re-prompts', async () => {

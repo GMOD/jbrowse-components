@@ -218,7 +218,7 @@ function scanImports(path: string, lines: string[]): Problem[] {
 }
 
 // The source a specifier resolves to, or undefined for one this workspace does
-// not hold.
+// not hold or whose package has no exports map, which goes unchecked.
 function importedSource(specifier: string) {
   const m = /^(@[^/]+\/[^/]+)(\/.*)?$/.exec(specifier)
   const pkg = m ? packages.get(m[1]!) : undefined

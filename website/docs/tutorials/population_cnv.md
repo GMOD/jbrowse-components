@@ -37,7 +37,7 @@ conda install -c bioconda -c conda-forge samtools nodejs \
   ucsc-bedgraphtobigwig
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 ```
 

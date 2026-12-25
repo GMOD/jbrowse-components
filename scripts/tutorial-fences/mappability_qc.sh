@@ -39,7 +39,7 @@ check_umap() {
   python3 - >expected <<'PY'
 import pyBigWig
 
-bw = pyBigWig.open("https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw")
+bw = pyBigWig.open("https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw")
 values = bw.values("chr5", 70924940, 70953012)
 print(f"{100 * sum(v == v for v in values) / len(values):.1f}% has a value")
 PY

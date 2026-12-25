@@ -81,7 +81,7 @@ cd "$OUTDIR"
 APP=jbrowse2
 
 HUB=https://jbrowse.org/ucsc/hg38
-UCSC=https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips
 
 # ── Inputs ──────────────────────────────────────────────────────────────────
 # UCSC's RepeatMasker table is a bgzipped BED whose header line names its

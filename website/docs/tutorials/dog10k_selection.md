@@ -74,11 +74,11 @@ The tracks name `UU_Cfam_GSD_1.0`, the Dog10K reference. The alias file maps its
   "sequence": {
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit"
     }
   },
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
   }
 }
 ```

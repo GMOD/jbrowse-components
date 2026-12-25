@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1223)
+# model members with no description (1212)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -388,10 +388,6 @@ DrawerWidgetSessionMixin.showWidgetDrawer
 DrawerWidgetSessionMixin.updateDrawerWidth
 DrawerWidgetSessionMixin.visibleWidget
 DrawerWidgetSessionMixin.widgets
-DropboxOAuthInternetAccount.dropboxConf
-DropboxOAuthInternetAccount.getFetcher
-DropboxOAuthInternetAccount.selectorLabel
-DropboxOAuthInternetAccount.validateToken
 EmbeddedRootModel.adminMode
 EmbeddedRootModel.assemblyManager
 EmbeddedRootModel.config
@@ -410,13 +406,6 @@ FeatureGateMixin.densityTooLarge
 FeatureGateMixin.observedMaxDensity
 FeatureGateMixin.setDensityStats
 FetchMixin.setError
-GoogleDriveOAuthInternetAccount.apiKey
-GoogleDriveOAuthInternetAccount.appId
-GoogleDriveOAuthInternetAccount.getFetcher
-GoogleDriveOAuthInternetAccount.googleDriveConf
-GoogleDriveOAuthInternetAccount.openLocation
-GoogleDriveOAuthInternetAccount.selectorLabel
-GoogleDriveOAuthInternetAccount.validateToken
 GridBookmarkWidgetModel.importHighlights
 GridBookmarkWidgetModel.recolorSelectedHighlights
 GridBookmarkWidgetModel.removeSelectedHighlights

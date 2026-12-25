@@ -14,7 +14,7 @@ slice_fragments() {
       chr2:86780000-86820000 chr11:60450000-60490000 KI270728.1
   ) | bgzip >fragments.tsv.gz
   curl -fsS "$DEMOS/alphagenome2_singlecell/pbmc_multiome/cells.tsv" -o cells.tsv
-  curl -fsSO https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+  curl -fsSO https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
 }
 
 check_rna_bam() {

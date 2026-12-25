@@ -1,8 +1,8 @@
 ---
 title: Authentication for data on another server
 description:
-  Configuring internetAccounts so JBrowse can read files that another server,
-  Dropbox or Google Drive keeps behind a login, and reading private S3 objects
+  Configuring internetAccounts so JBrowse can read files that another server
+  keeps behind a login, and reading private S3 objects
 guide_category: Deployment
 ---
 
@@ -11,15 +11,15 @@ login or a token, and send it with each request for a data file. It is for data
 that JBrowse cannot be served beside. JBrowse forwards a credential the user
 already has and grants no access on its own.
 
-| Your data is                               | Use                                                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| on a server that can hold JBrowse too      | [](/docs/config_guides/behind_a_login), which covers JBrowse and the data with no config entry      |
-| on another server that asks for a password | [an HTTP Basic account](#internet-accounts)                                                         |
-| behind an OAuth 2.0 login                  | [an OAuth account](#oauth)                                                                          |
-| in Google Drive or Dropbox                 | [its OAuth account](#oauth), with an optional [file picker](#google-drive-and-dropbox-file-pickers) |
-| behind a token or an API key               | [an external token account](#external-token)                                                        |
-| in a private S3 bucket                     | [presigned URLs or a plugin](#private-files-in-s3)                                                  |
-| on your own computer                       | [JBrowse Desktop](/docs/quickstart_desktop), which opens the files with nothing published           |
+| Your data is                               | Use                                                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| on a server that can hold JBrowse too      | [](/docs/config_guides/behind_a_login), which covers JBrowse and the data with no config entry |
+| on another server that asks for a password | [an HTTP Basic account](#internet-accounts)                                                    |
+| behind an OAuth 2.0 login                  | [an OAuth account](#oauth)                                                                     |
+| in Google Drive or Dropbox                 | [the folder its desktop app syncs](#google-drive-and-dropbox)                                  |
+| behind a token or an API key               | [an external token account](#external-token)                                                   |
+| in a private S3 bucket                     | [presigned URLs or a plugin](#private-files-in-s3)                                             |
+| on your own computer                       | [JBrowse Desktop](/docs/quickstart_desktop), which opens the files with nothing published      |
 
 ## Internet accounts
 
@@ -41,13 +41,11 @@ is:
 }
 ```
 
-| Type                                             | Use for                                                    |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| [](/docs/config/httpbasicinternetaccount)        | A server behind HTTP Basic auth (username + password)      |
-| [](/docs/config/oauthinternetaccount)            | Any OAuth 2.0 provider, configured with your own endpoints |
-| [](/docs/config/dropboxoauthinternetaccount)     | Dropbox, with the endpoints pre-filled                     |
-| [](/docs/config/googledriveoauthinternetaccount) | Google Drive, with the endpoints pre-filled                |
-| [](/docs/config/externaltokeninternetaccount)    | A token the user pastes in, or that your portal hands over |
+| Type                                          | Use for                                                    |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| [](/docs/config/httpbasicinternetaccount)     | A server behind HTTP Basic auth (username + password)      |
+| [](/docs/config/oauthinternetaccount)         | Any OAuth 2.0 provider, configured with your own endpoints |
+| [](/docs/config/externaltokeninternetaccount) | A token the user pastes in, or that your portal hands over |
 
 Every type has the [](/docs/config/baseinternetaccount) slots:
 `internetAccountId`, `name`, `description`, `domains`, and the
@@ -198,19 +196,12 @@ makes the account again only when all of these hold:
 
 ## OAuth
 
-Dropbox and Google Drive have their endpoints built in and need only a
-`clientId` registered with the provider. Any other provider uses the generic
-`OAuthInternetAccount` with its endpoints supplied:
+An `OAuthInternetAccount` takes the provider's endpoints and the `clientId` you
+registered with it:
 
 ```json
 {
   "internetAccounts": [
-    {
-      "type": "DropboxOAuthInternetAccount",
-      "internetAccountId": "dropboxOAuth",
-      "name": "Dropbox",
-      "clientId": "your-dropbox-client-id"
-    },
     {
       "type": "OAuthInternetAccount",
       "internetAccountId": "myOAuth",
@@ -235,64 +226,17 @@ Dropbox and Google Drive have their endpoints built in and need only a
 [](/docs/config/oauthinternetaccount) lists `scopes`, `responseType` and the
 rest.
 
-### Google Drive and Dropbox file pickers
+### Google Drive and Dropbox
 
-On the web, both accounts can add a button under the share-link box in the Add
-Track form that opens the provider's own file picker. JBrowse Desktop shows
-neither button. There, open the files from the folder the Google Drive or
-Dropbox desktop app keeps in sync.
+JBrowse 5 has no Google Drive or Dropbox login. Let the provider's desktop app
+sync the folder, and open the files from it in
+[JBrowse Desktop](/docs/quickstart_desktop).
 
-**Google Drive** shows **Browse Google Drive** once
-[`apiKey`](/docs/config/googledriveoauthinternetaccount/#slot-apikey) and
-[`appId`](/docs/config/googledriveoauthinternetaccount/#slot-appid) are set:
-
-```json
-{
-  "internetAccounts": [
-    {
-      "type": "GoogleDriveOAuthInternetAccount",
-      "internetAccountId": "googleDriveOAuth",
-      "name": "Google Drive",
-      "clientId": "your-client-id.apps.googleusercontent.com",
-      "scopes": "https://www.googleapis.com/auth/drive.file",
-      "apiKey": "your-browser-api-key",
-      "appId": "your-cloud-project-number"
-    }
-  ]
-}
-```
-
-The `drive.file` scope reads only the files a user picks, so a pasted share link
-or a shared session opens a file only after that reader has picked it too.
-Google classes the scope as non-sensitive, so the app needs none of the review
-and security assessment required for the default, the restricted
-`drive.readonly`.
-
-In the Google Cloud project that owns the client:
-
-- Enable the Google Picker API.
-- Make the OAuth client a web application, and list as a redirect URI every page
-  address JBrowse is opened at, origin and path: `https://example.org/jb/` and
-  `https://example.org/jb/index.html` are two entries.
-- Create a browser API key restricted to your site and to the Picker API. Google
-  designs a browser key to sit in page source, so it is the one key that belongs
-  in config.json.
-- On the consent screen, add the `drive.file` scope and publish the app. While
-  it is in testing, only listed test users can sign in, and their grants expire
-  after seven days.
-- `appId` is the project number, the digits that start the client ID.
-
-Google deletes an OAuth client that has gone six months without a sign-in, and
-emails the project owner 30 days before.
-
-**Dropbox** shows **Browse Dropbox** once
-[`chooser`](/docs/config/dropboxoauthinternetaccount/#slot-chooser) is `true`.
-It opens the Dropbox Chooser with the account's `clientId` as its app key:
-
-- List your site under "Chooser / Saver / Embedder domains" in the Dropbox app
-  console, or the Chooser does not work.
-- For a file with no shared link, the Chooser makes one with the user's default
-  link settings.
+A plugin can add a provider's login as
+[an account type of its own](/docs/developer_guides/pluggable_elements#other-elements-in-the-tree).
+A config that still names `DropboxOAuthInternetAccount` or
+`GoogleDriveOAuthInternetAccount` opens without that account unless a plugin
+provides the type.
 
 ## External token
 
@@ -389,9 +333,8 @@ Three rules either way:
   the presign call. config.json is public, and a static app has nowhere to keep
   a long-lived key. `validateToken` renews the credential before it lapses.
 - **Swap the URL inside the fetcher, never in the location.** The range cache
-  keys on the URL the file was opened with. `GoogleDriveOAuthModel` in the
-  JBrowse source does this. Cache presigned URLs per object with their expiry,
-  so a chunk fetch never signs a URL.
+  keys on the URL the file was opened with. Cache presigned URLs per object with
+  their expiry, so a chunk fetch never signs a URL.
 - **Treat a `403` as a possibly-stale signature** and retry once after
   refreshing, since a credential can lapse between two chunk fetches.
 

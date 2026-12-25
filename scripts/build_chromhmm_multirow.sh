@@ -41,7 +41,7 @@ APP=jbrowse2   # relative to $OUTDIR, so the [ -f ] guard resolves after the cd
 # case statement mapping filename to label, and domain typed out again in the
 # heredoc. A tenth file appearing upstream would have been pulled in by the
 # crawl with no label to give it.
-UCSC=http://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeBroadHmm
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeBroadHmm
 CELL_TYPES=(
   Gm12878:GM12878
   H1hesc:H1-hESC
@@ -108,7 +108,7 @@ string  cellType;    "ENCODE cell type — the multi-row partition / row"
 )
 AS
 [ -f hg19.chrom.sizes ] || {
-  wget -q -O hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes";
+  wget -q -O hg19.chrom.sizes.part "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.chrom.sizes";
     mv hg19.chrom.sizes.part hg19.chrom.sizes
 }
 bedToBigBed -type=bed8+2 -as=chromHmmMulti.as -tab \
@@ -118,7 +118,7 @@ bedToBigBed -type=bed8+2 -as=chromHmmMulti.as -tab \
 cp wgEncodeBroadHmm.multirow.bed.gz wgEncodeBroadHmm.multirow.bed.gz.csi "$APP"/
 
 # ── config.json: hg19 + the multi-row ChromHMM track ─────────────────────────
-# The assembly is sourced entirely from UCSC (hgdownload), the same host the
+# The assembly is sourced entirely from UCSC's Amazon bucket, the same host the
 # ENCODE segmentation BEDs came from, so the whole demo reads from one place.
 # Column names come from the BED's own defline, so the track says which of them
 # partitions the rows, and itemRgb paints each feature its state color. The
@@ -141,13 +141,13 @@ sed "s|\"@ROW_ORDER@\"|${ROW_ORDER%, }|" > "$APP"/config.json <<'JSON'
         "trackId": "hg19-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.2bit"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.chromAlias.txt"
         }
       }
     }

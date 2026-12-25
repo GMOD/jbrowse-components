@@ -21,21 +21,24 @@ the view, over the regions on screen, in R:
 library(ggjbrowse)
 
 locus <- "ctgA:1,001-9,000"
+width <- 1588
 
 # GFF3Tabix genes
 genes <- jbrowse_features("https://jbrowse.org/code/jb2/main/test_data/volvox/volvox.sort.gff3.gz",
   locus,
   display = list(heightMode = "fit", height = 100),
-  width = 1588)
+  width = width)
 
 # volvox-sorted.bam
 reads <- jbrowse_alignments("https://jbrowse.org/code/jb2/main/test_data/volvox/volvox-sorted.bam",
   locus,
-  display = list(color = list(field = "mapq")))
+  display = list(encoding = list(color = list(field = "mapq"))),
+  width = width)
 
 fig <- jbrowse_stack("GFF3Tabix genes" = genes,
   "volvox-sorted.bam" = reads)
 print(fig)
+ggplot2::ggsave("figure.png", fig, width = jbrowse_width(fig), height = jbrowse_height(fig))
 ```
 
 Each reader returns the tables its track draws, and every band is an ordinary

@@ -207,7 +207,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinvar/clinvarCnv.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinvar/clinvarCnv.bb",
           "locationType": "UriLocation"
         }
       }
@@ -221,7 +221,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinvar/clinvarMain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinvar/clinvarMain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -291,7 +291,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarCnv.bb",
           "locationType": "UriLocation"
         }
       }
@@ -305,7 +305,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -319,7 +319,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/mane/mane.1.0.bb",
           "locationType": "UriLocation"
         }
       }
@@ -333,7 +333,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gdcCancer/gdcCancer.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/gdcCancer/gdcCancer.bb",
           "locationType": "UriLocation"
         }
       }
@@ -398,26 +398,6 @@
   "defaultSession": {
     "name": "New Session"
   },
-  "internetAccounts": [
-    {
-      "type": "DropboxOAuthInternetAccount",
-      "internetAccountId": "dropboxOAuth",
-      "name": "Dropbox",
-      "description": "Account to access Dropbox files",
-      "clientId": "suazeideow0nxor",
-      "chooser": true
-    },
-    {
-      "type": "GoogleDriveOAuthInternetAccount",
-      "internetAccountId": "googleOAuth",
-      "name": "Google Drive",
-      "description": "Account to access Google Drive files",
-      "clientId": "109518325434-udfch80a0v70mgu65d5fejqsq5kvhm1b.apps.googleusercontent.com",
-      "scopes": "https://www.googleapis.com/auth/drive.file",
-      "apiKey": "AIzaSyA_2T5U34yz7_ZROQ8KTii9SNlxDyoqZak",
-      "appId": "109518325434"
-    }
-  ],
   "aggregateTextSearchAdapters": [
     {
       "type": "TrixTextSearchAdapter",

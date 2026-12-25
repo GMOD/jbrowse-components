@@ -205,13 +205,13 @@ cat > "$APP"/config.json <<'JSON'
         "trackId": "dm6-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.2bit"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.chromAlias.txt"
         }
       }
     }

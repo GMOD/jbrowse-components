@@ -20,7 +20,7 @@
             "organism": "Glycine_max_v4.0 Mar. 2021",
             "defaultPos": "NC_038254.2:19428756-19438756",
             "scientificName": "Glycine max",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/004/515/GCF_000004515.6/html/GCF_000004515.6_Glycine_max_v4.0.description.html\">html/GCF_000004515.6_Glycine_max_v4.0.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/004/515/GCF_000004515.6/html/GCF_000004515.6_Glycine_max_v4.0.description.html\">html/GCF_000004515.6_Glycine_max_v4.0.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/004/515/GCF_000004515.6",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/004/515/GCF_000004515.6",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/004/515/GCF_000004515.6",
@@ -30,15 +30,15 @@
         "trackId": "GCF_000004515.6-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/004/515/GCF_000004515.6/GCF_000004515.6.chromAlias.txt"
         }
       },
       "geneticCodes": {

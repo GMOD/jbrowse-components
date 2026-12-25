@@ -62,7 +62,7 @@ The chr9 and chr22 figures also show NCBI's MANE transcripts as the gene track:
 {
   "trackId": "mane_hg38",
   "name": "MANE 1.0",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/mane/mane.1.0.bb",
   "assemblyNames": ["hg38"]
 }
 ```

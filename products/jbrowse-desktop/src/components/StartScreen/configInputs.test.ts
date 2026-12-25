@@ -9,9 +9,9 @@ test('completeConfig supplies the list fields an input need not carry', () => {
 
 test('completeConfig dedupes internet accounts by id, keeping the first', () => {
   const account = {
-    type: 'DropboxOAuthInternetAccount',
-    internetAccountId: 'dropboxOAuth',
-    name: 'Our Dropbox',
+    type: 'OAuthInternetAccount',
+    internetAccountId: 'labOAuth',
+    name: 'Our lab',
     description: '',
   }
   const { internetAccounts } = completeConfig({

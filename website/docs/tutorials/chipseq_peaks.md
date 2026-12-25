@@ -33,7 +33,7 @@ conda install -c bioconda -c conda-forge htslib samtools bedtools macs3 \
   ucsc-bedgraphtobigwig nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 ```
 
@@ -65,7 +65,7 @@ Load hg38 and its RefSeq genes:
 ```json addassembly genome=hg38
 {
   "name": "hg38",
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+  "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
   "refNameAliases": {
     "uri": "https://jbrowse.org/ucsc/hg38/hg38.sequence_report.tsv"
   },
@@ -279,7 +279,7 @@ Check any peak you plan to follow up:
   stays in a knockout is not your protein.
 - **Is it on ENCODE's blacklist** of regions with high signal in every
   experiment? Open this file as a track:
-  `https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb`
+  `https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/encBlacklist.bb`
 - **Were the ChIP and its control aligned by one pipeline?** Where two aligners
   place reads differently, the difference looks like enrichment.
 

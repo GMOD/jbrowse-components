@@ -258,7 +258,7 @@ string  cellType;    "Epigenome name — the multi-row partition / row"
 )
 AS
 [ -f hg19.chrom.sizes ] || {
-  curl -sfL -o hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes";
+  curl -sfL -o hg19.chrom.sizes.part "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.chrom.sizes";
     mv hg19.chrom.sizes.part hg19.chrom.sizes
 }
 bedToBigBed -type=bed8+2 -as=roadmap.as -tab \
@@ -324,13 +324,13 @@ config = {
                 'trackId': 'hg19-ReferenceSequenceTrack',
                 'adapter': {
                     'type': 'TwoBitAdapter',
-                    'uri': 'https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit',
+                    'uri': 'https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.2bit',
                 },
             },
             'refNameAliases': {
                 'adapter': {
                     'type': 'RefNameAliasAdapter',
-                    'uri': 'https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chromAlias.txt',
+                    'uri': 'https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.chromAlias.txt',
                 }
             },
         }

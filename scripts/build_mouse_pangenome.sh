@@ -18,7 +18,7 @@
 # it is not what this builds on.
 #
 # 19 sequence sets, UCSC mm39 (GRCm39) as the backbone plus 18 inbred and
-# wild-derived strain assemblies, all fetched from UCSC hgdownload — the Mouse
+# wild-derived strain assemblies, all fetched from UCSC — the Mouse
 # Genomes Project / Ensembl strain assemblies as rehosted in GenArk. Cite the
 # assemblies, not this graph.
 #
@@ -80,25 +80,25 @@ CHROMS=(chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13
 # the graph's construction order and what SR records. Strain names become PanSN
 # sample prefixes, so no '#', '/' or whitespace.
 STRAINS=(
-  "mm39         https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz"
-  "C57BL_6J_T2T https://hgdownload.soe.ucsc.edu/hubs/GCA/964/188/535/GCA_964188535.1/GCA_964188535.1.fa.gz"
-  "CAST_EiJ_T2T https://hgdownload.soe.ucsc.edu/hubs/GCA/964/188/545/GCA_964188545.1/GCA_964188545.1.fa.gz"
-  "C57BL_6NJ    https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz"
-  "NZO_HlLtJ    https://hgdownload.soe.ucsc.edu/hubs/GCA/947/593/165/GCA_947593165.1/GCA_947593165.1.fa.gz"
-  "BALB_cJ      https://hgdownload.soe.ucsc.edu/hubs/GCA/921/997/145/GCA_921997145.2/GCA_921997145.2.fa.gz"
-  "FVB_NJ       https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/635/GCA_921998635.2/GCA_921998635.2.fa.gz"
-  "129S1_SvImJ  https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/555/GCA_921998555.2/GCA_921998555.2.fa.gz"
-  "C3H_HeJ      https://hgdownload.soe.ucsc.edu/hubs/GCA/921/997/125/GCA_921997125.2/GCA_921997125.2.fa.gz"
-  "AKR_J        https://hgdownload.soe.ucsc.edu/hubs/GCA/922/000/895/GCA_922000895.2/GCA_922000895.2.fa.gz"
-  "DBA_2J       https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/315/GCA_921998315.2/GCA_921998315.2.fa.gz"
-  "A_J          https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/355/GCA_921998355.2/GCA_921998355.2.fa.gz"
-  "LP_J         https://hgdownload.soe.ucsc.edu/hubs/GCA/947/599/735/GCA_947599735.1/GCA_947599735.1.fa.gz"
-  "NOD_ShiLtJ   https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/325/GCA_921998325.2/GCA_921998325.2.fa.gz"
-  "CBA_J        https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/905/GCA_921998905.2/GCA_921998905.2.fa.gz"
-  "CAST_EiJ     https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz"
-  "WSB_EiJ      https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/345/GCA_921998345.2/GCA_921998345.2.fa.gz"
-  "JF1_MsJ      https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/095/GCA_921999095.2/GCA_921999095.2.fa.gz"
-  "PWK_PhJ      https://hgdownload.soe.ucsc.edu/hubs/GCA/921/998/335/GCA_921998335.2/GCA_921998335.2.fa.gz"
+  "mm39         https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.fa.gz"
+  "C57BL_6J_T2T https://genome-browser.s3.amazonaws.com/hubs/GCA/964/188/535/GCA_964188535.1/GCA_964188535.1.fa.gz"
+  "CAST_EiJ_T2T https://genome-browser.s3.amazonaws.com/hubs/GCA/964/188/545/GCA_964188545.1/GCA_964188545.1.fa.gz"
+  "C57BL_6NJ    https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz"
+  "NZO_HlLtJ    https://genome-browser.s3.amazonaws.com/hubs/GCA/947/593/165/GCA_947593165.1/GCA_947593165.1.fa.gz"
+  "BALB_cJ      https://genome-browser.s3.amazonaws.com/hubs/GCA/921/997/145/GCA_921997145.2/GCA_921997145.2.fa.gz"
+  "FVB_NJ       https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/635/GCA_921998635.2/GCA_921998635.2.fa.gz"
+  "129S1_SvImJ  https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/555/GCA_921998555.2/GCA_921998555.2.fa.gz"
+  "C3H_HeJ      https://genome-browser.s3.amazonaws.com/hubs/GCA/921/997/125/GCA_921997125.2/GCA_921997125.2.fa.gz"
+  "AKR_J        https://genome-browser.s3.amazonaws.com/hubs/GCA/922/000/895/GCA_922000895.2/GCA_922000895.2.fa.gz"
+  "DBA_2J       https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/315/GCA_921998315.2/GCA_921998315.2.fa.gz"
+  "A_J          https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/355/GCA_921998355.2/GCA_921998355.2.fa.gz"
+  "LP_J         https://genome-browser.s3.amazonaws.com/hubs/GCA/947/599/735/GCA_947599735.1/GCA_947599735.1.fa.gz"
+  "NOD_ShiLtJ   https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/325/GCA_921998325.2/GCA_921998325.2.fa.gz"
+  "CBA_J        https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/905/GCA_921998905.2/GCA_921998905.2.fa.gz"
+  "CAST_EiJ     https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz"
+  "WSB_EiJ      https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/345/GCA_921998345.2/GCA_921998345.2.fa.gz"
+  "JF1_MsJ      https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/095/GCA_921999095.2/GCA_921999095.2.fa.gz"
+  "PWK_PhJ      https://genome-browser.s3.amazonaws.com/hubs/GCA/921/998/335/GCA_921998335.2/GCA_921998335.2.fa.gz"
 )
 ORDER=()
 for entry in "${STRAINS[@]}"; do ORDER+=("$(echo "$entry" | awk '{print $1}')"); done
@@ -125,10 +125,10 @@ for entry in "${STRAINS[@]}"; do
   esac
 done
 [ -s fasta/mm39.chrom.sizes ] || curl -fsSL --retry 5 -o fasta/mm39.chrom.sizes \
-  https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.chrom.sizes
+  https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.chrom.sizes
 
 echo "=== recompress to BGZF and index ==="
-# hgdownload serves plain gzip, which samtools faidx cannot seek into, and one
+# UCSC serves plain gzip, which samtools faidx cannot seek into, and one
 # sequence at a time is exactly what the next stage needs from a 2.7 GB file.
 for strain in "${ORDER[@]}"; do
   out="fasta/${strain}.bgz.fa.gz"

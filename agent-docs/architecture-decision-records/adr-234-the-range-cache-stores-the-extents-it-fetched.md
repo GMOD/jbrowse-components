@@ -32,8 +32,8 @@ of each design; the A and B simulators matched the real libraries byte for byte.
   under `MIN_REQUEST` (64 KiB) grows forward to it, and gaps within it of each
   other share one request.
 - 256 MiB of bytes per realm, LRU over pieces of at most 1 MiB.
-- A size a source states (a Content-Range total, a short body, `stat`, a
-  subclass's `recordSize`) replaces the last; a bare 416 only bounds it.
+- A size a source states (a Content-Range total, a short body, `stat`) replaces
+  the last; a bare 416 only bounds it.
 - Range-supporting servers only. A 200 to a range request is an error.
 
 Cold pass through the real parsers against a counting server, MB / requests:

@@ -22,7 +22,7 @@
 set -euo pipefail
 
 OUTDIR="${1:-mappability_qc_scan}"
-GBDB=https://hgdownload.soe.ucsc.edu/gbdb/hg38
+GBDB=https://genome-browser.s3.amazonaws.com/gbdb/hg38
 
 # The Umap k100 track: for each position, the fraction of overlapping 100-mers
 # that map uniquely. Positions where NO 100-mer is unique are absent from the

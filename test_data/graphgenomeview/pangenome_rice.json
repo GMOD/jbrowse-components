@@ -15,15 +15,15 @@
         "trackId": "GCF_034140825.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt"
         }
       }
     },
@@ -69,7 +69,7 @@
       "assemblyNames": ["GCF_034140825.1"],
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       }
     },

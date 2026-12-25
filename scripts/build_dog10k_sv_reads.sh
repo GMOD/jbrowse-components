@@ -52,7 +52,7 @@ cd "$OUTDIR/ref"
 # One chromosome at a time out of the remote 2bit (twoBitToFa reads only that
 # sequence's blocks), then its MD5 against the CRAM header's M5, so a
 # mismatched reference stops here rather than decoding wrong bases.
-TWOBIT=http://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+TWOBIT=https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit
 HEADER=$(samtools view -H "$CRAMS/CHIH000005.st.cram")
 for CHR in chr6 chr18 chr30; do
   [ -s "$CHR.fa" ] || twoBitToFa "$TWOBIT:$CHR" "$CHR.fa"

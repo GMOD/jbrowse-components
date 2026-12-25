@@ -1,0 +1,36 @@
+# UCSC's public Amazon bucket, asked daily for what this repo reads from it. The
+# demos, the docs' examples, the figures and the tutorial builds all fetch UCSC
+# data there, and it is UCSC's to move, close or stop refreshing.
+#
+# Its own job rather than a line in links.yml, whose sweep covers every host and
+# is red for somebody's outage most weeks.
+#
+# When it goes red, scripts/check-ucsc-mirror.ts names the way back.
+name: UCSC mirror canary
+
+on:
+  schedule:
+    - cron: '40 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: The bucket still serves what we read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      # install: false: the script needs node and git, nothing from node_modules
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - run: node scripts/check-ucsc-mirror.ts

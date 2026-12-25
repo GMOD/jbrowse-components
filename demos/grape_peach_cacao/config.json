@@ -20,7 +20,7 @@
             "organism": "ASM3070453v1 Aug. 2023",
             "defaultPos": "NC_081822.1:12228090-12238090",
             "scientificName": "Vitis vinifera",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/030/704/535/GCF_030704535.1/html/GCF_030704535.1_ASM3070453v1.description.html\">html/GCF_030704535.1_ASM3070453v1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/030/704/535/GCF_030704535.1/html/GCF_030704535.1_ASM3070453v1.description.html\">html/GCF_030704535.1_ASM3070453v1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/030/704/535/GCF_030704535.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/030/704/535/GCF_030704535.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/030/704/535/GCF_030704535.1"
@@ -29,15 +29,15 @@
         "trackId": "GCF_030704535.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/030/704/535/GCF_030704535.1/GCF_030704535.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -65,7 +65,7 @@
             "organism": "Prunus_persica_NCBIv2 Feb. 2017",
             "defaultPos": "NC_034009.1:15950402-15960402",
             "scientificName": "Prunus persica",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/html/GCF_000346465.2_Prunus_persica_NCBIv2.description.html\">html/GCF_000346465.2_Prunus_persica_NCBIv2.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/346/465/GCF_000346465.2/html/GCF_000346465.2_Prunus_persica_NCBIv2.description.html\">html/GCF_000346465.2_Prunus_persica_NCBIv2.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/346/465/GCF_000346465.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/346/465/GCF_000346465.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/346/465/GCF_000346465.2"
@@ -74,15 +74,15 @@
         "trackId": "GCF_000346465.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/346/465/GCF_000346465.2/GCF_000346465.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -110,7 +110,7 @@
             "organism": "Criollo_cocoa_genome_V2 Jul. 2016",
             "defaultPos": "NC_030851.1:13745480-13755480",
             "scientificName": "Theobroma cacao",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/208/745/GCF_000208745.1/html/GCF_000208745.1_Criollo_cocoa_genome_V2.description.html\">html/GCF_000208745.1_Criollo_cocoa_genome_V2.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/208/745/GCF_000208745.1/html/GCF_000208745.1_Criollo_cocoa_genome_V2.description.html\">html/GCF_000208745.1_Criollo_cocoa_genome_V2.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/208/745/GCF_000208745.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/208/745/GCF_000208745.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/208/745/GCF_000208745.1"
@@ -119,15 +119,15 @@
         "trackId": "GCF_000208745.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/208/745/GCF_000208745.1/GCF_000208745.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -155,7 +155,7 @@
             "organism": "TAIR10.1 Mar. 2018",
             "defaultPos": "NC_003070.9:10142557-10152557",
             "scientificName": "Arabidopsis thaliana",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/html/GCF_000001735.4_TAIR10.1.description.html\">html/GCF_000001735.4_TAIR10.1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/html/GCF_000001735.4_TAIR10.1.description.html\">html/GCF_000001735.4_TAIR10.1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/001/735/GCF_000001735.4"
@@ -164,15 +164,15 @@
         "trackId": "GCF_000001735.4-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -201,7 +201,7 @@
             "organism": "P.trichocarpa_v4.1 Oct. 2022",
             "defaultPos": "NC_037285.2:16596193-16606193",
             "scientificName": "Populus trichocarpa",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/html/GCF_000002775.5_P.trichocarpa_v4.1.description.html\">html/GCF_000002775.5_P.trichocarpa_v4.1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/002/775/GCF_000002775.5/html/GCF_000002775.5_P.trichocarpa_v4.1.description.html\">html/GCF_000002775.5_P.trichocarpa_v4.1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/002/775/GCF_000002775.5",
@@ -211,15 +211,15 @@
         "trackId": "GCF_000002775.5-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/002/775/GCF_000002775.5/GCF_000002775.5.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -248,7 +248,7 @@
             "organism": "SLM_r2.1 Sep. 2024",
             "defaultPos": "NC_090800.1:31569484-31579484",
             "scientificName": "Solanum lycopersicum",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/html/GCF_036512215.1_SLM_r2.1.description.html\">html/GCF_036512215.1_SLM_r2.1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/html/GCF_036512215.1_SLM_r2.1.description.html\">html/GCF_036512215.1_SLM_r2.1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/036/512/215/GCF_036512215.1"
@@ -257,15 +257,15 @@
         "trackId": "GCF_036512215.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -293,7 +293,7 @@
             "organism": "Citrus_clementina_v1.0 Nov. 2013",
             "defaultPos": "NW_006262339.1:17015921-17025921",
             "scientificName": "Citrus x clementina",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/html/GCF_000493195.1_Citrus_clementina_v1.0.description.html\">html/GCF_000493195.1_Citrus_clementina_v1.0.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/493/195/GCF_000493195.1/html/GCF_000493195.1_Citrus_clementina_v1.0.description.html\">html/GCF_000493195.1_Citrus_clementina_v1.0.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/493/195/GCF_000493195.1"
@@ -302,15 +302,15 @@
         "trackId": "GCF_000493195.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/493/195/GCF_000493195.1/GCF_000493195.1.chromAlias.txt"
         }
       },
       "aliases": ["citrus"]
@@ -349,7 +349,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/030/704/535/GCF_030704535.1/bbi/GCF_030704535.1_ASM3070453v1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/030/704/535/GCF_030704535.1/bbi/GCF_030704535.1_ASM3070453v1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "displays": [
@@ -391,7 +391,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/346/465/GCF_000346465.2/bbi/GCF_000346465.2_Prunus_persica_NCBIv2.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/346/465/GCF_000346465.2/bbi/GCF_000346465.2_Prunus_persica_NCBIv2.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "displays": [
@@ -433,7 +433,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/208/745/GCF_000208745.1/bbi/GCF_000208745.1_Criollo_cocoa_genome_V2.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/208/745/GCF_000208745.1/bbi/GCF_000208745.1_Criollo_cocoa_genome_V2.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "displays": [
@@ -475,7 +475,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -520,7 +520,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/002/775/GCF_000002775.5/bbi/GCF_000002775.5_P.trichocarpa_v4.1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/002/775/GCF_000002775.5/bbi/GCF_000002775.5_P.trichocarpa_v4.1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -565,7 +565,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -610,7 +610,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/493/195/GCF_000493195.1/bbi/GCF_000493195.1_Citrus_clementina_v1.0.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/493/195/GCF_000493195.1/bbi/GCF_000493195.1_Citrus_clementina_v1.0.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {

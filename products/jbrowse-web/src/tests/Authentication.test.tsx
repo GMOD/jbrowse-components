@@ -27,16 +27,16 @@ test('open a bigwig track that needs oauth authentication and has existing token
     tracks: [
       {
         type: 'QuantitativeTrack',
-        trackId: 'volvox_microarray_dropbox',
-        name: 'wiggle_track xyplot dropbox',
+        trackId: 'volvox_microarray_oauth',
+        name: 'wiggle_track xyplot oauth',
         category: ['Integration test'],
         assemblyNames: ['volvox'],
         adapter: {
           type: 'BigWigAdapter',
           bigWigLocation: {
-            uri: 'https://www.dropbox.com/s/96wflrzcbmf7nlj/volvox_microarray.bw?dl=0',
+            uri: 'http://localhost:3030/data/volvox_microarray.bw',
             locationType: 'UriLocation',
-            internetAccountId: 'dropboxOAuth',
+            internetAccountId: 'customOAuth',
           },
         },
       },
@@ -44,7 +44,7 @@ test('open a bigwig track that needs oauth authentication and has existing token
   })
   const token = '1234'
   await waitFor(() => {
-    expect(rootModel.internetAccounts.length).toBe(6)
+    expect(rootModel.internetAccounts.length).toBe(4)
   })
   rootModel.internetAccounts[0]!.storeToken(token)
   rootModel.internetAccounts[0]!.validateToken = jest
@@ -52,12 +52,10 @@ test('open a bigwig track that needs oauth authentication and has existing token
     .mockReturnValue(token)
   const openLocation = jest
     .fn()
-    .mockReturnValue(new RemoteFile('volvox_microarray_dropbox.bw'))
+    .mockReturnValue(new RemoteFile('volvox_microarray.bw'))
   rootModel.internetAccounts[0]!.openLocation = openLocation
   view.setNewView(5, 0)
-  fireEvent.click(
-    await findByTestId(hts('volvox_microarray_dropbox'), {}, delay),
-  )
+  fireEvent.click(await findByTestId(hts('volvox_microarray_oauth'), {}, delay))
   const display = await findAnyDisplayPainted(delay)
   expectCanvasMatch(findCanvasIn(display))
   expect(openLocation).toHaveBeenCalled()

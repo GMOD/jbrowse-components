@@ -131,8 +131,14 @@ selector included. Plugin authors meet these first:
   `JBrowse1Connection`.
 - **RPC methods**: the wiggle plugin's `MultiWiggleGetScoreMatrix` and
   `MultiWiggleClusterScoreMatrix`.
-- **Internet accounts**: five in `@jbrowse/plugin-authentication`, for Dropbox,
-  Google Drive, another OAuth server, HTTP basic auth and a bearer token.
+- **Internet accounts**: three in `@jbrowse/plugin-authentication`, for an OAuth
+  server, HTTP basic auth and a bearer token. A cloud drive's account extends
+  the OAuth one, from
+  `pluginManager.getInternetAccountType('OAuthInternetAccount')`: it overrides
+  `getFetcher` and `validateToken` to call the provider's API, and `browseLabel`
+  and `chooseLocation` put its file picker in the Add Track form.
+  [`pluginAccount.test.ts`](https://github.com/GMOD/jbrowse-components/blob/main/plugins/authentication/src/pluginAccount.test.ts)
+  builds one.
 
 ## See also
 

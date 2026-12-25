@@ -42,8 +42,8 @@ Two FASTAs, 1.5 and 1.8 MB, about a second:
 
 ```bash
 mkdir -p ~/agent-takes/ecoli/cwd && cd ~/agent-takes/ecoli/cwd
-curl -sL -o k12.fa.gz https://hgdownload.soe.ucsc.edu/hubs/GCF/000/005/845/GCF_000005845.2/GCF_000005845.2.fa.gz
-curl -sL -o sakai.fa.gz https://hgdownload.soe.ucsc.edu/hubs/GCF/000/008/865/GCF_000008865.2/GCF_000008865.2.fa.gz
+curl -sL -o k12.fa.gz https://genome-browser.s3.amazonaws.com/hubs/GCF/000/005/845/GCF_000005845.2/GCF_000005845.2.fa.gz
+curl -sL -o sakai.fa.gz https://genome-browser.s3.amazonaws.com/hubs/GCF/000/008/865/GCF_000008865.2/GCF_000008865.2.fa.gz
 ```
 
 Nothing else is pre-staged: the aligner, the index, the config and the views are

@@ -93,6 +93,11 @@ export function exportedNames(
       }
     }
   }
+  for (const [, list] of text.matchAll(/^export\s+const\s+\{([^}]*)\}\s*=/gm)) {
+    for (const part of list!.split(',')) {
+      names.add(part.split(':').at(-1)!.trim())
+    }
+  }
   if (/^export\s+default\b/m.test(text)) {
     names.add('default')
   }

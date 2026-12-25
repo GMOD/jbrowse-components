@@ -38,7 +38,7 @@ RNA_REGION=CM000669.1:116395000-116416000
 DNA_REGION=CM000669.1:116410800-116415800
 
 if [ ! -f ref/hisat2/chr7.1.ht2 ]; then
-  curl -sfo ref/chr7.fa.gz https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr7.fa.gz
+  curl -sfo ref/chr7.fa.gz https://genome-browser.s3.amazonaws.com/goldenPath/hg38/chromosomes/chr7.fa.gz
   gzip -dc ref/chr7.fa.gz >ref/chr7.fa
   samtools faidx ref/chr7.fa
   mkdir -p ref/hisat2

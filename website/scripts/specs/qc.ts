@@ -46,7 +46,7 @@ const umapTrack = {
   assemblyNames: ['hg38'],
   adapter: {
     type: 'BigWigAdapter',
-    uri: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw',
+    uri: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw',
   },
 }
 
@@ -59,7 +59,7 @@ const lrSvTrack = {
   assemblyNames: ['hg38'],
   adapter: {
     type: 'BigBedAdapter',
-    uri: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/lrSv/1kgOnt.bb',
+    uri: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/lrSv/1kgOnt.bb',
   },
   displayDefaults: {
     encoding: {

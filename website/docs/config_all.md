@@ -2306,20 +2306,15 @@ baseUri: string
 
 ## Internet accounts
 
-Every one takes:
+### OAuthInternetAccount
+
+[Details](/docs/config/oauthinternetaccount)
 
 ```text
 internetAccountId: string
 name: string
 description: string
 authHeader: string = "Authorization"
-```
-
-### OAuthInternetAccount
-
-[Details](/docs/config/oauthinternetaccount)
-
-```text
 tokenType: string = "Bearer"
 domains: list of string
 authEndpoint: string
@@ -2336,6 +2331,10 @@ retired and ignored: state
 [Details](/docs/config/externaltokeninternetaccount)
 
 ```text
+internetAccountId: string
+name: string
+description: string
+authHeader: string = "Authorization"
 tokenType: string
 domains: list of string
 validateWithHEAD: boolean = true
@@ -2346,44 +2345,13 @@ validateWithHEAD: boolean = true
 [Details](/docs/config/httpbasicinternetaccount)
 
 ```text
+internetAccountId: string
+name: string
+description: string
+authHeader: string = "Authorization"
 tokenType: string = "Basic"
 domains: list of string
 validateWithHEAD: boolean = true
-```
-
-### DropboxOAuthInternetAccount
-
-[Details](/docs/config/dropboxoauthinternetaccount)
-
-```text
-tokenType: string = "Bearer"
-domains: list of string = ["addtodropbox.com","db.tt","dropbox.com","dropboxapi.com","dropboxbusiness.com","dropbox.tech","getdropbox.com"]
-authEndpoint: string = "https://www.dropbox.com/oauth2/authorize"
-tokenEndpoint: string = "https://api.dropbox.com/oauth2/token"
-needsPKCE: boolean = true
-clientId: string
-scopes: string
-responseType: string = "code"
-chooser: boolean = false
-retired and ignored: state
-```
-
-### GoogleDriveOAuthInternetAccount
-
-[Details](/docs/config/googledriveoauthinternetaccount)
-
-```text
-tokenType: string = "Bearer"
-domains: list of string = ["drive.google.com"]
-authEndpoint: string = "https://accounts.google.com/o/oauth2/v2/auth"
-tokenEndpoint: string
-needsPKCE: boolean = false
-clientId: string
-scopes: string = "https://www.googleapis.com/auth/drive.readonly"
-responseType: string = "token"
-apiKey: string
-appId: string
-retired and ignored: state
 ```
 
 ## The `configuration` object

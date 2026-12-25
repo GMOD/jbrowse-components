@@ -15,9 +15,9 @@ Basic credentials) to every request on that site, range requests for BAM, CRAM
 and other indexed files included. `config.json` stays an ordinary config with
 the data's plain URLs in it.
 
-If the data has to stay on another server, such as a collaborator's, Dropbox or
-a bucket you cannot serve JBrowse from, read
-[](/docs/config_guides/authentication) instead.
+If the data has to stay on another server, such as a collaborator's or a bucket
+you cannot serve JBrowse from, read [](/docs/config_guides/authentication)
+instead.
 
 ## Pick a method
 

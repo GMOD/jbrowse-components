@@ -8,7 +8,7 @@
         "trackId": "T2T_chrY-refseq",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.2bit",
           "chromSizes": "chrY.chrom.sizes"
         }
       },
@@ -22,7 +22,7 @@
         "trackId": "T2T_chrY_self-refseq",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.2bit",
           "chromSizes": "chrY.chrom.sizes"
         }
       },

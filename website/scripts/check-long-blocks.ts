@@ -10,25 +10,17 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { checkOrWrite, docFiles, ratchetDocCounts } from './check-utils.ts'
+import {
+  GENERATED_PREFIXES,
+  checkOrWrite,
+  docFiles,
+  ratchetDocCounts,
+} from './check-utils.ts'
 import { longBlocks } from './longBlocks.ts'
 import { withoutMarkerBlocks } from './markerBlocks.ts'
 import { docRelative, docsDir } from './paths.ts'
 
 const listFile = join(import.meta.dirname, 'long-blocks.txt')
-
-const GENERATED_PREFIXES = [
-  'config/',
-  'models/',
-  'api/',
-  'cli.md',
-  'config_all.md',
-  'jbrowse-img.md',
-  'jbrowse-capture.md',
-  'user_guide.md',
-  'config_guide.md',
-  'developer_guide.md',
-]
 
 const MAX_WORDS = 60
 

@@ -31,8 +31,6 @@ static app has nowhere to keep a client secret.
 
 ## Related links
 
-- **Extended by:** [DropboxOAuthInternetAccount](../dropboxoauthinternetaccount)
-- **Extended by:** [GoogleDriveOAuthInternetAccount](../googledriveoauthinternetaccount)
 - **State model:** [runtime API](../../models/oauthinternetaccount)
 - **Base config:** [BaseInternetAccount](../baseinternetaccount)
 

@@ -37,7 +37,7 @@ conda install -c bioconda -c conda-forge bcftools htslib plink plink2 nodejs \
   ucsc-bedgraphtobigwig
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 # any platform
 npm install -g @jbrowse/cli@next
@@ -206,7 +206,7 @@ counted from crossovers in families and so does not depend on LD:
 {
   "trackId": "decode_recomb",
   "name": "deCODE recombination rate (cM/Mb, pedigree)",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/recombRate/recombAvg.bw",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/recombRate/recombAvg.bw",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 100 } } }
@@ -287,7 +287,7 @@ has no column. UCSC's ClinVar track marks it, filtered to lactase persistence:
 {
   "trackId": "hg38-clinvarMain",
   "name": "ClinVar Variants - ClinVar SNVs",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "filter": ["jexl:feature.phenotypeList=='LACTASE PERSISTENCE'"]
@@ -381,7 +381,7 @@ to your own config:
     "trackId": "anoGam3-ReferenceSequenceTrack",
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/anoGam3/bigZips/anoGam3.2bit",
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/anoGam3/bigZips/anoGam3.2bit",
       "chromSizes": "https://jbrowse.org/ucsc/anoGam3/anoGam3.chrom.sizes"
     }
   },

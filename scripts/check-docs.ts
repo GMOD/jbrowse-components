@@ -309,6 +309,10 @@ const VALIDATORS: Validator[] = [
     argv: web('check-long-blocks.ts', '--check'),
   },
   {
+    name: "nothing fetches from UCSC's download server",
+    argv: ['node', 'scripts/check-ucsc-mirror.ts', '--check'],
+  },
+  {
     name: 'every code fence names a language shiki highlights',
     argv: web('check-fence-langs.ts'),
   },

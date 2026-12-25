@@ -26,7 +26,7 @@ BASE = sys.argv[sys.argv.index('--base-url') + 1].rstrip('/') + '/' if '--base-u
 MIRROR = '1001genomes'
 METHYLATION_CONTEXTS = ('CG', 'CHG', 'CHH')
 HISTONE_MARKS = ('H3K4me3', 'H3K36me3', 'H3K27me3', 'H3K9me2', 'H1')
-GENARK = 'https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
+GENARK = 'https://genome-browser.s3.amazonaws.com/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
 GRAPH = 'arabidopsis-tair10-minigraph'
 # the coarse tier, under the name build_arabidopsis_pangenome.sh writes and the
 # hosted copy has

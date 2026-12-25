@@ -4,7 +4,7 @@
 
 check_chain() {
   npm_tools @jbrowse/cli@next
-  curl -fsS https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz \
+  curl -fsS https://genome-browser.s3.amazonaws.com/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz \
     -o genomeA.genomeB.over.chain.gz
   run_fence 'gzip -dc genomeA.genomeB.over.chain.gz'
   [ -s genomeA_genomeB.pif.gz.csi ]

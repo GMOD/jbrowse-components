@@ -42,8 +42,8 @@ on a download the viewer learns nothing from:
 
 ```bash
 mkdir -p out/synteny/cwd && cd out/synteny/cwd
-curl -sL -o sim.fa.gz https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
-curl -sL -o mau.fa.gz https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz
+curl -sL -o sim.fa.gz https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
+curl -sL -o mau.fa.gz https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz
 ```
 
 43 MB and 47 MB. The alignment itself is the long step:

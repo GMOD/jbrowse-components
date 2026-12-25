@@ -2,8 +2,8 @@
 // has no features where its page looks.
 //
 // check-config-blocks proves a config has the right shape. It cannot see a file
-// that holds other chromosome names, a `column` the file lacks, or a filter that
-// drops every record: each of those loads quietly and draws an empty track.
+// that holds other chromosome names, a `column` the file lacks, or a file that
+// moved: each of those loads quietly and draws an empty track.
 //
 // A page's `addtrack` fences that name real files go into one config, with the
 // page's own `addassembly` fences and `plugins`. What the page leaves out comes
@@ -71,19 +71,27 @@ function parseJson(text: string) {
 const urlsIn = (json: string) =>
   [...json.matchAll(/"(https?:\/\/[^"]+)"/g)].map(m => m[1]!)
 
+// every file a config names: a string under a key that takes one
+function filesIn(node: unknown, key = ''): string[] {
+  return typeof node === 'string'
+    ? /(uri|location|sizes|aliases|cytobands|wigs)$/i.test(key)
+      ? [node]
+      : []
+    : typeof node === 'object' && node !== null
+      ? Object.entries(node).flatMap(([k, v]) =>
+          filesIn(v, Array.isArray(node) ? key : k),
+        )
+      : []
+}
+
 // `my.bam` and `https://example.com/…` stand for the reader's own file
-function namesRealFiles(json: string) {
-  const files = [
-    ...json.matchAll(/"((?:[^"\s]+\/)?[^"\s/]+\.(?!io\b)[A-Za-z]\w*)"/g),
-  ].map(m => m[1]!)
-  const urls = urlsIn(json)
-  return (
-    urls.length > 0 &&
-    files.every(f => /^https?:/.test(f)) &&
-    !urls.some(u =>
-      /example\.|yourhost|localhost|^https?:\/\/(\w+\.)?my/.test(u),
-    )
-  )
+const isReal = (file: string) =>
+  /^https?:/.test(file) &&
+  !/example\.|yourhost|localhost|^https?:\/\/(\w+\.)?my/.test(file)
+
+function namesRealFiles(config: unknown) {
+  const files = filesIn(config)
+  return files.length > 0 && files.every(isReal)
 }
 
 // every `{ assembly, loc }` in a session spec, whatever view nests it
@@ -105,16 +113,21 @@ function placesIn(node: unknown): Place[] {
 function readPage(text: string) {
   const own: Config = { assemblies: [], tracks: [], plugins: [] }
   const fencePlaces: Place[] = []
+  const mixed: string[] = []
   visit(unified().use(remarkParse).parse(text), 'code', node => {
     const json = node.lang === 'json' ? parseJson(node.value) : undefined
-    if (json && isAddtrack(node) && namesRealFiles(node.value)) {
+    if (json && isAddtrack(node) && !namesRealFiles(json)) {
+      if (filesIn(json).some(isReal)) {
+        mixed.push(String(json.trackId))
+      }
+    } else if (json && isAddtrack(node)) {
       const track = json as unknown as Track
       own.tracks.push(track)
       const { loc } = fenceMeta(node.meta)
       if (loc) {
         fencePlaces.push({ assembly: track.assemblyNames[0]!, loc })
       }
-    } else if (json && isAddassembly(node) && namesRealFiles(node.value)) {
+    } else if (json && isAddassembly(node) && namesRealFiles(json)) {
       own.assemblies.push(json as unknown as Named)
     }
     if (Array.isArray(json?.plugins)) {
@@ -129,6 +142,7 @@ function readPage(text: string) {
   })
   return {
     own,
+    mixed,
     places: [
       ...fencePlaces,
       ...figures.flatMap(f => placesIn(f.spec)).slice(0, FIGURE_PLACES),
@@ -148,15 +162,21 @@ function fetchConfig(url: string) {
   if (had) {
     return had
   }
-  const got = fetch(url).then(async r => {
-    if (!r.ok) {
-      return {}
-    }
-    const config = (await r.json()) as Partial<Config>
-    addRelativeUris(config, new URL(url))
-    return config
-  })
+  const got = fetch(url, { signal: AbortSignal.timeout(30_000) }).then(
+    async r => {
+      if (r.status === 404 || r.status === 403) {
+        return {}
+      }
+      if (!r.ok) {
+        throw new Error(`${r.status} for ${url}`)
+      }
+      const config = (await r.json()) as Partial<Config>
+      addRelativeUris(config, new URL(url))
+      return config
+    },
+  )
   fetched.set(url, got)
+  got.catch(() => fetched.delete(url))
   return got
 }
 
@@ -238,12 +258,20 @@ function appFile(pathname: string) {
   if (had) {
     return had
   }
-  const got = fetch(new URL(`.${pathname}`, APP)).then(async r => ({
-    status: r.status,
-    type: r.headers.get('content-type') ?? 'application/octet-stream',
-    body: new Uint8Array(await r.arrayBuffer()),
-  }))
+  const got = fetch(new URL(`.${pathname}`, APP), {
+    signal: AbortSignal.timeout(30_000),
+  }).then(async r => {
+    if (r.status >= 500) {
+      throw new Error(`${r.status} for ${pathname}`)
+    }
+    return {
+      status: r.status,
+      type: r.headers.get('content-type') ?? 'application/octet-stream',
+      body: new Uint8Array(await r.arrayBuffer()),
+    }
+  })
   appFiles.set(pathname, got)
+  got.catch(() => appFiles.delete(pathname))
   return got
 }
 
@@ -260,6 +288,8 @@ async function openAt(
     assembly: place.assembly,
     loc: place.loc,
     tracks: trackIds,
+    // else one that does not open fails every track beside it
+    trackIds: [],
     allowUnsettled: true,
     timeout: 30_000,
   })
@@ -269,7 +299,13 @@ async function openAt(
         jb: {
           sessionSummary: () => {
             views: {
-              tracks?: { trackId: string; phase?: string; error?: string }[]
+              tracks?: {
+                trackId: string
+                phase?: string
+                error?: string
+                renderError?: string
+                notices?: string[]
+              }[]
             }[]
           }
           getFeatures: (a: { trackId: string }) => Promise<unknown[]>
@@ -282,8 +318,16 @@ async function openAt(
           if (!track) {
             return 'did not open'
           }
-          if (track.error) {
-            return track.error
+          const wrong =
+            track.error ?? track.renderError ?? track.notices?.join('; ')
+          if (wrong) {
+            return wrong
+          }
+          if (track.phase === 'tooLarge') {
+            return ''
+          }
+          if (track.phase) {
+            return `still ${track.phase}`
           }
           try {
             const features = await jb.getFeatures({ trackId })
@@ -294,7 +338,7 @@ async function openAt(
             return /region too large|contact matrix|not a feature adapter/.test(
               String(e),
             )
-              ? (track.phase ?? '')
+              ? ''
               : String(e)
           }
         }),
@@ -398,6 +442,11 @@ async function runPage(
             said.get(id)!.push(`${place.loc}: ${results[i]}`)
           }
         }
+        // a server that went quiet since is not asked again at the next place
+        const again = new Map<string, Promise<boolean>>()
+        for (const track of left.filter(t => !passed.has(t.trackId))) {
+          silent.set(track.trackId, await silentHost(track, config, again))
+        }
       }
     }
   }
@@ -417,6 +466,11 @@ const pages = docsMatching(docsDir, /```json addtrack/)
       page.own.tracks.length > 0 &&
       (only.length === 0 || only.some(o => rel.includes(o))),
   )
+if (pages.length === 0) {
+  throw new Error(
+    `no page with a track config to open matches ${only.join(' ')}`,
+  )
+}
 const configs = new Map<string, Config>()
 const server = await serve(configs)
 const results: Awaited<ReturnType<typeof runPage>> = []
@@ -425,15 +479,25 @@ await Promise.all(
   Array.from({ length: PAGES_AT_ONCE }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const path = `/doc-configs/${next.rel}.json`
-      const config = await pageConfig(next.page)
-      configs.set(path, config)
-      const got = await runPage(
-        next.rel,
-        next.page,
-        config,
-        server.url,
-        new URL(path, server.url).href,
-      )
+      const got = await pageConfig(next.page)
+        .then(config => {
+          configs.set(path, config)
+          return runPage(
+            next.rel,
+            next.page,
+            config,
+            server.url,
+            new URL(path, server.url).href,
+          )
+        })
+        .catch((e: unknown) =>
+          next.page.own.tracks.map(t => ({
+            track: `${next.rel} ${t.trackId}`,
+            passed: false,
+            said: [String(e)],
+            silent: undefined,
+          })),
+        )
       results.push(...got)
       console.log(
         `${next.rel}: ${got.filter(r => r.passed).length} of ${got.length}`,
@@ -443,6 +507,15 @@ await Promise.all(
 )
 server.close()
 
+const mixed = pages.flatMap(({ rel, page }) =>
+  page.mixed.map(id => `  ${rel} ${id}`),
+)
+if (mixed.length) {
+  console.log(
+    `\nThese ${mixed.length} name a placeholder beside a real file, so were not opened:`,
+  )
+  console.log(mixed.join('\n'))
+}
 const unplaced = results.filter(
   r => !r.passed && !r.silent && r.said.length === 0,
 )

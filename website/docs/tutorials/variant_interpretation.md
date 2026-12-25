@@ -42,11 +42,11 @@ gene or VCF of your own, see [On your own files](#on-your-own-files).
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                  | File                                                                                        |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| ClinVar's variants under 50 bp, which UCSC updates                                          | [clinvarMain.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb)      |
-| gnomAD v4.1.1 exome variants                                                                | [exomes.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb)       |
-| Reads around _BRCA2_, cut from the 30x Illumina CRAM of HG00108, a 1000 Genomes participant | [HG00108.chr13_BRCA2.cram](https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram) |
+| What it is                                                                                  | File                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| ClinVar's variants under 50 bp, which UCSC updates                                          | [clinvarMain.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb) |
+| gnomAD v4.1.1 exome variants                                                                | [exomes.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb)  |
+| Reads around _BRCA2_, cut from the 30x Illumina CRAM of HG00108, a 1000 Genomes participant | [HG00108.chr13_BRCA2.cram](https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram)    |
 
 </details>
 
@@ -107,7 +107,7 @@ frequency, keeping those predicted to truncate a protein:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb"
+    "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb"
   },
   "displays": [
     {

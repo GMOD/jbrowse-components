@@ -101,7 +101,7 @@ the repeat class at the end of the name, as in `L1HS#LINE/L1`. A
   "type": "FeatureTrack",
   "trackId": "genark_rmsk",
   "name": "RepeatMasker by class",
-  "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/019/238/085/GCF_019238085.1/bbi/GCF_019238085.1_USGS_WTPT01.rmsk.bb",
+  "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/019/238/085/GCF_019238085.1/bbi/GCF_019238085.1_USGS_WTPT01.rmsk.bb",
   "assemblyNames": ["GCF_019238085.1"],
   "displays": [
     {

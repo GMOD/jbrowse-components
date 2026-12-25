@@ -65,16 +65,16 @@
         "trackId": "P6R5xbRqRr3",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hs1/bigZips/hs1.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.2bit",
           "chromSizesLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hs1/bigZips/hs1.chrom.sizes"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chrom.sizes.txt"
           }
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hs1/bigZips/hs1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chromAlias.txt"
         }
       }
     }
@@ -860,7 +860,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinvar/clinvarCnv.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinvar/clinvarCnv.bb",
           "locationType": "UriLocation"
         }
       }
@@ -929,7 +929,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinvar/clinvarMain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinvar/clinvarMain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -1090,7 +1090,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarCnv.bb",
           "locationType": "UriLocation"
         }
       }
@@ -1104,7 +1104,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -1118,7 +1118,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/mane/mane.1.0.bb",
           "locationType": "UriLocation"
         }
       }
@@ -1132,7 +1132,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gdcCancer/gdcCancer.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/gdcCancer/gdcCancer.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2471,7 +2471,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign100mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign100mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2485,7 +2485,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign24mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign24mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2499,7 +2499,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign36mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign36mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2513,7 +2513,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign40mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign40mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2527,7 +2527,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign50mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign50mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2541,7 +2541,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign75mer.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeCrgMapabilityAlign75mer.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2555,7 +2555,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeDukeMapabilityUniqueness20bp.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeDukeMapabilityUniqueness20bp.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2569,7 +2569,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeDukeMapabilityUniqueness35bp.bigWig",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeMapability/wgEncodeDukeMapabilityUniqueness35bp.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -2625,7 +2625,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinGen/clinGenGeneDisease.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinGen/clinGenGeneDisease.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2639,7 +2639,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinGen/clinGenHaplo.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinGen/clinGenHaplo.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2653,7 +2653,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinGen/clinGenTriplo.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinGen/clinGenTriplo.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2667,7 +2667,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinGen/clinGenGeneDisease.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinGen/clinGenGeneDisease.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2681,7 +2681,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinGen/clinGenHaplo.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinGen/clinGenHaplo.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2695,7 +2695,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinGen/clinGenTriplo.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinGen/clinGenTriplo.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2709,7 +2709,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipAliSwissprot.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipAliSwissprot.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2723,7 +2723,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipAliTrembl.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipAliTrembl.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2737,7 +2737,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipChain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipChain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2751,7 +2751,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipConflict.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipConflict.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2765,7 +2765,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipDisulfBond.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipDisulfBond.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2779,7 +2779,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipDomain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipDomain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2793,7 +2793,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipInterest.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipInterest.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2807,7 +2807,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipLocCytopl.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipLocCytopl.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2821,7 +2821,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipLocExtra.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipLocExtra.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2835,7 +2835,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipLocSignal.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipLocSignal.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2849,7 +2849,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipLocTransMemb.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipLocTransMemb.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2863,7 +2863,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipModif.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipModif.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2877,7 +2877,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipMut.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipMut.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2891,7 +2891,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipOther.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipOther.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2905,7 +2905,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipRepeat.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipRepeat.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2919,7 +2919,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipSplice.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipSplice.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2933,7 +2933,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/uniprot/unipStruct.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/uniprot/unipStruct.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2947,7 +2947,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipAliSwissprot.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipAliSwissprot.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2961,7 +2961,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipAliTrembl.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipAliTrembl.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2975,7 +2975,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipChain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipChain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -2989,7 +2989,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipConflict.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipConflict.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3003,7 +3003,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDisulfBond.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipDisulfBond.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3017,7 +3017,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDomain.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipDomain.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3031,7 +3031,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipInterest.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipInterest.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3045,7 +3045,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipLocCytopl.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipLocCytopl.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3059,7 +3059,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipLocExtra.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipLocExtra.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3073,7 +3073,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipLocSignal.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipLocSignal.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3087,7 +3087,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipLocTransMemb.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipLocTransMemb.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3101,7 +3101,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipModif.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipModif.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3115,7 +3115,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipMut.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipMut.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3129,7 +3129,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipOther.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipOther.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3143,7 +3143,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipRepeat.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipRepeat.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3157,7 +3157,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipSplice.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipSplice.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3171,7 +3171,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipStruct.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipStruct.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3185,7 +3185,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/knownGene.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/knownGene.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3199,7 +3199,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/knownGene.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/knownGene.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3213,7 +3213,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/vai/snp151.bed4.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/vai/snp151.bed4.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3227,7 +3227,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/vai/snp137.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/vai/snp137.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3241,7 +3241,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/vai/snp151.bed4.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/vai/snp151.bed4.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3255,7 +3255,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/gnomAD/structuralVariants/gnomad_v2.1_sv.sites.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/gnomAD/structuralVariants/gnomad_v2.1_sv.sites.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3269,7 +3269,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/gnomAD/missense/missenseConstrained.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/gnomAD/missense/missenseConstrained.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3283,7 +3283,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/gnomAD/pLI/pliByGene.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/gnomAD/pLI/pliByGene.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3297,7 +3297,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/dgv/dgvGold.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/dgv/dgvGold.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3311,7 +3311,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/dgv/dgvMerged.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/dgv/dgvMerged.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3325,7 +3325,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/dgv/dgvSupporting.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/dgv/dgvSupporting.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3339,7 +3339,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/dgv/dgvMerged.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/dgv/dgvMerged.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3353,7 +3353,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/dgv/dgvSupporting.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/dgv/dgvSupporting.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3745,7 +3745,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
           "locationType": "UriLocation"
         }
       },
@@ -3766,7 +3766,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
           "locationType": "UriLocation"
         }
       },
@@ -3787,7 +3787,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/phyloP100way/hg19.100way.phyloP100way.bw",
           "locationType": "UriLocation"
         }
       }
@@ -3801,7 +3801,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg38/phyloP100way/hg38.phyloP100way.bw",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw",
           "locationType": "UriLocation"
         }
       }
@@ -3818,7 +3818,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/encode3/ccre/encodeCcreCombined.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/encode3/ccre/encodeCcreCombined.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3832,7 +3832,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/mastermind.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/mastermind.bb",
           "locationType": "UriLocation"
         }
       }
@@ -3846,7 +3846,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/mastermind.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/mastermind.bb",
           "locationType": "UriLocation"
         }
       }
@@ -4145,7 +4145,7 @@
         "assemblyNames": ["hg38", "hg19"],
         "chainLocation": {
           "locationType": "UriLocation",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg19/liftOver/hg19ToHg38.over.chain.gz"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz"
         }
       }
     },
@@ -4160,7 +4160,7 @@
         "assemblyNames": ["hs1", "hg38"],
         "chainLocation": {
           "locationType": "UriLocation",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hg38/liftOver/hg38ToHs1.over.chain.gz"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/liftOver/hg38ToHs1.over.chain.gz"
         }
       }
     },
@@ -5305,7 +5305,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb",
           "locationType": "UriLocation"
         }
       },
@@ -5339,12 +5339,12 @@
       "adapter": {
         "type": "VcfTabixAdapter",
         "vcfGzLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/platinumGenomes/NA12878.vcf.gz",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/platinumGenomes/NA12878.vcf.gz",
           "locationType": "UriLocation"
         },
         "index": {
           "location": {
-            "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/platinumGenomes/NA12878.vcf.gz.tbi",
+            "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/platinumGenomes/NA12878.vcf.gz.tbi",
             "locationType": "UriLocation"
           },
           "indexType": "TBI"
@@ -5521,7 +5521,7 @@
       "adapter": {
         "type": "GtfAdapter",
         "gtfLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/hs1/bigZips/genes/hs1.ncbiRefSeq.gtf.gz",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/genes/hs1.ncbiRefSeq.gtf.gz",
           "locationType": "UriLocation"
         }
       },
@@ -5787,7 +5787,7 @@
         "type": "BigBedAdapter",
         "aggregateField": "geneName",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/gencode/gencodeV47lift37.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/gencode/gencodeV47lift37.bb",
           "locationType": "UriLocation"
         }
       },
@@ -5858,7 +5858,7 @@
       "name": "combined",
       "adapter": {
         "type": "HicAdapter",
-        "uri": "https://hgdownload.gi.ucsc.edu/gbdb/hg19/bbi/hic/GSE63525_HMEC_combined.hic"
+        "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/hic/GSE63525_HMEC_combined.hic"
       },
       "assemblyNames": ["hg19"]
     },

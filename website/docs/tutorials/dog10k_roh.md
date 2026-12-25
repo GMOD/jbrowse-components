@@ -72,11 +72,11 @@ its `chr` names to GenBank accessions:
   "sequence": {
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit"
     }
   },
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
   }
 }
 ```

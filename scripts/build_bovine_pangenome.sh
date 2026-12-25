@@ -85,7 +85,7 @@ ZENODO=https://zenodo.org/records/7737904/files
 
 echo "=== bosTau9 chrom.sizes (the reconstruction is checked against it) ==="
 [ -s bosTau9.chrom.sizes ] || curl -fsSL --retry 5 -o bosTau9.chrom.sizes \
-  https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.chrom.sizes
+  https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.chrom.sizes
 
 echo "=== source archive ==="
 # Zenodo throttles a single stream hard enough that a 12 GB download times out

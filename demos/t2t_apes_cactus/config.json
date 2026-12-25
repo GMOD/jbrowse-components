@@ -31,7 +31,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes"
         }
       },
@@ -72,7 +72,7 @@
             "organism": "NHGRI_mPanTro3-v2.1_pri Jan. 2024",
             "defaultPos": "NC_072398.2:77099816-77109816",
             "scientificName": "Pan troglodytes",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/html/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.description.html\">html/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/html/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.description.html\">html/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/858/775/GCF_028858775.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/858/775/GCF_028858775.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/858/775/GCF_028858775.2"
@@ -81,15 +81,15 @@
         "trackId": "GCF_028858775.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -117,7 +117,7 @@
             "organism": "NHGRI_mPanPan1-v2.1_pri Jan. 2024",
             "defaultPos": "NC_073249.2:75901684-75911684",
             "scientificName": "Pan paniscus",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/029/289/425/GCF_029289425.2/html/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.description.html\">html/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/029/289/425/GCF_029289425.2/html/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.description.html\">html/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/289/425/GCF_029289425.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/289/425/GCF_029289425.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/289/425/GCF_029289425.2"
@@ -126,15 +126,15 @@
         "trackId": "GCF_029289425.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/289/425/GCF_029289425.2/GCF_029289425.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -162,7 +162,7 @@
             "organism": "NHGRI_mGorGor1-v2.1_pri Jan. 2024",
             "defaultPos": "NC_073224.2:81282448-81292448",
             "scientificName": "Gorilla gorilla gorilla",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/029/281/585/GCF_029281585.2/html/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.description.html\">html/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/029/281/585/GCF_029281585.2/html/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.description.html\">html/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/281/585/GCF_029281585.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/281/585/GCF_029281585.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/029/281/585/GCF_029281585.2",
@@ -172,15 +172,15 @@
         "trackId": "GCF_029281585.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/281/585/GCF_029281585.2/GCF_029281585.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -207,7 +207,7 @@
             "organism": "NHGRI_mPonAbe1-v2.1_pri Jan. 2024",
             "defaultPos": "NC_071985.2:77931839-77941839",
             "scientificName": "Pongo abelii",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/655/GCF_028885655.2/html/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.description.html\">html/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/655/GCF_028885655.2/html/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.description.html\">html/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/655/GCF_028885655.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/655/GCF_028885655.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/655/GCF_028885655.2"
@@ -216,15 +216,15 @@
         "trackId": "GCF_028885655.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/655/GCF_028885655.2/GCF_028885655.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -252,7 +252,7 @@
             "organism": "NHGRI_mPonPyg2-v2.1_pri Jan. 2024",
             "defaultPos": "NC_072373.2:76935800-76945800",
             "scientificName": "Pongo pygmaeus",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/625/GCF_028885625.2/html/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.description.html\">html/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/625/GCF_028885625.2/html/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.description.html\">html/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/625/GCF_028885625.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/625/GCF_028885625.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/885/625/GCF_028885625.2"
@@ -261,15 +261,15 @@
         "trackId": "GCF_028885625.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/625/GCF_028885625.2/GCF_028885625.2.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -297,7 +297,7 @@
             "organism": "NHGRI_mSymSyn1-v2.1_pri Jan. 2024",
             "defaultPos": "NC_072423.2:55884911-55894911",
             "scientificName": "Symphalangus syndactylus",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/028/878/055/GCF_028878055.3/html/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.description.html\">html/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/028/878/055/GCF_028878055.3/html/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.description.html\">html/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/878/055/GCF_028878055.3",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/878/055/GCF_028878055.3",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/028/878/055/GCF_028878055.3"
@@ -306,15 +306,15 @@
         "trackId": "GCF_028878055.3-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/878/055/GCF_028878055.3/GCF_028878055.3.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -387,7 +387,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -432,7 +432,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/289/425/GCF_029289425.2/bbi/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/289/425/GCF_029289425.2/bbi/GCF_029289425.2_NHGRI_mPanPan1-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -477,7 +477,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/029/281/585/GCF_029281585.2/bbi/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/029/281/585/GCF_029281585.2/bbi/GCF_029281585.2_NHGRI_mGorGor1-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -522,7 +522,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/655/GCF_028885655.2/bbi/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/655/GCF_028885655.2/bbi/GCF_028885655.2_NHGRI_mPonAbe1-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -567,7 +567,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/885/625/GCF_028885625.2/bbi/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/885/625/GCF_028885625.2/bbi/GCF_028885625.2_NHGRI_mPonPyg2-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {
@@ -612,7 +612,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/878/055/GCF_028878055.3/bbi/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/878/055/GCF_028878055.3/bbi/GCF_028878055.3_NHGRI_mSymSyn1-v2.1_pri.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "formatDetails": {

@@ -8,6 +8,8 @@ import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchInde
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import { getParent, types } from '@jbrowse/mobx-state-tree'
 
+import { dropRetiredAccounts } from './dropRetiredAccounts.ts'
+
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
 import type {
@@ -81,7 +83,7 @@ export function createConfigModel(
         )?.[0]?.name
         return snap
           ? {
-              ...snap,
+              ...dropRetiredAccounts(snap, pluginManager),
               ...(Array.isArray(tracks)
                 ? {
                     tracks: tracks.map(t => {

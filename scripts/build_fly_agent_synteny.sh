@@ -51,12 +51,12 @@ fi
 # ── The two genomes, from the same GenArk release the hosted configs describe ─
 if [ ! -f sim.fa.gz ]; then
   curl -fsSL -o sim.fa.gz.part \
-    "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/$SIM_ACC/$SIM_ACC.fa.gz"
+    "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/$SIM_ACC/$SIM_ACC.fa.gz"
   mv sim.fa.gz.part sim.fa.gz
 fi
 if [ ! -f mau.fa.gz ]; then
   curl -fsSL -o mau.fa.gz.part \
-    "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/$MAU_ACC/$MAU_ACC.fa.gz"
+    "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/$MAU_ACC/$MAU_ACC.fa.gz"
   mv mau.fa.gz.part mau.fa.gz
 fi
 

@@ -45,7 +45,7 @@ conda install -c bioconda -c conda-forge samtools ucsc-bedgraphtobigwig \
   bedtools nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 ```
 
@@ -364,7 +364,7 @@ fragment count and convert:
 
 ```bash
 # B.barcodes.txt lists the label's cell barcodes, one per line; the chromosome
-# sizes are https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+# sizes are https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
 # /^chr/ drops the unplaced contigs, which 10x and UCSC name differently
 gzip -dc fragments.tsv.gz |
   awk -F'\t' 'NR == FNR { keep[$1]; next } /^chr/ && $4 in keep' \

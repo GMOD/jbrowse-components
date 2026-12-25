@@ -1,4 +1,4 @@
-# source: http://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt
+# source: https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chromAlias.txt
 # ucsc_no_chr	ucsc	assembly	genbank
 1	chr1	1	CM000663.2	NC_000001.11
 10	chr10	10	CM000672.2	NC_000010.11

@@ -61,9 +61,9 @@ genes and the oncogenic _TAL1_ variants:
 ```json addassembly genome=hg38
 {
   "name": "hg38",
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+  "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chromAlias.txt"
   }
 }
 ```

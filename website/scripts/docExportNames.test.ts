@@ -49,6 +49,7 @@ export default function thing() {}`,
       join(dir, 'more.tsx'),
       `export interface D {}
 export const e = 1
+export const { f, g: h } = make()
 const hidden = 2`,
     )
     writeFileSync(join(dir, 'whole.ts'), `export * from '@jbrowse/core/util'`)
@@ -58,6 +59,8 @@ const hidden = 2`,
       'b',
       'default',
       'e',
+      'f',
+      'h',
     ])
     expect(exportedNames(join(dir, 'whole.ts'))).toBeUndefined()
   } finally {

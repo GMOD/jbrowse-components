@@ -181,6 +181,20 @@ export function isTsSource(name: string): boolean {
   return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)
 }
 
+// Pages a script writes, by where their path starts, which the prose checks skip
+export const GENERATED_PREFIXES = [
+  'config/',
+  'models/',
+  'api/',
+  'cli.md',
+  'config_all.md',
+  'jbrowse-img.md',
+  'jbrowse-capture.md',
+  'user_guide.md',
+  'config_guide.md',
+  'developer_guide.md',
+]
+
 // Every published doc page under a directory.
 export function docFiles(dir: string): string[] {
   return walkFiles(dir, isDocFile)

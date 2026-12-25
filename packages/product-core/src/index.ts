@@ -10,6 +10,7 @@ export {
   InternetAccountsRootModelMixin,
   PreferencesConfigSchemaFactory,
   createConfigModel,
+  dropRetiredAccounts,
   openConnectionMenuItem,
   openTrackMenuItem,
   preferencesMenuItem,

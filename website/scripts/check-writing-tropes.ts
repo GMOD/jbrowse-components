@@ -8,24 +8,17 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { checkOrWrite, docFiles, ratchetDocCounts } from './check-utils.ts'
+import {
+  GENERATED_PREFIXES,
+  checkOrWrite,
+  docFiles,
+  ratchetDocCounts,
+} from './check-utils.ts'
 import { fencedLines } from './docFenceRegions.ts'
 import { withoutMarkerBlocks } from './markerBlocks.ts'
 import { docRelative, docsDir } from './paths.ts'
 
 const listFile = join(import.meta.dirname, 'writing-tropes.txt')
-
-const GENERATED_PREFIXES = [
-  'config/',
-  'models/',
-  'api/',
-  'cli.md',
-  'jbrowse-img.md',
-  'jbrowse-capture.md',
-  'user_guide.md',
-  'config_guide.md',
-  'developer_guide.md',
-]
 
 const tropeRe =
   /\bwhich is what\b|\bis what (?:makes|keeps|lets|stops|turns|decides|gives|picks)\b|\bsilently\b|\bquietly\b/gi

@@ -6,8 +6,8 @@ config = json.load(open(src))
 
 def gc_uri(db):
     if db == 'hg38':
-        return 'https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.gc5Base.bw'
-    return f'https://hgdownload.soe.ucsc.edu/gbdb/{db}/bbi/gc5BaseBw/gc5Base.bw'
+        return 'https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.gc5Base.bw'
+    return f'https://genome-browser.s3.amazonaws.com/gbdb/{db}/bbi/gc5BaseBw/gc5Base.bw'
 
 dbs = [a['name'] for a in config['assemblies']]
 for db in dbs:

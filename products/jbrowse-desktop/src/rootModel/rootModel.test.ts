@@ -36,7 +36,7 @@ function saveCount() {
 // root model exists and has been handed to the manager, because a plugin's
 // configure reads pluginManager.rootModel to add its menu items, and
 // configuring first left them off entirely.
-function createRootModel() {
+function createRootModel(config: Record<string, unknown> = {}) {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
   const root = rootModelFactory({ pluginManager, sessionModelFactory }).create(
@@ -44,6 +44,7 @@ function createRootModel() {
       // main-thread rpc, so creating the model doesn't try to start a worker
       jbrowse: {
         configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
+        ...config,
       },
     },
     { pluginManager },
@@ -474,4 +475,33 @@ test('the genome dialog opens with dropped files staged, and with none otherwise
   root.session!.removeActiveDialog()
   root.openGenomeDialog()
   expect(root.session!.DialogProps).toMatchObject({ initialFiles: undefined })
+})
+
+// v4 Desktop saved these two into every session it opened
+test('a session v4 Desktop saved opens without its Drive and Dropbox accounts', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const root = createRootModel({
+    internetAccounts: [
+      {
+        type: 'DropboxOAuthInternetAccount',
+        internetAccountId: 'dropboxOAuth',
+        name: 'Dropbox',
+        clientId: 'ykjqg1kr23pl1i7',
+      },
+      {
+        type: 'GoogleDriveOAuthInternetAccount',
+        internetAccountId: 'googleOAuth',
+        name: 'Google Drive',
+        clientId: 'abc.apps.googleusercontent.com',
+      },
+      {
+        type: 'HTTPBasicInternetAccount',
+        internetAccountId: 'lab',
+        name: 'Lab',
+        domains: ['data.mylab.org'],
+      },
+    ],
+  })
+  expect(root.internetAccounts.map(a => a.internetAccountId)).toEqual(['lab'])
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('Google Drive'))
 })

@@ -46,7 +46,7 @@ In a plugin:
 ## RefNameAliasAdapter
 
 Reads any tab-separated alias file, including the UCSC
-[chromAlias](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
+[chromAlias](https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
 format. Each row lists every name for one sequence:
 
 ```tsv

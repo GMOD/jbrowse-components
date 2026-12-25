@@ -313,9 +313,8 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
        * Prove a token against the resource and, if the resource answers 401,
        * refresh it once and prove the new one. Returns whichever token worked;
        * throws if neither does, or if the resource fails for any other reason.
-       * Every OAuth account validates this way and they differ only in what a
-       * probe is — a HEAD of the resource here, a metadata call for Dropbox
-       * and Google Drive.
+       * The probe is a HEAD of the resource here; a plugin's account can pass
+       * its provider's own check.
        *
        * @param token - the token to prove
        * @param probe - issues a request that answers 401 iff the token is bad

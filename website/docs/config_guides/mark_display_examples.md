@@ -712,7 +712,7 @@ A MAF block is one feature with an `alignments` record keyed by species.
   "adapter": {
     "type": "BigMafAdapter",
     "bigBedLocation": {
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
     }
   },
   "displays": [
@@ -757,7 +757,7 @@ bases once the zoom shows one:
   "adapter": {
     "type": "BigMafAdapter",
     "bigBedLocation": {
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
     }
   },
   "displays": [

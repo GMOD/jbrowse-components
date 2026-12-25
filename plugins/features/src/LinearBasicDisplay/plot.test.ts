@@ -213,12 +213,19 @@ test.each(PLOT_EXAMPLES)(
 )
 
 test('the gene track guide prints every example the box lists', () => {
-  const guide = readFileSync(
+  const rows = readFileSync(
     join(__dirname, '../../../../website/docs/user_guides/gene_track.md'),
     'utf8',
-  ).replaceAll(/\n\s*/g, ' ')
+  )
+    .split('\n')
+    .map(line => line.split('|').map(cell => cell.trim().toLowerCase()))
   for (const { plot, description } of PLOT_EXAMPLES) {
-    expect(guide).toContain(`\`${plot}\` ${description}`)
+    expect(rows).toContainEqual([
+      '',
+      `\`${plot}\``.toLowerCase(),
+      description,
+      '',
+    ])
   }
 })
 

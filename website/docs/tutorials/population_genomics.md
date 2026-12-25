@@ -40,7 +40,7 @@ conda install -c bioconda -c conda-forge bcftools vcftools nodejs \
   ucsc-bedgraphtobigwig htslib
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 # any platform
 npm install -g @jbrowse/cli@next
@@ -167,11 +167,11 @@ JBrowse draws an empty track with a warning icon on its label.
   "sequence": {
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.2bit"
     }
   },
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.chromAlias.txt"
   }
 }
 ```

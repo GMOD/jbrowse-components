@@ -37,8 +37,8 @@ for h in "${HELPERS[@]}"; do
 done
 
 OMIA_DUMP=https://omia.org/static/omia.sql.gz
-CHAIN=https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
-LIFTOVER=https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
+CHAIN=https://genome-browser.s3.amazonaws.com/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
+LIFTOVER=https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 
 mkdir -p "$OUTDIR"
 cd "$OUTDIR"
