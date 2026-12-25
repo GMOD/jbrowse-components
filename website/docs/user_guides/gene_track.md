@@ -121,7 +121,7 @@ returns to its default:
 | `{ "encoding": { "color": { "value": "#1f77b4" } } }`                            | One color for everything               |
 | `{ "filter": ["geneLike"] }`                                                     | Genes only                             |
 | `{ "filter": ["jexl:feature.score > 100"] }`                                     | Scores above 100                       |
-| `{ "facet": null, "encoding": null }`                                            | No grouping, default color             |
+| `{ "facet": null, "encoding": null }`                                            | Ungrouped, default color               |
 
 This one groups by biotype in a chosen order, and gives the colors out in the
 same order:

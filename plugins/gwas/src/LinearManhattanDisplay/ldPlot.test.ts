@@ -239,7 +239,7 @@ test.each([
     'the GWAS track guide',
     (
       JSON.parse(
-        /```json addtrack\n([\s\S]*?"ldAdapter"[\s\S]*?)\n```/.exec(
+        /```json addtrack\n((?:(?!```)[\s\S])*"ldAdapter"[\s\S]*?)\n```/.exec(
           readRepoFile('website/docs/config_guides/gwas_track.md'),
         )![1]!,
       ) as { displayDefaults: { marks: unknown } }
