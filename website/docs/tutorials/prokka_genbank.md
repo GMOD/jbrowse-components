@@ -144,15 +144,7 @@ jbrowse text-index --tracks sakai_prokka
 
 Prokka numbers a name it gives more than once, so typing `stxA` offers `stxA_1`
 and `stxA_2`, the A subunits of the chromosome's two Shiga toxin operons.
-Choosing `stxA_1` opens the gene, with `stxB_1` beside it.
-
-1. Click `stxA_1` to open its details, with the qualifiers Prokka wrote. The
-   `/inference` lines name the protein it was matched to.
-2. Click **Show feature sequence** to read the CDS's bases from the genome.
-3. Choose **Protein** in the menu to translate them with the genetic code in the
-   CDS's `/transl_table`.
-
-JBrowse's translation and Prokka's `/translation` are the same 319 residues:
+Choosing `stxA_1` opens the gene, with `stxB_1` beside it:
 
 ```json session config=test_data/prokka_sakai/config.json
 {
@@ -169,6 +161,14 @@ JBrowse's translation and Prokka's `/translation` are the same 319 residues:
   }
 }
 ```
+
+1. Click `stxA_1` to open its details, with the qualifiers Prokka wrote. The
+   `/inference` lines name the protein it was matched to.
+2. Click **Show feature sequence** to read the CDS's bases from the genome.
+3. Choose **Protein** in the menu to translate them with the genetic code in the
+   CDS's `/transl_table`.
+
+JBrowse's translation and Prokka's `/translation` are the same 319 residues:
 
 <Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details, with Prokka's /translation and, below it, JBrowse's translation of the CDS's bases." />
 
