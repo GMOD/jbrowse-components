@@ -1,4 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
 import type { Stats } from 'node:fs'
 
@@ -85,15 +88,17 @@ async function takeOwnership(filePath: string, like: Stats) {
 // A link still points at its file, the file keeps its mode and owner, and a
 // read-only one is refused. The file is written in place where its folder takes
 // no new file, the rename is refused (a file bind-mounted alone), or the new
-// file cannot be given the old one's owner. Any other failure, a full disk
-// above all, leaves the old file whole.
+// file cannot be given the old one's owner. Writing in place empties the file
+// first, so it starts only once a whole copy is on disk, in the temp folder
+// where the file's own takes none, and a failure names that copy. Any other
+// failure, a full disk above all, leaves the old file whole.
 export async function writeFileAtomic(filePath: string, data: string) {
   const target = await fs.promises.realpath(filePath).catch(() => filePath)
   const existing = await fs.promises.stat(target).catch(() => undefined)
   if (existing) {
     await fs.promises.access(target, fs.constants.W_OK)
   }
-  const tmpPath = `${target}.${process.pid}.${tmpFileCounter++}.tmp`
+  let tmpPath = `${target}.${process.pid}.${tmpFileCounter++}.tmp`
   let copied = false
   try {
     // private until it takes the mode of the file it replaces
@@ -107,19 +112,31 @@ export async function writeFileAtomic(filePath: string, data: string) {
     if (!copied || !isRefusal(e)) {
       await fs.promises.unlink(tmpPath).catch(() => {})
     }
-    if (!isRefusal(e)) {
+    // nor can a file that is not there yet be made where its copy could not
+    if (!isRefusal(e) || (!existing && !copied)) {
+      throw e
+    }
+  }
+  if (!copied) {
+    // unguessable, since other users can write to the temp folder
+    tmpPath = path.join(
+      os.tmpdir(),
+      `${path.basename(target)}.${randomUUID()}.tmp`,
+    )
+    try {
+      await writeAndSync(tmpPath, data, 0o600)
+    } catch (e) {
+      await fs.promises.unlink(tmpPath).catch(() => {})
       throw e
     }
   }
   try {
     await writeAndSync(target, data)
   } catch (e) {
-    throw copied
-      ? new Error(
-          `${e instanceof Error ? e.message : String(e)}. What was being saved is in ${tmpPath}`,
-          { cause: e },
-        )
-      : e
+    throw new Error(
+      `${e instanceof Error ? e.message : String(e)}. What was being saved is in ${tmpPath}`,
+      { cause: e },
+    )
   }
   await fs.promises.unlink(tmpPath).catch(() => {})
 }

@@ -120,6 +120,43 @@ describe('a file its folder will not let be replaced is written in place', () =>
     },
   )
 
+  // a folder that takes no new file holds no copy, so it goes in the temp folder
+  function openFailing(fails: (p: string) => boolean) {
+    const { open } = fs.promises
+    const opened: string[] = []
+    jest.spyOn(fs.promises, 'open').mockImplementation(async (p, ...rest) => {
+      opened.push(String(p))
+      if (fails(String(p))) {
+        throw Object.assign(new Error('ENOSPC: write'), { code: 'ENOSPC' })
+      }
+      return open(p, ...rest)
+    })
+    return opened
+  }
+  const inTempFolder = (p: string) => path.dirname(p) === os.tmpdir()
+
+  test('a write in place names the copy it leaves where the folder takes none', async () => {
+    fs.chmodSync(dir, 0o555)
+    const opened = openFailing(p => p === file)
+
+    const error: unknown = await writeFileAtomic(file, 'new').catch(
+      (e: unknown) => e,
+    )
+
+    const copy = opened.find(inTempFolder)!
+    expect(String(error)).toContain(copy)
+    expect(fs.readFileSync(copy, 'utf8')).toBe('new')
+    expect(fs.statSync(copy).mode & 0o777).toBe(0o600)
+    fs.rmSync(copy)
+  })
+
+  test('the old file is left whole where no copy can be made', async () => {
+    fs.chmodSync(dir, 0o555)
+    openFailing(inTempFolder)
+    await expect(writeFileAtomic(file, 'new')).rejects.toThrow('ENOSPC')
+    expect(fs.readFileSync(file, 'utf8')).toBe('the longer old contents')
+  })
+
   test('a write in place that fails names the copy it leaves', async () => {
     failRenames(1, 'EBUSY')
     const { open } = fs.promises
@@ -139,6 +176,16 @@ describe('a file its folder will not let be replaced is written in place', () =>
     expect(String(error)).toContain(path.join(dir, copy))
     expect(fs.readFileSync(path.join(dir, copy), 'utf8')).toBe('new')
   })
+})
+
+test('a new file its folder will not take fails, leaving no copy behind', async () => {
+  fs.chmodSync(dir, 0o555)
+  const open = jest.spyOn(fs.promises, 'open')
+  await expect(writeFileAtomic(path.join(dir, 'a.json'), '{}')).rejects.toThrow(
+    'EACCES',
+  )
+  fs.chmodSync(dir, 0o755)
+  expect(open).toHaveBeenCalledTimes(1)
 })
 
 test('a link stays a link, and the file it points to is the one written', async () => {
