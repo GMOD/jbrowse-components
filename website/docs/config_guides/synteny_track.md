@@ -4,10 +4,74 @@ description: Synteny track config for dotplot and linear synteny views
 guide_category: Track types
 ---
 
-A `SyntenyTrack` pairs two assemblies from an alignment file and draws in both
-the dotplot and linear synteny views. Pick the adapter by alignment format (PAF
-for minimap2). `assemblyNames` is `[query, target]`, the reverse of the order
-minimap2 takes its inputs.
+A `SyntenyTrack` draws an alignment between two assemblies, or among several, in
+the linear synteny, dotplot, linear genome and circular views. The adapter
+depends on the [file's format](#choosing-an-adapter).
+
+## Quick start: PAF from minimap2
+
+```bash
+minimap2 -cx asm20 target.fa query.fa > alignment.paf
+```
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "alignment",
+  "assemblyNames": ["query", "target"],
+  "name": "alignment",
+  "adapter": {
+    "type": "PAFAdapter",
+    "uri": "alignment.paf",
+    "queryAssembly": "query",
+    "targetAssembly": "target"
+  }
+}
+```
+
+Opened from **Quick start**, a linear synteny view has the query on the top row
+and the target on the bottom one, and a dotplot has the target on its horizontal
+axis and the query on the vertical one.
+
+<Figure src="/img/config_guides/synteny_paf.png" caption="A peach-to-grape PAF in a linear synteny view, peach as the query on the top row and grape as the target below, each over its gene track. Ribbons are colored by strand."/>
+
+`asm5`, `asm10` and `asm20` suit about 0.1%, 1% and 5% divergence. To measure
+it, align one chromosome with `asm20` and read the `de:f` tag, minimap2's
+per-alignment divergence.
+
+A preset that is too strict breaks alignments up. D. simulans against D.
+mauritiana, sister species 2.4% apart, gives a few hundred records for their
+largest chromosome with `asm20` and thousands with `asm5`.
+
+<!-- BEGIN GENERATED GOTCHA PAFAdapter -->
+
+:::caution Gotcha
+
+`assemblyNames` is `[query, target]`, which is the **reverse** of the order
+minimap2 and nucmer take their inputs (`minimap2 target.fa query.fa`). Getting
+it backwards draws every alignment against the wrong assembly, and the adapter
+raises no error. Set the named `queryAssembly` and `targetAssembly` fields
+instead and the ordering can't be misread.
+
+:::
+
+:::caution Gotcha
+
+Two assemblies with no `assemblyNameToPanSN` read by column, even from PanSN
+names, as a two-genome pggb file needs. To read a two-genome PanSN file by name,
+set `assemblyNameToPanSN`, e.g. `{ grape: 'grape', peach: 'peach' }`.
+
+:::
+
+:::caution Gotcha
+
+A file read by name strips the PanSN prefix, so an assembly whose own refNames
+keep it (`HG002#1#chr1`) draws nothing. Give that assembly `refNameAliases`
+naming `chr1` as an alias of `HG002#1#chr1`.
+
+:::
+
+<!-- END GENERATED GOTCHA PAFAdapter -->
 
 ## Choosing an adapter
 
@@ -51,24 +115,21 @@ minimap2 takes its inputs.
 
 ## Alignment format glossary
 
-Every format records which stretch of one genome matches which stretch of the
-other. The **query** and **target** roles and the **CIGAR** are shared across
-them, and
-[query, target, and CIGAR](/docs/user_guides/linear_synteny_view#query-target-and-cigar)
-explains them.
+Every format lists which stretch of one genome matches which stretch of the
+other.
+[Query, target, and CIGAR](/docs/user_guides/linear_synteny_view#query-target-and-cigar)
+explains the terms they share.
 
 - **PAF** a plain text table, one row per matching region, from minimap2, wfmash
   and most modern aligners
 - **PIF** JBrowse's indexed PAF, made with
   [`jbrowse make-pif`](/docs/cli#jbrowse-make-pif). The browser fetches only the
   region on screen, which makes a whole-genome alignment usable
-- **pairwise vs multi-genome** a pairwise file compares two genomes. A
-  multi-genome file holds many, aligned all-vs-all or each against one
-  reference, which lets a linear synteny view stack more than two rows. Its
-  sequence names have a [PanSN](https://github.com/pangenome/PanSN-spec) prefix
-  (`sample#haplotype#contig`, e.g. `K12#1#chr`) so the adapter can tell which
-  genome each row belongs to; `make-pif` passes names through unchanged, so the
-  naming comes first
+- **multi-genome PAF or PIF** one file with many genomes, aligned all-vs-all or
+  each against one reference. Name the sequences by
+  [PanSN](https://github.com/pangenome/PanSN-spec) (`sample#haplotype#contig`,
+  e.g. `K12#1#chr`) before aligning, since the adapter reads each genome from
+  that prefix and `make-pif` leaves names as they are
   ([aligning every strain in one run](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run))
 - **chain** UCSC's format, from lastz and liftOver. Prefer `*.over.chain.gz` or
   `*.rbest.chain.gz` over a raw `*.all.chain.gz`, which also holds every match
@@ -77,95 +138,30 @@ explains them.
 - **BLAST tabular** BLAST's `-outfmt 6`, one row per high-scoring pair
 - **MashMap** the approximate mapper's output: where long segments correspond,
   with no base-by-base alignment
-- **anchors** MCScan's gene-level format, which pairs matching genes by name.
-  Small files that still find synteny between distant species, with no
-  base-by-base detail; the adapters need a BED per genome to place the genes.
-  `.anchors.simple` collapses each run of anchors into one block, and **blocks**
-  is MCScan's multi-genome table, one column per genome anchored to a reference
-  column
-
-## Quick start: PAF from minimap2
-
-```bash
-minimap2 -cx asm20 target.fa query.fa > alignment.paf
-```
-
-`asm5`, `asm10` and `asm20` suit about 0.1%, 1% and 5% divergence. Measure it
-before choosing: align one chromosome with `asm20` and read the `de:f` tag,
-minimap2's per-alignment divergence. D. simulans against D. mauritiana, sister
-species, reads 2.4%, and `asm5` splits their largest chromosome into thousands
-of records where `asm20` gives a few hundred.
-
-```json addtrack
-{
-  "type": "SyntenyTrack",
-  "trackId": "alignment",
-  "assemblyNames": ["query", "target"],
-  "name": "alignment",
-  "adapter": {
-    "type": "PAFAdapter",
-    "uri": "alignment.paf",
-    "queryAssembly": "query",
-    "targetAssembly": "target"
-  }
-}
-```
-
-Opened from **Quick start**, a linear synteny view has the query on the top row
-and the target on the bottom one, and a dotplot has the target on its horizontal
-axis and the query on the vertical one.
-
-<Figure src="/img/config_guides/synteny_paf.png" caption="A peach-to-grape PAF in a linear synteny view, peach as the query on the top row and grape as the target below, each over its gene track. Ribbons are colored by strand."/>
-
-<!-- BEGIN GENERATED GOTCHA PAFAdapter -->
-
-:::caution Gotcha
-
-`assemblyNames` is `[query, target]`, which is the **reverse** of the order
-minimap2 and nucmer take their inputs (`minimap2 target.fa query.fa`). Getting
-it backwards draws every alignment against the wrong assembly, and the adapter
-raises no error. Set the named `queryAssembly` and `targetAssembly` fields
-instead and the ordering can't be misread.
-
-:::
-
-:::caution Gotcha
-
-Two assemblies with no `assemblyNameToPanSN` read by column, even from PanSN
-names, as a two-genome pggb file needs. To read a two-genome PanSN file by name,
-set `assemblyNameToPanSN`, e.g. `{ grape: 'grape', peach: 'peach' }`.
-
-:::
-
-:::caution Gotcha
-
-A file read by name strips the PanSN prefix, so an assembly whose own refNames
-keep it (`HG002#1#chr1`) draws nothing. Give that assembly `refNameAliases`
-naming `chr1` as an alias of `HG002#1#chr1`.
-
-:::
-
-<!-- END GENERATED GOTCHA PAFAdapter -->
+- **anchors** MCScan's gene-level format, which pairs matching genes by name, so
+  it finds synteny between distant species but has no base-by-base detail. It
+  needs a BED per genome to place the genes
+- **anchors.simple** each run of anchors as one block
+- **blocks** MCScan's multi-genome table, one column per genome beside a
+  reference column
 
 ## Adapter reference
 
 Each adapter's config page lists its slots. Across all of them:
 
 - **`assemblyNames` on a pairwise adapter** is exactly `[query, target]`. Most
-  also take `queryAssembly`/`targetAssembly`, which cannot be read in the wrong
-  order; the MCScan anchors adapters take only `assemblyNames`. A PanSN-named
-  PAF or PIF listing three or more genomes, or setting `assemblyNameToPanSN`,
-  takes them in any order, and on `MCScanBlocksAdapter` it is an optional
-  narrowing of `genomeColumns` rather than an ordered pair
-- **Every adapter except `PIFAdapter` reads the whole file into memory.**
-  Convert a large alignment to PIF and use `PIFAdapter`;
-  `MultiPairwiseSyntenyAdapter` reads no file itself and inherits whichever
-  behaviour its children have
-- **Whole-file adapters take gzip; indexed adapters need bgzip.** A whole-file
-  adapter takes plain `gzip`, so `.paf.gz` works with no index. The two indexed
-  adapters need bgzip plus a tabix index, as `jbrowse make-pif` writes; a plain
-  `gzip` file has no blocks to seek into and fails outright. `csi: true` selects
-  a `.csi` index over `.tbi`
+  also take `queryAssembly` and `targetAssembly`, which cannot be put in the
+  wrong order; the MCScan anchors adapters take only `assemblyNames`
+- **`assemblyNames` in any order** works for a PanSN-named PAF or PIF that lists
+  three or more genomes or sets `assemblyNameToPanSN`. On `MCScanBlocksAdapter`
+  it is optional, and picks some of the `genomeColumns`
+- **Every adapter except `PIFAdapter` reads the whole file into memory**, so
+  convert a large alignment to PIF. `MultiPairwiseSyntenyAdapter` does whichever
+  its children do
+- **Compression**: a whole-file adapter takes plain gzip, so `.paf.gz` works
+  with no index. A PIF needs bgzip and a tabix index, as `jbrowse make-pif`
+  writes, and fails on plain gzip. `"csi": true` reads a `.csi` index in place
+  of a `.tbi`
 - **The MCScan anchors adapters take one BED per assembly** (`bed1`, `bed2`),
   intermediate outputs of the
   [MCScan workflow](<https://github.com/tanghaibao/jcvi/wiki/MCscan-(Python-version)>).
@@ -240,12 +236,15 @@ these files and check the ids before loading anything.
 
 ### Coloring MCScan gene pairs by block {#block-fields}
 
-A `.anchors` file separates its blocks with `###` lines, and
-`MCScanAnchorsAdapter` puts two fields on every gene pair from them: `block`,
-the block the pair belongs to, and `blockSpan`, the number of genes that block
-spans on its shorter side. Both appear under **Color by value**. `blockSpan` is
-the size `screen --minspan=30` tests, so a filter on it leaves the pairs of the
-blocks in `.anchors.simple`:
+`MCScanAnchorsAdapter` puts two fields on every gene pair, both listed under
+**Color by value**:
+
+- **`block`** is the block the pair belongs to, from the `###` lines of the
+  `.anchors` file
+- **`blockSpan`** is the number of genes that block spans on its shorter side,
+  the size `screen --minspan=30` tests
+
+Pairs colored by block, keeping the blocks that `.anchors.simple` has:
 
 ```json session config=https://jbrowse.org/demos/grape_peach_cacao/config.json
 {
@@ -314,20 +313,20 @@ prefix may name a whole sample (`grape`) or a single haplotype (`grape#1`):
 
 ## Three or more genomes
 
-One `SyntenyTrack` naming every genome draws them as rows of a linear synteny
-view, or as [](/docs/config/multiwaysyntenydisplay): one lane per genome under a
-linear genome view, whose own assembly is the anchor on top. Three kinds of
-input feed it, each shown below with a `displays` entry that opens the track as
-lanes. For every one:
+One `SyntenyTrack` naming every genome draws them in two ways: as rows of a
+linear synteny view, or as lanes under a linear genome view, one per genome with
+the view's assembly as the anchor on top.
+
+The three kinds of input below each have a `displays` entry that opens the track
+as lanes. For all of them:
 
 - **Declare every lane's genome as an assembly.** A lane whose genome the
   session lacks still draws from the alignment, but shows no gene models, and on
   an all-vs-all PAF its gutters stay empty and name the assembly to add
-- **The first `displays` entry the view draws is the one the track opens as.**
-  Without the entry, a linear genome view opens the track as
-  [](/docs/config/lgvsyntenydisplay), and **Display types → Multi-way synteny
-  display** in the track menu switches it. A `displayDefaults.type` routes
-  settings to a display, and leaves the one the track opens as unchanged
+- **The `displays` entry makes the track open as lanes.** Without it, a linear
+  genome view opens the track as [](/docs/config/lgvsyntenydisplay), and
+  **Display types → Multi-way synteny display** in the track menu switches it. A
+  `displayDefaults.type` does not change which display opens
 - **Each lane draws gene models from a gene track on its assembly** (GFF3, GTF,
   BigBed or BED);
   [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay#slot-lanegenetracks)
@@ -619,18 +618,39 @@ Column 6 is strand.
 
 ## In the circular view
 
-A `SyntenyTrack` opens in a [circular view](/docs/user_guides/circular_view)
-too, as [](/docs/config/chordsyntenydisplay): each alignment is a ribbon between
-the span it covers on one side and the span its mate covers on the other, with
-the block's own extent on both arcs and an inversion drawn as a twist — a
-Circos-style picture of where a genome's blocks land. Clicking one opens the
-same synteny feature details panel the linear views open.
+In a [circular view](/docs/user_guides/circular_view) a `SyntenyTrack` draws a
+ribbon per alignment, as wide at each end as the span aligned there, and twisted
+for an inversion. An alignment draws when the circle has both of its ends.
 
-The view draws an alignment only when the circle includes both of its ends.
+<Figure src="/img/circular_synteny/rings.png" caption="Human and mouse on one circle, a ribbon per liftOver block in its human chromosome's color, with a gene density ring inside the ideogram." />
 
-**A self-alignment** — a genome against itself, segmental duplications, a
-whole-genome-duplication PAF — names one assembly on both sides and needs
-nothing special: open the circular view on that assembly and turn the track on.
+**Two assemblies** go on one circle as a list in the view's `assembly`. The
+import form's Quick start opens this from the track, and as a
+[view in a session](/docs/urlparams#circular-view-properties) it is:
+
+```json
+{
+  "type": "CircularView",
+  "assembly": ["hg38", "mm39"],
+  "regions": ["chr1", "chr2", "chr3"],
+  "tracks": ["hg38_vs_mm39"],
+  "autoDiagonalize": true,
+  "encoding": { "color": "query" }
+}
+```
+
+- `regions` keeps the named chromosomes of both genomes, which leaves out their
+  unplaced contigs. `[{ "assembly": "mm39", "refNames": ["chr1", "chr2"] }]`
+  restricts one genome and leaves the other whole
+- `autoDiagonalize` reorders the second genome's chromosomes to follow the
+  first's
+- `encoding.color`, `encoding.opacity` and `filter` are the linear synteny
+  view's settings. `"color": "query"` colors each ribbon by its first-genome
+  chromosome
+
+**A self-alignment**, such as segmental duplications or a whole-genome
+duplication, names one assembly on both sides. Open the circular view on that
+assembly and turn the track on:
 
 ```json addtrack
 {
@@ -652,29 +672,6 @@ nothing special: open the circular view on that assembly and turn the track on.
   ]
 }
 ```
-
-**Two assemblies** need both on the circle, which is a list in the view's
-`assembly`: each one lays its contigs out in turn, so hg38 takes one arc and
-mm39 the next and every ribbon crosses between them. The import form's Quick
-start opens that circle from the track, and as a view it is:
-
-```json
-{
-  "type": "CircularView",
-  "assembly": ["hg38", "mm39"],
-  "regions": ["chr1", "chr2", "chr3"],
-  "tracks": ["hg38_vs_mm39"],
-  "autoDiagonalize": true,
-  "encoding": { "color": "query" }
-}
-```
-
-A `regions` list is resolved against each assembly in turn, which keeps a few
-named chromosomes of both genomes on the circle instead of every unplaced contig
-of either; `[{ "assembly": "mm39", "refNames": ["chr1", "chr2"] }]` restricts
-one genome and leaves the other whole. `encoding.color`, `encoding.opacity` and
-`filter` are the linear synteny view's settings; `"color": "query"` paints each
-ribbon in its first-genome chromosome's ideogram color.
 
 ## See also
 
