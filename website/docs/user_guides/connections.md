@@ -1,105 +1,39 @@
 ---
-title: Connections
-description: UCSC track hubs, JB2 track hubs, and JBrowse 1 data directories
+title: Track hubs and connections
+description:
+  Open a UCSC track hub, another JBrowse's config or a JBrowse 1 directory in
+  JBrowse, or hand someone a link that opens a hub with &hubURL=
 guide_category: General usage
 ---
 
-A **connection** is a reusable pointer to an external track hub or data
-directory. Point JBrowse at a hub once and its tracks become available in the
-track selector.
+A track hub is a list of tracks someone else hosts. JBrowse opens one as a
+**connection**: its tracks join the track selector under the hub's name, with
+nothing to download. Three kinds open this way:
 
-JBrowse supports three built-in connection types:
-
-- **UCSC Track Hub:** any
-  [UCSC Genome Browser track hub](https://genome.ucsc.edu/goldenPath/help/hgTrackHubHelp.html)
-  reachable over the network
-- **JB2 Track Hub:** a track hub based on a
-  [JBrowse 2 config file](/docs/config_guides/from_config)
-- **JBrowse 1 data directory:** a legacy JBrowse 1 data directory with a
-  `trackList.json`
-
-## Connections in the track selector
-
-Every connection appears as a separate **category** in the track selector,
-listed below your regular tracks and named after the connection.
-
-A connection is loaded **lazily**: expanding its category fetches the hub's
-track list, and its tracks open with their checkboxes like any other track.
-JBrowse fetches nothing for a collapsed connection, so adding several makes no
-requests until you expand them.
+| Connection type | Address to give it                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| UCSC Track Hub  | The `hub.txt` of a [UCSC hub](https://genome.ucsc.edu/goldenPath/help/hgTrackHubHelp.html)     |
+| JB2 Track Hub   | The `config.json` of another JBrowse 2 site                                                    |
+| JBrowse 1 Data  | The JBrowse 1 data directory holding `trackList.json`, such as `https://myhost/jbrowse1/data/` |
 
 ## Opening a connection
 
-Open the form from either route:
+- Choose **File → Open connection...**, or **Add connection...** in the track
+  selector's ☰ menu.
+- Pick the connection type and click **Next**.
+- Give the connection a name and the address from the table above. A JBrowse 1
+  directory also needs the name of the genome it belongs to, in `assemblyNames`.
+- Click **Connect**.
 
-- **File → Open connection...** in the menu bar
-- **Add connection...** in the track selector's ☰ menu
-
-Choose the connection type, then replace the example location with the hub URL
-([format below](#ucsc-track-hub-url-format)) and give the connection a name. A
-newly added connection loads right away, and one whose hub cannot be read is not
-kept.
+The hub gets a category of its own in the track selector, below your other
+tracks. If its address cannot be read, JBrowse shows the error and does not keep
+the connection.
 
 <Tour name="user_guides/open_connection" caption="Connect to a hosted set of human tracks yourself, with each step pointed out in JBrowse." />
 
-## Connections and saved sessions
-
-The session stores the tracks you opened from a connection, and only those, so
-after a reload they reopen without re-fetching the hub, and a shared session
-stays small however large the hub is. The connection's category shows collapsed;
-expand it again to browse the rest.
-
-## Removing a connection
-
-**Delete connection...** in the menu on the connection's row of the track
-selector removes it. On a JBrowse website an admin can remove any connection and
-a visitor the ones they added. JBrowse Desktop and the embedded components keep
-connections in the one config they opened, so there anyone can remove any of
-them.
-
-## When a hub loads in part
-
-When a hub loads only some of its tracks, JBrowse names what it skipped:
-
-- **Left out tracks of a type this JBrowse has no plugin for**: the message
-  names each track type. Install the plugin that provides it from the
-  [plugin store](/docs/user_guides/plugin_store) and reload.
-- **Could not read the tracks of these assemblies**: the hub's track list for
-  that genome (its `trackDb` file) did not download, though the hub's other
-  genomes loaded.
-- **Skipped data from these assemblies**: a track hub names a genome this
-  JBrowse does not have. Add the assembly, then expand the connection again.
-
-## UCSC track hub URL format
-
-The URL must point directly to the `hub.txt` file of the hub, for example:
-
-```text
-https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/hub.txt
-```
-
-Public hubs are listed in the
-[UCSC Public Hub directory](https://genome.ucsc.edu/cgi-bin/hgHubConnect); paste
-the URL from its "URL" column into the connection form.
-
-JBrowse matches hub tracks to assemblies by genome ID. An assembly hub supplies
-each genome's sequence (`twoBitPath`), so a genome your JBrowse instance lacks
-is added with the hub. A track hub names a genome without supplying it, so its
-tracks appear only when that assembly is already configured. `assemblyNames` in
-the connection form limits which of the hub's genomes load.
-
-A composite track's subgroups, such as cell line, antibody or view, become
-columns and filters in the track table, named as the hub titles them. The rest
-of each track's trackDb settings are under `ucsc` in its About dialog.
-
-## JBrowse 1 connection URL format
-
-For the legacy JBrowse 1 connection type, point the URL at the JBrowse 1 data
-directory containing `trackList.json` (e.g. `https://myhost/jbrowse1/data/`) and
-supply the assembly name it corresponds to. See the
-[JBrowse1Connection config docs](/docs/config/jbrowse1connection) for details.
-
-## Adding a connection via the CLI
+To add one to a site's `config.json` instead, use
+[`jbrowse add-connection`](/docs/cli#jbrowse-add-connection) or
+[write the entry](/docs/config_guides/connections):
 
 ```bash
 # UCSC track hub
@@ -114,13 +48,82 @@ jbrowse add-connection https://myhost/jbrowse1/data/ \
   --name "JBrowse 1 data"
 ```
 
-See `jbrowse add-connection --help` or the
-[CLI reference](/docs/cli#jbrowse-add-connection) for all options.
+## Opening a UCSC hub {#ucsc-track-hub-url-format}
+
+The [UCSC Public Hub directory](https://genome.ucsc.edu/cgi-bin/hgHubConnect)
+lists public hubs. Copy the address in its "URL" column, which ends in
+`hub.txt`:
+
+```text
+https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/hub.txt
+```
+
+There are two sorts of hub:
+
+- **An assembly hub** includes its genomes, and JBrowse adds the ones you do not
+  have.
+- **A track hub** has tracks for a genome it only names, such as `hg38`. Its
+  tracks appear once your JBrowse has a genome with that name or alias.
+
+`assemblyNames` in the connection form limits which of the hub's genomes load.
+
+Subgroups of a composite track, such as cell line or antibody, become columns
+and filters in the [track table](/docs/user_guides/basic_usage#track-table). The
+rest of a track's hub settings are under `ucsc` in its About dialog.
+
+## Opening a hub from a link {#opening-a-hub-by-url}
+
+The `&hubURL=` parameter opens a UCSC hub in JBrowse Web for whoever clicks the
+link:
+
+```text
+https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://example.com/hub.txt
+```
+
+[This link](https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://hgdownload.soe.ucsc.edu/hubs/GCF/019/202/715/GCF_019202715.1/hub.txt)
+opens a genome from UCSC's GenArk collection.
+
+- **`config=none`** is for an assembly hub, which brings its own genome. For a
+  track hub, give a [config](/docs/urlparams#config) that has the genome, and
+  the hub's tracks are added to it:
+  `?config=myconfig.json&hubURL=https://example.com/hub.txt`
+- **A place:** a hub of one genome opens where its `defaultPos` says. To open
+  anywhere else, or a hub of several genomes, add
+  [`&assembly=`](/docs/urlparams#assembly) with the hub's own ID for the genome,
+  and [`&loc=`](/docs/urlparams#loc):
+  `?config=none&hubURL=https://example.com/hub.txt&assembly=GCF_019202715.1&loc=chr1:1-100000`
+- **Tracks:** `&tracks=` turns on tracks by their ID in the hub. It needs
+  `&assembly=` too.
+- **Several hubs:** separate their addresses with commas.
+
+The session takes the hub's `shortLabel` as its name.
+
+## Reopening and removing
+
+A saved or shared session holds the tracks you opened from a hub, so they come
+back without reading the hub again. The rest of the hub loads when you expand
+its category.
+
+To remove a connection, choose **Delete connection...** in the menu on its row
+of the track selector. On a website, visitors can remove the connections they
+added, and an admin can remove any.
+
+## When a hub loads in part
+
+JBrowse shows a message naming what it skipped:
+
+- **Left out tracks of a type this JBrowse has no plugin for:** install the
+  plugin that adds the type from the
+  [plugin store](/docs/user_guides/plugin_store), then reload.
+- **Skipped data from these assemblies:** the hub has tracks for a genome your
+  JBrowse lacks. Add the genome, then expand the connection again.
+- **Could not read the tracks of these assemblies:** the hub's track list for
+  that genome (its `trackDb` file) did not download. Its other genomes loaded.
+- **Could not read these included files:** part of a track list did not
+  download, so the tracks in that file are missing.
 
 ## See also
 
-- [](/docs/user_guides/hub_url)
 - [Configuring connections](/docs/config_guides/connections)
-- [Basic usage: opening tracks](/docs/user_guides/basic_usage#opening-tracks)
-- [](/docs/user_guides/plugin_store)
-- [Text searching configuration](/docs/config_guides/text_searching)
+- [URL parameters: &hubURL=](/docs/urlparams#huburl)
+- [Searching a hub by name](/docs/config_guides/text_searching#track-hubs)

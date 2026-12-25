@@ -227,8 +227,9 @@ The view object serves every launch route unchanged:
   clicking; the URL bar shows the assembly, locus and track ids a view needs,
   and `jbrowse set-default-session` installs a session file into a config.
 - **A track hub needs no config file at all.** `&hubURL=` loads a
-  [UCSC track hub](/docs/user_guides/hub_url) straight from a link, and
-  [](/docs/config_guides/connections) makes that permanent in a file.
+  [UCSC track hub](/docs/user_guides/connections#opening-a-hub-by-url) straight
+  from a link, and [](/docs/config_guides/connections) makes that permanent in a
+  file.
 - **For a lot of tracks, generate it.** [](/docs/config_guides/deploying) covers
   building `config.json` from a script.
 - **The generated reference** lists every slot of every type under

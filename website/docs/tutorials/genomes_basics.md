@@ -120,7 +120,7 @@ A `GCA_` one usually takes only coordinates.
 - [](/docs/tutorials/genomes_proteins)
 - [](/docs/user_guides/basic_usage)
 - [](/docs/user_guides/gene_track)
-- [](/docs/user_guides/hub_url)
+- [](/docs/user_guides/connections)
 - [](/docs/agents_hosted_data)
 
 ## External links

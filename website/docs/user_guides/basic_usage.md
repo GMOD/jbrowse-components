@@ -328,4 +328,4 @@ JBrowse Desktop keeps sessions as files instead
 - [](/docs/user_guides/highlights)
 - [](/docs/user_guides/edit_plot)
 - [](/docs/config_guides/file_types)
-- [](/docs/config_guides/avoiding_stale_config)
+- [](/docs/config_guides/deploying)
