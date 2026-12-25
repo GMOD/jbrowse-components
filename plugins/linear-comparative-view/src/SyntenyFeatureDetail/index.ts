@@ -7,6 +7,7 @@ import { getParent, types } from '@jbrowse/mobx-state-tree'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
 const configSchema = ConfigurationSchema('SyntenyFeatureWidget', {})
 
@@ -25,6 +26,15 @@ function stateModelF(pluginManager: PluginManager) {
          * #property
          */
         type: types.literal('SyntenyFeatureWidget'),
+        /**
+         * #property
+         * the feature cut to the stretch of matches that was clicked, where the
+         * ribbon is drawn as several
+         */
+        stretch: types.optional(
+          types.frozen<SimpleFeatureSerialized | undefined>(),
+          undefined,
+        ),
       }),
     )
     .views(self => ({

@@ -10,13 +10,17 @@ import { useRenderingBackend } from '@jbrowse/render-core/useRenderingBackend'
 import { observer } from 'mobx-react'
 
 import { SyntenyRendererFactory } from '../LinearSyntenyDisplay/SyntenyRenderer.ts'
-import { syntenyWidgetFeature } from '../LinearSyntenyDisplay/syntenyWidgetFeature.ts'
+import {
+  syntenyStretchFeature,
+  syntenyWidgetFeature,
+} from '../LinearSyntenyDisplay/syntenyWidgetFeature.ts'
 import OffscreenMateOverlay from './OffscreenMateOverlay.tsx'
 import OffscreenMateTooltip from './OffscreenMateTooltip.tsx'
 import { offscreenMateHit } from './offscreenMateStrip.ts'
 import { useWheelScrollZoom } from './useWheelScrollZoom.ts'
 
 import type { LinearSyntenyDisplayModel } from '../LinearSyntenyDisplay/model.ts'
+import type { SyntenyPickResult } from '../LinearSyntenyDisplay/syntenyRenderingBackendTypes.ts'
 import type { OffscreenMateHover } from './OffscreenMateTooltip.tsx'
 import type {
   OffscreenMateHit,
@@ -76,14 +80,16 @@ interface CanvasPoint {
 
 function openSyntenyFeatureWidget(
   display: LinearSyntenyDisplayModel,
-  instanceIndex: number,
+  { instanceIndex, within }: SyntenyPickResult,
 ) {
   const feat = display.getFeature(instanceIndex)
   if (!feat) {
     return
   }
+  const stretch = display.getStretch(instanceIndex, within)
   openFeatureWidget(display, syntenyWidgetFeature(feat), {
     widget: display.featureWidgetType,
+    extra: { stretch: stretch && syntenyStretchFeature(feat, stretch) },
   })
 }
 
@@ -281,7 +287,7 @@ const LevelSyntenyCanvas = observer(function LevelSyntenyCanvas({
     const hit = model.pickFeatureAt(coords.x, coords.y)
     const display = model.setClickedFeature(hit)
     if (display && hit) {
-      openSyntenyFeatureWidget(display, hit.instanceIndex)
+      openSyntenyFeatureWidget(display, hit)
     }
   }
 
@@ -336,6 +342,7 @@ const LevelSyntenyCanvas = observer(function LevelSyntenyCanvas({
         clientX: event.clientX,
         clientY: event.clientY,
         feature: feat,
+        stretch: display.getStretch(hit.instanceIndex, hit.within),
       })
     }
   }

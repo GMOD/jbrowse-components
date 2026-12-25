@@ -3,7 +3,10 @@ import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { transaction } from 'mobx'
 
 import type { FollowAnchorHost } from '../SyntenyFollow/followHost.ts'
-import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type {
+  AbstractSessionModel,
+  SimpleFeatureSerialized,
+} from '@jbrowse/core/util'
 import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
 import type {
   LinearGenomeViewModel,
@@ -103,8 +106,7 @@ export function syntenyCenterTargets({
 }
 
 /**
- * "Center view on this feature", from the feature panel and a ribbon's context
- * menu alike: both sides onto their rows, each attempted whichever fails, and
+ * Both sides onto their rows, each attempted whichever fails, and
  * a message for every side that could not move. One stack move, and
  * the follow anchor goes to the first row that moved — the feature's own,
  * unless its `navTo` threw — so the follow brings the rest of the stack to it
@@ -143,4 +145,44 @@ export function centerStackOnFeature({
     }
   })
   return problems
+}
+
+/**
+ * The centering a ribbon's context menu and its feature panel both offer. A
+ * click on one stretch of an alignment broken by indels offers that stretch
+ * first, since the whole alignment can be far wider than the window.
+ */
+export function centerItems({
+  session,
+  view,
+  level,
+  feat,
+  stretch,
+}: {
+  session: Pick<AbstractSessionModel, 'assemblyManager' | 'notify'>
+  view: FollowAnchorHost & { views: LinearGenomeViewModel[] }
+  level: number | undefined
+  feat: SimpleFeatureSerialized
+  stretch: SimpleFeatureSerialized | undefined
+}) {
+  const item = (label: string, target: SimpleFeatureSerialized) => ({
+    label,
+    onClick: () => {
+      const problems = centerStackOnFeature({
+        view,
+        level,
+        feat: target,
+        assemblyManager: session.assemblyManager,
+      })
+      if (problems.length > 0) {
+        session.notify(problems.join(' ... '), 'warning')
+      }
+    },
+  })
+  return stretch
+    ? [
+        item('Center view on this stretch of matches', stretch),
+        item('Center view on the whole alignment', feat),
+      ]
+    : [item('Center view on this feature', feat)]
 }

@@ -4,7 +4,7 @@ import SyncAltIcon from '@mui/icons-material/SyncAlt'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { observer } from 'mobx-react'
 
-import { centerStackOnFeature } from '../../SyntenyFeatureDetail/centerOnFeature.ts'
+import { centerItems } from '../../SyntenyFeatureDetail/centerOnFeature.ts'
 import { bandMoveTargets } from '../bandMoveTargets.ts'
 import {
   BLOCK_PARTS,
@@ -12,7 +12,10 @@ import {
   centerOnBlock,
 } from '../centerOnBlock.ts'
 import { moveMatchingPanel } from '../moveMatchingPanel.ts'
-import { syntenyWidgetFeature } from '../syntenyWidgetFeature.ts'
+import {
+  syntenyStretchFeature,
+  syntenyWidgetFeature,
+} from '../syntenyWidgetFeature.ts'
 
 import type { LinearSyntenyDisplayModel } from '../model.ts'
 import type { ClickCoord } from './util.ts'
@@ -29,7 +32,7 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
   // read at render, so the last-resort reporter below cannot itself throw on a
   // display destroyed while its move was in flight
   const session = getSession(model)
-  const { clientX, clientY, feature } = anchorEl
+  const { clientX, clientY, feature, stretch } = anchorEl
 
   // MOVE ONE PANEL, KEEPING THE OTHER, which is what someone whose panels have
   // drifted out of correspondence actually wants and what centering cannot
@@ -70,20 +73,13 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
             },
           }),
         ),
-        {
-          label: 'Center view on this feature',
-          onClick: () => {
-            const problems = centerStackOnFeature({
-              view: model.view,
-              level: model.level,
-              feat: syntenyWidgetFeature(feature),
-              assemblyManager: session.assemblyManager,
-            })
-            if (problems.length > 0) {
-              session.notify(problems.join(' ... '), 'warning')
-            }
-          },
-        },
+        ...centerItems({
+          session,
+          view: model.view,
+          level: model.level,
+          feat: syntenyWidgetFeature(feature),
+          stretch: stretch && syntenyStretchFeature(feature, stretch),
+        }),
         ...(canResolveBlock(feature)
           ? [
               {

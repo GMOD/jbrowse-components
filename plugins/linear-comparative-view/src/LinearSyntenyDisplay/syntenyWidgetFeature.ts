@@ -1,5 +1,6 @@
 import type { FeatPos } from './model.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type { SyntenyBlockSide } from '@jbrowse/synteny-core'
 
 /**
  * The serialized feature a clicked ribbon opens its detail panel with.
@@ -25,4 +26,19 @@ export function syntenyWidgetFeature(feat: FeatPos): SimpleFeatureSerialized {
     assemblyName: feat.assemblyName,
     mate: { ...feat.mate, name: feat.mate.name || undefined },
   }
+}
+
+/** `feat` cut to one stretch of its matches, for centering both rows on it. */
+export function syntenyStretchFeature(
+  feat: FeatPos,
+  [own, mate]: readonly SyntenyBlockSide[],
+): SimpleFeatureSerialized | undefined {
+  return own && mate
+    ? syntenyWidgetFeature({
+        ...feat,
+        start: own.start,
+        end: own.end,
+        mate: { ...feat.mate, start: mate.start, end: mate.end },
+      })
+    : undefined
 }

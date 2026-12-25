@@ -820,6 +820,22 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         return { ...instanceData, colors }
       },
       /**
+       * #method
+       * Both sides of the stretch of matches under an INSTANCE index, or
+       * undefined where the feature is drawn as one block or the pointer was on
+       * an indel. The hover names it and a click centers on it.
+       */
+      getStretch(index: number, within: SyntenyPickWithin = 'instance') {
+        const { instanceData } = self
+        const feat = this.getFeature(index)
+        const rows = this.geometryCurrent
+          ? this.parentHelper.connectedRows
+          : undefined
+        return instanceData && feat && rows && within === 'instance'
+          ? getStretchSides(instanceData, index, feat, rows)
+          : undefined
+      },
+      /**
        * #getter
        * The hovered ribbon's tooltip, as lines, or undefined when nothing is
        * hovered. A gene with more than one partner has them named, as far as
@@ -836,9 +852,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         if (!feat) {
           return undefined
         }
-        const rows = this.geometryCurrent
-          ? this.parentHelper.connectedRows
-          : undefined
         const depth = feat.attributes.syntenicDepth
         return getTooltipLines({
           feat,
@@ -849,10 +862,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
             featureData && typeof depth === 'number' && depth > 1
               ? sharedByOf(featureData, feat)
               : undefined,
-          segment:
-            instanceData && rows && hoveredWithin === 'instance'
-              ? getStretchSides(instanceData, hoveredInstanceIdx, feat, rows)
-              : undefined,
+          segment: this.getStretch(hoveredInstanceIdx, hoveredWithin),
         })
       },
       /**

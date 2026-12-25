@@ -25,6 +25,8 @@ export interface ClickCoord {
   clientX: number
   clientY: number
   feature: FeatPos
+  // the clicked stretch of matches, where `feature` is drawn as several
+  stretch?: SyntenyBlockSide[]
 }
 
 export interface CigarOpInfo {

@@ -13,7 +13,7 @@ import {
 } from '../LaunchSyntenyView/pairwiseSyntenyLaunch.ts'
 import { visibleSpanOnFeature } from '../LaunchSyntenyView/visibleSpanOnRefName.ts'
 import { getMate } from '../syntenyMate.ts'
-import { centerStackOnFeature } from './centerOnFeature.ts'
+import { centerItems } from './centerOnFeature.ts'
 
 import type { SyntenyFeatureDetailModel } from './types.ts'
 import type {
@@ -103,7 +103,7 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
   model: SyntenyFeatureDetailModel
   feat: SimpleFeatureSerialized
 }) {
-  const { view, level, trackConfiguration: track } = model
+  const { view, level, stretch, trackConfiguration: track } = model
   const session = getSession(model)
   const row = anchorRow(model)
   const feature = new SimpleFeature(feat)
@@ -158,25 +158,15 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
   return (
     <BaseCard title="Link to view">
       <ul>
-        {canCenter ? (
-          <li>
-            <ActionLink
-              onClick={() => {
-                const problems = centerStackOnFeature({
-                  view,
-                  level,
-                  feat,
-                  assemblyManager: session.assemblyManager,
-                })
-                if (problems.length > 0) {
-                  session.notify(problems.join(' ... '), 'warning')
-                }
-              }}
-            >
-              Center view on this feature
-            </ActionLink>
-          </li>
-        ) : null}
+        {canCenter
+          ? centerItems({ session, view, level, feat, stretch }).map(
+              ({ label, onClick }) => (
+                <li key={label}>
+                  <ActionLink onClick={onClick}>{label}</ActionLink>
+                </li>
+              ),
+            )
+          : null}
         {launch && mateAssembly !== undefined ? (
           <li>
             <ActionLink onClick={launch}>
