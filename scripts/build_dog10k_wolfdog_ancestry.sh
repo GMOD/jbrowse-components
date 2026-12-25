@@ -193,7 +193,7 @@ bcftools view -S targets.txt --force-samples \
 
 # ── Genetic map ─────────────────────────────────────────────────────────────
 # The Campbell pedigree map, as transitioned onto this panel's own assembly by
-# Wang et al. 2025 (Zenodo 10.5281/zenodo.17095604, CC-BY-4.0). A map built on
+# Kidd 2025 (Zenodo 10.5281/zenodo.17095604, CC-BY-4.0). A map built on
 # canFam4 is what lets a block boundary mean something: the older published dog
 # maps are all on canFam3.1, and a uniform cM/Mb stand-in asserts a constant
 # recombination rate the genome does not have.

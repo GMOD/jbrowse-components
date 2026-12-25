@@ -57,11 +57,11 @@ genetic map was published separately.
   genetic map at
   [Paint each haplotype's ancestry with FLARE](#paint-each-haplotypes-ancestry-with-flare).
 
-| What it is                                                                                                  | File                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The phased panel of canids, 6 GB, read by range request and never downloaded whole                          | [AutoAndXPAR.Dog10K.phased.bcf](https://kiddlabshare.med.umich.edu/dog10K/phased-imputation-panel/AutoAndXPAR.Dog10K.phased.bcf)                                |
-| The sample table, with each animal's breed and category                                                     | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt) |
-| The Campbell pedigree map, moved onto canFam4 ([Wang et al. 2025](https://doi.org/10.5281/zenodo.17095604)) | [campbell_sex_average_canFam4.tar.gz](https://zenodo.org/records/17095604/files/campbell_sex_average_canFam4.tar.gz?download=1)                                 |
+| What it is                                                                                           | File                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The phased panel of canids, 6 GB, read by range request and never downloaded whole                   | [AutoAndXPAR.Dog10K.phased.bcf](https://kiddlabshare.med.umich.edu/dog10K/phased-imputation-panel/AutoAndXPAR.Dog10K.phased.bcf)                                |
+| The sample table, with each animal's breed and category                                              | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt) |
+| The Campbell pedigree map, moved onto canFam4 ([Kidd 2025](https://doi.org/10.5281/zenodo.17095604)) | [campbell_sex_average_canFam4.tar.gz](https://zenodo.org/records/17095604/files/campbell_sex_average_canFam4.tar.gz?download=1)                                 |
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
 
@@ -427,5 +427,5 @@ bash build_dog10k_wolfdog_ancestry.sh chr38 # any other autosome
   [A pedigree-based map of recombination in the domestic dog genome](https://doi.org/10.1534/g3.116.034678),
   the genetic map used here, in the
   [canFam4 transition](https://doi.org/10.5281/zenodo.17095604) published with
-  Wang et al. (2025),
+  Kidd (2025),
   [Fine-scale recombination rates inferred using the canFam4 assembly](https://doi.org/10.1007/s00335-025-10178-0)
