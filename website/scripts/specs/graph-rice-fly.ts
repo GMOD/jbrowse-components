@@ -489,7 +489,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       rowCallout(worm, PEEL1_RECORD, 'AB1', "strains with N2's element", 300),
       graphCallout(
         worm,
-        '3558~221733+',
+        '3558~221943+',
         "N2's 19 kb element",
         -86,
         -75,
@@ -498,7 +498,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
       ),
       graphCallout(
         worm,
-        'ins:3557:1242:3559+',
+        'ins:3557:1530:3559+',
         'the short paths in its place',
         -80,
         95,
