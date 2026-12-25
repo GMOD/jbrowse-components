@@ -4,10 +4,8 @@ description: VCF variant track config, SVTYPE coloring, and sample rows
 guide_category: Track types
 ---
 
-A `VariantTrack` with a `VcfTabixAdapter` handles single- and multi-sample VCFs.
-Color variants with a `jexl:` expression on the display's `encoding.color`; a
-multi-sample VCF draws its genotypes as rows under the records, and an LD track
-draws a cohort's linkage.
+A `VariantTrack` draws the records of a VCF, and under them a multi-sample VCF's
+genotypes, one row per sample:
 
 ```json addtrack
 {
@@ -22,19 +20,67 @@ draws a cohort's linkage.
 }
 ```
 
-The `uri` shorthand resolves a sibling `.tbi`; add `"csi": true` for a `.csi`
-([the `uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand)).
+- The index is the `.tbi` beside the file. Add `"csi": true` for a `.csi`
+  ([the `uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand))
+- A BCF with its `.csi` opens through [`BcfAdapter`](/docs/config/bcfadapter)
 
 ## Coloring variants
 
-`encoding.color` takes a `jexl:` expression over the record. INFO fields parse
-as arrays, so `feature.INFO.SVTYPE[0]` is the first value; the
-[cookbook](/docs/cookbook#variant-tracks) has the SV-type lookup table and a
-`filter` example.
+`encoding.color` names a field, and each of its values takes a color, with a
+key:
+
+```json addtrack
+{
+  "type": "VariantTrack",
+  "trackId": "diversity_panel_impact",
+  "name": "Diversity Panel, by impact",
+  "uri": "https://yourhost/diversity.vcf.gz",
+  "assemblyNames": ["hg38"],
+  "displayDefaults": { "encoding": { "color": "impact" } }
+}
+```
+
+<Figure caption="1000 Genomes records and genotypes colored by SnpEff consequence impact." src="/img/variants/consequence_impact_1000g.png" />
+
+| `encoding.color`          | Colors by                                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"impact"`                | [consequence impact](/docs/user_guides/multivariant_track#coloring-by-consequence-impact-snpeffvep-annotations), from SnpEff or VEP annotations |
+| `"svType"`                | [SV type](/docs/user_guides/multivariant_track#coloring-by-sv-type)                                                                             |
+| `"phaseSet"`              | the phase set, on the genotype cells under `"rows": "haplotype"`                                                                                |
+| `"INFO.CLNSIG"`, `"QUAL"` | any other field of the record                                                                                                                   |
+| `{ "value": "jexl:…" }`   | a jexl expression returning a color, or one CSS color                                                                                           |
+
+### Coloring cells by the variant
+
+The records and the genotype cells share the one color. A cell with an alt
+allele takes its variant's color, lighter for a heterozygote, and a variant with
+no value keeps the default alt color.
+
+### Coloring by a number
+
+A number cuts into ranges with a `threshold` scale, one color more than the cuts
+in `scale.domain`. Allele frequency split into ultra-rare, rare, low-frequency
+and common:
+
+```json
+"displayDefaults": {
+  "encoding": {
+    "color": {
+      "field": "INFO.AF",
+      "scale": {
+        "type": "threshold",
+        "domain": [0.001, 0.01, 0.05],
+        "range": ["#b2182b", "#ef8a62", "#67a9cf", "#2166ac"]
+      }
+    }
+  }
+}
+```
 
 ### Helper functions for jexl color expressions
 
-The variants plugin registers these for `encoding.color` and `filter`:
+These work in `encoding.color` and `filter`. In a jexl expression an INFO field
+is an array, so `feature.INFO.SVTYPE[0]` is its first value:
 
 <!-- BEGIN GENERATED JEXL_CATEGORY variant-functions -->
 
@@ -53,9 +99,8 @@ jexl: genotypeCount(feature, 'het') > 0 // samples in a genotype class — ref, 
 
 <!-- END GENERATED JEXL_CATEGORY variant-functions -->
 
-With those functions available, a track colors by allele frequency with no
-preprocessing. A `jexl:` expression as the `encoding.color` object's `field`
-computes the value, and a `threshold` scale bins it, with a key naming each bin:
+A `jexl:` expression as the color's `field` computes the value a scale reads, so
+a VCF with no `AF` can still color by allele frequency:
 
 ```json addtrack
 {
@@ -83,13 +128,12 @@ computes the value, and a `threshold` scale bins it, with a key naming each bin:
 
 ## Variant display configuration
 
-`LinearVariantDisplay` draws the records as a feature track does and, under
-them, a multi-sample VCF's genotypes, one row per sample, each variant at its
-genomic position or, with `variantLayout: 'columns'`, in equal-width columns.
-Preset its slots in a `displays` array; they are listed on
-[](/docs/config/linearvariantdisplay).
+[](/docs/config/linearvariantdisplay) lists every setting.
 
 ### Configuring default display settings
+
+A panel with reference alleles drawn, variants under 5% hidden and the sample
+names shown:
 
 ```json addtrack
 {
@@ -109,68 +153,18 @@ Preset its slots in a `displays` array; they are listed on
 }
 ```
 
-- **`genotypes.reference.show`** on paints reference alleles too; off (the
-  default) leaves the row solid gray with only ALT alleles on top, which keeps
+- **`genotypes.reference.show`**, off by default, draws each reference call as a
+  cell. Off, a row is solid gray with the alt alleles on top, which keeps
   overlapping variants readable
-- **`rows.field`** is `sample` (one row per sample, darker for homozygous) or
-  `haplotype` (one row per phased haplotype, named `<sample> HP1`,
-  `<sample> HP2`, counting from 1). Each haplotype row is matched to its
-  sample's name, so the rest of `rows` applies in both modes
-- **`filter`** is a list of [field tests](/docs/config/fieldpredicate):
-  `minorAlleleFrequency` with `gte` hides variants below an allele-frequency
-  floor, `missingness` with `lte` hides those above a no-call ceiling, and a
-  `jexl:` string is an expression a variant must pass
-
-### Coloring cells by the variant
-
-`encoding.color` paints every cell with an alt allele by the variant itself. A
-`value`, a CSS color or a jexl expression, paints every alt cell of a variant,
-the [helper functions](#helper-functions-for-jexl-color-expressions) included. A
-`field` gives each of its values a color, with a key. Three fields are the track
-menu's **Color by** presets: `impact` for
-[consequence impact](/docs/user_guides/multivariant_track#coloring-by-consequence-impact-snpeffvep-annotations),
-`svType` for [SV type](/docs/user_guides/multivariant_track#coloring-by-sv-type)
-and `phaseSet` for the phase set in phased mode. Any other field is read off the
-record, such as `INFO.CLNSIG` or `QUAL`, and a variant with no value keeps the
-default alt color.
-
-```json addtrack
-{
-  "type": "VariantTrack",
-  "trackId": "diversity_panel",
-  "name": "Diversity Panel",
-  "uri": "https://yourhost/diversity.vcf.gz",
-  "assemblyNames": ["hg38"],
-  "displays": [
-    {
-      "type": "LinearVariantDisplay",
-      "encoding": { "color": "impact" }
-    }
-  ]
-}
-```
-
-A number cuts into ranges with a `threshold` scale: `scale.domain` lists the cut
-points and `scale.range` one color per range, one more than the cuts. Allele
-frequency split into ultra-rare, rare, low-frequency and common:
-
-```json
-"displays": [
-  {
-    "type": "LinearVariantDisplay",
-    "encoding": {
-      "color": {
-        "field": "INFO.AF",
-        "scale": {
-          "type": "threshold",
-          "domain": [0.001, 0.01, 0.05],
-          "range": ["#b2182b", "#ef8a62", "#67a9cf", "#2166ac"]
-        }
-      }
-    }
-  }
-]
-```
+- **`rows.field`** is `sample`, or `haplotype` for one row per phased haplotype,
+  named `<sample> HP1`, `<sample> HP2` and so on. The rest of `rows` still goes
+  by the sample's name
+- **`filter`** is a list of [field tests](/docs/config/fieldpredicate).
+  `minorAlleleFrequency` with `gte` sets an allele-frequency floor,
+  `missingness` with `lte` a no-call ceiling, and a `jexl:` string is an
+  expression a variant must pass
+- **`variantLayout`** set to `columns` draws the variants in equal-width
+  columns, where the default places each at its genomic position
 
 ### Auto-coloring samples by metadata
 
@@ -186,8 +180,7 @@ SAMPLE003	EUR	Western	control
 SAMPLE004	EAS	Pacific	case
 ```
 
-`rows.color` on the display names one of those columns, and each distinct value
-gets a different palette color:
+`rows.color` names one of those columns, and each distinct value gets a color:
 
 ```json addtrack
 {
@@ -226,19 +219,8 @@ gets a different palette color:
 
 ## Linkage disequilibrium (LD) display
 
-JBrowse draws a triangular heatmap of pairwise r² (or D') between variants, read
-from a table PLINK writes. Compute it over a single population panel: r² is a
-correlation across the samples in the file, so a pooled multi-population callset
-averages the block away.
-
-<Figure src="/img/ld/lct_haploblock.png" caption="An LD triangle of pairwise r² at LCT/MCM6 over the haplotype matrix it summarises."/>
-
-An `LDTrack` draws the table. `PlinkLDAdapter` reads a plain `.ld`;
-`PlinkLDTabixAdapter` reads a bgzipped, tabix-indexed `.ld.gz` and fetches only
-the visible region. Filtering by allele frequency, Hardy-Weinberg or call rate
-happens in `plink` when it writes the table. The
-[GWAS track guide](/docs/config_guides/gwas_track#preparing-the-ld-file) has the
-`plink` command, and the same file drives LD coloring on a GWAS track.
+An `LDTrack` draws a triangle of pairwise r² (or D') between variants, from a
+table PLINK writes:
 
 ```json addtrack
 {
@@ -249,11 +231,23 @@ happens in `plink` when it writes the table. The
 }
 ```
 
+<Figure src="/img/ld/lct_haploblock.png" caption="An LD triangle of pairwise r² at LCT/MCM6 over the haplotype matrix it summarises."/>
+
+- **The `plink` command** is in the
+  [GWAS track guide](/docs/config_guides/gwas_track#preparing-the-ld-file), and
+  the same file colors a GWAS track by LD
+- **Use one population.** r² is a correlation across the samples in the file, so
+  a pooled callset averages the block away
+- **Two adapters**: `PlinkLDTabixAdapter` for a bgzipped, tabix-indexed
+  `.ld.gz`, which fetches the region in view, and `PlinkLDAdapter` for a plain
+  `.ld`
+- **Filters** on allele frequency, Hardy-Weinberg or call rate are `plink`
+  options, applied when it writes the table
+
 ### Which metric, and how far to thin
 
-[`encoding.color.field`](/docs/config/ldcolor/#slot-field) switches between two
-reads of the same block, `r2` on a red ramp and `dprime` on a blue one unless
-`encoding.color.scale.scheme` names another:
+[`encoding.color`](/docs/config/ldcolor/#slot-field) is `r2`, on a red ramp, or
+`dprime`, on a blue one:
 
 - **D'** measures whether recombination has been seen between two markers, so it
   saturates near 1 wherever no recombinant haplotype has turned up. It recovers
@@ -262,10 +256,9 @@ reads of the same block, `r2` on a red ramp and `dprime` on a blue one unless
   the two to be at similar frequency, so it draws the sharper boundary. It shows
   whether one marker can stand in for another
 
-A `threshold` scale cuts the statistic into intervals, each one color. These are
-LocusZoom's r² bins, the ones a GWAS track colors its points by
-([](/docs/config_guides/gwas_track)), so a triangle under a Manhattan plot
-shares its key:
+A `threshold` scale gives each interval one color. With LocusZoom's r² bins, a
+triangle under a [Manhattan plot](/docs/config_guides/gwas_track#example) shares
+its key:
 
 ```json addtrack
 {
@@ -289,15 +282,16 @@ shares its key:
 }
 ```
 
-Clicking a cell makes its SNP the index SNP: its row and column of the triangle
-light up, its LD to every other variant. Click empty space, or use **Clear index
-SNP** in the track menu, to clear it.
+Clicking a cell makes its SNP the index SNP and lights up its LD to every other
+variant. Click empty space, or use **Clear index SNP** in the track menu, to
+clear it.
 
-Thinning is set by plink's `--maf` when the table is written, reducing the dense
-callset to the common, block-tagging variants. A `--maf` high enough to remove
-the tagging variants themselves makes the block fade. Several haplotypes at one
-locus fragment the block too, since no single pair of biallelic markers tags
-them all, so a soft sweep reads patchier than its strength suggests.
+Two things make a block fainter than the linkage behind it:
+
+- **`--maf`**, plink's option for thinning a dense callset to common variants,
+  set high enough to remove the ones that tag the block
+- **Several haplotypes at one locus**, since no single pair of biallelic markers
+  tags them all, so a soft sweep looks patchier than its strength suggests
 
 ## See also
 
