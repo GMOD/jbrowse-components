@@ -14,8 +14,8 @@ the [SV inspector](/docs/user_guides/sv_inspector_view) and also works alone.
 - In the import form, pick an assembly and supply a file (URL or local), or pick
   **Open from track** to read a track already in the session
 
-The form reads VCF, BED and BEDPE files, gzipped or not, BCF files, and
-STAR-Fusion output. It detects the type from the extension, and a STAR-Fusion
+The form reads VCF, BCF, BED, BEDPE and STAR-Fusion files, gzipped or not, up to
+100 MB unzipped. It detects the type from the extension, and a STAR-Fusion
 `.tsv` from its file name or its `#FusionName` header.
 
 ## Working with the table
@@ -25,6 +25,8 @@ STAR-Fusion output. It detects the type from the extension, and a STAR-Fusion
 - Type in **Search rows** to keep the rows where every word appears in some
   shown column, in any case; `"quoted words"` must appear together and `-word`
   drops the rows holding it. The count in the box says how many rows are left
+- **Filter by SV type**, on a file with structural variants, keeps the classes
+  you pick
 - The columns button above the table shows and hides columns, and the search
   reads only the shown ones
 - The export button saves the rows on view, in their order and with their shown
@@ -45,9 +47,9 @@ the other end alone.
 **Show both breakends** opens the row's two breakpoints, side by side or
 stacked, for a row whose record names another end.
 
-For long-range structural variants specifically, the
+For long-range structural variants, the
 [SV inspector](/docs/user_guides/sv_inspector_view) pairs this table with a
-whole-genome circular overview and cross-filters the two together.
+whole-genome circle that shows only the rows the table keeps.
 
 ## See also
 
