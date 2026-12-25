@@ -80,13 +80,11 @@ check_callset() {
 
 check_walks() {
   graph
-  for name in SL001 SL010; do
-    run_fence 'minigraph -cxasm --vc' "s/IR64/$name/g; /gfa-to-tabix/d"
-  done
+  run_fence 'minigraph -cxasm --vc' 's/IR64/Kasalath/g; /gfa-to-tabix/d'
   run_fence 'minigraph -cxasm --vc'
-  haplotypes rice.Nipponbare.walks.gz SL001,SL010
+  haplotypes rice.Nipponbare.walks.gz IR64,Kasalath
   walk_lengths walks.gfa.gz | tee lengths
-  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 3 }' lengths
+  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 5 }' lengths
 }
 
 check_lanes() {

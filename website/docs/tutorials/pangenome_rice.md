@@ -11,13 +11,14 @@ tutorial_subcategory: Other species
 ---
 
 The Green Revolution's short rice has a piece missing from one gene. _SD1_ makes
-an enzyme for gibberellin, the hormone that lengthens the stem. IR64, a
-semi-dwarf
-([Mackill and Khush 2018](https://doi.org/10.1186/s12284-018-0208-3)), lacks a
-stretch from the middle of the gene's first exon to the start of its second.
-Kasalath, a tall landrace, has the whole gene, and grows about a third shorter
-when _SD1_ is knocked out
-([Hu et al. 2019](https://doi.org/10.1038/s41598-019-55757-9)).
+an enzyme for gibberellin, the hormone that lengthens the stem.
+
+- **IR64**, a semi-dwarf
+  ([Mackill and Khush 2018](https://doi.org/10.1186/s12284-018-0208-3)), lacks a
+  stretch from the middle of the gene's first exon to the start of its second.
+- **Kasalath**, a tall landrace, has the whole gene, and grows about a third
+  shorter when _SD1_ is knocked out
+  ([Hu et al. 2019](https://doi.org/10.1038/s41598-019-55757-9)).
 
 <Figure caption="SD1, in red, in three rice assemblies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/rice_rows_sd1.png" />
 
@@ -208,7 +209,7 @@ _SD1_ by its gene ID, LOC4325003:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record: the assemblies with the sd1-d deletion are at the top, blue. The tall blue column at the left is a 237 bp deletion in most of the assemblies. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Blue rows at the top have the sd1-d deletion. The tall blue column at the left is a 237 bp deletion in most of the assemblies. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -221,23 +222,27 @@ alleles:
 - Nipponbare's, with a 1,212 bp deletion
 
 AGIS-1.0 has the 1,212 bp deletion, so the other two are alternate alleles of
-one callset record.
+one callset record. The record's label gives the length left in each: 504 bp in
+AGIS-1.0, 1,715 bp with no deletion and 766 bp with the 950 bp one.
 
 - Type `chr5:5,374,001-5,390,000` into the location box.
 - Right-click the record at `chr5:5,379,833` and pick **Sort rows by genotype
   here**.
 
-<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. On the graph track, the callout marks the 766 bp path the 950 bp deletion takes." src="/img/pangenome/rice_qsw5.png" />
+<Figure caption="qSW5 (LOC4338011) with the callset sorted at the record upstream of the gene: blue rows have no deletion, red rows the 950 bp deletion and grey rows AGIS-1.0's 1,212 bp deletion. In the graph below, the 950 bp deletion is the 766 bp loop." src="/img/pangenome/rice_qsw5.png" />
 
 ## Load the seed-width scan as a Manhattan track
 
 An association scan finds the same locus from the trait. Zhao et al. (2011)
 scanned seed width in 413 accessions of the Rice Diversity Panel 1, genotyped on
-a 44K SNP array. Their p-values are published on IRGSP-1.0, another assembly of
-Nipponbare, so the build script lifts each SNP to AGIS-1.0.
+a 44K SNP array.
+
+Their p-values are published on IRGSP-1.0, another assembly of Nipponbare, so
+the build script lifts each SNP to AGIS-1.0.
 
 The scan is a BED-like table, one line per SNP, with a `-log10(p)` column for
-the whole panel and one for each subpopulation:
+the whole panel and one for each subpopulation. A SNP with `.` in a column has
+no p-value there. The track skips it, and counts those it skipped in its corner:
 
 ```text
 #chrom  start  end    name       score  strand  neg_log_pvalue  indica  aus  temperate_japonica  tropical_japonica
@@ -299,10 +304,12 @@ location box.
 ## Color the 44K panel's genotypes by seed width at qSW5
 
 The panel's genotypes show which accessions have which allele under the peak.
-Its SNPs at _qSW5_ are a VCF, and a samples table gives each accession's
-subpopulation and seed width, binned into four classes. The first column,
-`name`, matches the VCF's sample IDs, and every other column becomes a row
-attribute:
+They come from two files:
+
+- a VCF of the panel's SNPs at _qSW5_
+- a samples table with each accession's subpopulation and seed width, binned
+  into four classes. The first column, `name`, matches the VCF's sample IDs, and
+  every other column becomes a row attribute
 
 ```text
 name  label           country  subpopulation  seed_width_mm  seed_width
@@ -371,7 +378,7 @@ scan's lead SNP, chr5:5,384,075, is the panel's only SNP:
 
 - Right-click the panel's column and pick **Sort rows by genotype here**.
 
-<Figure caption="The indica scan's lead SNP at qSW5 over the 44K panel, one row per accession, banded by subpopulation, tinted by seed width at the left and sorted by genotype. Indica rows with the alt allele have the wider seeds, mostly red; those with the reference the narrower, yellow and orange." src="/img/pangenome/rice_qsw5_panel.png" />
+<Figure caption="The 44K panel at the indica scan's lead SNP, one row per accession in bands by subpopulation. The strip at the left is seed width, darker for wider. In the indica band (IND), accessions with the alternate allele, blue, have wider seeds than those with the reference, grey." src="/img/pangenome/rice_qsw5_panel.png" />
 
 <Tour name="pangenome_rice/sort_by_lead_snp" caption="Sort the accessions yourself, with each step pointed out in JBrowse." />
 
@@ -603,7 +610,7 @@ To open the insertion:
 - Type `chr12:15,760,001-15,980,000` into the location box.
 - Turn on **Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane
   above** in the track selector, and turn off the graph and gene tracks: the
-  lanes' top row carries AGIS-1.0's genes.
+  lanes' top row draws AGIS-1.0's genes.
 
 <Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. PSTOL1 is in the Kasalath and PI653432 lanes, inside a stretch of Kasalath with almost no ribbons to IR64. IR64 and AGIS-1.0 lack the gene." src="/img/pangenome/rice_pup1.png" />
 
@@ -846,7 +853,7 @@ to the walk file's graph, an insertion as a node with a length and no bases.
 minigraph -cxasm --vc -t 8 rice.rgfa.gz IR64.pansn.fa > IR64.gaf
 # one GAF per assembly, the reference left out: its walk comes from the
 # rGFA's own tags
-gfa-to-tabix from-gaf rice.rgfa.gz SL001.gaf SL010.gaf -o walks.gfa.gz
+gfa-to-tabix from-gaf rice.rgfa.gz IR64.gaf Kasalath.gaf -o walks.gfa.gz
 # --walks: write rice.Nipponbare.walks.gz and its index, in AGIS-1.0's
 #   coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
