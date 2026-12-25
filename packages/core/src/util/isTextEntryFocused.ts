@@ -1,5 +1,15 @@
 const CHOICE_TYPES = new Set(['checkbox', 'radio'])
 
+// a shadow root reports its focused field on itself, and only its host element on
+// the document
+function focusedElement() {
+  let el = document.activeElement
+  while (el?.shadowRoot?.activeElement) {
+    el = el.shadowRoot.activeElement
+  }
+  return el
+}
+
 /**
  * Whether the user is typing into a text field, for a document-level shortcut
  * that must leave that field's own keys alone: ctrl+z undoing typing rather
@@ -8,7 +18,7 @@ const CHOICE_TYPES = new Set(['checkbox', 'radio'])
  * checkbox or radio input does not, so ctrl+z after a tick undoes the tick.
  */
 export function isTextEntryFocused() {
-  const el = document.activeElement
+  const el = focusedElement()
   if (!(el instanceof HTMLElement)) {
     return false
   }

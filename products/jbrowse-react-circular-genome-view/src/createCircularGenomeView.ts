@@ -95,8 +95,8 @@ export interface CreateCircularGenomeViewOptions extends CircularGenomeViewState
   /** fires with the serialized feature and its trackId when a chord is clicked/selected */
   onFeatureSelect?: SessionObservers['onFeatureSelect']
   /**
-   * fires with the layout as plain JSON when it settles, in the shape the
-   * `session` option takes — for a host offering "save this view"
+   * fires with the session as plain JSON after each change a saved session
+   * keeps, in the shape the `session` option takes
    */
   onSessionChange?: SessionObservers['onSessionChange']
   /**

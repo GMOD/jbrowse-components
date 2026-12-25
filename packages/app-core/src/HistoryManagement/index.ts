@@ -53,27 +53,31 @@ export function HistoryManagementMixin() {
         // an embed shares its page, and answers only while the reader is in it
         // (HoldsKeysMixin); a root without the flag owns its page
         const elsewhere = 'holdsKeys' in self && !self.holdsKeys
-        if (elsewhere || e.defaultPrevented || isTextEntryFocused()) {
+        if (elsewhere || isTextEntryFocused()) {
           return
         }
         const shortcut = historyShortcut(e)
         if (shortcut) {
-          e.preventDefault()
           // canUndo and canRedo know nothing of an edit still waiting to be saved
           self.history.flushPendingRecord()
         }
         if (shortcut === 'redo' && self.history.canRedo) {
+          e.preventDefault()
           self.history.redo()
         } else if (shortcut === 'undo' && self.history.canUndo) {
+          e.preventDefault()
           self.history.undo()
         }
       }
       return {
         afterCreate() {
-          document.addEventListener('keydown', keydownListener)
-          asRoot(self).addDetachDisposer(() => {
-            document.removeEventListener('keydown', keydownListener)
-          })
+          // an embed's engine can be built where there is no page, on a server
+          if (typeof document !== 'undefined') {
+            document.addEventListener('keydown', keydownListener)
+            asRoot(self).addDetachDisposer(() => {
+              document.removeEventListener('keydown', keydownListener)
+            })
+          }
           addDisposer(
             self,
             autorun(

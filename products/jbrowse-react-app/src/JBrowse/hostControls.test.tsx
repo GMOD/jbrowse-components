@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
+import { setConf } from '@jbrowse/core/configuration'
 import {
   sequenceAssembly,
   suppressTeardownNoise,
 } from '@jbrowse/display-test-utils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 
 import JBrowse from './JBrowse.tsx'
@@ -245,6 +247,67 @@ test.each(['New session', 'Import session'])(
       expect(model.session.id).toBe(id)
     })
     expect(model.session.views.map(v => v.id)).toEqual(['view-0', 'ring'])
+    // an import with no views leaves nothing to offer back
+    expect(model.session.snackbarMessages.map(m => m.message)).toEqual(
+      how === 'New session' ? ['Closed "my work"'] : [],
+    )
   },
   30_000,
 )
+
+test('a session callback that throws does not stop the unmount', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const onSessionChange = jest.fn()
+  const { model, unmount } = await mount({ onSessionChange })
+  await waitFor(() => {
+    expect(onSessionChange).toHaveBeenCalled()
+  })
+  onSessionChange.mockImplementation(() => {
+    throw new Error('over quota')
+  })
+  act(() => {
+    model.session.setName('too big')
+  })
+  expect(() => {
+    unmount()
+  }).not.toThrow()
+  expect(error).toHaveBeenCalledWith(new Error('over quota'))
+  await waitFor(() => {
+    expect(isAlive(model)).toBe(false)
+  })
+  error.mockRestore()
+}, 30_000)
+
+test('a track edit made just before the page closes is reported', async () => {
+  const onSessionChange = jest.fn()
+  const { model } = await mount({
+    onSessionChange,
+    tracks: [
+      {
+        type: 'FeatureTrack',
+        trackId: 'genes',
+        name: 'Genes',
+        assemblyNames: ['volvox'],
+        adapter: { type: 'FromConfigAdapter', features: [] },
+      },
+    ],
+    views: [
+      { type: 'LinearGenomeView', assembly: 'volvox', tracks: ['genes'] },
+    ],
+  })
+  const view = model.session.views[0] as LinearGenomeViewModel
+  act(() => {
+    view.setWidth(800)
+  })
+  await waitFor(
+    () => {
+      expect(view.tracks).toHaveLength(1)
+    },
+    { timeout: 10_000 },
+  )
+  await act(() => new Promise(resolve => setTimeout(resolve, 900)))
+  onSessionChange.mockClear()
+  setConf(view.tracks[0]!.configuration, 'name', 'Edited')
+  window.dispatchEvent(new Event('pagehide'))
+  expect(JSON.stringify(onSessionChange.mock.lastCall)).toContain('Edited')
+}, 30_000)

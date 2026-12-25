@@ -177,7 +177,10 @@ export default function RootModel({
             onClick: () => {
               pluginManager.preloadSessionTypes(closed).then(
                 () => {
-                  self.setSession(closed)
+                  // offers back what was made since, as this does
+                  replaceSession(() => {
+                    self.setSession(closed)
+                  })
                 },
                 (e: unknown) => {
                   console.error(e)

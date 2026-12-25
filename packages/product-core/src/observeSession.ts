@@ -29,6 +29,7 @@ export interface ObservedSession {
   views: ObservedView[]
   selection?: unknown
   selectionTrackId?: string
+  savePendingTrackEdits?: () => void
 }
 
 // `session` is a `types.maybe` on every root model, so this is the shape a
@@ -92,7 +93,7 @@ function viewLocation(view: ObservedView): ViewLocation {
 const SESSION_REPORT_DELAY_MS = 400
 
 function snapshotOf(session: ObservedSession) {
-  return getSnapshot(session as ObservedSession & IStateTreeNode)
+  return getSnapshot<unknown>(session as ObservedSession & IStateTreeNode)
 }
 
 /**
@@ -114,6 +115,7 @@ export function observeSession(
         const { session } = root
         if (session) {
           const locations = session.views.map(viewLocation)
+          // eslint-disable-next-line no-restricted-syntax -- effect input: the locations are the trigger, and what the host's callback reads is not
           untracked(() => {
             onLocationChange(locations)
           })
@@ -128,6 +130,7 @@ export function observeSession(
       const { session } = root
       // MST hands back the same snapshot object until something changes
       if (session && snapshotOf(session) !== reported) {
+        // eslint-disable-next-line no-restricted-syntax -- effect input: the session's snapshot is the trigger, and what the host's callback reads is not
         untracked(() => {
           const snapshot = getSessionSnapshot(session)
           // read again, since taking the snapshot saves pending track edits
@@ -136,13 +139,24 @@ export function observeSession(
         })
       }
     }
+    // A track edit still waiting is not in the snapshot `report` compares. A
+    // callback that throws (storage over its quota) must not stop the teardown
+    // this runs inside.
+    const lastReport = () => {
+      try {
+        root.session?.savePendingTrackEdits?.()
+        report()
+      } catch (e) {
+        console.error(e)
+      }
+    }
     const stop = autorun(report, { delay: SESSION_REPORT_DELAY_MS })
-    window.addEventListener('pagehide', report)
+    window.addEventListener('pagehide', lastReport)
     disposers.push(() => {
       stop()
-      window.removeEventListener('pagehide', report)
+      window.removeEventListener('pagehide', lastReport)
       if (isAlive(root)) {
-        report()
+        lastReport()
       }
     })
   }

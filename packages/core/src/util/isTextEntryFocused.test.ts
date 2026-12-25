@@ -48,3 +48,14 @@ test('a contenteditable keeps its own undo', () => {
   Object.defineProperty(el, 'isContentEditable', { value: true })
   expect(isTextEntryFocused()).toBe(true)
 })
+
+test('a field focused inside a shadow root counts', () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const input = document.createElement('input')
+  host.attachShadow({ mode: 'open' }).append(input)
+  expect(isTextEntryFocused()).toBe(false)
+  input.focus()
+  expect(isTextEntryFocused()).toBe(true)
+  host.remove()
+})
