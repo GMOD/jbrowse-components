@@ -210,6 +210,10 @@ const predicates: Record<string, Predicate> = {
         when: name => bgz.test(name),
       },
       {
+        reason: 'a BCF opens as the VCF it holds',
+        when: name => /\.bcf$/i.test(name),
+      },
+      {
         reason: "a peak caller's file is a BED with extra columns",
         when: name => /\.(narrow|broad)peak(\.b?gz)?$/i.test(name),
       },
