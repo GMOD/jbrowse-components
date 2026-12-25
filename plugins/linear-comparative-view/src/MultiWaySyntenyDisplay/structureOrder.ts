@@ -12,6 +12,7 @@ import { getMate, getMates, isArrayRecord } from '../syntenyMate.ts'
 import { laneIndelsOf } from './layoutMultiWay.ts'
 
 import type { AlignmentOpsById } from './alignmentOps.ts'
+import type { AssemblyGap } from './laneGaps.ts'
 import type { MultiWayGroup } from './layoutMultiWay.ts'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -78,6 +79,7 @@ export function laneProfiles(
   features: readonly Feature[],
   groups: MultiWayGroup[],
   opsById: AlignmentOpsById,
+  assemblyGaps: readonly AssemblyGap[] = [],
 ) {
   const axis = anchorAxis(features)
   const profiles = new Map<string, Float64Array>()
@@ -137,7 +139,7 @@ export function laneProfiles(
       }
     }
   }
-  const { changes } = laneIndelsOf(groups)
+  const { changes } = laneIndelsOf(groups, assemblyGaps)
   for (const { lane, refName, strandBp } of contigs.values()) {
     const profile = profiles.get(lane)!
     for (const change of changes(lane, refName, strandBp < 0)) {

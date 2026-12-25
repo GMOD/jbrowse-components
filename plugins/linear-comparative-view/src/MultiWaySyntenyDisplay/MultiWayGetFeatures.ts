@@ -10,6 +10,7 @@ import { getMate } from '../syntenyMate.ts'
 import { SPLIT_AT_GAP_BP } from './layoutMultiWay.ts'
 
 import type { AlignmentOpsById } from './alignmentOps.ts'
+import type { AssemblyGap } from './laneGaps.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type {
   RegionLike,
@@ -36,6 +37,7 @@ export interface MultiWayFeatures {
   features: Feature[]
   ops: AlignmentOpsById
   deletions: WindowDeletion[]
+  assemblyGaps: AssemblyGap[]
 }
 
 interface MultiWayFeaturesWire {
@@ -126,7 +128,10 @@ export async function executeMultiWayFeatures({
 /**
  * The features as a display holds them, the ops lifted off beside them, and
  * each record's deletion across the whole window lifted off too, since a
- * deletion is no placement and nothing may group, frame or draw it
+ * deletion is no placement and nothing may group, frame or draw it. One
+ * stating `assemblyGapBp`, how many N the lane's assembly has between the
+ * record's ends, is a gap in it and no deletion, spanning the window or not;
+ * two windows can each state the same one
  */
 export function multiWayFeaturesOf({
   features,
@@ -134,21 +139,42 @@ export function multiWayFeaturesOf({
 }: MultiWayFeaturesWire): MultiWayFeatures {
   const placed: Feature[] = []
   const deletions: WindowDeletion[] = []
+  const assemblyGaps = new Map<string, AssemblyGap>()
   for (const feat of features) {
     const feature = new SimpleFeature(feat)
     const mate = getMate(feature)
     if (feature.get('spansWindow') && mate?.assemblyName !== undefined) {
-      deletions.push({
-        assemblyName: mate.assemblyName,
-        refName: mate.refName,
-        at: mate.start,
-        bp: feature.get('end') - feature.get('start'),
-      })
+      const { assemblyName, refName } = mate
+      const start = feature.get('start')
+      const end = feature.get('end')
+      const n: unknown = feature.get('assemblyGapBp')
+      if (typeof n === 'number') {
+        assemblyGaps.set(feature.id(), {
+          assemblyName,
+          refName,
+          start: mate.start,
+          end: mate.end,
+          n,
+          anchor: { refName: feature.get('refName'), start, end },
+        })
+      } else {
+        deletions.push({
+          assemblyName,
+          refName,
+          at: mate.start,
+          bp: end - start,
+        })
+      }
     } else {
       placed.push(feature)
     }
   }
-  return { features: placed, ops: new Map(ops), deletions }
+  return {
+    features: placed,
+    ops: new Map(ops),
+    deletions,
+    assemblyGaps: [...assemblyGaps.values()],
+  }
 }
 
 /**

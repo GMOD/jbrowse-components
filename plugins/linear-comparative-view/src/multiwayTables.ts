@@ -90,7 +90,11 @@ import {
   laneSourceViews,
   unalignedLaneViews,
 } from './MultiWaySyntenyDisplay/laneRowViews.ts'
-import { laneGeometry, laneHoles } from './MultiWaySyntenyDisplay/laneStack.ts'
+import {
+  laneGeometry,
+  laneHoles,
+  lineSegments,
+} from './MultiWaySyntenyDisplay/laneStack.ts'
 import {
   decideLanesOn,
   laneFrameOn,
@@ -101,7 +105,6 @@ import { laneTreeOrderViews } from './MultiWaySyntenyDisplay/laneTree.ts'
 import {
   anchorlessGroupsOf,
   frameOpenings,
-  frameSegments,
   laneBpAt,
   laneBpOfOpened,
   laneWindowRegion,
@@ -147,6 +150,7 @@ import type {
 } from './MultiWaySyntenyDisplay/copyLane.ts'
 import type { GeneColors } from './MultiWaySyntenyDisplay/geneColor.ts'
 import type { LaneGene } from './MultiWaySyntenyDisplay/geneGlyph.ts'
+import type { AssemblyGap } from './MultiWaySyntenyDisplay/laneGaps.ts'
 import type { LanePin } from './MultiWaySyntenyDisplay/lanePins.ts'
 import type {
   HeldLaneOrder,
@@ -338,6 +342,7 @@ interface TablesFetch {
   ops: AlignmentOpsById
   lanes?: string[]
   deletions: readonly WindowDeletion[]
+  assemblyGaps: readonly AssemblyGap[]
 }
 
 const NO_FRAME: MultiWayTablesFrame = {
@@ -353,6 +358,7 @@ const NO_TABLES_FETCH: TablesFetch = {
   features: [],
   ops: NO_OPS,
   deletions: [],
+  assemblyGaps: [],
 }
 
 /**
@@ -450,6 +456,9 @@ const MultiWayTablesHost = types
     },
     get windowDeletions() {
       return self.currentFetch.deletions
+    },
+    get assemblyGaps() {
+      return self.currentFetch.assemblyGaps
     },
     laneKey(lane: string) {
       return laneKeyIn(self.laneAssemblies, lane)
@@ -641,7 +650,7 @@ function laneTables(
         l.sequence.end,
         Math.floor(laneBpOfOpened(openings, frame.max)),
       )
-      for (const s of frameSegments(frame, lo, hi, width)) {
+      for (const s of lineSegments(frame, lo, hi, width)) {
         segment(i, frame.refName, s.start, s.end, s.px)
       }
       if (drawsBar(l)) {
@@ -893,7 +902,8 @@ function alignmentRows(
  * linear genome view, as tables: `lanes`, the anchor first and then each
  * mate lane in the order a fresh load stacks it, with the contig, zoom and orientation
  * it picked; `segments`, the stretches of each lane's sequence across the
- * view, cut where a lane opens a hole for a deletion and stopped at the
+ * view, cut where a lane opens a hole for a deletion or has a gap in its
+ * assembly, and stopped at the
  * ends of its contig where the lane's assembly is given, each with the px it
  * spans, its `color`, and `bar`, whether it draws as the alignment lane's
  * sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
@@ -1042,6 +1052,7 @@ export async function multiwayTables(
     ops: fetched.ops,
     lanes: haplotypes,
     deletions: fetched.deletions,
+    assemblyGaps: fetched.assemblyGaps,
   })
   host.holdLaneOrder(anchorRegions)
   const {
@@ -1100,7 +1111,9 @@ export async function multiwayTables(
         groups,
         [],
         keyOf,
-        fetched.deletions.map(d => d.assemblyName),
+        [...fetched.deletions, ...fetched.assemblyGaps].map(
+          d => d.assemblyName,
+        ),
       ),
     ],
     dataAdapter,

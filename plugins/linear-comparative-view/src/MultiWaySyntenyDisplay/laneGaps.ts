@@ -5,6 +5,27 @@ export interface LanePiece {
 }
 
 /**
+ * A gap in a lane's assembly: `n` N somewhere in `start` to `end` of its
+ * contig, which leaves the anchor at one end of `anchor` and is on it again at
+ * the other. `n` is often a placeholder, so nothing says how much sequence is
+ * there or what it is.
+ */
+export interface AssemblyGap {
+  assemblyName: string
+  refName: string
+  start: number
+  end: number
+  n: number
+  anchor: { refName: string; start: number; end: number }
+}
+
+/** whether one of `gaps`, all on one lane contig, lies between two pieces of it */
+export function partedBy(gaps: readonly AssemblyGap[]) {
+  return (left: { end: number }, right: { start: number }) =>
+    gaps.some(gap => gap.start >= left.end && gap.end <= right.start)
+}
+
+/**
  * The anchor bp between two pieces of one lane contig, read in the lane's
  * direction; undefined where they turn or change anchor refName, so the
  * anchor says nothing about the lane between them.

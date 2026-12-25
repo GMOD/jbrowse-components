@@ -146,7 +146,7 @@ function fetchPhases(
     // `prepare` captures `haplotypes`, so a landing carries the selection its
     // run asked for
     run: async ({ regions, lodTier, haplotypes }, ctx) => {
-      const { features, ops, deletions } = await callSyntenyAdapter(self, ctx, {
+      const { features, ...rest } = await callSyntenyAdapter(self, ctx, {
         regions,
         ...(haplotypes === undefined ? {} : { haplotypes }),
         opts: {
@@ -155,10 +155,20 @@ function fetchPhases(
           readsLanesAgainstAnchor: true,
         },
       })
-      return { features: dedupe(features, r => r.id()), ops, deletions }
+      return { features: dedupe(features, r => r.id()), ...rest }
     },
-    commit: ({ features, ops, deletions }, { regions, anchor, haplotypes }) => {
-      self.setFeatures(features, anchor, haplotypes, ops, deletions)
+    commit: (
+      { features, ops, deletions, assemblyGaps },
+      { regions, anchor, haplotypes },
+    ) => {
+      self.setFeatures(
+        features,
+        anchor,
+        haplotypes,
+        ops,
+        deletions,
+        assemblyGaps,
+      )
       self.holdLaneOrder(regions)
     },
   }

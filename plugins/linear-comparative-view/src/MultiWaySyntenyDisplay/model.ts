@@ -316,6 +316,7 @@ import type {
   LanePair,
   LaneWindow,
 } from './laneFetch.ts'
+import type { AssemblyGap } from './laneGaps.ts'
 import type { GeneLabel, NamedSpan, PlacedLaneLabel } from './laneLabels.ts'
 import type { LaneTransition } from './laneMotion.ts'
 import type { LanePin, LanePlacePin } from './lanePins.ts'
@@ -419,6 +420,7 @@ interface AnchorFetch {
   ops: AlignmentOpsById
   lanes?: string[]
   deletions: readonly WindowDeletion[]
+  assemblyGaps: readonly AssemblyGap[]
 }
 
 const NO_FETCH: AnchorFetch = {
@@ -426,6 +428,7 @@ const NO_FETCH: AnchorFetch = {
   features: [],
   ops: NO_OPS,
   deletions: [],
+  assemblyGaps: [],
 }
 
 interface MultiWayVolatiles {
@@ -641,8 +644,16 @@ export function stateModelFactory(
           lanes?: string[],
           ops: AlignmentOpsById = NO_OPS,
           deletions: readonly WindowDeletion[] = [],
+          assemblyGaps: readonly AssemblyGap[] = [],
         ) {
-          self.fetchedFeatures = { anchor, features, ops, lanes, deletions }
+          self.fetchedFeatures = {
+            anchor,
+            features,
+            ops,
+            lanes,
+            deletions,
+            assemblyGaps,
+          }
           observeRibbonFeatures(features)
         },
         /**
@@ -896,6 +907,14 @@ export function stateModelFactory(
        */
       get windowDeletions() {
         return this.currentFetch.deletions
+      },
+      /**
+       * #getter
+       * the gaps in the lanes' assemblies over the fetched window, which no
+       * lane states a change across
+       */
+      get assemblyGaps() {
+        return this.currentFetch.assemblyGaps
       },
       /** #getter */
       get hoveredGroupKey() {
@@ -1287,7 +1306,7 @@ export function stateModelFactory(
           anchor: self.anchorAssemblyName,
           mateNames: [
             ...placed,
-            ...self.windowDeletions
+            ...[...self.windowDeletions, ...self.windowGaps]
               .map(d => d.assemblyName)
               .filter(name => !genomes.has(self.laneKey(name))),
             ...self.spannedLanes,

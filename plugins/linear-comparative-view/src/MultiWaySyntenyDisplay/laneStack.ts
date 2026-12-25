@@ -373,8 +373,39 @@ export function laneClip(frame: RowFrame | undefined, width: number): Span {
   return frame ? frameReachPx(frame, width) : stackReach(width)
 }
 
+// blank between the pieces either side of a gap in a lane's assembly, at least
+const ASSEMBLY_GAP_PX = 4
+
 /**
- * Each hole a lane opens inside `sequence`: `at`, the lane bp it opens at,
+ * `frameSegments` as a lane's line draws them: each stops short of a gap in
+ * the lane's assembly, so two pieces the anchor puts side by side never draw
+ * as joined
+ */
+export function lineSegments(
+  frame: RowFrame,
+  start: number,
+  end: number,
+  width: number,
+): LaneSegment[] {
+  const gaps = frameOpenings(frame).filter(({ to }) => to !== undefined)
+  // a caller cutting to the screen rounds to a whole bp
+  const shortBy = (side: 'at' | 'to', bp: number) => {
+    const gap = gaps.find(g => Math.abs(g[side]! - bp) <= 1)
+    return gap
+      ? Math.max(0, ASSEMBLY_GAP_PX - gap.bp / frameBpPerPx(frame, width)) / 2
+      : 0
+  }
+  const toRight = frame.flipped ? -1 : 1
+  return frameSegments(frame, start, end, width).map(segment => {
+    const [from, to] = segment.px
+    const x1 = from + toRight * shortBy('to', segment.start)
+    const x2 = to - toRight * shortBy('at', segment.end)
+    return { ...segment, px: (x2 - x1) * toRight > 0 ? [x1, x2] : [x1, x1] }
+  })
+}
+
+/**
+ * Each hole a deletion opens inside `sequence`: `at`, the lane bp it opens at,
  * `bp`, the anchor's bp the lane lacks there, and `px`, the deletion box's
  * span clipped to `laneClip`
  */
@@ -386,7 +417,10 @@ export function laneHoles(
   const openings = frameOpenings(frame)
   const clip = laneClip(frame, width)
   return openings
-    .filter(({ at }) => at > sequence.start && at < sequence.end)
+    .filter(
+      ({ at, to }) =>
+        to === undefined && at > sequence.start && at < sequence.end,
+    )
     .flatMap(({ at, bp }) =>
       clipSpan(
         [
@@ -530,7 +564,7 @@ export function buildLanes({
           ? anchorRegionSpans.flatMap(span => clipSpan(span, reach))
           : frame
             ? (read ?? (sequence ? [sequence] : [])).flatMap(stretch =>
-                frameSegments(frame, stretch.start, stretch.end, width).flatMap(
+                lineSegments(frame, stretch.start, stretch.end, width).flatMap(
                   ({ px }) => clipSpan(px, clip),
                 ),
               )

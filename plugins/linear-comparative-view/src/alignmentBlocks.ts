@@ -42,13 +42,29 @@ export interface Block {
   overlap: number
 }
 
-function clustersOf<W extends Weighed>(placements: W[], gapBp: number) {
+/** a stretch across a gap in the mate's assembly, and the anchor bp it draws over */
+export interface AssemblyGapSpan extends BpSpan {
+  bp: number
+}
+
+const spanned = (gaps: readonly AssemblyGapSpan[], from: number, to: number) =>
+  gaps.filter(gap => gap.start >= from && gap.end <= to)
+
+function clustersOf<W extends Weighed>(
+  placements: W[],
+  gapBp: number,
+  gaps: readonly AssemblyGapSpan[],
+) {
   const clusters: W[][] = []
   let reach = Number.NEGATIVE_INFINITY
   for (const p of [...placements].sort(
     (a, b) => a.placement.start - b.placement.start,
   )) {
-    if (!clusters.length || p.placement.start - reach > gapBp) {
+    if (
+      !clusters.length ||
+      p.placement.start - reach > gapBp ||
+      spanned(gaps, reach, p.placement.start).length > 0
+    ) {
       clusters.push([])
     }
     clusters.at(-1)!.push(p)
@@ -82,7 +98,9 @@ export function extentOf(placements: Weighed[]) {
  * aside. Blocks holding placements `joinOf` names alike are one block, one
  * record's: a record is one colinear alignment, and the stretch between its
  * runs is the mate's own sequence. The cluster holding or nearest bp `keep`
- * is solid whatever its weight, so a pin on a stray draws it.
+ * is solid whatever its weight, so a pin on a stray draws it. The length of a
+ * gap in the mate's assembly (`gaps`) is no distance, so the blocks either side
+ * are one only where both fit.
  */
 export function blocksOf<W extends Weighed>(
   placements: W[],
@@ -92,13 +110,20 @@ export function blocksOf<W extends Weighed>(
     floor: hasFloor = true,
     joinOf,
     keep,
+    gaps = [],
   }: {
     floor?: boolean
     joinOf?: (placement: W) => unknown
     keep?: number
+    gaps?: readonly AssemblyGapSpan[]
   } = {},
 ) {
-  const clusters = clustersOf(placements, unitBp * CLUSTER_GAP)
+  const clusters = clustersOf(placements, unitBp * CLUSTER_GAP, gaps)
+  const drawnBp = (from: number, to: number) =>
+    spanned(gaps, from, to).reduce(
+      (sum, { start, end, bp }) => sum - (end - start) + bp,
+      to - from,
+    )
   const floor = hasFloor ? STRAY_SHARE * weightOf(placements) : 0
   const kept =
     keep === undefined
@@ -127,8 +152,9 @@ export function blocksOf<W extends Weighed>(
     if (
       solid.length &&
       last &&
-      (lo - last.hi <= unitBp * BLOCK_GAP ||
-        rungCovers(JOINED_RUNG, (hi - last.lo) / unitBp))
+      ((lo - last.hi <= unitBp * BLOCK_GAP &&
+        spanned(gaps, last.hi, lo).length === 0) ||
+        rungCovers(JOINED_RUNG, drawnBp(last.lo, hi) / unitBp))
     ) {
       last.hi = Math.max(last.hi, hi)
     } else {
