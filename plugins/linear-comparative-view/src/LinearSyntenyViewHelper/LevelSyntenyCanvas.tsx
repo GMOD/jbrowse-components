@@ -19,7 +19,10 @@ import OffscreenMateTooltip from './OffscreenMateTooltip.tsx'
 import { offscreenMateHit } from './offscreenMateStrip.ts'
 import { useWheelScrollZoom } from './useWheelScrollZoom.ts'
 
-import type { LinearSyntenyDisplayModel } from '../LinearSyntenyDisplay/model.ts'
+import type {
+  FeatPos,
+  LinearSyntenyDisplayModel,
+} from '../LinearSyntenyDisplay/model.ts'
 import type { SyntenyPickResult } from '../LinearSyntenyDisplay/syntenyRenderingBackendTypes.ts'
 import type { OffscreenMateHover } from './OffscreenMateTooltip.tsx'
 import type {
@@ -78,18 +81,26 @@ interface CanvasPoint {
   clientY: number
 }
 
-function openSyntenyFeatureWidget(
+function clickedStretch(
   display: LinearSyntenyDisplayModel,
+  feat: FeatPos,
   { instanceIndex, within }: SyntenyPickResult,
 ) {
-  const feat = display.getFeature(instanceIndex)
+  const sides = display.getStretch(instanceIndex, within)
+  return sides && syntenyStretchFeature(feat, sides)
+}
+
+function openSyntenyFeatureWidget(
+  display: LinearSyntenyDisplayModel,
+  hit: SyntenyPickResult,
+) {
+  const feat = display.getFeature(hit.instanceIndex)
   if (!feat) {
     return
   }
-  const stretch = display.getStretch(instanceIndex, within)
   openFeatureWidget(display, syntenyWidgetFeature(feat), {
     widget: display.featureWidgetType,
-    extra: { stretch: stretch && syntenyStretchFeature(feat, stretch) },
+    extra: { stretch: clickedStretch(display, feat, hit) },
   })
 }
 
@@ -342,7 +353,7 @@ const LevelSyntenyCanvas = observer(function LevelSyntenyCanvas({
         clientX: event.clientX,
         clientY: event.clientY,
         feature: feat,
-        stretch: display.getStretch(hit.instanceIndex, hit.within),
+        stretch: clickedStretch(display, feat, hit),
       })
     }
   }

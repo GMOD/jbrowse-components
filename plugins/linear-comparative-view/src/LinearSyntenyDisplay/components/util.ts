@@ -19,14 +19,15 @@ import { NO_STRETCH, WHOLE_FEATURE } from '../hoveredStretch.ts'
 import type { SyntenyGeometry } from '../../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FeatPos, SyntenyFeatureData } from '../model.ts'
 import type { SyntenyPickWithin } from '../syntenyRenderingBackendTypes.ts'
+import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { SpanAxis, SyntenyBlockSide } from '@jbrowse/synteny-core'
 
 export interface ClickCoord {
   clientX: number
   clientY: number
   feature: FeatPos
-  // the clicked stretch of matches, where `feature` is drawn as several
-  stretch?: SyntenyBlockSide[]
+  // `feature` cut to the clicked stretch of matches, where it is drawn as several
+  stretch?: SimpleFeatureSerialized
 }
 
 export interface CigarOpInfo {

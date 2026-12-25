@@ -31,10 +31,7 @@ function stateModelF(pluginManager: PluginManager) {
          * the feature cut to the stretch of matches that was clicked, where the
          * ribbon is drawn as several
          */
-        stretch: types.optional(
-          types.frozen<SimpleFeatureSerialized | undefined>(),
-          undefined,
-        ),
+        stretch: types.frozen<SimpleFeatureSerialized | undefined>(),
       }),
     )
     .views(self => ({

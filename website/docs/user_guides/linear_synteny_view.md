@@ -134,9 +134,9 @@ panel. It suits two haplotypes, or two assemblies of the same genome.
 - **Click** a ribbon to outline it and open its details.
 - **Right-click** a ribbon for:
   - **Center view on this feature**, which moves both panels to it. On an
-    alignment broken by indels, **Center view on this stretch of matches** goes
-    to the piece you clicked and **Center view on the whole alignment** to all
-    of it
+    alignment drawn with gaps at its indels, **Center view on this stretch of
+    matches** goes to the piece you clicked and **Center view on the whole
+    alignment** to all of it
   - **Center view on its synteny block**, for a rearrangement drawn as many
     ribbons ([below](#synteny-blocks))
   - **Move top panel to the matching region** or **Move bottom panel to the

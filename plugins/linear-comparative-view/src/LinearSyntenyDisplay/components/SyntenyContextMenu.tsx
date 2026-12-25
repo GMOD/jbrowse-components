@@ -12,10 +12,7 @@ import {
   centerOnBlock,
 } from '../centerOnBlock.ts'
 import { moveMatchingPanel } from '../moveMatchingPanel.ts'
-import {
-  syntenyStretchFeature,
-  syntenyWidgetFeature,
-} from '../syntenyWidgetFeature.ts'
+import { syntenyWidgetFeature } from '../syntenyWidgetFeature.ts'
 
 import type { LinearSyntenyDisplayModel } from '../model.ts'
 import type { ClickCoord } from './util.ts'
@@ -78,7 +75,7 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
           view: model.view,
           level: model.level,
           feat: syntenyWidgetFeature(feature),
-          stretch: stretch && syntenyStretchFeature(feature, stretch),
+          stretch,
         }),
         ...(canResolveBlock(feature)
           ? [
