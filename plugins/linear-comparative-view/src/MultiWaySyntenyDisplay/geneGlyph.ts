@@ -30,9 +30,6 @@ import type {
   IsoformSettings,
 } from '@jbrowse/plugin-features'
 
-// an NCBI-style GFF3's `region` row would otherwise paint the lane end to end
-const CONTAINER_TYPES = new Set(['region', 'chromosome', 'contig', 'scaffold'])
-
 export function isGeneRow(feature: Feature) {
   return isGeneRowType(feature.get('type'))
 }
@@ -63,12 +60,9 @@ export function laneGeneFeatures(
   )
   const isShared = (f: Feature) =>
     !isGeneRow(f) && [f.toJSON().parent].flat().some(id => geneIds.has(id))
-  const lanes = geneIds.size > 0 ? genes.filter(f => !isShared(f)) : genes
-  return (
-    lanes.length
-      ? lanes
-      : unique.filter(f => !CONTAINER_TYPES.has(featureType(f).toLowerCase()))
-  ).map(feature => new LaneGene(feature, settings))
+  return genes
+    .filter(f => geneIds.size === 0 || !isShared(f))
+    .map(feature => new LaneGene(feature, settings))
 }
 
 function strings(value: unknown, fallback: string[]) {

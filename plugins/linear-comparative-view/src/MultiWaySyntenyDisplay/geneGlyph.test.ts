@@ -749,12 +749,35 @@ test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene
   ])
   // a prokaryote's CDS rows stand beside its tRNAs with no gene row over either
   expect(ids(row('cds', 'CDS'), row('trna', 'tRNA'))).toEqual(['cds', 'trna'])
-  expect(ids(row('orf', 'ORF', [row('c3', 'CDS')]))).toEqual(['orf'])
+  const orf = row('orf', 'ORF', [row('c3', 'CDS')])
+  expect(ids(orf)).toEqual([])
+  expect(idsUnder(['ORF'], orf)).toEqual(['orf'])
   // an unstranded BED row has no type where its stranded neighbours are mRNAs
   expect(ids(row('bed', undefined), row('mrna', 'mRNA'))).toEqual([
     'bed',
     'mrna',
   ])
+})
+
+test('laneGeneFeatures draws no gene where the window holds other annotations alone', () => {
+  const ids = (...types: (string | undefined)[]) =>
+    laneGeneFeatures(
+      types.map(
+        (type, i) =>
+          new SimpleFeature({
+            uniqueId: `${type}-${i}`,
+            refName: 'chr1',
+            start: 100 * i,
+            end: 100 * i + 50,
+            type,
+          }),
+      ),
+      laneGeneSettings(),
+    ).map(g => g.feature.id())
+  expect(ids('enhancer', 'silencer', 'biological_region', 'region')).toEqual([])
+  expect(ids('CDS', 'CDS')).toEqual(['CDS-0', 'CDS-1'])
+  expect(ids('tRNA')).toEqual(['tRNA-0'])
+  expect(ids(undefined)).toEqual(['undefined-0'])
 })
 
 test('laneGeneFeatures gives a transcript that several genes share no row, and an operon’s own tRNA one', () => {
