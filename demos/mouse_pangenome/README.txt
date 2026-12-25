@@ -115,6 +115,15 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
+  mouse-mm39-minigraph.gapstops.mm39.walks.gz (+ .idx)
+      the walk file the configs read since 2026-12-24, with the prefix
+      mouse-mm39-minigraph.gapstops.mm39 as walksUri. It is made as the
+      .mm39.walks.gz file below is, from the same alignments, by gfa-to-tabix
+      6.6.0 from-gaf --gaps: a walk stops at a run of N in its assembly that an
+      indel of 50 bp or more lies within 1 kb of. The file below has such a gap
+      as an insertion, and often as a deletion beside it. A deletion beside a
+      short gap can still be drawn from this one
+
   mouse-mm39-minigraph.mm39.walks.gz        each strain's path through the
     (+ .idx)                                graph, from one more mapping of each
                                             chromosome onto its chromosome's
