@@ -91,7 +91,8 @@ function partsGroup(
     type,
     features: [...byId.values()].map(parts => {
       const rows = parts.map(part => part.feature)
-      return parts.map(({ feature, unformatted }) => ({
+      const said = new Set(keys.filter(key => sharedBy(rows, key)))
+      return parts.map(({ feature, unformatted }, idx) => ({
         feature,
         unformatted,
         own: Object.fromEntries(
@@ -99,7 +100,7 @@ function partsGroup(
             .filter(
               key =>
                 !sharedKeys.has(key) &&
-                (feature === rows.at(-1) || !sharedBy(rows, key)),
+                (idx === rows.length - 1 || !said.has(key)),
             )
             .map(key => [key, feature[key]]),
         ),
