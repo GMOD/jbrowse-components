@@ -11,7 +11,7 @@
 # each transcript, and its domains over its exons, on a row of its own.
 #
 # Requires: samtools, gffread, hmmscan + hmmpress (HMMER 3), bgzip + tabix
-#           (htslib), and node; npx fetches domains2genome and the JBrowse
+#           (htslib), and node 20 or later; npx fetches domains2genome and the JBrowse
 #           CLI.
 # Usage:    bash scripts/build_protein_domains.sh genome.fa genes.gff3 [outdir]
 #
@@ -41,6 +41,12 @@ for tool in samtools gffread hmmscan hmmpress bgzip tabix node; do
     exit 1
   }
 done
+
+# checked here, since domains2genome runs only after the long hmmscan
+if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
+  echo "error: domains2genome needs node 20 or later, and this is $(node --version)" >&2
+  exit 1
+fi
 
 abspath() { case "$1" in /*) printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
 GENOME=$(abspath "$1")
@@ -182,7 +188,8 @@ PFAM_DISPLAYS=$(cat <<'JSON'
       ],
       "encoding": {
         "color": { "field": "name", "legend": { "title": "Pfam family" } }
-      }
+      },
+      "tooltip": "jexl:feature.description || feature.name"
     }
   ]
 }

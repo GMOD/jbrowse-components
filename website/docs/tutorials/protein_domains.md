@@ -23,7 +23,7 @@ _Su(var)3-9_, whose isoforms encode two different proteins.
 - `gffread`, to translate each transcript's CDS
 - HMMER (`hmmscan`, `hmmpress`), to call the domains
 - htslib (`bgzip`, `tabix`), to index the domain file
-- `node`, whose `npx` runs
+- `node` 20 or later, whose `npx` runs
   [domains2genome](https://github.com/GMOD/domains2genome)
 - samtools, for the FASTA index the [build script](#reproduce-it-end-to-end)
   writes
@@ -126,8 +126,8 @@ In the output:
   an ID.
 - Its `Name` is the Pfam family, its source column the analysis (`HMMER` here),
   and its score the E-value.
-- Click a domain in JBrowse to see its `accession`, `description`,
-  `proteinStart` and `proteinEnd`.
+- It also carries the family's `accession` and `description`, and the residues
+  it covers, `proteinStart` to `proteinEnd`.
 - Transcripts keep the annotation's ID and `Name`, and those without a domain
   are written too.
 - Without `--gff3`, the output is BED12 with one row per domain per transcript,
@@ -143,6 +143,11 @@ The track uses the multi-row feature display, with these keys:
 - In every mark after the line, `flatten` reaches the transcript's children and
   `filter` keeps one type.
 - `encoding.color` colors the domains by Pfam family.
+- `tooltip` describes the domain under the cursor, or names the transcript where
+  there is none.
+
+Click a transcript to open its details, and expand **protein_match** there for
+each domain's accession, E-value and residues.
 
 The track menu's **Advanced → Edit plot...** offers the same plot as an example,
 for any GFF3 of transcripts with protein matches.
@@ -216,7 +221,8 @@ for any GFF3 of transcripts with protein matches.
       ],
       "encoding": {
         "color": { "field": "name", "legend": { "title": "Pfam family" } }
-      }
+      },
+      "tooltip": "jexl:feature.description || feature.name"
     }
   ]
 }
@@ -224,7 +230,8 @@ for any GFF3 of transcripts with protein matches.
 
 For your own data, point `uri` at your `pfam.gff3.gz` and `assemblyNames` at
 your assembly. To follow along on genomes.jbrowse.org, open the honey bee
-genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`.
+genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`. To see
+another gene, type its name in the search box, which also opens the gene track.
 
 In the figure at the top of the page:
 
@@ -234,6 +241,7 @@ In the figure at the top of the page:
 - NM_001171169.1 has the domains of eIF2γ, which helps start translation.
 - Two predicted transcripts, XM_006561307.3 and XM_006561308.3, carry domains of
   both.
+- XM_006561309.3 keeps Chromo and Pre-SET but ends before SET.
 - XM_001121123.5, at the left, belongs to the neighboring gene.
 
 ## Reproduce it end to end

@@ -72,6 +72,7 @@ const PFAM_TRACK = {
         },
       ],
       encoding: { color: { field: 'name', legend: { title: 'Pfam family' } } },
+      tooltip: 'jexl:feature.description || feature.name',
     },
   ],
 }
