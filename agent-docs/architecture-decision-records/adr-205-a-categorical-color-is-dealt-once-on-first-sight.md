@@ -96,7 +96,11 @@ with no free entry takes the farthest one rather than its hash (ADR-233).
   joined: `undeclaredValueColor` deals over `TAG_PALETTE`, the pale tag
   palette and two darker laps of it, and the bake deals a region's unseen
   values after its walk in value order. A mate reference keeps `refNameColor`,
-  which hands colors out by assembly position.
+  which hands colors out by assembly position. A slot is an index into the
+  colors dealt over, so with no `range` written the tag palette is in the key
+  too (2026-12-26): a mark display over the same reads deals the tag afresh,
+  where sharing slots gave it look-alike colors and, past about 15 values,
+  slots its palette does not have.
 
 ## Rejected alternatives
 

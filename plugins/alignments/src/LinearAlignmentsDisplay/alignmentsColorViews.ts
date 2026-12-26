@@ -20,6 +20,7 @@ import {
   bakedColorScale,
   linearFieldExtent,
 } from './bakedColorScale.ts'
+import { TAG_PALETTE } from './colorTagUtils.ts'
 import { buildColorPaletteFromPalette } from './components/alignmentComponentUtils.ts'
 import { applyReadColorsByGroup } from './groupLayout.ts'
 import {
@@ -194,7 +195,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      * #getter
      * The scale a tag, attribute or mate reference bakes through, read by
      * the per-read bake and the key alike, dealing values into the session's
-     * slots for the field (ADR-205). Undefined for the fields the category
+     * slots for the field and the tag palette (ADR-205). Undefined for the fields the category
      * table paints.
      */
     get bakedColorScale() {
@@ -204,7 +205,7 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
             self.colorEncoding,
             self.paintedRefNamePosition,
             this.bakedColorExtent,
-            heldColorSlots(self, self.colorEncoding),
+            heldColorSlots(self, self.colorEncoding, TAG_PALETTE),
           )
         : undefined
     },

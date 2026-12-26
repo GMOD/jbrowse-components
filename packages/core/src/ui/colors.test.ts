@@ -246,6 +246,13 @@ describe('a dealt scale', () => {
     expect(BIOTYPES.slice(0, 5).map(later)).toEqual(before)
   })
 
+  it('paints a slot a longer list dealt past the end of this one', () => {
+    const held = new Map([['a', categoricalPalette.length + 2]])
+    const scale = categoricalColorScale(undefined, [], held)
+    expect(scale('a')).toBe(categoricalPalette[2])
+    expect(scale('b')).not.toBe(scale('a'))
+  })
+
   it('keeps a listed value its range color and deals the rest around it', () => {
     const dealt = categoricalColorScale(['lncRNA'], ['#e41a1c'], new Map())
     expect(dealt('lncRNA')).toBe('#e41a1c')

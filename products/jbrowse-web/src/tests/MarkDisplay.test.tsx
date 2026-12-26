@@ -1,6 +1,7 @@
 import './svgExportMocks.ts'
 
 import { getEnv, saveAs } from '@jbrowse/core/util'
+import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { featureIndexAt } from '@jbrowse/core/util/markEncoding'
 import { fireEvent, waitFor } from '@testing-library/react'
 
@@ -425,4 +426,49 @@ test('spans over a VCF stack the variants the worker packed', async () => {
   await waitFor(() => {
     expect(display.rowCount).toBeGreaterThan(1)
   })
+}, 40000)
+
+test('reads colored by one tag as a pileup and as marks each paint every value a color', async () => {
+  const base = volvoxConfigWithTracks(['volvox-long-reads-sv-bam'])
+  const color = { field: 'tags.NM', scale: { type: 'ordinal' } }
+  const track = (trackId: string, display: Record<string, unknown>) => ({
+    ...base.tracks[0]!,
+    trackId,
+    name: trackId,
+    displays: [{ displayId: `${trackId}-display`, ...display }],
+  })
+  const { view, findByTestId } = await createView({
+    ...base,
+    tracks: [
+      track('nm_pileup', {
+        type: 'LinearAlignmentsDisplay',
+        encoding: { color },
+      }),
+      track('nm_marks', {
+        type: 'LinearMarkDisplay',
+        marks: [
+          {
+            mark: 'rect',
+            transform: [{ type: 'pileup' }],
+            encoding: { row: 'row', color },
+          },
+        ],
+      }),
+    ],
+  })
+  view.setNewView(60, 0)
+  fireEvent.click(await findByTestId(hts('nm_pileup'), {}, { timeout }))
+  await findDisplayPainted('pileup-display', { timeout })
+  fireEvent.click(await findByTestId(hts('nm_marks'), {}, { timeout }))
+  await findDisplayPainted('mark-display', { timeout })
+
+  const marks = view.tracks.find(t => t.configuration.trackId === 'nm_marks')!
+    .displays[0] as unknown as LinearMarkDisplayModel
+  const colors = [...marks.rpcDataMap.values()].flatMap(d =>
+    d.layers.flatMap(l =>
+      l.scale?.kind === 'categorical' ? l.scale.entries.map(e => e.color) : [],
+    ),
+  )
+  expect(colors.length).toBeGreaterThan(20)
+  expect(colors).not.toContain(cssColorToABGR('magenta'))
 }, 40000)

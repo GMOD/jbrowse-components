@@ -15,6 +15,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { SimpleFeature, getSession } from '@jbrowse/core/util'
 import { moveSectionOnto } from '@jbrowse/display-kit/groupByMenu'
+import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { sectionSortOf } from '@jbrowse/display-kit/sectionHost'
 import {
   clickMenuItem,
@@ -2561,6 +2562,12 @@ describe('upload tiers: what a settings change does to the laid-out payloads', (
     expect(after.mismatchYs).toBe(before.mismatchYs)
     expect(after.readFillColors).not.toBe(before.readFillColors)
     expect(after.readFillColors[0]).toBe(0xff0000ff)
+  })
+
+  test('a tag deals its colors apart from a track dealing over the wide palette', () => {
+    const display = displayWithOneRead()
+    expect(region0(display).readFillColors[0]).not.toBe(0)
+    expect(heldColorSlots(display, display.colorEncoding)!.size).toBe(0)
   })
 
   test('a color write that leaves a pinned insert-size band alone keeps the layout', () => {

@@ -40,6 +40,18 @@ test('a color object naming another domain, range or scheme deals afresh', () =>
   expect(heldColorSlots(display, { ...biotype, scheme: 'set1' })).not.toBe(one)
 })
 
+test('a display with a palette of its own shares slots only under a written range', () => {
+  const display = session([['reads']]).views[0]!.tracks[0]!.display
+  const palette = ['#abcdef']
+  const own = heldColorSlots(display, biotype, palette)
+  expect(own).not.toBe(heldColorSlots(display, biotype))
+  expect(heldColorSlots(display, biotype, palette)).toBe(own)
+  const ranged = { ...biotype, range: ['red'] }
+  expect(heldColorSlots(display, ranged, palette)).toBe(
+    heldColorSlots(display, ranged),
+  )
+})
+
 test('each session holds its own', () => {
   const a = session([['genes']]).views[0]!.tracks[0]!.display
   const b = session([['genes']]).views[0]!.tracks[0]!.display

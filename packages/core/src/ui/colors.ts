@@ -198,7 +198,8 @@ function freeSlot(value: string, size: number, taken: ReadonlySet<number>) {
 /**
  * The slots a categorical scale has dealt the values it met that its `domain`
  * does not list, each recorded on first sight and never dealt again. The
- * caller owns it and hands the same one to every scale that should agree.
+ * caller owns it and hands the same one to every scale that should agree, which
+ * agree only over the same entries; a slot past a shorter list's end wraps.
  */
 export type HeldSlots = Map<string, number>
 
@@ -333,12 +334,12 @@ export function categoricalScale<T>(
       for (const value of among) {
         const s = held.get(value)
         if (s !== undefined) {
-          slots.add(s)
+          slots.add(s % size)
         }
       }
     } else {
       for (const s of held.values()) {
-        slots.add(s)
+        slots.add(s % size)
       }
     }
     return slots
@@ -352,10 +353,7 @@ export function categoricalScale<T>(
     if (usesSize !== held.size) {
       uses = Array.from({ length: size }, () => 0)
       for (const s of held.values()) {
-        // a scale over a longer list may have dealt past this one's end
-        if (s < size) {
-          uses[s]!++
-        }
+        uses[s % size]!++
       }
       usesSize = held.size
     }
@@ -400,7 +398,7 @@ export function categoricalScale<T>(
       }
       avoiding.set(among ?? held, { heldSize: held.size, slots: avoid })
     }
-    return entries[slot]!
+    return entries[slot % size]!
   }
   return Object.assign((value: string) => pick(value), { among: pick })
 }
