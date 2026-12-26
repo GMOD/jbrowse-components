@@ -41,15 +41,13 @@ function makeModel(overrides: Partial<ReducedModel> = {}): ReducedModel {
   return {
     siteFilter: [],
     filters: [],
-    sourcesBase: THREE,
     shownRows: THREE,
     arrangedRows: THREE,
     adapterConfig,
     rowsField: 'sample',
     rowAlias: undefined,
     rowSort: [],
-    clusteringReady: true,
-    hasClusterableRows: true,
+    autoClusterReady: true,
     setRowOrder: jest.fn(),
     ...overrides,
   }
@@ -153,23 +151,6 @@ describe('runGenotypeClustering', () => {
         ],
       }),
     )
-  })
-
-  it('does nothing when the sources are not yet loaded', async () => {
-    const model = makeModel({ sourcesBase: undefined })
-    const rpcManager = makeRpcManager(jest.fn())
-
-    await runGenotypeClustering({
-      model,
-      rpcManager,
-      sessionId: 'session-1',
-      regions,
-      signal: new AbortController().signal,
-      statusCallback: jest.fn(),
-    })
-
-    expect(rpcManager.call).not.toHaveBeenCalled()
-    expect(model.setRowOrder).not.toHaveBeenCalled()
   })
 
   // Phased mode clusters the haplotype rows the display draws, so the order

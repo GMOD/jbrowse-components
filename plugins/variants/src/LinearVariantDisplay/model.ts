@@ -1157,19 +1157,11 @@ export function stateModelFactory(
         },
         /**
          * #getter
-         * Whether there are at least two rows on screen to put in an order,
-         * counted over `shownRows`, the list a run clusters.
-         */
-        get hasClusterableRows() {
-          return self.shownRows.length > 1
-        },
-        /**
-         * #getter
          * Whether the declarative `runClustering: true` path may fire: the fetched
          * inputs have landed and two or more rows are on screen.
          */
         get autoClusterReady() {
-          return this.clusteringReady && this.hasClusterableRows
+          return this.clusteringReady && self.shownRows.length > 1
         },
       }))
       .views(self => cellHueInputViews(self))

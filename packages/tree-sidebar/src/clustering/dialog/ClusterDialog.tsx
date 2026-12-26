@@ -11,8 +11,7 @@ import type { ClusterDialogProps } from './types.ts'
 
 /**
  * The "Cluster rows by ..." dialog for every clusterable display.
- * `useClusterRun` owns the run's lifecycle; the display contributes `run` and
- * `canRun`.
+ * `useClusterRun` owns the run's lifecycle; the display contributes `run`.
  */
 const ClusterDialog = observer(function ClusterDialog({
   model,
@@ -20,7 +19,6 @@ const ClusterDialog = observer(function ClusterDialog({
   title,
   description,
   maxWidth,
-  canRun,
   run: runClustering,
   advancedOptions,
 }: ClusterDialogProps) {
@@ -45,7 +43,7 @@ const ClusterDialog = observer(function ClusterDialog({
     >
       <SubmitForm
         submitText="Run clustering"
-        submitDisabled={loading || !canRun}
+        submitDisabled={loading || !model.autoClusterReady}
         onSubmit={() => {
           void run()
         }}

@@ -2,14 +2,10 @@ import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
-// The two questions that decide whether clustering may run, and the menu row
-// that reports the answer.
-//
-// `hasClusterableRows` — is there more than one row to put in an order.
-// `autoClusterReady` — that AND `clusteringReady` (the fetched inputs are
-// here), which is what the declarative `runClustering: true` autorun fires on.
-// They are separate getters rather than one condition at the autorun precisely
-// so the table below can drive each independently; the run itself is pinned in
+// What decides whether clustering may run, and the menu row that reports it.
+// `autoClusterReady` is two or more rows on screen AND `clusteringReady` (the
+// fetched inputs are here); the dialog's button and the declarative
+// `runClustering: true` autorun both gate on it. The run itself is pinned in
 // LinearVariantDisplay/clusterAutorunGate.test.ts.
 //
 // Driven off a real display because the gates read `sources`, a getter over
@@ -28,13 +24,6 @@ function display(sources?: { name: string }[]) {
 const one = [{ name: 'HG001' }]
 const two = [{ name: 'HG001' }, { name: 'HG002' }]
 
-test('two rows is the whole of hasClusterableRows', () => {
-  expect(display().hasClusterableRows).toBe(false)
-  expect(display([]).hasClusterableRows).toBe(false)
-  expect(display(one).hasClusterableRows).toBe(false)
-  expect(display(two).hasClusterableRows).toBe(true)
-})
-
 // `clusteringReady` is "have the fetched inputs landed", and in allele-count
 // mode the sample list alone satisfies it — so these rows also fix which half
 // of the conjunction each case is failing on.
@@ -43,6 +32,7 @@ test('the auto path needs the inputs AND the rows', () => {
   expect(display().autoClusterReady).toBe(false)
 
   // inputs, no rows
+  expect(display([]).autoClusterReady).toBe(false)
   expect(display(one).clusteringReady).toBe(true)
   expect(display(one).autoClusterReady).toBe(false)
 
@@ -59,21 +49,19 @@ test('the auto path needs the inputs AND the rows', () => {
 // run is an error dialog rather than a no-op.
 test('a subtree filter down to one row closes the gate', () => {
   const d = display(two)
-  expect(d.hasClusterableRows).toBe(true)
+  expect(d.autoClusterReady).toBe(true)
 
   d.setRowFocus(['HG001'])
-  expect(d.hasClusterableRows).toBe(false)
   expect(d.autoClusterReady).toBe(false)
 
   d.setRowFocus(undefined)
-  expect(d.hasClusterableRows).toBe(true)
+  expect(d.autoClusterReady).toBe(true)
 })
 
 test('phased mode holds the auto path back until the ploidy lands', () => {
   const d = display(two)
   d.setRowsField('haplotype')
 
-  expect(d.hasClusterableRows).toBe(true)
   expect(d.clusteringReady).toBe(false)
   expect(d.autoClusterReady).toBe(false)
 })

@@ -27,7 +27,6 @@ const MafClusterDialog = observer(function MafClusterDialog({
       }}
       title="Cluster rows by identity"
       description="This procedure will cluster the alignment rows by how much of the window each one aligns and matches at, using hierarchical clustering"
-      canRun={model.autoClusterReady}
       run={args => runMafClustering({ model, ...args })}
     />
   )

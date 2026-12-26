@@ -27,15 +27,13 @@ export interface ClusterRunArgs {
  * run's progress and cancel are `ClusterDialog`'s.
  */
 export interface ClusterDialogProps {
-  model: IStateTreeNode
+  /** `autoClusterReady` gates the button as it gates a declared run */
+  model: IStateTreeNode & { autoClusterReady: boolean }
   handleClose: () => void
   title: string
   /** intro line */
   description?: string
   maxWidth?: DialogProps['maxWidth']
-
-  /** false disables "Run clustering" — the rows aren't loaded yet */
-  canRun: boolean
   /**
    * The in-app clustering RPC. Throw for preconditions (too few rows) so they
    * land in the same error state as an RPC failure — see `useClusterRun`; an

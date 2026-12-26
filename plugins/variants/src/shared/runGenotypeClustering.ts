@@ -35,9 +35,6 @@ export async function runGenotypeClustering({
   declared?: boolean
 }) {
   const { shownRows: rows, siteFilter, filters, rowsField } = model
-  if (!model.sourcesBase) {
-    return
-  }
   // The rows the display is showing rather than every discovered sample, so
   // with a focus this re-resolves the structure *within* the clade instead of
   // handing back the same whole-cohort tree.

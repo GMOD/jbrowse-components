@@ -42,7 +42,9 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
 }
 
 export interface MarkClusterDialogModel
-  extends IStateTreeNode, MarkClusterModel {}
+  extends IStateTreeNode, MarkClusterModel {
+  autoClusterReady: boolean
+}
 
 /**
  * The matrix request: the display's own split, steps and adapter options over

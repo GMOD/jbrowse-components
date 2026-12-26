@@ -41,3 +41,24 @@ test('running the clustering orders the rows and closes', async () => {
   })
   expect(display.rowSort).toEqual(['b', 'a'])
 })
+
+// the matrix places scores through the axis, so it waits as a declared run does
+test('on a log axis the button waits for the domain', () => {
+  const { createDisplay } = createTestEnvironment({
+    displayConfig: { encoding: { y: { scale: { type: 'log' } } } },
+  })
+  const { display } = createDisplay()
+  const scored = makeMultiWiggleData('a', 'b')[0]!
+  scored.sources[0]!.numFeatures = 1
+  display.setRpcData(0, scored, {
+    refName: 'ctgA',
+    start: 0,
+    end: 1000,
+    assemblyName: 'volvox',
+  })
+  expect(display.domain).toBeUndefined()
+  const { getByText } = render(
+    <WiggleClusterDialog model={display} handleClose={() => {}} />,
+  )
+  expect(getByText('Run clustering')).toBeDisabled()
+})

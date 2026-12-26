@@ -6,8 +6,6 @@ import type { ClusterRunModel } from '@jbrowse/tree-sidebar'
 
 export interface ReducedModel
   extends IStateTreeNode, ClusterRunModel<{ name: string }> {
-  // Undefined until the samples land, when a run has nothing to cluster.
-  sourcesBase?: readonly unknown[]
   // The rows the display is showing, at the mode's granularity and narrowed to
   // the focus: what both clustering paths cluster, so a re-run inside a
   // focused clade resolves that clade rather than the whole cohort.
@@ -19,22 +17,11 @@ export interface ReducedModel
   adapterConfig: Record<string, unknown>
   rowsField: VariantRowsField
   samplePloidy?: Readonly<Record<string, number>>
-  // Whether the fetched inputs clustering needs have arrived. Phased mode
-  // clusters haplotypes, which needs `samplePloidy` — and that rides with
-  // `cellData`, later than the header-only `adapterSamples`.
-  // On this interface rather than only on the autorun's own type because BOTH
-  // entry points have to gate on it: run before it, and `buildGenotypeMatrix`
-  // silently builds the sample-level matrix instead, so the tree's leaves
-  // ("HG001") never match the haplotype rows ("HG001 HP1") and
-  // `treeDescribesRows` refuses to draw the dendrogram the run just produced.
-  clusteringReady: boolean
-  // Whether there are at least two rows to put in an order, counted on the list
-  // the run actually clusters. Both entry points gate on it for the same reason
-  // they both gate on `clusteringReady`: the dialog's Run button and the
-  // declarative autorun would otherwise spend a whole genotype-matrix pass to
-  // hand back a one-leaf dendrogram — which `clusterMatrix` now refuses outright
-  // (MIN_CLUSTER_ROWS), so ungated it is an error dialog rather than a no-op.
-  hasClusterableRows: boolean
+  // Whether the fetched inputs have landed and two or more rows are on screen.
+  // Haplotype rows need `samplePloidy`, which rides with `cellData`: run before
+  // it, the matrix is sample-level and its tree's leaves ("HG001") never match
+  // the rows ("HG001 HP1").
+  autoClusterReady: boolean
   // The clustered rows by band, which cluster apart; undefined unbanded.
   clusterPartition?: string[][]
 }

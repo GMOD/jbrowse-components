@@ -1,4 +1,4 @@
-import { ClusterDialog, MIN_CLUSTER_ROWS } from '@jbrowse/tree-sidebar'
+import { ClusterDialog } from '@jbrowse/tree-sidebar'
 import { observer } from 'mobx-react'
 
 import { runWiggleClustering } from '../runWiggleClustering.ts'
@@ -24,7 +24,6 @@ const WiggleClusterDialog = observer(function WiggleClusterDialog({
       title="Cluster rows by score"
       description="This procedure will cluster the rows by their scores across the window in view, using hierarchical clustering"
       maxWidth="xl"
-      canRun={model.shownRows.length >= MIN_CLUSTER_ROWS}
       run={args => runWiggleClustering({ model, samplesPerPixel, ...args })}
       advancedOptions={
         <SamplesPerPixelField
