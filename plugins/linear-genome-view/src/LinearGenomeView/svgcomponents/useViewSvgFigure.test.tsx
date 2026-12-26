@@ -231,6 +231,9 @@ function initialize() {
       }),
     })
     .views(self => ({
+      getActiveThemeOptions() {
+        return undefined
+      },
       get views() {
         return self.view ? [self.view] : []
       },

@@ -397,12 +397,7 @@ export function fileToLocation(file: File): FileLocation {
       locationType: 'LocalPathLocation',
     }
   } else {
-    const loc = storeBlobLocation({ blob: file })
-    if ('blobId' in loc) {
-      return loc
-    } else {
-      throw new Error('could not store file as a blob location')
-    }
+    return storeBlobLocation({ blob: file })
   }
 }
 

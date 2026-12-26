@@ -8,6 +8,8 @@ import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
 import { ignoreNotFound } from '../../utils.ts'
 
+import type { LoadMode } from './validators.ts'
+
 const { copyFile, symlink, unlink } = fs.promises
 const { COPYFILE_EXCL } = fs.constants
 
@@ -132,7 +134,7 @@ async function loadFile({
 }: {
   src: string
   destDir: string
-  mode: string
+  mode: LoadMode
   subDir?: string
   force?: boolean
 }) {
@@ -156,13 +158,10 @@ async function loadFile({
   if (mode === 'move') {
     return moveFile(src, dest, force)
   }
-  if (mode === 'symlink') {
-    if (force) {
-      await ignoreNotFound(unlink(dest))
-    }
-    return symlink(path.resolve(src), dest)
+  if (force) {
+    await ignoreNotFound(unlink(dest))
   }
-  return undefined
+  return symlink(path.resolve(src), dest)
 }
 
 function missingSourceMessage(src: string) {
@@ -183,7 +182,7 @@ export async function loadFiles({
 }: {
   files: (string | undefined)[]
   destDir: string
-  mode?: string
+  mode?: LoadMode
   subDir?: string
   force?: boolean
 }) {

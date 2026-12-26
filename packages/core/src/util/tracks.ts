@@ -94,6 +94,7 @@ import type {
   BlobLocation,
   FileHandleLocation,
   FileLocation,
+  PreBlobLocation,
   PreFileLocation,
 } from './types/data.ts'
 import type { AbstractViewContainer, TrackCatalog } from './types/index.ts'
@@ -405,6 +406,10 @@ let counter = 0
 // blob files are stored in a global map. the blobId is based on a combination
 // of timestamp plus counter to be unique across sessions and fast repeated
 // calls
+export function storeBlobLocation(location: PreBlobLocation): BlobLocation
+export function storeBlobLocation(
+  location: PreFileLocation,
+): BlobLocation | PreFileLocation
 export function storeBlobLocation(
   location: PreFileLocation,
 ): BlobLocation | PreFileLocation {

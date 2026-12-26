@@ -97,6 +97,7 @@ export type {
 } from './scoreMenuItems.ts'
 export { ScoreScaleMixin } from './ScoreScaleMixin.ts'
 export { confNodeAt, readYMember, yRuleNodes } from './yScaleRead.ts'
+export { yScaleMembers } from './yScalePaths.ts'
 export type { YMember, YScalePaths } from './yScalePaths.ts'
 export { YFieldConfigMixin } from './YFieldConfigMixin.ts'
 export type { YFieldConfigHost } from './YFieldConfigMixin.ts'

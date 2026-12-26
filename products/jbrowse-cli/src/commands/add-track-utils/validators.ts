@@ -21,6 +21,7 @@ export function parseJsonFlag(
 }
 
 export const loadModes = ['copy', 'symlink', 'move', 'inPlace'] as const
+export type LoadMode = (typeof loadModes)[number]
 
 // a local source needs a --load mode. Any local file permits one, so a local
 // index of a URL can be loaded, and without a mode its path is kept as given

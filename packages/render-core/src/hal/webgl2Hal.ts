@@ -217,8 +217,8 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
   private scissor: Clip = { on: false, x: 0, y: 0, w: 0, h: 0 }
   private viewport: Clip = { on: false, x: 0, y: 0, w: 0, h: 0 }
 
-  private contextLostListener: ((e: Event) => void) | null = null
-  private contextRestoredListener: (() => void) | null = null
+  private readonly contextLostListener: (e: Event) => void
+  private readonly contextRestoredListener: () => void
 
   private checkGlError(label: string) {
     if (!this.debug) {
@@ -766,18 +766,14 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
       )
     }
 
-    if (this.contextLostListener) {
-      this.canvas.removeEventListener(
-        'webglcontextlost',
-        this.contextLostListener,
-      )
-    }
-    if (this.contextRestoredListener) {
-      this.canvas.removeEventListener(
-        'webglcontextrestored',
-        this.contextRestoredListener,
-      )
-    }
+    this.canvas.removeEventListener(
+      'webglcontextlost',
+      this.contextLostListener,
+    )
+    this.canvas.removeEventListener(
+      'webglcontextrestored',
+      this.contextRestoredListener,
+    )
 
     this.regions.deleteAll()
     this.dropLayers()

@@ -2,6 +2,7 @@ import { unwrapFeature } from '@jbrowse/core/util/simpleFeature'
 
 import { junctionEnds, junctionFlipsPanel, toCanonicalRefName } from './util.ts'
 
+import type { PanelStop } from './navToMultiLevelBreak.ts'
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -30,18 +31,6 @@ export interface Junction {
   mateKeeps?: number
   /** the caller's FILTER rejected the record, so it is no way onward */
   filtered?: boolean
-}
-
-/** A stop on the chain: one panel of the split view. */
-export interface ChainStop {
-  refName: string
-  pos: number
-  /** see `PanelStop`; set on every stop but the first */
-  flip?: boolean
-  /** see `PanelStop`; the first stop's is the one read */
-  keeps?: number
-  /** id of the junction crossed to arrive here; undefined for the first stop */
-  viaId?: string
 }
 
 /**
@@ -302,18 +291,15 @@ export async function walkBreakendChain({
   findJunctionsNear: FindJunctionsNear
   tolerance?: number
   maxStops?: number
-}): Promise<ChainStop[]> {
-  const stops: ChainStop[] = [
+}): Promise<PanelStop[]> {
+  const stops: PanelStop[] = [
     { refName: start.refName, pos: start.pos, keeps: start.keeps },
     {
       refName: start.mateRefName,
       pos: start.matePos,
-      viaId: start.id,
       flip: junctionFlipsPanel(start.keeps ?? 0, start.mateKeeps ?? 0),
     },
   ]
-  // `viaId` is the junction crossed to arrive reading top to bottom, so a stop
-  // unshifted to the front hands its junction to the old head.
   const extend = async (backwards: boolean) => {
     let arrivedBy = start
     while (stops.length < maxStops) {
@@ -335,13 +321,11 @@ export async function walkBreakendChain({
       }
       if (backwards) {
         // the new head is left of `stop`, so it leaves and `stop` is entered
-        stop.viaId = hop.junction.id
         stop.flip = junctionFlipsPanel(hop.enters.keeps, hop.leaves.keeps)
         stops.unshift({ ...hop.next, keeps: hop.enters.keeps })
       } else {
         stops.push({
           ...hop.next,
-          viaId: hop.junction.id,
           flip: junctionFlipsPanel(hop.leaves.keeps, hop.enters.keeps),
         })
       }

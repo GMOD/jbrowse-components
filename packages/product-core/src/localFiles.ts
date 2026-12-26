@@ -77,7 +77,7 @@ function register(name: string, data: LocalFileInput[string]): BlobLocation {
   }
   const location = storeBlobLocation({
     blob: data instanceof File ? data : new File([data], name),
-  }) as BlobLocation
+  })
   byName.set(name, location)
   registered.set(data, byName)
   return location

@@ -3,6 +3,7 @@ import {
   readConfObject,
   setConf,
 } from '@jbrowse/core/configuration'
+import { yScaleMembers } from '@jbrowse/wiggle-core/yScalePaths'
 
 import {
   alleleFilterProblems,
@@ -101,19 +102,7 @@ const Y = ['coverage', 'encoding', 'y'] as const
  * `coverage`. Each such display checks the paths against its own schema.
  */
 export const COVERAGE_Y_PATHS = {
-  members: {
-    type: [...Y, 'scale', 'type'],
-    zero: [...Y, 'scale', 'zero'],
-    domainMin: [...Y, 'scale', 'domainMin'],
-    domainMax: [...Y, 'scale', 'domainMax'],
-    fence: [...Y, 'scale', 'fenceQuantile'],
-    constant: [...Y, 'scale', 'constant'],
-    share: [...Y, 'scale', 'share'],
-    title: [...Y, 'axis', 'title'],
-    show: [...Y, 'axis', 'show'],
-    grid: [...Y, 'axis', 'grid'],
-    rules: [...Y, 'rules'],
-  },
+  members: yScaleMembers(Y),
   reset: [Y],
 } as const satisfies YScalePaths
 

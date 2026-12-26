@@ -23,7 +23,7 @@ import { compilePredicates, unreadFields } from './fieldPredicate.ts'
 import { fieldReader, isPlainFieldRef, plainFieldName } from './fieldReader.ts'
 import { isMissing } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
-import SimpleFeature, { buildJexlContext } from './simpleFeature.ts'
+import SimpleFeature, { buildJexlContext, isFeature } from './simpleFeature.ts'
 import {
   DEFAULT_COVERAGE_AS,
   DEFAULT_PILEUP_AS,
@@ -253,10 +253,6 @@ function formula(
   }
   const column: Column = { kind: 'value', read: i => values[i] }
   return { table: new WithTable(table, new Map([[as, column]])), bounds }
-}
-
-function isFeature(item: unknown): item is Feature {
-  return typeof (item as Feature | undefined)?.get === 'function'
 }
 
 // An array's elements in order, or a record's entries keyed by name; a

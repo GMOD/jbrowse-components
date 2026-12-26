@@ -61,6 +61,7 @@ export interface AbstractWebRootModel extends BaseSessionRoot, AppSessionRoot {
   readonly jbrowse: AbstractJBrowseModel
   setPluginsUpdated(): void
   setSession(snapshot: Record<string, unknown>): void
+  openSessionCopy(snapshot: Record<string, unknown>): Promise<void>
 }
 
 /**
@@ -76,5 +77,4 @@ export interface AbstractWebSessionDbRootModel {
   setSavedSessionFavorite(id: string, favorite: boolean): Promise<void>
   renameSavedSession(id: string, name: string): Promise<void>
   activateSession(id: string): Promise<void>
-  openSessionCopy(snapshot: Record<string, unknown>): Promise<void>
 }

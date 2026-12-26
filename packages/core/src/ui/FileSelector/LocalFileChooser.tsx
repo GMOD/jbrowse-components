@@ -133,10 +133,7 @@ const FilePickerButton = observer(function FilePickerButton({
         onChange={({ target }) => {
           const file = target.files?.[0]
           if (file) {
-            const loc = storeBlobLocation({ blob: file })
-            if ('blobId' in loc) {
-              setLocation(loc)
-            }
+            setLocation(storeBlobLocation({ blob: file }))
           }
         }}
       />

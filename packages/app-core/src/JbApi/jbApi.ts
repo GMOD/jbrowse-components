@@ -1487,20 +1487,20 @@ async function visibleRegionsOf(
 async function fetchFeatures(
   pluginManager: PluginManager,
   session: AbstractSessionModel,
-  trackId: string,
+  entry: AnyTrackConfig,
   regions: JbRegion[],
   requestedByteLimit?: number,
   callSignal?: AbortSignal,
 ) {
-  const entry = session.getTrackById(trackId)
+  const { trackId } = entry
   // the node a shown track reads: its adapter is in the hydrated form, which is
   // what the shown track's session id hashes
   const conf = isStateTreeNode(entry)
     ? entry
-    : entry && hydrateTrackConfig(pluginManager, entry)
+    : hydrateTrackConfig(pluginManager, entry)
   if (!conf) {
     throw new Error(
-      `No track with trackId "${trackId}" — jb.session.trackCatalog lists what is available`,
+      `Track "${trackId}" cannot be read: no plugin here takes its config, of type "${String(entry.type)}"`,
     )
   }
   const adapterConfig = readConfObject(conf, 'adapter')
@@ -1993,7 +1993,7 @@ export function createJbApi(
       return fetchFeatures(
         pluginManager,
         session,
-        fetchArgs.trackId,
+        conf,
         regions,
         fetchArgs.byteLimit,
         signal,

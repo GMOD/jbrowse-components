@@ -55,22 +55,24 @@ export interface BatchEntry {
   annotations?: Annotation[] | string
 }
 
-const BATCH_KEYS = new Set<string>([
-  'out',
-  'genome',
-  'config',
-  'assembly',
-  'loc',
-  'tracks',
-  'view',
-  'spec',
-  'session',
-  'width',
-  'height',
-  'dpr',
-  'fullPage',
-  'annotations',
-] satisfies (keyof BatchEntry)[])
+const BATCH_KEYS = new Set(
+  Object.keys({
+    out: true,
+    genome: true,
+    config: true,
+    assembly: true,
+    loc: true,
+    tracks: true,
+    view: true,
+    spec: true,
+    session: true,
+    width: true,
+    height: true,
+    dpr: true,
+    fullPage: true,
+    annotations: true,
+  } satisfies Record<keyof BatchEntry, true>),
+)
 
 export function readBatch(value: string): BatchEntry[] {
   const parsed = parseJson('batch manifest', value)

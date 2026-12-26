@@ -28,6 +28,7 @@
     "./normalize": "./src/normalize.ts",
     "./renderingBackendTypes": "./src/renderingBackendTypes.ts",
     "./summaryFields": "./src/summaryFields.ts",
+    "./yScalePaths": "./src/yScalePaths.ts",
     "./scoreAxisWidget": "./src/ScoreAxisWidget/index.ts"
   },
   "files": [
@@ -68,6 +69,7 @@
       "./normalize": "./esm/normalize.js",
       "./renderingBackendTypes": "./esm/renderingBackendTypes.js",
       "./summaryFields": "./esm/summaryFields.js",
+      "./yScalePaths": "./esm/yScalePaths.js",
       "./scoreAxisWidget": "./esm/ScoreAxisWidget/index.js"
     }
   },

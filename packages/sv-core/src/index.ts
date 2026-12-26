@@ -57,8 +57,4 @@ export {
   nextJunctionFrom,
   walkBreakendChain,
 } from './walkBreakendChain.ts'
-export type {
-  ChainStop,
-  FindJunctionsNear,
-  Junction,
-} from './walkBreakendChain.ts'
+export type { FindJunctionsNear, Junction } from './walkBreakendChain.ts'

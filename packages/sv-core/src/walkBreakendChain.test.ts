@@ -129,8 +129,6 @@ describe('walkBreakendChain over the COLO829 der(3)', () => {
     })
     expect(stops.map(s => s.refName)).toEqual(['chr3', 'chr10', 'chr12'])
     expect(stops.map(s => s.pos)).toEqual([25_359_567, 58_717_463, 72_273_293])
-    // and each stop after the first says which junction was crossed to get there
-    expect(stops.map(s => s.viaId)).toEqual([undefined, 'r_12_1', 'r_13_0'])
   })
 
   it('gives a stop added in front the end its own junction keeps', async () => {
@@ -423,16 +421,6 @@ describe('walkBreakendChain over a linear chain', () => {
         'chr4',
       ])
     }
-  })
-
-  it('names the junction crossed INTO each stop, prepended ones included', async () => {
-    // Reading the list top to bottom, a stop added at the front takes the
-    // arrival from the stop it displaced, and the new head has nothing above it.
-    const stops = await walkBreakendChain({
-      start: J3,
-      findJunctionsNear: nearby,
-    })
-    expect(stops.map(s => s.viaId)).toEqual([undefined, 'j1', 'j2', 'j3'])
   })
 
   it('spends the panel budget forward first', async () => {
