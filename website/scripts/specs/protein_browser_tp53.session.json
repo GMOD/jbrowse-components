@@ -101,8 +101,12 @@
         ]
       },
       "uniprotId": "P04637",
-      "colorSchemeName": "percent_identity_dynamic",
-      "labelsAlignRight": true,
+      "residues": {
+        "encoding": {
+          "fill": { "scale": { "scheme": "percent_identity_dynamic" } }
+        }
+      },
+      "labels": { "align": "right" },
       "treeAreaWidth": 200,
       "querySeqOffset": 98,
       "highlights": [

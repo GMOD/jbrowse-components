@@ -25,9 +25,7 @@ function badge(text: string, id: string) {
   }
 }
 
-// ~/src/protein-figure-builders/hero-figures/build_brca1.py is the builder.
-// 1N5O superposed on 1T15
-// (Biopython, BRCA1 Calpha): RMSD 0.94 A over 207 residues; Arg1775's
+// 1N5O superposed on 1T15 (Biopython, BRCA1 Calpha): RMSD 0.94 A over 207 residues; Arg1775's
 // guanidinium lies 0.9-1.4 A from the BACH1 Phe+3 (1T15 B:11) ring atoms, and
 // wild-type Met1775 sits 3.6 A from that Phe. Both cameras look across the
 // Met-to-Phe axis from the least occluded side. SGE (Findlay 2018), codon 1775:

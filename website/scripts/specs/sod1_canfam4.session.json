@@ -69,8 +69,12 @@
         ]
       },
       "uniprotId": "Q8WNN6",
-      "colorSchemeName": "percent_identity_dynamic",
-      "labelsAlignRight": true,
+      "residues": {
+        "encoding": {
+          "fill": { "scale": { "scheme": "percent_identity_dynamic" } }
+        }
+      },
+      "labels": { "align": "right" },
       "treeAreaWidth": 200,
       "allowedGappyness": 50,
       "orthologParams": {

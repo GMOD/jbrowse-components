@@ -124,17 +124,20 @@ function msaView(feature: object) {
       tree: SPECIES_TREE,
     },
     features: FEATURES,
-    colorSchemeName: 'none',
-    showBranchLen: false,
-    drawNodeBubbles: false,
-    treeOrder: 'input',
-    labelsAlignRight: true,
+    residues: { encoding: { fill: { scale: { scheme: 'none' } } } },
+    branches: { lengths: false },
+    nodes: { show: false },
+    rows: { tree: { order: 'input' } },
+    labels: { align: 'right' },
     treeAreaWidth: Math.round(UTR_BP * BP_PX - LABEL_GUTTER),
     treeWidth: 200,
     colWidth: 3 * BP_PX,
     rowHeight: 22,
-    showDomainLegend: false,
-    turnedOffTracks: { conservation: true, 'property-conservation': true },
+    legend: { show: false },
+    tracks: {
+      conservation: { show: false },
+      'property-conservation': { show: false },
+    },
   }
 }
 

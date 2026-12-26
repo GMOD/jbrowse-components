@@ -123,21 +123,24 @@ function msaView(feature: object) {
       {
         id: 'hbs',
         name: HBS,
-        kind: 'text',
-        data: HBS_ROW,
+        mark: 'text',
+        values: HBS_ROW,
         encoding: { color: { domain: ['V'], range: [VAL6] } },
       },
     ],
-    colorSchemeName: 'none',
-    showBranchLen: false,
-    drawNodeBubbles: false,
-    treeOrder: 'input',
-    labelsAlignRight: true,
+    residues: { encoding: { fill: { scale: { scheme: 'none' } } } },
+    branches: { lengths: false },
+    nodes: { show: false },
+    rows: { tree: { order: 'input' } },
+    labels: { align: 'right' },
     treeAreaWidth: Math.floor(TREE_BP * BP_PX - LABEL_GUTTER),
     treeWidth: 120,
     colWidth: 3 * BP_PX,
     rowHeight: ROW_HEIGHT,
-    turnedOffTracks: { conservation: true, 'property-conservation': true },
+    tracks: {
+      conservation: { show: false },
+      'property-conservation': { show: false },
+    },
   }
 }
 

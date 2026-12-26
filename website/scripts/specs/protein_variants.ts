@@ -338,7 +338,7 @@ function hotspotSession(
   const [, msa, protein] = session.views as [ViewJson, ViewJson, ViewJson]
   msa.relativeTo = 'human_query'
   if (options.domains) {
-    msa.showDomainLegend = false
+    msa.legend = { show: false }
   }
   protein.encoding = MAPPED_CHAIN
   return linkedSession(
