@@ -74,7 +74,7 @@ export interface CoverageAutoscaleHost {
 }
 
 /**
- * `ScoreAxisMixin`'s hooks for a coverage band, from which its
+ * `ScoreScaleMixin`'s hooks for a coverage band, from which its
  * `autoscaledDomain` resolves. Every display drawing a depth band (the
  * alignments coverage, the MAF coverage) installs this one set.
  */

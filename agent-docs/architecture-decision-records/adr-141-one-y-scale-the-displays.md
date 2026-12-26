@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The mark display has one y scale, owned by the display (`scales.y`, now `encoding.y` per ADR-238); a mark's `y` is a field name, the `resolve: 'independent'` second axis is withdrawn, and `ScoreAxisMixin` splits out of `ScoreScaleMixin`"
+summary: "The mark display has one y scale, owned by the display (`scales.y`, now `encoding.y` per ADR-238); a mark's `y` is a field name, and the `resolve: 'independent'` second axis is withdrawn"
 ---
 
 # ADR-141: One y scale, the display's
@@ -9,7 +9,8 @@ summary: "The mark display has one y scale, owned by the display (`scales.y`, no
 
 Accepted (2026-09-19). Generalised by
 [ADR-142](adr-142-one-value-scale-object.md); amended by ADR-238 (`scales.y` is
-`encoding.y`).
+`encoding.y`). The `ScoreAxisMixin` split below is undone: the mark display
+composes `ScoreScaleMixin` as the others do, so the two are one mixin again.
 
 ## Context
 

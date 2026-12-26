@@ -19,7 +19,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 // this end), the bounds `autoscaledDomain` nice-rounds inside. pinsDomain is
 // the third question: whether the config pins either end at all, and
 // followsData the fourth: whether the data in view moves one. All of them come from
-// `ScoreAxisMixin`. Each is named for `encoding.y.scale`'s `domainMin` and
+// `ScoreScaleMixin`. Each is named for `encoding.y.scale`'s `domainMin` and
 // `domainMax`, never `minScore`, a stored summary field `encoding.y` can plot.
 export interface ScoreScaleModel extends IStateTreeNode {
   scoreAxisLabel: string

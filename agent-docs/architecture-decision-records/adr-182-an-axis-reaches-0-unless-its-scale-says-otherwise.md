@@ -39,7 +39,7 @@ caller states it, so the rule lives in the slot and nowhere hidden.
 **The Score menu offers it as Start axis at 0**, beside Clip outliers, where
 the display's scale rules a band. A density plot rules none: it maps score to
 color, so its ramp spans the values whatever the slot says
-(`axisReachesZero` in `WiggleScoreConfigMixin`), which also answers the
+(`axisReachesZero` in `YFieldConfigMixin`), which also answers the
 leftover from ADR-179's probe, where a GC heatmap spent its color on 0 to 30
 that no value reached.
 

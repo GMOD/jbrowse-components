@@ -2,7 +2,7 @@ import { getConf, setConf } from '@jbrowse/core/configuration'
 
 import type { WiggleConfigModel } from './wiggleConfigSchemaFields.ts'
 import type { HostChecksSlotNames } from '@jbrowse/core/configuration'
-import type { WiggleScoreConfigHost } from '@jbrowse/wiggle-core'
+import type { YFieldConfigHost } from '@jbrowse/wiggle-core'
 
 // A host widened to `AnyConfigurationModel` switches the slot-name check off
 // with no symptom, so the host names its own field table.
@@ -24,12 +24,11 @@ test('the wiggle config host checks the slot names the display reads', () => {
 })
 
 // `HostChecksSlotNames` asks whether names are checked, not whether every
-// composer declares them. `WiggleScoreConfigMixin`'s composers include displays
-// declaring none of wiggle's own slots, so reaching one through its host is a
-// compile error rather than a silent `undefined`.
-test('the score-config host cannot reach a slot only wiggle declares', () => {
+// composer declares them, so reaching one of wiggle's own slots through the
+// mixin's host is a compile error rather than a silent `undefined`.
+test('the y field host cannot reach a slot only wiggle declares', () => {
   const common = {} as WiggleCommonHost
-  const score = {} as WiggleScoreConfigHost
+  const score = {} as YFieldConfigHost
   const reads = () => [
     getConf(common, 'origin'),
     // @ts-expect-error

@@ -428,7 +428,7 @@ describe('getConf slot-value type narrowing', () => {
 // equivalent are not: a host type naming the concrete schema narrows, while
 // intersecting with one that declares `configuration: AnyConfigurationModel`
 // re-widens, because the intersection keeps the widened member.
-// `HeightModeMixin` and `WiggleScoreConfigMixin` both shipped the intersection
+// `HeightModeMixin` and the wiggle score mixin both shipped the intersection
 // spelling and neither was checking anything; only a sabotage found it, since
 // the widened form has no symptom at all. `HostChecksSlotNames` is the assertion
 // each mixin pins itself with.

@@ -893,7 +893,7 @@ These names existed only in a v5 beta or release candidate.
 | `LinearCanvasBaseDisplayModel`, `LinearCanvasBaseDisplayConfigModel`, `CanvasFeatureRenderingBackend` | `LinearFeatureBaseDisplayModel`, `LinearFeatureBaseDisplayConfigModel`, `FeatureRenderingBackend` |
 | `treeSidebarConfigSchemaFields`, `rowSeparatorsConfigSchemaFields` | `rowAxisConfigSchema` from `@jbrowse/display-kit/rowAxisConfigSchema`, `rowAxisWithGridConfigSchema` from `@jbrowse/display-kit/rowAxisWithGridConfigSchema` |
 | `scalesSchema`, `valueScaleSchema`, `yFieldConfigSchemaFields`, `SCALES_Y_PATHS` in `@jbrowse/wiggle-core`, and the types `ScalesConfigSchema`, `ValueScaleConfigSchema`, `ValueScaleOptions`, `ScoreScaleHost`, `ScoreScaleHostPath` | `yChannelSchema`, `yFieldChannelSchema` or `yEncodingSchema` |
-| `ScoreScaleMixin`, `WiggleScoreConfigMixin`, `YFieldConfigMixin` with no argument | each takes a `YScalePaths` map; `COVERAGE_Y_PATHS` from `@jbrowse/alignments-core/coverageBandConfigSchema` is the coverage band's |
+| `ScoreScaleMixin`, `YFieldConfigMixin` with no argument | each takes a `YScalePaths` map; `COVERAGE_Y_PATHS` from `@jbrowse/alignments-core/coverageBandConfigSchema` is the coverage band's |
 | `minimalTicks` on `ValueScale` and `computeYTicks` | none |
 | `configuredFilters()`, `baseFilters()` on a display, `filters` on `LinearMarkDisplay` | `configuredJexlFilters(display)` |
 | `addFeaturePanel`, `addReplaceWidget`, `addWidgetWrapper` | `contributeToExtensionPoint`, `wrapComponent`, with `matchesTrackSelector` |

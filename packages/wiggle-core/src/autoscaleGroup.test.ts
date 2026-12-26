@@ -1,32 +1,21 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { ScoreAxisMixin } from './ScoreAxisMixin.ts'
+import { ScoreScaleMixin } from './ScoreScaleMixin.ts'
 import { autoscalePeers, autoscaleWith } from './autoscaleGroup.ts'
+import { TEST_Y_PATHS, TestYConfig } from './yScaleDisplay.fixture.ts'
 
 const Display = types
   .compose(
-    ScoreAxisMixin(),
+    ScoreScaleMixin(TEST_Y_PATHS),
     types.model({
       own: types.frozen<[number, number] | undefined>(),
-      group: types.maybe(types.string),
-      max: types.maybe(types.number),
+      configuration: types.optional(TestYConfig, {}),
     }),
   )
   .views(self => ({
     get autoscaleRange() {
       return self.own
-    },
-    get autoscaleGroup() {
-      return self.group
-    },
-    get domainMax() {
-      return self.max
-    },
-  }))
-  .actions(self => ({
-    setAutoscaleGroup(group?: string) {
-      self.group = group
     },
   }))
 
@@ -49,7 +38,16 @@ function view(
   }[]
 ) {
   return View.create({
-    tracks: displays.map(d => ({ displays: [d] })),
+    tracks: displays.map(({ own, group, max }) => ({
+      displays: [
+        {
+          own,
+          configuration: {
+            encoding: { y: { scale: { share: group, domainMax: max } } },
+          },
+        },
+      ],
+    })),
   }).tracks.map(t => t.displays[0]!)
 }
 

@@ -121,7 +121,7 @@ export interface WiggleModeHost {
 /** What the wiggle display's config leaves make of its mode and keys. */
 export function wiggleModeViews(self: WiggleModeHost) {
   return {
-    // overrides WiggleScoreConfigMixin's `false` base, which is what its
+    // overrides YFieldConfigMixin's `false` base, which is what its
     // axisReachesZero getter keys on
     get isDensityMode() {
       return self.renderingType === 'density'
