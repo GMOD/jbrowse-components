@@ -851,7 +851,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * persist, are shared, undo and reset, while changes to untouched
          * fields of the base still flow through. An admin's edit is a delta
          * like anyone's: it reaches the config.json the server hands every
-         * visitor only through `promoteTrackConfigDeltas`.
+         * visitor only through `promoteTrackConfigDeltas`. A track holding its
+         * config inline has no base, and keeps the edit itself.
          */
         updateTrackConfiguration(trackConf: PlainTrackConfig) {
           const { trackId } = trackConf
@@ -877,10 +878,6 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
             } else if (trackId in self.trackConfigDeltas) {
               writeDelta(trackId, undefined)
             }
-          } else {
-            // a track holding its config inline has no base to diff against
-            syncEditableTrackConfig(trackId, trackConf)
-            stampEditableTrackConfig(trackId)
           }
         },
 

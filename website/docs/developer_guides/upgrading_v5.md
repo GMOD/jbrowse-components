@@ -895,6 +895,8 @@ These names existed only in a v5 beta or release candidate.
 | `scalesSchema`, `valueScaleSchema`, `yFieldConfigSchemaFields`, `SCALES_Y_PATHS` in `@jbrowse/wiggle-core`, and the types `ScalesConfigSchema`, `ValueScaleConfigSchema`, `ValueScaleOptions`, `ScoreScaleHost`, `ScoreScaleHostPath` | `yChannelSchema`, `yFieldChannelSchema` or `yEncodingSchema` |
 | `ScoreScaleMixin`, `YFieldConfigMixin` with no argument | each takes a `YScalePaths` map; `COVERAGE_Y_PATHS` from `@jbrowse/alignments-core/coverageBandConfigSchema` is the coverage band's |
 | `minimalTicks` on `ValueScale` and `computeYTicks` | none |
+| `ScoreAxisMixin`, `WiggleScoreConfigMixin` | `ScoreScaleMixin`, `YFieldConfigMixin` |
+| `normalizeSnapshot` passed to `AdapterType` | `preProcessSnapshot` on the adapter's config schema |
 | `TracksManagerSessionMixin`, `SessionWithTracks`, `SessionWithTracksType` in `@jbrowse/product-core` | `SessionTracksManagerSessionMixin`, `SessionWithSessionTracks`, `SessionWithSessionTracksType` |
 | `configuredFilters()`, `baseFilters()` on a display, `filters` on `LinearMarkDisplay` | `configuredJexlFilters(display)` |
 | `addFeaturePanel`, `addReplaceWidget`, `addWidgetWrapper` | `contributeToExtensionPoint`, `wrapComponent`, with `matchesTrackSelector` |

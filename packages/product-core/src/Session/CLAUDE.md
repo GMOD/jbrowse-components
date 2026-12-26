@@ -9,7 +9,6 @@
   `trackConfigDeltas`** (a diff against its base, ADR-158). `addToSession`
   returns an existing entry unchanged. `publishTrackConf` falls back to it for a
   non-admin, and for an admin whose config names an assembly the catalog lacks.
-  The embedded products' `jbrowse` has no `updateTrackConf`, so editing a track
-  with no base throws there.
+  A track with no base, one holding its config inline, stores no edit.
 - `isTrackOverride` counts changed slots through `flattenTrackConfigDelta`, not
   keys in `trackConfigDeltas`.

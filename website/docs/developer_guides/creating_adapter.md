@@ -265,8 +265,7 @@ on the config schema.
 
 An adapter that wraps another gets it with `this.getSubAdapter`. That is
 `async`, so call it from a method the others await, not from the constructor. It
-is optional on the base class and returns the base type, so check the result and
-cast `dataAdapter`.
+returns the base type, so check what kind of adapter `dataAdapter` is.
 
 For the reference sequence, list `READS_REFERENCE` (from
 `@jbrowse/core/data_adapters/dataAdapterCache`) in `adapterCapabilities`, and

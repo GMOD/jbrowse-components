@@ -742,6 +742,17 @@ describe('a recent-sessions file that cannot be read for a moment', () => {
     ])
   })
 
+  test('keeps its rows and the session through a delete, which fails', async () => {
+    const sessionPath = writeSession('kept.jbrowse')
+    const before = listed()
+    lockedOnce()
+    await expect(invoke('deleteSessions', [sessionPath])).rejects.toThrow(
+      'Failed to read the recent sessions file',
+    )
+    expect(listed()).toBe(before)
+    expect(fs.existsSync(sessionPath)).toBe(true)
+  })
+
   test('keeps its rows through a removal, which fails', async () => {
     const sessionPath = writeSession('kept.jbrowse')
     const before = listed()

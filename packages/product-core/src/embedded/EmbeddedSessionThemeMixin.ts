@@ -75,16 +75,8 @@ export function EmbeddedSessionThemeMixin(pluginManager: PluginManager) {
        * preset up in `allThemes()`.
        */
       getActiveThemeOptions(_name?: string) {
-        // the mode rides along, for the reason the comment below gives: these
-        // options are the whole of what the export path is handed
-        // Its absence did not read as an unthemed export, it read as a *light*
-        // one. Every view's export calls this optionally
-        // (`session.getActiveThemeOptions(themeName)`), so a session without
-        // it handed `undefined` down the whole path — and undefined resolves to
-        // the default light palette at every step of it: the SVG chrome, the
-        // colors each display bakes into its own bodies, the background rect. A
-        // host following its own dark mode got a light figure out of
-        // `view.exportSvg()` with nothing anywhere saying why.
+        // the mode rides along: these options are the whole of what an export
+        // is handed, so without it a dark host gets a light figure
         const configTheme = this.themeOptions.configTheme
         return self.sessionThemeMode
           ? {

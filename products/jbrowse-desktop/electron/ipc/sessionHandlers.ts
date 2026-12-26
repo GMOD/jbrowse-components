@@ -318,11 +318,12 @@ export function registerSessionHandlers(
 
   ipcHandle('deleteSessions', async (_, sessionPaths) => {
     forgetSessionWrites(sessionPaths)
-    await Promise.all([
-      updateRecentSessions(paths.recentSessionsPath, rows =>
-        rows.filter(s => !sessionPaths.includes(s.path)),
-      ),
-      ...sessionPaths.flatMap(sessionPath => [
+    // first, so a list that cannot be read keeps its files as well as its rows
+    await updateRecentSessions(paths.recentSessionsPath, rows =>
+      rows.filter(s => !sessionPaths.includes(s.path)),
+    )
+    await Promise.all(
+      sessionPaths.flatMap(sessionPath => [
         unlinkIfPresent(getThumbnailPath(paths, sessionPath)),
         // an install upgraded from a pre-sha256 build can still hold the
         // legacy-named thumbnail (loadThumbnail migrates one only when the card
@@ -330,7 +331,7 @@ export function registerSessionHandlers(
         unlinkIfPresent(getLegacyThumbnailPath(paths, sessionPath)),
         unlinkIfPresent(sessionPath),
       ]),
-    ])
+    )
   })
 
   ipcHandle('removeRecentSession', async (_, sessionPath) => {
