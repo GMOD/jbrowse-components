@@ -7,7 +7,7 @@ guide_category: Views
 ---
 
 Two plugins add protein views to JBrowse. Protein3d draws a 3D structure, and
-MSAView draws a multiple sequence alignment. Both open from a gene's right-click
+MsaView draws a multiple sequence alignment. Both open from a gene's right-click
 menu and stay linked to it:
 
 - Hover a codon to light its residue on the structure and its column in the
@@ -23,7 +23,7 @@ For a worked example, see [](/docs/tutorials/genomes_proteins).
 
 Every genome on [genomes.jbrowse.org](https://genomes.jbrowse.org) loads both
 plugins already. In your own JBrowse Web or Desktop, install **Protein3d** and
-**MSAView** as [](/docs/user_guides/plugin_store) describes. Of the embedded
+**MsaView** as [](/docs/user_guides/plugin_store) describes. Of the embedded
 components, [](/docs/jbrowser)'s `JBrowseRApp` can show the two views. A
 component with a single linear genome view cannot.
 
@@ -56,7 +56,7 @@ structure lacks is a gap, and a residue where the two differ is marked.
 
 - The ruler under them counts in the numbering the structure's authors chose.
 - The feature rows come from UniProt. Click a feature to select its residues on
-  the structure and band its codons on the gene.
+  the structure and band its codons on the gene. The genome view moves to them.
 - In a complex, the chain picker in the header sets which chain is mapped to the
   gene. The plugin starts on the chain whose sequence aligns to the transcript.
 - **Import manual alignment...** in the view menu takes a pairwise alignment of
@@ -70,9 +70,12 @@ The palette menu in the header sets the coloring:
   dark blue is very high, light blue confident, yellow low and orange very low.
 - **Domains from the alignment** takes its colors from an alignment open in the
   same session, whose rows show NCBI's conserved domains and sites.
-- **Show domains on the genome**, in the alignment's menu, adds the domains to
-  the genome view as a track. There, untick **Show → Show CDS reading frame
-  colors** so the frame colors don't mix with them.
+- **Show domains on the genome**, in the alignment's view menu, adds the domains
+  to the genome view as a track. The item appears once the domains have loaded,
+  if NCBI has any for the isoform you aligned. A predicted `XM_` isoform may
+  have none, so pick an `NM_` one.
+- If the gene is drawn in reading frame colors, untick **Show → Show CDS reading
+  frame colors** in the genome view's menu so they don't mix with the domains'.
 
 <Figure src="/img/protein/kras_domains_three_views.png" caption="KRAS cancer hotspots G12, G13 and Q61. Each conserved site keeps one color on the gene, in the alignment and on the structure, where its side chains draw as sticks." />
 
