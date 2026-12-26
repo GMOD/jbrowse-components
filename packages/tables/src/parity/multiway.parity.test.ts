@@ -387,8 +387,8 @@ function multiwayParity(
       const middle = (lane: number) =>
         ((t.lanes.yTop[lane] ?? 0) + (t.lanes.yBottom[lane] ?? 0)) / 2
       const laneInk = lanes.map((_, i) =>
-        [
-          ...t.segments.lane.flatMap((lane, k) =>
+        t.segments.lane
+          .flatMap((lane, k) =>
             lane === i
               ? onView(t.segments.x1[k] ?? 0, t.segments.x2[k] ?? 0, width).map(
                   x => ({
@@ -399,20 +399,7 @@ function multiwayParity(
                   }),
                 )
               : [],
-          ),
-          ...t.holes.lane.flatMap((lane, k) =>
-            lane === i
-              ? onView(t.holes.x1[k] ?? 0, t.holes.x2[k] ?? 0, width).map(
-                  x => ({
-                    x,
-                    y: middle(i) - bar / 2,
-                    height: bar,
-                    color: t.holes.color[k] ?? '',
-                  }),
-                )
-              : [],
-          ),
-        ]
+          )
           .sort(byInkMark)
           .map(m => ({ ...m, y: roundedPx(m.y) })),
       )

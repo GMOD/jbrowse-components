@@ -346,7 +346,6 @@ test('SyRI calls color their ribbons, and a lane unaligned on both sides opens n
     'TRANS, INVTR',
     'DUP, INVDP',
     'Lane sequence',
-    'Not in lane',
   ])
   const syri = t.ribbons.alignment.map(a => column(t.alignments, 'syri')[a])
   const inverted = indexes(syri, s => s === 'INV')
@@ -391,11 +390,10 @@ test("the lane key's chips are its translucent inks as they show on the band's w
   const t = await engine.multiway(SYRI)
   const chip = (label: string) => t.legend.color[t.legend.label.indexOf(label)]
   expect(chip('Lane sequence')).toBe('#8c8c8c')
-  expect(chip('Not in lane')).toBe('#454545')
   expect(t.legendAlpha).toBe(1)
 })
 
-test("an alignment lane's bar and its hole's box are inked as their key chips, and the anchor draws a hairline", async () => {
+test("an alignment lane's bar is inked as its key chip and blank across a hole, and the anchor draws a hairline", async () => {
   const t = await engine.multiway(SYRI)
   const chip = (label: string) => t.legend.color[t.legend.label.indexOf(label)]
   const anchor = indexes(t.segments.lane, l => l === 0)
@@ -409,24 +407,8 @@ test("an alignment lane's bar and its hole's box are inked as their key chips, a
   expect(t.glyph.sequenceBarPx).toBe(3)
 
   const [before, after] = indexes(t.segments.lane, l => l === 2)
-  expect(
-    rowsOf(
-      t.holes,
-      indexes(t.holes.lane, l => l === 2),
-    ),
-  ).toEqual([
-    {
-      lane: 2,
-      region: 0,
-      chrom: t.segments.chrom[before!],
-      at: 15_426_914,
-      bp: 18_076,
-      x1: t.segments.x2[before!],
-      x2: t.segments.x1[after!],
-      color: chip('Not in lane'),
-    },
-  ])
-  expect(new Set(t.holes.color)).toEqual(new Set([chip('Not in lane')]))
+  expect(t.segments.x1[after!]).toBeGreaterThan(t.segments.x2[before!]!)
+  expect(Object.values(t.holes).flat()).toEqual([])
 })
 
 test('a gene table joins a gene across a lane that lacks it', async () => {

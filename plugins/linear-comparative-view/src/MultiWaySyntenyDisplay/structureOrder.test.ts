@@ -1,7 +1,6 @@
 import { parseCigar2 } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import { changeLabel } from './laneHeader.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import { laneProfiles, structureOrder } from './structureOrder.ts'
 
@@ -143,7 +142,7 @@ const insertedBp = (profile: Float64Array, binBp: number) =>
   profile.slice((2 * profile.length) / 3).reduce((sum, bins) => sum + bins, 0) *
   binBp
 
-test('a lane gap the anchor spans alike carries the lane side its header states, and nothing across two fetch windows', () => {
+test('a lane gap the anchor spans alike carries the lane side, and nothing across two fetch windows', () => {
   const piece = (id: string, start: number, end: number, clipWindow: string) =>
     new SimpleFeature({
       uniqueId: id,
@@ -161,8 +160,8 @@ test('a lane gap the anchor spans alike carries the lane side its header states,
   expect(
     laneIndelsOf(groupFeatures(oneWindow))
       .changes('apart', 'c')
-      .map(changeLabel),
-  ).toEqual(['30 kb replaced by 30 kb'])
+      .map(c => [c.kind, c.anchorBp, c.laneBp]),
+  ).toEqual([['unstated', 30_000, 30_000]])
   expect(
     insertedBp(profilesOf(oneWindow, new Map()).get('apart')!, 50_000 / 120),
   ).toBeCloseTo(30_000)
@@ -175,8 +174,8 @@ test('a lane gap the anchor spans alike carries the lane side its header states,
   ).toBe(0)
 })
 
-test('a lane with pieces on both strands carries the sequence its header states', () => {
-  // HG01960#1 at TBC1D3, whose header says "54 kb replaced by 37 kb"
+test('a lane with pieces on both strands carries its own sequence between two of either', () => {
+  // HG01960#1 at TBC1D3: 37 kb against 54 kb between its reversed pieces
   const rows: [number, number, number, number, number][] = [
     [38_088_871, 38_126_163, 12_822_791, 12_860_061, 1],
     [38_044_769, 38_070_363, 12_860_095, 12_885_663, -1],

@@ -164,7 +164,7 @@ function fetchPhases(
       return { features: dedupe(features, r => r.id()), ...rest }
     },
     commit: (
-      { features, ops, deletions, assemblyGaps },
+      { features, ops, skippers, assemblyGaps },
       { regions, anchor, haplotypes },
     ) => {
       self.setFeatures(
@@ -172,7 +172,7 @@ function fetchPhases(
         anchor,
         haplotypes,
         ops,
-        deletions,
+        skippers,
         assemblyGaps,
       )
       self.holdLaneOrder(regions)

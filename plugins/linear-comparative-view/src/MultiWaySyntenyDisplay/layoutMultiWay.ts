@@ -1,3 +1,4 @@
+import { CIGAR_D, CIGAR_I, CIGAR_N, CIGAR_X } from '@jbrowse/cigar-utils'
 import { clamp, doesIntersect2, mergeIntervals } from '@jbrowse/core/util'
 import { lowerBound } from '@jbrowse/core/util/binarySearch'
 
@@ -95,13 +96,15 @@ export interface MultiWayGroup extends PlacedGroup {
 /** make-pif --coarse's 10 kb bound, so the cut lands alike on either tier */
 export const SPLIT_AT_GAP_BP = 10_000
 
+// the fewest N that are a gap in an assembly
+const ASSEMBLY_GAP_BP = 10
+
 /**
- * `bp` of the anchor that the lane's sequence lacks at `at`: a deletion its
- * alignment carries. The frame opens a hole there, so what follows sits under
- * its own anchor position and every lane carrying the deletion shows it alike.
+ * At `at` two of the lane's pieces lie `bp` closer together than the anchor
+ * they align to. The frame opens a hole there, so what follows sits under its
+ * own anchor position in every lane alike, and the lane draws nothing in it.
  * With `to`, the lane's assembly has a gap in `at` to `to`: that stretch takes
- * no room, `bp` is the anchor between the pieces either side, and the lane
- * draws nothing there.
+ * no room, and `bp` is the anchor between the pieces either side.
  */
 export interface LaneOpening {
   at: number
@@ -110,20 +113,19 @@ export interface LaneOpening {
 }
 
 /**
- * What a lane's records state over lane bp `at` to `laneEnd`: across a gap
- * between two pieces, `anchorBp` of anchor against `laneBp` of lane, a
- * deletion where the lane's side is 0, an insertion where the anchor's is,
- * and one replaced by the other where both have bases; or an inverted run
- * holding `anchorBp` of anchor over `laneBp` of lane. `anchor` is where it
- * sits on the anchor: the stretch replaced or inverted, or the point of an
- * insertion.
+ * What a lane's records have over lane bp `at` to `laneEnd`: a gap between two
+ * pieces, `anchorBp` of anchor against `laneBp` of lane, a deletion or an
+ * insertion where nothing speaks against it (`laneIndelsOf`) and else
+ * `unstated`; or an inverted run holding `anchorBp` of anchor over `laneBp` of
+ * lane. `anchor` is where it sits on the anchor: the stretch between the pieces
+ * or inverted, or the point of an insertion.
  */
 export interface LaneChange {
   at: number
   laneEnd: number
   laneBp: number
   anchorBp: number
-  kind: 'deletion' | 'insertion' | 'replacement' | 'inversion'
+  kind: 'deletion' | 'insertion' | 'unstated' | 'inversion'
   call?: string
   anchor: AnchorStretch
 }
@@ -606,26 +608,29 @@ function uncoveredSpans(
 }
 
 /**
- * What a lane states across each gap between two consecutive pieces of one
- * contig read on `orientation`, the strand the lane is drawn on, in one fetch
- * window. Pieces of the other strand never bound a gap. A gap holding none of
- * their lane bases states its anchor bp against its lane bp once either
- * reaches SPLIT_AT_GAP_BP; one holding some states nothing, since the records
- * pair no stretch across a breakpoint, and so does one whose pieces overlap
- * on the lane, whose lane bp is no deletion. A gap whose anchor the lane's
- * haplotype places elsewhere states nothing either, within one record or
- * across two, and opens only within one: two records meeting where it went
- * elsewhere are a rearrangement's breakpoint. An opening is the anchor bp
- * between the two pieces less the lane bp between them, so each piece of the
- * drawn strand sits under its own anchor stretch; between two fetch windows
- * lies anchor the fetch never read, which opens and states nothing. A right
- * piece stepping back to anchor a piece before it holds states nothing:
- * whether the lane bp between them is a copy or sequence placed past the fetch
- * the records cannot say. A gap's anchor side starts past the anchor that the drawn
- * pieces before it reached, from its left piece back through each whose
- * anchor the next one starts inside, read on the drawn strand, so a copy
- * leaves the change and the opening after it as the lane without the copy
- * has them. Named records are genes, whose spacing says nothing. An array
+ * Each gap between two consecutive pieces of one contig read on `orientation`,
+ * the strand the lane is drawn on, in one fetch window. Pieces of the other
+ * strand never bound a gap. A gap holding none of their lane bases is listed
+ * with its anchor bp and its lane bp once either reaches SPLIT_AT_GAP_BP; one
+ * holding some is not, since the records pair no stretch across a breakpoint,
+ * nor is one whose pieces overlap on the lane, nor one whose anchor the lane's
+ * haplotype places elsewhere. It can be a deletion or an insertion between two
+ * pieces that are no stray hits (`isShortPiece`) where the other side has fewer
+ * bases than a gap in an assembly, and none between two records, as an aligner
+ * cuts one at a long jump.
+ *
+ * An opening is the anchor bp between the two pieces less the lane bp between
+ * them, so each piece of the drawn strand sits under its own anchor stretch.
+ * Two records meeting where the anchor between them went elsewhere are a
+ * rearrangement's breakpoint and open nothing. Between two fetch windows lies
+ * anchor the fetch never read, which opens and lists nothing. A right piece
+ * stepping back to anchor a piece before it holds lists nothing: whether the
+ * lane bp between them is a copy or sequence placed past the fetch the records
+ * cannot say. A gap's anchor side starts past the anchor that the drawn pieces
+ * before it reached, from its left piece back through each whose anchor the
+ * next one starts inside, read on the drawn strand, so a copy leaves the gap
+ * and the opening after it as the lane without the copy has them. Named records
+ * are genes, whose spacing says nothing. An array
  * record bounds gaps as a piece of the drawn strand does, and a gap it bounds
  * opens and states nothing, since its anchor stretch is only where its copies
  * lie. So does one across a gap in the assembly (`assemblyGapOpenings`).
@@ -731,17 +736,24 @@ function laneGapsOf(
         !elsewhere &&
         Math.max(laneBp, anchorBp) >= SPLIT_AT_GAP_BP
       ) {
+        // the other side of a deletion or an insertion has fewer bases than this
+        const few =
+          isShortPiece(left) || isShortPiece(right)
+            ? 0
+            : oneRecord(left.lane, right.lane)
+              ? ASSEMBLY_GAP_BP
+              : 1
         gaps.push({
           at,
           laneEnd: right.lane.start,
           laneBp,
           anchorBp,
           kind:
-            laneBp === 0
+            laneBp < few
               ? 'deletion'
-              : anchorBp === 0
+              : anchorBp < few
                 ? 'insertion'
-                : 'replacement',
+                : 'unstated',
           anchor: { refName: left.anchor.refName, start: lo, end: hi },
         })
       }
@@ -821,20 +833,66 @@ function sameGap(a: LaneChange, b: LaneChange) {
   )
 }
 
+const reachBp = (spans: readonly { start: number; end: number }[]) =>
+  spans.reduce((most, s) => Math.max(most, s.end), Number.NEGATIVE_INFINITY) -
+  spans.reduce((least, s) => Math.min(least, s.start), Number.POSITIVE_INFINITY)
+
 /**
- * Each lane contig's openings and stated changes, read on either strand
+ * `spare`, the bases a contig has besides one copy of the anchor it aligns to,
+ * and `passed`, the anchor it passes over, both with the indels inside a piece;
+ * and `gapped`, whether its alignments hold a gap in an assembly. minimap2 sets
+ * N against the other side as mismatches and counts them in `nn`.
+ */
+function unpairedOf(contig: readonly PlacedPiece[], ops: AlignmentOpsById) {
+  let inserted = 0
+  let deleted = 0
+  let gapped = false
+  for (const { lane } of contig) {
+    gapped ||= Number(lane.feature.get('nn')) > 0
+    for (const packed of ops.get(lane.feature.id()) ?? []) {
+      const op = packed & 0xf
+      const bp = packed >>> 4
+      if (op === CIGAR_I) {
+        inserted += bp
+      } else if (op === CIGAR_D || op === CIGAR_N) {
+        deleted += bp
+      } else if (op === CIGAR_X && bp >= ASSEMBLY_GAP_BP) {
+        gapped = true
+      }
+    }
+  }
+  const lanes = contig.map(p => p.lane)
+  const anchors = contig.map(p => p.anchor)
+  return {
+    spare: reachBp(lanes) - coveredBp(anchors, anchors) + deleted,
+    passed: reachBp(anchors) - coveredBp(lanes, lanes) + inserted,
+    gapped,
+  }
+}
+
+/**
+ * Each lane contig's openings and changes, read on either strand
  * (`laneGapsOf`). The holes come from the strand the lane is drawn on alone;
  * its changes are that strand's gaps, then each of the other strand's
  * sharing nothing with one of them (`sameGap`), then the inversions among its runs
  * (`laneInversionsOf`), which read the same whichever way the lane is drawn;
  * and its array records, which state neither and are read on no strand.
- * Nothing is read across one of `assemblyGaps`
+ * Nothing is read across one of `assemblyGaps`.
+ *
+ * An aligner or a graph can set one copy of a gene in another place, which
+ * reads as a deletion here and an insertion there. So a gap is neither where
+ * anything could undo it: a record goes on past the fetch, the lane is one
+ * contig or piece of its genome or has a second contig here, its assembly has a
+ * gap, it places some of the stretch passed over, or it has half as much the
+ * other way (`unpairedOf`).
  */
 export function laneIndelsOf(
   groups: MultiWayGroup[],
   assemblyGaps: readonly AssemblyGap[] = [],
+  ops: AlignmentOpsById = NO_OPS,
 ) {
   const pieces = new Map<string, PlacedPiece[]>()
+  const contigs = new Map<string, number>()
   for (const group of groups) {
     if (!isNamedRecord(group.feature)) {
       for (const [assemblyName, placements] of group.mates) {
@@ -844,6 +902,7 @@ export function laneIndelsOf(
           if (!list) {
             list = []
             pieces.set(key, list)
+            contigs.set(assemblyName, (contigs.get(assemblyName) ?? 0) + 1)
           }
           list.push({ lane, anchor: group.anchor })
         }
@@ -851,6 +910,9 @@ export function laneIndelsOf(
     }
   }
   const placedAnchor = placedAnchorOf(groups)
+  const cut = [...pieces.values()].some(list =>
+    list.some(p => p.lane.feature.get('recordCut')),
+  )
   const openingsByLane = new Map<string, LaneOpening[]>()
   const changesByLane = new Map<string, LaneChange[]>()
   const repeatsByLane = new Map<string, LaneRepeat[]>()
@@ -898,19 +960,33 @@ export function laneIndelsOf(
         gaps,
       }
     })
+    const { spare, passed, gapped } = unpairedOf(list, ops)
+    const isUnsure = ({ kind, laneBp, anchorBp, anchor }: LaneChange) =>
+      cut ||
+      isCopyLane(assemblyName) ||
+      contigs.get(assemblyName) !== 1 ||
+      inAssembly.length > 0 ||
+      gapped ||
+      (kind === 'deletion'
+        ? spare >= anchorBp / 2 ||
+          placedAnchor(assemblyName, anchor.refName, anchor.start, anchor.end)
+        : passed >= laneBp / 2)
     for (const { orientation, openings, gaps } of strands) {
       const other = strands.find(s => s.orientation !== orientation)!.gaps
-      const stated = [
+      const changes = [
         ...gaps,
         ...other.filter(gap => !gaps.some(own => sameGap(own, gap))),
-        ...inversions,
       ]
+        .map(gap =>
+          isUnsure(gap) ? { ...gap, kind: 'unstated' as const } : gap,
+        )
+        .concat(inversions)
       const strandKey = `${key}\u0000${orientation}`
       if (openings.length) {
         openingsByLane.set(strandKey, openings)
       }
-      if (stated.length) {
-        changesByLane.set(strandKey, stated)
+      if (changes.length) {
+        changesByLane.set(strandKey, changes)
       }
     }
   }

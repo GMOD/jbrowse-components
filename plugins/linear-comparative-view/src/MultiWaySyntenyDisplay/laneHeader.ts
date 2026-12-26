@@ -72,7 +72,7 @@ export interface LaneHeaderRow {
   inline: boolean
   /** the genome this lane's ribbons are read against, where it is not the lane above */
   against?: string
-  /** the deletions, insertions, replacements and inversions against the anchor the shown frame meets */
+  /** the deletions, insertions and inversions against the anchor the shown frame meets, or why it has no frame */
   changes?: { text: string; anchor: string }
   strand?: { text: string; title: string }
   /** the stretches the shown frame meets whose copies no ribbon pairs, the largest named and its walks as a hover title */
@@ -95,20 +95,18 @@ function bpText(n: number) {
 }
 
 /**
- * Why a lane the window shows none of still draws a row: a deletion its record
- * states across the whole window, a gap in its assembly of `n` N, or a lane
- * chosen by name
+ * Why a lane the window shows none of still draws a row: it passes over the
+ * whole window, its assembly has a gap of `n` N there, or it is chosen by name
  */
 export type Placeless =
-  | { kind: 'deletion'; bp: number }
+  | { kind: 'skip' | 'unaligned' }
   | { kind: 'gap'; n: number }
-  | { kind: 'unaligned' }
 
 function placelessText(placeless: Placeless) {
-  return placeless.kind === 'deletion'
-    ? `no step on the reference across ${bpText(placeless.bp)}`
-    : placeless.kind === 'gap'
-      ? `gap in the assembly (${placeless.n.toLocaleString('en-US')} N)`
+  return placeless.kind === 'gap'
+    ? `gap in the assembly (${placeless.n.toLocaleString('en-US')} N)`
+    : placeless.kind === 'skip'
+      ? 'no step on the reference here'
       : 'no alignment in this window'
 }
 
@@ -131,29 +129,8 @@ export function shownLaneChanges(
     : []
 }
 
-/** past the view, a gap's anchor side depends on how far the fetch reaches */
-export function changesInView(
-  changes: readonly LaneChange[],
-  blocks: readonly { refName: string; start: number; end: number }[],
-  canon: (refName: string) => string,
-) {
-  return changes.filter(
-    ({ kind, anchor }) =>
-      kind === 'inversion' ||
-      blocks.some(
-        block =>
-          block.refName === canon(anchor.refName) &&
-          anchor.start >= block.start &&
-          anchor.end <= block.end,
-      ),
-  )
-}
-
 export function changeLabel(change: LaneChange) {
-  const { anchorBp, laneBp, kind, call } = change
-  return kind === 'replacement'
-    ? `${bpText(anchorBp)} replaced by ${bpText(laneBp)}`
-    : `${bpText(changeBp(change))} ${call ?? kind}`
+  return `${bpText(changeBp(change))} ${change.call ?? change.kind}`
 }
 
 /** the anchor a change sits on, padded by half its size either side */
@@ -213,7 +190,7 @@ function laneChanges(
 }
 
 export function changesTitle(anchor: string) {
-  return `Changes against ${anchor} of ${bpText(SPLIT_AT_GAP_BP)} or more. Not listed: smaller ones, any gap reaching past the window, any gap holding a piece of the other strand, such as an inversion's breakpoints, and any step back to anchor an earlier piece holds, as a copy's.`
+  return `Changes against ${anchor} of ${bpText(SPLIT_AT_GAP_BP)} or more. A blank is no proof of a deletion. Deletions and insertions are listed only where the window holds all that the file has of the lane and nothing in it could undo them.`
 }
 
 /**

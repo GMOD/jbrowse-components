@@ -13,8 +13,6 @@ import {
   frameSpans,
   groupRunSpansOnRow,
   groupsByLane,
-  openedBp,
-  openedX,
 } from './layoutMultiWay.ts'
 
 import type {
@@ -220,8 +218,6 @@ export interface Lane {
   baseline: Span[]
   /** the stretch of a mate lane's contig its baseline draws, in lane bp */
   sequence?: { start: number; end: number }
-  /** px of each hole inside `sequence`, which a deletion box covers */
-  holes: Span[]
   glyphTop: number
   bandTop: number
   layerTop: number
@@ -404,34 +400,6 @@ export function lineSegments(
   })
 }
 
-/**
- * Each hole a deletion opens inside `sequence`: `at`, the lane bp it opens at,
- * `bp`, the anchor's bp the lane lacks there, and `px`, the deletion box's
- * span clipped to `laneClip`
- */
-export function laneHoles(
-  frame: RowFrame,
-  sequence: { start: number; end: number },
-  width: number,
-) {
-  const openings = frameOpenings(frame)
-  const clip = laneClip(frame, width)
-  return openings
-    .filter(
-      ({ at, to }) =>
-        to === undefined && at > sequence.start && at < sequence.end,
-    )
-    .flatMap(({ at, bp }) =>
-      clipSpan(
-        [
-          openedX(frame, openedBp(openings, at), width),
-          openedX(frame, openedBp(openings, at, true), width),
-        ],
-        clip,
-      ).map(px => ({ at, bp, px })),
-    )
-}
-
 export function buildLanes({
   assemblyNames,
   groups,
@@ -570,10 +538,6 @@ export function buildLanes({
               )
             : [clip],
         ...(sequence ? { sequence } : {}),
-        holes:
-          frame && sequence
-            ? laneHoles(frame, sequence, width).map(h => h.px)
-            : [],
         strandRows: !strandRows
           ? undefined
           : frame &&

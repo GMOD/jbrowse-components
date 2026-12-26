@@ -569,7 +569,7 @@ describe('what a lane states across a gap against the anchor', () => {
           c.anchor.end - WINDOW_START,
         ])
     expect(anchorOf(gapped(935_000, 900_000, ['r', 'r']))).toEqual([
-      ['replacement', 40_000, 975_000],
+      ['unstated', 40_000, 975_000],
     ])
     expect(anchorOf(gapped(0, 30_000, ['r', 'r']))).toEqual([
       ['insertion', 40_000, 40_000],
@@ -605,7 +605,7 @@ describe('what a lane states across a gap against the anchor', () => {
     })
   })
 
-  test('one record replacing 935 kb with 900 kb states one change of both sides and opens the net', () => {
+  test('one record with 900 kb against 935 kb lists one gap of both sides and opens the net', () => {
     expect(read(gapped(935_000, 900_000, ['r', 'r']))).toEqual({
       openings: [{ at: at + 40_000, bp: 35_000 }],
       changes: [
@@ -613,13 +613,13 @@ describe('what a lane states across a gap against the anchor', () => {
           at: at + 40_000,
           laneBp: 900_000,
           anchorBp: 935_000,
-          kind: 'replacement',
+          kind: 'unstated',
         },
       ],
     })
   })
 
-  test('one record replacing 905 kb with 900 kb states one change of both sides, though the net opens nothing', () => {
+  test('one record with 900 kb against 905 kb lists one gap of both sides, though the net opens nothing', () => {
     expect(read(gapped(905_000, 900_000, ['r', 'r']))).toEqual({
       openings: [],
       changes: [
@@ -627,22 +627,28 @@ describe('what a lane states across a gap against the anchor', () => {
           at: at + 40_000,
           laneBp: 900_000,
           anchorBp: 905_000,
-          kind: 'replacement',
+          kind: 'unstated',
         },
       ],
     })
   })
 
-  test('a side of a few bp is still a side, at any ratio', () => {
-    expect(read(gapped(17, 94_146, ['r', 's'])).changes).toEqual([
-      { at: at + 40_000, laneBp: 94_146, anchorBp: 17, kind: 'replacement' },
-    ])
-    expect(read(gapped(94_204, 1, ['r', 'r'])).changes).toEqual([
-      { at: at + 40_000, laneBp: 1, anchorBp: 94_204, kind: 'replacement' },
-    ])
-  })
+  test.each([
+    ['one record', 'r', 9, 10],
+    ['two records', 's', 0, 1],
+  ])(
+    'in %s the other side has under 10 bp, and none across two, or it is no deletion or insertion',
+    (_, second, few, more) => {
+      const kindOf = (anchorGap: number, laneGap: number) =>
+        read(gapped(anchorGap, laneGap, ['r', second])).changes[0]?.kind
+      expect(kindOf(94_204, few)).toBe('deletion')
+      expect(kindOf(few, 94_146)).toBe('insertion')
+      expect(kindOf(94_204, more)).toBe('unstated')
+      expect(kindOf(more, 94_146)).toBe('unstated')
+    },
+  )
 
-  test('two records state the gap between them and open the net, as one record does', () => {
+  test('two records list the gap between them and open the net, as one record does', () => {
     expect(read(gapped(935_000, 900_000, ['r', 's']))).toEqual(
       read(gapped(935_000, 900_000, ['r', 'r'])),
     )
@@ -655,7 +661,7 @@ describe('what a lane states across a gap against the anchor', () => {
           at: at + 40_000,
           laneBp: 233_466,
           anchorBp: 416_324,
-          kind: 'replacement',
+          kind: 'unstated',
         },
       ],
     })
@@ -1015,8 +1021,7 @@ describe('an inversion the lane carries against the anchor', () => {
     laneEnd: at + lane[1],
     laneBp,
     anchorBp,
-    kind:
-      laneBp === 0 ? 'deletion' : anchorBp === 0 ? 'insertion' : 'replacement',
+    kind: laneBp === 0 ? 'deletion' : anchorBp === 0 ? 'insertion' : 'unstated',
     anchor: {
       refName: 'chr1',
       start: WINDOW_START + anchor[0],
@@ -1292,7 +1297,7 @@ describe('an inversion the lane carries against the anchor', () => {
     ).toEqual({ openings: [{ at: at + 40_000, bp: 16_000 }], changes: [] })
   })
 
-  test('states a deletion that a piece clipped to no lane bp would part', () => {
+  test('states no deletion of a stretch the lane places some of in a piece over its two sides', () => {
     expect(
       stated([
         run('l', 0, 0, 40_000, 1),
@@ -1302,7 +1307,7 @@ describe('an inversion the lane carries against the anchor', () => {
     ).toEqual({
       openings: [{ at: at + 40_000, bp: 18_000 }],
       changes: [
-        { at: at + 40_000, laneBp: 0, anchorBp: 18_000, kind: 'deletion' },
+        { at: at + 40_000, laneBp: 0, anchorBp: 18_000, kind: 'unstated' },
       ],
     })
   })
@@ -1521,15 +1526,15 @@ describe('a step back the lane carries against the anchor', () => {
     laneIndelsOf(groupFeatures(features))
       .openings('HG01123.1', ref, reversed)
       .map(o => ({ at: o.at - at, bp: o.bp }))
-  const deletion = (lane: number) => ({
+  const passed = (lane: number, kind: string) => ({
     lane: [lane, lane],
     anchor: 100_000,
     laneBp: 0,
     anchorBp: 50_000,
-    kind: 'deletion',
+    kind,
   })
 
-  test('states and opens the deletion after a copy from inside the left piece, as without the copy', () => {
+  test('opens the same hole after a copy from inside the left piece as without it, which can be the missing stretch', () => {
     const plain = [
       run('p1', 0, 0, 100_000),
       run('p3', 100_000, 150_000, 100_000),
@@ -1539,13 +1544,13 @@ describe('a step back the lane carries against the anchor', () => {
       run('p2', 100_000, 40_000, 30_000),
       run('p3', 130_000, 150_000, 100_000),
     ]
-    expect(changes(plain)).toEqual([deletion(100_000)])
+    expect(changes(plain)).toEqual([passed(100_000, 'deletion')])
     expect(opened(plain)).toEqual([{ at: 100_000, bp: 50_000 }])
-    expect(changes(copied)).toEqual([deletion(130_000)])
+    expect(changes(copied)).toEqual([passed(130_000, 'unstated')])
     expect(opened(copied)).toEqual([{ at: 130_000, bp: 50_000 }])
   })
 
-  test('states and opens the deletion after a copy on a reverse-strand lane, as without the copy', () => {
+  test('opens the same hole after a copy on a reverse-strand lane', () => {
     const plain = [
       run('p1', 0, 150_000, 100_000, -1),
       run('p3', 100_000, 0, 100_000, -1),
@@ -1555,9 +1560,9 @@ describe('a step back the lane carries against the anchor', () => {
       run('p2', 100_000, 180_000, 30_000, -1),
       run('p3', 130_000, 0, 100_000, -1),
     ]
-    expect(changes(plain)).toEqual([deletion(100_000)])
+    expect(changes(plain)).toEqual([passed(100_000, 'deletion')])
     expect(opened(plain, true)).toEqual([{ at: 100_000, bp: 50_000 }])
-    expect(changes(copied)).toEqual([deletion(130_000)])
+    expect(changes(copied)).toEqual([passed(130_000, 'unstated')])
     expect(opened(copied, true)).toEqual([{ at: 130_000, bp: 50_000 }])
   })
 
@@ -1610,11 +1615,11 @@ describe('a lane with pieces on both strands', () => {
     [70_115_221, 70_129_603, 73_753_740, 73_768_079, 1],
   ])
 
-  test('states the insertions of both strands whichever way it is drawn, and opens nothing', () => {
+  test('lists its own sequence between pieces of either strand whichever way it is drawn, and opens nothing', () => {
     for (const reversed of [false, true]) {
       expect(
         labelsOf(smn, 'HG02055.1', 'CM092207.1', reversed)
-          .filter(c => c.kind === 'insertion')
+          .filter(c => c.kind !== 'inversion' && c.anchorBp === 0)
           .map(c => c.laneBp)
           .toSorted((a, b) => a - b),
       ).toEqual([20_462, 40_075, 124_915])
@@ -1633,13 +1638,13 @@ describe('a lane with pieces on both strands', () => {
     [38_126_166, 38_141_006, 13_712_306, 13_727_115, 1],
   ])
 
-  test('states a change read on both strands once, beside the inversion', () => {
+  test('lists a gap read on both strands once, beside the inversion', () => {
     for (const reversed of [false, true]) {
       expect(
         labelsOf(sameStretch, 'HG00128.1', 'JBHIKS010000051.1', reversed)
           .map(changeLabel)
           .toSorted(),
-      ).toEqual(['13 kb replaced by 32 kb', '42 kb inversion'])
+      ).toEqual(['32 kb unstated', '42 kb inversion'])
     }
   })
 
@@ -1652,12 +1657,12 @@ describe('a lane with pieces on both strands', () => {
     [38_054_281, 38_141_006, 12_974_424, 13_061_695, 1],
   ])
 
-  test('states a change of the strand it is not drawn on without opening a hole for it', () => {
+  test('lists a gap of the strand it is not drawn on without opening a hole for it', () => {
     expect(
       labelsOf(otherStrand, 'HG01960.1', 'JBHIHM010000033.1', false).map(
         changeLabel,
       ),
-    ).toContain('54 kb replaced by 37 kb')
+    ).toContain('54 kb unstated')
     expect(
       laneIndelsOf(otherStrand).openings(
         'HG01960.1',
@@ -2102,7 +2107,6 @@ describe('a gene on a lane with a hole', () => {
         stroke: '#222',
         divider: '#ccc',
         sequence: '#888',
-        deletion: '#444',
       },
     })
     const pairs = (positions: Uint32Array, keep: (i: number) => boolean) =>

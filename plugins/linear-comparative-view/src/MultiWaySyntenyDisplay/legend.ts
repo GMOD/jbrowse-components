@@ -362,16 +362,9 @@ export function ribbonColorScales(
   ]
 }
 
-/**
- * The key to an alignment lane's sequence bar, `noun` naming what the lanes
- * are, and, where a lane draws one, the deletion box across a hole
- */
-export function laneSequenceKey(
-  barred: readonly { holes: readonly Span[] }[],
-  noun: string,
-): ColorScale[] {
-  const ink = bandInk()
-  return barred.length
+/** The key to an alignment lane's sequence bar, `noun` naming what a lane is */
+export function laneSequenceKey(barred: boolean, noun: string): ColorScale[] {
+  return barred
     ? [
         {
           kind: 'categorical',
@@ -380,17 +373,8 @@ export function laneSequenceKey(
             {
               value: 'sequence',
               label: `${noun[0]!.toUpperCase()}${noun.slice(1)} sequence`,
-              color: ink.sequence,
+              color: bandInk().sequence,
             },
-            ...(barred.some(lane => lane.holes.length > 0)
-              ? [
-                  {
-                    value: 'deletion',
-                    label: `Not in ${noun}`,
-                    color: ink.deletion,
-                  },
-                ]
-              : []),
           ],
         },
       ]

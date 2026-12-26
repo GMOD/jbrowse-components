@@ -27,16 +27,14 @@ A multi-genome synteny track as the multi-way display stacks it under a
 linear genome view, as tables: `lanes`, the anchor first and then each
 mate lane in the order a fresh load stacks it, with the contig, zoom and orientation
 it picked and the `color` of its label's bar, null for none; `segments`,
-the stretches of each lane's sequence across the
-view, cut where a lane opens a hole for a deletion or has a gap in its
-assembly, and stopped at the
-ends of its contig where the lane's assembly is given, each with the px it
+the stretches of each lane's sequence across the view, cut where two of its
+alignments lie 10 kb or more closer together than on the anchor and where its
+assembly has a gap, and stopped at the ends of its contig where the lane's
+assembly is given, each with the px it
 spans, its `color`, and `bar`, whether it draws as the alignment lane's
 sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
-hairline; `holes`, the deletion box an alignment lane draws in its bar's
-place across each hole, at lane bp `at`, where it lacks `bp` of the anchor,
-with the px it spans and its `color`; `blocks`, each alignment's placement
-on each lane; `ribbons`, what
+hairline; `holes`, always empty, since a lane draws nothing where it is cut;
+`blocks`, each alignment's placement on each lane; `ribbons`, what
 each gutter draws in paint order, a trapezoid from a span on its upper
 lane to a span on its lower one, with its color and the alpha it
 composites at; `alignments`, the records the ribbons draw; `legend`, the
@@ -48,8 +46,8 @@ them, and the settings no table holds. With `laneGenes`,
 sub-row and its color, `geneParts` the boxes and introns of each, by its
 row in `genes`, `geneLegend` and `geneRamps` the key of their colors where
 more than one paints, and `genesMissing` the lanes whose gene file lacks their
-contig; a lane holding a gene draws a hairline and no hole box, as the
-display's does. Positions are
+contig; a lane holding a gene draws a hairline, as the display's does.
+Positions are
 genomic on each lane, and px across the view's `width`, where a lane's
 own frame puts them. A segment's and a block's `region`, and a ribbon
 foot's `upperRegion` and `lowerRegion`, is the 0-based index of the

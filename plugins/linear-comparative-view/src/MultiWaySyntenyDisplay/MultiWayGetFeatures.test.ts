@@ -3,8 +3,8 @@ import { SimpleFeature } from '@jbrowse/core/util'
 
 import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
 
-test('a deletion spanning the window leaves as a deletion of its lane, never a placement', () => {
-  const { features, deletions } = multiWayFeaturesOf(
+test('a record passing over the whole window names its lane and is no placement', () => {
+  const { features, skippers } = multiWayFeaturesOf(
     liftAlignmentOps([
       new SimpleFeature({
         uniqueId: 'r1:105000-120000/spanned',
@@ -29,14 +29,7 @@ test('a deletion spanning the window leaves as a deletion of its lane, never a p
     ]),
   )
   expect(features.map(f => f.id())).toEqual(['r2'])
-  expect(deletions).toEqual([
-    {
-      assemblyName: 'HG01123.1',
-      refName: 'CM089081.1',
-      at: 6000,
-      bp: 1_200_000,
-    },
-  ])
+  expect(skippers).toEqual(['HG01123.1'])
 })
 
 test('features leave plain, and each piece takes only its own ops', () => {

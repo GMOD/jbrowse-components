@@ -101,6 +101,7 @@ function stated(features: SimpleFeature[], reversed = false) {
   const { features: placed, assemblyGaps } = heldOf(features)
   return laneIndelsOf(groupFeatures(placed), assemblyGaps)
     .changes('L', 'ctg', reversed)
+    .filter(change => change.kind !== 'unstated')
     .map(change => `${changeLabel(change)} at ${change.anchor.start}`)
 }
 
@@ -168,7 +169,7 @@ async function drawn(
   links: SimpleFeature[] = [],
   field?: LaneRowsField,
 ) {
-  const { lanes, segments, holes, blocks, ribbons, legend } = await tablesOf(
+  const { lanes, segments, blocks, ribbons } = await tablesOf(
     features,
     links,
     field,
@@ -179,7 +180,6 @@ async function drawn(
   return {
     lanes: [lanes.assembly, lanes.flipped, px(lanes.bpPerPx)],
     bars: { lane: segments.lane, x1: px(segments.x1), x2: px(segments.x2) },
-    deletionBoxes: { x1: px(holes.x1), x2: px(holes.x2) },
     pieces: {
       group: blocks.group,
       lane: blocks.lane,
@@ -191,7 +191,6 @@ async function drawn(
       upper: [px(ribbons.upperX1), px(ribbons.upperX2)],
       lower: [px(ribbons.lowerX1), px(ribbons.lowerX2)],
     },
-    legend: legend.label,
   }
 }
 
@@ -213,22 +212,15 @@ describe('a gap in the assembly between two pieces of a lane', () => {
   // BS1_A3 at dm6 chr3R:3,120,174-3,173,986, in its proportions
   const reference = (n?: number): Part[] => [
     { piece: [0, 60_000] },
-    n === undefined ? { own: 100 } : { own: 0, n },
+    { own: 0, n },
     { piece: [114_000, 200_000] },
   ]
 
-  test('states no deletion of the reference across it and draws no deletion box, where the same break with no gap does both', async () => {
-    const unmarked = laneRecords(reference())
-    expect(stated(unmarked)).toEqual(['54 kb replaced by 100 bp at 60000'])
-    const before = await drawn(unmarked)
-    expect(before.deletionBoxes.x1).toHaveLength(1)
-    expect(before.legend).toContain('Not in lane')
-
-    const marked = laneRecords(reference(100))
-    expect(stated(marked)).toEqual([])
-    const after = await drawn(marked)
-    expect(after.deletionBoxes.x1).toEqual([])
-    expect(after.legend).not.toContain('Not in lane')
+  test('states no deletion of the reference across it, where the same two pieces side by side do', () => {
+    expect(stated(laneRecords(reference()))).toEqual([
+      '54 kb deletion at 60000',
+    ])
+    expect(stated(laneRecords(reference(100)))).toEqual([])
   })
 
   test('each side stays under its own reference, with nothing drawn between', async () => {
@@ -270,7 +262,6 @@ describe('a gap in the assembly between two pieces of a lane', () => {
     expect(stated(laneRecords(parts), true)).toEqual([])
     const result = await drawn(laneRecords(parts))
     expect(result.lanes[1]).toEqual([false, true])
-    expect(result.deletionBoxes.x1).toEqual([])
     expect(barsOf(result)).toEqual([
       [1000, 570],
       [300, 0],
@@ -316,18 +307,20 @@ describe('a gap in the assembly between two pieces of a lane', () => {
     expect(changes('L', 'ctg')).toEqual([])
   })
 
-  test('a deletion elsewhere on the lane is stated and boxed as before', async () => {
-    const parts: Part[] = [
+  test('can hold what another place of the lane passes over, so that is no deletion', async () => {
+    const parts = (n?: number): Part[] => [
       { piece: [0, 40_000] },
-      { own: 0, n: 100 },
+      { own: 0, n },
       { piece: [60_000, 100_000] },
       { own: 0 },
       { piece: [130_000, 200_000] },
     ]
-    expect(stated(laneRecords(parts))).toEqual(['30 kb deletion at 100000'])
-    const result = await drawn(laneRecords(parts))
-    expect(result.deletionBoxes).toEqual({ x1: [500], x2: [650] })
-    const { anchor, lane } = pieceSpans(result)
+    expect(stated(laneRecords(parts()))).toEqual([
+      '20 kb deletion at 40000',
+      '30 kb deletion at 100000',
+    ])
+    expect(stated(laneRecords(parts(100)))).toEqual([])
+    const { anchor, lane } = pieceSpans(await drawn(laneRecords(parts(100))))
     expect(lane).toEqual(anchor)
   })
 
@@ -861,20 +854,20 @@ describe('a lane’s own bp around a gap that draws over 5 kb', () => {
 })
 
 describe('what a fetch says of gaps in the assembly', () => {
-  test('a record of one is no deletion and no placement, and the same one read in two windows is one', () => {
+  test('a record of one is no placement, and the same one read in two windows is one', () => {
     const [left, gap, right] = laneRecords([
       { piece: [0, 60_000] },
       { own: 20, n: 100 },
       { piece: [114_000, 200_000] },
     ])
-    const { features, deletions, assemblyGaps } = heldOf([
+    const { features, skippers, assemblyGaps } = heldOf([
       left!,
       gap!,
       gap!,
       right!,
     ])
     expect(features.map(f => f.id())).toEqual(['L-piece0', 'L-piece2'])
-    expect(deletions).toEqual([])
+    expect(skippers).toEqual([])
     expect(assemblyGaps).toEqual([
       {
         assemblyName: 'L',

@@ -43,10 +43,10 @@ when the view comes to rest.
   - `reversed vs hg38`: everything the lane draws runs against the anchor.
   - `drawn opposite to hg38`: JBrowse turned the lane around to fit, which says
     nothing about its sequence. A lane can have both.
-- **Changes chip:** deletions, insertions, replaced stretches
-  (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
-  anchor. Hover it for what it leaves out. Lanes read from a graph have no
-  changes chip.
+- **Changes chip:** inversions, insertions and deletions of 10 kb or more
+  against the anchor. An insertion or a deletion shows only where the window
+  holds all the file has of the lane and nothing there could undo it, so a track
+  of whole genomes names inversions alone. Lanes read from a graph have no chip.
 - **SyRI calls:** an inversion with a SyRI tag reads `inverted translocation`
   (`INVTR`) or `inverted duplication` (`INVDP`).
 - **`also on`** names other chromosomes the window aligns to. Click it to draw a
@@ -55,11 +55,11 @@ when the view comes to rest.
 
 In the lanes themselves:
 
-- A hole is anchor sequence the lane lacks. In a lane with no genes, a grey bar
-  is the lane's sequence and a darker box is a hole.
-- A blank stretch of a lane can be a gap in that genome's assembly, where the
-  file marks one. The sequence there is unknown, so the lane states no change. A
-  view inside the gap says so: `gap in the assembly (100 N)`.
+- A lane is blank where nothing of it is aligned to the anchor: the sequence can
+  be missing, lie in a gap in the assembly, or have failed to align. Where the
+  file marks a gap in the assembly, a view inside it says so:
+  `gap in the assembly (100 N)`.
+- In a lane with no genes, a grey bar is the lane's sequence.
 - Ticks fall at one interval in every lane. The view's gridlines stop at the
   anchor, the one lane they fit.
 - Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. With

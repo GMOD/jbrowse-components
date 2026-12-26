@@ -37,7 +37,6 @@ const laneDefaults = {
   segmentsOf: () => [],
   bpPerPx: 1,
   baseline: [],
-  holes: [],
   bandTop: 0,
   bandStart: 0,
   bandEnd: 80,
@@ -496,29 +495,6 @@ describe('the changes chip', () => {
     })
   })
 
-  test('names a stretch with bases on both sides as one replaced by the other', () => {
-    expect(
-      changesOf([
-        {
-          at: 20_000,
-          laneEnd: 69_051,
-          laneBp: 49_051,
-          anchorBp: 121_555,
-          kind: 'replacement',
-          anchor: ON,
-        },
-        {
-          at: 60_000,
-          laneEnd: 154_146,
-          laneBp: 94_146,
-          anchorBp: 17,
-          kind: 'replacement',
-          anchor: ON,
-        },
-      ])[1]?.text,
-    ).toBe('122 kb replaced by 49 kb, 17 bp replaced by 94 kb')
-  })
-
   test('names an inversion the shown frame meets by its anchor span', () => {
     expect(
       changesOf([
@@ -534,9 +510,9 @@ describe('the changes chip', () => {
     ).toBe('900 kb inversion')
   })
 
-  test('says in its hover what it leaves out: changes under 10 kb, gaps reaching past the window, gaps holding a piece of the other strand, and step backs', () => {
+  test('says in its hover that a blank is no proof of a deletion', () => {
     expect(changesTitle('hg38')).toBe(
-      "Changes against hg38 of 10 kb or more. Not listed: smaller ones, any gap reaching past the window, any gap holding a piece of the other strand, such as an inversion's breakpoints, and any step back to anchor an earlier piece holds, as a copy's.",
+      'Changes against hg38 of 10 kb or more. A blank is no proof of a deletion. Deletions and insertions are listed only where the window holds all that the file has of the lane and nothing in it could undo them.',
     )
   })
 

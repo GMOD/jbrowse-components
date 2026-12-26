@@ -245,20 +245,13 @@ test('a graph source names the shared graph node, and a configured name still wi
   ).toEqual(['Forward', 'Flipped'])
 })
 
-test('the lane key names the sequence bar, and the deletion box only where a hole is drawn', () => {
-  const labels = (holes: [number, number][][]) =>
-    laneSequenceKey(
-      holes.map(lane => ({ holes: lane })),
-      'haplotype',
-    ).flatMap(scale =>
+test('the lane key names the sequence bar, where one is drawn', () => {
+  const labels = (barred: boolean) =>
+    laneSequenceKey(barred, 'haplotype').flatMap(scale =>
       scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
     )
-  expect(labels([])).toEqual([])
-  expect(labels([[]])).toEqual(['Haplotype sequence'])
-  expect(labels([[], [[40, 60]]])).toEqual([
-    'Haplotype sequence',
-    'Not in haplotype',
-  ])
+  expect(labels(false)).toEqual([])
+  expect(labels(true)).toEqual(['Haplotype sequence'])
 })
 
 test('the ribbon key names a drawn mismatch, and only while one is drawn', () => {

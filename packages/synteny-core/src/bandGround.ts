@@ -36,8 +36,6 @@ const BAND_INK_COLOR = getContrastText(BAND_GROUND_COLOR)
 const BAND_INK = Object.freeze({
   text: alpha(BAND_INK_COLOR, 0.87),
   sequence: alpha(BAND_INK_COLOR, 0.45),
-  // as far below `sequence` as the pileup's deletion box sits below its read
-  deletion: alpha(BAND_INK_COLOR, 0.73),
   divider: alpha(BAND_INK_COLOR, 0.12),
   gridline: alpha(BAND_INK_COLOR, 0.12),
   stripe: alpha(BAND_INK_COLOR, 0.04),

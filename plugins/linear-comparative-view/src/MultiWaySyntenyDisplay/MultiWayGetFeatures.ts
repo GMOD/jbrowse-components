@@ -22,21 +22,11 @@ import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { RpcResult } from '@jbrowse/core/util/librpc'
 import type { ComparativeOptions } from '@jbrowse/synteny-core'
 
-/**
- * A deletion one record states across the whole fetched window: `bp` of the
- * anchor that lane `assemblyName`'s `refName` lacks at lane bp `at`
- */
-export interface WindowDeletion {
-  assemblyName: string
-  refName: string
-  at: number
-  bp: number
-}
-
 export interface MultiWayFeatures {
   features: Feature[]
   ops: AlignmentOpsById
-  deletions: WindowDeletion[]
+  /** the lanes that pass over the whole fetched window with no step in it */
+  skippers: string[]
   assemblyGaps: AssemblyGap[]
 }
 
@@ -127,26 +117,24 @@ export async function executeMultiWayFeatures({
 
 /**
  * The features as a display holds them, the ops lifted off beside them, and
- * each record's deletion across the whole window lifted off too, since a
- * deletion is no placement and nothing may group, frame or draw it. One
- * stating `assemblyGapBp`, how many N the lane's assembly has between the
- * record's ends, is a gap in it and no deletion, spanning the window or not;
- * two windows can each state the same one
+ * each record passing over the whole window lifted off too, since it places
+ * nothing and nothing may group, frame or draw it. One stating
+ * `assemblyGapBp`, how many N the lane's assembly has between the record's
+ * ends, is a gap in it, spanning the window or not; two windows can each state
+ * the same one
  */
 export function multiWayFeaturesOf({
   features,
   ops,
 }: MultiWayFeaturesWire): MultiWayFeatures {
   const placed: Feature[] = []
-  const deletions: WindowDeletion[] = []
+  const skippers: string[] = []
   const assemblyGaps = new Map<string, AssemblyGap>()
   for (const feat of features) {
     const feature = new SimpleFeature(feat)
     const mate = getMate(feature)
     if (feature.get('spansWindow') && mate?.assemblyName !== undefined) {
       const { assemblyName, refName } = mate
-      const start = feature.get('start')
-      const end = feature.get('end')
       const n: unknown = feature.get('assemblyGapBp')
       if (typeof n === 'number') {
         assemblyGaps.set(feature.id(), {
@@ -155,15 +143,14 @@ export function multiWayFeaturesOf({
           start: mate.start,
           end: mate.end,
           n,
-          anchor: { refName: feature.get('refName'), start, end },
+          anchor: {
+            refName: feature.get('refName'),
+            start: feature.get('start'),
+            end: feature.get('end'),
+          },
         })
       } else {
-        deletions.push({
-          assemblyName,
-          refName,
-          at: mate.start,
-          bp: end - start,
-        })
+        skippers.push(assemblyName)
       }
     } else {
       placed.push(feature)
@@ -172,7 +159,7 @@ export function multiWayFeaturesOf({
   return {
     features: placed,
     ops: new Map(ops),
-    deletions,
+    skippers,
     assemblyGaps: [...assemblyGaps.values()],
   }
 }

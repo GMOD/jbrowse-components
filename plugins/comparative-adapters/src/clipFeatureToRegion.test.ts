@@ -209,6 +209,7 @@ test('splitAtGapBp: a record inside the window is cut at its large indel into ru
   expect(runs.map(f => f.id())).toEqual(['r1/0', 'r1/1'])
   expect(runs.map(f => f.get('syntenyId'))).toEqual(['7/0', '7/1'])
   expect(runs.map(f => f.get('recordId'))).toEqual(['r1', 'r1'])
+  expect(runs.map(f => f.get('recordCut'))).toEqual([undefined, undefined])
   expect(runs.every(f => f.get('CIGAR') === undefined)).toBe(true)
   expect(runs.every(f => f.get('identity') === 0.98)).toBe(true)
 })
@@ -230,6 +231,17 @@ test('splitAtGapBp: a window over one run yields that run alone, still numbered 
   )
   expect(unsplit.map(extents)).toEqual([[100_000, 127_700, 5000, 7500]])
   expect(unsplit[0]!.id()).toBe('r1')
+})
+
+test('splitAtGapBp: a run the window holds whole says that its record goes on past it', () => {
+  for (const window of [
+    { start: 0, end: 110_000 },
+    { start: 110_000, end: 1_000_000 },
+  ]) {
+    const [run, ...rest] = clipFeatureToRegion(gapped(), window, 10_000)
+    expect(rest).toEqual([])
+    expect(run!.get('recordCut')).toBe(true)
+  }
 })
 
 test('splitAtGapBp: - strand runs walk the mate from its far end', () => {

@@ -16,7 +16,7 @@ import {
   laneOf,
 } from './copyLane.ts'
 import { decideLaneFrames, frameFromDecision } from './laneDecision.ts'
-import { changeLabel, changesInView, shownLaneChanges } from './laneHeader.ts'
+import { changeLabel } from './laneHeader.ts'
 import { pinsInForceOf } from './lanePins.ts'
 import { laneRowsOf } from './laneSelection.ts'
 import { buildLanes, laneGeometry } from './laneStack.ts'
@@ -554,73 +554,28 @@ function chipsOf(laid: ReturnType<typeof layHosted>, genome: string) {
   return lanesOf(laid, genome).flatMap(lane => {
     const frame = laid.frames.get(lane)
     return frame
-      ? laid.changes(lane, frame.refName, frame.flipped).map(changeLabel)
+      ? laid
+          .changes(lane, frame.refName, frame.flipped)
+          .filter(c => c.kind !== 'unstated')
+          .map(changeLabel)
       : []
   })
 }
-
-/** each lane of `genome`'s header chips over the window, as the display lists them */
-function chipsInView(laid: ReturnType<typeof layHosted>, genome: string) {
-  return lanesOf(laid, genome).flatMap(lane => {
-    const frame = laid.frames.get(lane)
-    return frame
-      ? shownLaneChanges(
-          { frame, canon: refName => refName },
-          changesInView(
-            laid.changes(lane, frame.refName, frame.flipped),
-            [laid.window],
-            refName => refName,
-          ),
-        ).map(changeLabel)
-      : []
-  })
-}
-
-// HG00099#1's gap from 70.13 Mb runs to records 170 kb past the 1 Mb
-// window's right edge, which only the display's wider fetch reaches
-describe('a gap reaching past the window states nothing', () => {
-  test('H-SMN: HG00099#1 states the same changes however far the fetch reaches', () => {
-    const wide = chipsInView(
-      layHosted(hostedWindow('H-SMN-fetchA')),
-      'HG00099.1',
-    )
-    const tight = chipsInView(
-      layHosted(hostedWindow('H-SMN-window')),
-      'HG00099.1',
-    )
-    expect(wide).toEqual(tight)
-    expect(wide).not.toContain('1.04 Mb replaced by 43 kb')
-  })
-})
 
 // The hosted plugin's splitter leaves an indel beside a cut on its run, so
-// these records read as deletions until the display cuts them again
-describe('a gap with bases on both sides is worded by both, at its size', () => {
-  test('F2-chr3: HG01960#1 replaces 114 kb of GRCh38 with 8 bp of its own', () => {
-    expect(chipsOf(layHosted(hostedWindow('F2-chr3')), 'HG01960.1')).toEqual([
-      '114 kb replaced by 8 bp',
-    ])
-  })
-
-  test('SV-rep-10k-100k: HG02055#1 replaces 13 kb with 13 bp', () => {
-    expect(
-      chipsOf(layHosted(hostedWindow('SV-rep-10k-100k')), 'HG02055.1'),
-    ).toEqual(['13 kb replaced by 13 bp'])
-  })
-
-  test("SV-rep-10k-100k: HG02055#1's change has the VCF's sizes, 13,267 bp of GRCh38 against 13 bp", () => {
-    const laid = layHosted(hostedWindow('SV-rep-10k-100k'))
-    expect(
-      lanesOf(laid, 'HG02055.1').flatMap(lane => {
-        const frame = laid.frames.get(lane)
-        return frame
-          ? laid
-              .changes(lane, frame.refName, frame.flipped)
-              .map(({ kind, anchorBp, laneBp }) => ({ kind, anchorBp, laneBp }))
-          : []
-      }),
-    ).toEqual([{ kind: 'replacement', anchorBp: 13_267, laneBp: 13 }])
-  })
+// this record reads as a deletion until the display cuts it again
+test("SV-rep-10k-100k: HG02055#1's gap has the VCF's sizes, 13,267 bp of GRCh38 against 13 bp, and is no deletion", () => {
+  const laid = layHosted(hostedWindow('SV-rep-10k-100k'))
+  expect(
+    lanesOf(laid, 'HG02055.1').flatMap(lane => {
+      const frame = laid.frames.get(lane)
+      return frame
+        ? laid
+            .changes(lane, frame.refName, frame.flipped)
+            .map(({ kind, anchorBp, laneBp }) => ({ kind, anchorBp, laneBp }))
+        : []
+    }),
+  ).toEqual([{ kind: 'unstated', anchorBp: 13_267, laneBp: 13 }])
 })
 
 /** the ops of a piece in order, a run op's second word folded into it */
@@ -712,8 +667,8 @@ function hostedContigOf(lane: string, refName: string) {
 }
 
 /**
- * The bars and deletion boxes lane `laneName` draws under its ribbons, in lane
- * px, with the session holding each genome's assembly as the hosted one does
+ * The bars lane `laneName` draws under its ribbons, in lane px, with the
+ * session holding each genome's assembly as the hosted one does
  */
 function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
   const stack = buildLanes({
@@ -750,7 +705,6 @@ function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
       stroke: '#222',
       divider: '#ccc',
       sequence: '#888',
-      deletion: '#444',
     },
   })
   const rects = Array.from({ length: glyphs.rectHeights.length }, (_, i) => ({
@@ -762,18 +716,17 @@ function sequenceMarks(laid: ReturnType<typeof layHosted>, laneName: string) {
   const frame = laid.frames.get(laneName)!
   return {
     bars: rects.filter(r => r.color === cssColorToABGR('#888')),
-    deletions: rects.filter(r => r.color === cssColorToABGR('#444')),
     x: (bp: number) => rowFrameX(frame, bp, WIDTH),
     bpPerPx: frameBpPerPx(frame, WIDTH),
   }
 }
 
-describe('a lane draws its own sequence, and a deletion box across a hole', () => {
-  // HG00097#1 replaces 122 kb of GRCh38 with 49 kb of its own, between its
+describe('a lane draws its own sequence, and is blank across a hole', () => {
+  // HG00097#1 has 49 kb of its own against 122 kb of GRCh38, between its
   // walk's two records: a 72.5 kb hole, then the 49 kb no ribbon pairs
-  test('H-AMY1: the bar covers the 49 kb, and the deletion box the hole', () => {
+  test('H-AMY1: the bar covers the 49 kb, and nothing the hole', () => {
     const laid = layHosted(hostedWindow('H-AMY1'))
-    const { bars, deletions, x, bpPerPx } = sequenceMarks(
+    const { bars, x, bpPerPx } = sequenceMarks(
       laid,
       lanesOf(laid, 'HG00097.1')[0]!,
     )
@@ -783,44 +736,14 @@ describe('a lane draws its own sequence, and a deletion box across a hole', () =
     expect(right!.x2 - right!.x1).toBeGreaterThan(
       (104_214_116 - 104_117_700) / bpPerPx - 2,
     )
-    expect(
-      deletions.reduce((least, d) => Math.min(least, d.x1), Infinity),
-    ).toBeCloseTo(left!.x2, 0)
-    expect(deletions.reduce((most, d) => Math.max(most, d.x2), 0)).toBeCloseTo(
-      right!.x1,
-      0,
-    )
     expect((right!.x1 - left!.x2) * bpPerPx).toBeCloseTo(121_555 - 49_051, -2)
   })
 
-  test('H-AMY1: a hole running off past the stack still draws its deletion box to the edge', () => {
-    const laid = layHosted(hostedWindow('H-AMY1'))
-    const [lane] = lanesOf(laid, 'HG00097.1')
-    const frame = laid.frames.get(lane!)!
-    const span = 50_000
-    const min = 104_117_700 - 0.6 * span
-    laid.frames.set(lane!, { ...frame, min, max: min + span })
-    const { bars, deletions } = sequenceMarks(laid, lane!)
-    expect(bars).toHaveLength(1)
-    expect(deletions.length).toBeGreaterThan(0)
-    expect(
-      deletions.reduce((most, d) => Math.max(most, d.x2), 0),
-    ).toBeGreaterThan(2 * WIDTH - 7)
-  })
-
-  // HG00099#1 holds 33 kb GRCh38 lacks, then lacks 33 kb GRCh38 holds
-  test('H-C4: one bar runs on under no ribbon, and one deletion box crosses the deletion', () => {
+  // HG00099#1 has one C4 copy 33 kb before the place GRCh38 has it
+  test('H-C4: the bar runs on under no ribbon, and breaks where the copy is skipped', () => {
     const laid = layHosted(hostedWindow('H-C4'))
-    const { bars, deletions } = sequenceMarks(
-      laid,
-      lanesOf(laid, 'HG00099.1')[0]!,
-    )
-    expect(bars).toHaveLength(2)
-    expect(deletions.length).toBeGreaterThan(0)
-    const [, right] = bars.toSorted((a, b) => a.x1 - b.x1)
-    expect(
-      deletions.reduce((least, d) => Math.min(least, d.x1), Infinity),
-    ).toBeLessThan(right!.x1)
+    const lane = lanesOf(laid, 'HG00099.1')[0]!
+    expect(sequenceMarks(laid, lane).bars).toHaveLength(2)
   })
 
   // HG00097#1's walk starts 69% into the window, though its contig runs on
@@ -909,40 +832,19 @@ describe('a gap whose anchor another piece of the haplotype places', () => {
   })
 })
 
-describe('a step back states no size', () => {
-  test('R1M-06: HG01123#1 states no insertion for its second copy, which follows 292 kb of contig and ends at a 13 kb deletion', () => {
-    expect(
-      chipsOf(layHosted(hostedWindow('R1M-06-HG01123')), 'HG01123.1'),
-    ).toEqual(['104 kb replaced by 424 kb'])
-  })
+test('H-MAPT: HG01123#1 states its inversion and nothing else', () => {
+  expect(chipsOf(layHosted(hostedWindow('H-MAPT')), 'HG01123.1')).toEqual([
+    '866 kb inversion',
+  ])
 })
 
-describe('a gap holding a piece of the other strand states nothing', () => {
-  test('H-MAPT: HG01123#1 states its inversion and the gaps between its inverted pieces, and nothing at the breakpoints', () => {
-    expect(chipsOf(layHosted(hostedWindow('H-MAPT')), 'HG01123.1')).toEqual([
-      '147 bp replaced by 35 kb',
-      '29 kb insertion',
-      '866 kb inversion',
-    ])
-  })
-
-  test('H-SMN: HG00133#1 states the insertions between its pieces, and no 1 Mb replaced by 43 kb', () => {
-    expect(chipsOf(layHosted(hostedWindow('H-SMN')), 'HG00133.1')).toEqual([
-      '20 kb insertion',
-      '41 kb insertion',
-      '102 kb insertion',
-    ])
-  })
-
-  test('verified chips stand: C4 33 kb insertion and amylase 94 kb deletion', () => {
-    expect(chipsOf(layHosted(hostedWindow('H-C4')), 'HG00099.1')).toEqual([
-      '33 kb insertion',
-      '33 kb deletion',
-    ])
-    expect(chipsOf(layHosted(hostedWindow('H-AMY1')), 'HG00133.1')).toEqual([
-      '94 kb deletion',
-    ])
-  })
+// each has the stretch it passes over in another place: a C4 copy 33 kb before,
+// 94 kb at AMY1 17.5 kb on
+test.each([
+  ['H-C4', 'HG00099.1'],
+  ['H-AMY1', 'HG00133.1'],
+])('%s: %s states neither a deletion nor an insertion', (name, genome) => {
+  expect(chipsOf(layHosted(hostedWindow(name)), genome)).toEqual([])
 })
 
 // HOSTED_DUMPS names a folder of every audit window's records, written as

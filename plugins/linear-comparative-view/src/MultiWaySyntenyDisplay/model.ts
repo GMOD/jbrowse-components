@@ -147,7 +147,6 @@ import {
 } from './laneFetch.ts'
 import {
   LABEL_FONT_SIZE,
-  changesInView,
   laneHeaderRows,
   laneRegion,
   shownLaneChanges,
@@ -300,7 +299,6 @@ import {
 
 import type { SyntenyRenderState } from '../LinearSyntenyDisplay/syntenyRenderingBackendTypes.ts'
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
-import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
 import type { FiledPiece, LaneAssemblies, LaneRowsSetting } from './copyLane.ts'
@@ -424,7 +422,7 @@ interface AnchorFetch {
   features: Feature[]
   ops: AlignmentOpsById
   lanes?: string[]
-  deletions: readonly WindowDeletion[]
+  skippers: readonly string[]
   assemblyGaps: readonly AssemblyGap[]
 }
 
@@ -432,7 +430,7 @@ const NO_FETCH: AnchorFetch = {
   anchor: '',
   features: [],
   ops: NO_OPS,
-  deletions: [],
+  skippers: [],
   assemblyGaps: [],
 }
 
@@ -654,7 +652,7 @@ export function stateModelFactory(
           anchor: string = containingLgv(self).assemblyNames[0]!,
           lanes?: string[],
           ops: AlignmentOpsById = NO_OPS,
-          deletions: readonly WindowDeletion[] = [],
+          skippers: readonly string[] = [],
           assemblyGaps: readonly AssemblyGap[] = [],
         ) {
           self.fetchedFeatures = {
@@ -662,7 +660,7 @@ export function stateModelFactory(
             features,
             ops,
             lanes,
-            deletions,
+            skippers,
             assemblyGaps,
           }
           observeRibbonFeatures(features)
@@ -917,11 +915,10 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * the deletions a record states across the whole fetched window, for a
-       * lane the window shows none of
+       * the lanes that pass over the whole fetched window with no step in it
        */
-      get windowDeletions() {
-        return this.currentFetch.deletions
+      get windowSkippers() {
+        return this.currentFetch.skippers
       },
       /**
        * #getter
@@ -1307,9 +1304,8 @@ export function stateModelFactory(
        * #getter
        * the lines the key row takes: the marks every lane source draws alike,
        * whose longest list is known before a draw (the ribbons' orientation,
-       * a mismatch, a lane's sequence and its deletion box), laid across the
-       * canvas. None where no lane is placed, so a pan that draws more or less
-       * moves no lane
+       * a mismatch and a lane's sequence), laid across the canvas. None where
+       * no lane is placed, so a pan that draws more or less moves no lane
        */
       get keyRows(): number {
         const noun = headerDeclaresHaplotypeLanes(self.adapterHeader)
@@ -1322,7 +1318,7 @@ export function stateModelFactory(
                 mismatch: bandInk().sequence,
               })
             : []),
-          ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
+          ...laneSequenceKey(true, noun),
         ]
         return self.showLegend && self.filedLanes.length > 0
           ? keyRowsOf(
@@ -1362,9 +1358,10 @@ export function stateModelFactory(
           anchor: self.anchorAssemblyName,
           mateNames: [
             ...placed,
-            ...[...self.windowDeletions, ...self.windowGaps]
-              .map(d => d.assemblyName)
-              .filter(name => !genomes.has(self.laneKey(name))),
+            ...[
+              ...self.windowSkippers,
+              ...self.windowGaps.map(g => g.assemblyName),
+            ].filter(name => !genomes.has(self.laneKey(name))),
             ...self.spannedLanes,
           ],
           unaligned: self.unalignedChosenLanes,
@@ -2431,19 +2428,21 @@ export function stateModelFactory(
       /**
        * #method
        * the changes a lane's header states, led by those read on the strand
-       * it is drawn on
+       * it is drawn on. Inversions alone where the lane can have more than was
+       * read: off an indexed file, which holds whole genomes and whose coarse
+       * tier folds the bases beside a gap, and where a record passes over the
+       * whole window
        */
       statedLaneChanges(assemblyName: string, refName: string) {
+        const flipped = self.laneDecisions.get(assemblyName)?.flipped
+        const readWhole =
+          !self.hasLodCapableAdapter && self.windowSkippers.length === 0
         return self.namesLaneEvents
-          ? changesInView(
-              self.laneChanges(
-                assemblyName,
-                refName,
-                self.laneDecisions.get(assemblyName)?.flipped,
-              ),
-              self.lgv.settledDynamicBlocks,
-              self.anchorCanon,
-            )
+          ? self
+              .laneChanges(assemblyName, refName, flipped)
+              .filter(({ kind }) =>
+                readWhole ? kind !== 'unstated' : kind === 'inversion',
+              )
           : []
       },
     }))
@@ -2806,7 +2805,6 @@ export function stateModelFactory(
             stroke: ink.text,
             divider: ink.divider,
             sequence: ink.sequence,
-            deletion: ink.deletion,
           }
           const genes = laneGenes.get(lane.assemblyName)?.genes ?? NO_GENES
           const prev = previous[row]
@@ -2817,8 +2815,7 @@ export function stateModelFactory(
             prev.colors.boxes === colors.boxes &&
             prev.colors.stroke === colors.stroke &&
             prev.colors.divider === colors.divider &&
-            prev.colors.sequence === colors.sequence &&
-            prev.colors.deletion === colors.deletion
+            prev.colors.sequence === colors.sequence
           ) {
             return prev
           }
@@ -3204,8 +3201,7 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * the key to an alignment lane's sequence bar and, where one is drawn,
-       * the deletion box across a hole
+       * the key to an alignment lane's sequence bar
        */
       get laneSequenceScales(): ColorScale[] {
         const asked = new Map(
@@ -3217,7 +3213,7 @@ export function stateModelFactory(
           return (key === undefined || held?.key === key) && !held?.genes.length
         }
         return laneSequenceKey(
-          self.laneStack.lanes.filter(
+          self.laneStack.lanes.some(
             lane =>
               drawsSequenceBar(lane) &&
               self.nearScreenLanes.has(lane.assemblyName) &&

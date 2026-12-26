@@ -40,7 +40,6 @@ import {
 } from './sourceShape.ts'
 import { laneProfiles, structureOrder } from './structureOrder.ts'
 
-import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
 import type {
@@ -100,7 +99,7 @@ export interface LaneRowInputs extends ConfigSlotSelf {
   trackAssemblyNames: readonly string[]
   features: Feature[]
   featureOps: AlignmentOpsById
-  windowDeletions: readonly WindowDeletion[]
+  windowSkippers: readonly string[]
   assemblyGaps: readonly AssemblyGap[]
   anchorRecordsLoaded: boolean
   currentFetch: { lanes?: string[] }
@@ -228,7 +227,7 @@ export function filedGroupViews(
 
 export function laneGroupListViews(
   self: ReturnType<typeof filedGroupViews> &
-    Pick<LaneRowInputs, 'lgv' | 'anchorCanon' | 'assemblyGaps'>,
+    Pick<LaneRowInputs, 'lgv' | 'anchorCanon' | 'assemblyGaps' | 'featureOps'>,
 ) {
   return {
     /**
@@ -255,12 +254,12 @@ export function laneGroupListViews(
     },
     /**
      * #getter
-     * each lane's holes and stated changes against the anchor, read off
+     * each lane's holes and changes against the anchor, read off
      * every fetched group rather than the viewport's, so one appears once
      * both its pieces arrive and not as the second scrolls in
      */
     get laneIndels() {
-      return laneIndelsOf(this.groups, self.assemblyGaps)
+      return laneIndelsOf(this.groups, self.assemblyGaps, self.featureOps)
     },
     /**
      * #getter
@@ -304,9 +303,8 @@ export function laneIndelViews(self: LaneIndelHost) {
     },
     /**
      * #getter
-     * each lane's deletions, insertions, stretches replaced and inversions
-     * as its records state them, read first on the strand it is drawn on,
-     * for the header; none on a spanned lane
+     * each lane's deletions, insertions, unstated gaps and inversions, read
+     * first on the strand it is drawn on; none on a spanned lane
      */
     get laneChanges(): ReturnType<typeof laneIndelsOf>['changes'] {
       const { changes } = self.laneIndels
@@ -486,11 +484,7 @@ export function fetchLaneSelectionViews(self: FetchLaneSelectionHost) {
 
 export type UnalignedLaneHost = Pick<
   LaneRowInputs,
-  | 'laneChoice'
-  | 'anchorRecordsLoaded'
-  | 'currentFetch'
-  | 'laneKey'
-  | 'windowDeletions'
+  'laneChoice' | 'anchorRecordsLoaded' | 'currentFetch' | 'laneKey'
 > &
   Pick<LaneGroups, 'groups' | 'laneField'>
 
@@ -518,7 +512,7 @@ export function unalignedLaneViews(self: UnalignedLaneHost) {
 }
 
 export function placelessLaneViews(
-  self: Pick<LaneRowInputs, 'laneKey' | 'windowDeletions'> &
+  self: Pick<LaneRowInputs, 'laneKey' | 'windowSkippers'> &
     Pick<LaneGroups, 'windowGaps'> &
     ReturnType<typeof unalignedLaneViews> &
     Pick<RowSpans, 'isSpannedLane'>,
@@ -540,14 +534,8 @@ export function placelessLaneViews(
       if (gap) {
         return { kind: 'gap', n: gap.n }
       }
-      const spanning = self.windowDeletions.filter(
-        d => self.laneKey(d.assemblyName) === key,
-      )
-      return spanning.length
-        ? {
-            kind: 'deletion',
-            bp: spanning.reduce((most, d) => Math.max(most, d.bp), 0),
-          }
+      return self.windowSkippers.some(name => self.laneKey(name) === key)
+        ? { kind: 'skip' }
         : self.unalignedChosenLanes.some(name => self.laneKey(name) === key)
           ? { kind: 'unaligned' }
           : undefined
@@ -565,7 +553,7 @@ export interface LaneStackRoom {
 
 export type LaneRowAssemblyHost = Pick<
   LaneRowInputs,
-  | 'windowDeletions'
+  | 'windowSkippers'
   | 'anchorAssemblyName'
   | 'heldLaneOrder'
   | 'laneKey'
@@ -621,7 +609,7 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
         laneRowsOf({
           groups: self.groups,
           placeless: [
-            ...self.windowDeletions.map(d => d.assemblyName),
+            ...self.windowSkippers,
             ...self.windowGaps.map(g => g.assemblyName),
             ...self.unalignedChosenLanes,
           ],

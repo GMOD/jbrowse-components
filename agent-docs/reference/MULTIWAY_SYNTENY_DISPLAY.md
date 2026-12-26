@@ -24,13 +24,17 @@ alignment empties one lane.
   (`statedTogether`), or a table folded by anchor gene joins every placement.
 - Code that treats a lane as an assembly reads `laneGenome`. A lane may be a
   contig or a piece of a genome (`rows.field`).
-- A hole opens at a deletion. Two records meeting where the stretch went
-  elsewhere in the lane are a breakpoint and open nothing, and one deletion can
-  be two abutting records, so a shared `recordId` is not the test. Gene and
+- A hole opens where two pieces of a lane lie closer together than the anchor
+  they align to, so each draws under its own. Two records meeting where the
+  stretch went elsewhere in the lane are a breakpoint and open nothing. Gene and
   array records never open.
+- A lane is blank where nothing of it is aligned, which can be missing sequence,
+  a gap in the assembly, or sequence that did not align. Nothing marks a hole as
+  missing sequence. A box "Not in lane" did, and it stood over GSTM1 on
+  haplotypes that have the gene 20 bp further on.
 - A gap in a lane's assembly (`AssemblyGap`) is a run of N, so the sequence
-  between its two sides is unknown. The lane states no change across it, boxes
-  no hole there, and names no inversion with a gap on either side. A source
+  between its two sides is unknown. The lane states no change across it and
+  names no inversion with a gap on either side. A source
   states a gap as a `spansWindow` record with `assemblyGapBp`, the number of N,
   whether or not the record spans the window. That number is often a
   placeholder, so the layout takes the distance between the two sides from the
@@ -79,9 +83,27 @@ alignment empties one lane.
 
 ## What the changes chip may say
 
-- It states a gap between two consecutive pieces of one strand, cut in one fetch
-  window. A gap holding lane bases of the other strand states nothing, and
-  netting a gap's two sides into one change infers an allele
+- A deletion says that the haplotype has none of a stretch, and an aligner or a
+  graph can set one copy of a gene in another place: HG00133#1 passes over 94 kb
+  at AMY1 and has 94 kb of its own 17.5 kb on. So a deletion or an insertion is
+  stated only inside one alignment with fewer than 10 bases on the other side (a
+  gap in an assembly can be 10 N), or between two that touch, and only where
+  nothing the lane has could undo it (`laneIndelsOf`). Every other gap is
+  `unstated`, and only the structure order reads it.
+- That needs all that the file has of the lane. An indexed file holds whole
+  genomes and is read a window at a time, so its lanes name inversions alone
+  (`statedLaneChanges`), and so do those of any other file where the window cuts
+  a record (`recordCut`). Looking for the other copy within the deletion's own
+  length instead was measured on the HPRC PIF, against the haplotypes' own
+  sequence: 4% of the deletions a reader would see were in haplotypes that have
+  the stretch, and at no other distance under 1%.
+- What it cannot see: a copy the file leaves out, and N in either genome where
+  the alignment neither writes mismatches (`X`) nor counts N (`nn`). minimap2
+  sets 100 N of a lane against the anchor beside the deletion, `44494D100X`.
+- A lane with no step in the window says so and never how much anchor it is off,
+  since a contig that jumps back passes over the window more than once.
+- A gap holding lane bases of the other strand states nothing, and netting a
+  gap's two sides into one change infers an allele
   ([ADR-137](../architecture-decision-records/adr-137-jbrowse-shows-sv-evidence-and-does-not-infer-alleles.md)).
 - An inversion is tested on the runs' outer anchor ends. Paralog hits put the
   inner ends out of order.

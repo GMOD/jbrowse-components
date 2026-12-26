@@ -1311,8 +1311,6 @@ export interface LaneGlyphColors {
   divider: string
   /** an alignment lane's own sequence, the bar under its ribbons */
   sequence: string
-  /** the anchor's sequence a lane lacks, boxed across the lane's hole */
-  deletion: string
 }
 
 export const SEQUENCE_BAR_PX = 3
@@ -1326,22 +1324,6 @@ export function drawsSequenceBar(lane: Lane) {
       ({ group }) => !isNamedRecord(group.feature),
     )
   )
-}
-
-function addSequenceBar(
-  glyphs: GlyphBuilder,
-  { baseline, holes }: Pick<Lane, 'baseline' | 'holes'>,
-  centerY: number,
-  bar: number,
-  deletion: number,
-) {
-  const top = centerY - SEQUENCE_BAR_PX / 2
-  for (const [x1, x2] of baseline) {
-    glyphs.rect(x1, x2, top, SEQUENCE_BAR_PX, bar)
-  }
-  for (const [x1, x2] of holes) {
-    glyphs.rect(x1, x2, top, SEQUENCE_BAR_PX, deletion)
-  }
 }
 
 function onCanvas(span: Span, [left, right]: Span) {
@@ -1662,13 +1644,10 @@ export function buildLaneCells({
   boxes.outlineColor = stroke
   const divider = cssColorToABGR(colors.divider)
   if (genes.length === 0 && drawsSequenceBar(lane)) {
-    addSequenceBar(
-      glyphs,
-      lane,
-      centerY,
-      cssColorToABGR(colors.sequence),
-      cssColorToABGR(colors.deletion),
-    )
+    const bar = cssColorToABGR(colors.sequence)
+    for (const [x1, x2] of lane.baseline) {
+      glyphs.rect(x1, x2, centerY - SEQUENCE_BAR_PX / 2, SEQUENCE_BAR_PX, bar)
+    }
   } else {
     for (const [x1, x2] of lane.baseline) {
       glyphs.line(x1, x2, centerY, glyphHeight, 0, divider)

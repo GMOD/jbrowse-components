@@ -4242,7 +4242,7 @@ test("a gene-table row the anchor lacks is read on each lane's own window and jo
   ).toBe('vioB\nnot in volvox')
 })
 
-test('a lane the window shows none of, inside a skip its record states, is a row whose header names it', () => {
+test('a lane passing over the whole window is a row whose header says so, and not how far', () => {
   const display = createDisplay()
   display.setFeatures(
     [
@@ -4263,11 +4263,11 @@ test('a lane the window shows none of, inside a skip its record states, is a row
     undefined,
     undefined,
     NO_OPS,
-    [{ assemblyName: 'volvox_ins', refName: 'ctgA', at: 5000, bp: 1_200_000 }],
+    ['volvox_ins'],
   )
   expect(display.rowAssemblies).toEqual(['volvox_random', 'volvox_ins'])
   const row = display.laneHeaderRows.find(r => r.assemblyName === 'volvox_ins')
-  expect(row?.changes?.text).toBe('no step on the reference across 1.2 Mb')
+  expect(row?.changes?.text).toBe('no step on the reference here')
 })
 
 describe('a chosen lane the window places nothing in', () => {
@@ -4311,7 +4311,7 @@ describe('a chosen lane the window places nothing in', () => {
     expect(display.rowAssemblies).toEqual(['volvox_random'])
   })
 
-  test('a deletion spanning the window keeps its own header', () => {
+  test('one passing over the whole window keeps its own header', () => {
     const display = createDisplay()
     display.setSelectedLanes(['volvox_random', 'volvox_ins'])
     display.setFeatures(
@@ -4319,13 +4319,13 @@ describe('a chosen lane the window places nothing in', () => {
       undefined,
       undefined,
       NO_OPS,
-      [{ assemblyName: 'volvox_ins', refName: 'ctgA', at: 5000, bp: 150_000 }],
+      ['volvox_ins'],
     )
     expect(display.rowAssemblies).toEqual(['volvox_random', 'volvox_ins'])
     expect(
       display.laneHeaderRows.find(r => r.assemblyName === 'volvox_ins')?.changes
         ?.text,
-    ).toBe('no step on the reference across 150 kb')
+    ).toBe('no step on the reference here')
   })
 })
 
@@ -4616,14 +4616,14 @@ describe('copy lanes of many genomes', () => {
     )
   })
 
-  test('a lane with a deletion record beside a placed one still moves', () => {
+  test('a lane passing over the window on one contig and placed on another still moves', () => {
     const display = stage(['h1', 'h2'])
     display.setFeatures(
       copies(['h1', 'h2'], ['c1']),
       'volvox',
       undefined,
       NO_OPS,
-      [{ assemblyName: 'h2', refName: 'ctgA', at: 100, bp: 500 }],
+      ['h2'],
     )
     expect(display.sortableLanes).toEqual(['volvox', '{h1}c1', '{h2}c1'])
   })

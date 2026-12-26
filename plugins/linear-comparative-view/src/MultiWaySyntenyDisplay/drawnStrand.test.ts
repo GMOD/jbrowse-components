@@ -2,6 +2,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
 import { when } from 'mobx'
 
+import { NO_OPS } from './alignmentOps.ts'
 import { createDisplayWithSession } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -35,11 +36,10 @@ function record(
   })
 }
 
-// R reads reversed throughout and lacks 50 kb of the anchor between its third
-// and fourth pieces. I is reversed but for two forward pieces aligned outside
-// the anchor between their neighbours, so the stretch holding them states
-// nothing on the reversed strand, and the 30 kb between them reads as a 30 kb
-// insertion on the forward one.
+// R reads reversed throughout and passes over 50 kb of the anchor between its
+// third and fourth pieces. I is reversed but for two forward pieces aligned
+// outside the anchor between their neighbours, with 30 kb of its own between
+// them. It passes over 280 kb of the anchor, any of which that can be.
 const features = [
   record('r1', R, [550_000, 600_000], [0, 50_000], -1),
   record('r2', R, [500_000, 550_000], [50_000, 100_000], -1),
@@ -73,6 +73,13 @@ async function drawn(held = features, syntenyAdapter?: { type: string }) {
   return display
 }
 
+const headersOf = (display: MultiWaySyntenyDisplayModel) =>
+  [R, I].map(
+    lane =>
+      display.laneHeaderRows.find(row => row.assemblyName === lane)?.changes
+        ?.text,
+  )
+
 function frameOf(display: MultiWaySyntenyDisplayModel, lane: string) {
   return display.laneStack.lanes.find(l => l.assemblyName === lane)?.frame
 }
@@ -84,9 +91,20 @@ test('a lane drawn reversed opens the holes and leads with the changes of the st
     true,
   ])
   expect(frameOf(display, R)?.openings).toEqual([{ at: 150_000, bp: 50_000 }])
-  expect(
-    display.laneHeaderRows.find(row => row.assemblyName === I)?.changes?.text,
-  ).toBe('30 kb insertion')
+  expect(display.laneChanges(I, 'ctgB', true).map(c => c.laneBp)).toEqual([
+    30_000,
+  ])
+  expect(headersOf(display)).toEqual(['50 kb deletion', undefined])
+})
+
+test('a lane that can have more than was read names no deletion: off an indexed file, or with a record over the whole window', async () => {
+  expect(headersOf(await drawn(features, { type: 'PIFAdapter' }))).toEqual([
+    undefined,
+    undefined,
+  ])
+  const display = await drawn()
+  display.setFeatures(features, A, undefined, NO_OPS, [R])
+  expect(headersOf(display)).toEqual([undefined, undefined])
 })
 
 test('a frozen lane drawn reversed slides across its hole as far as the nudge', async () => {
@@ -152,10 +170,7 @@ test("a graph's walk lanes name no changes or repeats in their headers, where an
 
   const aligned = await drawn(held)
   expect(chips(aligned)).toEqual(
-    expect.arrayContaining([
-      '30 kb insertion',
-      expect.stringMatching(/repeat/),
-    ]),
+    expect.arrayContaining(['50 kb deletion', expect.stringMatching(/repeat/)]),
   )
   expect(goTo(aligned).length).toBeGreaterThan(0)
 

@@ -1,7 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import { decideLaneFrames, frameFromDecision } from './laneDecision.ts'
-import { changeLabel, laneRegion } from './laneHeader.ts'
+import { laneRegion } from './laneHeader.ts'
 import { frameSpan, groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 
 import type { MultiWayGroup } from './layoutMultiWay.ts'
@@ -149,39 +149,28 @@ describe('a lane holding a reversed copy of the anchor between its flanks', () =
   })
 })
 
-describe('a lane read from its PIF rows or its walk record', () => {
-  const read = (records: SimpleFeature[]) => {
+test.each([
+  ['PIF rows', HG00133_PIF],
+  ['walk record', HG00133_WALK],
+])(
+  'read from its %s, HG00133#1 opens the hole and states no 94 kb deletion on either strand, since it has 94 kb of its own 17.5 kb on',
+  (_, records) => {
     const { openings, changes } = laneIndelsOf(groupFeatures(records))
-    return {
-      openings: openings('HG00133.1', 'CM090045.1'),
-      changes: changes('HG00133.1', 'CM090045.1').map(changeLabel),
+    expect(openings('HG00133.1', 'CM090045.1')).toEqual([
+      { at: 103_769_666, bp: 94_204 },
+    ])
+    for (const reversed of [false, true]) {
+      expect(
+        changes('HG00133.1', 'CM090045.1', reversed).map(c => c.kind),
+      ).not.toContain('deletion')
     }
-  }
+  },
+)
 
-  test('states the same changes read on the reversed strand', () => {
-    const { changes } = laneIndelsOf(groupFeatures(HG00133_PIF))
-    expect(changes('HG00133.1', 'CM090045.1', true).map(changeLabel)).toEqual(
-      changes('HG00133.1', 'CM090045.1').map(changeLabel),
-    )
-  })
-
-  test('opens the same hole, and states nothing for the gap where the PIF rows put the reversed copy', () => {
-    expect(read(HG00133_PIF)).toEqual({
-      openings: [{ at: 103_769_666, bp: 94_204 }],
-      changes: ['94 kb deletion'],
-    })
-    expect(read(HG00133_WALK)).toEqual({
-      openings: [{ at: 103_769_666, bp: 94_204 }],
-      changes: ['94 kb deletion', '17 bp replaced by 94 kb'],
-    })
-  })
-})
-
-describe('a lane whose walk is in two fragments of one contig', () => {
-  test('names the stretch between them as the reference replaced by its own', () => {
-    const groups = groupFeatures(HG00097_FRAGMENTS)
-    expect(
-      laneIndelsOf(groups).changes('HG00097.1', 'CM094060.1').map(changeLabel),
-    ).toEqual(['122 kb replaced by 49 kb'])
-  })
+test('a stretch where the lane has 49 kb of its own against 122 kb is stated as nothing', () => {
+  expect(
+    laneIndelsOf(groupFeatures(HG00097_FRAGMENTS))
+      .changes('HG00097.1', 'CM094060.1')
+      .map(c => [c.kind, c.anchorBp, c.laneBp]),
+  ).toEqual([['unstated', 121_555, 49_051]])
 })

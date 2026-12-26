@@ -93,7 +93,6 @@ import {
 } from './MultiWaySyntenyDisplay/laneRowViews.ts'
 import {
   laneGeometry,
-  laneHoles,
   lineSegments,
 } from './MultiWaySyntenyDisplay/laneStack.ts'
 import {
@@ -144,7 +143,6 @@ import {
 import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
 import { getMate, getRecordName } from './syntenyMate.ts'
 
-import type { WindowDeletion } from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
 import type {
   AlignmentOpsById,
   LaneLinks,
@@ -342,7 +340,7 @@ interface TablesFetch {
   features: Feature[]
   ops: AlignmentOpsById
   lanes?: string[]
-  deletions: readonly WindowDeletion[]
+  skippers: readonly string[]
   assemblyGaps: readonly AssemblyGap[]
 }
 
@@ -358,7 +356,7 @@ const NO_FRAME: MultiWayTablesFrame = {
 const NO_TABLES_FETCH: TablesFetch = {
   features: [],
   ops: NO_OPS,
-  deletions: [],
+  skippers: [],
   assemblyGaps: [],
 }
 
@@ -462,8 +460,8 @@ const MultiWayTablesHost = types
     get featureOps() {
       return self.currentFetch.ops
     },
-    get windowDeletions() {
-      return self.currentFetch.deletions
+    get windowSkippers() {
+      return self.currentFetch.skippers
     },
     get assemblyGaps() {
       return self.currentFetch.assemblyGaps
@@ -550,8 +548,8 @@ type RegionOn = (lane: Lane, x1: number, x2: number) => number
  * Each lane, and each stretch of its sequence across the view with the px it
  * spans, the region it lies on and its ink: the anchor's regions end to end,
  * or a mate lane's frame cut at the holes it opens. An alignment lane draws
- * its stretches as a `sequenceBarPx` bar, `bar`, and boxes each hole in the
- * bar's place; any other lane draws a hairline.
+ * its stretches as a `sequenceBarPx` bar, `bar`; any other lane draws a
+ * hairline.
  */
 function laneTables(
   { lanes, glyphHeight }: LaneStack,
@@ -599,7 +597,6 @@ function laneTables(
   const ink = bandInk()
   const barColor = onBandGround(ink.sequence)
   const lineColor = onBandGround(ink.divider)
-  const holeColor = onBandGround(ink.deletion)
   const segment = (
     i: number,
     chrom: string,
@@ -666,18 +663,6 @@ function laneTables(
       )
       for (const s of lineSegments(frame, lo, hi, width)) {
         segment(i, frame.refName, s.start, s.end, s.px)
-      }
-      if (drawsBar(l)) {
-        for (const { at, bp, px } of laneHoles(frame, l.sequence, width)) {
-          holes.lane.push(i)
-          holes.region.push(regionOn(l, px[0], px[1]))
-          holes.chrom.push(frame.refName)
-          holes.at.push(at)
-          holes.bp.push(bp)
-          holes.x1.push(px[0])
-          holes.x2.push(px[1])
-          holes.color.push(holeColor)
-        }
       }
     }
   })
@@ -927,16 +912,14 @@ function alignmentRows(
  * linear genome view, as tables: `lanes`, the anchor first and then each
  * mate lane in the order a fresh load stacks it, with the contig, zoom and orientation
  * it picked and the `color` of its label's bar, null for none; `segments`,
- * the stretches of each lane's sequence across the
- * view, cut where a lane opens a hole for a deletion or has a gap in its
- * assembly, and stopped at the
- * ends of its contig where the lane's assembly is given, each with the px it
+ * the stretches of each lane's sequence across the view, cut where two of its
+ * alignments lie 10 kb or more closer together than on the anchor and where its
+ * assembly has a gap, and stopped at the ends of its contig where the lane's
+ * assembly is given, each with the px it
  * spans, its `color`, and `bar`, whether it draws as the alignment lane's
  * sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
- * hairline; `holes`, the deletion box an alignment lane draws in its bar's
- * place across each hole, at lane bp `at`, where it lacks `bp` of the anchor,
- * with the px it spans and its `color`; `blocks`, each alignment's placement
- * on each lane; `ribbons`, what
+ * hairline; `holes`, always empty, since a lane draws nothing where it is cut;
+ * `blocks`, each alignment's placement on each lane; `ribbons`, what
  * each gutter draws in paint order, a trapezoid from a span on its upper
  * lane to a span on its lower one, with its color and the alpha it
  * composites at; `alignments`, the records the ribbons draw; `legend`, the
@@ -948,8 +931,8 @@ function alignmentRows(
  * sub-row and its color, `geneParts` the boxes and introns of each, by its
  * row in `genes`, `geneLegend` and `geneRamps` the key of their colors where
  * more than one paints, and `genesMissing` the lanes whose gene file lacks their
- * contig; a lane holding a gene draws a hairline and no hole box, as the
- * display's does. Positions are
+ * contig; a lane holding a gene draws a hairline, as the display's does.
+ * Positions are
  * genomic on each lane, and px across the view's `width`, where a lane's
  * own frame puts them. A segment's and a block's `region`, and a ribbon
  * foot's `upperRegion` and `lowerRegion`, is the 0-based index of the
@@ -1079,7 +1062,7 @@ export async function multiwayTables(
     features,
     ops: fetched.ops,
     lanes: haplotypes,
-    deletions: fetched.deletions,
+    skippers: fetched.skippers,
     assemblyGaps: fetched.assemblyGaps,
   })
   host.holdLaneOrder(anchorRegions)
@@ -1131,12 +1114,10 @@ export async function multiwayTables(
     anchor,
     ...declared.map(lane => lane.name),
     ...(host.adapterDeclaresLanes ? host.trackAssemblyNames : []),
-    ...rowAssembliesOf(
-      groups,
-      [],
-      keyOf,
-      [...fetched.deletions, ...fetched.assemblyGaps].map(d => d.assemblyName),
-    ),
+    ...rowAssembliesOf(groups, [], keyOf, [
+      ...fetched.skippers,
+      ...fetched.assemblyGaps.map(g => g.assemblyName),
+    ]),
   ]
   const unknownKept = await lanesNotInFile(kept, knownLanes, dataAdapter, keyOf)
   if (unknownKept.length > 0) {
@@ -1502,7 +1483,7 @@ export async function multiwayTables(
               : undefined,
           }).concat(
             laneSequenceKey(
-              stack.lanes.filter(l => drawsSequenceBar(l) && !hasGenes(l)),
+              stack.lanes.some(l => drawsSequenceBar(l) && !hasGenes(l)),
               headerDeclaresHaplotypeLanes(host.adapterHeader)
                 ? 'haplotype'
                 : 'lane',

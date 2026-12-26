@@ -238,9 +238,11 @@ async function amylaseDisplay(spans: Record<string, string>) {
 test('a spanned row opens no hole and states no change where its records would give both', async () => {
   const unspanned = await amylaseDisplay({})
   expect(unspanned.laneOpenings(B, 'CM090045.1').length).toBeGreaterThan(0)
-  expect(laneOf(unspanned, B).holes.length).toBeGreaterThan(0)
-  const before = unspanned.laneHeaderRows.find(r => r.assemblyName === B)!
-  expect(before.changes?.text).toMatch(/deletion|insertion|replaced|inver/)
+  const changesOf = ({ laneHeaderRows }: typeof unspanned) =>
+    laneHeaderRows.find(r => r.assemblyName === B)!.changes
+  // unstated ones, which its header leaves out
+  expect(unspanned.laneChanges(B, 'CM090045.1')).not.toEqual([])
+  expect(changesOf(unspanned)).toBeUndefined()
 
   const display = await amylaseDisplay({
     [A]: 'ctgA:103,500,001-103,800,000',
@@ -248,7 +250,6 @@ test('a spanned row opens no hole and states no change where its records would g
   })
   expect(display.laneOpenings(B, 'CM090045.1')).toEqual([])
   expect(display.laneChanges(B, 'CM090045.1')).toEqual([])
-  expect(laneOf(display, B).holes).toEqual([])
   const row = display.laneHeaderRows.find(r => r.assemblyName === B)!
   expect(row.changes).toBeUndefined()
   expect(row.repeats).toBeUndefined()

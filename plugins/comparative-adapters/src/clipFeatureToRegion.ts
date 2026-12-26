@@ -168,6 +168,9 @@ function clippedFeature(
     uniqueId: `${feature.id()}${suffix}`,
     recordId: feature.id(),
     clipWindow: `${window.start}-${window.end}`,
+    ...(feature.get('start') < window.start || feature.get('end') > window.end
+      ? { recordCut: true }
+      : {}),
     start: clipped.start,
     end: clipped.end,
     mate: { ...mate, start: clipped.mateStart, end: clipped.mateEnd },
@@ -203,13 +206,13 @@ function clippedFeature(
  * suffix, so each run is its own group to a display grouping on it — one
  * placement per run rather than one ribbon across the gap. Every piece names
  * its record's id in `recordId`, so a gap between two pieces of one record
- * reads as the deletion the alignment states, and `clipWindow` names the
- * window it was cut in, since a gap between two windows is no part of the
- * record. With `splitAtGapBp`, a record
- * pairing no base inside the window, a deletion of any size holding it whole,
- * yields that gap alone, marked `spansWindow`: its own extent the
- * deleted stretch, its mate's the lane bp across it. A feature with no
- * `mate` is not a pairwise record and passes through whole, as does an array
+ * reads as the deletion the alignment states, `clipWindow` names the window it
+ * was cut in, since a gap between two windows is no part of the record, and
+ * `recordCut` says that the record goes on past that window. With
+ * `splitAtGapBp`, a record pairing no base inside the window, a deletion of any
+ * size holding it whole, yields that gap alone, marked `spansWindow`: its own
+ * extent the deleted stretch, its mate's the lane bp across it. A feature with
+ * no `mate` is not a pairwise record and passes through whole, as does an array
  * record (type 'array'), which pairs no copy of its repeat with the anchor, so
  * no base of one side stands for a base of the other to cut at.
  */
