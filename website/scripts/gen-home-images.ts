@@ -37,7 +37,7 @@ interface ImageSpec {
 }
 
 const HERO: ImageSpec = {
-  src: 'sv_cgiab/deletion_linear_view.png',
+  src: 'home/hero.png',
   width: 1400,
 }
 

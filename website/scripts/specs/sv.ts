@@ -351,6 +351,65 @@ export const spreadsheetTourFixtures = {
 const CHORDS_DRAWN =
   '[data-testid="structuralVariantChordRenderer"]:not([data-chord-count="0"])'
 
+// The homepage and README hero is this view without its callouts.
+const CUZD1_DELETION = {
+  mode: 'url',
+  name: 'sv_cgiab/deletion_linear_view',
+  url: sessionSpec(CGIAB_CONFIG, {
+    sessionTracks: [
+      // A 2.8 MB slice of the 116x tumour BAM; the full BAM trips the
+      // force-load gate over this window.
+      {
+        type: 'AlignmentsTrack',
+        trackId: 'hg008t_pacbio_chr10_deletion_slice',
+        name: 'HG008-T PacBio HiFi (116x, chr10 slice)',
+        assemblyNames: ['GRCh38_GIABv3'],
+        adapter: {
+          type: 'BamAdapter',
+          bamLocation: {
+            uri: 'https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam',
+            locationType: 'UriLocation',
+          },
+          index: {
+            location: {
+              uri: 'https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam.bai',
+              locationType: 'UriLocation',
+            },
+            indexType: 'BAI',
+          },
+        },
+      },
+    ],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'GRCh38_GIABv3',
+        loc: 'chr10:122,822,042-122,850,825',
+        centerLine: { show: true },
+        tracks: [
+          'hg38_ncbiRefSeq_ucsc',
+          { trackId: 'hg008t_benchmark_sv', legend: { show: false } },
+          {
+            trackId: 'hg008t_pacbio_chr10_deletion_slice',
+            height: 300,
+            pileup: { mark: { height: 3 } },
+            sort: {
+              field: 'base',
+              pos: 122836434,
+              refName: 'chr10',
+            },
+          },
+        ],
+      },
+    ],
+  }),
+  readyText: 'chr10',
+  readyTimeout: 60000,
+  // the page's prose turns the center line on; its position chip sat on the
+  // pileup
+  hideSelectors: ['[data-testid="centerline_text"]'],
+} satisfies ScreenshotSpec
+
 export const svSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -938,61 +997,7 @@ export const svSpecs: ScreenshotSpec[] = [
   },
 
   {
-    mode: 'url',
-    name: 'sv_cgiab/deletion_linear_view',
-    url: sessionSpec(CGIAB_CONFIG, {
-      sessionTracks: [
-        // A 2.8 MB slice of the 116x tumour BAM; the full BAM trips the
-        // force-load gate over this window.
-        {
-          type: 'AlignmentsTrack',
-          trackId: 'hg008t_pacbio_chr10_deletion_slice',
-          name: 'HG008-T PacBio HiFi (116x, chr10 slice)',
-          assemblyNames: ['GRCh38_GIABv3'],
-          adapter: {
-            type: 'BamAdapter',
-            bamLocation: {
-              uri: 'https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam',
-              locationType: 'UriLocation',
-            },
-            index: {
-              location: {
-                uri: 'https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam.bai',
-                locationType: 'UriLocation',
-              },
-              indexType: 'BAI',
-            },
-          },
-        },
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'GRCh38_GIABv3',
-          loc: 'chr10:122,822,042-122,850,825',
-          centerLine: { show: true },
-          tracks: [
-            'hg38_ncbiRefSeq_ucsc',
-            { trackId: 'hg008t_benchmark_sv', legend: { show: false } },
-            {
-              trackId: 'hg008t_pacbio_chr10_deletion_slice',
-              height: 300,
-              pileup: { mark: { height: 3 } },
-              sort: {
-                field: 'base',
-                pos: 122836434,
-                refName: 'chr10',
-              },
-            },
-          ],
-        },
-      ],
-    }),
-    readyText: 'chr10',
-    readyTimeout: 60000,
-    // the page's prose turns the center line on; its position chip sat on the
-    // pileup
-    hideSelectors: ['[data-testid="centerline_text"]'],
+    ...CUZD1_DELETION,
     // Sorted by base at the deletion, so the reads carrying it stack on top
     // and the reads running through it sit under them.
     annotations: [
@@ -1023,6 +1028,10 @@ export const svSpecs: ScreenshotSpec[] = [
         dy: 0,
       },
     ],
+  },
+  {
+    ...CUZD1_DELETION,
+    name: 'home/hero',
   },
 
   // SV_223, the V0.5 README's worked tandem-repeat example: an insertion in the
