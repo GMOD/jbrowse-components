@@ -82,3 +82,24 @@ test('adapter can fetch variants from volvox.vcf.gz', async () => {
     },
   )
 })
+
+test("a relative endpoint resolves against the config's own address", async () => {
+  const spy = jest
+    .spyOn(global, 'fetch')
+    .mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify(refNamesResponse))),
+    )
+  await new Adapter(
+    configSchema.create({
+      endpoint: {
+        uri: 'sparql',
+        baseUri: 'https://somesite.com/data/config.json',
+        locationType: 'UriLocation',
+      },
+      refNamesQueryTemplate: 'q',
+    }),
+  ).getRefNames()
+  expect(spy.mock.lastCall?.[0]).toBe(
+    'https://somesite.com/data/sparql?query=q',
+  )
+})

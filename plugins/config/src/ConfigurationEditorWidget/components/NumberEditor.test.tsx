@@ -93,3 +93,10 @@ test('a plain number slot gets no placeholder', () => {
     getByLabelText('coverageHeight').getAttribute('placeholder'),
   ).toBeNull()
 })
+
+test('a space typed into an empty field commits nothing', () => {
+  const slot = { name: 'n', value: undefined, set: jest.fn() }
+  const { getByRole } = render(<NumberEditor slot={slot} />)
+  fireEvent.change(getByRole('textbox'), { target: { value: ' ' } })
+  expect(slot.set).not.toHaveBeenCalled()
+})

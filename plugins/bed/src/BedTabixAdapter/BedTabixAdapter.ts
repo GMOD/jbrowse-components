@@ -11,7 +11,7 @@ import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { samplesTsvRowListing } from '@jbrowse/core/util/samplesTsv'
 
-import { featureData, makeParser, parseNamesFromHeader } from '../util.ts'
+import { featureData, makeParser, resolveColumnNames } from '../util.ts'
 
 import type { FeatureData } from '../util.ts'
 import type { BedTabixAdapterConfig } from './configSchema.ts'
@@ -128,15 +128,12 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   }
 
   private async readNames(signal?: AbortSignal) {
-    const columnNames = readConfObject(this.config, 'columnNames')
-    if (columnNames.length) {
-      return columnNames
-    }
     // getHeaderLines covers both ways a tabix file keeps a header: a
     // `#`-commented block, which getHeader() returns, and a plain row skipped
     // via `tabix -S N`, which it does not.
-    return parseNamesFromHeader(
-      (await this.bed.getHeaderLines({ signal })).join('\n'),
+    return resolveColumnNames(
+      readConfObject(this.config, 'columnNames'),
+      async () => (await this.bed.getHeaderLines({ signal })).join('\n'),
     )
   }
 

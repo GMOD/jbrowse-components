@@ -24,8 +24,8 @@ import {
   getBoolean,
   getOptionalNumber,
   getPageWidth,
+  getPositiveNumber,
   getFormat,
-  getNumber,
   getOptionalCount,
   getString,
   getThemeMode,
@@ -117,7 +117,7 @@ async function main() {
       }
     }
 
-    const width = getNumber(rest, 'width', DEFAULT_WIDTH)
+    const width = getPositiveNumber(rest, 'width', DEFAULT_WIDTH)
     const renderOpts = {
       assembly: getString(rest, 'assembly'),
       genome: getString(rest, 'genome'),

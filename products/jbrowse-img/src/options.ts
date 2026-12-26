@@ -294,6 +294,18 @@ export function getNumber(
   return getOptionalNumber(rest, key) ?? fallback
 }
 
+export function getPositiveNumber(
+  rest: Record<string, unknown>,
+  key: string,
+  fallback: number,
+) {
+  const n = getNumber(rest, key, fallback)
+  if (n <= 0) {
+    throw new Error(`--${key} needs a number above 0, got "${n}"`)
+  }
+  return n
+}
+
 // A negative `--limit` would reach `slice(0, -n)` and drop the last rows
 export function getOptionalCount(rest: Record<string, unknown>, key: string) {
   const n = getOptionalNumber(rest, key)

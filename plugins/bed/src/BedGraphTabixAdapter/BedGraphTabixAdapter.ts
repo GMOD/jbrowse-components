@@ -13,7 +13,7 @@ import {
   bedGraphRowFeatures,
   bedGraphSamplesTsvSources,
 } from '../bedGraphUtil.ts'
-import { parseNamesFromHeader } from '../util.ts'
+import { resolveColumnNames } from '../util.ts'
 
 import type { BedGraphTabixAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -71,7 +71,7 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
 
   async getNames() {
     const { header, columnNames } = await this.configure()
-    return columnNames.length ? columnNames : parseNamesFromHeader(header)
+    return resolveColumnNames(columnNames, async () => header)
   }
 
   private async valueColumnNames() {
@@ -97,6 +97,11 @@ export default class BedGraphTabixAdapter extends BaseFeatureDataAdapter<BedGrap
       onProgress => bedGraph.getReferenceSequenceNames({ ...opts, onProgress }),
       opts.signal,
     )
+  }
+
+  async getRegionByteSize(regions: Region[], opts: BaseOptions = {}) {
+    const { bedGraph } = await this.configure(opts)
+    return bedGraph.bytesForRegions(regions, opts)
   }
 
   async getHeader() {

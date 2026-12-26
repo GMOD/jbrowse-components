@@ -30,7 +30,7 @@ const NumberEditor = observer(function NumberEditor({
         setDraft(v)
         const num = Number(v)
         const valid = integer ? Number.isInteger(num) : Number.isFinite(num)
-        if (v !== '' && valid) {
+        if (v.trim() !== '' && valid) {
           slot.set(num)
         }
       }}

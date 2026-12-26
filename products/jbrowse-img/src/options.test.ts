@@ -12,6 +12,7 @@ import {
   getBoolean,
   getFormat,
   getNumber,
+  getPositiveNumber,
   getOptionalCount,
   getOptionalNumber,
   getPageWidth,
@@ -86,6 +87,13 @@ describe('numeric flags', () => {
     expect(getNumber(parse('--width 1200'), 'width', 1500)).toBe(1200)
     expect(getOptionalNumber(parse('--jobs 4'), 'jobs')).toBe(4)
     expect(getOptionalNumber(parse('--loc chr1'), 'jobs')).toBeUndefined()
+  })
+
+  test('a width of 0 or below is refused', () => {
+    expect(() => getPositiveNumber(parse('--width 0'), 'width', 1500)).toThrow(
+      '--width needs a number above 0, got "0"',
+    )
+    expect(getPositiveNumber(parse('--loc chr1'), 'width', 1500)).toBe(1500)
   })
 
   test('a non-numeric value is refused rather than rendering at the default', () => {

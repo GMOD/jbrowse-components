@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import { resolveUriLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
@@ -78,7 +79,7 @@ export default class SPARQLAdapter extends BaseFeatureDataAdapter<SPARQLAdapterC
   ) {
     super(config, getSubAdapter, pluginManager)
     const endpoint = readConfObject(config, 'endpoint')
-    this.endpoint = 'uri' in endpoint ? endpoint.uri : ''
+    this.endpoint = 'uri' in endpoint ? resolveUriLocation(endpoint).uri : ''
     this.queryTemplate = readConfObject(config, 'queryTemplate')
     this.additionalQueryParams = readConfObject(config, 'additionalQueryParams')
     this.refNamesQueryTemplate = readConfObject(config, 'refNamesQueryTemplate')

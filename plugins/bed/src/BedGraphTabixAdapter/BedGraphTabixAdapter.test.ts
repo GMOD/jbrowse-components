@@ -185,3 +185,10 @@ describe('an abandoned setup', () => {
     expect(reads.every(signal => signal?.aborted)).toBe(true)
   })
 })
+
+test('estimates a region from its index, for the size gate', async () => {
+  const region = { assemblyName: 'volvox', refName: 'chr1', start: 0 }
+  expect(
+    await makeAdapter().getRegionByteSize([{ ...region, end: 10000 }]),
+  ).toBeGreaterThan(0)
+})
