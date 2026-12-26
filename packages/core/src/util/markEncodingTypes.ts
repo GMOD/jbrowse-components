@@ -204,7 +204,7 @@ export interface MarkEncoding {
   text?: FieldRef | { value: string }
   /**
    * The field naming each instance's feature on the hover's first line, a
-   * display's `tooltip.field`, read off the whole feature the instance draws.
+   * display's `tooltip.field`, read off the row the instance draws.
    */
   tooltip?: FieldRef
   /** The width a `link` mark strokes at, read by that mark alone. */
