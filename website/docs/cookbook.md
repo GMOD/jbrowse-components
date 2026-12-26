@@ -246,6 +246,54 @@ Repeats colored by class, on hg38:
 
 <Figure caption="UCSC RepeatMasker with this recipe, each repeat colored by its repClass. The key over the track comes from the same object." src="/img/cookbook_color_by_type.png"/>
 
+### Coding exons by how many isoforms have them {#exons-by-isoform-share}
+
+On a gene with many isoforms, this paints each coding exon by the share of the
+gene's coding isoforms that contain it, so the parts every isoform keeps are
+gray and the rarest are red:
+
+```json addtrack config=https://jbrowse.org/ucsc/hg38/config.json loc=chr17:7,668,000-7,688,000
+{
+  "type": "FeatureTrack",
+  "trackId": "hg38_exons_by_isoform_share",
+  "name": "Genes (exons by share of isoforms)",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/ucsc/hg38/hg38.gff.gz",
+    "csi": true
+  },
+  "displayDefaults": {
+    "filter": ["jexl:feature.type == 'gene'"],
+    "transcripts": { "mode": "all" },
+    "encoding": {
+      "color": {
+        "field": "jexl:iso = filter(get(feature.parent.parent,'subfeatures'), t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS')); has = filter(iso, t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS' && get(c,'start') <= feature.start && get(c,'end') >= feature.end)); feature.type == 'CDS' ? has.length / iso.length : undefined",
+        "scale": {
+          "type": "threshold",
+          "domain": [0.25, 0.75, 1],
+          "range": ["#d7301f", "#fc8d59", "#fdcc8a", "#9a9a9a"],
+          "names": [
+            "under a quarter",
+            "quarter to three quarters",
+            "over three quarters, not all",
+            "every one"
+          ]
+        },
+        "legend": { "title": "Coding isoforms with this exon" }
+      }
+    }
+  }
+}
+```
+
+- The share counts the isoforms in the annotation. It says nothing about how
+  much each one is expressed.
+- The file needs genes, transcripts and CDS as three levels, as NCBI's and
+  Ensembl's GFF3 have.
+- A gene with hundreds of exons and dozens of isoforms, such as _TTN_, takes
+  much longer to load with this color.
+
 [](/docs/config_guides/customizing_feature_colors) covers reading the type list
 off the file and moving an outgrown callback into a plugin.
 

@@ -236,6 +236,14 @@ your assembly. To follow along on genomes.jbrowse.org, open the honey bee
 genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`. To see
 another gene, type its name in the search box, which also opens the gene track.
 
+A gene with dozens of isoforms, such as _Dscam_, reads better in one of these
+ways:
+
+- **One row per → None (one row)** in the track menu puts every exon and its
+  domain in one row.
+- Zoom to a few exons, then **Clustering → Cluster rows by similarity...**
+  groups the isoforms by the exon they use.
+
 In the figure at the top of the page:
 
 - The two curated transcripts (NM_) share their first three exons, at the right,
