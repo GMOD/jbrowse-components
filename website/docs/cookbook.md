@@ -268,7 +268,7 @@ gray and the rarest are red:
     "transcripts": { "mode": "all" },
     "encoding": {
       "color": {
-        "field": "jexl:iso = filter(feature.parent.parent.subfeatures, t => any(t.subfeatures, c => c.type == 'CDS')); has = filter(iso, t => any(t.subfeatures, c => c.type == 'CDS' && c.start <= feature.start && c.end >= feature.end)); feature.type == 'CDS' ? has.length / iso.length : undefined",
+        "field": "jexl:iso = filter(get(feature.parent.parent,'subfeatures'), t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS')); has = filter(iso, t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS' && get(c,'start') <= feature.start && get(c,'end') >= feature.end)); feature.type == 'CDS' ? has.length / iso.length : undefined",
         "scale": {
           "type": "threshold",
           "domain": [0.25, 0.75, 1],
