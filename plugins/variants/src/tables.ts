@@ -551,7 +551,7 @@ async function fetchedVariantHost(
  * to its share of the track, which is the display's band wherever the
  * records in view stack that high; and `warnings`, the samples file's, then
  * the display's notices on its rows' banding and narrowing, such as a
- * `rows.kept` naming no sample. With
+ * `rows.kept` naming no sample, and on a `filter` field no variant carries. With
  * `genotypes.reference.show` off, the default, a
  * reference call draws no cell, and `rowBackground` is the reference call's
  * color, standing in for every one; on, `rowBackground` is `''`. With
@@ -604,7 +604,12 @@ export async function variantTables(
       rowBackground: host.rowBackground,
       height: host.height,
       rowHeight: host.effectiveRowHeight,
-      rowWarnings: host.rowSettingNotices,
+      rowWarnings: [
+        ...host.rowSettingNotices,
+        ...(value.unreadFilterFields ?? []).map(field =>
+          host.unreadFilterFieldNotice(field, 'variant'),
+        ),
+      ],
     }
   })
   const rows = {

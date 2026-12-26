@@ -707,3 +707,13 @@ describe('several regions share the one domain the display autoscales to', () =>
     expect(t.missingContigs[1]).toMatch(/^chrNope is not a contig/)
   })
 })
+
+test('rows by a field no subtrack carries warns, as the display does', async () => {
+  const { warnings } = await engine.wiggle({
+    ...MULTI_BIGWIG,
+    display: { rows: { field: 'popluation' } },
+  })
+  expect(warnings).toContain(
+    'rows: no subtrack carries "popluation", so every subtrack shares one row',
+  )
+})

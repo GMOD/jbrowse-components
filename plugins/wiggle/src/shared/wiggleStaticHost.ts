@@ -23,6 +23,7 @@ import {
   wiggleLabelViews,
   wiggleModeViews,
 } from './wiggleConfigViews.ts'
+import { wiggleRowNoticeViews } from './wiggleRowNoticeViews.ts'
 import { wiggleScoreStages, wiggleSidebarStages } from './wiggleStages.ts'
 import { WIGGLE_Y_PATHS } from './wiggleYPaths.ts'
 
@@ -94,7 +95,9 @@ function wiggleStaticHost(
     .views(self => hierarchyViews(self))
     .views(self => rowSidebarViews(self))
     .views(self => wiggleLabelViews(self))
-  return wiggleSidebarStages(scored).views(self => rowNoticeViews<Source>(self))
+  return wiggleSidebarStages(scored)
+    .views(self => rowNoticeViews<Source>(self))
+    .views(self => wiggleRowNoticeViews(self))
 }
 
 const QuantitativeStaticHost = wiggleStaticHost(linearWiggleDisplayConfigSchema)

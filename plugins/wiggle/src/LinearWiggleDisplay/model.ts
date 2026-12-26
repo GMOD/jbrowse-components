@@ -67,7 +67,8 @@ import {
   makeRenderingTypeSubMenu,
   makeResolutionSubMenu,
 } from '../shared/wiggleMenuItems.tsx'
-import { groupsSources, sourceRowValue } from '../shared/wiggleRowGroups.ts'
+import { groupsSources } from '../shared/wiggleRowGroups.ts'
+import { wiggleRowNoticeViews } from '../shared/wiggleRowNoticeViews.ts'
 import {
   wiggleScoreStages,
   wiggleSidebarStages,
@@ -318,6 +319,7 @@ export default function stateModelFactory(
     }))
 
   return wiggleSidebarStages(wiggleScoreStages(base))
+    .views(self => wiggleRowNoticeViews(self))
     .views(self => ({
       /**
        * #getter
@@ -328,24 +330,7 @@ export default function stateModelFactory(
         return [
           ...sourceWarnings(self.rpcDataMap),
           ...self.rowNotices,
-          ...(self.isGroupedRows &&
-          self.discoveredRows.length > 0 &&
-          !self.discoveredRows.some(
-            row => sourceRowValue(row, self.rowsField) !== '',
-          )
-            ? [
-                `rows: no subtrack carries "${self.rowsField}", so every subtrack shares one row`,
-              ]
-            : []),
-          ...(self.isDensityMode &&
-          self.sharesPanel &&
-          self.wiggleRows.some(row => row.sources.length > 1)
-            ? [
-                self.isGroupedRows
-                  ? `rows: a heatmap row on "${self.rowsField}" draws its sources on one strip, the last covering the rest; put each source on a row of its own`
-                  : 'rows: an overlaid heatmap draws every source on one strip, the last covering the rest; put the sources on rows',
-              ]
-            : []),
+          ...self.wiggleRowNotices,
         ]
       },
     }))

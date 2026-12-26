@@ -227,7 +227,7 @@ export async function wiggleTables(
       rowsField: model.rowsField,
       drawnRows: model.wiggleRows.map(({ row }) => row),
       height: model.height,
-      rowWarnings: model.rowSettingNotices,
+      rowWarnings: [...model.rowSettingNotices, ...model.wiggleRowNotices],
     }
   })
   const symlogConstant = resolveSymlogConstant(

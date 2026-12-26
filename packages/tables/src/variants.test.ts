@@ -882,3 +882,12 @@ test('the rows divide what the track leaves them, or draw at rows.step', async (
   expect(stepped.height).toBe(DEFAULT_ROWS_TRACK_HEIGHT)
   expect(stepped.rowHeight).toBe(3)
 })
+
+test('a filter on a field no variant carries warns, as the display does', async () => {
+  const { warnings } = await engine.variants({
+    ...DOG_VCF,
+    display: { filter: [{ field: 'INFO.NOPE', gte: 1 }] },
+  })
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toContain('INFO.NOPE')
+})
