@@ -129,7 +129,8 @@ const OwnAttributes = observer(function OwnAttributes({
 /**
  * One type of a feature's leaf subfeatures — its exons, say — as one card: the
  * attributes they all share once, then a row per part, numbered 5′ to 3′. What
- * a part carries of its own is listed key by key under its row.
+ * a part carries of its own is listed key by key under its row. Among several
+ * features, those are what the title counts and the rows number.
  */
 const SubfeatureParts = observer(function SubfeatureParts({
   group,
@@ -150,12 +151,16 @@ const SubfeatureParts = observer(function SubfeatureParts({
   formatter?: FeatureFormatter
 }) {
   const { classes } = useStyles()
-  const { type, parts, shared, phased } = group
+  const { type, features, shared, phased } = group
+  const parts = features.flat()
+  const single = features.length === 1
   const keyWidth = Math.max(
     0,
     ...parts.flatMap(part => Object.keys(part.own).map(key => key.length)),
   )
-  const title = [owner, `${type} (${parts.length})`]
+  const count =
+    single && parts.length > 1 ? `${parts.length} parts` : features.length
+  const title = [owner, `${type} (${count})`]
     .filter(part => part !== undefined)
     .join(' · ')
   return (
@@ -177,58 +182,64 @@ const SubfeatureParts = observer(function SubfeatureParts({
           </TableRow>
         </TableHead>
         <TableBody>
-          {parts.map(({ feature: part, unformatted = part, own }, idx) => {
-            const position = `${toLocale(part.start + 1)}-${toLocale(part.end)}`
-            const go = locate?.(part)
-            const hasOwn = Object.keys(own).length > 0
-            return [
-              <TableRow
-                key={part.uniqueId}
-                className={hasOwn ? classes.followed : undefined}
-              >
-                <TableCell>{idx + 1}</TableCell>
-                <TableCell className={classes.position}>
-                  <ShowInViewLink go={go}>{position}</ShowInViewLink>
-                </TableCell>
-                <TableCell align="right">
-                  {toLocale(part.end - part.start)}
-                </TableCell>
-                {phased ? (
+          {features.flatMap((rows, featureIdx) =>
+            rows.map(({ feature: part, unformatted = part, own }, idx) => {
+              const place = single ? idx : idx === 0 ? featureIdx : undefined
+              const continues = !single && idx < rows.length - 1
+              const position = `${toLocale(part.start + 1)}-${toLocale(part.end)}`
+              const go = locate?.(part)
+              const hasOwn = Object.keys(own).length > 0
+              return [
+                <TableRow
+                  key={part.uniqueId}
+                  className={hasOwn || continues ? classes.followed : undefined}
+                >
+                  <TableCell>
+                    {place === undefined ? null : place + 1}
+                  </TableCell>
+                  <TableCell className={classes.position}>
+                    <ShowInViewLink go={go}>{position}</ShowInViewLink>
+                  </TableCell>
                   <TableCell align="right">
-                    {part.phase == null ? '' : String(part.phase)}
+                    {toLocale(part.end - part.start)}
                   </TableCell>
-                ) : null}
-                <TableCell className={classes.action}>
-                  <Tooltip title="Show sequence">
-                    <IconButton
-                      aria-label="Show sequence"
-                      className={classes.actionButton}
-                      onClick={() => {
-                        showSequence(unformatted)
-                      }}
+                  {phased ? (
+                    <TableCell align="right">
+                      {part.phase == null ? '' : String(part.phase)}
+                    </TableCell>
+                  ) : null}
+                  <TableCell className={classes.action}>
+                    <Tooltip title="Show sequence">
+                      <IconButton
+                        aria-label="Show sequence"
+                        className={classes.actionButton}
+                        onClick={() => {
+                          showSequence(unformatted)
+                        }}
+                      >
+                        <BiotechIcon fontSize="inherit" />
+                      </IconButton>
+                    </Tooltip>
+                  </TableCell>
+                </TableRow>,
+                hasOwn ? (
+                  <TableRow key={`${part.uniqueId}-own`}>
+                    <TableCell />
+                    <TableCell
+                      colSpan={3 + Number(phased)}
+                      className={classes.ownCell}
                     >
-                      <BiotechIcon fontSize="inherit" />
-                    </IconButton>
-                  </Tooltip>
-                </TableCell>
-              </TableRow>,
-              hasOwn ? (
-                <TableRow key={`${part.uniqueId}-own`}>
-                  <TableCell />
-                  <TableCell
-                    colSpan={3 + Number(phased)}
-                    className={classes.ownCell}
-                  >
-                    <OwnAttributes
-                      attributes={own}
-                      keyWidth={keyWidth}
-                      locateSpan={spanLocator(locate, part)}
-                    />
-                  </TableCell>
-                </TableRow>
-              ) : null,
-            ]
-          })}
+                      <OwnAttributes
+                        attributes={own}
+                        keyWidth={keyWidth}
+                        locateSpan={spanLocator(locate, part)}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ) : null,
+              ]
+            }),
+          )}
         </TableBody>
       </Table>
     </BaseCard>

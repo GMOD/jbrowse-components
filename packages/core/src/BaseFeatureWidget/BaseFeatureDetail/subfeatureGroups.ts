@@ -12,14 +12,20 @@ export interface Part {
   feature: SimpleFeatureSerialized
   /** the same part before any `formatDetails` callback ran */
   unformatted?: SimpleFeatureSerialized
-  /** what this part carries that neither its group nor its parent says */
+  /**
+   * what this part carries that neither its group nor its parent says. What a
+   * feature's parts all say is on the last of them alone
+   */
   own: Record<string, unknown>
 }
 
 export interface PartsGroup {
   type: string
-  /** in transcription order: 5′ to 3′ on the parent's strand */
-  parts: Part[]
+  /**
+   * each feature's parts, in transcription order: 5′ to 3′ on the parent's
+   * strand. A feature has several where the file writes it over several lines
+   */
+  features: Part[][]
   /** attributes every part carries with one value */
   shared: Record<string, unknown>
   phased: boolean
@@ -63,6 +69,12 @@ function partsGroup(
       : a.feature.start - b.feature.start,
   )
   const sorted = twins.map(twin => twin.feature)
+  // GFF3 writes a feature that crosses introns as a line per piece, all of one
+  // ID, and a parser keeps the lines of a child apart
+  const byId = Map.groupBy(
+    twins,
+    ({ feature, unformatted = feature }) => unformatted.id ?? feature.uniqueId,
+  )
   const ownKeys = (part: SimpleFeatureSerialized) =>
     Object.keys(part).filter(
       key =>
@@ -72,22 +84,27 @@ function partsGroup(
     )
   const [first] = sorted
   const keys = [...new Set(sorted.flatMap(ownKeys))]
-  const isShared = (key: string) =>
-    sorted.every(
-      part => part[key] != null && sameValue(part[key], first?.[key]),
-    )
-  const sharedKeys = new Set(keys.filter(isShared))
+  const sharedBy = (rows: SimpleFeatureSerialized[], key: string) =>
+    rows.every(row => row[key] != null && sameValue(row[key], rows[0]?.[key]))
+  const sharedKeys = new Set(keys.filter(key => sharedBy(sorted, key)))
   return {
     type,
-    parts: twins.map(({ feature, unformatted }) => ({
-      feature,
-      unformatted,
-      own: Object.fromEntries(
-        ownKeys(feature)
-          .filter(key => !sharedKeys.has(key))
-          .map(key => [key, feature[key]]),
-      ),
-    })),
+    features: [...byId.values()].map(parts => {
+      const rows = parts.map(part => part.feature)
+      return parts.map(({ feature, unformatted }) => ({
+        feature,
+        unformatted,
+        own: Object.fromEntries(
+          ownKeys(feature)
+            .filter(
+              key =>
+                !sharedKeys.has(key) &&
+                (feature === rows.at(-1) || !sharedBy(rows, key)),
+            )
+            .map(key => [key, feature[key]]),
+        ),
+      }))
+    }),
     shared: Object.fromEntries([...sharedKeys].map(key => [key, first?.[key]])),
     phased: sorted.some(part => part.phase != null),
   }
@@ -97,7 +114,7 @@ function partsGroup(
 // transcript reads exons, the 5′ UTR, CDS, start and stop codons, 3′ UTR
 function byTranscriptionOrder(strand: number | undefined) {
   const fivePrime = (group: PartsGroup) => {
-    const [first] = group.parts
+    const first = group.features[0]?.[0]
     return first === undefined
       ? 0
       : strand === -1
@@ -105,7 +122,8 @@ function byTranscriptionOrder(strand: number | undefined) {
         : first.feature.start
   }
   return (a: PartsGroup, b: PartsGroup) =>
-    fivePrime(a) - fivePrime(b) || b.parts.length - a.parts.length
+    fivePrime(a) - fivePrime(b) ||
+    b.features.flat().length - a.features.flat().length
 }
 
 /**
@@ -113,6 +131,7 @@ function byTranscriptionOrder(strand: number | undefined) {
  * children of its own, a transcript in a gene, is a card to read on its own.
  * One without, an exon or a CDS, is a part: parts of one type are one group,
  * and a part states only what neither its group nor its parent already says.
+ * Parts sharing an `id` are one feature's, and sit together.
  *
  * Which is which is read off `unformatted`, as the transcript menu reads it, so
  * a callback hiding a transcript's exons hides those rows and leaves the card

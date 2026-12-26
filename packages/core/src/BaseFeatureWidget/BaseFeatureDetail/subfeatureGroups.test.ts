@@ -30,7 +30,7 @@ test('leaf parts of one type are one group', () => {
     transcript([part('exon', 0), part('CDS', 5), part('exon', 50)]),
   )
   expect(cards).toEqual([])
-  expect(groups.map(g => [g.type, g.parts.length])).toEqual([
+  expect(groups.map(g => [g.type, g.features.length])).toEqual([
     ['exon', 2],
     ['CDS', 1],
   ])
@@ -66,7 +66,7 @@ test('parts run 5′ to 3′ on a minus-strand parent', () => {
       strand: -1,
     }),
   ).groups
-  expect(group!.parts.map(p => p.feature.start)).toEqual([50, 20, 0])
+  expect(group!.features.flat().map(p => p.feature.start)).toEqual([50, 20, 0])
 })
 
 test('groups sit where their 5′-most part does, the larger first on a tie', () => {
@@ -122,7 +122,7 @@ test('a part never shows its parent link or its own id', () => {
     ]),
   ).groups
   expect(group!.shared).toEqual({})
-  expect(group!.parts.map(p => p.own)).toEqual([
+  expect(group!.features.flat().map(p => p.own)).toEqual([
     { exon_number: 1 },
     { exon_number: 2 },
   ])
@@ -137,7 +137,11 @@ test('an attribute with one value across the parts is shared, the rest are each 
     ]),
   ).groups
   expect(group).toMatchObject({ shared: { protein_id: 'NP_1' }, phased: true })
-  expect(group!.parts.map(p => p.own)).toEqual([{}, {}, { exon_number: 3 }])
+  expect(group!.features.flat().map(p => p.own)).toEqual([
+    {},
+    {},
+    { exon_number: 3 },
+  ])
 })
 
 test('phase is a column only where a part has one', () => {
@@ -148,4 +152,45 @@ test('phase is a column only where a part has one', () => {
     ['exon', false],
     ['CDS', true],
   ])
+})
+
+const domain = (id: string, start: number, extra = {}) =>
+  part('protein_match', start, { id, name: 'Pfam', ...extra })
+
+test('parts sharing an id are one feature, which says once what its parts all say', () => {
+  const [group] = subfeatureGroups(
+    transcript(
+      [
+        domain('d1', 0, { proteinstart: 90 }),
+        domain('d2', 20, { proteinstart: 40, gap: 'M3' }),
+        domain('d1', 40, { proteinstart: 90 }),
+        domain('d2', 60, { proteinstart: 40, gap: 'M5' }),
+        domain('d3', 80, { proteinstart: 1 }),
+      ],
+      { strand: -1 },
+    ),
+  ).groups
+  expect(group!.shared).toEqual({ name: 'Pfam' })
+  expect(
+    group!.features.map(f => f.map(p => [p.feature.start, p.own])),
+  ).toEqual([
+    [[80, { proteinstart: 1 }]],
+    [
+      [60, { gap: 'M5' }],
+      [20, { proteinstart: 40, gap: 'M3' }],
+    ],
+    [
+      [40, {}],
+      [0, { proteinstart: 90 }],
+    ],
+  ])
+})
+
+test('parts are matched by the id the data states, whatever a callback shows', () => {
+  const parent = transcript([domain('d1', 0), domain('d1', 20)])
+  const hidden = transcript([
+    domain('d1', 0, { id: undefined }),
+    domain('d1', 20, { id: undefined }),
+  ])
+  expect(subfeatureGroups(hidden, parent).groups[0]!.features).toHaveLength(1)
 })

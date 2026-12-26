@@ -254,3 +254,45 @@ test("a part's row opens that part's sequence in a dialog, as the data states it
   })
   expect(dialogs[0]).toHaveProperty('settings', widget.sequenceFeatureDetails)
 })
+
+test('features split over several rows are what a part table counts and numbers', () => {
+  const row = (type: string, id: string, start: number, extra = {}) => ({
+    ...exon(start, 1),
+    exon_number: undefined,
+    type,
+    id,
+    ...extra,
+  })
+  const { getByTestId } = renderGene([
+    transcript('EDEN.1', {
+      subfeatures: [
+        row('protein_match', 'd1', 0, { name: 'SET' }),
+        row('protein_match', 'd2', 40, { name: 'GTP_EFTU' }),
+        row('protein_match', 'd2', 80, { name: 'GTP_EFTU' }),
+        row('CDS', 'cds', 0),
+        row('CDS', 'cds', 40),
+      ],
+    }),
+  ])
+  const rowsOf = (title: string) => {
+    const card = getByTestId(`BaseCard-EDEN.1 · ${title}`)
+    fireEvent.click(within(card).getAllByRole('button')[0]!)
+    return within(card)
+      .getAllByRole('row')
+      .map(r => r.textContent)
+  }
+  expect(rowsOf('protein_match (2)')).toEqual([
+    '#PositionLength',
+    '181-9010',
+    '41-5010',
+    'nameGTP_EFTU',
+    '21-1010',
+    'nameSET',
+  ])
+  // one feature's parts are numbered themselves
+  expect(rowsOf('CDS (2 parts)')).toEqual([
+    '#PositionLength',
+    '141-5010',
+    '21-1010',
+  ])
+})
