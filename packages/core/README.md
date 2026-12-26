@@ -498,7 +498,11 @@ interface CategoricalField {
   label: (key: string) => string
   sectionLabel: (key: string) => string
   color: (key: string) => string
-  colorAmong?: (key: string, batch: ReadonlySet<string>) => string
+  colorAmong?: (
+    key: string,
+    batch: ReadonlySet<string>,
+    heldFirst?: boolean,
+  ) => string
   unknown?: {
     color: string
     paints: (key: string) => boolean
@@ -1046,7 +1050,8 @@ function darkAtLowEnd(
 Deals `keys` their colors in `field.compare` order, so the colors a set of keys
 first seen together takes do not depend on the order they arrive in. Each new
 key avoids every color the session has dealt, so regions dealing keys separately
-never repeat a color. A no-op for a field that deals nothing.
+do not repeat a color; once the session has dealt the whole palette, it takes
+the least used color `keys` do not hold. A no-op for a field that deals nothing.
 
 ```ts
 import { dealKeyColors } from '@jbrowse/core/util/categoricalField'
