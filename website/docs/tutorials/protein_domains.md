@@ -40,6 +40,9 @@ conda install -c bioconda -c conda-forge gffread hmmer htslib samtools \
 
 <!-- END GENERATED TUTORIAL_INSTALL gffread,hmmer,htslib,samtools,node -->
 
+Debian 12 and Ubuntu 24.04 package node 18, so take node from conda or
+[nodejs.org](https://nodejs.org) there.
+
 ## The data
 
 The figure uses the honey bee Amel_HAv3.1 assembly and its NCBI RefSeq

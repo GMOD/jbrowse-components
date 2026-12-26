@@ -43,8 +43,8 @@ for tool in samtools gffread hmmscan hmmpress bgzip tabix node; do
 done
 
 # checked here, since domains2genome runs only after the long hmmscan
-if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
-  echo "error: domains2genome needs node 20 or later, and this is $(node --version)" >&2
+if [ "$(node -p 'process.versions.node.split(".")[0]' || echo 0)" -lt 20 ]; then
+  echo "error: domains2genome needs node 20 or later, and this is $(node --version || echo broken)" >&2
   exit 1
 fi
 
