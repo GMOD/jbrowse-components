@@ -22,7 +22,7 @@ have the change.
 
 ## Prerequisites
 
-- A web browser. For your own JBrowse, install the Protein3d and MSAView plugins
+- A web browser. For your own JBrowse, install the Protein3d and MsaView plugins
   from the [plugin store](/docs/user_guides/plugin_store); genomes.jbrowse.org
   already loads them.
 
@@ -79,7 +79,7 @@ fibers form.
    chain)**, then click **Reset Zoom**.
 2. Every β chain has a valine 6. Find the one where the two molecules touch:
    valine 6 of chain H, in a pocket between Phe85 and Leu88 of chain B (panel C
-   of the first figure).
+   of the first figure). Hover a residue, and the view's header names its chain.
 
 Glutamate is charged and does not fit the pocket, so wild-type hemoglobin stays
 apart.
