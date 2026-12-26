@@ -74,7 +74,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 | <span id="getter-trustsconfigthemes">**trustsConfigThemes**</span><br><code>boolean</code> | the page that mounts the app wrote its config |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>43 inherited getters from 10 models</summary>
+<summary>45 inherited getters from 11 models</summary>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="getter-connections">[`connections`](../websessionconnectionsmixin#getter-connections)</span>
 
@@ -91,6 +91,8 @@ From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="getter
 From [BaseSessionModel](../basesessionmodel): <span id="getter-highlightsvisible">[`highlightsVisible`](../basesessionmodel#getter-highlightsvisible)</span>, <span id="getter-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#getter-highlightlabelsvisible)</span>, <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
 
 From [SnackbarModel](../snackbarmodel): <span id="getter-snackbarmessageset">[`snackbarMessageSet`](../snackbarmodel#getter-snackbarmessageset)</span>
+
+From [MultipleViewsSessionMixin](../multipleviewssessionmixin): <span id="getter-launchingviewids">[`launchingViewIds`](../multipleviewssessionmixin#getter-launchingviewids)</span>, <span id="getter-launchesfailed">[`launchesFailed`](../multipleviewssessionmixin#getter-launchesfailed)</span>
 
 From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="getter-visiblewidget">[`visibleWidget`](../drawerwidgetsessionmixin#getter-visiblewidget)</span>, <span id="getter-drawervisible">[`drawerVisible`](../drawerwidgetsessionmixin#getter-drawervisible)</span>, <span id="getter-effectivedrawerwidth">[`effectiveDrawerWidth`](../drawerwidgetsessionmixin#getter-effectivedrawerwidth)</span>, <span id="getter-modalwidgetvisible">[`modalWidgetVisible`](../drawerwidgetsessionmixin#getter-modalwidgetvisible)</span>
 

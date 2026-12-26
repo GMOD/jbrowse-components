@@ -51,6 +51,29 @@ const fakeContainerView = types.model('FakeContainerView', {
   views: types.array(fakeLinearView),
 })
 
+// A view that opens on a launch, and one that holds a row which does.
+const fakeLaunchingView = types
+  .model('FakeLaunchingView', {
+    id: ElementId,
+    type: types.literal('FakeLaunchingView'),
+    rows: types.array(types.model({ launch: types.maybe(types.string) })),
+    launch: types.maybe(types.string),
+  })
+  .volatile(() => ({ error: undefined as unknown }))
+  .views(self => ({
+    get pendingLaunch() {
+      return self.launch
+    },
+    get ownViews() {
+      return self.rows.map(row => ({ pendingLaunch: row.launch }))
+    },
+  }))
+  .actions(self => ({
+    fail() {
+      self.error = new Error('no such assembly')
+    },
+  }))
+
 interface FakeContainerViewModel extends IBaseViewModel {
   views: Instance<typeof fakeLinearView>[]
 }
@@ -91,6 +114,7 @@ class FakeViewsPlugin extends Plugin {
       fakeLinearView,
       fakeSyntenyView,
       fakeContainerView,
+      fakeLaunchingView,
     ]) {
       pluginManager.addViewType(
         () =>
@@ -698,4 +722,27 @@ test('undo to a session with no widget open closes them all', () => {
   undoTo(session, before)
   expect(session.widgets.size).toBe(0)
   expect(session.activeWidgets.size).toBe(0)
+})
+
+test('a view is launching until it or its row lands, and failed once all report an error', () => {
+  const session = createSession()
+  session.addView('FakeLinearView', { id: 'plain' })
+  session.addView('FakeLaunchingView', { id: 'landed' })
+  session.addView('FakeLaunchingView', { id: 'own', launch: 'chr1' })
+  session.addView('FakeLaunchingView', {
+    id: 'row',
+    rows: [{}, { launch: 'chr1' }],
+  })
+  const failed = session.addView('FakeLaunchingView', {
+    id: 'failed',
+    launch: 'chr1',
+  }) as unknown as Instance<typeof fakeLaunchingView>
+  expect(session.launchingViewIds).toEqual(['own', 'row', 'failed'])
+  failed.fail()
+  expect(session.launchingViewIds).toEqual(['own', 'row', 'failed'])
+  expect(session.launchesFailed).toBe(false)
+  for (const id of ['own', 'row']) {
+    session.removeView(session.views.find(v => v.id === id)!)
+  }
+  expect(session.launchesFailed).toBe(true)
 })

@@ -49,6 +49,8 @@ interface AssemblyReport {
   handled: boolean
   /** the promise a handler returned, settling when it has finished trying */
   claim?: Promise<void>
+  /** the claim has not settled, so the handler is still trying */
+  trying?: boolean
 }
 
 /**
@@ -75,7 +77,8 @@ interface AssemblyReport {
  * Keyed on the session node so replacing the session (`setSession`) starts
  * over: the connections and session assemblies a handler created for the old
  * session went with it, so a name it already answered for has to be answerable
- * again.
+ * again. Undo or a closed connection takes them away within one session, so a
+ * view being opened starts over too, by `forgetUnrecognized`.
  *
  * Not observable state: `get` records into this from inside a derivation, where
  * writing an observable would be a state change inside a computed.
@@ -111,10 +114,23 @@ function createUnrecognizedAssemblyReports() {
       const result = fire()
       if (isThenable(result)) {
         // a rejection is the handler's own to log; here it only means "done"
-        report.claim = Promise.resolve(result).then(
-          () => {},
-          () => {},
-        )
+        report.trying = true
+        const done = () => {
+          report.trying = false
+        }
+        report.claim = Promise.resolve(result).then(done, done)
+      }
+    },
+
+    /**
+     * let every name be reported once more, but one a handler is still trying,
+     * which a second view opened on it waits for too
+     */
+    clear() {
+      for (const [name, report] of reports) {
+        if (!report.trying) {
+          reports.delete(name)
+        }
       }
     },
 
@@ -276,6 +292,16 @@ export default class AssemblyManager {
       )
     }
     return assembly
+  }
+
+  /**
+   * #method
+   * Let `get` report each unknown name once more. The session calls this as it
+   * opens a view, whose genome it may have had supplied before and lost to an
+   * undo or a closed connection.
+   */
+  forgetUnrecognized() {
+    this.unrecognizedReports.clear()
   }
 
   /**

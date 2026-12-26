@@ -11,6 +11,7 @@ import {
   types,
 } from '@jbrowse/mobx-state-tree'
 
+import { deepEqual } from './deepEqual.ts'
 import { isInSession } from './sessionServices.ts'
 
 import type {
@@ -42,6 +43,14 @@ function isViewportPatch(path: string) {
   return VIEWPORT_FIELDS.has(path.slice(path.lastIndexOf('/') + 1))
 }
 
+// what a launch writes beside its view, fetching a genome not loaded yet
+const LAUNCH_FIELDS = {
+  sessionConnections: undefined,
+  sessionAssemblies: undefined,
+  connectionTextSearchAdapters: undefined,
+  connectionTrackConfigs: undefined,
+}
+
 /**
  * What a history asks of its target beyond being a node: before a whole-tree
  * apply, a chance to take out, through a door that already knows how, the nodes
@@ -58,6 +67,9 @@ interface SnapshotTarget extends IStateTreeNode {
   takeOutViewsMissingFrom?: (snapshot: unknown) => void
   restoreWidgets?: (snapshot: unknown) => void
   savePendingTrackEdits?: () => void
+  launchingViewIds?: string[]
+  launchesFailed?: boolean
+  assemblyManager?: { forgetUnrecognized?: () => void }
 }
 
 /**
@@ -75,6 +87,30 @@ export interface HistoryChange {
   step?: HistoryStep
   /** only looking around, so the first to go when the history is full */
   viewportOnly?: boolean
+  /**
+   * the views still launching when this was recorded. What they write as they
+   * finish updates this entry rather than adding one: undoing to it runs the
+   * launch again, so an entry added each time is one no undo gets past.
+   */
+  launching?: string[]
+}
+
+interface ViewsSnapshot {
+  views?: { id?: string }[]
+}
+
+/** Whether `after` differs from `before` only by what launching `ids` writes. */
+function onlyLaunchesChanged(before: unknown, after: unknown, ids: string[]) {
+  const rest = (snapshot: unknown) => ({
+    ...(snapshot as object),
+    ...LAUNCH_FIELDS,
+    // the focus is not part of the history
+    focusedViewId: undefined,
+    views: (snapshot as ViewsSnapshot).views?.map(view =>
+      view.id !== undefined && ids.includes(view.id) ? view.id : view,
+    ),
+  })
+  return deepEqual(rest(before), rest(after))
 }
 
 /**
@@ -116,6 +152,9 @@ const TimeTraveller = types
     // whether the store has gone quiet — see `armRecording`.
     let lastPatchMs = 0
     let pendingViewportOnly = true
+    // undo or redo has started a launch again, and whatever it writes is what
+    // the entry it was applied from already stood for
+    let relaunching = false
 
     const debounceMs = 300
 
@@ -159,6 +198,7 @@ const TimeTraveller = types
         return
       }
       const snapshot = self.history[index]
+      const before = targetStore.launchingViewIds ?? []
       skipNextUndoState = true
       try {
         outside?.()
@@ -178,6 +218,14 @@ const TimeTraveller = types
         const { focusedViewId } = targetStore
         applySnapshot(targetStore, { ...(snapshot as object), focusedViewId })
         targetStore.restoreWidgets?.(snapshot)
+        const launching = targetStore.launchingViewIds
+        // one still running from before is no rerun
+        relaunching = !!launching?.some(id => !before.includes(id))
+        if (relaunching) {
+          // the genome it needs may be one an earlier undo took away
+          targetStore.assemblyManager?.forgetUnrecognized?.()
+        }
+        self.changes[index] = { ...self.changes[index], launching }
       } finally {
         skipNextUndoState = false
       }
@@ -211,6 +259,28 @@ const TimeTraveller = types
         if (self.notTrackingUndo) {
           return
         }
+        const current = self.changes[self.undoIdx]
+        relaunching &&= !targetStore?.launchesFailed
+        if (
+          !change.step &&
+          current?.launching?.length &&
+          (relaunching ||
+            onlyLaunchesChanged(
+              self.history[self.undoIdx],
+              snapshot,
+              current.launching,
+            ))
+        ) {
+          relaunching &&= !!change.launching?.length
+          self.history[self.undoIdx] = snapshot
+          self.changes[self.undoIdx] = {
+            ...current,
+            viewportOnly: false,
+            launching: change.launching,
+          }
+          return
+        }
+        relaunching = false
         self.history.splice(self.undoIdx + 1)
         self.changes.splice(self.undoIdx + 1)
         self.history.push(snapshot)
@@ -241,7 +311,10 @@ const TimeTraveller = types
             debounceTimer = undefined
           }
           self.hasPendingRecord = false
-          this.addUndoState(getSnapshot(targetStore), { step })
+          this.addUndoState(getSnapshot(targetStore), {
+            step,
+            launching: targetStore.launchingViewIds,
+          })
         }
       },
       /**
@@ -304,6 +377,7 @@ const TimeTraveller = types
           debounceTimer = undefined
         }
         skipNextUndoState = false
+        relaunching = false
         self.history = []
         self.changes = []
         self.undoIdx = -1
@@ -317,6 +391,7 @@ const TimeTraveller = types
           if (targetStore) {
             this.addUndoState(getSnapshot(targetStore), {
               viewportOnly: pendingViewportOnly,
+              launching: targetStore.launchingViewIds,
             })
           }
         }
@@ -363,7 +438,9 @@ const TimeTraveller = types
           armRecording(record)
         })
 
-        this.addUndoState(getSnapshot(targetStore))
+        this.addUndoState(getSnapshot(targetStore), {
+          launching: targetStore.launchingViewIds,
+        })
       },
       undo() {
         this.flushPendingRecord()

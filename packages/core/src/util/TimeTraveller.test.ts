@@ -492,3 +492,248 @@ describe('a write that amends the history', () => {
     expect(target.value).toBe(1)
   })
 })
+
+// The launch reruns whenever a state it was still running in is applied, so
+// `settle` lands whatever is launching, as the app would after an undo or redo.
+describe('a view that takes its time to launch', () => {
+  const Session = types
+    .model({
+      views: types.array(
+        types.model({ id: types.identifier, state: types.string }),
+      ),
+      other: 0,
+      sessionAssemblies: types.array(types.string),
+    })
+    .volatile(() => ({
+      failed: false,
+      assemblyManager: { forgetUnrecognized: jest.fn() },
+    }))
+    .views(self => ({
+      get launchingViewIds() {
+        return self.views.filter(v => v.state === 'launching').map(v => v.id)
+      },
+      get launchesFailed() {
+        return self.failed && this.launchingViewIds.length > 0
+      },
+      get now() {
+        return `${self.views.map(v => v.state).join()}/${self.other}`
+      },
+    }))
+    .actions(self => ({
+      setView(state: string) {
+        self.views[0]!.state = state
+      },
+      setOther(n: number) {
+        self.other = n
+      },
+      setFailed(failed: boolean) {
+        self.failed = failed
+      },
+      loadGenome() {
+        self.sessionAssemblies.push('mm39')
+      },
+    }))
+
+  function make(state = 'original') {
+    const session = Session.create({ views: [{ id: 'v', state }] })
+    const undo = TimeTraveller.create(
+      { undoIdx: -1, targetPath: '' },
+      { targetStore: session },
+    )
+    undo.initialize()
+    return {
+      session,
+      undo,
+      set(state: string) {
+        session.setView(state)
+        flushDebounce()
+      },
+      edit(n: number) {
+        session.setOther(n)
+        flushDebounce()
+      },
+      settle() {
+        if (session.launchingViewIds.length) {
+          session.setView('landed')
+        }
+        flushDebounce()
+        return session.now
+      },
+    }
+  }
+
+  function walk(t: ReturnType<typeof make>) {
+    const back = []
+    while (t.undo.canUndo && back.length < 10) {
+      t.undo.undo()
+      back.push(t.settle())
+    }
+    const forward = []
+    while (t.undo.canRedo && forward.length < 10) {
+      t.undo.redo()
+      forward.push(t.settle())
+    }
+    return { back, forward }
+  }
+
+  test('is one step, so one undo goes back past the launch', () => {
+    const t = make()
+    t.set('launching')
+    t.settle()
+    expect(walk(t)).toEqual({ back: ['original/0'], forward: ['landed/0'] })
+  })
+
+  test('is one step when it loads a genome on the way', () => {
+    const t = make()
+    t.set('launching')
+    t.session.loadGenome()
+    flushDebounce()
+    t.settle()
+    expect(walk(t)).toEqual({ back: ['original/0'], forward: ['landed/0'] })
+    expect(t.session.sessionAssemblies).toEqual(['mm39'])
+  })
+
+  test('lets undo past a replayed launch, whatever it writes', () => {
+    const t = make()
+    t.set('launching')
+    t.session.setOther(1)
+    t.set('landed')
+    // the launch writes `other` again each time it runs
+    const settle = () => {
+      if (t.session.launchingViewIds.length) {
+        t.session.setOther(1)
+      }
+      return t.settle()
+    }
+    t.undo.undo()
+    expect(settle()).toBe('landed/1')
+    t.undo.undo()
+    expect(settle()).toBe('original/0')
+  })
+
+  test('lets undo past a launch that failed and then ran', () => {
+    const t = make()
+    t.set('launching')
+    t.session.setFailed(true)
+    t.edit(1)
+    t.session.setFailed(false)
+    expect(walk(t)).toEqual({
+      back: ['landed/0', 'original/0'],
+      forward: ['landed/0', 'landed/1'],
+    })
+  })
+
+  test('asks again for a genome only when undo reruns a launch', () => {
+    const t = make()
+    t.set('launching')
+    t.edit(1)
+    t.settle()
+    const { forgetUnrecognized } = t.session.assemblyManager
+    t.undo.undo()
+    expect(forgetUnrecognized).toHaveBeenCalledTimes(1)
+    t.settle()
+    t.undo.undo()
+    expect(forgetUnrecognized).toHaveBeenCalledTimes(1)
+  })
+
+  test('leaves edits after an undo made mid-launch steps of their own', () => {
+    const t = make()
+    t.set('launching')
+    t.edit(1)
+    t.edit(2)
+    t.undo.undo()
+    t.edit(3)
+    t.edit(4)
+    t.settle()
+    expect(walk(t).back).toEqual([
+      'landed/3',
+      'landed/1',
+      'landed/0',
+      'original/0',
+    ])
+  })
+
+  test('leaves edits after a rerun that failed steps of their own', () => {
+    const t = make()
+    t.set('launching')
+    t.edit(1)
+    t.settle()
+    t.undo.undo()
+    t.session.setFailed(true)
+    t.edit(2)
+    t.edit(3)
+    t.undo.undo()
+    expect(t.session.other).toBe(2)
+    t.undo.undo()
+    expect(t.session.other).toBe(0)
+  })
+
+  test('can be undone before it lands', () => {
+    const t = make()
+    t.set('launching')
+    t.undo.undo()
+    expect(t.session.now).toBe('original/0')
+  })
+
+  test('leaves the edit after it a step of its own', () => {
+    const t = make()
+    t.set('launching')
+    t.settle()
+    t.edit(1)
+    expect(walk(t)).toEqual({
+      back: ['landed/0', 'original/0'],
+      forward: ['landed/0', 'landed/1'],
+    })
+  })
+
+  test('leaves edits made elsewhere meanwhile steps of their own', () => {
+    const t = make()
+    t.set('launching')
+    t.edit(1)
+    t.edit(2)
+    t.settle()
+    expect(walk(t)).toEqual({
+      back: ['landed/1', 'landed/0', 'original/0'],
+      forward: ['landed/0', 'landed/1', 'landed/2'],
+    })
+  })
+
+  test('takes no edit as the baseline of a session that opens on a launch', () => {
+    const t = make('launching')
+    t.edit(1)
+    t.settle()
+    expect(walk(t)).toEqual({ back: ['landed/0'], forward: ['landed/1'] })
+  })
+
+  test('lets undo past an edit that landed in the same burst', () => {
+    const t = make()
+    t.set('launching')
+    t.session.setOther(1)
+    t.settle()
+    expect(walk(t)).toEqual({
+      back: ['landed/0', 'original/0'],
+      forward: ['landed/0', 'landed/1'],
+    })
+  })
+
+  test('keeps a step made meanwhile, whose undo and redo have to run', () => {
+    const t = make()
+    t.set('launching')
+    const ran: string[] = []
+    t.undo.record({
+      redo: () => {
+        ran.push('redo')
+        t.session.setOther(1)
+      },
+      undo: () => {
+        ran.push('undo')
+      },
+    })
+    t.settle()
+    expect(walk(t)).toEqual({
+      back: ['landed/0', 'original/0'],
+      forward: ['landed/0', 'landed/1'],
+    })
+    expect(ran).toEqual(['redo', 'undo', 'redo'])
+  })
+})

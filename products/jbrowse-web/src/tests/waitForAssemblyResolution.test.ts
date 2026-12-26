@@ -146,6 +146,45 @@ test('concurrent waiters share the one resolution attempt', async () => {
 // so the fetch found nothing and the track drew blank with nothing to say why.
 // Now that the wait ends on events rather than a clock, "not resolved" is a real
 // answer and gets reported as one.
+// undo takes a genome back out of the session, and the view launched on it again
+// needs the handler to supply it a second time
+test('a genome taken away is asked for again by the next view opened', async () => {
+  const session = setup()
+  let calls = 0
+  onUnrecognized(session, async name => {
+    calls++
+    session.addSessionAssembly({ ...VOLVOX, name })
+  })
+  const { assemblyManager } = session
+  await assemblyManager.waitForAssembly('volvox2')
+  session.removeAssembly('volvox2')
+  expect(await assemblyManager.waitForAssembly('volvox2')).toBeUndefined()
+
+  session.addView('LinearGenomeView', {})
+  const asm = await assemblyManager.waitForAssembly('volvox2')
+  expect(asm?.name).toBe('volvox2')
+  expect(calls).toBe(2)
+})
+
+test('a view opened while a genome is being fetched waits for the same attempt', async () => {
+  const session = setup()
+  let calls = 0
+  onUnrecognized(session, async name => {
+    calls++
+    await new Promise(resolve => {
+      setTimeout(resolve, 50)
+    })
+    session.addSessionAssembly({ ...VOLVOX, name })
+  })
+  const { assemblyManager } = session
+  const first = assemblyManager.waitForAssembly('volvox2')
+  session.addView('LinearGenomeView', {})
+  const second = assemblyManager.waitForAssembly('volvox2')
+  expect((await first)?.name).toBe('volvox2')
+  expect((await second)?.name).toBe('volvox2')
+  expect(calls).toBe(1)
+})
+
 test('requireAssembly names the assembly it could not resolve', async () => {
   const session = setup()
   await expect(session.assemblyManager.requireAssembly('nope')).rejects.toThrow(

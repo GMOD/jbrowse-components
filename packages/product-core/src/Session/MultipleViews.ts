@@ -5,6 +5,7 @@ import {
   reorderWithin,
   scheduleDetachedDestroy,
 } from '@jbrowse/core/util'
+import { viewAndNested } from '@jbrowse/core/util/openViews'
 import {
   applyPatch,
   cast,
@@ -26,7 +27,7 @@ import type {
   ViewSnapshotInput,
 } from '@jbrowse/core/PluginManager'
 import type { IBaseViewModel } from '@jbrowse/core/pluggableElementTypes'
-import type { ReorderDirection } from '@jbrowse/core/util'
+import type { AbstractViewModel, ReorderDirection } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
 
 // Sticky headers are the browser's, so a session snapshot coming in cannot set
@@ -70,6 +71,23 @@ interface NestingView {
 
 function viewIdsWithin(view: NestingView): string[] {
   return [view.id, ...(view.views ?? []).flatMap(v => viewIdsWithin(v))]
+}
+
+type LaunchableView = AbstractViewModel & {
+  pendingLaunch?: unknown
+  error?: unknown
+}
+
+function isLaunching(view: LaunchableView) {
+  return view.pendingLaunch !== undefined
+}
+
+// A view being opened may ask again for a genome the session had and lost.
+function forgetUnrecognizedAssemblies(session: object) {
+  const { assemblyManager } = session as {
+    assemblyManager?: { forgetUnrecognized?: () => void }
+  }
+  assemblyManager?.forgetUnrecognized?.()
 }
 
 /** Whether the session's focus is on `view` or on a view inside it. */
@@ -189,6 +207,37 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
         ),
       }),
     )
+    .views(self => ({
+      /**
+       * #getter
+       * the views still opening what they were launched on, themselves or in a
+       * row of theirs, whose writes the undo history takes as part of the launch
+       */
+      get launchingViewIds(): string[] {
+        return self.views
+          .filter(view => viewAndNested(view).some(isLaunching))
+          .map(view => view.id)
+      },
+      /**
+       * #getter
+       * whether every view still launching has failed. One whose genome is
+       * still being fetched can report an error meanwhile, so none has while a
+       * connection loads.
+       */
+      get launchesFailed(): boolean {
+        const { connectionInstances } = self as {
+          connectionInstances?: { loading: boolean }[]
+        }
+        const launching = self.views
+          .flatMap(viewAndNested)
+          .filter(isLaunching) as LaunchableView[]
+        return (
+          launching.length > 0 &&
+          launching.every(view => !!view.error) &&
+          !connectionInstances?.some(connection => connection.loading)
+        )
+      },
+    }))
     .actions(self => {
       // `scopeIds` narrows the move to a subset of the stack: in a tabbed
       // workspace "move this view up" means up past the previous view IN THIS
@@ -318,6 +367,7 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
         ): ViewModelOf<N> {
           assertViewStateModelLoaded(typeName)
           assertViewIdFree(self.views, initialState)
+          forgetUnrecognizedAssemblies(self)
           const length = self.views.push({
             ...initialState,
             type: typeName,
@@ -371,6 +421,7 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
           // destroyed — and MST warns on any read through a destroyed one
           const wasFocused = idx !== -1 && viewHoldsFocus(self, view)
           takeOut(view)
+          forgetUnrecognizedAssemblies(self)
           // a view already gone from the session appends, rather than throwing
           // or silently dropping the launch
           const at = idx === -1 ? self.views.length : idx
