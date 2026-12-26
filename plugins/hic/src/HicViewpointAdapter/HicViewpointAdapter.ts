@@ -26,14 +26,14 @@ interface ViewpointOptions extends BaseOptions {
 
 export default class HicViewpointAdapter extends BaseFeatureDataAdapter<HicViewpointAdapterConfig> {
   private async matrix() {
-    const sub = await this.getSubAdapter?.({
+    const { dataAdapter } = await this.getSubAdapter({
       type: 'HicAdapter',
       hicLocation: this.getConf('hicLocation'),
     })
-    if (!(sub?.dataAdapter instanceof HicAdapter)) {
+    if (!(dataAdapter instanceof HicAdapter)) {
       throw new Error('HicViewpointAdapter found no HicAdapter to read through')
     }
-    return sub.dataAdapter
+    return dataAdapter
   }
 
   async getRefNames(opts?: BaseOptions) {

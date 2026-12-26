@@ -58,9 +58,6 @@ export abstract class MafSubAdapterBase<
   private configure: SubAdapterLoader = cachedSetup({
     label: 'Downloading index',
     setup: async () => {
-      if (!this.getSubAdapter) {
-        throw new Error('no getSubAdapter available')
-      }
       const config = this.subAdapterConfig()
       const { dataAdapter } = await this.getSubAdapter(config)
       if (!isFeatureAdapter(dataAdapter)) {

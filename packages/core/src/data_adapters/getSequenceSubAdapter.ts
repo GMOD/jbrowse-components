@@ -30,16 +30,12 @@ export async function getSequenceSubAdapter(
       `${adapter.config.type} was built with no reference: the request that created it named no assembly, or it is a member of a wrapper whose adapter type does not declare READS_REFERENCE, and no \`sequenceAdapter\` slot is set`,
     )
   }
-  const result = await adapter.getSubAdapter?.(config)
-  if (!result) {
-    throw new Error('Error getting subadapter')
-  }
+  const { dataAdapter } = await adapter.getSubAdapter(config)
   // An assembly can be backed by an adapter that carries no residues at all
   // (ChromSizesAdapter defines refName lengths only), and auto-resolution makes
   // that reachable without anyone having named a sequence adapter. Check for the
   // method rather than casting blind, so this fails with the reason instead of
   // `getSequence is not a function` deep in a scan.
-  const { dataAdapter } = result
   if (!isSequenceAdapter(dataAdapter)) {
     // named from the config, not `constructor.name`, which minifies to noise
     throw new Error(

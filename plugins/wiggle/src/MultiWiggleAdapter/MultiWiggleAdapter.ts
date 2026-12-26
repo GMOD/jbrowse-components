@@ -215,15 +215,11 @@ export default class MultiWiggleAdapter
   // the subadapter names its own features; a schema with no `source` slot
   // drops it, and only BigWig's has one.
   private async buildMember(conf: AdapterConfig): Promise<BuiltMember> {
-    const getSubAdapter = this.getSubAdapter
-    if (!getSubAdapter) {
-      throw new Error('no getSubAdapter available')
-    }
     const schema = conf.type
       ? this.pluginManager?.getAdapterType(conf.type).configSchema
       : undefined
     const subConf = schema ? declaredSnapshot(schema, conf) : conf
-    const { dataAdapter } = await getSubAdapter(subConf)
+    const { dataAdapter } = await this.getSubAdapter(subConf)
     if (!isFeatureAdapter(dataAdapter)) {
       throw new Error(
         `Subtrack adapter ${String(conf.type)} does not serve features`,

@@ -97,7 +97,7 @@ export default class GWASAdapter extends BedTabixAdapter {
 
   private async readLdToIndex(join: LdJoin, region: Region, opts: BaseOptions) {
     const config = this.ldAdapterConfig
-    if (!config || !this.getSubAdapter) {
+    if (!config) {
       return undefined
     }
     const { dataAdapter } = await this.getSubAdapter(config)

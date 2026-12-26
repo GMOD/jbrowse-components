@@ -21,7 +21,7 @@ export class BaseAdapter<
   CONF extends AnyConfigurationModel = AnyConfigurationModel,
 > {
   config: CONF
-  getSubAdapter?: getSubAdapterType
+  getSubAdapter: getSubAdapterType
   pluginManager?: PluginManager
 
   /**
@@ -46,7 +46,13 @@ export class BaseAdapter<
     sequenceAdapterConfig?: Record<string, unknown>,
   ) {
     this.config = config
-    this.getSubAdapter = getSubAdapter
+    this.getSubAdapter =
+      getSubAdapter ??
+      (() => {
+        throw new Error(
+          `${this.config.type} was built with no way to open another adapter`,
+        )
+      })
     this.pluginManager = pluginManager
     this.sequenceAdapterConfig = sequenceAdapterConfig
   }

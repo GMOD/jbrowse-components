@@ -182,7 +182,7 @@ export abstract class MafAdapterBase<
 async function loadSummaryAdapter(self: MafAdapterBase) {
   const config = self.getConf('summaryAdapter')
   let adapter: BaseFeatureDataAdapter | undefined
-  if (config && self.getSubAdapter) {
+  if (config) {
     const { dataAdapter } = await self.getSubAdapter(config)
     if (!isFeatureAdapter(dataAdapter)) {
       throw new Error(

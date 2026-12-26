@@ -156,7 +156,7 @@ export default class HicAdapter extends BaseFeatureDataAdapter<HicAdapterConfig>
 
   private async openControl(opts: BaseOptions): Promise<Control | undefined> {
     const config = this.getConf('controlAdapter')
-    if (!config || !this.getSubAdapter) {
+    if (!config) {
       return undefined
     }
     const { dataAdapter } = await this.getSubAdapter(config)

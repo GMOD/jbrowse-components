@@ -20,7 +20,7 @@ const withPreProcess = ConfigurationSchema(
 
 const AdapterClass = class {} as any
 
-test('normalizeSnapshot falls back to the schema preProcessSnapshot', () => {
+test('normalizeSnapshot is the schema preProcessSnapshot', () => {
   const type = new AdapterType({
     name: 'WithPreProcess',
     configSchema: withPreProcess,
@@ -33,23 +33,6 @@ test('normalizeSnapshot falls back to the schema preProcessSnapshot', () => {
     type: 'WithPreProcess',
     uri: 'x.txt',
     myLocation: { uri: 'x.txt', baseUri: undefined },
-  })
-})
-
-test('an explicit normalizeSnapshot wins over the schema one', () => {
-  const type = new AdapterType({
-    name: 'WithPreProcess',
-    configSchema: withPreProcess,
-    AdapterClass,
-    normalizeSnapshot: snap => ({ ...snap, mine: true }),
-  })
-
-  expect(
-    type.normalizeSnapshot?.({ type: 'WithPreProcess', uri: 'x.txt' }),
-  ).toEqual({
-    type: 'WithPreProcess',
-    uri: 'x.txt',
-    mine: true,
   })
 })
 

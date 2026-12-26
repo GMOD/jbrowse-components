@@ -26,7 +26,7 @@ export abstract class BaseAlignmentsAdapter<
   getSequenceAdapter = cachedSetup({
     setup: async () => {
       const config = this.sequenceAdapterConfig
-      if (!config || !this.getSubAdapter) {
+      if (!config) {
         throw new Error(
           `${this.config.type} was built with no reference: the request that created it named no assembly, or it is a member of a wrapper whose adapter type does not declare READS_REFERENCE`,
         )

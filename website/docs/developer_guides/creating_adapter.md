@@ -220,7 +220,7 @@ Larger example:
 ```ts
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 
-import configSchema, { normalizeSnapshot } from './configSchema.ts'
+import configSchema from './configSchema.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -230,7 +230,6 @@ export default function BedGraphAdapterF(pluginManager: PluginManager) {
       new AdapterType({
         name: 'BedGraphAdapter',
         displayName: 'BedGraph adapter',
-        normalizeSnapshot,
         configSchema,
         getAdapterClass: () =>
           import('./BedGraphAdapter.ts').then(r => r.default),
@@ -260,7 +259,7 @@ The rest are optional:
 
 To accept the short `{ type, uri }` config, declare a
 [`preProcessSnapshot`](/docs/developer_guides/configuration_schema#defining-a-schema)
-on the config schema. `normalizeSnapshot` here defaults to it.
+on the config schema.
 
 ## Reading another adapter
 

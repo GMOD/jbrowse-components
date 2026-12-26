@@ -196,14 +196,10 @@ function rekey(index: number, feature: Feature) {
 export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<MultiPairwiseSyntenyAdapterConfig> {
   private star = cachedSetup({
     setup: async () => {
-      const getSubAdapter = this.getSubAdapter
-      if (getSubAdapter === undefined) {
-        throw new Error('no getSubAdapter available')
-      }
       const confs = readChildConfs(this.getConf('subadapters'))
       const children = await Promise.all(
         confs.map(async (conf, index): Promise<StarChild> => {
-          const { dataAdapter } = await getSubAdapter(conf)
+          const { dataAdapter } = await this.getSubAdapter(conf)
           if (!isFeatureAdapter(dataAdapter)) {
             throw new Error(
               `MultiPairwiseSyntenyAdapter subadapters[${index}] (${conf.type}) does not serve features`,

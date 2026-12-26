@@ -55,35 +55,14 @@ export default class AdapterType<
 
   adapterMetadata?: AdapterMetadata
 
-  private declaredNormalizeSnapshot?: NormalizeSnapshot
-
   /**
-   * Normalize a raw adapter config snapshot (plain JSON, before MST
-   * instantiation). Adapters that support shorthand notation (e.g. just
-   * `{type, uri}`) expand it to the canonical form so downstream code can read
-   * location keys without knowing each shorthand.
-   *
-   * **Defaults to the config schema's own `preProcessSnapshot`**, which is the
-   * function that already runs when MST builds the config, so an adapter
-   * declaring the shorthand once gets both. It used to be a second, separate
-   * registration, and five in-tree adapters had only the schema half
-   * (`MafTabixAdapter`, `BgzipMafAdapter`, `BgzipTaffyAdapter`,
-   * `MultiGenomePAFAdapter`, `MCScanBlocksAdapter`) — which reads as working,
-   * because loading such a config from a URL goes through the schema. Only
-   * `normalizeAdapterSnapshots` consults *this*, so what broke was `localFiles`
-   * in the embedded products: the shorthand stayed unexpanded, `uri` never
-   * became a location node, and the blob substitution silently found nothing to
-   * substitute.
-   *
-   * Pass one explicitly only to normalize *differently* here than at MST
-   * create, which nothing in tree needs.
+   * The config schema's own `preProcessSnapshot`, which expands a shorthand
+   * (e.g. just `{type, uri}`) to the canonical form, for code reading location
+   * keys off plain JSON before MST builds the config.
    */
   get normalizeSnapshot(): NormalizeSnapshot | undefined {
-    return (
-      this.declaredNormalizeSnapshot ??
-      getConfigurationSchemaMetadata(this.configSchema)?.options
-        .preProcessSnapshot
-    )
+    return getConfigurationSchemaMetadata(this.configSchema)?.options
+      .preProcessSnapshot
   }
 
   /** Whether the adapter's config schema declares the slot `key`. */
@@ -107,7 +86,6 @@ export default class AdapterType<
       aliases?: string[]
       adapterCapabilities?: string[]
       adapterMetadata?: AdapterMetadata
-      normalizeSnapshot?: NormalizeSnapshot
       locationKey?: string
     } & (
       | { getAdapterClass: () => Promise<AdapterClassFor<SCHEMA>> }
@@ -129,7 +107,6 @@ export default class AdapterType<
     this.configSchema = stuff.configSchema
     this.adapterCapabilities = stuff.adapterCapabilities ?? []
     this.adapterMetadata = stuff.adapterMetadata
-    this.declaredNormalizeSnapshot = stuff.normalizeSnapshot
     this.locationKey = stuff.locationKey
   }
 }
