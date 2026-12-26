@@ -200,6 +200,11 @@ function keyedPage(height = 40) {
           configuration: types.frozen({}),
           view: types.model({}),
         })
+        .views(() => ({
+          getActiveThemeOptions() {
+            return undefined
+          },
+        }))
         .create({ view: {} }).view,
       views: [{ pinnedTracks: [], unpinnedTracks: [track] }],
     },

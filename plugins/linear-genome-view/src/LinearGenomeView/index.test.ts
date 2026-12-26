@@ -256,6 +256,9 @@ function initialize() {
       getTrackById(_id: string) {
         return undefined
       },
+      getActiveThemeOptions() {
+        return undefined
+      },
     }))
     .actions(self => ({
       setView(view: LGV) {

@@ -230,7 +230,7 @@ export function groupLayoutViews(self: GroupLayoutHost) {
 
     /**
      * #getter
-     * The layout's input: `chainAttachment` in chain mode, else
+     * The reads as laid out: `chainAttachment` in chain mode, else
      * `fetchedDataByGroup`. `rawDataByGroup`
      * stays chain-free, so the arcs, junctions, coverage and a split view
      * overlaying this display do not recompute on the toggle.
@@ -253,10 +253,12 @@ export function groupLayoutViews(self: GroupLayoutHost) {
      * relayout on re-show (declined 2026-11-08).
      */
     get groupLayoutContext(): GroupLayoutContext {
+      const chained = this.chainAttachment
       return {
         order: this.groupOrder,
-        rawByGroup: this.chainedByGroup,
-        unit: self.unit,
+        ...(chained
+          ? { unit: 'chain', rawByGroup: chained }
+          : { unit: 'read', rawByGroup: this.fetchedDataByGroup }),
         sortColumn: self.sortColumn,
         showSoftClips: self.showSoftClips,
         layoutOrder: self.layoutOrder,

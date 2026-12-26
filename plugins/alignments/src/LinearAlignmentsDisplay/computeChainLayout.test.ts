@@ -29,7 +29,12 @@ import {
 } from './computeChainLayout.ts'
 
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'
-import type { PileupDataResult } from '../RenderAlignmentDataRPC/types.ts'
+import type {
+  ChainFields,
+  PileupDataResult,
+} from '../RenderAlignmentDataRPC/types.ts'
+
+type ChainResult = PileupDataResult & ChainFields
 import type { ChainPiece } from './computeChainLayout.ts'
 
 function makeChainData(opts: {
@@ -45,7 +50,7 @@ function makeChainData(opts: {
     readFlags?: number[]
     readCategoryBits?: number[]
   }[]
-}): PileupDataResult {
+}): ChainResult {
   const { chains } = opts
   const numChains = chains.length
   const numReads = chains.reduce((n, c) => n + (c.numReads ?? 1), 0)
@@ -76,6 +81,7 @@ function makeChainData(opts: {
     ...emptyModTooltipIndex(),
     ...nextRefsToTable(Array.from({ length: numReads }, () => '')),
     readChainIndices,
+    readChainHasSupp: new Uint8Array(numReads),
     chainNames,
     chainAbsMinStarts,
     chainAbsMaxEnds,
@@ -373,7 +379,7 @@ describe('computeMultiRegionChainLayout — cross-region consistency', () => {
     return [
       [0, wideL],
       [1, wideR],
-    ] satisfies [number, PileupDataResult][]
+    ] satisfies [number, ChainResult][]
   }
 
   test('a chain crossing regions packs ahead of a wider local one', () => {
@@ -996,10 +1002,10 @@ describe('buildChainOverlapsAndIndex', () => {
   // is what the two reads are: two primary mates, or a split segment.
   describe('intra-chain overlap tint', () => {
     function withSegments(
-      data: PileupDataResult,
+      data: ChainResult,
       segments: [number, number, number][],
       readFlags: number[],
-    ): PileupDataResult {
+    ): ChainResult {
       const segmentPositions = new Uint32Array(segments.length * 2)
       const segmentReadIndices = new Uint32Array(segments.length)
       for (const [i, [start, end, readIdx]] of segments.entries()) {
@@ -1185,7 +1191,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
   function chainWithReads(
     reads: Piece[],
     others: { name: string; minStart: number; maxEnd: number }[] = [],
-  ): PileupDataResult {
+  ): ChainResult {
     const minStart = Math.min(...reads.map(r => r[0]))
     const maxEnd = Math.max(...reads.map(r => r[1]))
     const data = makeChainData({
@@ -1228,7 +1234,7 @@ describe('stacked sub-rows for overlapping split segments', () => {
     }
   }
 
-  function layout(data: PileupDataResult, maxRows?: number) {
+  function layout(data: ChainResult, maxRows?: number) {
     const out = computeMultiRegionChainLayout([[0, data]], undefined, maxRows)
     return {
       ...out,
@@ -1243,12 +1249,10 @@ describe('stacked sub-rows for overlapping split segments', () => {
 
   // Each region's pieces laid out together, as each read's row by its key.
   function layoutRegions(regionPieces: Piece[][], bounds: RegionBounds[]) {
-    const entries = regionPieces.map(
-      (pieces, idx): [number, PileupDataResult] => [
-        idx,
-        chainWithReads(pieces),
-      ],
-    )
+    const entries = regionPieces.map((pieces, idx): [number, ChainResult] => [
+      idx,
+      chainWithReads(pieces),
+    ])
     const out = computeMultiRegionChainLayout(
       entries,
       new Map(bounds.map((b, idx) => [idx, b])),

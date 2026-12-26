@@ -14,7 +14,7 @@ import {
 } from './groupLayout.ts'
 
 import type {
-  ChainedPileupData,
+  WorkerPileupData,
   RowCap,
 } from '../RenderAlignmentDataRPC/types.ts'
 import type {
@@ -38,7 +38,9 @@ const isFreed = async (ref: WeakRef<object>) => {
 
 // Two reads at the same position, so any real layout pass stacks them on rows 0
 // and 1. One region, one group.
-function overlappingReadsContext(): GroupLayoutContext {
+type ReadContext = Extract<GroupLayoutContext, { unit: 'read' }>
+
+function overlappingReadsContext(): ReadContext {
   return {
     order: [{ key: 'g', label: 'g' }],
     rawByGroup: new Map([
@@ -282,7 +284,7 @@ test('groupRowCaps: a "show all" lane takes the ceiling cap, a px lane its own',
 })
 
 describe('per-lane layout memo', () => {
-  function twoLanes(): GroupLayoutContext {
+  function twoLanes(): ReadContext {
     const lane = () =>
       new Map([
         [
@@ -371,7 +373,7 @@ describe('per-lane layout memo', () => {
         readPositions: new Uint32Array([100, 200, 100, 200]),
       })
     const kept = reads()
-    const ctxOver = (second: ChainedPileupData): GroupLayoutContext => ({
+    const ctxOver = (second: WorkerPileupData): GroupLayoutContext => ({
       ...overlappingReadsContext(),
       rawByGroup: new Map([
         [
@@ -387,7 +389,7 @@ describe('per-lane layout memo', () => {
         [1, { refName: 'ctgB', start: 0, end: 1000 }],
       ]),
     })
-    let superseded: ChainedPileupData | undefined = reads()
+    let superseded: WorkerPileupData | undefined = reads()
     const ref = new WeakRef(superseded)
     buildLaidOutByGroup(ctxOver(superseded), ceilingCap(100))
     superseded = undefined

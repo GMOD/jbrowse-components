@@ -15,11 +15,12 @@ import { overlayReadFillColors } from './readFillColors.ts'
 
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import type {
-  ChainedPileupData,
+  ChainPileupData,
   LaidOutPileupData,
   PileupDataResult,
   PileupLayoutArrays,
   RowCap,
+  WorkerPileupData,
 } from '../RenderAlignmentDataRPC/types.ts'
 import type { GroupConnectors } from '../features/linkedReads/computeOverlay.ts'
 import type {
@@ -30,7 +31,6 @@ import type {
 import type { DerivedCache } from '../shared/util.ts'
 import type { BakedColorScale } from './bakedColorScale.ts'
 import type { ReadColorOpts } from './colorUtils.ts'
-import type { AlignmentsUnit } from './constants.ts'
 import type { GroupId } from './groupedDataMaps.ts'
 
 // Per group key: region index → laid-out data (Y arrays filled), colors not yet
@@ -86,12 +86,8 @@ export function tighterCap(budgetRows: number, ceilingRows: number): RowCap {
 // Everything needed to lay one group's reads out, minus the per-group row cap.
 // The stacking `order` and this bundle stay constant across the fit passes; only
 // the caps vary, so they're threaded separately.
-export interface GroupLayoutContext {
+interface LayoutSettings {
   order: GroupId[]
-  // Group key → region idx → fetched data, with chain identity attached in
-  // chain mode (the model's `chainedByGroup`).
-  rawByGroup: ReadonlyMap<string, ReadonlyMap<number, ChainedPileupData>>
-  unit: AlignmentsUnit
   sortColumn: SortColumn | undefined
   showSoftClips: boolean
   layoutOrder: LayoutOrder
@@ -105,13 +101,23 @@ export interface GroupLayoutContext {
   collapseSections: boolean
 }
 
+type ByGroup<D> = ReadonlyMap<string, ReadonlyMap<number, D>>
+
+// `rawByGroup` is group key → region idx → fetched data, with chain identity
+// attached in chain mode.
+export type GroupLayoutContext = LayoutSettings &
+  (
+    | { unit: 'chain'; rawByGroup: ByGroup<ChainPileupData> }
+    | { unit: 'read'; rawByGroup: ByGroup<WorkerPileupData> }
+  )
+
 // One group's regions. `ctx.order` and `rawByGroup` are two views of one
 // `rpcDataMap`, so a key present in the first is present in the second — the
 // empty map keeps both passes below total for a miss they cannot see, spelled
 // here rather than once each.
-const NO_REGIONS: ReadonlyMap<number, ChainedPileupData> = new Map()
-function regionsOf(ctx: GroupLayoutContext, key: string) {
-  return ctx.rawByGroup.get(key) ?? NO_REGIONS
+const NO_REGIONS: ReadonlyMap<number, never> = new Map<number, never>()
+function regionsOf<D>({ rawByGroup }: { rawByGroup: ByGroup<D> }, key: string) {
+  return rawByGroup.get(key) ?? NO_REGIONS
 }
 
 // Lay out one group's reads (Y arrays filled + linked-read lines) at a given row
@@ -133,7 +139,7 @@ function layoutOneGroup(
   cap: RowCap,
   layout: LaneLayout,
 ): Map<number, LaidOutPileupData> {
-  const dataMap = regionsOf(ctx, key)
+  const dataMap = regionsOf<WorkerPileupData>(ctx, key)
   const first = dataMap.values().next().value
   if (first === undefined) {
     return new Map()
@@ -144,7 +150,7 @@ function layoutOneGroup(
   if (hit) {
     return hit.out
   }
-  const out = placeOneGroup(ctx, dataMap, cap, layout)
+  const out = placeOneGroup(ctx, key, cap, layout)
   laneMemos.set(first, [
     { ...inputs, regions: [...dataMap], cap, out },
     ...memos
@@ -156,18 +162,27 @@ function layoutOneGroup(
 
 function placeOneGroup(
   ctx: GroupLayoutContext,
-  dataMap: ReadonlyMap<number, ChainedPileupData>,
+  key: string,
   cap: RowCap,
   layout: LaneLayout,
 ): Map<number, LaidOutPileupData> {
   return layout === 'coverageOnly'
-    ? new Map([...dataMap].map(([idx, d]) => [idx, withoutLayout(d)]))
+    ? new Map(
+        [...regionsOf<WorkerPileupData>(ctx, key)].map(([idx, d]) => [
+          idx,
+          withoutLayout(d),
+        ]),
+      )
     : layout === 'oneRow'
-      ? buildCollapsedPileupMap(dataMap)
+      ? buildCollapsedPileupMap(regionsOf<WorkerPileupData>(ctx, key))
       : ctx.unit === 'chain'
-        ? buildLaidOutChainMap({ dataMap, regions: ctx.regions, rowCap: cap })
+        ? buildLaidOutChainMap({
+            dataMap: regionsOf(ctx, key),
+            regions: ctx.regions,
+            rowCap: cap,
+          })
         : buildLaidOutPileupMap({
-            dataMap,
+            dataMap: regionsOf(ctx, key),
             sortColumn: ctx.sortColumn,
             showSoftClips: ctx.showSoftClips,
             regions: ctx.regions,
@@ -185,14 +200,14 @@ function placeOneGroup(
 // the entries holding its old data, which the first-region key alone would
 // keep alive.
 interface LaneMemo {
-  regions: (readonly [number, ChainedPileupData])[]
+  regions: (readonly [number, WorkerPileupData])[]
   settings: string
   layout: LaneLayout
   cap: RowCap
   out: Map<number, LaidOutPileupData>
 }
 const LANE_MEMO_DEPTH = 2
-const laneMemos = new WeakMap<ChainedPileupData, LaneMemo[]>()
+const laneMemos = new WeakMap<WorkerPileupData, LaneMemo[]>()
 
 // Every `ctx` field a lane's placement reads besides its own data, by value:
 // the model rebuilds `regions` and `sortColumn` as new objects on changes that
@@ -223,7 +238,7 @@ function laneMemoHit(
     settings,
     layout,
   }: {
-    dataMap: ReadonlyMap<number, ChainedPileupData>
+    dataMap: ReadonlyMap<number, WorkerPileupData>
     settings: string
     layout: LaneLayout
   },
@@ -245,7 +260,7 @@ function laneMemoHit(
 
 function sameRegions(
   regions: LaneMemo['regions'],
-  dataMap: ReadonlyMap<number, ChainedPileupData>,
+  dataMap: ReadonlyMap<number, WorkerPileupData>,
 ) {
   if (regions.length !== dataMap.size) {
     return false
@@ -407,13 +422,16 @@ export function laneLayoutOf(
 // It matches `groupMaxY(buildLaidOutByGroup(...).get(key))` exactly. No
 // per-lane sizes here: it counts the lane as it lays out unsized.
 function laneRowCount(ctx: GroupLayoutContext, key: string, maxRows: number) {
-  const dataMap = regionsOf(ctx, key)
   return laneLayoutOf(ctx, key, NO_OVERRIDES, NO_KEYS) === 'oneRow'
-    ? collapsedLayoutMaxY(dataMap)
+    ? collapsedLayoutMaxY(regionsOf<WorkerPileupData>(ctx, key))
     : ctx.unit === 'chain'
-      ? chainLayoutMaxY({ dataMap, regions: ctx.regions, maxRows })
+      ? chainLayoutMaxY({
+          dataMap: regionsOf(ctx, key),
+          regions: ctx.regions,
+          maxRows,
+        })
       : pileupLayoutMaxY({
-          dataMap,
+          dataMap: regionsOf(ctx, key),
           sortColumn: ctx.sortColumn,
           showSoftClips: ctx.showSoftClips,
           regions: ctx.regions,

@@ -17,9 +17,8 @@ import {
   stackSecondaryBelow,
   withoutLayout,
 } from '../RenderAlignmentDataRPC/sortLayout.ts'
-import { UNCAPPED, isChainData } from '../RenderAlignmentDataRPC/types.ts'
+import { UNCAPPED } from '../RenderAlignmentDataRPC/types.ts'
 import { screenOrderOf } from '../features/linkedReads/computeOverlay.ts'
-import { emptyOverlapsUploadData } from '../features/overlap/types.ts'
 import {
   OVERLAP_MATES,
   OVERLAP_SEGMENTS,
@@ -29,12 +28,10 @@ import { mergeSortedSpans, subtractSortedSpans } from './spanOverlaps.ts'
 import type { RegionBounds } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import type {
   ChainPileupData,
-  ChainedPileupData,
   LaidOutPileupData,
   RowCap,
   RowCapSource,
 } from '../RenderAlignmentDataRPC/types'
-import type { OverlapsUploadData } from '../features/overlap/types.ts'
 import type { Span } from './spanOverlaps.ts'
 import type { ReadKey } from '@jbrowse/alignments-core'
 
@@ -207,14 +204,12 @@ interface MergedChain {
 // ungrouped iteration would fold that refName twice, each time with a partial
 // span. Few groups (one per refName in view), so this is cheap.
 function chainEntriesByRefName(
-  entries: [number, ChainedPileupData][],
+  entries: [number, ChainPileupData][],
   refNameOf: (idx: number) => string | undefined,
 ) {
   const byRef = new Map<string | undefined, [number, ChainPileupData][]>()
   for (const [idx, data] of entries) {
-    if (isChainData(data)) {
-      getOrCreate(byRef, refNameOf(idx), () => []).push([idx, data])
-    }
+    getOrCreate(byRef, refNameOf(idx), () => []).push([idx, data])
   }
   return byRef
 }
@@ -252,7 +247,7 @@ function chainSvEvidence({
 
 // Negated for a whole-view flip, so its rows mirror the unflipped view's.
 function placementAxis(
-  entries: [number, ChainedPileupData][],
+  entries: [number, ChainPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
 ) {
   const reversedOf = (idx: number) => regions?.get(idx)?.reversed
@@ -276,7 +271,7 @@ function placementAxis(
 // view carried one alignment's distance and packed among the tight ones. See
 // `reach` at the end.
 function mergeChains(
-  entries: [number, ChainedPileupData][],
+  entries: [number, ChainPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
   stackRanks: ReadonlyMap<string, number>,
 ) {
@@ -370,19 +365,17 @@ function mergeChains(
 }
 
 export function readYsFromRowMap(
-  data: ChainedPileupData,
+  data: ChainPileupData,
   rowMap: Map<string, number>,
   subRows?: Uint8Array,
   maxRows = Number.POSITIVE_INFINITY,
 ) {
   const numReads = data.readKeys.length
   const readYs = new Uint16Array(numReads)
-  if (isChainData(data)) {
-    const { readChainIndices, chainNames } = data
-    for (let i = 0; i < numReads; i++) {
-      const base = rowMap.get(chainNames[readChainIndices[i]!]!) ?? 0
-      readYs[i] = base === maxRows ? base : base + (subRows?.[i] ?? 0)
-    }
+  const { readChainIndices, chainNames } = data
+  for (let i = 0; i < numReads; i++) {
+    const base = rowMap.get(chainNames[readChainIndices[i]!]!) ?? 0
+    readYs[i] = base === maxRows ? base : base + (subRows?.[i] ?? 0)
   }
   return readYs
 }
@@ -569,16 +562,13 @@ function foldableReadsByRegion(entries: [number, ChainPileupData][]) {
 // piece per read key however many regions hold a copy, so a molecule sits on
 // the same rows on both sides of a seam and its copies agree.
 function chainSubRows(
-  entries: [number, ChainedPileupData][],
+  entries: [number, ChainPileupData][],
   regions: ReadonlyMap<number, RegionBounds> | undefined,
   minOverlap: number,
 ) {
-  const chainEntries = entries.filter(
-    (entry): entry is [number, ChainPileupData] => isChainData(entry[1]),
-  )
-  const foldReads = foldableReadsByRegion(chainEntries)
+  const foldReads = foldableReadsByRegion(entries)
   const piecesByChain = new Map<string, Map<ReadKey, ChainPiece>>()
-  for (const [idx, data] of chainEntries) {
+  for (const [idx, data] of entries) {
     const refName = regions?.get(idx)?.refName
     const { readPositions, readKeys } = data
     for (const i of foldReads.get(idx)!) {
@@ -618,7 +608,7 @@ function chainSubRows(
   }
   const subRowsByRegion = new Map<number, Uint8Array>()
   if (subRowOf.size > 0) {
-    for (const [idx, data] of chainEntries) {
+    for (const [idx, data] of entries) {
       const subRows = new Uint8Array(data.readKeys.length)
       for (const i of foldReads.get(idx)!) {
         subRows[i] = subRowOf.get(data.readKeys[i]!) ?? 0
@@ -638,7 +628,7 @@ function chainSubRows(
  * runs across them. Without `regions` every region reads as forward.
  */
 export function computeMultiRegionChainLayout(
-  entries: [number, ChainedPileupData][],
+  entries: [number, ChainPileupData][],
   regions?: ReadonlyMap<number, RegionBounds>,
   maxRows = Number.POSITIVE_INFINITY,
   minOverlap = CHAIN_SUBROW_MIN_OVERLAP_BP,
@@ -665,7 +655,7 @@ export function chainLayoutMaxY({
   regions,
   maxRows = Number.POSITIVE_INFINITY,
 }: {
-  dataMap: ReadonlyMap<number, ChainedPileupData>
+  dataMap: ReadonlyMap<number, ChainPileupData>
   regions?: ReadonlyMap<number, RegionBounds>
   maxRows?: number
 }) {
@@ -813,30 +803,15 @@ function chainOverlapsByKind(spans: ReadSpan[], readFlags: ArrayLike<number>) {
   }
 }
 
-interface ChainOverlapsAndIndex extends OverlapsUploadData {
-  chainFlatbush: Flatbush | undefined
-}
-
-function emptyChainOverlapsAndIndex(): ChainOverlapsAndIndex {
-  return {
-    ...emptyOverlapsUploadData(),
-    chainFlatbush: undefined,
-  }
-}
-
 /**
  * A chain region's intra-chain overlap intervals and the Flatbush index of
- * each chain's span on its row, for hit testing. Empty when the input has no
- * chain metadata. The pileup connectors join a chain's reads.
+ * each chain's span on its row, for hit testing. The pileup connectors join a
+ * chain's reads.
  */
 export function buildChainOverlapsAndIndex(
-  data: ChainedPileupData,
+  data: ChainPileupData,
   readYs: Uint16Array,
 ) {
-  if (!isChainData(data)) {
-    return emptyChainOverlapsAndIndex()
-  }
-
   const {
     readChainIndices,
     chainFirstReadIndices,
@@ -876,7 +851,7 @@ export function buildChainOverlapsAndIndex(
 
 // Pileup clone + chain overlap / Flatbush data layered on top.
 function cloneWithChainLayout(
-  data: ChainedPileupData,
+  data: ChainPileupData,
   readYs: Uint16Array,
   maxY: number,
   clippedBy: RowCapSource | undefined,
@@ -899,13 +874,13 @@ export function buildLaidOutChainMap({
   regions,
   rowCap = UNCAPPED,
 }: {
-  dataMap: ReadonlyMap<number, ChainedPileupData>
+  dataMap: ReadonlyMap<number, ChainPileupData>
   regions?: ReadonlyMap<number, RegionBounds>
   // The cap and the policy that set it — see `PileupLayoutArgs.rowCap`.
   rowCap?: RowCap
 }): Map<number, LaidOutPileupData> {
   const out = new Map<number, LaidOutPileupData>()
-  const withReads: [number, ChainedPileupData][] = []
+  const withReads: [number, ChainPileupData][] = []
   for (const [k, v] of dataMap) {
     if (v.readKeys.length === 0) {
       out.set(k, withoutLayout(v))
