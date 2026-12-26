@@ -1,17 +1,12 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import {
+  panelLetters,
+  structureFigure,
+  structurePill,
+} from './proteinFigure.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
-
-function tp53Session() {
-  const session = readSession('tp53_y220c.session.json')
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
-}
 
 // session.views indexes, which residue anchors name. The three cameras are one
 // camera carried through a CA superposition of 2J1X and 9S9O onto 2XWR, so a
@@ -23,66 +18,19 @@ const PANELS = [
   { id: 'protein-TP53-9s9o', view: 3, pill: 'Y220C + REZATAPOPT' },
 ] as const
 
-const molstar = (id: string) =>
-  `[data-testid="view-container-${id}"] [data-testid="protein-view-molstar"]`
-
 export const proteinTp53Y220cSpecs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...structureFigure(PANELS.map(p => p.id)),
     name: 'protein/tp53_y220c',
-    url: tp53Session(),
-    readySelector: `body${PANELS.map(
-      p =>
-        `:has([data-testid="view-container-${p.id}"] [data-testid="protein-view-ready"])`,
-    ).join('')}`,
-    readyTimeout: 300000,
-    hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
-    ],
+    url: savedSessionUrl(
+      UCSC_HG38_CONFIG,
+      readSession('tp53_y220c.session.json'),
+    ),
     viewportWidth: 1800,
     viewportHeight: 1190,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      ...PANELS.map(p => ({
-        type: 'text' as const,
-        text: p.pill,
-        fontSize: 30,
-        maxWidth: 560,
-        anchor: {
-          selector: molstar(p.id),
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 14,
-        dy: 46,
-      })),
-      ...(
-        [
-          ['A', 'lgv-TP53'],
-          ['B', PANELS[0].id],
-          ['C', PANELS[1].id],
-          ['D', PANELS[2].id],
-        ] as const
-      ).map(([text, id]) => ({
-        type: 'circle' as const,
-        text,
-        radius: 16,
-        anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      ...PANELS.map(p => structurePill(p.id, p.pill)),
+      ...panelLetters(['lgv-TP53', ...PANELS.map(p => p.id)]),
       {
         type: 'legend',
         fontSize: 18,

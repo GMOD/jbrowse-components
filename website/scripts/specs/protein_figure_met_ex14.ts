@@ -1,17 +1,8 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import { panelLetters, structureFigure } from './proteinFigure.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
-
-function metEx14Session() {
-  const session = readSession('met_ex14.session.json')
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
-}
 
 // The state the MET exon 14 tutorial's clicks reach from the Protein Browser's
 // gene=MET&structure=3bux link: CCLE reads from demos/metex14 (NCI-H596, no
@@ -22,43 +13,16 @@ const PROTEIN = 'protein-MET-3bux'
 
 export const proteinMetEx14Specs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...structureFigure([PROTEIN], { alignmentPanel: true }),
     name: 'protein/met_ex14',
-    url: metEx14Session(),
-    readySelector: `body:has([data-testid="view-container-${PROTEIN}"] [data-testid="protein-view-ready"])`,
-    readyTimeout: 300000,
-    hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-    ],
+    url: savedSessionUrl(
+      UCSC_HG38_CONFIG,
+      readSession('met_ex14.session.json'),
+    ),
     viewportWidth: 1600,
     viewportHeight: 1125,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      ...(
-        [
-          ['A', 'lgv-MET'],
-          ['B', 'lgv-MET-donor'],
-          ['C', PROTEIN],
-        ] as const
-      ).map(([text, id]) => ({
-        type: 'circle' as const,
-        text,
-        radius: 16,
-        anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      ...panelLetters(['lgv-MET', 'lgv-MET-donor', PROTEIN]),
       {
         type: 'text',
         text: 'Exon 14 skipped',

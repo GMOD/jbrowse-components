@@ -1,87 +1,31 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import {
+  panelLetters,
+  structureFigure,
+  structurePill,
+} from './proteinFigure.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
-function sncaSession() {
-  const session = readSession('snca_e46k.session.json')
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
-}
+const WT = 'protein-SNCA-6cu7'
+const MUT = 'protein-SNCA-6ufr'
+const PILL = { fontSize: 34, dx: 16, dy: 52 }
 
 export const proteinSncaE46kSpecs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...structureFigure([WT, MUT]),
     name: 'protein/snca_e46k',
-    url: sncaSession(),
-    readySelector:
-      'body:has([data-testid="view-container-protein-SNCA-6cu7"] [data-testid="protein-view-ready"]):has([data-testid="view-container-protein-SNCA-6ufr"] [data-testid="protein-view-ready"])',
-    readyTimeout: 300000,
-    hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
-    ],
+    url: savedSessionUrl(
+      UCSC_HG38_CONFIG,
+      readSession('snca_e46k.session.json'),
+    ),
     viewportWidth: 1600,
     viewportHeight: 1200,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      {
-        type: 'text',
-        text: 'WILD TYPE',
-        fontSize: 34,
-        maxWidth: 700,
-        anchor: {
-          selector:
-            '[data-testid="view-container-protein-SNCA-6cu7"] [data-testid="protein-view-molstar"]',
-          alignX: 'left',
-          alignY: 'top',
-        },
-        dx: 16,
-        dy: 52,
-      },
-      {
-        type: 'text',
-        text: 'MUTANT: E46K',
-        fontSize: 34,
-        maxWidth: 700,
-        anchor: {
-          selector:
-            '[data-testid="view-container-protein-SNCA-6ufr"] [data-testid="protein-view-molstar"]',
-          alignX: 'left',
-          alignY: 'top',
-        },
-        dx: 16,
-        dy: 52,
-      },
-      ...(
-        [
-          ['A', 'lgv-SNCA'],
-          ['B', 'protein-SNCA-6cu7'],
-          ['C', 'protein-SNCA-6ufr'],
-        ] as const
-      ).map(([text, id]) => ({
-        type: 'circle' as const,
-        text,
-        radius: 16,
-        anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      structurePill(WT, 'WILD TYPE', PILL),
+      structurePill(MUT, 'MUTANT: E46K', PILL),
+      ...panelLetters(['lgv-SNCA', WT, MUT]),
       {
         type: 'text',
         text: 'Glu46 touches Lys80',

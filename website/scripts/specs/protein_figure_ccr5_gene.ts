@@ -1,9 +1,7 @@
-import { deflateSync } from 'node:zlib'
-
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -12,18 +10,14 @@ import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 // wrote them, and the coordinate map between the two, are demos/ccr5/README.txt.
 const CCR5_CONFIG = 'https://jbrowse.org/demos/ccr5/config.json'
 
-function ccr5GeneSession() {
-  const session = readSession('ccr5_delta32_gene.session.json')
-  return `?config=${CCR5_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
-}
-
 export const proteinCcr5GeneSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'protein/ccr5_delta32_gene',
-    url: ccr5GeneSession(),
+    url: savedSessionUrl(
+      CCR5_CONFIG,
+      readSession('ccr5_delta32_gene.session.json'),
+    ),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 300000,
     viewportWidth: 1800,

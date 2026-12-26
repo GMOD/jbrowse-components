@@ -1,12 +1,17 @@
 import { readFileSync } from 'node:fs'
-import { deflateSync } from 'node:zlib'
 
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession, residueNames } from './protein_variants.ts'
+import {
+  panelLetters,
+  structureFigure,
+  structurePill,
+  viewPane,
+} from './proteinFigure.ts'
+import { residueNames } from './protein_variants.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
-import type { ViewJson } from './protein_variants.ts'
+import type { ViewJson } from './savedSession.ts'
 
 // UniProt Swiss-Prot beta globins, residues 1-30 counting Met, which most
 // entries leave out since they were sequenced as protein. Every one is 146
@@ -283,9 +288,7 @@ function hbbMsaSession() {
     },
     { ...sicklePanel, size: 33 },
   ]
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
+  return savedSessionUrl(UCSC_HG38_CONFIG, session)
 }
 
 const PANELS = [
@@ -298,69 +301,28 @@ const PANELS = [
   { id: 'protein-HBB-2hbs', view: 2, pill: 'WHERE THEY STICK' },
 ] as const
 
-const molstar = (id: string) =>
-  `[data-testid="view-container-${id}"] [data-testid="protein-view-molstar"]`
+const FIGURE = structureFigure(
+  PANELS.map(p => p.id),
+  { msa: true },
+)
 
 export const proteinHbbE6vMsaSpecs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...FIGURE,
     name: 'protein/hbb_e6v_msa',
     url: hbbMsaSession(),
-    readySelector: `body:has([data-testid="msa_canvas"])${PANELS.map(
-      p =>
-        `:has([data-testid="view-container-${p.id}"] [data-testid="protein-view-ready"])`,
-    ).join('')}`,
-    readyTimeout: 300000,
     hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
-      `[data-testid="view-container-${PANELS[1].id}"] [data-testid="protein-view-highlight-labels"]`,
+      ...FIGURE.hideSelectors,
+      `${viewPane(PANELS[1].id)} [data-testid="protein-view-highlight-labels"]`,
       '[data-testid="view-container-msa-HBB"] .MuiPaper-root:has(> button[title="Expand key"])',
     ],
     viewportWidth: VIEW_WIDTH,
     viewportHeight: 1560,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      ...PANELS.map(p => ({
-        type: 'text' as const,
-        text: p.pill,
-        fontSize: 26,
-        maxWidth: 520,
-        anchor: {
-          selector: molstar(p.id),
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 14,
-        dy: 42,
-      })),
-      ...(
-        [
-          ['A', 'lgv-HBB'],
-          ['B', 'msa-HBB'],
-          ['C', PANELS[0].id],
-          ['D', PANELS[1].id],
-          ['E', PANELS[2].id],
-        ] as const
-      ).map(([text, id]) => ({
-        type: 'circle' as const,
-        text,
-        radius: 16,
-        anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      ...PANELS.map(p =>
+        structurePill(p.id, p.pill, { fontSize: 26, maxWidth: 520, dy: 42 }),
+      ),
+      ...panelLetters(['lgv-HBB', 'msa-HBB', ...PANELS.map(p => p.id)]),
       {
         type: 'legend',
         fontSize: 16,

@@ -1,16 +1,14 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
+import { molstarPane, structureFigure, viewPane } from './proteinFigure.ts'
 import {
   GWAS_SUBSET,
   GWAS_SUBSET_TRACK,
-  readSession,
   residueNames,
 } from './protein_variants.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
-import type { ViewJson } from './protein_variants.ts'
+import type { ViewJson } from './savedSession.ts'
 
 // The sickle contact in two colors through all three views: magenta for the
 // plug (codon 6, alignment column 6, Val6) and teal for the pocket on the next
@@ -357,9 +355,7 @@ function pocketSession() {
       ],
     },
   }
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(json),
-  ).toString('base64url')}`
+  return savedSessionUrl(UCSC_HG38_CONFIG, json)
 }
 
 // Callouts read at 8 pt with the figure printed 7 in wide, the size
@@ -371,15 +367,14 @@ const FONT = Math.round((8 * FRAME_WIDTH) / PRINT_PT)
 const OVERVIEW_VIEW = 2
 const CLOSE_UP_VIEW = 3
 
-const molstar = (id: string) =>
-  `[data-testid="view-container-${id}"] [data-testid="protein-view-molstar"]`
+const FIGURE = structureFigure([OVERVIEW_ID, CLOSE_UP_ID], { msa: true })
 
 const pill = (id: string, text: string) => ({
   type: 'text' as const,
   text,
   fontSize: FONT,
   anchor: {
-    selector: molstar(id),
+    selector: molstarPane(id),
     alignX: 'left' as const,
     alignY: 'top' as const,
   },
@@ -463,25 +458,11 @@ const residueLabel = (
 
 export const proteinHbbE6vPocketSpecs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...FIGURE,
     name: 'protein/hbb_e6v_pocket',
     url: pocketSession(),
-    readySelector: `body:has([data-testid="msa_canvas"])${[
-      OVERVIEW_ID,
-      CLOSE_UP_ID,
-    ]
-      .map(
-        id =>
-          `:has([data-testid="view-container-${id}"] [data-testid="protein-view-ready"])`,
-      )
-      .join('')}`,
-    readyTimeout: 300000,
     hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
+      ...FIGURE.hideSelectors,
       '[data-testid="lgv-mini-controls"]',
       '[data-testid="hidden_columns_chip"]',
       `[aria-label="Hide ${HBS} track"]`,
@@ -490,11 +471,6 @@ export const proteinHbbE6vPocketSpecs: ScreenshotSpec[] = [
     ],
     viewportWidth: FRAME_WIDTH,
     viewportHeight: VIEWPORT_HEIGHT,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
       pill(OVERVIEW_ID, 'SICKLE HEMOGLOBINS STICK'),
       pill(CLOSE_UP_ID, 'ZOOMED IN'),
@@ -511,7 +487,7 @@ export const proteinHbbE6vPocketSpecs: ScreenshotSpec[] = [
         fontSize: 20,
         radius: 13,
         anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
+          selector: viewPane(id),
           alignX: 'left' as const,
           alignY: 'top' as const,
         },

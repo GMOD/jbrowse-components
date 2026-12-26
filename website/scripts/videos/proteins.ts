@@ -2,12 +2,10 @@
 // because what it documents is that specific launcher; the other two take the
 // same gene menu on the local build, where the workspace tiling actions and the
 // launch dialog's split button are both readable.
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG, menuCascade } from '../screenshot-spec-helpers.ts'
 import { proteinLaunchFixtures } from '../specs/features.ts'
 import { proteinTourFixtures } from '../specs/msa.ts'
-import { readSession } from '../specs/protein_variants.ts'
+import { readSession, savedSessionUrl } from '../specs/savedSession.ts'
 
 import type { VideoSpec, VideoStep } from '../video-spec-types.ts'
 
@@ -129,9 +127,10 @@ const heroSession = {
     ],
   },
 }
-const HERO_URL = `?config=${encodeURIComponent(UCSC_HG38_CONFIG)}&session=encoded-${deflateSync(
-  JSON.stringify(heroSession),
-).toString('base64url')}`
+const HERO_URL = savedSessionUrl(
+  encodeURIComponent(UCSC_HG38_CONFIG),
+  heroSession,
+)
 
 export const proteinVideos: VideoSpec[] = [
   // Two views rather than three: each gets half the frame, wide enough to read

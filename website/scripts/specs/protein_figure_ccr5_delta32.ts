@@ -1,17 +1,8 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import { molstarPane, panelLetters, structureFigure } from './proteinFigure.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
-
-function ccr5Session() {
-  const session = readSession('ccr5_delta32.session.json')
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
-}
 
 // The reads are slices of the 1000 Genomes 30x CRAMs, cut by
 // scripts/build_1000g_tutorial_slices.sh:
@@ -27,52 +18,18 @@ function ccr5Session() {
 // (chain G) in B is a cartoon mark of its own color.
 const PANELS = ['protein-CCR5-6meo', 'protein-CCR5-v3'] as const
 
-const molstar = (id: string) =>
-  `[data-testid="view-container-${id}"] [data-testid="protein-view-molstar"]`
-
 export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
   {
-    mode: 'url',
+    ...structureFigure([...PANELS]),
     name: 'protein/ccr5_delta32',
-    url: ccr5Session(),
-    readySelector: `body${PANELS.map(
-      id =>
-        `:has([data-testid="view-container-${id}"] [data-testid="protein-view-ready"])`,
-    ).join('')}`,
-    readyTimeout: 300000,
-    hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
-    ],
+    url: savedSessionUrl(
+      UCSC_HG38_CONFIG,
+      readSession('ccr5_delta32.session.json'),
+    ),
     viewportWidth: 1800,
     viewportHeight: 1928,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      ...(
-        [
-          ['A', 'lgv-CCR5'],
-          ['B', PANELS[0]],
-          ['C', PANELS[1]],
-        ] as const
-      ).map(([text, id]) => ({
-        type: 'circle' as const,
-        text,
-        radius: 16,
-        anchor: {
-          selector: `[data-testid="view-container-${id}"]`,
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      ...panelLetters(['lgv-CCR5', ...PANELS]),
       {
         type: 'legend',
         fontSize: 20,
@@ -82,7 +39,7 @@ export const proteinCcr5Delta32Specs: ScreenshotSpec[] = [
           { label: 'HIV gp120', color: '#2e9e6b' },
         ],
         anchor: {
-          selector: molstar(PANELS[0]),
+          selector: molstarPane(PANELS[0]),
           alignX: 'left',
           alignY: 'top',
         },

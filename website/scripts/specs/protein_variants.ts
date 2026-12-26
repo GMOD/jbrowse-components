@@ -1,16 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
 import { PARK_CURSOR } from '../screenshot-spec-types.ts'
 import { pageTrack } from './pageTrack.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type {
   Annotation,
   ScreenshotSpec,
   SessionUrlSpec,
 } from '../screenshot-spec-types.ts'
+import type { SessionJson, ViewJson } from './savedSession.ts'
 
 // Captions name a direction; these numbers, read off the tracks' files, back it:
 //   HBB rs334 (codon 7 GAG>GTG): 182 het, 1 hom of 3,202 genomes; rs713040
@@ -23,32 +21,6 @@ import type {
 //   AlphaFold pLDDT 57.6 there.
 
 const MAPPED_CHAIN = { color: { field: 'mappedChain' } }
-
-export interface ViewJson {
-  [key: string]: unknown
-}
-
-interface LayoutPanel {
-  id: string
-  size: number
-  activeTabId: string
-  tabs: { id: string; viewIds: string[] }[]
-}
-
-export interface SessionJson {
-  layout?: { children: LayoutPanel[] }
-  useWorkspaces?: boolean
-  activePanelId?: string
-  views: ViewJson[]
-  sessionTracks?: object[]
-  highlights?: object[]
-}
-
-export function readSession(file: string): SessionJson {
-  return JSON.parse(
-    readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'),
-  )
-}
 
 export function residueNames({
   marked,
@@ -82,14 +54,7 @@ interface SessionOptions {
   sessionTracks?: object[]
   msaHeight?: number
   domains?: boolean
-  legend?: boolean
-  turnedOff?: string[]
-  proteinColor?: object
-  hideTracks?: string[]
-  pairStructure?: object
-  pairColor?: object
   highlights?: object[]
-  msaReference?: string
   // keep the genome view alone, for a step that changes only its tracks
   genomeOnly?: boolean
 }
@@ -105,13 +70,7 @@ function linkedSession(
     sessionTracks = [],
     msaHeight = 560,
     domains = false,
-    turnedOff = [],
-    proteinColor,
-    hideTracks = [],
-    pairStructure,
-    pairColor,
     highlights,
-    msaReference,
     genomeOnly = false,
   }: SessionOptions,
 ) {
@@ -124,47 +83,11 @@ function linkedSession(
   msa.displayName = msaName
   msa.showDomains = domains
   msa.region = region
-  if (msaReference) {
-    msa.relativeTo = msaReference
-  }
-  if (turnedOff.length > 0) {
-    msa.turnedOffFeatures = Object.fromEntries(turnedOff.map(a => [a, true]))
-  }
   protein.height = 780
-  if (proteinColor) {
-    protein.encoding = { color: proteinColor }
-  }
   if (domains) {
     lgv.translation = { frame: false }
     msa.domainsOnGenome = true
     protein.encoding = { color: { field: 'alignmentDomain' } }
-  }
-  if (hideTracks.length > 0) {
-    msa.turnedOffTracks = {
-      ...(msa.turnedOffTracks as object | undefined),
-      ...Object.fromEntries(hideTracks.map(t => [t, true])),
-    }
-  }
-  if (pairStructure) {
-    const pair = structuredClone(protein)
-    pair.id = `${protein.id as string}-pair`
-    pair.structures = (protein.structures as object[]).map(st => ({
-      ...st,
-      ...pairStructure,
-    }))
-    if (pairColor) {
-      pair.encoding = { color: pairColor }
-    }
-    session.views.push(pair)
-    const [left, right] = session.layout!.children as [LayoutPanel, LayoutPanel]
-    left.size = 34
-    right.size = 33
-    session.layout!.children.push({
-      id: 'panel-right-pair',
-      size: 33,
-      activeTabId: 'tab-right-pair',
-      tabs: [{ id: 'tab-right-pair', viewIds: [pair.id as string] }],
-    })
   }
   session.sessionTracks = sessionTracks
   if (highlights) {
@@ -176,9 +99,7 @@ function linkedSession(
     delete session.useWorkspaces
     delete session.activePanelId
   }
-  return `?config=${encodeURIComponent(config)}&session=encoded-${deflateSync(
-    JSON.stringify(session),
-  ).toString('base64url')}`
+  return savedSessionUrl(encodeURIComponent(config), session)
 }
 
 const READY = {
@@ -296,36 +217,22 @@ const E6V = {
 }
 
 function hbbSession({
-  msaEnd = 31,
-  assembly,
-  pdbId,
   e6vBand = true,
   ...options
 }: Partial<SessionOptions> &
   Pick<SessionOptions, 'tracks'> & {
-    msaEnd?: number
-    assembly?: string
-    pdbId?: string
     // the E6V band; its tint over the genotype matrix turns blue cells teal
     e6vBand?: boolean
   }) {
   const session = structuredClone(HBB_SESSION)
   session.highlights = e6vBand ? [E6V] : []
   session.views[1]!.relativeTo = 'human_query'
-  const protein = session.views[2]!
-  protein.encoding = MAPPED_CHAIN
-  if (assembly || pdbId) {
-    protein.structures = (protein.structures as object[]).map(s => ({
-      ...s,
-      ...(assembly ? { assembly } : {}),
-      ...(pdbId ? { pdbId } : {}),
-    }))
-  }
+  session.views[2]!.encoding = MAPPED_CHAIN
   return linkedSession(
     session,
     decodeURIComponent(UCSC_HG38_CONFIG),
     'HBB orthologs',
-    { row: 'human_query', start: 1, end: msaEnd },
+    { row: 'human_query', start: 1, end: 31 },
     { loc: HBB_CODON_7, ...options },
   )
 }
@@ -430,7 +337,7 @@ function hotspotSession(
   const session = structuredClone(base)
   const [, msa, protein] = session.views as [ViewJson, ViewJson, ViewJson]
   msa.relativeTo = 'human_query'
-  if (options.domains && !options.legend) {
+  if (options.domains) {
     msa.showDomainLegend = false
   }
   protein.encoding = MAPPED_CHAIN
@@ -457,19 +364,14 @@ function hoverCodon(loc: string) {
   ]
 }
 
-// `grow` adds px to the domain track so every site's row shows.
 const domainTrackTestid = (gene: string) =>
   `trackRenderingContainer-lgv-${gene}-msaview-domains-msa-${gene}`
 
 const domainTrackReady = (gene: string) =>
   `:has([data-testid="${domainTrackTestid(gene)}"])`
 
-function domainFigure(
-  gene: string,
-  codon: string,
-  grow = 0,
-  keepLegend = false,
-) {
+// `grow` adds px to the domain track so every site's row shows.
+function domainFigure(gene: string, codon: string, grow: number) {
   const testid = domainTrackTestid(gene)
   const handle = {
     selector: `[data-testid="${testid}"]`,
@@ -485,24 +387,13 @@ function domainFigure(
     ...READY,
     readySelector: `${READY.readySelector}${domainTrackReady(gene)}`,
     viewportWidth: 2300,
-    ...(keepLegend
-      ? {}
-      : {
-          clicksChange:
-            grow > 0
-              ? "close the domain track's legend and grow the track"
-              : "close the domain track's legend",
-        }),
+    clicksChange: "close the domain track's legend and grow the track",
     actions: [
-      ...(keepLegend
-        ? []
-        : [
-            {
-              type: 'click' as const,
-              selector: `[data-track-overlay-slot]:has([data-testid="${testid}"]) [aria-label="Hide legend"]`,
-            },
-          ]),
-      ...(grow > 0 ? [resize] : []),
+      {
+        type: 'click' as const,
+        selector: `[data-track-overlay-slot]:has([data-testid="${testid}"]) [aria-label="Hide legend"]`,
+      },
+      resize,
       { type: 'waitForAppSettled' as const },
       ...hoverCodon(codon),
     ],

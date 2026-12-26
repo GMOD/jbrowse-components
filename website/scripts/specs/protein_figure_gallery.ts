@@ -1,8 +1,11 @@
-import { deflateSync } from 'node:zlib'
-
 import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
-import { PARK_CURSOR } from '../screenshot-spec-types.ts'
-import { readSession } from './protein_variants.ts'
+import {
+  molstarPane,
+  panelLetters,
+  structureFigure,
+  structurePill,
+} from './proteinFigure.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -19,16 +22,6 @@ import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 //   Funk 2025 scan, codon 273: 5 of its 6 missense changes score above 0.
 // The GWAS tracks' top rows: rs429358 (APOE C112R, ε4), -log10 p 917, and
 // rs6025 (F5 R506Q, Leiden), 249.
-
-function galleryUrl(file: string) {
-  return `?config=${UCSC_HG38_CONFIG}&session=encoded-${deflateSync(
-    JSON.stringify(readSession(file)),
-  ).toString('base64url')}`
-}
-
-const container = (id: string) => `[data-testid="view-container-${id}"]`
-const molstar = (id: string) =>
-  `${container(id)} [data-testid="protein-view-molstar"]`
 
 function gallerySpec({
   name,
@@ -47,55 +40,17 @@ function gallerySpec({
   hide?: string[]
   annotations: Annotation[]
 }): ScreenshotSpec {
+  const figure = structureFigure(panels.map(p => p.id))
   return {
-    mode: 'url',
+    ...figure,
     name: `protein/${name}`,
-    url: galleryUrl(`${name}.session.json`),
-    readySelector: `body${panels
-      .map(p => `:has(${container(p.id)} [data-testid="protein-view-ready"])`)
-      .join('')}`,
-    readyTimeout: 300000,
-    hideSelectors: [
-      '.msp-viewport-controls',
-      '.msp-viewport-top-left-controls',
-      '.msp-background-tasks',
-      '.msp-highlight-info',
-      '[data-testid="header-alignment-quality"]',
-      ...hide,
-    ],
+    url: savedSessionUrl(UCSC_HG38_CONFIG, readSession(`${name}.session.json`)),
+    hideSelectors: [...figure.hideSelectors, ...hide],
     viewportWidth,
     viewportHeight,
-    actions: [
-      { type: 'waitForAppSettled' },
-      PARK_CURSOR,
-      { type: 'delay', ms: 800 },
-    ],
     annotations: [
-      ...panels.map(p => ({
-        type: 'text' as const,
-        text: p.pill,
-        fontSize: 30,
-        maxWidth: 700,
-        anchor: {
-          selector: molstar(p.id),
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 14,
-        dy: 46,
-      })),
-      ...[lgv, ...panels.map(p => p.id)].map((id, i) => ({
-        type: 'circle' as const,
-        text: 'ABC'[i]!,
-        radius: 16,
-        anchor: {
-          selector: container(id),
-          alignX: 'left' as const,
-          alignY: 'top' as const,
-        },
-        dx: 18,
-        dy: 16,
-      })),
+      ...panels.map(p => structurePill(p.id, p.pill)),
+      ...panelLetters([lgv, ...panels.map(p => p.id)]),
       ...annotations,
     ],
   }
@@ -159,13 +114,13 @@ export const proteinGallerySpecs: ScreenshotSpec[] = [
       // half hidden by the backbone), so the callouts carry the distances.
       callout(
         'Arg273 N → DNA: 2.9 Å',
-        { selector: molstar('protein-TP53-5mg7'), dx: -20, dy: 20 },
+        { selector: molstarPane('protein-TP53-5mg7'), dx: -20, dy: 20 },
         20,
         215,
       ),
       callout(
         'His273 N → DNA: 3.9 Å',
-        { selector: molstar('protein-TP53-7b49'), dx: -20, dy: 20 },
+        { selector: molstarPane('protein-TP53-7b49'), dx: -20, dy: 20 },
         60,
         215,
       ),

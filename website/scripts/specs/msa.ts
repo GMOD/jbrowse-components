@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { deflateSync } from 'node:zlib'
-
 import {
   UCSC_HG38_CONFIG,
   menuCascade,
   sessionSpec,
 } from '../screenshot-spec-helpers.ts'
+import { readSession, savedSessionUrl } from './savedSession.ts'
 
 import type {
   Annotation,
@@ -115,20 +112,13 @@ export const proteinTourFixtures = {
 // AlphaMissense, its structure grown to the window's height so the right-hand
 // column has no blank under it.
 const PROTEIN_BROWSER_TP53 = (() => {
-  const session = JSON.parse(
-    readFileSync(
-      fileURLToPath(
-        new URL('protein_browser_tp53.session.json', import.meta.url),
-      ),
-      'utf8',
-    ),
-  ) as { views: { type: string; height?: number }[] }
+  const session = readSession('protein_browser_tp53.session.json')
   for (const view of session.views) {
     if (view.type === 'ProteinView') {
       view.height = 1030
     }
   }
-  return deflateSync(JSON.stringify(session)).toString('base64url')
+  return savedSessionUrl(UCSC_HG38_CONFIG, session)
 })()
 
 const PROTEIN_BROWSER_PAGE =
@@ -160,7 +150,7 @@ export const msaSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'protein/protein_browser_tp53',
-    url: `?config=${UCSC_HG38_CONFIG}&session=encoded-${PROTEIN_BROWSER_TP53}`,
+    url: PROTEIN_BROWSER_TP53,
     readySelector:
       'body:has([data-testid="protein-view-ready"]):has([data-testid="msa_canvas"])',
     readyTimeout: 300000,

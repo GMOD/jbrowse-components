@@ -2,7 +2,7 @@
 // without callouts and with callouts sized to a printed point size at that
 // width. NIH accepts figure text under 11 pt only if it reads at 100%. The
 // renewal's captions name panels by position, so the panel letters go.
-import { deflateSync, inflateSync } from 'node:zlib'
+import { inflateSync } from 'node:zlib'
 
 import {
   OVERVIEW_LEVEL_HEIGHT,
@@ -12,13 +12,14 @@ import {
 import { SCREEN_PRINT, readEvidenceSpecs } from './paper-sv-reads.ts'
 import { proteinTp53Y220cSpecs } from './protein_figure_tp53_y220c.ts'
 import { HBB_1000G_THREE_VIEWS } from './protein_variants.ts'
+import { encodedSession } from './savedSession.ts'
 
 import type {
   Annotation,
   AnnotationAnchor,
   ScreenshotSpec,
 } from '../screenshot-spec-types.ts'
-import type { SessionJson, ViewJson } from './protein_variants.ts'
+import type { SessionJson, ViewJson } from './savedSession.ts'
 
 const SIZES = [6, 8]
 
@@ -104,7 +105,7 @@ function editSession(url: string, edit: (session: SessionJson) => void) {
     inflateSync(Buffer.from(encoded, 'base64url')).toString(),
   ) as SessionJson
   edit(session)
-  return `${head}&session=encoded-${deflateSync(JSON.stringify(session)).toString('base64url')}`
+  return `${head}&session=${encodedSession(session)}`
 }
 
 const KG = 'kgp3202_chr11_snv'
