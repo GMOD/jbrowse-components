@@ -290,7 +290,7 @@ them, under a records band at `records.height`, or unset at its default up
 to its share of the track, which is the display's band wherever the
 records in view stack that high; and `warnings`, the samples file's, then
 the display's notices on its rows' banding and narrowing, such as a
-`rows.kept` naming no sample. With
+`rows.kept` naming no sample, and on a `filter` field no variant carries. With
 `genotypes.reference.show` off, the default, a
 reference call draws no cell, and `rowBackground` is the reference call's
 color, standing in for every one; on, `rowBackground` is `''`. With

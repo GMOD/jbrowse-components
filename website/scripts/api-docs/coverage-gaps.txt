@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1212)
+# model members with no description (1209)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -1212,8 +1212,6 @@ TrackHeightMixin.setHeight
 TrackHeightMixin.setHostHeight
 TrackHeightMixin.setScrollTop
 TrackMenuSessionMixin.getTrackActionMenuItems
-TracksManagerSessionMixin.deleteTrackConf
-TracksManagerSessionMixin.tracks
 TreeSidebarMixin.hoveredTreeNode
 TreeSidebarMixin.mouseoverCanvas
 TreeSidebarMixin.setClusterRegion
@@ -1242,11 +1240,9 @@ WebSessionConnectionsMixin.sessionConnections
 WebSessionManagementMixin.activateSession
 WebSessionManagementMixin.deleteSavedSession
 WebSessionManagementMixin.deleteSavedSessions
-WebSessionManagementMixin.openSessionCopy
 WebSessionManagementMixin.renameSavedSession
 WebSessionManagementMixin.savedSessionMetadata
 WebSessionManagementMixin.setSavedSessionFavorite
-WiggleScoreConfigMixin.scoreAxisLabel
 WorkspaceLayoutMixin.activePanelId
 WorkspaceLayoutMixin.addViewToTab
 WorkspaceLayoutMixin.findTab
@@ -1262,6 +1258,7 @@ WorkspaceLayoutMixin.setActiveTab
 WorkspaceLayoutMixin.setSizes
 WorkspaceLayoutMixin.tabContainingView
 WorkspaceLayoutMixin.tabs
+YFieldConfigMixin.scoreAxisLabel
 
 # members the structural pass cannot see (0)
 # fix: add #getter/#method/#action to the local declaration the shorthand returns

@@ -233,6 +233,8 @@ function alignmentTables(
   junctionLegendTitle: string
   interbaseLegend: { label: string[]; color: string[] }
   interbaseLegendTitle: string
+  markLegend: { label: string[]; color: string[] }
+  markLegendTitle: string
   junctions: {
     start: number[]
     end: number[]

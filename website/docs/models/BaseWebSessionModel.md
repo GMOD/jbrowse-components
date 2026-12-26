@@ -50,9 +50,9 @@ From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="property
 | <span id="volatile-pendingfilehandleids">**pendingFileHandleIds**</span><br><code>string[]</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>13 inherited volatiles from 5 models</summary>
+<summary>14 inherited volatiles from 5 models</summary>
 
-From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="volatile-editabletrackconfigs">[`editableTrackConfigs`](../sessiontracksmanagersessionmixin#volatile-editabletrackconfigs)</span>, <span id="volatile-pendingtracksaves">[`pendingTrackSaves`](../sessiontracksmanagersessionmixin#volatile-pendingtracksaves)</span>
+From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="volatile-editabletrackconfigs">[`editableTrackConfigs`](../sessiontracksmanagersessionmixin#volatile-editabletrackconfigs)</span>, <span id="volatile-pendingtracksaves">[`pendingTrackSaves`](../sessiontracksmanagersessionmixin#volatile-pendingtracksaves)</span>, <span id="volatile-tracksources">[`trackSources`](../sessiontracksmanagersessionmixin#volatile-tracksources)</span>
 
 From [BaseSessionModel](../basesessionmodel): <span id="volatile-selection">[`selection`](../basesessionmodel#volatile-selection)</span>, <span id="volatile-selectiontrackid">[`selectionTrackId`](../basesessionmodel#volatile-selectiontrackid)</span>, <span id="volatile-hovered">[`hovered`](../basesessionmodel#volatile-hovered)</span>, <span id="volatile-queueofdialogs">[`queueOfDialogs`](../basesessionmodel#volatile-queueofdialogs)</span>, <span id="volatile-preferencesoverrides">[`preferencesOverrides`](../basesessionmodel#volatile-preferencesoverrides)</span>
 
@@ -74,7 +74,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 | <span id="getter-trustsconfigthemes">**trustsConfigThemes**</span><br><code>boolean</code> | the page that mounts the app wrote its config |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>45 inherited getters from 11 models</summary>
+<summary>45 inherited getters from 10 models</summary>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="getter-connections">[`connections`](../websessionconnectionsmixin#getter-connections)</span>
 
@@ -84,9 +84,7 @@ From [AppSessionMixin](../appsessionmixin): <span id="getter-version">[`version`
 
 From [AssembliesMixin](../assembliesmixin): <span id="getter-takenassemblynames">[`takenAssemblyNames`](../assembliesmixin#getter-takenassemblynames)</span>, <span id="getter-assemblies">[`assemblies`](../assembliesmixin#getter-assemblies)</span>, <span id="getter-assemblynames">[`assemblyNames`](../assembliesmixin#getter-assemblynames)</span>
 
-From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="getter-trackbasesbyid">[`trackBasesById`](../sessiontracksmanagersessionmixin#getter-trackbasesbyid)</span>, <span id="getter-tracks">[`tracks`](../sessiontracksmanagersessionmixin#getter-tracks)</span>, <span id="getter-promotabletrackids">[`promotableTrackIds`](../sessiontracksmanagersessionmixin#getter-promotabletrackids)</span>
-
-From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="getter-trackcatalog">[`trackCatalog`](../tracksmanagersessionmixin#getter-trackcatalog)</span>
+From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="getter-trackbasesbyid">[`trackBasesById`](../sessiontracksmanagersessionmixin#getter-trackbasesbyid)</span>, <span id="getter-tracks">[`tracks`](../sessiontracksmanagersessionmixin#getter-tracks)</span>, <span id="getter-trackcatalog">[`trackCatalog`](../sessiontracksmanagersessionmixin#getter-trackcatalog)</span>, <span id="getter-promotabletrackids">[`promotableTrackIds`](../sessiontracksmanagersessionmixin#getter-promotabletrackids)</span>
 
 From [BaseSessionModel](../basesessionmodel): <span id="getter-highlightsvisible">[`highlightsVisible`](../basesessionmodel#getter-highlightsvisible)</span>, <span id="getter-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#getter-highlightlabelsvisible)</span>, <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
 
@@ -109,7 +107,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="getter-c
 | <span id="method-gettrackactions">**getTrackActions**</span><br><code>(config: AnyTrackConfig, view?: TrackActionView) =&gt; MenuItem[]</code> | raw track actions (Settings, Copy, Delete) without submenu wrapper |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>28 inherited methods from 9 models</summary>
+<summary>28 inherited methods from 8 models</summary>
 
 From [TrackMenuItemsSessionMixin](../trackmenuitemssessionmixin): <span id="method-gettracklistmenuitems">[`getTrackListMenuItems`](../trackmenuitemssessionmixin#method-gettracklistmenuitems)</span>, <span id="method-gettrackactionmenuitems">[`getTrackActionMenuItems`](../trackmenuitemssessionmixin#method-gettrackactionmenuitems)</span>
 
@@ -121,9 +119,7 @@ From [AppSessionMixin](../appsessionmixin): <span id="method-menus">[`menus`](..
 
 From [AssembliesMixin](../assembliesmixin): <span id="method-findassemblyconf">[`findAssemblyConf`](../assembliesmixin#method-findassemblyconf)</span>, <span id="method-caneditassembly">[`canEditAssembly`](../assembliesmixin#method-caneditassembly)</span>
 
-From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="method-withtrackedits">[`withTrackEdits`](../sessiontracksmanagersessionmixin#method-withtrackedits)</span>, <span id="method-withsequenceedits">[`withSequenceEdits`](../sessiontracksmanagersessionmixin#method-withsequenceedits)</span>, <span id="method-basetrackconfig">[`baseTrackConfig`](../sessiontracksmanagersessionmixin#method-basetrackconfig)</span>, <span id="method-geteditabletrackconfig">[`getEditableTrackConfig`](../sessiontracksmanagersessionmixin#method-geteditabletrackconfig)</span>, <span id="method-gettrackconfigchanges">[`getTrackConfigChanges`](../sessiontracksmanagersessionmixin#method-gettrackconfigchanges)</span>, <span id="method-istrackoverride">[`isTrackOverride`](../sessiontracksmanagersessionmixin#method-istrackoverride)</span>
-
-From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="method-canonicaltrackid">[`canonicalTrackId`](../tracksmanagersessionmixin#method-canonicaltrackid)</span>, <span id="method-gettrackbyid">[`getTrackById`](../tracksmanagersessionmixin#method-gettrackbyid)</span>, <span id="method-assemblysequencebyid">[`assemblySequenceById`](../tracksmanagersessionmixin#method-assemblysequencebyid)</span>, <span id="method-trackbasebyid">[`trackBaseById`](../tracksmanagersessionmixin#method-trackbasebyid)</span>, <span id="method-gettracksbyid">[`getTracksById`](../tracksmanagersessionmixin#method-gettracksbyid)</span>
+From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="method-canonicaltrackid">[`canonicalTrackId`](../sessiontracksmanagersessionmixin#method-canonicaltrackid)</span>, <span id="method-assemblysequencebyid">[`assemblySequenceById`](../sessiontracksmanagersessionmixin#method-assemblysequencebyid)</span>, <span id="method-trackbasebyid">[`trackBaseById`](../sessiontracksmanagersessionmixin#method-trackbasebyid)</span>, <span id="method-withtrackedits">[`withTrackEdits`](../sessiontracksmanagersessionmixin#method-withtrackedits)</span>, <span id="method-withsequenceedits">[`withSequenceEdits`](../sessiontracksmanagersessionmixin#method-withsequenceedits)</span>, <span id="method-basetrackconfig">[`baseTrackConfig`](../sessiontracksmanagersessionmixin#method-basetrackconfig)</span>, <span id="method-gettrackconfigchanges">[`getTrackConfigChanges`](../sessiontracksmanagersessionmixin#method-gettrackconfigchanges)</span>, <span id="method-gettrackbyid">[`getTrackById`](../sessiontracksmanagersessionmixin#method-gettrackbyid)</span>, <span id="method-gettracksbyid">[`getTracksById`](../sessiontracksmanagersessionmixin#method-gettracksbyid)</span>, <span id="method-istrackoverride">[`isTrackOverride`](../sessiontracksmanagersessionmixin#method-istrackoverride)</span>, <span id="method-geteditabletrackconfig">[`getEditableTrackConfig`](../sessiontracksmanagersessionmixin#method-geteditabletrackconfig)</span>
 
 From [BaseSessionModel](../basesessionmodel): <span id="method-getpreferencedefault">[`getPreferenceDefault`](../basesessionmodel#method-getpreferencedefault)</span>, <span id="method-getpreference">[`getPreference`](../basesessionmodel#method-getpreference)</span>, <span id="method-getpreferencechanges">[`getPreferenceChanges`](../basesessionmodel#method-getpreferencechanges)</span>
 
@@ -138,10 +134,10 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="method-a
 | --- | --- |
 | <span id="action-addassemblyconf">**addAssemblyConf**</span><br><code>(conf: AnyConfiguration) =&gt; void</code> |  |
 | <span id="action-addsessionplugin">**addSessionPlugin**</span><br><code>(plugin: PluginDefinition &amp; { name: string; }) =&gt; void</code> |  |
+| <span id="action-opensessioncopy">**openSessionCopy**</span><br><code>(snapshot: Record&lt;string, unknown&gt;) =&gt; Promise&lt;void&gt;</code> | Opens a session file in place of this session, which the root offers back |
 | <span id="action-removesessionplugin">**removeSessionPlugin**</span><br><code>(pluginDefinition: PluginDefinition) =&gt; void</code> | asks for the whole-app reload only when a plugin the loader took from the session list came from the entry or from the definition passed, which a session opened since the load may not list; removing one that did not load changes nothing until the next load |
 | <span id="action-setsession">**setSession**</span><br><code>(sessionSnapshot: Record&lt;string, unknown&gt;) =&gt; void</code> |  |
 | <span id="action-setpendingfilehandleids">**setPendingFileHandleIds**</span><br><code>(ids: string[]) =&gt; void</code> |  |
-| <span id="action-opensessioncopy">**openSessionCopy**</span><br><code>(snapshot: Record&lt;string, unknown&gt;) =&gt; Promise&lt;void&gt;</code> | Opens a session file in place of this session, which the root offers back |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>115 inherited actions from 12 models</summary>

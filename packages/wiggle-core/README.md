@@ -213,7 +213,7 @@ interface ScoreSpan {
 
 ### ungroupedAutoscaleViews
 
-What a static host answers `ScoreAxisMixin` for its group: none, whatever
+What a static host answers `ScoreScaleMixin` for its group: none, whatever
 `scale.share` names, since it stands in no view and has no peers to union with,
 so its axis autoscales over its own range alone.
 
