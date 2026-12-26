@@ -72,8 +72,6 @@ export type {
   SessionWithSessionTracksType,
   SessionWithThemes,
   SessionWithThemesType,
-  SessionWithTracks,
-  SessionWithTracksType,
   ThemeModeSelection,
   TrackSnapshot,
 } from './Session/index.ts'

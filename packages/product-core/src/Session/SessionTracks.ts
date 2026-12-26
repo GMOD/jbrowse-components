@@ -10,8 +10,11 @@ import {
   expandLooseTrackConfig,
   getConfAssemblyNamesOrNone,
   getTrackName,
+  trackCatalog,
+  trackCatalogEntry,
 } from '@jbrowse/core/util/tracks'
 import {
+  addDisposer,
   applySnapshot,
   getParent,
   getSnapshot,
@@ -22,13 +25,15 @@ import {
   onPatch,
   types,
 } from '@jbrowse/mobx-state-tree'
-import { compareStructural, computed } from 'mobx'
+import { autorun, compareStructural, computed } from 'mobx'
 
+import { BaseSessionModel } from './BaseSession.ts'
 import { isSessionWithConnections } from './Connections.ts'
-import { TracksManagerSessionMixin } from './Tracks.ts'
+import { ReferenceManagementSessionMixin } from './ReferenceManagement.ts'
 import { displayForms, hydratedTrackForm } from './hydratedForms.ts'
 import { assertNotReaddedDifferently } from './readdedTrackConf.ts'
 import { assertTrackConfOutlivesItsAssemblies } from './temporaryAssemblyTracks.ts'
+import { baseTracks, sessionEntries, trackSources } from './trackSources.ts'
 
 import type { ConnectionTrackConfigEntry } from './Connections.ts'
 import type { ReferringNode } from './ReferenceManagement.ts'
@@ -64,16 +69,6 @@ export interface PlainTrackConfig {
 export interface EditableTrackConfig {
   node: IAnyStateTreeNode
   source: unknown
-}
-
-function baseTracks(self: {
-  jbrowse: { tracks: TrackConfigEntry[] }
-}): TrackConfigEntry[] {
-  return self.jbrowse.tracks
-}
-
-function sessionEntries(self: { sessionTracks: IAnyStateTreeNode }) {
-  return getSnapshot<TrackConfigEntry[]>(self.sessionTracks)
 }
 
 // Not a key count: every delta keeps its trackId, and one can hold nothing but
@@ -180,8 +175,9 @@ function perIdComputed<T>(derive: (trackId: string) => T) {
 
 /**
  * #stateModel SessionTracksManagerSessionMixin
- * Adds session tracks to a session, and stores the user's edits to any track
- * as a delta against its base config.
+ * Adds tracks to a session: looking one up by trackId among its own tracks,
+ * the config's, assembly sequences and connection tracks, adding one, and
+ * storing the user's edits to any of them as a delta against its base config.
  */
 export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
   // A base is the raw config-file object — shorthand `uri`, no display stubs —
@@ -205,8 +201,12 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
   function mergedOver(plainBase: TrackConfigEntry, delta: PlainTrackConfig) {
     return mergeTrackConfig(plainBase, delta, forms)
   }
-  return TracksManagerSessionMixin(pluginManager)
-    .named('SessionTracksManagerSessionMixin')
+  return types
+    .compose(
+      'SessionTracksManagerSessionMixin',
+      BaseSessionModel(pluginManager),
+      ReferenceManagementSessionMixin(pluginManager),
+    )
     .props({
       /**
        * #property
@@ -267,7 +267,25 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
        */
       pendingTrackSaves: new Map<() => void, ReturnType<typeof setTimeout>>(),
     }))
+    .volatile(self => ({
+      /**
+       * The indexes behind the lookups below, each cached while observed.
+       */
+      trackSources: trackSources(self),
+    }))
     .views(self => {
+      const { sequencesById, connectionBasesById, baseIndex, trackIdsByAlias } =
+        self.trackSources
+      // A session or config track wins over a hub track of the same id
+      function trackBaseById(id: string): TrackConfigEntry | undefined {
+        return baseIndex.get().byId.get(id) ?? connectionBasesById.get().get(id)
+      }
+      // Reads the id indexes only, which no settings edit rebuilds
+      function canonicalTrackId(id: string) {
+        return id in sequencesById.get() || trackBaseById(id)
+          ? id
+          : (trackIdsByAlias.get().get(id) ?? id)
+      }
       // Memoize merged configs per (base object, delta value) pair so the tracks
       // getter returns stable object identity across unrelated recomputes. A
       // fresh merged object each time would rehydrate a new MST node in
@@ -296,106 +314,20 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         mergeCache.set(base, { delta, merged })
         return merged
       }
-      // The bases in `tracks` order, each id's base and each id's position.
-      // A config.json that repeats an id resolves to its last entry.
-      const trackBaseIndex = computed(
-        () => {
-          const entries = sessionEntries(self)
-          const sessionIds = new Set(entries.map(t => t.trackId))
-          const list = [
-            ...entries,
-            ...baseTracks(self).filter(t => !sessionIds.has(t.trackId)),
-          ]
-          const byId = new Map<string, TrackConfigEntry>()
-          const at = new Map<string, number>()
-          for (let i = 0; i < list.length; i++) {
-            const { trackId } = list[i]!
-            byId.set(trackId, list[i]!)
-            at.set(trackId, i)
-          }
-          return { list, byId, at }
-        },
-        { name: 'trackBaseIndex' },
-      )
       // A write replaces the whole delta map but keeps every other id's delta
       // by identity, so reading one id's through its own computed wakes only
       // the edited track's readers.
       const deltaFor = perIdComputed(trackId => self.trackConfigDeltas[trackId])
       const sequenceBaseFor = perIdComputed(trackId => {
-        const sequence = self.assemblySequenceById(trackId)
+        const sequence = sequencesById.get()[trackId]
         return sequence && isStateTreeNode(sequence)
           ? getSnapshot<TrackConfigEntry>(sequence)
           : undefined
       })
       const baseFor = perIdComputed(trackId => {
-        const base = self.trackBaseById(trackId) ?? sequenceBaseFor(trackId)
+        const base = trackBaseById(trackId) ?? sequenceBaseFor(trackId)
         return base ? toPlainConfig(base) : undefined
       })
-      const editableBySchema = new Map<
-        IAnyType,
-        (trackId: string) => AnyConfigurationModel | undefined
-      >()
-      function savesItsEdits(
-        trackId: string,
-        schemaType: IAnyType,
-        node: AnyConfigurationModel,
-      ) {
-        const pending = self.pendingTrackSaves
-        const save = () => {
-          clearTimeout(pending.get(save))
-          pending.delete(save)
-          // a copy an undo or a session restore has since replaced
-          // would write the undone value back
-          if (
-            isAlive(self) &&
-            editableTrackConfig(trackId, schemaType) === node
-          ) {
-            self.updateTrackConfiguration(getSnapshot<PlainTrackConfig>(node))
-          }
-        }
-        onPatch(node, () => {
-          clearTimeout(pending.get(save))
-          pending.set(save, setTimeout(save, 400))
-        })
-        return node
-      }
-      function workingCopy(
-        resolved: TrackConfigEntry,
-        schemaType: IType<unknown, unknown, AnyConfigurationModel>,
-      ) {
-        const existing = self.editableTrackConfigs.get(resolved.trackId)
-        const node: AnyConfigurationModel =
-          existing?.source === resolved
-            ? existing.node
-            : savesItsEdits(
-                resolved.trackId,
-                schemaType,
-                schemaType.create(resolved, { pluginManager }),
-              )
-        if (existing?.node !== node) {
-          self.editableTrackConfigs.set(resolved.trackId, {
-            node,
-            source: resolved,
-          })
-        }
-        return node
-      }
-      function editableTrackConfig(
-        trackId: string,
-        schemaType: IAnyType,
-      ): AnyConfigurationModel | undefined {
-        let editable = editableBySchema.get(schemaType)
-        if (!editable) {
-          editable = perIdComputed(id => {
-            const resolved = self.getTrackById(id)
-            return !resolved || isStateTreeNode(resolved)
-              ? resolved
-              : workingCopy(resolved, schemaType)
-          })
-          editableBySchema.set(schemaType, editable)
-        }
-        return editable(trackId)
-      }
       return {
         /**
          * #getter
@@ -404,8 +336,31 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * edit.
          */
         get trackBasesById(): Map<string, TrackConfigEntry> {
-          return trackBaseIndex.get().byId
+          return baseIndex.get().byId
         },
+        /**
+         * #method
+         * The trackId `id` names: itself when a track, assembly sequence or
+         * connection track has it, else the track listing it in `aliases`,
+         * else `id` unchanged. Compare or key an id from a session, link,
+         * search index or caller by this.
+         */
+        canonicalTrackId,
+        /**
+         * #method
+         * The assembly's own sequence track config under `id`, before any
+         * edit, or undefined.
+         */
+        assemblySequenceById(id: string): AnyTrackConfig | undefined {
+          return sequencesById.get()[id]
+        },
+        /**
+         * #method
+         * The entry `id`'s edits diff against: its `trackBasesById` entry,
+         * else its connection's entry, which is the copy kept when the track
+         * was opened or else the live hub's.
+         */
+        trackBaseById,
         /**
          * #method
          * `base` with its delta (trackConfigDeltas) merged over it, or `base`
@@ -433,7 +388,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * position, so past that copy it costs the count of edited tracks.
          */
         get tracks(): TrackConfigEntry[] {
-          const { list, at } = trackBaseIndex.get()
+          const { list, at } = baseIndex.get()
           const tracks = list.slice()
           for (const [trackId, delta] of Object.entries(
             self.trackConfigDeltas,
@@ -454,31 +409,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * reactive, and resolving an alias, like `getTrackById`.
          */
         baseTrackConfig(trackId: string): TrackConfigEntry | undefined {
-          return baseFor(self.canonicalTrackId(trackId))
+          return baseFor(canonicalTrackId(trackId))
         },
-        /**
-         * #method
-         * The config node `trackId` resolves to: a live node as it stands,
-         * otherwise a private working copy of its current frozen (base+delta)
-         * config, so a shown track's in-place quick-edits (setSlot) mutate
-         * this copy and never the shared frozen base (see ADR-032). The session
-         * saves an edit to the copy as a delta 400 ms after the last one, or
-         * when `savePendingTrackEdits` asks.
-         * Called by TrackConfigurationReference during lazy hydration.
-         *
-         * Cached against the resolved config it was built from, not by trackId
-         * alone. A write this mixin makes re-stamps the entry, so the copy an
-         * edit is still being typed into is never swapped out mid-keystroke;
-         * a delta or base replaced from outside — an undo's `applySnapshot` on
-         * the session, a session restore, a session track deleted and added
-         * again under its id — cannot, so the next read rebuilds the copy from
-         * what now resolves. Per-id reactive on the node rather than the
-         * config, so a display reading its config does not recompute when
-         * the track's working copy is persisted. Per schema type as well, since
-         * an id re-added under another track type resolves through that
-         * type's reference.
-         */
-        getEditableTrackConfig: editableTrackConfig,
         /**
          * #method
          * The overridden slots for `trackId` (empty when it has no delta): each
@@ -493,6 +425,137 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           return delta && base
             ? flattenTrackConfigDelta(base, delta, forms)
             : []
+        },
+      }
+    })
+    .extend(self => {
+      const { sequenceOwners, sequencesById, connectionBasesById } =
+        self.trackSources
+      const sequencesWithEdits = computed<Record<string, AnyTrackConfig>>(
+        () =>
+          Object.fromEntries(
+            Object.entries(sequencesById.get()).map(([trackId, sequence]) => [
+              trackId,
+              self.withSequenceEdits(sequence),
+            ]),
+          ),
+        { name: 'sequencesWithEdits' },
+      )
+      // Kept against the lists it was built from rather than held, since
+      // holding it would rebuild it on every edit
+      let tracksById:
+        | {
+            tracks: TrackConfigEntry[]
+            sequences: Record<string, AnyTrackConfig>
+            connectionBases: Map<string, TrackConfigEntry>
+            record: Record<string, AnyTrackConfig>
+          }
+        | undefined
+      function exactTrackById(id: string) {
+        const sequence = sequencesById.get()[id]
+        const base = self.trackBaseById(id)
+        return sequence
+          ? self.withSequenceEdits(sequence)
+          : base && self.withTrackEdits(base)
+      }
+      // Per-id computeds backing getTrackById, so an id's readers wake only
+      // when it resolves to another config. Not evicted: bounded by the
+      // distinct ids resolved this session.
+      const trackByIdComputeds = new Map<
+        string,
+        IComputedValue<AnyTrackConfig | undefined>
+      >()
+      return {
+        views: {
+          /**
+           * #method
+           * Config for one trackId — a track, assembly sequence, or connection
+           * track — or undefined. Per-id reactive: every display resolves its
+           * config through this (via TrackConfigurationReference) and
+           * subscribes only to that track's id, so one track's settings edit doesn't
+           * re-render the others. An alias resolves to its track, which
+           * carries its current trackId.
+           */
+          getTrackById(id: string): AnyTrackConfig | undefined {
+            let c = trackByIdComputeds.get(id)
+            if (!c) {
+              c = computed(() => exactTrackById(self.canonicalTrackId(id)))
+              trackByIdComputeds.set(id, c)
+            }
+            return c.get()
+          },
+          /**
+           * #getter
+           * Every track the session can show, as `trackCatalogEntry` records
+           * of trackId, name, type, assemblyNames, category and description:
+           * `tracks`, the connections' tracks, and each assembly's sequence
+           * track, which `tracks` leaves out
+           */
+          get trackCatalog() {
+            return [
+              ...trackCatalog(self),
+              ...Object.values(sequencesWithEdits.get()).map(conf =>
+                trackCatalogEntry(conf, { assemblies: sequenceOwners.get() }),
+              ),
+            ]
+          },
+          /**
+           * #method
+           * Every track config the session can resolve, keyed by trackId.
+           * Prefer the per-id reactive `getTrackById(id)`: this map is rebuilt
+           * over every track on the first read after any edit, and reading it
+           * subscribes the caller to all of them. Kept for plugins that look
+           * up ids in a non-reactive context.
+           *
+           * @deprecated
+           */
+          getTracksById(): Record<string, AnyTrackConfig> {
+            const { tracks } = self
+            const sequences = sequencesWithEdits.get()
+            const connectionBases = connectionBasesById.get()
+            if (
+              tracksById?.tracks !== tracks ||
+              tracksById.sequences !== sequences ||
+              tracksById.connectionBases !== connectionBases
+            ) {
+              tracksById = {
+                tracks,
+                sequences,
+                connectionBases,
+                record: Object.fromEntries([
+                  ...[...connectionBases.values()].map(t => [
+                    t.trackId,
+                    self.withTrackEdits(t),
+                  ]),
+                  ...tracks.map(t => [t.trackId, t]),
+                  ...Object.entries(sequences),
+                ]),
+              }
+            }
+            return tracksById.record
+          },
+        },
+        actions: {
+          // Holds the indexes getTrackById reads and the track list, so a
+          // reader outside any reaction (ranking search hits: 33ms per search
+          // unheld on a 2000-track config, 0.07ms held; the search box's
+          // adapter list) gets the cache too. Not `keepAlive`: that
+          // subscription never ends, and it reaches jbrowse.tracks on the
+          // root, so it pinned every superseded session for the tab's life.
+          afterAttach() {
+            addDisposer(
+              self,
+              autorun(
+                () => {
+                  void self.tracks
+                  void self.trackBasesById
+                  sequencesWithEdits.get()
+                  connectionBasesById.get()
+                },
+                { name: 'trackIndex' },
+              ),
+            )
+          },
         },
       }
     })
@@ -577,11 +640,6 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
       },
     }))
     .actions(self => {
-      const {
-        publishTrackConf: superPublishTrackConf,
-        deleteTrackConf: superDeleteTrackConf,
-        updateTrackConfiguration: superUpdateTrackConfiguration,
-      } = self
       // A cleared delta reverts the track's live working copy to the base in
       // place, so an open view re-renders to the default. applySnapshot keeps
       // the node identity (existing observers just update); no-op for a track
@@ -753,7 +811,12 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           }
           const missing = assembliesNotInTheCatalog(self, trackConf)
           if (!missing.length) {
-            return superPublishTrackConf(trackConf)
+            assertTrackConfOutlivesItsAssemblies(
+              self,
+              trackConf,
+              'jbrowse.tracks',
+            )
+            return editableConfig(self).addTrackConf(trackConf)
           }
           self.notify(
             `A track naming assembly "${missing.join('", "')}" goes to this session rather than to the site configuration: the config.json does not carry that assembly, so a published track naming it would be served to every visitor and drawn by none of them.`,
@@ -815,8 +878,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
               writeDelta(trackId, undefined)
             }
           } else {
-            // a homeless in-memory-only edit
-            superUpdateTrackConfiguration(trackConf)
+            // a track holding its config inline has no base to diff against
             syncEditableTrackConfig(trackId, trackConf)
             stampEditableTrackConfig(trackId)
           }
@@ -883,8 +945,11 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * #action
          */
         deleteTrackConf(trackConf: { trackId: string }) {
-          superDeleteTrackConf(trackConf)
           const { trackId } = trackConf
+          self.dereferenceTrack(trackId, self.getReferring(trackId))
+          if (self.adminMode) {
+            editableConfig(self).deleteTrackConf(trackConf)
+          }
           // A delta only outlives its base if the base is gone, so drop it here
           // rather than strand it.
           if (trackId in self.trackConfigDeltas) {
@@ -1005,6 +1070,98 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
             }
           }
         },
+      }
+    })
+    .views(self => {
+      const editableBySchema = new Map<
+        IAnyType,
+        (trackId: string) => AnyConfigurationModel | undefined
+      >()
+      function savesItsEdits(
+        trackId: string,
+        schemaType: IAnyType,
+        node: AnyConfigurationModel,
+      ) {
+        const pending = self.pendingTrackSaves
+        const save = () => {
+          clearTimeout(pending.get(save))
+          pending.delete(save)
+          // a copy an undo or a session restore has since replaced
+          // would write the undone value back
+          if (
+            isAlive(self) &&
+            editableTrackConfig(trackId, schemaType) === node
+          ) {
+            self.updateTrackConfiguration(getSnapshot<PlainTrackConfig>(node))
+          }
+        }
+        onPatch(node, () => {
+          clearTimeout(pending.get(save))
+          pending.set(save, setTimeout(save, 400))
+        })
+        return node
+      }
+      function workingCopy(
+        resolved: TrackConfigEntry,
+        schemaType: IType<unknown, unknown, AnyConfigurationModel>,
+      ) {
+        const existing = self.editableTrackConfigs.get(resolved.trackId)
+        const node: AnyConfigurationModel =
+          existing?.source === resolved
+            ? existing.node
+            : savesItsEdits(
+                resolved.trackId,
+                schemaType,
+                schemaType.create(resolved, { pluginManager }),
+              )
+        if (existing?.node !== node) {
+          self.editableTrackConfigs.set(resolved.trackId, {
+            node,
+            source: resolved,
+          })
+        }
+        return node
+      }
+      function editableTrackConfig(
+        trackId: string,
+        schemaType: IAnyType,
+      ): AnyConfigurationModel | undefined {
+        let editable = editableBySchema.get(schemaType)
+        if (!editable) {
+          editable = perIdComputed(id => {
+            const resolved = self.getTrackById(id)
+            return !resolved || isStateTreeNode(resolved)
+              ? resolved
+              : workingCopy(resolved, schemaType)
+          })
+          editableBySchema.set(schemaType, editable)
+        }
+        return editable(trackId)
+      }
+      return {
+        /**
+         * #method
+         * The config node `trackId` resolves to: a live node as it stands,
+         * otherwise a private working copy of its current frozen (base+delta)
+         * config, so a shown track's in-place quick-edits (setSlot) mutate
+         * this copy and never the shared frozen base (see ADR-032). The session
+         * saves an edit to the copy as a delta 400 ms after the last one, or
+         * when `savePendingTrackEdits` asks.
+         * Called by TrackConfigurationReference during lazy hydration.
+         *
+         * Cached against the resolved config it was built from, not by trackId
+         * alone. A write this mixin makes re-stamps the entry, so the copy an
+         * edit is still being typed into is never swapped out mid-keystroke;
+         * a delta or base replaced from outside — an undo's `applySnapshot` on
+         * the session, a session restore, a session track deleted and added
+         * again under its id — cannot, so the next read rebuilds the copy from
+         * what now resolves. Per-id reactive on the node rather than the
+         * config, so a display reading its config does not recompute when
+         * the track's working copy is persisted. Per schema type as well, since
+         * an id re-added under another track type resolves through that
+         * type's reference.
+         */
+        getEditableTrackConfig: editableTrackConfig,
       }
     })
 }

@@ -25,11 +25,9 @@ export interface ConnectionTrackConfigEntry {
   config: TrackConfigEntry
 }
 
-function isSessionWithTrackEdits(
-  session: IAnyStateTreeNode,
-): session is SessionWithSessionTracks {
-  return 'trackBaseById' in session && 'resetTrackConfiguration' in session
-}
+// Every product composes the tracks mixin beside this one, and compose cannot
+// thread a sibling's types
+const withTracks = (self: IAnyStateTreeNode) => self as SessionWithSessionTracks
 
 /**
  * #stateModel ConnectionManagementSessionMixin
@@ -157,20 +155,14 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
           const trackIds = [
             ...new Set(
               entries
-                .filter(
-                  t =>
-                    !isSessionWithTrackEdits(self) ||
-                    self.trackBaseById(t.trackId) === t,
-                )
+                .filter(t => withTracks(self).trackBaseById(t.trackId) === t)
                 .map(t => t.trackId),
             ),
           ]
           const referring = session.getReferringMultiple(trackIds)
           for (const trackId of trackIds) {
             session.dereferenceTrack(trackId, referring.get(trackId) ?? [])
-            if (isSessionWithTrackEdits(self)) {
-              self.resetTrackConfiguration(trackId)
-            }
+            withTracks(self).resetTrackConfiguration(trackId)
           }
           this.breakConnection(configuration)
           // closing the tracks above prunes their configs via hideTrack; this
@@ -235,11 +227,7 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
           if (!(trackId in self.connectionTrackConfigs)) {
             for (const conn of self.connectionInstances) {
               const track = conn.tracks.find(t => t.trackId === trackId)
-              if (
-                track &&
-                (!isSessionWithTrackEdits(self) ||
-                  self.trackBaseById(trackId) === track)
-              ) {
+              if (track && withTracks(self).trackBaseById(trackId) === track) {
                 this.setConnectionTrackConfig(trackId, conn.connectionId, track)
                 break
               }
@@ -294,9 +282,7 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
           if (
             trackId in self.connectionTrackConfigs &&
             session.getReferring(trackId).length === 0 &&
-            !(
-              isSessionWithTrackEdits(self) && trackId in self.trackConfigDeltas
-            )
+            !(trackId in withTracks(self).trackConfigDeltas)
           ) {
             const { [trackId]: _removed, ...rest } = self.connectionTrackConfigs
             self.connectionTrackConfigs = rest

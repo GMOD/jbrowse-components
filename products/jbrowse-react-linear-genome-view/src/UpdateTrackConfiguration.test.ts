@@ -867,3 +867,20 @@ describe.each(['session', 'config'] as const)(
     })
   },
 )
+
+// Such a track has no entry in the config or the session to keep an edit
+// against, so the edit stays on the shown track
+test('an edit to a track holding its config inline is kept on the track', async () => {
+  const state = createViewState({ assembly, tracks: [] })
+  const { view } = state.session
+  await view.launchTrack('inline', {
+    inlineConf: { ...track, trackId: 'inline', displays: [] },
+  })
+  const shown = view.getTrack('inline')!
+  shown.configuration.setSlot('name', 'Edited name')
+  expect(() => {
+    shown.persistConfigurationNow()
+  }).not.toThrow()
+  expect(readConfObject(shown.configuration, 'name')).toBe('Edited name')
+  expect(getSnapshot(state.session)).not.toHaveProperty('trackConfigDeltas')
+})

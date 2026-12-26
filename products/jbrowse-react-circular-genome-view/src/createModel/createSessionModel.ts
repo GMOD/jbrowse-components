@@ -37,12 +37,6 @@ export type _SessionModelParentCheck = AssertExtends<
  * its single CircularView. Both are spelled out here rather than passed to a
  * shared factory because `types.compose` cannot infer through a generic — see
  * EmbeddedSessionMixin.
- *
- * The tracks mixin is the session-tracks one, the same the linear embed uses.
- * The plainer `TracksManagerSessionMixin` sends `addTrackConf` on to
- * `jbrowse.addTrackConf`, which the embedded root config model does not have —
- * so a host adding a track after mount got a TypeError, and there was no other
- * door: this product's whole track set had to be decided at build time.
  */
 // the CircularView state model is a lazy loader embedded here as the `view`
 // prop, so createViewState awaits its loadStateModel() before calling this

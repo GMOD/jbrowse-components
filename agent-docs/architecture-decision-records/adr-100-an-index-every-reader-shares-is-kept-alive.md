@@ -12,8 +12,8 @@ Accepted. Amended by
 
 ## Context
 
-`TracksManagerSessionMixin` (`packages/product-core/src/Session/Tracks.ts`)
-derives one index, `tracksByIdRecord`, mapping trackId to config across four
+The session's tracks mixin (now `SessionTracksManagerSessionMixin`, over
+`packages/product-core/src/Session/trackSources.ts`) derives one index, `tracksByIdRecord`, mapping trackId to config across four
 sources: the frozen `jbrowse.tracks` entries, each assembly's `sequence` track,
 each temporary assembly's, every live connection's tracks, and the persisted
 configs of opened connection tracks. Building it walks all of them.

@@ -21,8 +21,6 @@ export type {
 export { ThemeManagerSessionMixin, storedThemeArgs } from './Themes.ts'
 export type { ThemeModeSelection } from './Themes.ts'
 export type { SessionWithThemes, SessionWithThemesType } from './Themes.ts'
-export { TracksManagerSessionMixin } from './Tracks.ts'
-export type { SessionWithTracks, SessionWithTracksType } from './Tracks.ts'
 export {
   MultipleViewsSessionMixin,
   focusView,
