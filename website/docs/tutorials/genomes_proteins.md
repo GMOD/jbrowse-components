@@ -79,15 +79,17 @@ it grips.
 1. Open
    [the protein browser with 1YCR chosen](https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&structure=1ycr)
    and click **Open in JBrowse ↗**.
-2. Open the chain picker in the structure's header. It lists both proteins and
-   starts on p53, the one that aligns to the transcript.
+2. Open the chain picker in the structure's header. It lists chain A, which is
+   MDM2, and starts on chain B, the p53 piece that aligns to the transcript.
 3. Pick **Mapped chain** in the palette menu to color p53 apart from MDM2.
 
 Or open it from the gene, as in the figure:
 
-1. On hg38, right-click _TP53_ in **NCBI RefSeq - RefSeq All** and choose
-   **Launch → Protein view...**.
-2. Type `1YCR` into **Add PDB ID**, press Enter and click **Launch**.
+1. On the [hg38 page](https://genomes.jbrowse.org/ucsc/hg38/), click
+   **JBrowse**, then type `TP53` into the location box and press Enter.
+2. Right-click _TP53_ in **NCBI RefSeq - RefSeq All** and choose **Launch →
+   Protein view...**.
+3. Type `1YCR` into **Add PDB ID**, press Enter and click **Launch**.
 
 <Figure src="/img/protein/tp53_mapped_chain.png" caption="The chain picker on 1YCR: the p53 peptide (blue) is mapped to the gene, and MDM2 stays gray." />
 
@@ -101,8 +103,9 @@ DNA:
   helps the mutant bind DNA.
 
 To see both from one camera angle, click **Open or rebuild this view** under the
-figure and pick **Open in JBrowse Web**. The gene above them is at
-`chr17:7,673,757-7,673,847`.
+figure and pick **Open in JBrowse Web**. The genome view above them is at
+`chr17:7,673,757-7,673,847`. Scroll it down to reach the gene, which sits under
+the CRISPR scan.
 
 <Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H. The shorter histidine stops farther from the DNA." />
 
