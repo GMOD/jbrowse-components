@@ -911,26 +911,29 @@ TASKS.push(
   },
 )
 
-// The synteny task needs the mouse assembly, which only the union hub holds
+const HG38_HUB = 'https://jbrowse.org/ucsc/hg38/config.json'
+// genomes.jbrowse.org's merge API, which joins the hubs it is asked for
+const MERGED_HUB =
+  'https://0hifvzakej.execute-api.us-east-1.amazonaws.com/merge?hubIds=hg38,hs1,mm39,rn7'
+
+// The synteny tasks need a second assembly with its gene-name search
 for (const task of TASKS.filter(t => /^(hs|tut)-/.test(t.name))) {
   task.config = ['hs-synteny-mouse-brca1', 'tut-synteny-tnnt3'].includes(
     task.name,
   )
-    ? 'https://jbrowse.org/ucsc/all.json'
-    : 'https://jbrowse.org/ucsc/hg38/config.json'
+    ? MERGED_HUB
+    : HG38_HUB
 }
 
 // Reach tasks: ambitious human requests that may exceed what the tools do
 // today. A failure here marks a limit, not a defect in the grader.
-const HG38_HUB = 'https://jbrowse.org/ucsc/hg38/config.json'
-const ALL_HUB = 'https://jbrowse.org/ucsc/all.json'
 const GENE_TRACK = '/^hg38-(ncbiRefSeq\\w*|knownGene|ensGene)$/'
 
 TASKS.push(
   {
     name: 'rc-three-way-synteny',
     tutorial: true,
-    config: ALL_HUB,
+    config: MERGED_HUB,
     prompt:
       'Show human, mouse and rat stacked in one synteny view across the BRCA1 locus, with human on top.',
     grade: `${SYNTENY_STACK}
@@ -945,7 +948,7 @@ TASKS.push(
   {
     name: 'rc-mouse-ortholog',
     tutorial: true,
-    config: ALL_HUB,
+    config: MERGED_HUB,
     prompt: 'Take me to the mouse ortholog of human BRCA1 in the mouse genome.',
     grade: `
       const views = session.views.flatMap(v => v.views ?? [v])
@@ -1882,7 +1885,7 @@ TASKS.push(
   {
     name: 'fx-tp53-atg-hs1',
     tutorial: true,
-    config: ALL_HUB,
+    config: MERGED_HUB,
     prompt:
       "Where is the first base (the A) of TP53's start codon, from its MANE Select transcript on hg38, in the T2T-CHM13 assembly (hs1)? Reply with the hs1 position as a 1-based chr:position.",
     solution: `${TP53_ATG_HS1}
@@ -1896,7 +1899,7 @@ TASKS.push(
     name: 'fx-cftr-three-panel',
     tutorial: true,
     draws: '.',
-    config: ALL_HUB,
+    config: MERGED_HUB,
     prompt:
       'In hg38, build a three-part figure of CFTR: (1) a view of the whole CFTR gene with MANE transcripts, ClinVar variants and phyloP 100-way conservation, its scale fixed from -2 to 5; (2) a second view under 100 bp wide on the F508del deletion (rs113993960), with the reference sequence translated in the direction CFTR is read; (3) a synteny view of the human CFTR locus over mouse Cftr. Every track must actually draw.',
     solution: `
