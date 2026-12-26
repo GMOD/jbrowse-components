@@ -216,6 +216,10 @@ On JBrowse Desktop's start screen, choose **File → Open config.json or .jbrows
 file...** and pick `CFHR1/config.json`. The view opens with GRCh38 on top and
 your haplotypes below it in the order you gave them.
 
+- **To choose which to draw**, take one haplotype of each common version, or for
+  a gene that varies in copy number the fewest, a middle count and the most. A
+  version seen once can be an assembly error, so [check it](#limits) before you
+  rely on it.
 - **To see more of the panel**, add `--sample 150` to the first command. Each
   haplotype is a 2 MB download, kept in `hprc_cache` for the next gene.
 - **To choose where the rows start and end**, give two genes in place of one, as

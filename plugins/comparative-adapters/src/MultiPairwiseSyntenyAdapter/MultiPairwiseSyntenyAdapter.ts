@@ -1,12 +1,13 @@
 import {
   cachedSetup,
   isFeatureAdapter,
+  memberRegion,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { createStatusFanOut } from '@jbrowse/core/util'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import { declaredLanes, readLodTierInfo } from '@jbrowse/synteny-core'
-import { forkJoin } from 'rxjs'
+import { defer, forkJoin } from 'rxjs'
 import { map, mergeMap, toArray } from 'rxjs/operators'
 
 import { ComparativeAdapterBase } from '../ComparativeAdapterBase.ts'
@@ -16,7 +17,7 @@ import SyntenyFeature from '../SyntenyFeature/index.ts'
 import type { MultiPairwiseSyntenyAdapterConfig } from './configSchema.ts'
 import type { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
-import type { Region } from '@jbrowse/core/util/types'
+import type { AugmentedRegion as Region } from '@jbrowse/core/util/types'
 import type {
   ComparativeOptions,
   DeclaredLane,
@@ -178,10 +179,15 @@ function readChildConfs(conf: unknown) {
  * multiway display groups pairwise records on `syntenyId` before `id()`, and
  * joins pieces sharing a `recordId`, so all three carry the child index or two
  * children's rows would fold into one group.
+ *
+ * It takes the queried contig's name too, which a child spelling that contig
+ * another way answers under its own: the callers match a feature to the region
+ * they asked for by name.
  */
-function rekey(index: number, feature: Feature) {
+function rekey(index: number, refName: string, feature: Feature) {
   const data: SimpleFeatureSerialized = {
     ...feature.toJSON(),
+    refName,
     uniqueId: `${index}-${feature.id()}`,
   }
   if (data.syntenyId !== undefined) {
@@ -274,8 +280,8 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
    * subscribes at once.
    */
   getFeatures(region: Region, opts: MultiPairwiseSyntenyOptions = {}) {
-    return this.fromChildren(region, opts, (adapter, childOpts) =>
-      adapter.getFeatures(region, childOpts),
+    return this.fromChildren(region, opts, (adapter, childRegion, childOpts) =>
+      adapter.getFeatures(childRegion, childOpts),
     )
   }
 
@@ -287,8 +293,8 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
     region: Region,
     opts: MultiPairwiseSyntenyOptions,
   ) {
-    return this.fromChildren(region, opts, (adapter, childOpts) =>
-      adapter.getFeaturesInMultipleRegions([region], childOpts),
+    return this.fromChildren(region, opts, (adapter, childRegion, childOpts) =>
+      adapter.getFeaturesInMultipleRegions([childRegion], childOpts),
     )
   }
 
@@ -297,6 +303,7 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
     opts: MultiPairwiseSyntenyOptions,
     read: (
       adapter: BaseFeatureDataAdapter,
+      childRegion: Region,
       childOpts: MultiPairwiseSyntenyOptions,
     ) => Observable<Feature>,
   ) {
@@ -310,8 +317,19 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
       const slot = createStatusFanOut(opts.statusCallback)
       forkJoin(
         children.map(child =>
-          read(child.adapter, { ...opts, statusCallback: slot() }).pipe(
-            map(feature => rekey(child.index, feature)),
+          defer(() =>
+            memberRegion(child.adapter, region, {
+              ...opts,
+              assemblyName: region.assemblyName,
+            }),
+          ).pipe(
+            mergeMap(childRegion =>
+              read(child.adapter, childRegion, {
+                ...opts,
+                statusCallback: slot(),
+              }),
+            ),
+            map(feature => rekey(child.index, region.refName, feature)),
             toArray(),
           ),
         ),

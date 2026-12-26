@@ -31,6 +31,7 @@ const NOT_A_BASE = new Set([
   'featureDensity.ts',
   'getAdapterId.ts',
   'index.ts',
+  'memberRegion.ts',
   'rowSources.ts',
   'stats.ts',
   'types.ts',

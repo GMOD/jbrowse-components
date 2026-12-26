@@ -1017,7 +1017,8 @@
         "isRefNameAliasAdapter",
         "isRegionsAdapter",
         "isSequenceAdapter",
-        "isTextSearchAdapter"
+        "isTextSearchAdapter",
+        "memberRegion"
       ],
       "worker": "real"
     },

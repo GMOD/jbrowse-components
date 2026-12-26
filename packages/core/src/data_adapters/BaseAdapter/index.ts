@@ -26,6 +26,7 @@ export { BaseAdapter } from './BaseAdapter.ts'
 export { cachedSetup } from '../../util/cachedSetup.ts'
 export { BaseFeatureDataAdapter } from './BaseFeatureDataAdapter.ts'
 export { BaseSequenceAdapter } from './BaseSequenceAdapter.ts'
+export { memberRegion } from './memberRegion.ts'
 export type { BaseTextSearchAdapter } from './BaseTextSearchAdapter.ts'
 export type {
   Alias,

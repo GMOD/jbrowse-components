@@ -149,7 +149,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/configuration/rootConfigSchema': ['rootConfigSchemaFields'],
   '@jbrowse/core/configuration/viewPartConfigSchema': ['viewPartConfigSchema'],
   '@jbrowse/core/data_adapters/adapterSessionRefcount': ['releaseAdapterSession', 'retainAdapterSession', 'withAdapterSession'],
-  '@jbrowse/core/data_adapters/BaseAdapter': ['BaseAdapter', 'BaseFeatureDataAdapter', 'BaseSequenceAdapter', 'cachedSetup', 'isContigSource', 'isFeatureAdapter', 'isRefNameAliasAdapter', 'isRegionsAdapter', 'isSequenceAdapter', 'isTextSearchAdapter'],
+  '@jbrowse/core/data_adapters/BaseAdapter': ['BaseAdapter', 'BaseFeatureDataAdapter', 'BaseSequenceAdapter', 'cachedSetup', 'isContigSource', 'isFeatureAdapter', 'isRefNameAliasAdapter', 'isRegionsAdapter', 'isSequenceAdapter', 'isTextSearchAdapter', 'memberRegion'],
   '@jbrowse/core/data_adapters/BaseAdapter/getAdapterId': ['getAdapterId'],
   '@jbrowse/core/data_adapters/BaseAdapter/rowSources': ['listedAttributes', 'listsRowSources'],
   '@jbrowse/core/data_adapters/BaseAdapter/stats': ['aggregateQuantitativeStats', 'blankStats', 'calculateFeatureDensityStats'],

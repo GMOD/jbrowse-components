@@ -7,6 +7,7 @@ import {
 import { boundBandHeight } from '@jbrowse/core/util/bandHeight'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
+  allSessionTracks,
   getConfAssemblyNamesOrNone,
   normalizeTrackInit,
 } from '@jbrowse/core/util/tracks'
@@ -23,13 +24,14 @@ import {
   showInitTracks,
 } from '@jbrowse/plugin-linear-genome-view'
 import {
+  getSyntenyTracks,
   inlineTrackConf,
   installAutoFadeLatch,
   launchTrackEntries,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 
-import { placeSyntenyTracks } from './util/initHelpers.ts'
+import { placeSyntenyTracks, tracklessBandMessage } from './util/initHelpers.ts'
 
 import type { LinearSyntenyViewModel } from './model.ts'
 import type { LinearSyntenyViewCommands } from './types.ts'
@@ -206,6 +208,30 @@ async function applyInitViewLocsAndTracks(
   )
 }
 
+// Silent where the session has no track for a band: rows opened first and a
+// track added after are a normal way to build the view.
+function reportTracklessBands(
+  self: LinearSyntenyViewModel,
+  init: SyntenyLaunch,
+) {
+  const session = getSession(self)
+  const tracks = allSessionTracks(session)
+  const rows = init.views.map(v => v.assembly)
+  for (const [i, lower] of rows.slice(1).entries()) {
+    const pair = [rows[i]!, lower]
+    const joining = getSyntenyTracks(tracks, pair, session.assemblyManager)
+    if (joining.length > 0) {
+      getNotificationSink(self).notify(
+        tracklessBandMessage(
+          pair,
+          joining.map(track => track.trackId),
+        ),
+        'warning',
+      )
+    }
+  }
+}
+
 // A misplaced entry is reported, never thrown: a throw here would skip the
 // level heights and the diagonalize, whose gate is already raised.
 async function applyInitSyntenyTracks(
@@ -214,6 +240,7 @@ async function applyInitSyntenyTracks(
   superseded: () => boolean,
 ) {
   if (!init.tracks) {
+    reportTracklessBands(self, init)
     return
   }
   const session = getSession(self)

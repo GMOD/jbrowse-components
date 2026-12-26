@@ -44,7 +44,13 @@ From [SnackbarModel](../snackbarmodel): <span id="volatile-snackbarmessages">[`s
 
 ## Getters
 
-<details class="inherited-members" data-pagefind-ignore open>
+<!-- prettier-ignore -->
+| Member | Description |
+| --- | --- |
+| <span id="getter-launchingviewids">**launchingViewIds**</span><br><code>string[]</code> | the views still opening what they were launched on, themselves or in a row of theirs, whose writes the undo history takes as part of the launch |
+| <span id="getter-launchesfailed">**launchesFailed**</span><br><code>boolean</code> | whether every view still launching has failed. One whose genome is still being fetched can report an error meanwhile, so none has while a connection loads. |
+
+<details class="inherited-members" data-pagefind-ignore>
 <summary>19 inherited getters from 3 models</summary>
 
 From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="getter-visiblewidget">[`visibleWidget`](../drawerwidgetsessionmixin#getter-visiblewidget)</span>, <span id="getter-drawervisible">[`drawerVisible`](../drawerwidgetsessionmixin#getter-drawervisible)</span>, <span id="getter-effectivedrawerwidth">[`effectiveDrawerWidth`](../drawerwidgetsessionmixin#getter-effectivedrawerwidth)</span>, <span id="getter-modalwidgetvisible">[`modalWidgetVisible`](../drawerwidgetsessionmixin#getter-modalwidgetvisible)</span>

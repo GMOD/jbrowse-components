@@ -40,7 +40,7 @@ GenArk accession  https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessi
 The `--genome` flag on `@jbrowse/img` and `@jbrowse/capture` wraps both, so
 usually you name the assembly and never build the URL. For the GenArk path's
 digit fan-out, searching the tens of thousands of GenArk assemblies
-(`searchIndex.json`), and `all.json` for a session spanning two genomes, read
+(`searchIndex.json`), and a synteny view of two or more genomes, read
 <https://jbrowse.org/jb2/docs/agents_hosted_data.md>.
 
 ## Find the track
