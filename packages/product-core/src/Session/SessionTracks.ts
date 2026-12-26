@@ -522,12 +522,11 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
                 tracks,
                 sequences,
                 connectionBases,
-                record: Object.fromEntries([
-                  ...[...connectionBases.values()].map(t => [
-                    t.trackId,
-                    self.withTrackEdits(t),
-                  ]),
-                  ...tracks.map(t => [t.trackId, t]),
+                record: Object.fromEntries<AnyTrackConfig>([
+                  ...[...connectionBases.values()].map(
+                    t => [t.trackId, self.withTrackEdits(t)] as const,
+                  ),
+                  ...tracks.map(t => [t.trackId, t] as const),
                   ...Object.entries(sequences),
                 ]),
               }

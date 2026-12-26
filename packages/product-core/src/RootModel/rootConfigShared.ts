@@ -2,13 +2,15 @@ import { migrateRetiredDisplays } from '@jbrowse/core/pluggableElementTypes/mode
 import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 
+import { isRecord } from '../snapshotUtils.ts'
+
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type {
   AnyConfiguration,
   AnyConfigurationModel,
 } from '@jbrowse/core/configuration'
 import type { BaseConnectionConfigModel } from '@jbrowse/core/pluggableElementTypes/models/baseConnectionConfig'
-import type { IAnyType, IMSTArray } from '@jbrowse/mobx-state-tree'
+import type { IMSTArray, IType } from '@jbrowse/mobx-state-tree'
 
 /**
  * The `tracks` and `aggregateTextSearchAdapters` a config snapshot holds, their
@@ -26,9 +28,9 @@ export function expandLooseCatalog(
   return {
     ...(Array.isArray(tracks)
       ? {
-          tracks: tracks.map(t => {
+          tracks: tracks.map((t: unknown) => {
             const track = expandLooseTrackConfig(t, pluginManager, assemblyName)
-            return track && typeof track === 'object'
+            return isRecord(track)
               ? migrateRetiredDisplays(pluginManager, track)
               : track
           }),
@@ -36,7 +38,7 @@ export function expandLooseCatalog(
       : {}),
     ...(Array.isArray(indexes)
       ? {
-          aggregateTextSearchAdapters: indexes.map(i =>
+          aggregateTextSearchAdapters: indexes.map((i: unknown) =>
             expandLooseSearchIndex(
               i,
               assemblyName ? [assemblyName] : undefined,
@@ -49,7 +51,7 @@ export function expandLooseCatalog(
 
 /** The actions a root config's own `connections` take. */
 export function connectionConfActions(self: {
-  connections: IMSTArray<IAnyType>
+  connections: IMSTArray<IType<unknown, unknown, BaseConnectionConfigModel>>
 }) {
   return {
     /**

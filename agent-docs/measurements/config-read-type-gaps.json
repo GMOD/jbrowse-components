@@ -1,6 +1,6 @@
 {
   "id": "config-read-type-gaps",
-  "measured": "2026-12-22",
+  "measured": "2026-12-26",
   "published": false,
   "source": {
     "kind": "bench",
@@ -44,21 +44,21 @@
     {
       "values": {
         "scope": "source",
-        "calls": 771,
-        "unchecked": 37
+        "calls": 803,
+        "unchecked": 35
       }
     },
     {
       "values": {
         "scope": "tests",
-        "calls": 1142,
-        "unchecked": 251
+        "calls": 1191,
+        "unchecked": 253
       }
     },
     {
       "values": {
         "scope": "all",
-        "calls": 1913,
+        "calls": 1994,
         "unchecked": 288
       }
     }
