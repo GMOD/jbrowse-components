@@ -175,8 +175,13 @@ mm39 is C57BL/6J, the strain that lost _Nnt_ exons 7 to 11 (Freeman et al.
 
 ## Start from a gene or from your own alignment
 
-There are two other ways to start:
+There are three other ways to start:
 
+- **A gene in several genomes:** the site's
+  [synteny page](https://genomes.jbrowse.org/synteny/?assembly=hg38&assembly2=mm39&also=canFam4,monDom5&gene=PAX6)
+  draws the genomes you pick as lanes under the first. This link fills in mouse,
+  dog and opossum under human at _PAX6_; click **Open multi-way view** to see
+  them. **Add a genome** adds another, up to ten in all.
 - **A gene symbol:** the site's
   [ortholog search](https://genomes.jbrowse.org/orthologs) lists its NCBI
   orthologs among the hosted genomes, with a synteny view per row where an
