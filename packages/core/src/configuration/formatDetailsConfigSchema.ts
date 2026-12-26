@@ -61,6 +61,17 @@ export function FormatDetailsConfigSchemaFactory() {
         contextVariable: ['feature', 'parent', 'depth', 'track'],
       },
       /**
+       * #slot formatDetails.show
+       * false keeps the panel from opening, for a page that shows a feature its
+       * own way. A click still selects the feature, which an embedded view
+       * reports to `onFeatureSelect`. Off in the track or in the session is off
+       */
+      show: {
+        type: 'boolean',
+        description: 'open the feature details panel',
+        defaultValue: true,
+      },
+      /**
        * #slot formatDetails.maxDepth
        * The number of subfeature card levels the panel renders. Unset means no
        * limit. A track's value wins over the session's

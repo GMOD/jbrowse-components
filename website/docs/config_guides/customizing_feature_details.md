@@ -27,7 +27,7 @@ rewrite or hide. `formatAbout` does the same for the
 
 The `<a>` markup is needed only because the link text differs from the URL; a
 value that is nothing but a URL is [linked for you](#bare-urls). The slots
-(`feature`, `subfeatures`, `maxDepth`) are on the
+(`feature`, `subfeatures`, `maxDepth`, `show`) are on the
 [formatDetails config docs](/docs/config/formatdetails/).
 
 ## How the returned object is applied
@@ -102,9 +102,15 @@ the panel:
 }
 ```
 
+## Turn the panel off {#show}
+
+`"show": false` keeps the panel from opening, on a click or from the right-click
+menu. It is for a page that
+[embeds JBrowse and shows the feature itself](/docs/embedded_components#feature-clicks).
+
 ## Session-wide `formatDetails`
 
-The `feature`, `subfeatures` and `maxDepth` slots also exist under
+The same slots exist under
 [`configuration.formatDetails`](/docs/config/formatdetails/), applied to every
 track:
 
@@ -122,7 +128,7 @@ track:
 
 Where a track sets the same slot, `feature` and `subfeatures` objects are
 **merged** (the track's keys over the session's) and `maxDepth` **overrides**
-(the track's value wins).
+(the track's value wins). `show` is off where either turns it off.
 
 ## Complex logic goes in a jexl function
 

@@ -1,3 +1,5 @@
+import { warnUnknownOptions } from '@jbrowse/product-core'
+
 import { createViewStateAsync } from './createViewState.ts'
 
 import type { JBrowseProps, ManagedView } from './JBrowse/index.ts'
@@ -87,7 +89,13 @@ function viewStateOptionsFromProps(opts: CreateAppOptions) {
     sessionName = 'session',
     localFiles,
     menuBar,
+    // read by observeSession
+    onLocationChange: _onLocationChange,
+    onFeatureSelect: _onFeatureSelect,
+    onSessionChange: _onSessionChange,
+    ...unread
   } = opts
+  warnUnknownOptions('JBrowse', unread)
   return {
     config: {
       assemblies,

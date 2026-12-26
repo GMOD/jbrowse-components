@@ -2442,6 +2442,7 @@ hideUris: boolean = false
 ```text
 feature: any
 subfeatures: any
+show: boolean = true
 maxDepth: number
 ```
 

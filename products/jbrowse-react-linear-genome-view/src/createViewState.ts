@@ -9,6 +9,7 @@ import {
   registerLocalFiles,
   resolveAssemblies,
   resolveLocalConfig,
+  warnUnknownOptions,
 } from '@jbrowse/product-core'
 
 import createModel from './createModel/index.ts'
@@ -227,7 +228,13 @@ function finishCreateViewState(
     localFiles,
     height,
     drawerViewHeight,
+    assembly: _assembly,
+    assemblies: _assemblies,
+    plugins: _plugins,
+    makeWorkerInstance: _makeWorkerInstance,
+    ...unread
   } = opts
+  warnUnknownOptions('createViewState', unread)
   if (view && defaultSession) {
     throw new Error(
       "pass view or defaultSession, not both: view is the default session's view",

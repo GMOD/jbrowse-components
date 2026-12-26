@@ -11,6 +11,7 @@ import {
   notifyPluginLoadFailures,
   registerLocalFiles,
   resolveLocalConfig,
+  warnUnknownOptions,
 } from '@jbrowse/product-core'
 
 import createModel, { hasSession } from './createModel.ts'
@@ -97,7 +98,17 @@ function finishCreateViewState(
   model: ReturnType<typeof createModel>['model'],
   pluginManager: ReturnType<typeof createModel>['pluginManager'],
 ): ViewModel {
-  const { config, session, onPluginsUpdated, localFiles, menuBar } = opts
+  const {
+    config,
+    session,
+    onPluginsUpdated,
+    localFiles,
+    menuBar,
+    plugins: _plugins,
+    makeWorkerInstance: _makeWorkerInstance,
+    ...unread
+  } = opts
+  warnUnknownOptions('createViewState', unread)
   // the config model's own default for this slot, restated because a root with
   // no session at all is a different (broken) state than one with an empty
   // session — `session` is a types.maybe, so passing undefined means "no

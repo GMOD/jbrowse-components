@@ -142,6 +142,7 @@ over a maze of booleans and flags, with speed the one extra constraint.
 | The row sidebar's `axis` as Vega-Lite's `header` | `header` labels facet panels, and these rows are positions on one scale |
 | `rows.labels` as `scale.names` | `names` runs parallel to a declared `domain`; rows have none |
 | `tooltip` as `encoding.tooltip` | A channel cannot turn off, `null` resetting it |
+| Vega-Lite's `href` channel, or a `formatDetails.href`, for a page a click opens | A shared session can set a track's config, so a click would send the record wherever its author chose. An embedding page opens its own from `onFeatureSelect` |
 | Respelling `reverse`, `pos` or `unit` for appearing under two parents | Each parent's meaning is closed and distinct; `pos` is a 0-based locus as a region's `start` is |
 | `height: { mode, max }` for `heightMode` and `growMaxHeight` | `height` is a v4 number every writer sets, and a sibling `growMaxHeight` survives a mode switch |
 | `render.antialias` for `pileup.fadeLowFrequency` | It fades by the share of reads carrying a mark, a fact about the data. The slot itself went in ADR-300: the read-count floor is how the pileup draws |

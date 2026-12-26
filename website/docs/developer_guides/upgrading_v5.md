@@ -709,7 +709,8 @@ rules.
 
 ### `createViewState` has no `onChange`
 
-v5 ignores the option. To save the user's layout, use `onSessionChange` on the
+v5 ignores the option, with a console warning. To follow where the view is, use
+`onLocationChange`. To save the user's layout, use `onSessionChange` on the
 component or its `create*` function, which passes a session snapshot after each
 change a saved session keeps. To keep the patches, subscribe yourself:
 

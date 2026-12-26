@@ -1,3 +1,5 @@
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { rootConfigSchemaFields } from '@jbrowse/core/configuration/rootConfigSchema'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { types } from '@jbrowse/mobx-state-tree'
@@ -48,7 +50,7 @@ export function displayTestSessionModel<VIEW extends IAnyModelType>({
     .model('DisplayTestSession', {
       name: 'testSession',
       view: types.maybe(viewModel),
-      configuration: types.map(types.frozen()),
+      configuration: ConfigurationSchema('Root', rootConfigSchemaFields()),
     })
     .volatile(() => ({
       rpcManager,

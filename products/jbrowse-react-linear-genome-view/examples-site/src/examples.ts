@@ -118,6 +118,12 @@ export const pages: ExamplePage[] = [
     group: 'Sessions',
   },
   {
+    slug: 'feature-click',
+    title: 'Handle a feature click yourself',
+    description: 'onFeatureSelect, with the details panel turned off.',
+    group: 'Sessions',
+  },
+  {
     slug: 'two-views',
     title: 'Two linear genome views',
     description: 'Two independent views on one page.',

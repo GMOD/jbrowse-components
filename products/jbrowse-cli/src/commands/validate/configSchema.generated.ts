@@ -18895,6 +18895,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "subfeatures": {
           "description": "adds extra fields to the subfeatures of a feature. Any JSON value: the slot is \`frozen\`, so its shape is not checked here."
         },
+        "show": {
+          "description": "open the feature details panel.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
         "maxDepth": {
           "description": "hide subfeatures nested deeper than this, default no limit.",
           "if": {

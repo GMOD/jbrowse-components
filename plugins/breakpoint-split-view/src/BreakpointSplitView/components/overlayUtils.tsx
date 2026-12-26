@@ -11,6 +11,8 @@ import {
   getSession,
   getStrokeProps,
   openFeatureWidget,
+  selectFeature,
+  showsFeatureDetails,
   truncateMiddle,
   withFeatureDetails,
 } from '@jbrowse/core/util'
@@ -131,6 +133,10 @@ export function alignmentWidgetOpener(
     const d2 = tracks[e2.level]?.displays[0]
     void d1?.withFeatureById?.(readIdOf(e1), f1 => {
       void d2?.withFeatureById?.(readIdOf(e2), f2 => {
+        if (!showsFeatureDetails(d1)) {
+          selectFeature(d1, f1)
+          return
+        }
         const widget = session.addWidget?.(
           'BreakpointAlignmentsWidget',
           'breakpointAlignments',

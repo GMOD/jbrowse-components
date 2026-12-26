@@ -351,6 +351,8 @@ export {
   type ParentFeatureSummary,
   notifyFeatureDetailsMiss,
   openFeatureWidget,
+  selectFeature,
+  showsFeatureDetails,
 } from './openFeatureWidget.ts'
 export { withFeatureDetails } from './withFeatureDetails.ts'
 export {

@@ -2,6 +2,7 @@
 // a value import of './index.ts' from a module the barrel re-exports is the
 // cycle shape that bites under Rollup (TDZ) and babel/CJS (getter before
 // require) alike
+import { readConfObject } from '../configuration/index.ts'
 import {
   getContainingTrack,
   getContainingView,
@@ -35,11 +36,49 @@ export const DEFAULT_FEATURE_WIDGET: FeatureWidgetTypeRef = {
   id: 'baseFeature',
 }
 
+/**
+ * Select a clicked feature. A second click on the selected one clears it first,
+ * so a host's `onFeatureSelect` hears each click where the display hands over
+ * the object it holds.
+ */
+export function selectFeature(
+  node: IAnyStateTreeNode,
+  feature: Feature,
+  sourceTrackId?: string,
+) {
+  const session = getSession(node)
+  if (session.selection === feature) {
+    session.clearSelection()
+  }
+  session.setSelection(
+    feature,
+    sourceTrackId ?? getContainingTrack(node).configuration.trackId,
+  )
+}
+
+/**
+ * Whether a feature's details panel opens at all: `formatDetails.show` turns it
+ * off for a track or for the session, for a host that draws its own. A config
+ * that does not declare the slot leaves it on.
+ */
+export function showsFeatureDetails(node: IAnyStateTreeNode) {
+  return [getContainingTrack(node), getSession(node)].every(
+    ({ configuration }) => {
+      const show: unknown = readConfObject(configuration, [
+        'formatDetails',
+        'show',
+      ])
+      return show !== false
+    },
+  )
+}
+
 // Open a feature widget for the given featureData and mark it as the
 // session's selected feature. Node is any MST node in the display tree —
 // used to resolve session + containing view + containing track. Returns
 // the new widget, or undefined if the session can't host widgets (e.g.
-// headless export contexts).
+// headless export contexts) or `formatDetails.show` turns the panel off, which
+// still selects the feature.
 //
 // This consolidates the addWidget/showWidget/setSelection/getContainingView/
 // getContainingTrack/isSessionModelWithWidgets boilerplate that every
@@ -90,10 +129,14 @@ export function openFeatureWidget(
     return undefined
   }
   const track = getContainingTrack(node)
-  session.setSelection(
+  selectFeature(
+    node,
     opts.feature ?? new SimpleFeature(featureData),
-    opts.sourceTrackId ?? track.configuration.trackId,
+    opts.sourceTrackId,
   )
+  if (!showsFeatureDetails(node)) {
+    return undefined
+  }
   const { type, id } = opts.widget ?? DEFAULT_FEATURE_WIDGET
   const widget = session.openWidget(type, id, {
     featureData,

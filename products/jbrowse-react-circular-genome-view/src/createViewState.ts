@@ -9,6 +9,7 @@ import {
   registerLocalFiles,
   resolveAssemblies,
   resolveLocalConfig,
+  warnUnknownOptions,
 } from '@jbrowse/product-core'
 
 import createModel from './createModel/index.ts'
@@ -169,7 +170,13 @@ export default async function createViewState(
     view: authored,
     regions,
     localFiles,
+    assembly: _assembly,
+    assemblies: _assemblies,
+    defaultSession: _defaultSession,
+    session: _session,
+    ...unread
   } = opts
+  warnUnknownOptions('createViewState', unread)
   const assemblies = genomesOf(opts)
   if (authored && opts.defaultSession) {
     throw new Error(

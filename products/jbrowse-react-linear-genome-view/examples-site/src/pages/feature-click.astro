@@ -1,0 +1,8 @@
+---
+import Demo from '../examples/FeatureClick.tsx'
+import ExamplePage from '../layouts/ExamplePage.astro'
+---
+
+<ExamplePage>
+  <Demo client:only="react" />
+</ExamplePage>

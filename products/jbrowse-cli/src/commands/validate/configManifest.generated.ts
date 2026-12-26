@@ -2040,6 +2040,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -2186,6 +2190,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",
@@ -2408,6 +2416,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -2554,6 +2566,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -2696,6 +2712,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",
@@ -2843,6 +2863,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -2988,6 +3012,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -3130,6 +3158,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",
@@ -3277,6 +3309,10 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
+              "name": "show",
+              "type": "boolean"
+            },
+            {
               "name": "maxDepth",
               "type": "(number | undefined)"
             }
@@ -3419,6 +3455,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",
@@ -3570,6 +3610,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",
@@ -14364,6 +14408,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "subfeatures",
               "type": "(JexlString | frozen)"
+            },
+            {
+              "name": "show",
+              "type": "boolean"
             },
             {
               "name": "maxDepth",

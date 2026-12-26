@@ -275,7 +275,11 @@ test('a read curve click opens the pair widget with each read on its own row vie
     })
     .actions(() => ({ setWidth() {} }))
   const root = types
-    .model({ rows: types.array(Row) })
+    .model({
+      rows: types.array(Row),
+      configuration: types.frozen({}),
+      rpcManager: types.frozen({}),
+    })
     .create({ rows: [{ track: { display: {} } }, { track: { display: {} } }] })
   const [row1, row2] = root.rows
   const addWidget = jest.fn((..._args: unknown[]) => ({}))

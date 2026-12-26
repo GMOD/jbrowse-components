@@ -187,6 +187,63 @@ A component that renders `<JBrowseApp>`, `<JBrowseLinearGenomeView>` or
 `<JBrowseCircularGenomeView>` itself passes them to `useSessionObservers`, from
 the same package.
 
+### Handle a feature click yourself {#feature-clicks}
+
+A click on a feature opens JBrowse's details panel and calls `onFeatureSelect`.
+To show the feature your own way, turn the panel off:
+
+<!-- include: products/jbrowse-react-linear-genome-view/examples-site/src/examples/FeatureClick.tsx -->
+
+```tsx
+import { useState } from 'react'
+
+import { LinearGenomeView } from '@jbrowse/react-linear-genome-view2'
+
+const assembly = {
+  name: 'volvox',
+  uri: 'https://jbrowse.org/genomes/volvox/volvox.2bit',
+}
+
+const tracks = [
+  {
+    trackId: 'volvox_gff3',
+    name: 'Volvox genes',
+    uri: 'https://jbrowse.org/code/jb2/main/test_data/volvox/volvox.sort.gff3.gz',
+  },
+]
+
+interface Clicked {
+  name?: string
+  type?: string
+  start: number
+  end: number
+}
+
+export default function FeatureClick() {
+  const [clicked, setClicked] = useState<Clicked>()
+  return (
+    <div>
+      <p>
+        {clicked
+          ? `${clicked.type} ${clicked.name}, ${clicked.start + 1}-${clicked.end}`
+          : 'Click a gene'}
+      </p>
+      <LinearGenomeView
+        assembly={assembly}
+        tracks={tracks}
+        view={{ loc: 'ctgA:1-20,000', tracks: ['volvox_gff3'] }}
+        configuration={{ formatDetails: { show: false } }}
+        onFeatureSelect={feature => {
+          setClicked(feature as Clicked)
+        }}
+      />
+    </div>
+  )
+}
+```
+
+To open a web page instead, call `window.open` from `onFeatureSelect`.
+
 ## Driving it from your code
 
 `createViewState` takes the view to open as `view`, written with the same fields

@@ -74,10 +74,14 @@ if (!isSessionModelWithWidgets(session)) {
   return undefined
 }
 const track = getContainingTrack(node)
-session.setSelection(
+selectFeature(
+  node,
   opts.feature ?? new SimpleFeature(featureData),
-  opts.sourceTrackId ?? track.configuration.trackId,
+  opts.sourceTrackId,
 )
+if (!showsFeatureDetails(node)) {
+  return undefined
+}
 const { type, id } = opts.widget ?? DEFAULT_FEATURE_WIDGET
 const widget = session.openWidget(type, id, {
   featureData,

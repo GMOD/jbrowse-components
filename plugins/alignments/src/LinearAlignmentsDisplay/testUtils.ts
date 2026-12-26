@@ -2,6 +2,7 @@ import { namesToBlock } from '@jbrowse/alignments-core'
 import { SAM_FLAG_MATE_REVERSE, SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
 import PluginManager from '@jbrowse/core/PluginManager'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { rootConfigSchemaFields } from '@jbrowse/core/configuration/rootConfigSchema'
 import DisplayType from '@jbrowse/core/pluggableElementTypes/DisplayType'
 import TrackType from '@jbrowse/core/pluggableElementTypes/TrackType'
 import {
@@ -318,7 +319,7 @@ export function bootAlignmentsDisplay({
     .model({
       name: 'testSession',
       view: types.maybe(LinearGenomeModel),
-      configuration: types.map(types.frozen()),
+      configuration: ConfigurationSchema('Root', rootConfigSchemaFields()),
     })
     .volatile(() => ({
       // the user's preference overrides; unset reads as the stock default
