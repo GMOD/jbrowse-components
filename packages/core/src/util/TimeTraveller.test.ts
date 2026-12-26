@@ -516,7 +516,7 @@ describe('a view that takes its time to launch', () => {
         return self.failed && this.launchingViewIds.length > 0
       },
       get now() {
-        return `${self.views.map(v => v.state).join()}/${self.other}`
+        return `${self.views.map(v => v.state).join(',')}/${self.other}`
       },
     }))
     .actions(self => ({
