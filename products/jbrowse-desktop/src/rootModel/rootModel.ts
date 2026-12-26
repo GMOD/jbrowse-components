@@ -112,7 +112,7 @@ function getSaveSession(model: BaseRootModel): SessionSnap {
 // The autosave reads getSaveSession, since an edit still pending wakes it again
 // once saved; a save with no later one to follow it takes this.
 function getFinalSaveSession(model: BaseRootModel) {
-  model.session?.savePendingTrackEdits?.()
+  model.session?.savePendingTrackEdits()
   return getSaveSession(model)
 }
 
