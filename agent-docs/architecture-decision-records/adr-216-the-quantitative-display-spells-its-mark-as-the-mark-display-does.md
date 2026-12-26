@@ -60,7 +60,7 @@ Minimum and Maximum, writes `y`, and hides while `y` names another field;
 - Edit plot on a quantitative track shows and takes `mark`, `interpolate`,
   `y`, `size`, `origin` beside `rows`, `rowColor`, `color` and `scales`; the
   mark display's plot gains `origin`, which it declared already.
-- `WiggleScoreConfigMixin` no longer carries `size`; the quantitative display
+- `YFieldConfigMixin` carries no `size`; the quantitative display
   reads `encoding.size` and `encoding.strokeWidth`.
 - The internal rendering names (`xyplot`, `density`, `scatter`) stay, as
   ADR-174 kept them.

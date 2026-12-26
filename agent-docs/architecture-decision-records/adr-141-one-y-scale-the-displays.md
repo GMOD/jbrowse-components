@@ -9,8 +9,7 @@ summary: "The mark display has one y scale, owned by the display (`scales.y`, no
 
 Accepted (2026-09-19). Generalised by
 [ADR-142](adr-142-one-value-scale-object.md); amended by ADR-238 (`scales.y` is
-`encoding.y`). The `ScoreAxisMixin` split below is undone: the mark display
-composes `ScoreScaleMixin` as the others do, so the two are one mixin again.
+`encoding.y`) and on 2026-12-25 (the axis and its slots are one mixin again).
 
 ## Context
 
@@ -89,25 +88,24 @@ with `checkMarks`' two refusals about disagreeing and independent declarations.
 A multiscale pair is still coherent for the reason it always was: the density
 mark and the feature mark are never both drawing.
 
-### The axis contract splits from the slots that back it
+### The axis contract and the slots that back it
 
-`ScoreAxisMixin` is the derived half — `minScoreBound`, `maxScoreBound`,
-`hasManualScoreBounds`, `defaultScoreDomain`, `valueScales`, `axes` — over
-three members a composing display answers: `scaleType`, `manualMinScore` and
-`manualMaxScore`. `ScoreScaleMixin` is that plus the
-`scoreAxisConfigSchemaFields` reads and the setters, and wiggle, the
-multi-wiggle, Manhattan and the alignments coverage band compose it unchanged.
-The mark display composes `ScoreAxisMixin` and answers the three off `scales.y`,
-so it inherits no slot it does not read. `declaredValueScale`, the hook that
-existed for this one display, is deleted; the autoscale pair moves out of
-`ScoreScaleModel` into an `AutoscaleModel` beside it, since a display can have
-a score axis and no autoscale mode behind it.
+`ScoreScaleMixin` holds both the derived half (`minScoreBound`,
+`maxScoreBound`, `hasManualScoreBounds`, `defaultScoreDomain`, `valueScales`,
+`axes`) and the slot reads and setters, at the paths a `YScalePaths` map names.
+The mark display and the coverage bands compose it, and the quantitative display
+does through `YFieldConfigMixin`. The derived half was a mixin of its own until
+2026-12-25, when `ScoreScaleMixin` was its one composer and overrode every
+default it had. `declaredValueScale`, the hook that existed for this one
+display, is deleted; the autoscale pair moves out of `ScoreScaleModel` into an
+`AutoscaleModel` beside it, since a display can have a score axis and no
+autoscale mode behind it.
 
 `displayCrossHatches`, `scatterPointSize` and `minimalTicks` stay as the mark
 display's own slots with their own getters, `showCrossHatches` being
 `displayCrossHatches` here — nothing on this display spends color on the score
-instead of height, which is the distinction `WiggleScoreConfigMixin`'s
-`isDensityMode` drew.
+instead of height, which is the distinction the quantitative
+display's `isDensityMode` draws.
 
 ### Two quantities are two plots
 

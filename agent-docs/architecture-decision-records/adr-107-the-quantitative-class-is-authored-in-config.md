@@ -72,7 +72,7 @@ Four moves, one class:
   takes `marks: [{ shape: 'bar' | 'point' | 'span', encoding }]` as typed
   sub-schemas (never `frozen`, so the manifest and `jbrowse validate` see two
   levels down), composes the same foundation as Manhattan (`MultiRegionDisplayMixin`,
-  `TrackHeightMixin`, `WiggleScoreConfigMixin`, `LegendMixin`, `StoredHoverMixin`,
+  `TrackHeightMixin`, `ScoreScaleMixin`, `LegendMixin`, `StoredHoverMixin`,
   `ContextMenuMixin`), declares one `defineMark` per entry with the layer as its
   lens, hovers through `hitNearest` over the layer's Flatbush, reads a clicked
   feature back with `CoreGetFeatures`, and exports through `paintMarkBlocks`.
