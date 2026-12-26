@@ -30,7 +30,8 @@ color, once on screen, does not move.
 - **A new value takes its hashed slot if it is free, else `freeSlot`.** A slot
   is taken when a listed value or a held value holds it, or one `isNear` calls
   the same (`similarColors`). The slot is recorded in `held` and never dealt
-  again. Past the palette's length, the hash. With no `domain`, the deal spends
+  again. Past the palette's length, the hash (since amended by
+  ADR-233). With no `domain`, the deal spends
   `range` first and spills into the `fallback` entries it lacks. Without
   `held`, the rule is exactly the old one, so the jexl `categoricalColor`, the
   worker and every caller that passes nothing are unchanged.

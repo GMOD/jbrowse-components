@@ -43,7 +43,10 @@ investigation, 2026-10-17) found the case typical:
   `scale(value)`) avoid every held slot, as before, since the canvas, mark
   and variant displays deal one region at a time. Once the held slots
   cover the whole palette, `dealKeyColors` avoids only the slots of the keys
-  it was handed, where it fell back to the hash.
+  it was handed, where it fell back to the hash. It takes the entry
+  the session has used least, the farthest on a tie. The farthest alone
+  depends only on what is avoided, so regions sharing 15 values would all give
+  their new values one entry.
 - **With no free entry, the farthest.** A value whose every entry is taken
   takes the entry with the largest least difference from the slots it avoids
   (`categoricalScale`'s `distance`), first in slot order on a tie, instead of
@@ -65,7 +68,8 @@ investigation, 2026-10-17) found the case typical:
   share a color, and until then a new value may read like one beside it while
   a clearer entry is held off screen. Dealing them all through
   `dealShownKeyColors` needs each display to deal the union of its loaded
-  regions' values, which none assembles at deal time today.
+  regions' values, which none assembles at deal time today. Alignments and the
+  chord display deal values alone, so past the palette they still hash.
 - **More values leave their hash.** About 15 values on screen together take
   colors that read apart, against 30 under the old twin test, so 5 of 30
   biotypes dealt one by one keep their hashed color where more did. A gene's
@@ -86,7 +90,8 @@ investigation, 2026-10-17) found the case typical:
 - **Scoping `dealKeyColors` itself to its keys.** Built first. The canvas
   display deals each region's values as their own batch, so a second region's
   `snRNA` took the first region's `protein_coding` color and the key merged
-  the two (`colorLegend.test.ts`).
+  the two (`colorLegend.test.ts`). It does so now only once the palette is
+  spent, where every value was hashed regardless of what it sat beside.
 - **ADR-160's row dealer** (tableau10 by sorted position, re-lit laps). Best
   fresh numbers, but it moves every value off its hash, which ADR-205 rejected
   for feature colors.

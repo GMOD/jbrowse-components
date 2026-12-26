@@ -187,6 +187,21 @@ test('dealKeyColors keeps a region apart after the session has dealt the whole p
   expect(new Set(keys.map(field.color)).size).toBe(keys.length)
 })
 
+test('regions sharing values give their new values their own colors once the palette is spent', () => {
+  const field = categoricalField('biotype', { held: new Map() })
+  const shared = Array.from({ length: 15 }, (_, i) => `shared${i}`)
+  dealKeyColors(field, shared)
+  dealKeyColors(
+    field,
+    Array.from({ length: 30 }, (_, i) => `seen${i}`),
+  )
+  const added = ['miRNA', 'snoRNA', 'tRNA']
+  for (const key of added) {
+    dealKeyColors(field, [...shared, key])
+  }
+  expect(new Set(added.map(field.color)).size).toBe(added.length)
+})
+
 test('dealKeyColors avoids what another region was dealt while the palette has room', () => {
   const field = categoricalField('biotype', { held: new Map() })
   const regions = [0, 1, 2].map(r =>

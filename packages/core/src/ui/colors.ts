@@ -273,12 +273,16 @@ export function categoricalScale<T>(
     listed.length > 0
       ? [[0, size] as const]
       : [[0, base.length] as const, [base.length, size] as const]
-  // the entry least like any of `avoid`, first in slot order on a tie
-  const farthest = (avoid: ReadonlySet<number>) => {
+  // the entry least like any of `avoid`, first in slot order on a tie, out of
+  // those `uses` counts fewest of
+  const farthest = (avoid: ReadonlySet<number>, uses?: readonly number[]) => {
     let best = -1
     let bestGap = -1
+    const fewest = uses
+      ? Math.min(...uses.filter((_, slot) => !avoid.has(slot)))
+      : 0
     for (let slot = 0; slot < size; slot++) {
-      if (!avoid.has(slot)) {
+      if (!avoid.has(slot) && (uses?.[slot] ?? 0) === fewest) {
         let gap = Infinity
         for (const s of avoid) {
           gap = Math.min(gap, distance!(entries[slot]!, entries[s]!))
@@ -338,6 +342,20 @@ export function categoricalScale<T>(
     return slots
   }
   let spent = false
+  // how many held values each entry paints, recounted where another scale has
+  // dealt into a shared `held`
+  let uses: number[] = []
+  let usesSize = -1
+  const usesOf = (held: HeldSlots) => {
+    if (usesSize !== held.size) {
+      uses = Array.from({ length: size }, () => 0)
+      for (const s of held.values()) {
+        uses[s] = (uses[s] ?? 0) + 1
+      }
+      usesSize = held.size
+    }
+    return uses
+  }
   const pick = (
     value: string,
     batch?: ReadonlySet<string>,
@@ -353,7 +371,7 @@ export function categoricalScale<T>(
     let slot = held.get(value)
     if (slot === undefined) {
       // `held` only grows, so once its slots cover the list they always do
-      spent ||= heldFirst && avoidedBy(held).size === size
+      spent ||= heldFirst && avoidedBy(held).size >= size
       const among = heldFirst && !spent ? undefined : batch
       const avoid = avoidedBy(held, among)
       const taken = new Set(listedTaken)
@@ -362,8 +380,16 @@ export function categoricalScale<T>(
           taken.add(twin)
         }
       }
-      slot = deal(value, taken, avoid)
+      const leastUsed =
+        heldFirst && spent && distance && avoid.size < size
+          ? usesOf(held)
+          : undefined
+      slot = leastUsed ? farthest(avoid, leastUsed) : deal(value, taken, avoid)
       held.set(value, slot)
+      if (leastUsed) {
+        leastUsed[slot]!++
+        usesSize = held.size
+      }
       if (!among || among.has(value)) {
         avoid.add(slot)
       }
