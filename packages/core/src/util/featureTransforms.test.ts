@@ -290,6 +290,31 @@ test('flatten answers one feature per subfeature, reading the parent for what it
   expect(out[1]!.toJSON()).toMatchObject({ name: 'BRCA1', start: 40, end: 60 })
 })
 
+test('flatten fans out the children a formula picked, each with its own id', () => {
+  const gene = feature(0, 100, {
+    subfeatures: [
+      { refName: 'ctgA', start: 0, end: 10, type: 'exon', uniqueId: 'e1' },
+      { refName: 'ctgA', start: 2, end: 8, type: 'CDS', uniqueId: 'c1' },
+    ],
+  })
+  const [cds, ...rest] = runTransforms(
+    [gene],
+    [
+      {
+        type: 'formula',
+        expr: "jexl:filter(feature.subfeatures, c => c.type == 'CDS')",
+        as: 'cds',
+      },
+      { type: 'flatten', field: 'cds' },
+    ],
+    jexl,
+  )
+  expect(rest).toEqual([])
+  expect(cds!.id()).toBe('c1')
+  expect(cds!.get('start')).toBe(2)
+  expect(structuredClone(cds!.toJSON())).toMatchObject({ type: 'CDS' })
+})
+
 test('flatten drops a feature with nothing in the field unless keepEmpty says otherwise', () => {
   const plain = feature(0, 10)
   expect(

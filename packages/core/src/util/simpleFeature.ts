@@ -71,6 +71,38 @@ export const PROXY_NAMES: ReadonlySet<string> = new Set([
   'toJSON',
 ])
 
+// one handler for every proxy, since a proxy is built per feature drawn
+const proxyHandler: ProxyHandler<Feature> = {
+  has(target, prop) {
+    return prop === featureTarget || Reflect.has(target, prop)
+  },
+  get(target, prop) {
+    switch (prop) {
+      case featureTarget: {
+        return target
+      }
+      case 'get': {
+        return target.get.bind(target)
+      }
+      case 'toJSON': {
+        return target.toJSON.bind(target)
+      }
+      case 'uniqueId': {
+        return target.id()
+      }
+      case 'parent': {
+        const p = target.parent?.()
+        return p ? jexlFeatureProxy(p) : undefined
+      }
+      default: {
+        return typeof prop === 'string'
+          ? jexlFieldValue(target, prop)
+          : Reflect.get(target, prop)
+      }
+    }
+  },
+}
+
 /**
  * Wrap a feature so jexl callbacks can read attributes as plain properties
  * (`feature.score`) instead of `get(feature,'score')`. jexl never calls a
@@ -79,48 +111,61 @@ export const PROXY_NAMES: ReadonlySet<string> = new Set([
  * property (including `id`, i.e. a data field such as a GFF3 `ID=`) is
  * forwarded to `feature.get(name)` where a SimpleFeature keeps its data.
  * Exceptions:
- * `parent` resolves to the parent feature (re-wrapped so `feature.parent.type`
- * works), `uniqueId` to the feature's identity (`id()`) so it reads the same
- * whether or not the feature happens to keep a uniqueId in its data, and
- * `get`/`toJSON` stay callable methods so the legacy
- * `get(feature,'x')`/`getTag(feature,'x')` forms and serialization still work.
- * The `parent`/`id` jexl functions unwrap the proxy (see jexl.ts).
+ * `parent` resolves to the parent feature and `subfeatures` to the children
+ * (each re-wrapped so `feature.parent.type` and
+ * `any(feature.subfeatures, c => c.type == 'CDS')` work), `uniqueId` to the
+ * feature's identity (`id()`) so it reads the same whether or not the feature
+ * happens to keep a uniqueId in its data, and `get`/`toJSON` stay callable
+ * methods so the legacy `get(feature,'x')`/`getTag(feature,'x')` forms and
+ * serialization still work. JavaScript calling the proxy's `get` gets raw
+ * children. The `parent`/`id` jexl functions unwrap the proxy (see jexl.ts).
  */
 export function jexlFeatureProxy(
   feature: Feature & MaybeProxiedFeature,
 ): Feature {
-  return feature[featureTarget]
-    ? feature
-    : new Proxy(feature, {
-        has(target, prop) {
-          return prop === featureTarget || Reflect.has(target, prop)
-        },
-        get(target, prop) {
-          switch (prop) {
-            case featureTarget: {
-              return target
-            }
-            case 'get': {
-              return target.get.bind(target)
-            }
-            case 'toJSON': {
-              return target.toJSON.bind(target)
-            }
-            case 'uniqueId': {
-              return target.id()
-            }
-            case 'parent': {
-              const p = target.parent?.()
-              return p ? jexlFeatureProxy(p) : undefined
-            }
-            default: {
-              return typeof prop === 'string'
-                ? target.get(prop)
-                : Reflect.get(target, prop)
-            }
-          }
-        },
-      })
+  return feature[featureTarget] ? feature : new Proxy(feature, proxyHandler)
+}
+
+// Keyed by the array a feature hands back, so an expression that scans a gene's
+// children once per exon wraps them once.
+const wrappedChildren = new WeakMap<readonly unknown[], unknown[]>()
+
+/**
+ * A field as a jexl expression reads it: `feature.get(name)`, with the child
+ * features of `subfeatures` wrapped in `jexlFeatureProxy`.
+ */
+export function jexlFieldValue(feature: Feature, name: string): unknown {
+  const value: unknown = feature.get(name)
+  if (name !== 'subfeatures' || !Array.isArray(value)) {
+    return value
+  }
+  let wrapped = wrappedChildren.get(value)
+  if (!wrapped) {
+    wrapped = value.map((child: unknown) =>
+      isFeature(child) ? jexlFeatureProxy(child) : child,
+    )
+    wrappedChildren.set(value, wrapped)
+  }
+  return wrapped
+}
+
+function isProxied(value: unknown): value is Feature {
+  return typeof value === 'object' && value !== null && featureTarget in value
+}
+
+/**
+ * What an expression answered, with a feature or a list of features unwrapped,
+ * for a caller that keeps the value as data: a proxy has no callable `id()`
+ * and cannot be posted to a worker.
+ */
+export function unwrapJexlResult(value: unknown): unknown {
+  return Array.isArray(value)
+    ? value.some(isProxied)
+      ? value.map((v: unknown) => (isProxied(v) ? unwrapFeature(v) : v))
+      : value
+    : isProxied(value)
+      ? unwrapFeature(value)
+      : value
 }
 
 /**

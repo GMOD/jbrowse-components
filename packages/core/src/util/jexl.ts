@@ -4,7 +4,11 @@ import { categoricalColor } from '../ui/colors.ts'
 import { randomColor } from './color/index.ts'
 import { colord } from './colord.ts'
 import { featureWalks } from './featureWalks.ts'
-import { jexlFeatureProxy, unwrapFeature } from './simpleFeature.ts'
+import {
+  jexlFeatureProxy,
+  jexlFieldValue,
+  unwrapFeature,
+} from './simpleFeature.ts'
 
 import type { Feature } from './simpleFeature.ts'
 import type { Signature, Type } from '@jbrowse/jexl'
@@ -30,7 +34,8 @@ export default function JexlF() {
   // below are core functions
   j.addFunction(
     'get',
-    (feature: Feature, data: string) => feature.get(data),
+    (feature: Feature, data: string) =>
+      jexlFieldValue(unwrapFeature(feature), data),
     FEATURE_FIELD,
   )
 

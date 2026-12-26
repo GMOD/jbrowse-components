@@ -4,6 +4,7 @@ import SimpleFeature, {
   isFeature,
   jexlFeatureProxy,
   unwrapFeature,
+  unwrapJexlResult,
 } from './simpleFeature.ts'
 
 import type { Feature } from './simpleFeature.ts'
@@ -297,5 +298,137 @@ describe('jexlFeatureProxy', () => {
       parent,
     })
     expect(ev('feature.parent.type', child)).toEqual('mRNA')
+  })
+})
+
+describe('child features in a jexl expression', () => {
+  const cds = (start: number, end: number) => ({
+    refName: 'chr1',
+    start,
+    end,
+    type: 'CDS',
+  })
+  const exon = (start: number, end: number) => ({
+    ...cds(start, end),
+    type: 'exon',
+  })
+  const mrna = (name: string, subfeatures: ReturnType<typeof cds>[]) => ({
+    refName: 'chr1',
+    start: 0,
+    end: 900,
+    type: 'mRNA',
+    name,
+    subfeatures,
+  })
+  const gene = new SimpleFeature({
+    uniqueId: 'gene1',
+    refName: 'chr1',
+    start: 0,
+    end: 900,
+    type: 'gene',
+    biotype: 'protein_coding',
+    subfeatures: [
+      mrna('t1', [exon(0, 200), cds(100, 200), cds(300, 400), cds(500, 600)]),
+      mrna('t2', [exon(0, 200), cds(100, 200), cds(500, 650)]),
+      mrna('t3', [exon(0, 200), cds(150, 200)]),
+      mrna('noncoding', [exon(0, 200)]),
+    ],
+  })
+  const [t1, , , noncoding] = gene.get('subfeatures')!
+  const ev = (code: string, feature: Feature) =>
+    stringToJexlExpression(`jexl:${code}`, jexl).eval({
+      feature: jexlFeatureProxy(feature),
+    })
+
+  test.each([
+    'feature.subfeatures',
+    "feature['subfeatures']",
+    "get(feature,'subfeatures')",
+    'parent(feature.subfeatures[0]).subfeatures',
+    'feature.subfeatures[0].parent.subfeatures',
+  ])('%s hands a lambda children read as properties or by get', children => {
+    expect(ev(`any(${children}, c => c.type == 'CDS')`, t1!)).toBe(true)
+    expect(ev(`any(${children}, c => c.type == 'CDS')`, noncoding!)).toBe(false)
+    expect(ev(`count(${children}, c => get(c,'type') == 'CDS')`, t1!)).toBe(3)
+    expect(ev(`map(${children}, c => c.start)`, t1!)).toEqual([
+      0, 100, 300, 500,
+    ])
+  })
+
+  test('grandchildren, and siblings reached through a parent', () => {
+    const coding = "t => any(t.subfeatures, c => c.type == 'CDS')"
+    expect(ev(`count(feature.subfeatures, ${coding})`, gene)).toBe(3)
+    expect(ev(`count(parent(feature).subfeatures, ${coding})`, t1!)).toBe(3)
+    expect(ev(`find(feature.subfeatures, ${coding}).name`, gene)).toBe('t1')
+  })
+
+  test('the functions that take a feature take a child', () => {
+    expect(
+      ev("map(feature.subfeatures, c => getInherited(c,'biotype'))[0]", t1!),
+    ).toBe('protein_coding')
+    expect(ev('map(feature.subfeatures, c => id(c))[1]', t1!)).toBe('gene1-0-1')
+    expect(ev('feature.subfeatures[1].uniqueId', t1!)).toBe('gene1-0-1')
+    expect(ev('parent(feature.subfeatures[1]).name', t1!)).toBe('t1')
+  })
+
+  test('a child is the same value on every read', () => {
+    expect(ev('feature.subfeatures[0] == feature.subfeatures[0]', t1!)).toBe(
+      true,
+    )
+  })
+
+  test('plain JSON children and a feature with none read as they are', () => {
+    const plain = { type: 'mRNA', subfeatures: [cds(1, 2)] }
+    expect(
+      stringToJexlExpression(
+        "jexl:any(feature.subfeatures, c => c.type == 'CDS')",
+        jexl,
+      ).eval({ feature: plain }),
+    ).toBe(true)
+    const leaf = t1!.get('subfeatures')![0]!
+    expect(ev('feature.subfeatures', leaf)).toBeUndefined()
+    expect(ev('any(feature.subfeatures, c => true)', leaf)).toBe(false)
+  })
+
+  test('JavaScript calling get on a proxy has the raw children', () => {
+    expect(jexlFeatureProxy(gene).get('subfeatures')).toBe(
+      gene.get('subfeatures'),
+    )
+    expect(JSON.parse(JSON.stringify(jexlFeatureProxy(gene)))).toEqual(
+      gene.toJSON(),
+    )
+  })
+
+  test('unwrapJexlResult gives back the features an expression answers', () => {
+    const raw = t1!.get('subfeatures')!
+    const kept = unwrapJexlResult(
+      ev("filter(feature.subfeatures, c => c.type == 'exon')", t1!),
+    ) as Feature[]
+    expect(kept[0]).toBe(raw[0])
+    expect(unwrapJexlResult(ev('feature.subfeatures[1]', t1!))).toBe(raw[1])
+    expect(unwrapJexlResult(ev('feature.parent', t1!))).toBe(gene)
+    const list = [1, 'a']
+    expect(unwrapJexlResult(list)).toBe(list)
+  })
+
+  // the cookbook's "Coding exons by how many isoforms have them"
+  test('the isoform share recipe reads the same in both forms', () => {
+    const short =
+      "iso = filter(feature.parent.parent.subfeatures, t => any(t.subfeatures, c => c.type == 'CDS')); has = filter(iso, t => any(t.subfeatures, c => c.type == 'CDS' && c.start <= feature.start && c.end >= feature.end)); feature.type == 'CDS' ? has.length / iso.length : undefined"
+    const long =
+      "iso = filter(get(feature.parent.parent,'subfeatures'), t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS')); has = filter(iso, t => any(get(t,'subfeatures'), c => get(c,'type') == 'CDS' && get(c,'start') <= feature.start && get(c,'end') >= feature.end)); feature.type == 'CDS' ? has.length / iso.length : undefined"
+    const parts = gene
+      .get('subfeatures')!
+      .flatMap(t => t.get('subfeatures') ?? [])
+    const shares = parts.map(f => ev(short, f))
+    expect(shares).toEqual(parts.map(f => ev(long, f)))
+    expect(shares.filter(v => v !== undefined)).toEqual([
+      2 / 3,
+      1 / 3,
+      2 / 3,
+      2 / 3,
+      1 / 3,
+      1,
+    ])
   })
 })

@@ -23,7 +23,11 @@ import { compilePredicates, unreadFields } from './fieldPredicate.ts'
 import { fieldReader, isPlainFieldRef, plainFieldName } from './fieldReader.ts'
 import { isMissing } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
-import SimpleFeature, { buildJexlContext, isFeature } from './simpleFeature.ts'
+import SimpleFeature, {
+  buildJexlContext,
+  isFeature,
+  unwrapJexlResult,
+} from './simpleFeature.ts'
 import {
   DEFAULT_COVERAGE_AS,
   DEFAULT_PILEUP_AS,
@@ -249,7 +253,9 @@ function formula(
   const compiled = expression(expr, jexl)
   const values = new Array<unknown>(table.length)
   for (let i = 0; i < table.length; i++) {
-    values[i] = compiled.eval(buildJexlContext({ feature: table.row(i) }))
+    values[i] = unwrapJexlResult(
+      compiled.eval(buildJexlContext({ feature: table.row(i) })),
+    )
   }
   const column: Column = { kind: 'value', read: i => values[i] }
   return { table: new WithTable(table, new Map([[as, column]])), bounds }

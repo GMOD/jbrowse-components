@@ -4,7 +4,11 @@ import { featureWalks, isFeatureWalk } from './featureWalks.ts'
 import { valueText } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
 import { FEATURE_ROW, parseJexl } from './jexlSyntax.ts'
-import { PROXY_NAMES, buildJexlContext } from './simpleFeature.ts'
+import {
+  PROXY_NAMES,
+  buildJexlContext,
+  unwrapJexlResult,
+} from './simpleFeature.ts'
 
 import type { JexlInstance } from './jexlStrings.ts'
 import type { Feature } from './simpleFeature.ts'
@@ -80,7 +84,8 @@ function jexlFieldReader(ref: string, jexl: JexlInstance | undefined) {
     throw new Error(`a jexl: field needs a jexl instance (${ref})`)
   }
   const expr = stringToJexlExpression(ref, jexl)
-  return (feature: Feature) => expr.eval(buildJexlContext({ feature }))
+  return (feature: Feature) =>
+    unwrapJexlResult(expr.eval(buildJexlContext({ feature })))
 }
 
 function pathFieldReader(ref: string) {

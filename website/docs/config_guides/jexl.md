@@ -16,7 +16,8 @@ for each feature, such as an `encoding.color` of
 A config with a callback anywhere else fails to load, naming the slot.
 
 Any feature attribute is a plain property, nested attributes work
-(`feature.INFO.SVTYPE`), and `feature.parent` is the parent feature:
+(`feature.INFO.SVTYPE`), `feature.parent` is the parent feature, and
+`feature.subfeatures` is the list of child features:
 
 ```jexl
 jexl: feature.start // start coordinate, 0-based half open
@@ -27,6 +28,7 @@ jexl: feature.seq // BAM or CRAM feature sequence
 jexl: feature.type // feature type e.g. mRNA or gene
 jexl: feature.id // the feature's id attribute, e.g. a GFF3 ID=
 jexl: feature.parent // parent feature, e.g. the gene of an mRNA (undefined if none)
+jexl: any(feature.subfeatures, c => c.type == 'CDS') // whether a child is a CDS, e.g. a coding mRNA
 ```
 
 The [cookbook](/docs/cookbook#colors) has the common expressions: a lookup table
