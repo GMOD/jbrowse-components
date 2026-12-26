@@ -82,14 +82,9 @@ test('setThemeMode keeps the rest of the configured theme', () => {
   expect(session.palette.primary.main).toBe('#123456')
 })
 
-// The SVG export's half of the same slot, and the one an embedded session used
-// not to have at all.
-//
-// `renderToSvg` asks the session for `getActiveThemeOptions` optionally, so a
-// session without it exports with `undefined` — which is not "no theme" but the
-// default *light* palette, at every step of the path: the ruler and track
-// labels, the colors each display bakes into its own bodies, and the background
-// rect. A host in dark mode got a light figure and no error.
+// The SVG export's half of the same slot. The options are the whole of what an
+// export is handed, so an answer without the host's theme exports a light figure
+// from a dark page.
 //
 // Asserted as a whole-palette equality rather than a spot check on `mode`,
 // because the claim is not "dark exports dark" but "the figure is a picture of

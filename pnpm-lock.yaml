@@ -4657,9 +4657,6 @@ packages:
   '@fontsource/roboto@5.3.1':
     resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
 
-  '@gmod/bam@10.3.3':
-    resolution: {integrity: sha512-p42WRlp2jg6dHWypaxtwP1klpXybltqBR1qXJ/rGYEKxnjZo7Z9GY50Lw9XHJXrc5XSiC3Idkclci9Agw3Cgxw==}
-
   '@gmod/bam@10.3.4':
     resolution: {integrity: sha512-A/zqWSsNdtt17LC5CY8Zs5OGD8XOOp0kXiESBygTZ1rftO9bKpoVcV7gYF3/ycwzngDVFJ0g6NJbUG/1M0zbvQ==}
 
@@ -4671,9 +4668,6 @@ packages:
 
   '@gmod/bed@3.0.0':
     resolution: {integrity: sha512-yo/w4tdCVpCPxW8IIyUqjpjKp2qUdH115ClEV0D8dbm1abUf+UDAnf72znLLBvU5GFNQnWKp28/cld9ioOaGzw==}
-
-  '@gmod/bgzf-filehandle@6.8.5':
-    resolution: {integrity: sha512-kVM/7/OSMkUba9PEokm7kZ3jZqXxZdtYNFjZe6S2a48Xpci7SL74dTBwyFAYCoLm5/ynd8Pr9S2Ycy7Fbvjs2A==}
 
   '@gmod/bgzf-filehandle@6.8.6':
     resolution: {integrity: sha512-/J1+ScgMOaPr3U/pYiS0Z5o48hvaIMJLnojT3AOBQNxkOj2IILece4n3wuRxqB7CmuX2AT2pBCCROKC8KuLHQQ==}
@@ -4705,17 +4699,11 @@ packages:
   '@gmod/nclist@3.0.16':
     resolution: {integrity: sha512-365PtJEFE5GLtNd3Ad02U3pWqQSBeCx2HPJcefEYyfcrrm+We1G6ydb6aQzIzNqfy20jVldiKwT/svIEFi/Fzw==}
 
-  '@gmod/newick@1.1.0':
-    resolution: {integrity: sha512-sqJ9AwgLqCKvmwufTNf9GhmGcxrDv8Mp7boCj390J40gSQkdAF9yyFteL/bcGWUxTJfGQXH928ezMyW/KHOuFQ==}
-
   '@gmod/newick@1.2.0':
     resolution: {integrity: sha512-SgizEYxjUdpnKu7NxJpDurRUS3oQFK3R9JfVUVIT5HN4AU5rHDlncfVsnRqYME21xzCHIDhPitxOZOl6swJVNg==}
 
   '@gmod/range-cache-filehandle@2.1.3':
     resolution: {integrity: sha512-oHSDBCIhJUjuF+4KKR7/dwTHdcBDwdENuSwVi+iQVXtdVFb3JQpIOo5TGmj+MDJfV+WLSD6JHuQ7/Hgu5gxW0A==}
-
-  '@gmod/shared-read-cache@2.1.0':
-    resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
 
   '@gmod/shared-read-cache@2.1.1':
     resolution: {integrity: sha512-NYsSzTzbMCYTviY1NymzwkZFWxGojqwXTNOcPiiUuOLEJ0lojupRGpiaAsFelbZYhs7Ir/Afs6kgbw9nG32njg==}
@@ -8083,9 +8071,6 @@ packages:
   galactus@2.0.2:
     resolution: {integrity: sha512-HmKyTFGomdAchz4umx8MwBnrnfFmdpwiTyGA4ZOF7rya2Lmgbc9qate4yweInL+0gUBVImhaz12SBGpW3SY4Yg==}
     engines: {node: '>=22.12.0'}
-
-  generic-filehandle2@2.7.3:
-    resolution: {integrity: sha512-/iuOhoSJ2Uqb/oxRKWEF9IsRzAvvoyOWho1nDG2s8aSfGGYgdrpLThY4Vd6AiYnn3nGAKukamEjPI/4EDRcvaQ==}
 
   generic-filehandle2@2.7.4:
     resolution: {integrity: sha512-Vwd4HI2K4F1BwWiXNedr9UZslWlrvOTcZrDEHPH6XADZapdvVN5BBrSSFfKxZfzT6Al8npOaXgx8EL/4sUPBkg==}
@@ -12816,50 +12801,38 @@ snapshots:
 
   '@fontsource/roboto@5.3.1': {}
 
-  '@gmod/bam@10.3.3':
-    dependencies:
-      '@gmod/bgzf-filehandle': 6.8.5
-      '@gmod/shared-read-cache': 2.1.0
-      '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.7.3
-
   '@gmod/bam@10.3.4':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.5
-      '@gmod/shared-read-cache': 2.1.0
+      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
 
   '@gmod/bbi@12.3.1':
     dependencies:
-      '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.7.3
+      '@gmod/shared-read-cache': 2.1.1
+      generic-filehandle2: 2.7.4
 
   '@gmod/bcf@2.1.0':
     dependencies:
-      '@gmod/bam': 10.3.3
-      '@gmod/bgzf-filehandle': 6.8.5
-      '@gmod/shared-read-cache': 2.1.0
+      '@gmod/bam': 10.3.4
+      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/shared-read-cache': 2.1.1
       '@gmod/vcf': 7.5.0
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
 
   '@gmod/bed@3.0.0': {}
 
-  '@gmod/bgzf-filehandle@6.8.5':
-    dependencies:
-      generic-filehandle2: 2.7.3
-      pako-esm2: 2.0.2
-
   '@gmod/bgzf-filehandle@6.8.6':
     dependencies:
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
       pako-esm2: 2.0.2
 
   '@gmod/cram@15.0.1':
     dependencies:
-      '@gmod/shared-read-cache': 2.1.0
+      '@gmod/shared-read-cache': 2.1.1
       crc: 4.3.2
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
       md5: 2.3.0
     transitivePeerDependencies:
       - buffer
@@ -12872,28 +12845,26 @@ snapshots:
 
   '@gmod/hclust@6.0.2':
     dependencies:
-      '@gmod/newick': 1.1.0
+      '@gmod/newick': 1.2.0
 
   '@gmod/hic@3.1.1':
     dependencies:
       '@gmod/inflate': 1.0.0
-      '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.7.3
+      '@gmod/shared-read-cache': 2.1.1
+      generic-filehandle2: 2.7.4
 
   '@gmod/indexedfasta@5.0.15':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.5
-      '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.7.3
+      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/shared-read-cache': 2.1.1
+      generic-filehandle2: 2.7.4
 
   '@gmod/inflate@1.0.0': {}
 
   '@gmod/nclist@3.0.16':
     dependencies:
-      '@gmod/shared-read-cache': 2.1.0
+      '@gmod/shared-read-cache': 2.1.1
       '@jridgewell/resolve-uri': 3.1.3
-
-  '@gmod/newick@1.1.0': {}
 
   '@gmod/newick@1.2.0': {}
 
@@ -12901,22 +12872,20 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.7.4
 
-  '@gmod/shared-read-cache@2.1.0': {}
-
   '@gmod/shared-read-cache@2.1.1': {}
 
   '@gmod/tabix@3.13.3':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.5
-      '@gmod/shared-read-cache': 2.1.0
+      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
 
   '@gmod/trix@3.2.4': {}
 
   '@gmod/twobit@6.0.15':
     dependencies:
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
 
   '@gmod/ucsc-hub@2.2.1': {}
 
@@ -16287,8 +16256,6 @@ snapshots:
       flora-colossus: 3.0.2(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
-
-  generic-filehandle2@2.7.3: {}
 
   generic-filehandle2@2.7.4: {}
 

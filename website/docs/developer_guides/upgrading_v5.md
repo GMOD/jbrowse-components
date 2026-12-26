@@ -377,10 +377,11 @@ A plugin reaches both of these at run time, so no build reports a missing one.
 | `view.highlight` | `view.highlights`, a read-only getter over `session.highlights` |
 | `isSessionWithDialogs`, `SessionWithDialogs`, `SessionWithDialogsType` | none; every session has `queueDialog` and `removeActiveDialog` |
 | `DialogQueueSessionMixin` | `BaseSessionModel`, which declares those members, `DialogComponent` and `DialogProps` |
+| `TracksManagerSessionMixin`, `SessionWithTracks`, `SessionWithTracksType` | `SessionTracksManagerSessionMixin`, `SessionWithSessionTracks`, `SessionWithSessionTracksType` |
 
-The last two rows are exports of `@jbrowse/product-core`, whose `Session` barrel
-now lists its names one by one. A name it omits is gone from the package even
-where a module still declares it.
+The last three rows are exports of `@jbrowse/product-core`, whose `Session`
+barrel now lists its names one by one. A name it omits is gone from the package
+even where a module still declares it.
 
 `pluginManager.getPlugin('X').exports` is `undefined` on every plugin.
 `AuthenticationPlugin`, `DataManagementPlugin`, `LinearGenomeViewPlugin` and
@@ -897,7 +898,6 @@ These names existed only in a v5 beta or release candidate.
 | `minimalTicks` on `ValueScale` and `computeYTicks` | none |
 | `ScoreAxisMixin`, `WiggleScoreConfigMixin` | `ScoreScaleMixin`, `YFieldConfigMixin` |
 | `normalizeSnapshot` passed to `AdapterType` | `preProcessSnapshot` on the adapter's config schema |
-| `TracksManagerSessionMixin`, `SessionWithTracks`, `SessionWithTracksType` in `@jbrowse/product-core` | `SessionTracksManagerSessionMixin`, `SessionWithSessionTracks`, `SessionWithSessionTracksType` |
 | `configuredFilters()`, `baseFilters()` on a display, `filters` on `LinearMarkDisplay` | `configuredJexlFilters(display)` |
 | `addFeaturePanel`, `addReplaceWidget`, `addWidgetWrapper` | `contributeToExtensionPoint`, `wrapComponent`, with `matchesTrackSelector` |
 | `transferableBuffers(a, b)`, which throws "not iterable" | `transferableBuffers([a, b])` |
