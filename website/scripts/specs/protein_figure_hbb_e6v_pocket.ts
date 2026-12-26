@@ -468,6 +468,8 @@ export const proteinHbbE6vPocketSpecs: ScreenshotSpec[] = [
       ...FIGURE.hideSelectors,
       '[data-testid="lgv-mini-controls"]',
       '[data-testid="hidden_columns_chip"]',
+      // the warning that the tree leaves the HBB row out, which is meant
+      'button[aria-label="Dismiss warnings"]',
       `[aria-label="Hide ${HBS} track"]`,
       `[aria-label="${HBS} track menu"]`,
       '[data-testid="view-container-msa-HBB"] .MuiPaper-root:has(> button[title="Expand key"])',
