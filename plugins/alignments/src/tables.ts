@@ -116,6 +116,8 @@ import {
 import { countedEventsOf } from './shared/drawnReads.ts'
 import { facetUnitNotices } from './shared/groupFeatures.ts'
 import {
+  CIGAR_MARKS_TITLE,
+  cigarMarkLegendItems,
   junctionLegendItems,
   JUNCTION_LEGEND_TITLE,
   junctionLegend,
@@ -1287,6 +1289,7 @@ function laidOutTables(
           : [],
         host.keyWindows,
       ),
+      cigarMarkLegendItems(host.cigarMarkKinds, paint.palette, false),
     ),
     sections: {
       key: order.map(g => g.key),
@@ -1418,7 +1421,8 @@ function layoutWarnings({
  * tables paint: the bases (none while a modifications layer mutes them, and
  * no allele segment under the band's floor), the
  * splice junction strands and split junction classes shown in the window, as
- * the junctions band keys them, and the interbase histogram's events.
+ * the junctions band keys them, the interbase histogram's events, and the
+ * insertions, clips, deletions and muted mismatches drawn on the reads.
  */
 function markLegends(
   tables: {
@@ -1429,6 +1433,7 @@ function markLegends(
   },
   paint: MarkColors,
   junctionKey: ReturnType<typeof junctionKeyOf>,
+  readMarks: ReturnType<typeof cigarMarkLegendItems>,
 ) {
   const bases = new Set([
     ...tables.mismatches.base,
@@ -1461,6 +1466,11 @@ function markLegends(
       color: keyedEvents.map(t => paint.interbase[t]),
     },
     interbaseLegendTitle: 'Insertions and clips',
+    markLegend: {
+      label: readMarks.map(item => item.label),
+      color: readMarks.map(item => cssColorToHex(item.color!)),
+    },
+    markLegendTitle: CIGAR_MARKS_TITLE,
   }
 }
 
