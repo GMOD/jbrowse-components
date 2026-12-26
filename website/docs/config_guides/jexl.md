@@ -50,7 +50,10 @@ older JBrowse releases. What `feature` is depends on the callback:
 | [`formatDetails`](/docs/config_guides/customizing_feature_details)                  | a plain object from the session | yes           | **no**       |
 
 In JavaScript plugin code a `SimpleFeature` handed to your own function is the
-real object, read with `feature.get('start')`.
+real object, read with `feature.get('start')`. The children in
+`feature.subfeatures` arrive wrapped: `child.get('start')` reads one, and
+`unwrapFeature(child)` from `@jbrowse/core/util/simpleFeature` gives the object,
+with its `id()`.
 
 ## The language
 

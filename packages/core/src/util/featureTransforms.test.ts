@@ -315,6 +315,42 @@ test('flatten fans out the children a formula picked, each with its own id', () 
   expect(structuredClone(cds!.toJSON())).toMatchObject({ type: 'CDS' })
 })
 
+test('children a formula nests in objects flatten twice and clone', () => {
+  const gene = feature(0, 100, {
+    subfeatures: [
+      {
+        refName: 'ctgA',
+        start: 0,
+        end: 50,
+        type: 'mRNA',
+        uniqueId: 't1',
+        subfeatures: [
+          { refName: 'ctgA', start: 2, end: 8, type: 'CDS', uniqueId: 'c1' },
+        ],
+      },
+    ],
+  })
+  const steps = [
+    {
+      type: 'formula' as const,
+      expr: "jexl:map(get(feature,'subfeatures'), t => {name: t.type, kids: get(t,'subfeatures')})",
+      as: 'tx',
+    },
+  ]
+  const [row] = runTransforms([gene], steps, jexl)
+  expect(() => structuredClone(row!.toJSON())).not.toThrow()
+  const out = runTransforms(
+    [gene],
+    [
+      ...steps,
+      { type: 'flatten', field: 'tx' },
+      { type: 'flatten', field: 'kids' },
+    ],
+    jexl,
+  )
+  expect(out.map(f => [f.id(), f.get('type')])).toEqual([['c1', 'CDS']])
+})
+
 test('flatten drops a feature with nothing in the field unless keepEmpty says otherwise', () => {
   const plain = feature(0, 10)
   expect(

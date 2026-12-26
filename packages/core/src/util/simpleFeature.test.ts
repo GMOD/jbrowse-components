@@ -1,10 +1,11 @@
 import createJexlInstance from './jexl.ts'
 import { stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, {
+  buildJexlContext,
   isFeature,
   jexlFeatureProxy,
+  jexlResultUnwrapper,
   unwrapFeature,
-  unwrapJexlResult,
 } from './simpleFeature.ts'
 
 import type { Feature } from './simpleFeature.ts'
@@ -399,16 +400,18 @@ describe('child features in a jexl expression', () => {
     )
   })
 
-  test('unwrapJexlResult gives back the features an expression answers', () => {
+  test('jexlResultUnwrapper gives back the features an expression answers', () => {
+    const unwrap = jexlResultUnwrapper('jexl:feature.subfeatures')
     const raw = t1!.get('subfeatures')!
-    const kept = unwrapJexlResult(
+    const kept = unwrap(
       ev("filter(feature.subfeatures, c => c.type == 'exon')", t1!),
     ) as Feature[]
     expect(kept[0]).toBe(raw[0])
-    expect(unwrapJexlResult(ev('feature.subfeatures[1]', t1!))).toBe(raw[1])
-    expect(unwrapJexlResult(ev('feature.parent', t1!))).toBe(gene)
+    expect(unwrap(ev('feature.subfeatures[1]', t1!))).toBe(raw[1])
+    expect(unwrap(ev('feature.parent', t1!))).toBe(gene)
     const list = [1, 'a']
-    expect(unwrapJexlResult(list)).toBe(list)
+    expect(unwrap(list)).toEqual(list)
+    expect(jexlResultUnwrapper('jexl:feature.score')(list)).toBe(list)
   })
 
   // the cookbook's "Coding exons by how many isoforms have them"
@@ -431,4 +434,21 @@ describe('child features in a jexl expression', () => {
       1,
     ])
   })
+})
+
+test('children compare with text on a feature whose get knows only its own fields', () => {
+  const fields = (data: Record<string, unknown>): Feature => {
+    const own = new Map(Object.entries(data))
+    return {
+      get: (name: string) => own.get(name),
+      id: () => 'x',
+      toJSON: () => data,
+    } as unknown as Feature
+  }
+  const gene = fields({ type: 'gene', subfeatures: [fields({ type: 'CDS' })] })
+  const read = (expr: string) =>
+    jexl.compile(expr).eval(buildJexlContext({ feature: gene }))
+  expect(read("feature.subfeatures != ''")).toBe(true)
+  expect(read("feature.subfeatures == 'none'")).toBe(false)
+  expect(read("join(',', feature.subfeatures)")).toBe('[object Object]')
 })

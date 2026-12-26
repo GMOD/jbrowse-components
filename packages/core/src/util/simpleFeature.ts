@@ -90,6 +90,11 @@ const proxyHandler: ProxyHandler<Feature> = {
       case 'uniqueId': {
         return target.id()
       }
+      // a feature with no `toString` field, a GFF3's, could not be compared
+      // with text
+      case Symbol.toPrimitive: {
+        return () => '[object Object]'
+      }
       case 'parent': {
         const p = target.parent?.()
         return p ? jexlFeatureProxy(p) : undefined
@@ -154,18 +159,32 @@ function isProxied(value: unknown): value is Feature {
 }
 
 /**
- * What an expression answered, with a feature or a list of features unwrapped,
- * for a caller that keeps the value as data: a proxy has no callable `id()`
- * and cannot be posted to a worker.
+ * What an expression answered, with every feature in it unwrapped, for a caller
+ * that keeps the value as data: a proxy has no callable `id()` and cannot be
+ * posted to a worker. Made per expression, since only one naming `subfeatures`
+ * can nest features in a list or an object, and any other is spared the walk.
  */
-export function unwrapJexlResult(value: unknown): unknown {
-  return Array.isArray(value)
-    ? value.some(isProxied)
-      ? value.map((v: unknown) => (isProxied(v) ? unwrapFeature(v) : v))
-      : value
-    : isProxied(value)
-      ? unwrapFeature(value)
-      : value
+export function jexlResultUnwrapper(expr: string): (value: unknown) => unknown {
+  return expr.includes('subfeatures')
+    ? unwrapDeep
+    : value => (isProxied(value) ? unwrapFeature(value) : value)
+}
+
+function unwrapDeep(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null) {
+    return value
+  }
+  if (isProxied(value)) {
+    return unwrapFeature(value)
+  }
+  if (Array.isArray(value)) {
+    return value.map(unwrapDeep)
+  }
+  return Object.getPrototypeOf(value) === Object.prototype
+    ? Object.fromEntries(
+        Object.entries(value).map(([key, v]) => [key, unwrapDeep(v)]),
+      )
+    : value
 }
 
 /**

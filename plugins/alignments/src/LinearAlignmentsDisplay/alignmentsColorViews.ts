@@ -195,8 +195,8 @@ export function alignmentsColorViews(self: AlignmentsColorHost) {
      * #getter
      * The scale a tag, attribute or mate reference bakes through, read by
      * the per-read bake and the key alike, dealing values into the session's
-     * slots for the field and the tag palette (ADR-205). Undefined for the fields the category
-     * table paints.
+     * slots for the field and the tag palette (ADR-205). Undefined for the
+     * fields the category table paints.
      */
     get bakedColorScale() {
       return isBakedField(self.colorField)
