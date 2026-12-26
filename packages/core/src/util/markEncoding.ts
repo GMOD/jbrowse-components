@@ -27,7 +27,7 @@ import { numericValue } from './numericValue.ts'
 import { scaleExtent } from './quantileExtent.ts'
 import { DEFAULT_SHAPE_RANGE, SHAPE_CODES } from './shapeNames.ts'
 import { buildJexlContext } from './simpleFeature.ts'
-import { rootRowOf, sourceRowOf, wholeFeatureRow } from './stepTables.ts'
+import { rootRowOf, sourceRowOf } from './stepTables.ts'
 import {
   isMissing,
   thresholdCuts,
@@ -902,7 +902,7 @@ function tooltipLane(walk: LaneContext, field: FieldRef | undefined) {
   const tooltip = new Array<string>(count)
   for (let k = 0; k < count; k++) {
     report?.(k)
-    tooltip[k] = read(wholeFeatureRow(table, rowAt(k)))
+    tooltip[k] = read(table.row(rowAt(k)))
   }
   return { tooltip }
 }

@@ -6,6 +6,8 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
  * The mark display's `tooltip`, the box hovering a mark opens: whether it
  * `show`s, and the `field` naming the hovered feature on its first line,
  * above the locus and each channel's value. A bare string is the field.
+ * On a piece a `flatten` made of a feature, such as an exon or a protein
+ * domain, the field is the piece's own, else the whole feature's.
  * Unwritten, the field is empty and the box names no feature, so a plot of
  * dense values, a Manhattan or a coverage, ships no string per mark.
  *

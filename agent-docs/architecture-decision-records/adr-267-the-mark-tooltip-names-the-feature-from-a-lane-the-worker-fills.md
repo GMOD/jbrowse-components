@@ -1,13 +1,14 @@
 ---
 status: Accepted
-summary: "The mark display's `tooltip` is `{ show, field }`; the worker reads `field` off each instance's whole feature into a string lane printed above the locus. The field defaults to `name` on the multi-row display and to empty on the plain mark display"
+summary: "The mark display's `tooltip` is `{ show, field }`; the worker reads `field` off each drawn row into a string lane printed above the locus. The field defaults to `name` on the multi-row display and to empty on the plain mark display"
 ---
 
 # ADR-267: The mark tooltip names the feature from a lane the worker fills
 
 ## Status
 
-Accepted (2026-11-12). Builds the parked idea ADR-249 left open (the tooltip
+Accepted (2026-11-12), amended 2026-12-26: the field reads the drawn row, not
+its whole feature. Builds the parked idea ADR-249 left open (the tooltip
 named no feature) and keeps ADR-238's `tooltip` spelling.
 
 ## Context
@@ -28,8 +29,11 @@ ADR-238 settled that the part's `field` names the hover's first line.
 - **Worker: a `tooltip` string lane.** `MarkEncoding.tooltip` carries the
   field, `LaneName` gains `tooltip`, and `encodeFeatures` fills
   `EncodedChannels.tooltip` the way it fills `text`. It reads the field off
-  `wholeFeatureRow`, so a flattened block names the feature a click on it
-  opens, and through `tooltipTextReader` (core), which the feature displays'
+  the drawn row, where a flattened child answers the fields it has and its
+  container the rest: a protein domain names itself, an unnamed exon its
+  transcript. The highlight and the click stay the whole feature's
+  (ADR-249), since a domain split over exons is several rows, none of them
+  the domain. It reads through `tooltipTextReader` (core), which the feature displays'
   `tooltipReader` now calls: one field reads alike in both.
 - **Request: only a mark a hover reaches asks for it** (`answersHover`, a
   `MARK_SPECS` `hit` other than `false`, so not `text`), and only while
@@ -79,6 +83,8 @@ ADR-238 settled that the part's `field` names the hover's first line.
   every zoom the display draws; and reusing the feature displays' slot made
   `plugins/marks` depend on `plugins/features`.
 
+- **The field off `wholeFeatureRow`**, the rule until 2026-12-26. No config
+  could name the protein domain under the cursor.
 - **A debounced `CoreGetEncodedFeature` per hover**, the parked idea's plan.
   `executeGetEncodedFeature` re-runs the region's layer steps for each call,
   so the name arrives late and the line flickers as the cursor crosses marks.

@@ -132,8 +132,8 @@ function rowUnder(
 }
 
 /**
- * Row `i` of `table` as the feature a hover and a click answer: the outermost
- * container it is a child feature of, else the row itself.
+ * Row `i` of `table` as the feature a click opens and a hover highlights: the
+ * outermost container it is a child feature of, else the row itself.
  */
 export function wholeFeatureRow(table: FeatureTable, i: number) {
   let whole = table.row(i)

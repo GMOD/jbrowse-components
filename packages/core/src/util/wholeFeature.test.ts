@@ -102,17 +102,37 @@ test('a block opens as the outermost feature it is part of', () => {
   expect(wholeFeatureRow(blocks, 2).id()).toBe('solid')
 })
 
-test('the tooltip line of a block reads the feature it is a block of', () => {
+test('the tooltip line of a block reads the block, and its feature for what the block lacks', () => {
   const blocks = runTransforms(
-    [transcript, solid],
-    [{ type: 'flatten', keepEmpty: true }],
+    [
+      new SimpleFeature({
+        uniqueId: 'tx2',
+        refName: 'ctgA',
+        start: 0,
+        end: 100,
+        name: 'NM_1',
+        subfeatures: [
+          { uniqueId: 'x', refName: 'ctgA', start: 0, end: 10, type: 'exon' },
+          {
+            uniqueId: 'd',
+            refName: 'ctgA',
+            start: 2,
+            end: 8,
+            name: 'SET',
+            description: 'SET domain',
+          },
+        ],
+      }),
+    ],
+    [{ type: 'flatten' }],
   )
-  expect(
-    encodeFeatures(
-      blocks,
-      { tooltip: `jexl:get(feature,'type') || 'whole'` },
-      ['tooltip'],
-      { jexl: createJexlInstance() },
-    ).tooltip,
-  ).toEqual(['whole', 'whole', 'whole'])
+  const lines = (tooltip: string) =>
+    encodeFeatures(blocks, { tooltip }, ['tooltip'], {
+      jexl: createJexlInstance(),
+    }).tooltip
+  expect(lines('name')).toEqual(['NM_1', 'SET'])
+  expect(lines('jexl:feature.description || feature.name')).toEqual([
+    'NM_1',
+    'SET domain',
+  ])
 })
