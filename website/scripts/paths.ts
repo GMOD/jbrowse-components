@@ -132,15 +132,17 @@ export function pluginSourceDirs(name: string): [string, ...string[]] {
   ]
 }
 
-// The React library a plugin wraps, checked out beside this repo rather than
-// under `jb2plugins`. A plugin's own `src/` is the launcher and the dialog; the
+// The React library a plugin wraps, checked out beside this repo or under
+// `gmod`. A plugin's own `src/` is the launcher and the dialog; the
 // view the launcher opens is the library's, so every label under that view's own
 // menus lives here and nowhere the plugin checkout can reach. `msaview`'s File
 // menu is the worked example: the docs walk a reader to
 // **File → Open annotation file...**, and both of those segments are
 // react-msaview's.
 export function libraryCheckout(name: string) {
-  return join(primaryRepoRoot, '..', name)
+  const beside = join(primaryRepoRoot, '..', name)
+  const inGmod = join(primaryRepoRoot, '..', 'gmod', name)
+  return existsSync(inGmod) && !existsSync(beside) ? inGmod : beside
 }
 
 // A doc's path relative to website/docs ("tutorials/foo.md") — the form every
