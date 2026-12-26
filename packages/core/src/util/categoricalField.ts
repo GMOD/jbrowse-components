@@ -55,8 +55,12 @@ export interface CategoricalField {
   label: (key: string) => string
   sectionLabel: (key: string) => string
   color: (key: string) => string
-  /** `key`'s color dealt with `batch`, as `dealKeyColors` deals one */
-  colorAmong?: (key: string, batch: ReadonlySet<string>) => string
+  /** `key`'s color dealt with `batch`, as `categoricalScale`'s `among` */
+  colorAmong?: (
+    key: string,
+    batch: ReadonlySet<string>,
+    heldFirst?: boolean,
+  ) => string
   /**
    * The one color every key `domain` leaves out paints, and which keys those
    * are, so a key ordered by another field's domain still names them.
@@ -197,12 +201,12 @@ export function categoricalField(
       colorOf ??= categoricalColorScale(paired, colors, held, scheme)
       return noValueColor(key) ?? colorOf(key)
     },
-    colorAmong: (key, batch) => {
+    colorAmong: (key, batch, heldFirst) => {
       if (unlisted(key)) {
         return other!
       }
       colorOf ??= categoricalColorScale(paired, colors, held, scheme)
-      return noValueColor(key) ?? colorOf.among(key, batch)
+      return noValueColor(key) ?? colorOf.among(key, batch, heldFirst)
     },
   }
 }
@@ -212,11 +216,26 @@ export function categoricalField(
  * Deals `keys` their colors in `field.compare` order, so the colors a set
  * of keys first seen together takes do not depend on the order they arrive
  * in. Each new key avoids every color the session has dealt, so regions
- * dealing keys separately never repeat a color. A no-op for a field that deals nothing.
+ * dealing keys separately do not repeat a color; once the session has dealt
+ * the whole palette, it avoids only the colors of `keys`. A no-op for a field
+ * that deals nothing.
  */
 export function dealKeyColors(field: CategoricalField, keys: Iterable<string>) {
-  for (const key of [...new Set(keys)].sort(field.compare)) {
-    field.color(key)
+  dealBatch(field, keys, true)
+}
+
+function dealBatch(
+  field: CategoricalField,
+  keys: Iterable<string>,
+  heldFirst: boolean,
+) {
+  const batch = new Set(keys)
+  for (const key of [...batch].sort(field.compare)) {
+    if (field.colorAmong) {
+      field.colorAmong(key, batch, heldFirst)
+    } else {
+      field.color(key)
+    }
   }
 }
 
@@ -232,14 +251,7 @@ export function dealShownKeyColors(
   field: CategoricalField,
   keys: Iterable<string>,
 ) {
-  const batch = new Set(keys)
-  for (const key of [...batch].sort(field.compare)) {
-    if (field.colorAmong) {
-      field.colorAmong(key, batch)
-    } else {
-      field.color(key)
-    }
-  }
+  dealBatch(field, keys, false)
 }
 
 const heldByOwner = new WeakMap<object, Map<string, HeldSlots>>()

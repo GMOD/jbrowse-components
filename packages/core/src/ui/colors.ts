@@ -205,8 +205,11 @@ export type HeldSlots = Map<string, number>
 /** A categorical scale: a value's entry, dealt alone or within a batch */
 export interface CategoricalScaleFn<T> {
   (value: string): T
-  /** `value`'s entry, dealt with `batch`, `dealKeyColors`'s keys */
-  among: (value: string, batch: ReadonlySet<string>) => T
+  /**
+   * `value`'s entry, dealt with `batch`; `heldFirst` avoids every held slot
+   * until those cover the list, and only then the batch's alone
+   */
+  among: (value: string, batch: ReadonlySet<string>, heldFirst?: boolean) => T
 }
 
 /**
@@ -334,7 +337,12 @@ export function categoricalScale<T>(
     }
     return slots
   }
-  const pick = (value: string, among?: ReadonlySet<string>) => {
+  let spent = false
+  const pick = (
+    value: string,
+    batch?: ReadonlySet<string>,
+    heldFirst = false,
+  ) => {
     const i = rank.get(value)
     if (i !== undefined) {
       return entries[i % size]!
@@ -344,6 +352,9 @@ export function categoricalScale<T>(
     }
     let slot = held.get(value)
     if (slot === undefined) {
+      // `held` only grows, so once its slots cover the list they always do
+      spent ||= heldFirst && avoidedBy(held).size === size
+      const among = heldFirst && !spent ? undefined : batch
       const avoid = avoidedBy(held, among)
       const taken = new Set(listedTaken)
       for (const s of avoid) {

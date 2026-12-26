@@ -1,4 +1,8 @@
-import { DEAL_COLOR_DIFFERENCE, colorDifference } from '../ui/colors.ts'
+import {
+  DEAL_COLOR_DIFFERENCE,
+  categoricalPalette,
+  colorDifference,
+} from '../ui/colors.ts'
 import {
   NO_VALUE_LABEL,
   OTHER_VALUES_LABEL,
@@ -169,6 +173,29 @@ test('dealShownKeyColors deals what is shown apart even after the session has he
       )
     }
   }
+})
+
+test('dealKeyColors keeps a region apart after the session has dealt the whole palette', () => {
+  const field = categoricalField('name', { held: new Map() })
+  const named = (prefix: string, n: number) =>
+    Array.from({ length: n }, (_, i) => `${prefix}${i}`)
+  const seen = named('seen', categoricalPalette.length)
+  dealKeyColors(field, seen)
+  expect(new Set(seen.map(field.color)).size).toBe(seen.length)
+  const keys = named('shown', 25)
+  dealKeyColors(field, keys)
+  expect(new Set(keys.map(field.color)).size).toBe(keys.length)
+})
+
+test('dealKeyColors avoids what another region was dealt while the palette has room', () => {
+  const field = categoricalField('biotype', { held: new Map() })
+  const regions = [0, 1, 2].map(r =>
+    Array.from({ length: 12 }, (_, i) => `r${r}v${i}`),
+  )
+  for (const keys of regions) {
+    dealKeyColors(field, keys)
+  }
+  expect(new Set(regions.flat().map(field.color)).size).toBe(36)
 })
 
 test('unknown paints every key the domain leaves out, and invalid the no-value key', () => {

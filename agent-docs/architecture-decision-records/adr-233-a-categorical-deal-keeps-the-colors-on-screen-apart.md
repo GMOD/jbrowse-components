@@ -41,7 +41,9 @@ investigation, 2026-10-17) found the case typical:
   held values and their twins. Its keys must be every value the display
   shows. `dealKeyColors` and a value dealt alone (`field.color`,
   `scale(value)`) avoid every held slot, as before, since the canvas, mark
-  and variant displays deal one region at a time.
+  and variant displays deal one region at a time. Once the held slots
+  cover the whole palette, `dealKeyColors` avoids only the slots of the keys
+  it was handed, where it fell back to the hash.
 - **With no free entry, the farthest.** A value whose every entry is taken
   takes the entry with the largest least difference from the slots it avoids
   (`categoricalScale`'s `distance`), first in slot order on a tie, instead of
@@ -58,12 +60,12 @@ investigation, 2026-10-17) found the case typical:
 - At GSTT1 the ten names' least difference goes from 7.8 to above 15. Dealt
   as shown batches, 10-gene windows keep every pair above 15 fresh and while
   panning (measured 16.4 and 16.7 least on chr1).
-- **The per-region dealers gain the twin test and the farthest entry, not the
-  scoping.** A fresh view keeps its pairs apart, but a long session on the
-  canvas, mark or variant displays still runs out of free entries once its
-  held values cover the palette. Moving them to `dealShownKeyColors` needs each
-  to deal the union of its loaded regions' values, which none assembles at
-  deal time today.
+- **The per-region dealers gain the twin test and the farthest entry, and the
+  scoping only once the palette is spent.** Two regions dealt after that can
+  share a color, and until then a new value may read like one beside it while
+  a clearer entry is held off screen. Dealing them all through
+  `dealShownKeyColors` needs each display to deal the union of its loaded
+  regions' values, which none assembles at deal time today.
 - **More values leave their hash.** About 15 values on screen together take
   colors that read apart, against 30 under the old twin test, so 5 of 30
   biotypes dealt one by one keep their hashed color where more did. A gene's
