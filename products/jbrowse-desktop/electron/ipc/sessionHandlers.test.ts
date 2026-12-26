@@ -713,3 +713,42 @@ test('a minimized window keeps the thumbnail it already has', async () => {
     'data:image/png;base64,earlier',
   )
 })
+
+describe('a recent-sessions file that cannot be read for a moment', () => {
+  function lockedOnce() {
+    jest
+      .spyOn(fs.promises, 'readFile')
+      .mockRejectedValueOnce(
+        Object.assign(new Error('EBUSY: resource busy'), { code: 'EBUSY' }),
+      )
+  }
+  const listed = () => fs.readFileSync(paths.recentSessionsPath, 'utf8')
+
+  test('keeps its rows through a save, which the next save lists', async () => {
+    writeSession('kept.jbrowse')
+    const before = listed()
+    const saved = path.join(dir, 'saved.jbrowse')
+    const snap = { assemblies: [], defaultSession: { name: 'saved' } }
+
+    lockedOnce()
+    await invoke('saveSession', saved, snap)
+    expect(fs.existsSync(saved)).toBe(true)
+    expect(listed()).toBe(before)
+
+    await invoke('saveSession', saved, snap)
+    expect(JSON.parse(listed())).toMatchObject([
+      { name: 'saved' },
+      { name: 'kept.jbrowse' },
+    ])
+  })
+
+  test('keeps its rows through a removal, which fails', async () => {
+    const sessionPath = writeSession('kept.jbrowse')
+    const before = listed()
+    lockedOnce()
+    await expect(invoke('removeRecentSession', sessionPath)).rejects.toThrow(
+      'Failed to read the recent sessions file',
+    )
+    expect(listed()).toBe(before)
+  })
+})

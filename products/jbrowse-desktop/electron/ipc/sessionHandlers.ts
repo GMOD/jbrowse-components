@@ -14,7 +14,11 @@ import {
   stringify,
   stringifySession,
 } from '../paths.ts'
-import { readRecentSessions } from '../recentSessions.ts'
+import {
+  UnreadableSessionListError,
+  readRecentSessions,
+  readRecentSessionsToUpdate,
+} from '../recentSessions.ts'
 import { createQueue, logError } from '../util.ts'
 import { ipcHandle } from './channels.ts'
 import { writeGlobalPlugins } from './globalPluginHandlers.ts'
@@ -146,7 +150,7 @@ function updateRecentSessions(
   update: (rows: RecentSession[]) => RecentSession[],
 ) {
   return serializeRecentSessions(async () => {
-    const next = update(await readRecentSessions(recentSessionsPath))
+    const next = update(await readRecentSessionsToUpdate(recentSessionsPath))
     await writeFileAtomic(recentSessionsPath, stringify(next))
   })
 }
@@ -290,7 +294,14 @@ export function registerSessionHandlers(
         touchRecents
           ? updateRecentSessions(paths.recentSessionsPath, rows =>
               upsertRecentSession(rows, entry),
-            )
+            ).catch((e: unknown) => {
+              // the session itself is saved; the next save lists it
+              if (!(e instanceof UnreadableSessionListError)) {
+                throw e
+              }
+              forgetSessionWrites([sessionPath])
+              logError(e)
+            })
           : undefined,
       ),
       // Thumbnail is cosmetic like the capturePage that produced it: a failed
@@ -413,7 +424,9 @@ export function registerSessionHandlers(
     // saveSession's caches describe files that are about to stop existing
     lastSave = undefined
     await Promise.all([
-      updateRecentSessions(paths.recentSessionsPath, () => []),
+      serializeRecentSessions(() =>
+        writeFileAtomic(paths.recentSessionsPath, stringify([])),
+      ),
       // a global plugin loads into every session, so one that crashes on load
       // makes the app unusable and a reset that left it installed would come
       // back to the same crash having cost the user their sessions

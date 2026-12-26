@@ -4,6 +4,41 @@ import { ENCODING } from './paths.ts'
 
 import type { RecentSession } from './ipc/channelTypes.ts'
 
+// A corrupt file, one that parses to a non-array (e.g. {}) included, must still
+// yield the empty-list contract; downstream .filter/.findIndex assume an array
+function parseRecentSessions(text: string): RecentSession[] {
+  try {
+    const parsed: unknown = JSON.parse(text)
+    return Array.isArray(parsed) ? (parsed as RecentSession[]) : []
+  } catch (e) {
+    console.error(`Failed to parse the recent sessions file: ${e}`)
+    return []
+  }
+}
+
+export class UnreadableSessionListError extends Error {}
+
+/**
+ * The recent-sessions list for a caller about to write it back. Throws where
+ * the file is there and could not be read (a Windows lock, too many open
+ * files): written back as empty, that would drop every other session's row.
+ */
+export async function readRecentSessionsToUpdate(recentSessionsPath: string) {
+  try {
+    return parseRecentSessions(
+      await fs.promises.readFile(recentSessionsPath, ENCODING),
+    )
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
+      return []
+    }
+    throw new UnreadableSessionListError(
+      `Failed to read the recent sessions file ${recentSessionsPath}: ${e}`,
+      { cause: e },
+    )
+  }
+}
+
 /**
  * The recent-sessions list as it sits on disk, or the empty list.
  *
@@ -21,12 +56,9 @@ export async function readRecentSessions(
   recentSessionsPath: string,
 ): Promise<RecentSession[]> {
   try {
-    const parsed: unknown = JSON.parse(
+    return parseRecentSessions(
       await fs.promises.readFile(recentSessionsPath, ENCODING),
     )
-    // A corrupt file that parses to a non-array (e.g. {}) must still yield the
-    // empty-list contract; downstream .filter/.findIndex assume an array
-    return Array.isArray(parsed) ? (parsed as RecentSession[]) : []
   } catch (e) {
     console.error(
       `Failed to load recent sessions file ${recentSessionsPath}: ${e}`,
