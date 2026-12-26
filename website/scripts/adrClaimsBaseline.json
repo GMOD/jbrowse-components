@@ -351,13 +351,10 @@
     "independentMarkIndex": 1,
     "independentValueScale": 1,
     "independentY": 1,
-    "manualMaxScore": 1,
-    "manualMinScore": 1,
     "markValueScale": 2,
     "maxScoreBound": 1,
     "minScoreBound": 1,
     "scatterPointSize": 1,
-    "scoreAxisConfigSchemaFields": 1,
     "sharedMarkIndices": 1,
     "showCrossHatches": 1,
     "valueMarkIndex": 1
