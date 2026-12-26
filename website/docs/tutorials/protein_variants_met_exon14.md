@@ -100,7 +100,8 @@ find the end of the exon before it. Look for a change there in the DNA reads:
    https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam
    ```
 
-2. Pick **Copy view** in the view's menu. The copy opens under the first view.
+2. Pick **Copy view** in the view's menu. The copy opens under the first view,
+   so scroll down to it.
 3. In the copy, close the two RNA-seq tracks and go to
    `chr7:116771975-116772005`, the end of exon 14.
 4. Right-click a read at chr7:116,771,990 and pick **Sort by → Base**.
@@ -115,9 +116,10 @@ destruction
 ([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)).
 Without the exon, the receptor is destroyed more slowly and keeps signaling.
 
-1. In the first view, drag across exon 14 on the scale bar and pick **Highlight
-   region**. The highlight appears in every linked view.
-2. Right-click the gene and choose **Launch → Protein view...**.
+1. Scroll back up to the first view, drag across exon 14 on the scale bar and
+   pick **Highlight region**. The highlight appears in every linked view.
+2. Right-click the gene's top transcript, NM_000245, and choose **Launch →
+   Protein view...**.
 3. Type `3BUX`, a crystal of CBL holding that stretch of MET, into **Add PDB
    ID** and press Enter. It joins the list checked. Press **Launch**.
 4. In the protein view's menu, pick **Assembly**, then assembly 5, which draws
@@ -125,9 +127,10 @@ Without the exon, the receptor is destroyed more slowly and keeps signaling.
 5. Click **Reset Zoom**, the circular arrow at the top right of the structure,
    and rotate until the highlighted residues face you.
 
-The highlighted residues lie in a groove on CBL. The tyrosine is number 1003 on
-NM_000245 and 1021 on the longer NM_001127500, so its number in JBrowse depends
-on which transcript you right-clicked.
+The highlighted residues lie in a groove on CBL. Hover the tyrosine, and the
+view's header reads Y1003, its number in the crystal and on NM_000245. From
+another transcript the header adds that transcript's number, such as 1021 for
+the longer NM_001127500.
 
 ## Run the same steps on your own reads
 
