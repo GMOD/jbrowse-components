@@ -889,3 +889,23 @@ test('a span written end first reads as the range it covers', () => {
   expect(hitLocString(hit)).toBe('ctgA:101..500')
   expect(hitLocString({ ...hit, x2RefName: 'ctgA' })).toBe('ctgA:101..500')
 })
+
+// a diamond reaches past half its size, so it answers from further off than a
+// disc does
+test('a large diamond answers wherever its ink is in reach', () => {
+  const n = 40
+  const layer = {
+    ...randomLayer(5, n, 12),
+    glyph: new Uint8Array(n).fill(SHAPE_CODES.diamond),
+  }
+  const { hits } = parity(
+    ['point'],
+    { layers: [layer] },
+    {
+      ...STATE,
+      markSizes: [24, 3, 3],
+      valueInsetPx: pointInsetPx(24),
+    },
+  )
+  expect(hits).toBeGreaterThan(0)
+})

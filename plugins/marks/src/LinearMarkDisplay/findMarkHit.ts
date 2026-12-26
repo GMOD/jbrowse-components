@@ -11,6 +11,7 @@ import {
   RAMP_NO_VALUE_BITS,
   backToFront,
   nearestMarkHit,
+  pointInsetPx,
   rampValueBits,
   segmentsIntoRow,
   spansInRow,
@@ -168,14 +169,14 @@ function rowKeysNear(yPx: number, state: MarkRenderState, radiusPx: number) {
   return keys
 }
 
-// The window's bp, widened by half the mark's size: the most a point's glyph
-// or a line's square cap stands past its instance's bp.
+// The window's bp, widened by the most a point's glyph or a line's square cap
+// stands past its instance's bp.
 function paddedBp(
   state: MarkRenderState,
   sizePx: number,
   { bpMin, bpMax }: HitWindow,
 ) {
-  const padBp = (sizePx / 2) * state.bpPerPx
+  const padBp = pointInsetPx(sizePx) * state.bpPerPx
   return { bpMin: bpMin - padBp, bpMax: bpMax + padBp }
 }
 

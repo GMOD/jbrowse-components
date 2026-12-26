@@ -5,7 +5,7 @@ import { pointRowYPx, pointYPx } from '../shaders/pointMark.js.generated.ts'
 import { rowBandTopPx } from '../shaders/rowTable.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
 import { abgrToCssRgba } from './colorFill.ts'
-import { appendGlyph, glyphBox } from './glyphPaint.ts'
+import { appendGlyph, glyphBox, pointInsetPx } from './glyphPaint.ts'
 import { inkOnStroke } from './markHit.ts'
 import {
   colorBits,
@@ -312,8 +312,13 @@ export const pointMark: MarkShape<PointChannels, PointParams> = {
     return best
   },
 
-  // Widened by the glyph's radius, as far as its disc reaches past its value.
+  // Widened by the furthest a glyph's disc reaches past its value.
   valueWindow(yPx, radiusPx, frame, params) {
-    return valueWindow(yPx, radiusPx + params.diameterPx / 2, frame, params)
+    return valueWindow(
+      yPx,
+      radiusPx + pointInsetPx(params.diameterPx),
+      frame,
+      params,
+    )
   },
 }
