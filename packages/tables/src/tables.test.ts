@@ -1586,7 +1586,7 @@ test('a modifications layer mutes every base, and the base key goes empty', asyn
     expect(new Set(t.mismatches.color)).toEqual(new Set([muted]))
     expect(new Set(t.alleleCoverage.color)).toEqual(new Set([muted]))
     expect(t.baseLegend).toEqual({ label: [], color: [] })
-    expect(t.markLegend.label).toContain('Mismatch')
+    expect(t.markLegend.label).toContain('SNP/Mismatch')
   }
   const plain = await engine.alignments(METHYLATED)
   expect(plain.mismatches.color).not.toContain(muted)
@@ -1603,7 +1603,7 @@ test('the marks on the reads are keyed in the colors they paint, with coverage h
   expect(t.markLegendTitle).toBe('Alignment marks')
   expect(t.interbaseLegend.label).toEqual([])
   expect(new Set(t.gaps.color)).toContain(colorOf('Deletion'))
-  expect(new Set(t.interbase.color)).toContain(colorOf('Insertion'))
+  expect(new Set(t.insertions.color)).toContain(colorOf('Insertion'))
 })
 
 test('a junction says whether the display shows it, its arc height, its stroke and its opacity', async () => {

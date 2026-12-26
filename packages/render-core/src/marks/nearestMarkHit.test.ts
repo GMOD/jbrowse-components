@@ -197,8 +197,9 @@ describe('nearestMarkHit', () => {
     })
     const [reach] = windows
     expect([reach!.bpMin, reach!.bpMax]).toEqual([420, 580])
-    expect(reach!.valueMin).toBeCloseTo(4, 9)
-    expect(reach!.valueMax).toBeCloseTo(6, 9)
+    // 8px and the diamond's 1.6 radii, over 100px of a 0-10 domain
+    expect(reach!.valueMin).toBeCloseTo(3.88, 9)
+    expect(reach!.valueMax).toBeCloseTo(6.12, 9)
   })
 })
 

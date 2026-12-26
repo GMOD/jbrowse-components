@@ -60,5 +60,5 @@ test('on a log axis the button waits for the domain', () => {
   const { getByText } = render(
     <WiggleClusterDialog model={display} handleClose={() => {}} />,
   )
-  expect(getByText('Run clustering')).toBeDisabled()
+  expect(getByText('Run clustering').closest('button')!.disabled).toBe(true)
 })

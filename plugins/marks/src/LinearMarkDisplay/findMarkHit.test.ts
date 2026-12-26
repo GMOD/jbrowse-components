@@ -893,19 +893,42 @@ test('a span written end first reads as the range it covers', () => {
 // a diamond reaches past half its size, so it answers from further off than a
 // disc does
 test('a large diamond answers wherever its ink is in reach', () => {
-  const n = 40
-  const layer = {
-    ...randomLayer(5, n, 12),
-    glyph: new Uint8Array(n).fill(SHAPE_CODES.diamond),
+  const n = 12
+  const data = withFlatbush({
+    layers: [
+      {
+        ...randomLayer(5, n, 3),
+        glyph: new Uint8Array(n).fill(SHAPE_CODES.diamond),
+      },
+    ],
+  })
+  const state = {
+    ...STATE,
+    rowHeight: 120,
+    markSizes: [24],
+    valueInsetPx: pointInsetPx(24),
   }
-  const { hits } = parity(
-    ['point'],
-    { layers: [layer] },
-    {
-      ...STATE,
-      markSizes: [24, 3, 3],
-      valueInsetPx: pointInsetPx(24),
-    },
-  )
-  expect(hits).toBeGreaterThan(0)
+  const marks = buildMarkList(entries('point'))
+  const rand = lcg(11)
+  const hits = { found: 0, missed: 0 }
+  for (let k = 0; k < 3000; k++) {
+    const x = rand() * state.canvasWidth
+    const y = rand() * state.canvasHeight
+    const want = nearestInkOf(marks, data, state, BLOCK, x, y)
+    const got = findMarkHit(
+      x,
+      y,
+      [BLOCK],
+      new Map([[0, data]]),
+      marks,
+      state,
+      REGIONS,
+      sameAssembly,
+    )
+    if (want) {
+      hits[got?.instance === want.instance ? 'found' : 'missed']++
+    }
+  }
+  expect(hits.found).toBeGreaterThan(100)
+  expect(hits.missed).toBe(0)
 })
