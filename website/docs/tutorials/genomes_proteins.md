@@ -136,10 +136,12 @@ The model is colored by AlphaFold's confidence: dark blue is very high, light
 blue confident, yellow low and orange very low. A residue's position in the
 yellow and orange parts means little.
 
-<Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 codon 197 on the gene, in its alignment, and on the AlphaFold model, where confidence falls from blue to orange." />
+<Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 codon 197 on the gene, in its alignment, and on the seedless cultivar's AlphaFold model, where confidence falls from blue to orange." />
 
-The model has leucine at 197 because it was predicted from the seedless cultivar
-Sultanina, while the reference genome, Pinot Noir, codes arginine.
+The link opens the model of the reference genome's protein, from Pinot Noir,
+which has arginine at 197. The figure shows the model of the seedless cultivar
+Sultanina ([A0A217EJJ0](https://alphafold.ebi.ac.uk/entry/A0A217EJJ0)), which
+has the leucine.
 
 ## See also
 
