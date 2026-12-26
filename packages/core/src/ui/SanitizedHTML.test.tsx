@@ -145,3 +145,36 @@ test('does not linkify a bare url where the pointer cannot reach', async () => {
   expect(await findByText('see https://example.com/x')).toBeInTheDocument()
   expect(queryByRole('link')).toBeNull()
 })
+
+test.each([
+  '<img src="https://e.org/x">',
+  '<img srcset="https://e.org/x 1x">',
+  '<picture><source srcset="https://e.org/x"></picture>',
+  '<video src="https://e.org/x" poster="https://e.org/y"></video>',
+  '<audio src="https://e.org/x"></audio>',
+  '<input type="image" src="https://e.org/x">',
+  '<div style="background:url(https://e.org/x)">x</div>',
+  '<style>b{background:url(https://e.org/x)}</style>',
+  '<table background="https://e.org/x"><tbody><tr><td>x</td></tr></tbody></table>',
+  '<svg><image href="https://e.org/x"></image></svg>',
+  '<svg><filter><feImage href="https://e.org/x"></feImage></filter></svg>',
+  '<form action="https://e.org/x">x</form>',
+  '<link rel="stylesheet" href="https://e.org/x">',
+  '<iframe src="https://e.org/x"></iframe>',
+])('the dompurify path loads nothing from %s', async html => {
+  // @ts-ignore
+  const oldSetHTML = Element.prototype.setHTML
+  // @ts-ignore
+  delete Element.prototype.setHTML
+
+  try {
+    const { container, findByText } = render(
+      <Sanitize html={`<b>kept</b>${html}`} />,
+    )
+    expect((await findByText('kept')).tagName).toBe('B')
+    expect(container.innerHTML).not.toContain('e.org')
+  } finally {
+    // @ts-ignore
+    Element.prototype.setHTML = oldSetHTML
+  }
+})
