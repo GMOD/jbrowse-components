@@ -78,7 +78,8 @@ Dog10K is called against the canFam4 genome.
 6. Close the track selector to make room for the gene's amino acid letters.
 7. Drag along the scale bar over codon 40, the `E` at
    `chr31:27,123,057-27,123,059`, and pick **Highlight region**.
-8. Scroll the alignment right until the highlighted column is in view.
+8. Drag the shaded box in the strip above the alignment to the right until the
+   highlighted column is in view.
 
 Hover the codon, and the protein view's header shows both letters: glutamate in
 the dog genome, lysine in the crystal.
@@ -187,8 +188,9 @@ That gives the view in the figure at the top of the page.
 
 The intronic variant is in wolves, coyotes and every group of dogs. E40K is in
 198 of the 1,920 dogs, village dogs and breed dogs alike, and in none of the
-wolves or coyotes. Dark blue rows have two copies, the genotype most affected
-dogs have.
+wolves or coyotes. Hovering its record gives 198 of 1,987, which counts the
+wolves and coyotes too. Dark blue rows have two copies, the genotype most
+affected dogs have.
 
 ## See also
 
