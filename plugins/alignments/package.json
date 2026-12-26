@@ -35,8 +35,8 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/bam": "^10.3.3",
-    "@gmod/cram": "^15.0.0",
+    "@gmod/bam": "^10.3.4",
+    "@gmod/cram": "^15.0.1",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/cigar-utils": "workspace:^",
     "@jbrowse/core": "workspace:^",
@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@jbrowse/display-test-utils": "workspace:^",
-    "generic-filehandle2": "^2.7.3"
+    "generic-filehandle2": "^2.7.4"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

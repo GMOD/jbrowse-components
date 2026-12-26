@@ -30,7 +30,7 @@
   "dependencies": {
     "@gmod/genbank": "^1.1.0",
     "@gmod/gff-nostream": "^5.7.0",
-    "@gmod/tabix": "^3.13.2",
+    "@gmod/tabix": "^3.13.3",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
     "mobx": "catalog:",

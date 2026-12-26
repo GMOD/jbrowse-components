@@ -32,8 +32,8 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/indexedfasta": "^5.0.14",
-    "@gmod/twobit": "^6.0.14",
+    "@gmod/indexedfasta": "^5.0.15",
+    "@gmod/twobit": "^6.0.15",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",
     "@jbrowse/display-ui": "workspace:^",

@@ -55,7 +55,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@fontsource/roboto": "^5.3.1",
-    "@gmod/faidx": "^3.1.0",
+    "@gmod/faidx": "^3.1.1",
     "@jbrowse/app-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",

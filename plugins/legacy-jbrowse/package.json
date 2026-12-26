@@ -28,7 +28,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/nclist": "^3.0.15",
+    "@gmod/nclist": "^3.0.16",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
@@ -40,7 +40,7 @@
     "react-dom": ">=19.0.0"
   },
   "devDependencies": {
-    "generic-filehandle2": "^2.7.3"
+    "generic-filehandle2": "^2.7.4"
   },
   "publishConfig": {
     "access": "public",

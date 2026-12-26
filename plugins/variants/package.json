@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@gmod/bcf": "^2.1.0",
-    "@gmod/tabix": "^3.13.2",
+    "@gmod/tabix": "^3.13.3",
     "@gmod/vcf": "^7.5.0",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/alignments-core": "workspace:^",

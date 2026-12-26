@@ -29,8 +29,8 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/bgzf-filehandle": "^6.8.5",
-    "@gmod/newick": "^1.1.0",
+    "@gmod/bgzf-filehandle": "^6.8.6",
+    "@gmod/newick": "^1.2.0",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",

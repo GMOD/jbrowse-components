@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@jbrowse/mobx-state-tree':
-      specifier: ^7.0.1
-      version: 7.0.1
+      specifier: ^7.0.2
+      version: 7.0.2
     '@mui/icons-material':
       specifier: ^9.6.0
       version: 9.6.0
@@ -57,11 +57,11 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@8.1.1))
       '@gmod/bbi':
-        specifier: ^12.3.0
-        version: 12.3.0
+        specifier: ^12.3.1
+        version: 12.3.1
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/web':
         specifier: workspace:^
         version: link:products/jbrowse-web
@@ -192,8 +192,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@8.1.1)
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
       globals:
         specifier: ^17.15.1
         version: 17.15.1
@@ -303,8 +303,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
-        specifier: ^7.0.1
-        version: 7.0.1(mobx@7.1.8)
+        specifier: ^7.0.2
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -339,7 +339,7 @@ importers:
         version: link:../display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -369,7 +369,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/product-core':
         specifier: workspace:^
         version: link:../product-core
@@ -452,14 +452,14 @@ importers:
         specifier: ^0.27.20
         version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.5
-        version: 6.8.5
+        specifier: ^6.8.6
+        version: 6.8.6
       '@gmod/range-cache-filehandle':
         specifier: ^2.1.3
         version: 2.1.3
       '@gmod/shared-read-cache':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.1.1
+        version: 2.1.1
       '@gmod/vcf':
         specifier: ^7.5.0
         version: 7.5.0
@@ -467,11 +467,11 @@ importers:
         specifier: workspace:^
         version: link:../add-track-core
       '@jbrowse/jexl':
-        specifier: ^8.0.1
-        version: 8.0.1
+        specifier: ^8.0.2
+        version: 8.0.2
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/quick-lru':
         specifier: ^8.0.0
         version: 8.0.0
@@ -500,8 +500,8 @@ importers:
         specifier: ^3.5.2
         version: 3.5.2
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -534,7 +534,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -583,7 +583,7 @@ importers:
     devDependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
 
   packages/display-ui:
     dependencies:
@@ -592,7 +592,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -634,7 +634,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -661,7 +661,7 @@ importers:
     dependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -685,7 +685,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -725,7 +725,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -813,7 +813,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -836,17 +836,17 @@ importers:
         specifier: workspace:^
         version: link:../add-track-core
       ixixx:
-        specifier: ^3.1.1
-        version: 3.1.1
+        specifier: ^3.1.2
+        version: 3.1.2
 
   packages/tree-sidebar:
     dependencies:
       '@gmod/hclust':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@gmod/newick':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../core
@@ -858,7 +858,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -897,7 +897,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -923,11 +923,11 @@ importers:
   plugins/alignments:
     dependencies:
       '@gmod/bam':
-        specifier: ^10.3.3
-        version: 10.3.3
+        specifier: ^10.3.4
+        version: 10.3.4
       '@gmod/cram':
-        specifier: ^15.0.0
-        version: 15.0.0
+        specifier: ^15.0.1
+        version: 15.0.1
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -945,7 +945,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/modifications-utils':
         specifier: workspace:^
         version: link:../../packages/modifications-utils
@@ -990,8 +990,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/display-test-utils
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
 
   plugins/authentication:
     dependencies:
@@ -1000,7 +1000,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1020,17 +1020,17 @@ importers:
   plugins/bed:
     dependencies:
       '@gmod/bbi':
-        specifier: ^12.3.0
-        version: 12.3.0
+        specifier: ^12.3.1
+        version: 12.3.1
       '@gmod/bed':
         specifier: ^3.0.0
         version: 3.0.0
       '@gmod/tabix':
-        specifier: ^3.13.2
-        version: 3.13.2
+        specifier: ^3.13.3
+        version: 3.13.3
       '@gmod/trix':
-        specifier: ^3.2.3
-        version: 3.2.3
+        specifier: ^3.2.4
+        version: 3.2.4
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -1039,7 +1039,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1070,7 +1070,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1116,7 +1116,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1155,8 +1155,8 @@ importers:
   plugins/comparative-adapters:
     dependencies:
       '@gmod/tabix':
-        specifier: ^3.13.2
-        version: 3.13.2
+        specifier: ^3.13.3
+        version: 3.13.3
       '@jbrowse/cigar-utils':
         specifier: workspace:^
         version: link:../../packages/cigar-utils
@@ -1165,7 +1165,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/synteny-core':
         specifier: workspace:^
         version: link:../../packages/synteny-core
@@ -1173,8 +1173,8 @@ importers:
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1198,7 +1198,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@mui/icons-material':
         specifier: 'catalog:'
         version: 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
@@ -1224,8 +1224,8 @@ importers:
   plugins/data-management:
     dependencies:
       '@gmod/ucsc-hub':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: ^2.2.1
+        version: 2.2.1
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -1234,7 +1234,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-config':
         specifier: workspace:^
         version: link:../config
@@ -1289,7 +1289,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1335,7 +1335,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1375,7 +1375,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:^
         version: link:../wiggle
@@ -1411,14 +1411,14 @@ importers:
         specifier: ^5.7.0
         version: 5.7.0
       '@gmod/tabix':
-        specifier: ^3.13.2
-        version: 3.13.2
+        specifier: ^3.13.3
+        version: 3.13.3
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1439,14 +1439,14 @@ importers:
   plugins/gtf:
     dependencies:
       '@gmod/tabix':
-        specifier: ^3.13.2
-        version: 3.13.2
+        specifier: ^3.13.3
+        version: 3.13.3
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1467,8 +1467,8 @@ importers:
   plugins/gwas:
     dependencies:
       '@gmod/newick':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -1486,7 +1486,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1531,8 +1531,8 @@ importers:
   plugins/hic:
     dependencies:
       '@gmod/hic':
-        specifier: ^3.1.0
-        version: 3.1.0
+        specifier: ^3.1.1
+        version: 3.1.1
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -1544,7 +1544,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1583,8 +1583,8 @@ importers:
   plugins/legacy-jbrowse:
     dependencies:
       '@gmod/nclist':
-        specifier: ^3.0.15
-        version: 3.0.15
+        specifier: ^3.0.16
+        version: 3.0.16
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -1593,7 +1593,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1608,8 +1608,8 @@ importers:
         version: 7.8.2
     devDependencies:
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
 
   plugins/linear-comparative-view:
     dependencies:
@@ -1630,7 +1630,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1703,7 +1703,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1733,11 +1733,11 @@ importers:
   plugins/maf:
     dependencies:
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.5
-        version: 6.8.5
+        specifier: ^6.8.6
+        version: 6.8.6
       '@gmod/newick':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -1752,7 +1752,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1807,7 +1807,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1856,7 +1856,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1873,11 +1873,11 @@ importers:
   plugins/sequence:
     dependencies:
       '@gmod/indexedfasta':
-        specifier: ^5.0.14
-        version: 5.0.14
+        specifier: ^5.0.15
+        version: 5.0.15
       '@gmod/twobit':
-        specifier: ^6.0.14
-        version: 6.0.14
+        specifier: ^6.0.15
+        version: 6.0.15
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -1889,7 +1889,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1935,7 +1935,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1977,7 +1977,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-circular-view':
         specifier: workspace:^
         version: link:../circular-view
@@ -2015,14 +2015,14 @@ importers:
   plugins/trix:
     dependencies:
       '@gmod/trix':
-        specifier: ^3.2.3
-        version: 3.2.3
+        specifier: ^3.2.4
+        version: 3.2.4
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -2039,8 +2039,8 @@ importers:
         specifier: ^2.1.0
         version: 2.1.0
       '@gmod/tabix':
-        specifier: ^3.13.2
-        version: 3.13.2
+        specifier: ^3.13.3
+        version: 3.13.3
       '@gmod/vcf':
         specifier: ^7.5.0
         version: 7.5.0
@@ -2064,7 +2064,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-features':
         specifier: workspace:^
         version: link:../features
@@ -2109,8 +2109,8 @@ importers:
   plugins/wiggle:
     dependencies:
       '@gmod/bbi':
-        specifier: ^12.3.0
-        version: 12.3.0
+        specifier: ^12.3.1
+        version: 12.3.1
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -2125,7 +2125,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -2145,8 +2145,8 @@ importers:
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -2246,8 +2246,8 @@ importers:
   products/jbrowse-cli:
     dependencies:
       '@gmod/faidx':
-        specifier: ^3.1.0
-        version: 3.1.0
+        specifier: ^3.1.1
+        version: 3.1.1
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -2279,8 +2279,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@gmod/faidx':
-        specifier: ^3.1.0
-        version: 3.1.0
+        specifier: ^3.1.1
+        version: 3.1.1
       '@jbrowse/app-core':
         specifier: workspace:^
         version: link:../../packages/app-core
@@ -2298,7 +2298,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2461,7 +2461,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-breakpoint-split-view':
         specifier: workspace:^
         version: link:../../plugins/breakpoint-split-view
@@ -2534,7 +2534,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2655,7 +2655,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/react-app2':
         specifier: workspace:*
         version: link:..
@@ -2704,7 +2704,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-authentication':
         specifier: workspace:^
         version: link:../../plugins/authentication
@@ -2820,7 +2820,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2920,7 +2920,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:*
         version: link:../../../plugins/wiggle
@@ -2978,7 +2978,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.1(mobx@7.1.8)
+        version: 7.0.2(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -3104,8 +3104,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/synteny-core
       generic-filehandle2:
-        specifier: ^2.7.3
-        version: 2.7.3
+        specifier: ^2.7.4
+        version: 2.7.4
       pixelmatch:
         specifier: ^8.0.0
         version: 8.0.0
@@ -4660,8 +4660,11 @@ packages:
   '@gmod/bam@10.3.3':
     resolution: {integrity: sha512-p42WRlp2jg6dHWypaxtwP1klpXybltqBR1qXJ/rGYEKxnjZo7Z9GY50Lw9XHJXrc5XSiC3Idkclci9Agw3Cgxw==}
 
-  '@gmod/bbi@12.3.0':
-    resolution: {integrity: sha512-DVUd3GWTsj2sPcD+OGzOvUwAfMOZgE7Zv5rDohph9I7PHLnTlCEf58E9w/P38Ym8dq0pnMslSsO+m6wn6u1cEA==}
+  '@gmod/bam@10.3.4':
+    resolution: {integrity: sha512-A/zqWSsNdtt17LC5CY8Zs5OGD8XOOp0kXiESBygTZ1rftO9bKpoVcV7gYF3/ycwzngDVFJ0g6NJbUG/1M0zbvQ==}
+
+  '@gmod/bbi@12.3.1':
+    resolution: {integrity: sha512-2ke5EiFS0n9oBMCvCjLD7qdb1oVlZrrCC/UFsrtgXlJSzjLiTsI0n3754lwfgijFhc+SZPkwIknmorYhLMQ0QA==}
 
   '@gmod/bcf@2.1.0':
     resolution: {integrity: sha512-WVgGVGa+/nCsJUv50eRHcFnJt9Dmkd3QEjdlHahCspiJ6rIHuolrkdZKggOEheFECSX4qYorVYhYhRk/Gq0rPg==}
@@ -4672,11 +4675,14 @@ packages:
   '@gmod/bgzf-filehandle@6.8.5':
     resolution: {integrity: sha512-kVM/7/OSMkUba9PEokm7kZ3jZqXxZdtYNFjZe6S2a48Xpci7SL74dTBwyFAYCoLm5/ynd8Pr9S2Ycy7Fbvjs2A==}
 
-  '@gmod/cram@15.0.0':
-    resolution: {integrity: sha512-EFVqmtc/1W0gTr9qCJFfCfp49Df2VobAnpN5UnpKDoMIJD5z0AcLrLG04m7vBfP4kseWDl9QN+RJnJV90fr/rQ==}
+  '@gmod/bgzf-filehandle@6.8.6':
+    resolution: {integrity: sha512-/J1+ScgMOaPr3U/pYiS0Z5o48hvaIMJLnojT3AOBQNxkOj2IILece4n3wuRxqB7CmuX2AT2pBCCROKC8KuLHQQ==}
 
-  '@gmod/faidx@3.1.0':
-    resolution: {integrity: sha512-xsgHVXfdJ1o+GbvO8P5T5+Nl9wGEjEsHFsHaxIDVf8eJL3hN8QqW7XZ/jskHXfptEVR42E7CDuJ7bMrEUDspWA==}
+  '@gmod/cram@15.0.1':
+    resolution: {integrity: sha512-y/KfT0zFZcjim2eskn3aztfbM+E3Y5Owk3U3AQTUZ7KUSmEPMYUi/9BLDUU1bpg57VmsAX9NKGlwC8Gd4KK73A==}
+
+  '@gmod/faidx@3.1.1':
+    resolution: {integrity: sha512-fhzO2l7EdNKd/KXt3+sSb3ItrwGvULkIfVvOn5fmPWZ+UWgrn8/fSjM9ZrVjJdcH4DVjxCXUElz9eQJWV+T1KQ==}
 
   '@gmod/genbank@1.1.0':
     resolution: {integrity: sha512-9Qo4X3c0kZO0iOTIediZZUrhlzTYS6Cm2fgABOAUPD9VenIhUJV48EZh8N8QmaW6j7bN25viyGjdgBxtaxenOg==}
@@ -4684,23 +4690,26 @@ packages:
   '@gmod/gff-nostream@5.7.0':
     resolution: {integrity: sha512-MJalCUkztR872lKD6A+M6+aWsXsKB1VZx1Sd6TE0q+63ibHNwlUmYjWAMT0HoiQy+RNFRhea5k4Aq1MZjoXP8Q==}
 
-  '@gmod/hclust@6.0.1':
-    resolution: {integrity: sha512-QvPxSVNX8Bhay4KFg9wei+OmgdEWJqD2FfVaB/PQ6AhKuzedWSKPFI/da54ECZHafIB3qFdXy6/Ku5aYMdijEg==}
+  '@gmod/hclust@6.0.2':
+    resolution: {integrity: sha512-33TWSABfTjFA1sjX1JW7vvY21dDYO+yqIcaQA4RzGWGCTSnf2xQLQ7yYiZ6Ua9oewOed2UA+s4YMVvkVyg7L/Q==}
 
-  '@gmod/hic@3.1.0':
-    resolution: {integrity: sha512-GV2oKitaHLiiT1a5eRfpk1UZ2DrSzUCX69R4QTMFooSCIcL+92ukeHQsoECh8MUYknZDKFS+ZCJT+bpiLFSV9A==}
+  '@gmod/hic@3.1.1':
+    resolution: {integrity: sha512-0W621WXFLG3sM72TfIACXNxAgoUuAt6xk28KzSxkyLI73GY4Dnn/I7vxCEEH0bSpSkAxePewfhw1X0MGBi2/RQ==}
 
-  '@gmod/indexedfasta@5.0.14':
-    resolution: {integrity: sha512-EvLxxcrl+sj7d0S4Rb+QRVDHMegv6HAmI+mqrNLSs9UGAvXObwc/hc8Ke+vs+eJsVRdwovFZA2cFlh1RTPcHdg==}
+  '@gmod/indexedfasta@5.0.15':
+    resolution: {integrity: sha512-NfeLjmGyiENoHXZ0JbV0mpmGaOZgjY3G++zgGOwMN1HazMkbd6ywb0SiI9hJDo5/AJCbC07SA3aIRl/Y3Zrmrw==}
 
   '@gmod/inflate@1.0.0':
     resolution: {integrity: sha512-sYVWYJyl8gyU/Q8FqpEe682Kpv527ZVwln2dDqJXr1/lRPWfjCJGuVTxR78SPZAgoRYDDtIUsN3D4if3F7/cBA==}
 
-  '@gmod/nclist@3.0.15':
-    resolution: {integrity: sha512-HCpoyJ1CUYQQvJgSIFMvjsn0nA0tnyABPTUvOq895ECeHQfbcpl4JrddFpBisfEZXOWp5+rcYucL/kx89AqaAA==}
+  '@gmod/nclist@3.0.16':
+    resolution: {integrity: sha512-365PtJEFE5GLtNd3Ad02U3pWqQSBeCx2HPJcefEYyfcrrm+We1G6ydb6aQzIzNqfy20jVldiKwT/svIEFi/Fzw==}
 
   '@gmod/newick@1.1.0':
     resolution: {integrity: sha512-sqJ9AwgLqCKvmwufTNf9GhmGcxrDv8Mp7boCj390J40gSQkdAF9yyFteL/bcGWUxTJfGQXH928ezMyW/KHOuFQ==}
+
+  '@gmod/newick@1.2.0':
+    resolution: {integrity: sha512-SgizEYxjUdpnKu7NxJpDurRUS3oQFK3R9JfVUVIT5HN4AU5rHDlncfVsnRqYME21xzCHIDhPitxOZOl6swJVNg==}
 
   '@gmod/range-cache-filehandle@2.1.3':
     resolution: {integrity: sha512-oHSDBCIhJUjuF+4KKR7/dwTHdcBDwdENuSwVi+iQVXtdVFb3JQpIOo5TGmj+MDJfV+WLSD6JHuQ7/Hgu5gxW0A==}
@@ -4708,17 +4717,20 @@ packages:
   '@gmod/shared-read-cache@2.1.0':
     resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
 
-  '@gmod/tabix@3.13.2':
-    resolution: {integrity: sha512-S/WIZb1fs5cqpKGFXrrBLdbzQA3PBh7YYz3so0HqnRup3iNf5oT8/tCXlkvVflpDkxIt2+knzLQ6k4+uwcARoA==}
+  '@gmod/shared-read-cache@2.1.1':
+    resolution: {integrity: sha512-NYsSzTzbMCYTviY1NymzwkZFWxGojqwXTNOcPiiUuOLEJ0lojupRGpiaAsFelbZYhs7Ir/Afs6kgbw9nG32njg==}
 
-  '@gmod/trix@3.2.3':
-    resolution: {integrity: sha512-EmYGxf2KpSMUJ3jcgwAM2FQ5m2Et9CB3ucA/In6tFj1AhQPOOLReZh1t6aLw9CRRfJcaCf/K/kS+9hEh4zRAGg==}
+  '@gmod/tabix@3.13.3':
+    resolution: {integrity: sha512-2Ba2w5LCucp6T03MGg3Inx8cmlQAL33XFD4RCfD0DcPKe0vVO29haGVi/ZtaoKwzd8gFLNQ4kwNcvII5ApTe5g==}
 
-  '@gmod/twobit@6.0.14':
-    resolution: {integrity: sha512-qO2kCWy3QDQqf8EQReb9JDKco7N+Vr7n3viDcmv8Q1D2ht8YnGtLbPqrEWCEQaT3974QjVur2/j4vbxr7drVRw==}
+  '@gmod/trix@3.2.4':
+    resolution: {integrity: sha512-HuEE4hkm7zQl7VbYQ2z8ct+sR4jbXbqb/d4qinbEah/7FURk4t+z5aECR+RTQpQ4DekCXj/CY4XkUMSGCUJjFQ==}
 
-  '@gmod/ucsc-hub@2.2.0':
-    resolution: {integrity: sha512-F8pJ0VdFdaJuTGPlgCL/NwvACMMbkHI1rBNkmZVMtcG9mLnkb4eUfeVzz4mjRFNuExINltcFJZCbilMewGYaIw==}
+  '@gmod/twobit@6.0.15':
+    resolution: {integrity: sha512-FUR3c/mfKyOb6H9w9zV+Yrgcy43iGWF6vc8pdBvzfuvfRXIA5XHCDhe7p6jVeTGy34JMyYkfJurdU59QXMm1lw==}
+
+  '@gmod/ucsc-hub@2.2.1':
+    resolution: {integrity: sha512-zP2xD3lSaO38jPfISAkeJQAwMVNiBlmzubdQNxHFhwJXg+mKv47a7dBXS8q5ryigz3DwX7+C4tFHOjkEoPJJQQ==}
 
   '@gmod/vcf@7.5.0':
     resolution: {integrity: sha512-6ys51jda8QJHnHoAFQfcfRL/cQXO7/WATcjOdSzfSFwsNTXL4/Tw1afQ/l6KlvLPZ804leX2zvd+QOLKzH4IkA==}
@@ -4932,11 +4944,11 @@ packages:
     resolution: {integrity: sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw==}
     engines: {node: '>=8'}
 
-  '@jbrowse/jexl@8.0.1':
-    resolution: {integrity: sha512-uzXOSETpweJ9WxgHZ6A+XRvlKiEPnne8qbo7D8BsqpSD7QJmEUsc5dMy1cdStTIE1zlk1cHkYVP+KElOmF2/lw==}
+  '@jbrowse/jexl@8.0.2':
+    resolution: {integrity: sha512-ScORcIz9zU8ySh+/NOmLh/4nyKEnvCYyidCE+w4WS9ranLcEiX1Vd4ce9OJPLw+qw2GDfcCCiNTTJZHZFtrb9g==}
 
-  '@jbrowse/mobx-state-tree@7.0.1':
-    resolution: {integrity: sha512-vhcJJLwGN8SwF5B6ReEBqV10ZzPo03sO2amOM8bTeZ2FeT9JU1uVLopTIIhFrYUA3pTc7Re0PDPOjXrYfZ9vqw==}
+  '@jbrowse/mobx-state-tree@7.0.2':
+    resolution: {integrity: sha512-dwHrnY7bnlXAbSfZB3iUJqnIHjQ0uNKD70ISltUCXIVhEbddobv/2chslUz4aqiSlYg8LGOM7TYTdNEkRR3T6Q==}
     engines: {node: '>=22', pnpm: '>=10'}
     peerDependencies:
       mobx: ^7.0.0
@@ -8075,6 +8087,9 @@ packages:
   generic-filehandle2@2.7.3:
     resolution: {integrity: sha512-/iuOhoSJ2Uqb/oxRKWEF9IsRzAvvoyOWho1nDG2s8aSfGGYgdrpLThY4Vd6AiYnn3nGAKukamEjPI/4EDRcvaQ==}
 
+  generic-filehandle2@2.7.4:
+    resolution: {integrity: sha512-Vwd4HI2K4F1BwWiXNedr9UZslWlrvOTcZrDEHPH6XADZapdvVN5BBrSSFfKxZfzT6Al8npOaXgx8EL/4sUPBkg==}
+
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -8523,8 +8538,8 @@ packages:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
 
-  ixixx@3.1.1:
-    resolution: {integrity: sha512-WdMLwlOvHyFfZ0Pe4NetSkBM6pWm+7GYNGul3No3enOBX74vAOwYV0cki5v287JQlH9B/3r58/HvaviV/bbPwg==}
+  ixixx@3.1.2:
+    resolution: {integrity: sha512-IhwFbxaie95V4mbzHz3SBIJ9owrtd9DbFsfDdf24CLT5TclK1iLu5Ks5UM4HV+jqJO4qZYuLzY3qFY4f2DzPjg==}
     hasBin: true
 
   jackspeak@3.4.3:
@@ -12808,7 +12823,14 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/bbi@12.3.0':
+  '@gmod/bam@10.3.4':
+    dependencies:
+      '@gmod/bgzf-filehandle': 6.8.5
+      '@gmod/shared-read-cache': 2.1.0
+      '@jbrowse/quick-lru': 8.0.0
+      generic-filehandle2: 2.7.3
+
+  '@gmod/bbi@12.3.1':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.3
@@ -12828,7 +12850,12 @@ snapshots:
       generic-filehandle2: 2.7.3
       pako-esm2: 2.0.2
 
-  '@gmod/cram@15.0.0':
+  '@gmod/bgzf-filehandle@6.8.6':
+    dependencies:
+      generic-filehandle2: 2.7.3
+      pako-esm2: 2.0.2
+
+  '@gmod/cram@15.0.1':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
       crc: 4.3.2
@@ -12837,23 +12864,23 @@ snapshots:
     transitivePeerDependencies:
       - buffer
 
-  '@gmod/faidx@3.1.0': {}
+  '@gmod/faidx@3.1.1': {}
 
   '@gmod/genbank@1.1.0': {}
 
   '@gmod/gff-nostream@5.7.0': {}
 
-  '@gmod/hclust@6.0.1':
+  '@gmod/hclust@6.0.2':
     dependencies:
       '@gmod/newick': 1.1.0
 
-  '@gmod/hic@3.1.0':
+  '@gmod/hic@3.1.1':
     dependencies:
       '@gmod/inflate': 1.0.0
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/indexedfasta@5.0.14':
+  '@gmod/indexedfasta@5.0.15':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
@@ -12861,33 +12888,37 @@ snapshots:
 
   '@gmod/inflate@1.0.0': {}
 
-  '@gmod/nclist@3.0.15':
+  '@gmod/nclist@3.0.16':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
       '@jridgewell/resolve-uri': 3.1.3
 
   '@gmod/newick@1.1.0': {}
 
+  '@gmod/newick@1.2.0': {}
+
   '@gmod/range-cache-filehandle@2.1.3':
     dependencies:
-      generic-filehandle2: 2.7.3
+      generic-filehandle2: 2.7.4
 
   '@gmod/shared-read-cache@2.1.0': {}
 
-  '@gmod/tabix@3.13.2':
+  '@gmod/shared-read-cache@2.1.1': {}
+
+  '@gmod/tabix@3.13.3':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/trix@3.2.3': {}
+  '@gmod/trix@3.2.4': {}
 
-  '@gmod/twobit@6.0.14':
+  '@gmod/twobit@6.0.15':
     dependencies:
       generic-filehandle2: 2.7.3
 
-  '@gmod/ucsc-hub@2.2.0': {}
+  '@gmod/ucsc-hub@2.2.1': {}
 
   '@gmod/vcf@7.5.0': {}
 
@@ -13056,9 +13087,9 @@ snapshots:
 
   '@istanbuljs/schema@0.1.6': {}
 
-  '@jbrowse/jexl@8.0.1': {}
+  '@jbrowse/jexl@8.0.2': {}
 
-  '@jbrowse/mobx-state-tree@7.0.1(mobx@7.1.8)':
+  '@jbrowse/mobx-state-tree@7.0.2(mobx@7.1.8)':
     dependencies:
       mobx: 7.1.8
 
@@ -16259,6 +16290,8 @@ snapshots:
 
   generic-filehandle2@2.7.3: {}
 
+  generic-filehandle2@2.7.4: {}
+
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
@@ -16790,7 +16823,7 @@ snapshots:
       html-escaper: 2.0.2
       istanbul-lib-report: 3.0.1
 
-  ixixx@3.1.1: {}
+  ixixx@3.1.2: {}
 
   jackspeak@3.4.3:
     dependencies:

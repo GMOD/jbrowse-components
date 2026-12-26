@@ -37,7 +37,7 @@
   "dependencies": {
     "@gmod/genbank": "^1.1.0",
     "@jbrowse/add-track-core": "workspace:^",
-    "ixixx": "^3.1.1"
+    "ixixx": "^3.1.2"
   },
   "publishConfig": {
     "access": "public",
