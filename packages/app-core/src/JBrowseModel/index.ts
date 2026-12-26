@@ -1,7 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { migrateRetiredDisplays } from '@jbrowse/core/pluggableElementTypes/models'
 import { holdsPluginVersion } from '@jbrowse/core/pluginDefinitions'
-import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import {
   cast,
@@ -12,7 +10,9 @@ import {
 } from '@jbrowse/mobx-state-tree'
 import {
   assertNotReaddedDifferently,
+  connectionConfActions,
   dropRetiredAccounts,
+  expandLooseCatalog,
 } from '@jbrowse/product-core'
 import { toJS } from 'mobx'
 
@@ -46,33 +46,17 @@ function expandLooseTracks(
   snapshot: Record<string, unknown>,
   pluginManager: PluginManager,
 ) {
-  const { tracks, assemblies, aggregateTextSearchAdapters: indexes } = snapshot
+  const { assemblies } = snapshot
   const only =
     Array.isArray(assemblies) && assemblies.length === 1
       ? (assemblies[0] as { name?: string }).name
       : undefined
-  const expandedTracks = Array.isArray(tracks)
-    ? tracks.map(t => {
-        const track = expandLooseTrackConfig(t, pluginManager, only)
-        return track && typeof track === 'object'
-          ? migrateRetiredDisplays(pluginManager, track)
-          : track
-      })
-    : tracks
-  const expandedIndexes = Array.isArray(indexes)
-    ? indexes.map(i => expandLooseSearchIndex(i, only ? [only] : undefined))
-    : indexes
-  const same = (a: unknown, b: unknown) =>
-    !Array.isArray(a) || a.every((x, i) => x === (b as unknown[])[i])
-  return same(expandedTracks, tracks) && same(expandedIndexes, indexes)
+  const expanded = expandLooseCatalog(snapshot, pluginManager, only)
+  return Object.entries(expanded).every(([key, list]) =>
+    list.every((entry, i) => entry === (snapshot[key] as unknown[])[i]),
+  )
     ? snapshot
-    : {
-        ...snapshot,
-        ...(expandedTracks ? { tracks: expandedTracks } : {}),
-        ...(expandedIndexes
-          ? { aggregateTextSearchAdapters: expandedIndexes }
-          : {}),
-      }
+    : { ...snapshot, ...expanded }
 }
 
 /**
@@ -111,6 +95,7 @@ export function JBrowseModelF({
         return getParent<JBrowseModelParent>(self).rpcManager
       },
     }))
+    .actions(connectionConfActions)
     .actions(self => ({
       /**
        * #action
@@ -161,40 +146,6 @@ export function JBrowseModelF({
           self.tracks = self.tracks.toSpliced(at, 0, entry)
           return self.tracks[at]
         }
-      },
-      /**
-       * #action
-       * Adds to the config's own `connections`, which every visitor to this
-       * instance loads. Takes a snapshot as readily as a built config model —
-       * the array coerces — since callers hand it plain JSON (a session spec's
-       * `sessionConnections`, the CLI's add-connection output). A
-       * `connectionId` already in the config returns that connection.
-       */
-      addConnectionConf(connectionConf: AnyConfiguration) {
-        const { connectionId, type } = connectionConf
-        if (!type) {
-          throw new Error('connection type not specified')
-        }
-        const existing = self.connections.find(
-          c => c.connectionId === connectionId,
-        )
-        if (existing) {
-          return existing
-        }
-        const length = self.connections.push(connectionConf)
-        return self.connections[length - 1]!
-      },
-      /**
-       * #action
-       */
-      deleteConnectionConf(configuration: AnyConfigurationModel) {
-        // key on connectionId: the connection schema's explicitIdentifier means
-        // `.id` is undefined on every entry, so an id-based find always matched
-        // the first connection and deleted the wrong one
-        const elt = self.connections.find(
-          conn => conn.connectionId === configuration.connectionId,
-        )
-        return elt ? self.connections.remove(elt) : false
       },
       /**
        * #action

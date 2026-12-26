@@ -70,15 +70,12 @@ export interface TextSearchReport {
 }
 
 export default class TextSearchManager {
-  adapterCache = new Map<string, BaseTextSearchAdapter>()
-
-  private pendingAdapters = new Map<string, Promise<BaseTextSearchAdapter>>()
+  private adapters = new Map<string, Promise<BaseTextSearchAdapter>>()
 
   constructor(public pluginManager: PluginManager) {}
 
   clearCache() {
-    this.adapterCache.clear()
-    this.pendingAdapters.clear()
+    this.adapters.clear()
   }
 
   loadTextSearchAdapters(assemblyName: string) {
@@ -93,26 +90,29 @@ export default class TextSearchManager {
 
   private loadAdapter(conf: AnyConfigurationModel) {
     const key = adapterConfigCacheKey(getSnapshot(conf))
-    const cached = this.adapterCache.get(key)
-    const pending = this.pendingAdapters.get(key)
-    if (cached) {
-      return cached
-    } else if (pending) {
-      return pending
-    } else {
-      const adapterType = this.pluginManager.getTextSearchAdapterType(conf.type)
-      const loading = adapterType.getAdapterClass().then(AdapterClass => {
-        const adapter = new AdapterClass(
-          conf,
-          undefined,
-          this.pluginManager,
-        ) as BaseTextSearchAdapter
-        this.adapterCache.set(key, adapter)
-        return adapter
+    let adapter = this.adapters.get(key)
+    if (!adapter) {
+      const loading = this.pluginManager
+        .getTextSearchAdapterType(conf.type)
+        .getAdapterClass()
+        .then(
+          AdapterClass =>
+            new AdapterClass(
+              conf,
+              undefined,
+              this.pluginManager,
+            ) as BaseTextSearchAdapter,
+        )
+      loading.catch(() => {
+        // so a later search can retry
+        if (this.adapters.get(key) === loading) {
+          this.adapters.delete(key)
+        }
       })
-      this.pendingAdapters.set(key, loading)
-      return loading.finally(() => this.pendingAdapters.delete(key))
+      this.adapters.set(key, loading)
+      adapter = loading
     }
+    return adapter
   }
 
   /** @deprecated read `relevantIndexes`, which also names each index's track */

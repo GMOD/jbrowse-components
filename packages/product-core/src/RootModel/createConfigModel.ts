@@ -3,20 +3,17 @@ import {
   readConfObject,
 } from '@jbrowse/core/configuration'
 import { rootConfigSchemaFields } from '@jbrowse/core/configuration/rootConfigSchema'
-import { migrateRetiredDisplays } from '@jbrowse/core/pluggableElementTypes/models'
-import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
-import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import { getParent, types } from '@jbrowse/mobx-state-tree'
 
 import { dropRetiredAccounts } from './dropRetiredAccounts.ts'
+import {
+  connectionConfActions,
+  expandLooseCatalog,
+} from './rootConfigShared.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
-import type {
-  AnyConfiguration,
-  AnyConfigurationModel,
-  ConfigurationSnapshot,
-} from '@jbrowse/core/configuration'
+import type { ConfigurationSnapshot } from '@jbrowse/core/configuration'
 import type RpcManager from '@jbrowse/core/rpc/RpcManager'
 
 // This config model lives at rootModel.jbrowse, so its MST parent is the root
@@ -72,45 +69,19 @@ export function createConfigModel(
         plugins: types.frozen(),
       })
       // The first assembly is what every loose `{ trackId, uri }` track is on,
-      // so a snapshot need not repeat its name per track. `tracks` is frozen,
-      // so a retired display type stays spelt as written until the track
-      // hydrates — and the track selector reads these entries before that, so
-      // they carry the current name here as they do in app-core's JBrowseModel.
-      .preProcessSnapshot((snap: Record<string, unknown> | undefined) => {
-        const { tracks, aggregateTextSearchAdapters: indexes } = snap ?? {}
-        const assemblyName = (
-          snap?.assemblies as { name?: string }[] | undefined
-        )?.[0]?.name
-        return snap
+      // so a snapshot need not repeat its name per track.
+      .preProcessSnapshot((snap: Record<string, unknown> | undefined) =>
+        snap
           ? {
               ...dropRetiredAccounts(snap, pluginManager),
-              ...(Array.isArray(tracks)
-                ? {
-                    tracks: tracks.map(t => {
-                      const track = expandLooseTrackConfig(
-                        t,
-                        pluginManager,
-                        assemblyName,
-                      )
-                      return track && typeof track === 'object'
-                        ? migrateRetiredDisplays(pluginManager, track)
-                        : track
-                    }),
-                  }
-                : {}),
-              ...(Array.isArray(indexes)
-                ? {
-                    aggregateTextSearchAdapters: indexes.map(i =>
-                      expandLooseSearchIndex(
-                        i,
-                        assemblyName ? [assemblyName] : undefined,
-                      ),
-                    ),
-                  }
-                : {}),
+              ...expandLooseCatalog(
+                snap,
+                pluginManager,
+                (snap.assemblies as { name?: string }[] | undefined)?.[0]?.name,
+              ),
             }
-          : snap
-      })
+          : snap,
+      )
       .views(self => ({
         get assemblyNames(): string[] {
           return self.assemblies.map(a => readConfObject(a, 'name'))
@@ -125,26 +96,7 @@ export function createConfigModel(
             t.trackId === trackConf.trackId ? { ...trackConf } : t,
           )
         },
-        addConnectionConf(connectionConf: AnyConfiguration) {
-          const { connectionId, type } = connectionConf
-          if (!type) {
-            throw new Error('connection type not specified')
-          }
-          const existing = self.connections.find(
-            c => c.connectionId === connectionId,
-          )
-          if (existing) {
-            return existing
-          }
-          const length = self.connections.push(connectionConf)
-          return self.connections[length - 1]!
-        },
-        deleteConnectionConf(configuration: AnyConfigurationModel) {
-          const elt = self.connections.find(
-            conn => conn.connectionId === configuration.connectionId,
-          )
-          return elt ? self.connections.remove(elt) : false
-        },
       }))
+      .actions(connectionConfActions)
   )
 }
