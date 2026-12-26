@@ -76,6 +76,8 @@ const COLUMN_SORT_LABEL = {
   pairOrientation: 'Pair orientation',
 } as const satisfies Partial<Record<SortMode, string>>
 
+type ColumnSort = keyof typeof COLUMN_SORT_LABEL
+
 /**
  * The column sorts, each ordering the reads by what they hold at one
  * position, in menu order: the track menu's center-line radios and the read
@@ -92,16 +94,17 @@ const CENTER_LINE_MODES = new Set<SortMode>([
   'tag',
 ])
 
+function isColumnSort(field: string): field is ColumnSort {
+  return field in COLUMN_SORT_LABEL
+}
+
 function getSortMode(model: SortMenuModel): SortMode {
   const field = model.sortColumn?.field
   return field === undefined
     ? model.layoutOrder
     : fieldTag(field) !== undefined
       ? 'tag'
-      : field === 'strand' ||
-          field === 'firstOfPairStrand' ||
-          field === 'mapq' ||
-          field === 'pairOrientation'
+      : isColumnSort(field)
         ? field
         : 'base'
 }
@@ -144,6 +147,14 @@ export function getSortMenuItem(
     keepMenuOpen,
     onClick,
   })
+  const columnItems = Object.fromEntries(
+    COLUMN_SORTS.map(({ field, label }) => [
+      field,
+      radio(field, label, () => {
+        model.sortAtCenterLine(field)
+      }),
+    ]),
+  ) as Record<ColumnSort, RadioMenuItem>
   const items: Record<SortMode, RadioMenuItem> = {
     position: radio('position', 'Start position', () => {
       model.setSort('position')
@@ -160,29 +171,7 @@ export function getSortMenuItem(
     svSignal: radio('svSignal', 'SV evidence first', () => {
       model.setSort('svSignal')
     }),
-    strand: radio('strand', COLUMN_SORT_LABEL.strand, () => {
-      model.sortAtCenterLine('strand')
-    }),
-    firstOfPairStrand: radio(
-      'firstOfPairStrand',
-      COLUMN_SORT_LABEL.firstOfPairStrand,
-      () => {
-        model.sortAtCenterLine('firstOfPairStrand')
-      },
-    ),
-    base: radio('base', COLUMN_SORT_LABEL.base, () => {
-      model.sortAtCenterLine('base')
-    }),
-    mapq: radio('mapq', COLUMN_SORT_LABEL.mapq, () => {
-      model.sortAtCenterLine('mapq')
-    }),
-    pairOrientation: radio(
-      'pairOrientation',
-      COLUMN_SORT_LABEL.pairOrientation,
-      () => {
-        model.sortAtCenterLine('pairOrientation')
-      },
-    ),
+    ...columnItems,
     tag: radio(
       'tag',
       'Tag...',

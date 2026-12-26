@@ -40,12 +40,9 @@ export interface LoadedRefNames {
 export async function loadRefNameMap(
   assembly: RefNameMapAssembly,
   adapterConfig: Record<string, unknown>,
-  options: BaseOptions,
+  options: BaseOptions & { sessionId: string },
 ): Promise<LoadedRefNames> {
   const { sessionId } = options
-  if (!sessionId) {
-    throw new Error('sessionId is required for loadRefNameMap')
-  }
   // load() is idempotent and resolves only after regions + refNameAliases are
   // set, so awaiting it is a direct, promise-based alternative to a reactive
   // `when` on those volatiles. It rejects on failure, so no error check follows

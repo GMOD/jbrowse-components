@@ -4,7 +4,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { render } from '@testing-library/react'
 
-import SVGView from './SVGView.tsx'
+import SVGStackedRow from './SVGStackedRow.tsx'
 import { trackSpacing } from './util.ts'
 
 import type { LinearGenomeViewModel } from '../index.ts'
@@ -46,18 +46,20 @@ function drawView(displays: { drawsGenomicCoordinates?: boolean }[]) {
   const { container } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <svg>
-        <SVGView
+        <SVGStackedRow
           view={view}
-          displayResults={displayResults}
-          header={null}
+          rendered={{
+            displayResults,
+            tracksHeight: displays.length * (40 + trackSpacing),
+          }}
+          top={0}
+          margin={0}
           fontSize={10}
           textHeight={0}
+          rulerHeight={0}
           trackLabels="hidden"
           trackLabelOffset={0}
-          contentTop={0}
-          tracksHeight={displays.length * (40 + trackSpacing)}
           showGridlines={false}
-          leftBuffer={0}
         />
       </svg>
     </ThemeProvider>,

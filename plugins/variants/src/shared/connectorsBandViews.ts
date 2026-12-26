@@ -35,37 +35,23 @@ export function connectorsBandViews(
         height: getConf(self, ['connectors', 'height']),
       })
     },
-  }
-}
-
-export function connectorsStackViews(
-  self: ReturnType<typeof connectorsBandViews>,
-) {
-  return {
     /**
      * #getter
      */
     get connectorsStack() {
-      return connectorsBandStack(self.connectorsBand)
+      return connectorsBandStack(this.connectorsBand)
     },
-  }
-}
-
-export function connectorsHeightViews(
-  self: ReturnType<typeof connectorsStackViews>,
-) {
-  return {
     /**
      * #getter
      */
     get connectorsHeight(): number {
-      return self.connectorsStack.reserved.connectors
+      return this.connectorsStack.reserved.connectors
     },
   }
 }
 
 export function connectorsBandActions(
-  self: ConnectorsBandHost & ReturnType<typeof connectorsStackViews>,
+  self: ConnectorsBandHost & ReturnType<typeof connectorsBandViews>,
   { trackHeight }: Pick<ConnectorsBandRules, 'trackHeight'>,
 ) {
   return {

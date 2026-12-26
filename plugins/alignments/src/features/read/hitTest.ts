@@ -83,11 +83,16 @@ function chevronContainsCursor(
   return inside
 }
 
+export interface FeatureHit {
+  id: string
+  index: number
+}
+
 export function hitTestFeature(
   resolved: ResolvedBlock,
   coords: CigarCoords,
   chevrons: ChevronFrame,
-): { id: string; index: number } | undefined {
+): FeatureHit | undefined {
   const { genomicPos, row, bpPerPx } = coords
   if (!isWithinReadBand(coords, chevrons.featureHeight)) {
     return undefined

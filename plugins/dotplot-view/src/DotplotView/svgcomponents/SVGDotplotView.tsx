@@ -31,7 +31,7 @@ export async function renderToSvg(
   model.setAxisFontFamily(fontFamily)
   try {
     const session = getSession(model)
-    const theme = session.getActiveThemeOptions?.(themeName)
+    const theme = session.getActiveThemeOptions(themeName)
     // dotplotDisplays over tracks[].displays[0]: same displays, but typed as
     // DotplotDisplayModel instead of the view's untyped pluggable track array.
     //

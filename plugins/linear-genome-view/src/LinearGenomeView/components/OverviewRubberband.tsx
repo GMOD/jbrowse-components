@@ -11,7 +11,6 @@ import OverviewRubberbandHoverTooltip from './OverviewRubberbandHoverTooltip.tsx
 import { overviewPxToBp } from './util.ts'
 
 import type { LinearGenomeViewModel } from '../index.ts'
-import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 
 type LGV = LinearGenomeViewModel
 
@@ -28,14 +27,12 @@ const useStyles = makeStyles()({
 
 const OverviewRubberband = observer(function OverviewRubberband({
   model,
-  overview,
-  ControlComponent = <div />,
+  children,
 }: {
   model: LGV
-  overview: ViewLayout
-  ControlComponent?: React.ReactElement
+  children: React.ReactNode
 }) {
-  const { cytobandOffset } = model
+  const { cytobandOffset, overviewLayout: overview } = model
   const [startX, setStartX] = useState<number>()
   const [currentX, setCurrentX] = useState<number>()
   const [guideX, setGuideX] = useState<number>()
@@ -121,7 +118,7 @@ const OverviewRubberband = observer(function OverviewRubberband({
         onMouseLeave={mouseOut}
         onMouseMove={mouseMove}
       >
-        {ControlComponent}
+        {children}
       </div>
     </div>
   )

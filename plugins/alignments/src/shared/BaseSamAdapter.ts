@@ -68,12 +68,10 @@ export abstract class BaseSamAdapter<
         )
   }
 
-  protected async indexHasData(
-    _refId: number,
-    _opts?: BaseOptions,
-  ): Promise<boolean | null> {
-    return null
-  }
+  protected abstract indexHasData(
+    refId: number,
+    opts?: BaseOptions,
+  ): Promise<boolean | null>
 
   refIdToName(refId: number) {
     return this.samHeader?.idToName[refId]

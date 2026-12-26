@@ -291,11 +291,9 @@ const OverviewScalebar = observer(function OverviewScalebar({
 
   return (
     <div>
-      <OverviewRubberband
-        model={model}
-        overview={overview}
-        ControlComponent={<OverviewScalebarContent model={model} />}
-      />
+      <OverviewRubberband model={model}>
+        <OverviewScalebarContent model={model} />
+      </OverviewRubberband>
       <div className={classes.overview}>
         <svg height={HEADER_BAR_HEIGHT} className={classes.overviewSvg}>
           <OverviewScalebarPolygon

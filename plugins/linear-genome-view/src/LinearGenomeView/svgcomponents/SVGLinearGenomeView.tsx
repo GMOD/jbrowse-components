@@ -20,7 +20,7 @@ export async function renderToSvg(model: LGV, opts: ExportSvgOptions) {
   }
   const { fontSize, textHeight, trackLabels } = lgvSvgLayoutOptions(opts)
   const session = getSession(model)
-  const theme = session.getActiveThemeOptions?.(opts.themeName)
+  const theme = session.getActiveThemeOptions(opts.themeName)
 
   const { displayResults, tracksHeight, legendWidth, skippedTracks } =
     await renderViewTracks({

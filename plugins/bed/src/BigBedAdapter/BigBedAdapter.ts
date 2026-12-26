@@ -324,19 +324,15 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
   }
   public getFeatures(query: Region, opts: BaseOptions = {}) {
     return ObservableCreate<Feature>(async observer => {
-      try {
-        await this.getFeaturesHelper({
-          query,
-          opts,
-          observer,
-          allowRedispatch: true,
-        })
-        // complete once here, not in the helper: a redispatch recurses into the
-        // helper, so completing there would fire complete() twice
-        observer.complete()
-      } catch (e) {
-        observer.error(e)
-      }
+      await this.getFeaturesHelper({
+        query,
+        opts,
+        observer,
+        allowRedispatch: true,
+      })
+      // complete once here, not in the helper: a redispatch recurses into the
+      // helper, so completing there would fire complete() twice
+      observer.complete()
     }, opts.signal)
   }
 }

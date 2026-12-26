@@ -67,7 +67,7 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
   const tracksRef = useRef<HTMLDivElement>(null)
   useWheelZoom(tracksRef, model)
   useFocusOnInteraction(ref, () => {
-    session.setFocusedViewId?.(model.id)
+    session.setFocusedViewId(model.id)
   })
 
   return (

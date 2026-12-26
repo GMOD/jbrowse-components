@@ -29,6 +29,7 @@ import type { CoverageHitResult } from '../../features/coverage/types.ts'
 import type { IndicatorHitResult } from '../../features/indicator/types.ts'
 import type { MergedJunction } from '../../features/junctions/junctions.ts'
 import type { ModificationHitResult } from '../../features/modification/hitTest.ts'
+import type { FeatureHit } from '../../features/read/hitTest.ts'
 import type { ChevronFrame } from '../../features/read/mark.ts'
 import type {
   CigarCoords,
@@ -48,19 +49,19 @@ export type HitTestResult =
   | {
       type: 'cigar'
       hit: CigarHitResult
-      featureHit?: { id: string; index: number }
+      featureHit?: FeatureHit
       resolved: ResolvedBlock
     }
   | {
       type: 'modification'
       hit: ModificationHitResult
-      featureHit?: { id: string; index: number }
+      featureHit?: FeatureHit
       cigarHit?: CigarHitResult
       resolved: ResolvedBlock
     }
   | {
       type: 'feature'
-      hit: { id: string; index: number }
+      hit: FeatureHit
       resolved: ResolvedBlock
     }
   | { type: 'none' }
@@ -388,7 +389,7 @@ function hitTestSoftclipBase(
   state: RenderState,
   xPx: number,
   yPx: number,
-): { id: string; index: number } | undefined {
+): FeatureHit | undefined {
   const data = resolved.rpcData
   const i = markHit(
     SOFTCLIP_BASES_MARK,

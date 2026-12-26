@@ -36,6 +36,7 @@
  */
 
 import {
+  SEQRET,
   DELETION_TYPE,
   INSERTION_TYPE,
   MISMATCH_TYPE,
@@ -98,7 +99,6 @@ const GAP_WEIGHT = 8
 // char code -> BAM 4-bit seqi, via SEQRET index. Unknown chars map to 0 (no
 // vote), so a missing reference base contributes nothing rather than a spurious
 // call. Both cases are covered so lowercase soft-masked reference works.
-const SEQRET = '=ACMGRSVTWYHKDBN'
 const SEQI_FROM_CODE = new Uint8Array(128)
 for (let i = 0; i < SEQRET.length; i++) {
   const code = SEQRET.charCodeAt(i)

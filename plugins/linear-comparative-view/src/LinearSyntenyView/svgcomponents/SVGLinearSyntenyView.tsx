@@ -39,7 +39,7 @@ export async function renderToSvg(
     lgvSvgLayoutOptions(opts)
   const { Wrapper, themeName, fontFamily } = opts
   const session = getSession(model)
-  const theme = session.getActiveThemeOptions?.(themeName)
+  const theme = session.getActiveThemeOptions(themeName)
   const { views, levels } = model
 
   // Clearance between a row and whatever sits above it. A row starts with its

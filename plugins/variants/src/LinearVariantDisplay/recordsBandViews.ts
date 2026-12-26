@@ -252,13 +252,6 @@ export function recordsSettingsViews(self: RecordsSettingsHost) {
     },
     /**
      * #getter
-     * `records.tooltip.field`, the record's line in the hover tooltip.
-     */
-    get recordsTooltipField(): string {
-      return getConf(self, ['records', 'tooltip', 'field'])
-    },
-    /**
-     * #getter
      * What the worker reads off each record for the band beyond the
      * payload: a tooltip or label field other than its default, which the
      * band reads off the payload's own name and description, and the

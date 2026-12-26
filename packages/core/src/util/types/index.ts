@@ -221,15 +221,15 @@ export interface AbstractSessionModel
   setScrollZoom: (flag: boolean) => void
   hovered: unknown
   setHovered: (arg: unknown) => void
-  setFocusedViewId?: (id: string) => void
+  setFocusedViewId: (id: string) => void
   allThemes?: () => Record<string, ThemeOptions & { name?: string }>
-  getActiveThemeOptions?: (
+  getActiveThemeOptions: (
     name?: string,
   ) => (ThemeOptions & { name?: string }) | undefined
   setSelection: (feature: Feature, trackId?: string) => void
   setSession?: (arg: { name: string; [key: string]: unknown }) => void
   // the snapshot lacks an edit made in the last 400 ms until this is called
-  savePendingTrackEdits?: () => void
+  savePendingTrackEdits: () => void
   clearSelection: () => void
   version: string
   gitCommit?: string

@@ -1,17 +1,14 @@
 import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
-import { getSession } from '@jbrowse/core/util'
 import { exportedHeight } from '@jbrowse/display-kit/renderDisplaySvg'
 
 import SVGGridlines from './SVGGridlines.tsx'
-import SVGHighlightsOverlay from './SVGHighlightsOverlay.tsx'
 import { SVGTrackRows } from './SVGTracks.tsx'
-import { labelOffset, sessionTrackRows, trackBoxOffsets } from './util.ts'
+import { labelOffset, trackBoxOffsets } from './util.ts'
 
 import type { BandGap } from '../components/SVGHighlightBand.tsx'
-import type { LinearGenomeViewModel } from '../index.ts'
 import type { TrackLabelMode } from '../types.ts'
-import type { LgvSvgChromeView, SvgDisplayResult, SvgTrackRow } from './util.ts'
+import type { LgvSvgChromeView, SvgTrackRow } from './util.ts'
 import type { ReactNode } from 'react'
 
 interface ViewLayout {
@@ -24,30 +21,6 @@ interface ViewLayout {
   tracksHeight: number
   showGridlines: boolean
   leftBuffer: number
-}
-
-export default function SVGView({
-  view,
-  displayResults,
-  ...layout
-}: ViewLayout & {
-  view: LinearGenomeViewModel
-  displayResults: SvgDisplayResult[]
-}) {
-  return (
-    <SVGViewChrome
-      view={view}
-      rows={sessionTrackRows(displayResults, getSession(view))}
-      highlights={gaps => (
-        <SVGHighlightsOverlay
-          model={view}
-          tracksHeight={layout.tracksHeight}
-          gaps={gaps}
-        />
-      )}
-      {...layout}
-    />
-  )
 }
 
 export function SVGViewChrome({

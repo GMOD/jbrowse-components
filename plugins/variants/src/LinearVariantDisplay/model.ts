@@ -63,8 +63,6 @@ import {
 import {
   connectorsBandActions,
   connectorsBandViews,
-  connectorsHeightViews,
-  connectorsStackViews,
 } from '../shared/connectorsBandViews.ts'
 import {
   HIDDEN_ROW,
@@ -810,8 +808,6 @@ export function stateModelFactory(
             !self.atGenomicPositions && getConf(self, ['connectors', 'show']),
         }),
       )
-      .views(self => connectorsStackViews(self))
-      .views(self => connectorsHeightViews(self))
       .actions(self =>
         connectorsBandActions(self, {
           trackHeight: () => self.fitTargetHeight,

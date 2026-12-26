@@ -45,7 +45,7 @@ export async function renderToSvg(model: BSV, opts: ExportSvgOptions) {
     lgvSvgLayoutOptions(opts)
 
   const session = getSession(model)
-  const theme = session.getActiveThemeOptions?.(themeName)
+  const theme = session.getActiveThemeOptions(themeName)
   const { views } = model
   // EVERY ROW SAYS WHAT IT SPANS (review of jbrowse-img/sv_review_pair: "it
   // might be helpful to have scale indicators and/or trying to keep each row on

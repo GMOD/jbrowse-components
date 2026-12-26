@@ -41,7 +41,7 @@ export function useFeatureSequence({
   circularLength,
 }: {
   assemblyName: string | undefined
-  session?: AbstractSessionModel
+  session: AbstractSessionModel
   start: number
   end: number
   refName: string
@@ -49,76 +49,75 @@ export function useFeatureSequence({
   forceLoad: boolean
   circularLength?: number
 }) {
-  const guard = session && assemblyName ? { session, assemblyName } : null
-
   const {
     data: sequence,
     error,
-    isLoading: loading,
     status,
   } = useFetch(
-    guard &&
-      ([
-        'featureSequence',
-        guard.assemblyName,
-        refName,
-        start,
-        end,
-        upDownBp,
-        forceLoad,
-        circularLength !== undefined,
-      ] as const),
-    guard &&
-      (async (
-        _name,
-        asmName,
-        ref,
-        from,
-        to,
-        flankBp,
-        force,
-        _crossesOrigin,
-        signal,
-        statusCallback,
-      ) => {
-        if (!force && to - from > BPLIMIT) {
-          return {
-            error: `Genomic sequence larger than ${BPLIMIT}bp, use "force load" button to display`,
-          }
-        }
-        // three concurrent reads sharing one status field, so each gets its
-        // own slot and they aggregate into one bar
-        const slot = createStatusFanOut(statusCallback)
-        const readStretch = (readStart: number, readEnd: number) =>
-          fetchSeq({
-            start: readStart,
-            end: readEnd,
-            refName: ref,
-            assemblyName: asmName,
-            session: guard.session,
-            signal,
-            statusCallback: slot(),
-          })
-        const read = async (readStart: number, readEnd: number) =>
-          circularLength === undefined
-            ? readStretch(readStart, readEnd)
-            : (
-                await Promise.all(
-                  stretchesRound(readStart, readEnd, circularLength).map(s =>
-                    readStretch(s.start, s.end),
-                  ),
-                )
-              ).join('')
-        const flank = (flankStart: number, flankEnd: number) =>
-          flankBp > 0 ? read(flankStart, flankEnd) : Promise.resolve('')
-        const [seq, upstream, downstream] = await Promise.all([
-          read(from, to),
-          flank(Math.max(0, from - flankBp), from),
-          flank(to, to + flankBp),
+    assemblyName
+      ? ([
+          'featureSequence',
+          assemblyName,
+          refName,
+          start,
+          end,
+          upDownBp,
+          forceLoad,
+          circularLength !== undefined,
         ] as const)
-        return { seq, upstream, downstream }
-      }),
+      : null,
+    assemblyName
+      ? async (
+          _name,
+          asmName,
+          ref,
+          from,
+          to,
+          flankBp,
+          force,
+          _crossesOrigin,
+          signal,
+          statusCallback,
+        ) => {
+          if (!force && to - from > BPLIMIT) {
+            return {
+              error: `Genomic sequence larger than ${BPLIMIT}bp, use "force load" button to display`,
+            }
+          }
+          // three concurrent reads sharing one status field, so each gets its
+          // own slot and they aggregate into one bar
+          const slot = createStatusFanOut(statusCallback)
+          const readStretch = (readStart: number, readEnd: number) =>
+            fetchSeq({
+              start: readStart,
+              end: readEnd,
+              refName: ref,
+              assemblyName: asmName,
+              session,
+              signal,
+              statusCallback: slot(),
+            })
+          const read = async (readStart: number, readEnd: number) =>
+            circularLength === undefined
+              ? readStretch(readStart, readEnd)
+              : (
+                  await Promise.all(
+                    stretchesRound(readStart, readEnd, circularLength).map(s =>
+                      readStretch(s.start, s.end),
+                    ),
+                  )
+                ).join('')
+          const flank = (flankStart: number, flankEnd: number) =>
+            flankBp > 0 ? read(flankStart, flankEnd) : Promise.resolve('')
+          const [seq, upstream, downstream] = await Promise.all([
+            read(from, to),
+            flank(Math.max(0, from - flankBp), from),
+            flank(to, to + flankBp),
+          ] as const)
+          return { seq, upstream, downstream }
+        }
+      : null,
   )
 
-  return { sequence, loading, error, status }
+  return { sequence, error, status }
 }

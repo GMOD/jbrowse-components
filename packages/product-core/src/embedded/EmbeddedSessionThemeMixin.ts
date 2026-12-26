@@ -79,7 +79,7 @@ export function EmbeddedSessionThemeMixin(pluginManager: PluginManager) {
         // options are the whole of what the export path is handed
         // Its absence did not read as an unthemed export, it read as a *light*
         // one. Every view's export calls this optionally
-        // (`session.getActiveThemeOptions?.(themeName)`), so a session without
+        // (`session.getActiveThemeOptions(themeName)`), so a session without
         // it handed `undefined` down the whole path — and undefined resolves to
         // the default light palette at every step of it: the SVG chrome, the
         // colors each display bakes into its own bodies, the background rect. A

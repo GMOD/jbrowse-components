@@ -100,7 +100,7 @@ async function renderFigure(
   const { fontSize, rulerHeight, trackLabels, rasterizeLayers, showScalebar } =
     opts
   const session = getSession(view)
-  const theme = session.getActiveThemeOptions?.(opts.themeName)
+  const theme = session.getActiveThemeOptions(opts.themeName)
   const textHeight = defaultTextHeight(fontSize)
   const { tracks, displayResults, tracksHeight, legendWidth, skippedTracks } =
     await renderViewTracks({
@@ -213,7 +213,7 @@ function figureKey(view: LinearGenomeViewModel, themeName: string | undefined) {
     }),
     view.translation.frame,
     view.translation.aminoAcids,
-    session.getActiveThemeOptions?.(themeName),
+    session.getActiveThemeOptions(themeName),
     session.highlightsVisible ? view.highlights : false,
     session.highlightLabelsVisible,
   ])

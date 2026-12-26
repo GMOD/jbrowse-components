@@ -54,11 +54,6 @@ export type { LinearAlignmentsDisplayModel }
 type RenderStateOf = LinearAlignmentsDisplayModel['renderState']
 type SectionRenderOf = RenderStateOf['sections'][number]
 
-export interface FeatureHit {
-  id: string
-  index: number
-}
-
 // Hit-test handlers + palette plumbing for the pileup canvas. Mouse coords come
 // straight off the native event (`offsetX`/`offsetY`, canvas-relative since the
 // canvas is a borderless leaf element), so no canvas ref or rect math is needed.

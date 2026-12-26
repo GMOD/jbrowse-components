@@ -71,27 +71,21 @@ export default class GtfAdapter extends BaseFeatureDataAdapter<GtfAdapterConfig>
 
   public getFeatures(query: Region, opts: BaseOptions = {}) {
     return ObservableCreate<Feature>(async observer => {
-      try {
-        const { intervalTreeMap } = await this.loadData(opts)
-        const tree = intervalTreeMap[query.refName]
-        if (tree) {
-          // the tree's search is closed at both ends; a feature ending exactly
-          // at `start` touches the region without overlapping it
-          for (const feat of tree(opts.statusCallback).search([
-            query.start,
-            query.end,
-          ])) {
-            if (doesIntersect2(feat.start, feat.end, query.start, query.end)) {
-              observer.next(
-                new SimpleFeature({ id: feat.uniqueId, data: feat }),
-              )
-            }
+      const { intervalTreeMap } = await this.loadData(opts)
+      const tree = intervalTreeMap[query.refName]
+      if (tree) {
+        // the tree's search is closed at both ends; a feature ending exactly
+        // at `start` touches the region without overlapping it
+        for (const feat of tree(opts.statusCallback).search([
+          query.start,
+          query.end,
+        ])) {
+          if (doesIntersect2(feat.start, feat.end, query.start, query.end)) {
+            observer.next(new SimpleFeature({ id: feat.uniqueId, data: feat }))
           }
         }
-        observer.complete()
-      } catch (e) {
-        observer.error(e)
       }
+      observer.complete()
     }, opts.signal)
   }
 }

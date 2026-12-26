@@ -1,8 +1,7 @@
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-const useStyles = makeStyles()(theme => ({
+const useStyles = makeStyles()(() => ({
   highlight: {
     height: '100%',
     position: 'absolute',
@@ -20,9 +19,6 @@ const useStyles = makeStyles()(theme => ({
     pointerEvents: 'none',
     whiteSpace: 'nowrap',
   },
-  label: {
-    color: theme.palette.text.primary,
-  },
 }))
 
 export function gapMask(gaps: { top: number; height: number }[]) {
@@ -38,25 +34,16 @@ export function gapMask(gaps: { top: number; height: number }[]) {
 const HighlightBand = observer(function HighlightBand({
   coords,
   background,
-  label,
   gaps,
   children,
 }: {
   coords: { left: number; width: number }
   background: string
-  label?: string
   gaps?: { top: number; height: number }[]
   children?: React.ReactNode
 }) {
   const { classes } = useStyles()
   const mask = gaps?.length ? gapMask(gaps) : undefined
-  const content =
-    children ??
-    (label ? (
-      <Typography variant="caption" className={classes.label} noWrap>
-        {label}
-      </Typography>
-    ) : null)
   return (
     <>
       <div
@@ -70,12 +57,12 @@ const HighlightBand = observer(function HighlightBand({
           WebkitMaskImage: mask,
         }}
       />
-      {content ? (
+      {children ? (
         <div
           className={classes.overlay}
           style={{ transform: `translateX(${coords.left}px)` }}
         >
-          {content}
+          {children}
         </div>
       ) : null}
     </>

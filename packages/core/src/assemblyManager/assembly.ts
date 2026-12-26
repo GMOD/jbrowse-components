@@ -854,14 +854,18 @@ export class Assembly {
     adapterConf: AdapterConf,
     options: BaseOptions,
   ): Promise<LoadedRefNames> => {
-    if (!options.sessionId) {
+    const { sessionId } = options
+    if (!sessionId) {
       throw new Error('sessionId is required')
     }
     const key = refNameMapKey(adapterConf, options)
     let entry = this.adapterLoads.get(key)
     if (!entry) {
       // evict on failure so a later call can retry
-      entry = loadRefNameMap(this, adapterConf, options).catch((e: unknown) => {
+      entry = loadRefNameMap(this, adapterConf, {
+        ...options,
+        sessionId,
+      }).catch((e: unknown) => {
         this.adapterLoads.delete(key)
         throw e
       })

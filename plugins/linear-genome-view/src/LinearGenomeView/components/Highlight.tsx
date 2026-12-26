@@ -33,7 +33,6 @@ const Highlight = observer(function Highlight({
     <HighlightBand
       coords={coords}
       background={bandColor.toRgbString()}
-      label={label}
       gaps={model.nonGenomicTrackBands()}
     >
       <HighlightChip

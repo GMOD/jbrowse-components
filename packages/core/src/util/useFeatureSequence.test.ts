@@ -26,21 +26,11 @@ beforeEach(() => {
   mockFetchSeq.mockResolvedValue('ACGT')
 })
 
-test('returns nothing when session is absent', () => {
-  const { result } = renderHook(() =>
-    useFeatureSequence({ ...baseArgs, session: undefined }),
-  )
-  expect(result.current.sequence).toBeUndefined()
-  expect(result.current.loading).toBe(false)
-  expect(result.current.error).toBeUndefined()
-})
-
 test('returns nothing when assemblyName is absent', () => {
   const { result } = renderHook(() =>
     useFeatureSequence({ ...baseArgs, assemblyName: undefined }),
   )
   expect(result.current.sequence).toBeUndefined()
-  expect(result.current.loading).toBe(false)
   expect(result.current.error).toBeUndefined()
 })
 

@@ -75,7 +75,7 @@ export function exportMargins(
 function exportChromeWidth(subject: PageLayoutSubject, opts: ExportSvgOptions) {
   const { fontSize, textHeight, trackLabels } = lgvSvgLayoutOptions(opts)
   const session = getSession(subject.node)
-  const theme = session.getActiveThemeOptions?.(opts.themeName)
+  const theme = session.getActiveThemeOptions(opts.themeName)
   const tracks = subject.views.flatMap(renderedTracks)
   const displays = tracks.map(track => track.displays[0]!)
   const labelGutter = trackLabelLeftOffset({

@@ -1,5 +1,9 @@
+import { getSession } from '@jbrowse/core/util'
+
+import SVGHighlightsOverlay from './SVGHighlightsOverlay.tsx'
 import SVGRowHeader from './SVGRowHeader.tsx'
-import SVGView from './SVGView.tsx'
+import { SVGViewChrome } from './SVGView.tsx'
+import { sessionTrackRows } from './util.ts'
 
 import type { LinearGenomeViewModel } from '../index.ts'
 import type { SvgDisplayResult } from './util.ts'
@@ -34,9 +38,16 @@ export default function SVGStackedRow({
 }) {
   return (
     <g transform={`translate(${margin} ${top})`}>
-      <SVGView
+      <SVGViewChrome
         view={view}
-        displayResults={rendered.displayResults}
+        rows={sessionTrackRows(rendered.displayResults, getSession(view))}
+        highlights={gaps => (
+          <SVGHighlightsOverlay
+            model={view}
+            tracksHeight={rendered.tracksHeight}
+            gaps={gaps}
+          />
+        )}
         header={
           <SVGRowHeader
             view={view}

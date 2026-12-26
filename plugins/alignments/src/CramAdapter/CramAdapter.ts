@@ -260,14 +260,6 @@ export default class CramAdapter extends BaseSamAdapter<CramAdapterConfig> {
 
   // Index-only estimate of the bytes a fetch of these regions would pull.
   async getRegionByteSize(regions: Region[], opts?: BaseOptions) {
-    return this.bytesForRegions(regions, opts)
-  }
-
-  /**
-   * get the approximate number of bytes queried from the file for the given
-   * query regions
-   */
-  private async bytesForRegions(regions: Region[], opts?: BaseOptions) {
     // setup() (not just configure()) so samHeader is populated — refNameToId
     // reads it, and without it every region resolves to 0 bytes, silently
     // bypassing the fetchSizeLimit warning in a worker that hasn't yet loaded

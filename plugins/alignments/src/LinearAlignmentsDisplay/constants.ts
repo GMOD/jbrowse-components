@@ -57,8 +57,6 @@ export function drawnReadConnectionsOf(
 }
 
 export const READ_CONNECTIONS_WIDTH_SCALES = ['log', 'linear'] as const
-export type ReadConnectionsWidthScale =
-  (typeof READ_CONNECTIONS_WIDTH_SCALES)[number]
 
 // Where a layer sits against the coverage band (`junctions.placement`,
 // `readConnections.placement`): overlay on it, above in a band over it, or

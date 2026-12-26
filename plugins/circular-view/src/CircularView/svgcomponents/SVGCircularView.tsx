@@ -124,7 +124,7 @@ export async function renderToSvg(
   }
   const { themeName, fontFamily, Wrapper } = opts
   const session = getSession(model)
-  const theme = session.getActiveThemeOptions?.(themeName)
+  const theme = session.getActiveThemeOptions(themeName)
 
   // a display with no renderSvg is skipped and named; a ring's export is
   // warped by paintRingsSvg instead

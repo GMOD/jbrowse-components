@@ -55,16 +55,24 @@ export interface AgentConsensusRequest extends Partial<
   }[]
 }
 
-const REQUEST_KEYS = [
-  'regions',
-  'minDepth',
-  'callFract',
-  'hetFract',
-  'includeInsertions',
-  'excludeSecondary',
-  'signal',
-  'statusCallback',
-]
+const REQUEST_KEYS = Object.keys({
+  regions: true,
+  minDepth: true,
+  callFract: true,
+  hetFract: true,
+  includeInsertions: true,
+  excludeSecondary: true,
+  signal: true,
+  statusCallback: true,
+} satisfies Record<keyof ConsensusRequest, true>)
+
+/** What the dialog opens on and a scripted request leaves out. */
+export const CONSENSUS_DEFAULTS = {
+  minDepth: 1,
+  callFract: 0.75,
+  includeInsertions: true,
+  excludeSecondary: true,
+}
 
 export async function resolveConsensusRequest(
   display: IStateTreeNode,
@@ -120,11 +128,11 @@ export async function fetchConsensus(
   display: ConsensusDisplay,
   {
     regions,
-    minDepth = 1,
-    callFract = 0.75,
+    minDepth = CONSENSUS_DEFAULTS.minDepth,
+    callFract = CONSENSUS_DEFAULTS.callFract,
     hetFract,
-    includeInsertions = true,
-    excludeSecondary = true,
+    includeInsertions = CONSENSUS_DEFAULTS.includeInsertions,
+    excludeSecondary = CONSENSUS_DEFAULTS.excludeSecondary,
     signal,
     statusCallback,
   }: ConsensusRequest,
