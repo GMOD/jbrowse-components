@@ -217,7 +217,7 @@ export function categoricalField(
  * of keys first seen together takes do not depend on the order they arrive
  * in. Each new key avoids every color the session has dealt, so regions
  * dealing keys separately do not repeat a color; once the session has dealt
- * the whole palette, it avoids only the colors of `keys`. A no-op for a field
+ * the whole palette, it takes the least used color `keys` do not hold. A no-op for a field
  * that deals nothing.
  */
 export function dealKeyColors(field: CategoricalField, keys: Iterable<string>) {

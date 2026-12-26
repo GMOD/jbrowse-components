@@ -46,7 +46,8 @@ investigation, 2026-10-17) found the case typical:
   it was handed, where it fell back to the hash. It takes the entry
   the session has used least, the farthest on a tie. The farthest alone
   depends only on what is avoided, so regions sharing 15 values would all give
-  their new values one entry.
+  their new values one entry. A value first met past that point no longer
+  starts from its hash, so its color depends on what the session has met.
 - **With no free entry, the farthest.** A value whose every entry is taken
   takes the entry with the largest least difference from the slots it avoids
   (`categoricalScale`'s `distance`), first in slot order on a tie, instead of

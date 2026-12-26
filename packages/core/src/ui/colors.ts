@@ -207,7 +207,8 @@ export interface CategoricalScaleFn<T> {
   (value: string): T
   /**
    * `value`'s entry, dealt with `batch`; `heldFirst` avoids every held slot
-   * until those cover the list, and only then the batch's alone
+   * until those cover the list, and then takes the least used entry the batch
+   * does not hold
    */
   among: (value: string, batch: ReadonlySet<string>, heldFirst?: boolean) => T
 }
@@ -228,7 +229,8 @@ export interface CategoricalScaleFn<T> {
  * palette for the ones on screen; dealt alone, it avoids every held slot. With
  * no free slot, it takes the entry `distance` puts farthest from the slots it
  * avoids, or without `distance` its own. A value nothing else collides with
- * keeps the entry it takes without `held`. With no `domain`, the deal spends
+ * keeps the entry it takes without `held`, except in a `heldFirst` batch once
+ * the held slots cover the list: that one takes the entry fewest values hold. With no `domain`, the deal spends
  * `range` before spilling into the `fallback` entries it lacks.
  */
 export function categoricalScale<T>(
@@ -350,7 +352,10 @@ export function categoricalScale<T>(
     if (usesSize !== held.size) {
       uses = Array.from({ length: size }, () => 0)
       for (const s of held.values()) {
-        uses[s] = (uses[s] ?? 0) + 1
+        // a scale over a longer list may have dealt past this one's end
+        if (s < size) {
+          uses[s]!++
+        }
       }
       usesSize = held.size
     }

@@ -202,6 +202,18 @@ test('regions sharing values give their new values their own colors once the pal
   expect(new Set(added.map(field.color)).size).toBe(added.length)
 })
 
+test('a held map a longer palette dealt into still gives every value a color', () => {
+  const held = new Map(
+    Array.from({ length: 60 }, (_, i) => [`tag${i}`, i] as const),
+  )
+  const field = categoricalField('name', { held })
+  const keys = Array.from({ length: 80 }, (_, i) => `value${i}`)
+  for (const key of keys) {
+    dealKeyColors(field, [key])
+  }
+  expect(keys.filter(key => !field.color(key))).toEqual([])
+})
+
 test('dealKeyColors avoids what another region was dealt while the palette has room', () => {
   const field = categoricalField('biotype', { held: new Map() })
   const regions = [0, 1, 2].map(r =>
