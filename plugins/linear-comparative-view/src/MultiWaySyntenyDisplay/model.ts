@@ -107,7 +107,7 @@ import {
 } from '../LaunchSyntenyView/regionLaunchMenuItems.ts'
 import { createSyntenyPicker } from '../LinearSyntenyDisplay/syntenyPickEngine.ts'
 import { captureStackViewports } from '../SyntenyFollow/stackMove.ts'
-import { isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
+import { isNamedRecord } from '../syntenyMate.ts'
 import { NO_OPS } from './alignmentOps.ts'
 import { axisTickXs } from './anchorAxis.ts'
 import LaneSelectionDialog from './components/LaneSelectionDialog.tsx'
@@ -287,6 +287,7 @@ import {
 import { openLaneGene } from './openLaneGene.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
+import { adapterShapeViews, ribbonKeyViews } from './ribbonKeyViews.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
 import { decideWithRowSpans, rowSpanViews } from './rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
@@ -1154,14 +1155,11 @@ export function stateModelFactory(
         },
       }
     })
+    .views(adapterShapeViews)
     .views(self => ({
       /** #getter */
       get adapterDeclaresLanes(): boolean {
         return self.adapterCapabilities.includes('headerLanes')
-      },
-      /** #getter */
-      get adapterPairsOnAnchor(): boolean {
-        return self.adapterCapabilities.includes('lanePairsOnAnchor')
       },
       /**
        * #getter
@@ -1170,7 +1168,7 @@ export function stateModelFactory(
        * neither
        */
       get namesLaneEvents(): boolean {
-        return !this.adapterPairsOnAnchor
+        return !self.adapterPairsOnAnchor
       },
       /**
        * #getter
@@ -1301,6 +1299,7 @@ export function stateModelFactory(
     .views(laneNameKeyViews)
     .views(laneNameViews)
     .views(againstAnchorViews)
+    .views(ribbonKeyViews)
     .views(unalignedLaneViews)
     .views(placelessLaneViews)
     .views(self => ({
@@ -1319,18 +1318,8 @@ export function stateModelFactory(
         const marks = [
           ...(self.ribbonColorField === 'strand'
             ? ribbonColorScales('strand', self.ribbonAttributeRanges, {
-                paint: self.ribbonPaint,
-                names: getConf(self, [
-                  'ribbons',
-                  'encoding',
-                  'color',
-                  'scale',
-                  'names',
-                ]),
-                against: self.againstAnchor,
-                repeats: self.features.some(isArrayRecord),
+                ...self.ribbonKeyOptions,
                 mismatch: bandInk().sequence,
-                graphNodes: self.adapterPairsOnAnchor,
               })
             : []),
           ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
@@ -3178,35 +3167,8 @@ export function stateModelFactory(
             self.ribbonColorField,
             self.ribbonAttributeRanges,
             {
-              domain: self.ribbonColorDomain,
-              hideUnlabelled: self.hideUnlabelled,
-              slotColor: self.ribbonColor,
-              names: getConf(self, [
-                'ribbons',
-                'encoding',
-                'color',
-                'scale',
-                'names',
-              ]),
-              title: getConf(self, [
-                'ribbons',
-                'encoding',
-                'color',
-                'legend',
-                'title',
-              ]),
-              descending: getConf(self, [
-                'ribbons',
-                'encoding',
-                'color',
-                'legend',
-                'descending',
-              ]),
-              paint: self.ribbonPaint,
+              ...self.ribbonKeyOptions,
               alpha: self.opacityLevel,
-              against: self.againstAnchor,
-              repeats: self.features.some(isArrayRecord),
-              graphNodes: self.adapterPairsOnAnchor,
               mismatch: self.ribbonInk.mismatches
                 ? mismatchCss(self.ribbonColorField)
                 : undefined,

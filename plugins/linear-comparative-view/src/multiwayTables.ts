@@ -131,6 +131,10 @@ import {
   ribbonInkOnScreen,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
+import {
+  adapterShapeViews,
+  ribbonKeyViews,
+} from './MultiWaySyntenyDisplay/ribbonKeyViews.ts'
 import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
 import {
   decideWithRowSpans,
@@ -138,7 +142,7 @@ import {
   rowSpanViews,
 } from './MultiWaySyntenyDisplay/rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
-import { getMate, getRecordName, isArrayRecord } from './syntenyMate.ts'
+import { getMate, getRecordName } from './syntenyMate.ts'
 
 import type { WindowDeletion } from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
 import type {
@@ -314,9 +318,6 @@ function readDisplay(conf: ConfigSlotSelf['configuration']) {
   return {
     domain: setting.scale.domain,
     range: setting.scale.range,
-    names: setting.scale.names,
-    title: setting.legend.title,
-    descending: setting.legend.descending,
     height: readConfObject(conf, 'height'),
     config: fullConfSnapshot(conf),
   }
@@ -489,6 +490,8 @@ const MultiWayTablesHost = types
   .views(laneNameKeyViews)
   .views(laneNameViews)
   .views(againstAnchorViews)
+  .views(adapterShapeViews)
+  .views(ribbonKeyViews)
   .views(unalignedLaneViews)
   .views(laneRowAssemblyViews)
   .views(laneRowProblemViews)
@@ -1094,7 +1097,7 @@ export async function multiwayTables(
     spanDecisions,
     anchorSpan,
     declared,
-    against,
+    keyOptions,
     ribbon,
   } = runInAction(() => ({
     field: host.laneField,
@@ -1110,7 +1113,7 @@ export async function multiwayTables(
     spanDecisions: host.rowSpanDecisions,
     anchorSpan: host.anchorSpan,
     declared: host.declaredLanes,
-    against: host.againstAnchor,
+    keyOptions: host.ribbonKeyOptions,
     ribbon: {
       value: host.ribbonColor,
       field: host.ribbonColorField,
@@ -1492,16 +1495,8 @@ export async function multiwayTables(
       fadedRibbonScales(
         drawnRibbonScales(
           ribbonColorScales(ribbon.field, attributeRanges, {
-            domain: settings.domain,
-            hideUnlabelled: ribbon.hideUnlabelled,
-            slotColor: ribbon.value,
-            names: settings.names,
-            title: settings.title,
-            descending: settings.descending,
-            paint: ribbon.paint,
+            ...keyOptions,
             alpha: level,
-            against,
-            repeats: features.some(isArrayRecord),
             mismatch: ribbonInk.mismatches
               ? mismatchCss(ribbon.field)
               : undefined,

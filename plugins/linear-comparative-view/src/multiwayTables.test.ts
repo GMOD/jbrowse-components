@@ -54,6 +54,8 @@ test('a source answering lane pairs on the anchor exports its lanes stacked by s
     'Cvi',
     'Sha',
   ])
+  // such a source's ribbons join walks through shared nodes
+  expect(stacked.legend.label).toContain('Same graph node, inverted')
 })
 
 test('with genome lanes the anchor exports first whatever rows.sort says', async () => {
