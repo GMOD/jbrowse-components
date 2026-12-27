@@ -47,8 +47,10 @@ export function parseStrand(strand?: string) {
 }
 
 export function textToLines(text: string) {
-  // untrimmed, since a tab at the end of a line is an empty last cell
-  return text.split(/\n|\r\n|\r/).filter(f => f.trim() !== '')
+  return text
+    .split(/\n|\r\n|\r/)
+    .map(f => f.trim())
+    .filter(f => f !== '')
 }
 
 export function bufferToLines(buffer: Uint8Array) {
@@ -63,7 +65,7 @@ export function filterBedHeaderLines(lines: string[]) {
   return lines.filter(line => !isBedHeaderLine(line))
 }
 
-// a BED-like file's data lines and columns: the core columns its first data
+// a BED-like file's data lines and columns: the core columns its widest data
 // line has, then extras named by its last leading `#` line, or by a first row of
 // column names with no `#`
 export function computeBedColumns(lines: string[], coreColumns: string[]) {
@@ -83,8 +85,11 @@ export function computeBedColumns(lines: string[], coreColumns: string[]) {
       ?.replace(/^#/, '')
       .split('\t')
       .map(t => t.trim()) ?? []
-  const fieldCount = rest[0]?.split('\t').length
-  const numExtraColumns = Math.max(0, (fieldCount ?? 0) - coreColumns.length)
+  let fieldCount = 0
+  for (const line of rest) {
+    fieldCount = Math.max(fieldCount, line.split('\t').length)
+  }
+  const numExtraColumns = Math.max(0, fieldCount - coreColumns.length)
   const extraNames = parseExtraColNames(
     headerNames,
     coreColumns.length,

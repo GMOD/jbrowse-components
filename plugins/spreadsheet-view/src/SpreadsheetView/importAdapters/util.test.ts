@@ -63,9 +63,18 @@ test('an empty last cell in the first row keeps its column', () => {
   const { columns, rowSet } = parseBedBuffer(enc(bed))
   expect(columns.at(-1)).toEqual({ name: 'field_0' })
   expect(rowSet.rows.map(r => r.cellData)).toMatchObject([
-    { strand: '+', field_0: '' },
+    { strand: '+', field_0: undefined },
     { strand: '-', field_0: 'driver' },
   ])
+})
+
+test('data lines ending in a tab keep the names their header gives', () => {
+  const bed = [
+    '#chrom\tstart\tend\tgene',
+    'chr1\t100\t250\tBRCA1\t',
+    'chr1\t300\t450\tTP53\t',
+  ].join('\n')
+  expect(columnNames(bed)).toEqual(['refName', 'start', 'end', 'gene'])
 })
 
 test('real directive lines are still dropped', () => {
