@@ -70,7 +70,8 @@ export const debugDir = join(websiteDir, 'debug-screenshots')
 // even when this code runs from a worktree. `repoRoot` above answers "which tree
 // am I in", and for anything outside the tree that is the wrong question:
 // `join(repoRoot, '..')` is `.claude/worktrees/` in a worktree session, so a
-// path built from it looks for `.claude/worktrees/jb2plugins` and finds nothing.
+// path built from it looks for `.claude/worktrees/jbrowse-plugin-protein3d` and
+// finds nothing.
 //
 // What that cost: `check-menu-labels` reads the graph and protein-3D plugins'
 // `src/` for the labels those pages name, skips a page whose plugin checkout is
@@ -105,14 +106,10 @@ export const primaryRepoRoot = findPrimaryRepoRoot()
 
 // A JBrowse plugin developed in its own repo, checked out beside this one. The
 // readers are the label checks (its source, below) and `specs/graph-fixtures.ts`
-// (its `dist/`, under GRAPH_PLUGIN_LOCAL), so the two places a checkout sits and
-// the `jbrowse-plugin-` prefix are written once.
+// (its `dist/`, under GRAPH_PLUGIN_LOCAL), so where a checkout sits and the
+// `jbrowse-plugin-` prefix are written once.
 export function pluginCheckout(name: string) {
-  const repo = `jbrowse-plugin-${name}`
-  const beside = join(primaryRepoRoot, '..', repo)
-  return existsSync(beside)
-    ? beside
-    : join(primaryRepoRoot, '..', 'jb2plugins', repo)
+  return join(primaryRepoRoot, '..', `jbrowse-plugin-${name}`)
 }
 
 // The libraries a plugin's labels come from besides its own `src/`, each
