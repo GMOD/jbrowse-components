@@ -181,6 +181,8 @@ echo "== the reads near Rhg4 in each run, aligned to the whole genome"
 samtools faidx "$RHG1/ref/wm82.fa" "$BAIT" >bait.fa
 [ -s bait.mmi ] || minimap2 -x sr -d bait.mmi bait.fa 2>/dev/null
 fetch_reads() { # run spots
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local reads=bins/$1.fq.gz
   [ -s "$reads" ] && return
   fastq-dump --split-spot --stdout -X "$2" "$1" 2>/dev/null |

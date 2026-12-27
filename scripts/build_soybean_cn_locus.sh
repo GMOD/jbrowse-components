@@ -491,6 +491,8 @@ JUNCTION=$(gzip -dc genes/Peking.gff3.gz | awk -F'\t' -v s="$UNIT_START" '$3 == 
 #   no more of it than the first SPOTS pairs; --split-spot writes each mate as
 #   its own read; a read is kept if it aligns anywhere near Rhg1
 fetch_reads() { # run spots
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local reads=bins/$1.fq.gz
   [ -s "$reads" ] && return
   fastq-dump --split-spot --stdout -X "$2" "$1" 2>/dev/null |

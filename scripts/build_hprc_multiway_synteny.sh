@@ -176,6 +176,8 @@ echo "   coarse seqids: $(tabix -l "$PIF" | grep -c '^[TQ]')"
 [ -f cat_index.csv ] || curl -fsSL -o cat_index.csv "$CAT_INDEX"
 
 fetch_cat_annotation() {
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local hap=$1 name=$2 url=$3
   if [ -f "$name.genes.gff3.gz.csi" ]; then
     echo "   reusing $name.genes.gff3.gz"

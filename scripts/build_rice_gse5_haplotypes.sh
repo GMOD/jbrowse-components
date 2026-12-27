@@ -223,6 +223,8 @@ for s in range(lo - 1, hi, 500):
     print(f"{chrom}\t{s}\t{min(s + 500, hi)}")
 ' "$SLICE_IRGSP" | code bins.bed
 depth_one() {
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local s=$1 out=gse5/depth/$1.tsv
   stale "$out" "gse5/slices/$s.bam" gse5/code/bins.bed || return 0
   samtools bedcov gse5/code/bins.bed "gse5/slices/$s.bam" |
@@ -486,6 +488,7 @@ read -r off only_d1 _ < <(tail -n +2 gse5/alleles/record.tsv)
 c_start=$((WIN_START + off - SHIFT))
 export C_REGION="chr05:$c_start-$((c_start + only_d1 - 1))" BIG
 score_one() {
+  set -euo pipefail
   local s=$1 out=gse5/counts/$1.tsv
   stale "$out" "gse5/slices/$s.bam" gse5/code/score_reads.py gse5/alleles/record.tsv || return 0
   python3 -I gse5/code/score_reads.py "$s" "gse5/slices/$s.bam" "$C_REGION" gse5/alleles "$BIG" >"$out.part"

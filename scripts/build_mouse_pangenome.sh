@@ -212,6 +212,8 @@ echo "=== minigraph, per chromosome ==="
 # job launched into a transient dip that another job is about to reclaim gets
 # OOM-killed after hours of work. `ulimit -v` is the backstop.
 build_one() {
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   c=$1
   out="graph/${c}.gfa"
   log="logs/minigraph.${c}.log"
@@ -317,6 +319,7 @@ echo "=== walks: map each strain onto its chromosome's graph once more, as segme
 # 50 bp and over added to the graph, and takes mm39's walk from its rank-0
 # segments.
 walk_one() {
+  set -euo pipefail
   c=$1 s=$2 out="walks/$1/$2.gaf"
   [ -s "$out" ] && return 0
   minigraph -cxasm --vc -t 2 "graph/$c.gfa" "chrom/$c/$s.$c.fa" >"$out.tmp" 2>"logs/walks.$c.$s.log"
