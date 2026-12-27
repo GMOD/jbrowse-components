@@ -63,6 +63,29 @@ test('selecting a record of an event names the chords of that event', async () =
   expect(display.highlightedFeatureIds).toBeUndefined()
 })
 
+test('another file opens with no row selected, and the same file keeps its row', async () => {
+  const { view } = await inspectorWithRows()
+  const { spreadsheetView } = view
+  const show = (uri: string) => {
+    spreadsheetView.displaySpreadsheet(
+      { assemblyName: 'volvox', columns: [], rowSet: { rows: [...rows] } },
+      { uri, locationType: 'UriLocation' },
+    )
+  }
+  show('a.vcf')
+  spreadsheetView.spreadsheet!.setSelectedFeature(rows[1]!.feature)
+  show('a.vcf')
+  expect(spreadsheetView.spreadsheet!.selectedRowId).toBe(1)
+
+  show('b.vcf')
+  expect(spreadsheetView.spreadsheet!.selectedRowId).toBeUndefined()
+
+  spreadsheetView.spreadsheet!.setSelectedFeature(rows[1]!.feature)
+  spreadsheetView.returnToImportForm()
+  show('b.vcf')
+  expect(spreadsheetView.spreadsheet!.selectedRowId).toBeUndefined()
+})
+
 // the chord track's config is in no session, and a linear view asked for it
 // opened on an error
 test("a linear view opened from the circle leaves the inspector's own track out", async () => {
