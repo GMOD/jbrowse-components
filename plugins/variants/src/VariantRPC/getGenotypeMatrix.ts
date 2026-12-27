@@ -1,3 +1,4 @@
+import { spanningDeletionAllele } from '../shared/getPhasedColor.ts'
 import { resolveSampleName } from '../shared/getSources.ts'
 import { hasProcessGenotypes } from '../shared/hasProcessGenotypes.ts'
 import { MISSING, readAltDosages } from './genotypeMatrixEncoding.ts'
@@ -7,13 +8,16 @@ import type { MatrixWalk } from './matrixWalk.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * The columns a record takes in the dosage matrix, one per ALT allele, and at
- * least one even for a record with no ALT listed: the genotypes are still
- * readable and an all-ref column is a real observation.
+ * The ALT number of each column a record takes in the dosage matrix: every one
+ * but the spanning deletion's, and one column even for a record left with
+ * none, since the genotypes are still readable and an all-ref column is a real
+ * observation.
  */
-export function altColumnCount(feature: Feature) {
-  const alt = feature.get('ALT') as string[] | undefined
-  return Math.max(1, alt?.length ?? 1)
+export function altColumns(feature: Feature) {
+  const alt = (feature.get('ALT') as string[] | undefined) ?? []
+  const spanning = spanningDeletionAllele(alt)
+  const alleles = alt.map((_, i) => i + 1).filter(n => n !== spanning)
+  return alleles.length > 0 ? alleles : [1]
 }
 
 /** A row per source of `walk`'s features' ALT dosages (`readAltDosages`). */
@@ -34,7 +38,7 @@ export async function dosageMatrixOf(
     key: resolveSampleName(s),
   }))
 
-  // A site contributes one column per ALT allele (`readAltDosages`), so a
+  // A site contributes a column per ALT allele (`altColumns`), so a
   // pre-pass sums the offsets and each row stays one pre-sized Float32Array.
   // Float32 because a no-call is NaN (genotypeMatrixEncoding.ts).
   const numFeatures = features.length
@@ -43,7 +47,7 @@ export async function dosageMatrixOf(
   let numCols = 0
   let maxAlts = 1
   for (let f = 0; f < numFeatures; f++) {
-    const k = altColumnCount(features[f]!)
+    const k = altColumns(features[f]!).length
     altCounts[f] = k
     colOffsets[f] = numCols
     numCols += k
@@ -79,6 +83,7 @@ export async function dosageMatrixOf(
     const feature = features[f]!
     const numAlts = altCounts[f]!
     const col = colOffsets[f]!
+    const spanning = spanningDeletionAllele(feature.get('ALT'))
     if (hasProcessGenotypes(feature) && samplesLen > 0) {
       // a column this record's header lacks gets no callback, nor does any
       // column of a record whose FORMAT has no GT, and either would keep the
@@ -88,7 +93,15 @@ export async function dosageMatrixOf(
       feature.processGenotypes((str, start, end, sampleIdx) => {
         const column = remap === undefined ? sampleIdx : remap[sampleIdx]!
         if (column >= 0 && column < samplesLen && used[column]) {
-          readAltDosages(str, start, end, dosages, column * numAlts, numAlts)
+          readAltDosages(
+            str,
+            start,
+            end,
+            dosages,
+            column * numAlts,
+            numAlts,
+            spanning,
+          )
         }
       })
       for (let k = 0; k < rowArrays.length; k++) {
@@ -112,7 +125,7 @@ export async function dosageMatrixOf(
         (feature.get('genotypes') as Record<string, string> | undefined) ?? {}
       for (let k = 0; k < resolved.length; k++) {
         const gt = genotypes[resolved[k]!.key] ?? ''
-        readAltDosages(gt, 0, gt.length, rowArrays[k]!, col, numAlts)
+        readAltDosages(gt, 0, gt.length, rowArrays[k]!, col, numAlts, spanning)
       }
     }
     report(f)

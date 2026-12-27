@@ -90,7 +90,7 @@ import {
   readAltDosages,
   readPhasedAlleleIndicators,
 } from './VariantRPC/genotypeMatrixEncoding.ts'
-import { altColumnCount } from './VariantRPC/getGenotypeMatrix.ts'
+import { altColumns } from './VariantRPC/getGenotypeMatrix.ts'
 import { matrixWalkOf } from './VariantRPC/matrixWalk.ts'
 import VcfAdapterF from './VcfAdapter/index.ts'
 import VcfTabixAdapterF from './VcfTabixAdapter/index.ts'
@@ -1119,11 +1119,9 @@ export async function variantRecordTables(
 /**
  * A cell's dosage as the cell is drawn: a sample's share of its called alleles
  * that are any ALT, or under `haplotype` that haplotype's allele, 1 for an ALT
- * and 0 for the reference. `*` reads as missing here, where clustering keeps it
- * as a column of its own.
- * null where nothing was called, and for a haplotype of an unphased call,
- * which says a sample carries an ALT but not on which haplotype: null, not
- * NaN, so a JSON host reads what the engine answers.
+ * and 0 for the reference. null where nothing was called, and for a haplotype
+ * of an unphased call, which says a sample carries an ALT but not on which
+ * haplotype: null, not NaN, so a JSON host reads what the engine answers.
  */
 function cellDosage(
   genotype: string,
@@ -1183,13 +1181,13 @@ export type VariantTables = Awaited<ReturnType<typeof variantTables>>
  * the records and rows `variantTables` gives for the same args
  * (`genotypeMatrixOf`): `rows`, named and ordered as its `rows`; `columns`,
  * each record in `variants.key` order, its key as `variant`, and its `name`,
- * that key 1-based. With a row per sample, a record takes a column per ALT,
- * `allele` its 1-based index and named `<key>.<allele>` where it has several,
- * scored 0 to 2 as twice that allele's share of the called alleles
- * (`readAltDosages`); with a row per haplotype, one column, `allele` 0, 1
- * where the haplotype carries any ALT. `values` holds them row-major, NaN for
- * a no-call, an unphased call's haplotype, and a sample the record's file
- * does not list.
+ * that key 1-based. With a row per sample, a record takes a column per ALT but
+ * `*`, which reads as missing, `allele` its 1-based index and named
+ * `<key>.<allele>` where it has several, scored 0 to 2 as twice that allele's
+ * share of the called alleles (`readAltDosages`); with a row per haplotype, one
+ * column, `allele` 0, 1 where the haplotype carries any ALT. `values` holds
+ * them row-major, NaN for a no-call, an unphased call's haplotype, and a sample
+ * the record's file does not list.
  */
 export async function variantGenotypeMatrix(
   pluginManager: PluginManager,
@@ -1219,17 +1217,13 @@ export async function variantGenotypeMatrix(
     allele: [] as number[],
   }
   records.forEach((record, key) => {
-    const alleles = phased ? 0 : altColumnCount(record)
-    if (alleles < 2) {
-      columns.name.push(String(key + 1))
+    const alleles = phased ? [0] : altColumns(record)
+    for (const allele of alleles) {
+      columns.name.push(
+        alleles.length > 1 ? `${key + 1}.${allele}` : String(key + 1),
+      )
       columns.variant.push(key)
-      columns.allele.push(alleles)
-    } else {
-      for (let allele = 1; allele <= alleles; allele++) {
-        columns.name.push(`${key + 1}.${allele}`)
-        columns.variant.push(key)
-        columns.allele.push(allele)
-      }
+      columns.allele.push(allele)
     }
   })
   const width = columns.name.length

@@ -131,66 +131,54 @@ describe('scoreMatrix', () => {
   })
 })
 
-/** A genotype's dosage of each of `alts` ALT alleles, as ggjbrowse's as.matrix() read it. */
-function altDosages(genotype: string, alts: number) {
+/** A genotype's dosage of each ALT number of `alleles`, `*` read as missing. */
+function altDosages(genotype: string, alleles: number[], spanning: number) {
   const called = genotype
     .split(/[/|]/)
     .filter(a => a !== '.' && a !== '')
     .map(Number)
-  return Array.from({ length: alts }, (_, j) =>
+    .filter(a => spanning === 0 || a !== spanning)
+  return alleles.map(allele =>
     called.length
-      ? (2 * called.filter(a => a === j + 1).length) / called.length
+      ? (2 * called.filter(a => a === allele).length) / called.length
       : Number.NaN,
   )
 }
 
 describe('genotypeMatrix', () => {
-  it('gives the variants read’s rows, a column per ALT of each record, and each allele’s dosage', async () => {
+  it('gives the variants read’s rows, a column per ALT of each record but `*`, and each allele’s dosage', async () => {
     const t = await engine.variants(DOG_VCF)
     const m = await engine.genotypeMatrix(DOG_VCF)
     expect(m.rows).toEqual(t.rows.name)
     const keys = [...new Set(t.variants.key)]
     expect(new Set(m.columns.variant)).toEqual(new Set(keys))
-    const alts = keys.map(
-      key => t.variants.alt[t.variants.key.indexOf(key)]!.split(',').length,
-    )
-    expect(alts.some(n => n > 1)).toBe(true)
+    const spanning: number[] = []
+    const alleles = keys.map(key => {
+      const alt = t.variants.alt[t.variants.key.indexOf(key)]!.split(',')
+      spanning[key] = alt.indexOf('*') + 1
+      const kept = alt.flatMap((a, i) => (a === '*' ? [] : [i + 1]))
+      return kept.length ? kept : [1]
+    })
+    expect(alleles.some(a => a.length > 1)).toBe(true)
+    expect(spanning.some(n => n > 0)).toBe(true)
     const names = keys.flatMap((key, k) =>
-      alts[k] === 1
+      alleles[k]!.length === 1
         ? [String(key + 1)]
-        : Array.from({ length: alts[k]! }, (_, j) => `${key + 1}.${j + 1}`),
+        : alleles[k]!.map(allele => `${key + 1}.${allele}`),
     )
     expect(m.columns.name).toEqual(names)
+    expect(m.columns.allele).toEqual(alleles.flat())
     const width = names.length
     const expected = new Array<number>(m.rows.length * width).fill(0)
     t.cells.genotype.forEach((genotype, i) => {
       const key = t.variants.key[t.cells.variant[i]!]!
       const row = m.rows.indexOf(t.cells.row[i]!)
-      const first = names.indexOf(
-        alts[key] === 1 ? String(key + 1) : `${key + 1}.1`,
-      )
-      altDosages(genotype, alts[key]!).forEach((d, j) => {
+      const first = m.columns.variant.indexOf(key)
+      altDosages(genotype, alleles[key]!, spanning[key]!).forEach((d, j) => {
         expected[row * width + first + j] = d
       })
     })
-    // a `*` ALT keeps its column, and a cell holding it beside the reference
-    // alone is not drawn, so the read has no cell to check it against
-    const starred = new Set(
-      keys.flatMap(key => {
-        const at =
-          t.variants.alt[t.variants.key.indexOf(key)]!.split(',').indexOf('*')
-        return at === -1
-          ? []
-          : [
-              names.indexOf(
-                alts[key] === 1 ? String(key + 1) : `${key + 1}.${at + 1}`,
-              ),
-            ]
-      }),
-    )
-    const checked = (values: ArrayLike<number>) =>
-      Array.from(values).filter((_, i) => !starred.has(i % width))
-    expectClose(checked(m.values), checked(expected))
+    expectClose(m.values, expected)
     expect(Array.from(m.values).some(v => Number.isNaN(v))).toBe(true)
   })
 

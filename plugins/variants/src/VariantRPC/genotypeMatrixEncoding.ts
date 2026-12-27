@@ -57,6 +57,11 @@ export const MISSING = Number.NaN
 //     doesn't list, i.e. a malformed record) still counts toward the ploidy
 //     denominator but claims no slot, rather than writing out of bounds.
 //
+// `spanning` is the number of the spanning deletion `*` at the site, 0 for
+// none. It reads as missing, as a sample row paints it, and takes no slot, so
+// the alleles past it move down one: each site inside a deletion would
+// otherwise count that deletion again.
+//
 // Char-code parsed rather than split() because this runs once per
 // (sample x variant), which is 10^8+ on real panels. Multi-character allele
 // indices like "10" are accumulated digit by digit.
@@ -67,6 +72,7 @@ export function readAltDosages(
   out: Float32Array,
   outOffset: number,
   numAlts: number,
+  spanning = 0,
 ) {
   for (let j = 0; j < numAlts; j++) {
     out[outOffset + j] = 0
@@ -74,31 +80,23 @@ export function readAltDosages(
   let called = 0
   let alleleIdx = 0
   let alleleCalled = false
-  let started = false
-  for (let i = start; i < end; i++) {
-    const c = val.charCodeAt(i)
+  for (let i = start; i <= end; i++) {
+    // the end of the genotype ends its last allele, as a separator does
+    const c = i < end ? val.charCodeAt(i) : 47
     if (c === 47 /* / */ || c === 124 /* | */) {
-      if (alleleCalled) {
+      if (alleleCalled && (spanning === 0 || alleleIdx !== spanning)) {
         called++
-        if (alleleIdx >= 1 && alleleIdx <= numAlts) {
-          out[outOffset + alleleIdx - 1]!++
+        const slot =
+          spanning !== 0 && alleleIdx > spanning ? alleleIdx - 1 : alleleIdx
+        if (slot >= 1 && slot <= numAlts) {
+          out[outOffset + slot - 1]!++
         }
       }
       alleleIdx = 0
       alleleCalled = false
-      started = false
-    } else {
-      started = true
-      if (c !== 46 /* . */) {
-        alleleCalled = true
-        alleleIdx = alleleIdx * 10 + (c - 48) /* 0 */
-      }
-    }
-  }
-  if (started && alleleCalled) {
-    called++
-    if (alleleIdx >= 1 && alleleIdx <= numAlts) {
-      out[outOffset + alleleIdx - 1]!++
+    } else if (c !== 46 /* . */) {
+      alleleCalled = true
+      alleleIdx = alleleIdx * 10 + (c - 48) /* 0 */
     }
   }
   if (called === 0) {

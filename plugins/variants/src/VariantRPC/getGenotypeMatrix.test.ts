@@ -101,6 +101,29 @@ describe('buildGenotypeMatrix by sample (genotypes-Record path)', () => {
     expect([...rows.get('HG002')!]).toEqual([0, 2])
   })
 
+  // each site inside a deletion would count the deletion again
+  test('the spanning deletion takes no column and reads as missing', async () => {
+    const gt = { HG001: '1/2/2/3', HG002: '2/2/2/2' }
+    const ALT = ['T', '*', 'G']
+    for (const feature of [
+      makeFeature('v1', gt, ALT),
+      makeVcfFeature('v1', ['HG001', 'HG002'], gt, [], ALT),
+    ]) {
+      const rows = await build([feature], sources)
+      expect([...rows.get('HG001')!]).toEqual([1, 1])
+      expect([...rows.get('HG002')!]).toEqual([NaN, NaN])
+    }
+  })
+
+  test('a site with no other alt keeps one column', async () => {
+    const rows = await build(
+      [makeFeature('v1', { HG001: '0/1', HG002: '1/1' }, ['*'])],
+      sources,
+    )
+    expect([...rows.get('HG001')!]).toEqual([0])
+    expect([...rows.get('HG002')!]).toEqual([NaN])
+  })
+
   test('a biallelic site still costs exactly one column', async () => {
     const rows = await build(
       [
