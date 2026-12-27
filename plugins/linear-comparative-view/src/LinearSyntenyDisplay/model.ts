@@ -6,7 +6,6 @@ import {
   getSession,
 } from '@jbrowse/core/util'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
-import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { types } from '@jbrowse/mobx-state-tree'
@@ -29,7 +28,7 @@ import {
   regionSignature,
   swappedAssembliesWarning,
   syntenyFetchRegions,
-  unreadFilterFields,
+  unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
 import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
@@ -518,14 +517,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * distinct chromosome names).
        */
       get warnings() {
-        const { featureData } = self
-        const unread = featureData
-          ? unreadFilterFields(
-              this.view.predicates,
-              featureData,
-              this.filterExtras,
-            )
-          : []
         return [
           ...(self.assembliesSwapped
             ? [
@@ -534,12 +525,11 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
                 ),
               ]
             : []),
-          ...unread.map(field => ({
-            message: `The view's filter tests "${field}", which no alignment in this track carries`,
-            effect: isJexl(field)
-              ? 'Every alignment is hidden: a synteny filter takes fields, not jexl: expressions.'
-              : 'Every alignment is hidden. Check the field name, or remove the entry.',
-          })),
+          ...unreadFilterWarnings(
+            this.view.predicates,
+            self.featureData,
+            this.filterExtras,
+          ),
         ]
       },
       /**

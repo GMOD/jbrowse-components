@@ -14,6 +14,7 @@ import {
   refNamePositionFor,
   swappedAssembliesWarning,
   syntenyFetchRegions,
+  unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
 import {
@@ -40,6 +41,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type {
   ComparativeWarning,
+  FilterExtras,
   LodTier,
   RefNamePosition,
 } from '@jbrowse/synteny-core'
@@ -192,11 +194,7 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
               attributeRanges: this.view.attributeRanges,
               filter: {
                 predicates: this.view.predicates,
-                extras: {
-                  trackId: this.trackId,
-                  lengthOf: i =>
-                    Math.abs(rpcData.ends[i]! - rpcData.starts[i]!),
-                },
+                extras: this.filterExtras,
               },
               paint: this.view.colorPaint,
               opacity: this.view.opacityFade,
@@ -245,6 +243,20 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
        */
       get trackColor(): string {
         return this.view.trackColorFor(this.trackId)
+      },
+      /**
+       * #getter
+       * What a `filter` reads beyond the color inputs: each alignment's length
+       * on the horizontal axis, and this track
+       */
+      get filterExtras(): FilterExtras {
+        const { rpcData } = self
+        return {
+          trackId: this.trackId,
+          lengthOf: rpcData
+            ? i => Math.abs(rpcData.ends[i]! - rpcData.starts[i]!)
+            : undefined,
+        }
       },
       /**
        * #getter
@@ -509,17 +521,25 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
       },
       /**
        * #getter
-       * Per-render fetch warnings, plus the load-time reversed-assembly hint.
+       * Per-render fetch warnings, plus the load-time reversed-assembly hint
+       * and a filter naming a field no alignment has.
        */
       get warnings() {
-        return self.assembliesSwapped
-          ? [
-              ...self.fetchWarnings,
-              swappedAssembliesWarning(
-                'The chromosome names in the file match the opposite axis. Try switching the X and Y assemblies in the dotplot import form.',
-              ),
-            ]
-          : self.fetchWarnings
+        return [
+          ...self.fetchWarnings,
+          ...(self.assembliesSwapped
+            ? [
+                swappedAssembliesWarning(
+                  'The chromosome names in the file match the opposite axis. Try switching the X and Y assemblies in the dotplot import form.',
+                ),
+              ]
+            : []),
+          ...unreadFilterWarnings(
+            this.view.predicates,
+            self.rpcData,
+            this.filterExtras,
+          ),
+        ]
       },
     }))
     .views(self => ({

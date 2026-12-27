@@ -327,3 +327,13 @@ test('a zoom rejoins the matches for the new scale, with no refetch', async () =
   expect(a.rpcData).toBe(rpcData)
   expect(a.instanceData?.instanceCount).toBe(2)
 }, 20000)
+
+test('a filter naming a field no alignment has says so, where the plot goes blank', async () => {
+  const { view, a } = await setup()
+  view.setFilter([{ field: 'length', gte: 500 }])
+  expect(a.warnings).toEqual([])
+  view.setFilter([{ field: 'identty', gte: 0.5 }])
+  expect(a.warnings.map(w => w.message)).toEqual([
+    'The view\'s filter tests "identty", which no alignment in this track carries',
+  ])
+})

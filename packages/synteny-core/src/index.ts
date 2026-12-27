@@ -220,6 +220,7 @@ export {
   comparativeFilter,
   comparativeLaneOf,
   unreadFilterFields,
+  unreadFilterWarnings,
 } from './filterLanes.ts'
 export type { FilterExtras } from './filterLanes.ts'
 export {
