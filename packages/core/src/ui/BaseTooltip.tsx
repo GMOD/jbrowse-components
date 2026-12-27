@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  useClientPoint,
-  useFloating,
-  useInteractions,
-} from '@floating-ui/react'
 import { observer } from 'mobx-react'
 import { createPortal } from 'react-dom'
 
 import { useStyleTheme } from './PaletteContext.tsx'
 import { UnreachableContext } from './UnreachableContext.ts'
 import { alpha, grey } from './palette.ts'
+import { positionTooltip } from './positionTooltip.ts'
 import { TOOLTIP_Z_INDEX } from './zIndexes.ts'
+
+import type { TooltipPlacement } from './positionTooltip.ts'
+
+export type { TooltipPlacement } from './positionTooltip.ts'
 
 // The hover tooltip every display shares, following the pointer
 // (`clientPoint`) or hanging off a hovered control (`anchor`). Styled from the
@@ -29,6 +25,9 @@ import { TOOLTIP_Z_INDEX } from './zIndexes.ts'
 // `break-word` leaves untouched. A label column marks itself `nowrap` so it
 // keeps whole words while the value beside it breaks.
 const tooltipBaseStyle = {
+  position: 'fixed',
+  left: 0,
+  top: 0,
   pointerEvents: 'none',
   borderRadius: 4,
   fontFamily: 'inherit',
@@ -39,14 +38,13 @@ const tooltipBaseStyle = {
   overflowWrap: 'anywhere',
 } as const
 
-// `offset()` applies the gap along the resolved placement, so it stays a gap
-// after `flip()`. Callers pass the true client point; never nudge it, since a
-// nudged point moves toward the cursor on a flipped placement.
+// Callers pass the true client point; never nudge it, since a nudged point moves
+// toward the cursor when the tooltip flips to the other side.
 const CURSOR_GAP_PX = 15
 
 // Where the pointer last was, app-wide. A hover tooltip mounts because the
-// pointer already arrived, and floating-ui's own follow mode only learns of the
-// next move, so a tooltip without `clientPoint` would stay hidden until then.
+// pointer already arrived, so one without `clientPoint` has no event left to
+// open at.
 let lastPointerPoint: { x: number; y: number } | undefined
 
 if (typeof window !== 'undefined') {
@@ -61,22 +59,32 @@ if (typeof window !== 'undefined') {
 
 const ANCHOR_GAP_PX = 6
 
-export type TooltipPlacement =
-  | 'top'
-  | 'top-start'
-  | 'top-end'
-  | 'right'
-  | 'right-start'
-  | 'right-end'
-  | 'bottom'
-  | 'bottom-start'
-  | 'bottom-end'
-  | 'left'
-  | 'left-start'
-  | 'left-end'
+// Before the browser paints, so an unplaced box is never seen at the viewport's
+// origin. Only a tooltip following a pointer that has not moved yet has nowhere
+// to go, and it stays hidden until the pointer does.
+function placeTooltip(
+  tip: HTMLElement | null,
+  placement: TooltipPlacement,
+  anchor?: HTMLElement,
+  clientPoint?: { x: number; y: number },
+) {
+  const reference =
+    anchor?.getBoundingClientRect() ?? clientPoint ?? lastPointerPoint
+  if (tip) {
+    if (reference) {
+      positionTooltip(
+        tip,
+        reference,
+        placement,
+        anchor ? ANCHOR_GAP_PX : CURSOR_GAP_PX,
+      )
+    }
+    tip.style.visibility = reference ? '' : 'hidden'
+  }
+}
 
 const BaseTooltip = observer(function BaseTooltip({
-  clientPoint: clientPointCoords,
+  clientPoint,
   anchor,
   id,
   children,
@@ -102,38 +110,23 @@ const BaseTooltip = observer(function BaseTooltip({
   // portaled thing in JBrowse honours, lifted onto the style theme by
   // `resolveStyleTheme` so reading it here costs no UI toolkit.
   const { palette, portalContainer } = useStyleTheme()
-  const { refs, floatingStyles, context } = useFloating({
-    placement,
-    strategy: 'fixed',
-    elements: { reference: anchor },
-    // flip/shift keep the tooltip on-screen when the reference is near a
-    // viewport edge instead of letting it clip off the right/bottom — and a
-    // control with a hover label is usually in a corner, so this arm needs it
-    // at least as much as the cursor one
-    middleware: [
-      offset(anchor ? ANCHOR_GAP_PX : CURSOR_GAP_PX),
-      flip(),
-      shift({ padding: 8 }),
-    ],
-    // An anchored tooltip is measured against an element that scrolls with the
-    // track under it, so its position is followed. A cursor-anchored one is
-    // remeasured by every pointer move anyway.
-    whileElementsMounted: anchor ? autoUpdate : undefined,
+  const tipRef = useRef<HTMLDivElement>(null)
+
+  // every render, since new content changes the size being placed
+  useLayoutEffect(() => {
+    placeTooltip(tipRef.current, placement, anchor, clientPoint)
   })
 
-  // Follow the pointer here, rather than handing floating-ui its own follow
-  // mode, so the tooltip opens AT a point instead of at nothing — see
-  // `lastPointerPoint`. A caller that named a point, or an element, owns the
-  // position outright and this stays out of the way.
-  const [tracked, setTracked] = useState(lastPointerPoint)
-  const following = !anchor && clientPointCoords === undefined
-  useEffect(() => {
+  // A caller that names a point renders on every move already, so only a tooltip
+  // without one listens. The module's own listener has recorded the point by
+  // the time this one runs.
+  const following = !anchor && clientPoint === undefined
+  useLayoutEffect(() => {
     if (!following) {
       return undefined
     }
-    setTracked(lastPointerPoint)
-    const onMove = (event: PointerEvent) => {
-      setTracked({ x: event.clientX, y: event.clientY })
+    const onMove = () => {
+      placeTooltip(tipRef.current, placement)
     }
     window.addEventListener('pointermove', onMove, {
       passive: true,
@@ -142,16 +135,36 @@ const BaseTooltip = observer(function BaseTooltip({
     return () => {
       window.removeEventListener('pointermove', onMove, true)
     }
-  }, [following])
+  }, [following, placement])
 
-  // `enabled` rather than a conditional hook: with an element reference in
-  // play, letting this also write one would leave the two arms fighting over
-  // the same slot.
-  const clientPoint = useClientPoint(context, {
-    ...(clientPointCoords ?? tracked),
-    enabled: !anchor,
-  })
-  const { getFloatingProps } = useInteractions([clientPoint])
+  useLayoutEffect(() => {
+    const tip = tipRef.current
+    if (!anchor || !tip) {
+      return undefined
+    }
+    const reposition = () => {
+      placeTooltip(tip, placement, anchor)
+    }
+    const controller = new AbortController()
+    const options = {
+      passive: true,
+      capture: true,
+      signal: controller.signal,
+    }
+    window.addEventListener('scroll', reposition, options)
+    window.addEventListener('resize', reposition, options)
+    // a scroll inside a shadow tree does not reach the window
+    const root = anchor.getRootNode()
+    if (root instanceof ShadowRoot) {
+      root.addEventListener('scroll', reposition, options)
+    }
+    const contentResize = new ResizeObserver(reposition)
+    contentResize.observe(tip)
+    return () => {
+      controller.abort()
+      contentResize.disconnect()
+    }
+  }, [anchor, placement])
 
   // `document.body` is the default, which is what MUI's `Portal` did. Resolved
   // at render rather than in an effect: a tooltip only ever mounts in response
@@ -170,23 +183,14 @@ const BaseTooltip = observer(function BaseTooltip({
   return createPortal(
     <div
       id={id}
-      ref={refs.setFloating}
+      ref={tipRef}
       role="tooltip"
       style={{
         ...tooltipBaseStyle,
         backgroundColor: alpha(grey[700], 0.9),
         color: palette.common.white,
-        // after the base style, so the strategy's `position: fixed` wins
-        ...floatingStyles,
         zIndex: TOOLTIP_Z_INDEX,
-        // workaround for tooltips flashing at top left corner of screen
-        // when first appearing
-        visibility:
-          floatingStyles.transform === 'translate(0px, 0px)'
-            ? 'hidden'
-            : undefined,
       }}
-      {...getFloatingProps()}
     >
       <UnreachableContext value>{children}</UnreachableContext>
     </div>,

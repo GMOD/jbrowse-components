@@ -1,9 +1,13 @@
-import { render, waitFor } from '@testing-library/react'
+import { Profiler } from 'react'
+
+import { act, render } from '@testing-library/react'
 
 import BaseTooltip from './BaseTooltip.tsx'
 import { StyleThemeProvider } from './PaletteContext.tsx'
 import SanitizedHTML from './SanitizedHTML.tsx'
 import { resolveStyleTheme } from './styleTheme.ts'
+
+import type { TooltipPlacement } from './BaseTooltip.tsx'
 
 // The tooltip is the one piece of display chrome that is not behind either
 // bring-your-own provider: a display renders it directly, so an embedder cannot
@@ -22,6 +26,22 @@ import { resolveStyleTheme } from './styleTheme.ts'
 // that guard reached none of it. `Portal` renders no element to carry a class
 // and `fontFamily: inherit` defeats the Roboto fingerprint, so a Material
 // component sat in this module for months with every check green.
+
+function move(clientX: number, clientY: number) {
+  act(() => {
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY }))
+  })
+}
+
+// First in the file: the last pointer position is remembered module-wide.
+test('stays hidden while there is no pointer to open at', () => {
+  const { getByText } = render(<BaseTooltip>ctgA:1..100</BaseTooltip>)
+
+  const tip = getByText('ctgA:1..100')
+  expect(tip.style.visibility).toBe('hidden')
+  move(300, 120)
+  expect(tip.style.visibility).toBe('')
+})
 
 test('styles itself inline, with no emotion or Mui class to carry a theme', () => {
   const { getByText } = render(<BaseTooltip>ctgA:1..100</BaseTooltip>)
@@ -42,14 +62,110 @@ test('inherits the host font rather than naming one', () => {
   expect(getByText('ctgA:1..100').style.fontFamily).toBe('inherit')
 })
 
-// floating-ui's positioning has to win over the base style, or the tooltip
-// lands wherever the document flow put the portal instead of at the cursor.
-test('the floating strategy positions it, not the base style', () => {
+// Without it the box lands wherever the document flow put the portal.
+test('is fixed to the viewport', () => {
   const { getByText } = render(
     <BaseTooltip clientPoint={{ x: 10, y: 20 }}>ctgA:1..100</BaseTooltip>,
   )
 
   expect(getByText('ctgA:1..100').style.position).toBe('fixed')
+})
+
+describe('placement', () => {
+  let anchorRect = new DOMRect(500, 300, 40, 30)
+
+  function transformAt(placement: TooltipPlacement, x: number, y: number) {
+    const { getByRole, unmount } = render(
+      <BaseTooltip placement={placement} clientPoint={{ x, y }}>
+        tip
+      </BaseTooltip>,
+    )
+    const { transform } = getByRole('tooltip').style
+    unmount()
+    return transform
+  }
+
+  // a 100x20 tooltip in a 1000x600 viewport
+  beforeEach(() => {
+    const { documentElement } = document
+    jest.spyOn(documentElement, 'clientWidth', 'get').mockReturnValue(1000)
+    jest.spyOn(documentElement, 'clientHeight', 'get').mockReturnValue(600)
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute('role') === 'tooltip'
+          ? new DOMRect(0, 0, 100, 20)
+          : anchorRect
+      })
+  })
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  test('-start and -end line up an edge with the point, and neither centers', () => {
+    expect(transformAt('right', 500, 300)).toBe('translate(515px, 290px)')
+    expect(transformAt('right-start', 500, 300)).toBe('translate(515px, 300px)')
+    expect(transformAt('right-end', 500, 300)).toBe('translate(515px, 280px)')
+    expect(transformAt('top', 500, 300)).toBe('translate(450px, 265px)')
+    expect(transformAt('top-start', 500, 300)).toBe('translate(500px, 265px)')
+    expect(transformAt('top-end', 500, 300)).toBe('translate(400px, 265px)')
+  })
+
+  test('flips at each viewport edge and keeps the gap', () => {
+    expect(transformAt('right', 950, 300)).toBe('translate(835px, 290px)')
+    expect(transformAt('left', 50, 300)).toBe('translate(65px, 290px)')
+    expect(transformAt('bottom', 500, 580)).toBe('translate(450px, 545px)')
+    expect(transformAt('top', 500, 20)).toBe('translate(450px, 35px)')
+  })
+
+  test('shifts to stay 8px inside the viewport', () => {
+    expect(transformAt('right', 500, 2)).toBe('translate(515px, 8px)')
+    expect(transformAt('right', 500, 598)).toBe('translate(515px, 572px)')
+    expect(transformAt('bottom', 5, 300)).toBe('translate(8px, 315px)')
+    expect(transformAt('bottom', 995, 300)).toBe('translate(892px, 315px)')
+  })
+
+  test('an anchored tooltip follows a scroll, in a shadow tree too', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    for (const root of [document.body, host.attachShadow({ mode: 'open' })]) {
+      const scroller = document.createElement('div')
+      const anchor = document.createElement('button')
+      scroller.append(anchor)
+      root.append(scroller)
+      anchorRect = new DOMRect(500, 300, 40, 30)
+      const { getByRole, unmount } = render(
+        <BaseTooltip anchor={anchor}>tip</BaseTooltip>,
+      )
+      const tip = getByRole('tooltip')
+      expect(tip.style.transform).toBe('translate(470px, 274px)')
+
+      anchorRect = new DOMRect(500, 200, 40, 30)
+      scroller.dispatchEvent(new Event('scroll'))
+      expect(tip.style.transform).toBe('translate(470px, 174px)')
+      unmount()
+    }
+  })
+
+  // ADR-028
+  test('following the pointer renders nothing, and a controlled point ignores it', () => {
+    const onRender = jest.fn()
+    move(400, 300)
+    const { getByText } = render(
+      <Profiler id="tooltip" onRender={onRender}>
+        <BaseTooltip>following</BaseTooltip>
+        <BaseTooltip clientPoint={{ x: 400, y: 300 }}>controlled</BaseTooltip>
+      </Profiler>,
+    )
+    move(500, 300)
+    expect(getByText('following').style.transform).toBe(
+      'translate(515px, 290px)',
+    )
+    expect(getByText('controlled').style.transform).toBe(
+      'translate(415px, 290px)',
+    )
+    expect(onRender).toHaveBeenCalledTimes(1)
+  })
 })
 
 // The second anchoring: hung off an element rather than following the pointer,
@@ -74,31 +190,17 @@ test('anchors to an element, and names itself for aria-describedby', () => {
 })
 
 // A tooltip mounts because the pointer landed on something, so by the time it
-// exists the event that could position it has been delivered. Left to
-// floating-ui's own follow mode it registers a listener on mount and has no
-// position until the NEXT move — and an unpositioned tooltip is deliberately
-// `visibility: hidden`, so hovering a narrow feature and stopping showed
-// nothing at all, indefinitely. The callers that hover an ELEMENT (an SVG arc,
-// a breakpoint connector) have no point to pass and are the ones this is for.
-test('a tooltip with no clientPoint opens at the pointer, not at nothing', async () => {
-  window.dispatchEvent(
-    new PointerEvent('pointermove', { clientX: 300, clientY: 120 }),
-  )
+// exists the event that could position it has been delivered. The callers that
+// hover an ELEMENT (an SVG arc, a breakpoint connector) have no point to pass
+// and are the ones this is for.
+test('a tooltip with no clientPoint opens at the pointer, not at nothing', () => {
+  move(300, 120)
 
   const { getByText } = render(<BaseTooltip>ctgA:1..100</BaseTooltip>)
 
-  // floating-ui resolves a position asynchronously, so this is the first paint
-  // AFTER mount — and still without any further pointer event, which is the
-  // whole point.
-  await waitFor(() => {
-    expect(getByText('ctgA:1..100').style.visibility).not.toBe('hidden')
-  })
-  // jsdom lays nothing out, so `flip`/`shift` resolve against a zero-sized
-  // viewport and the exact offset is not meaningful — that it is not the origin
-  // is.
-  expect(getByText('ctgA:1..100').style.transform).not.toBe(
-    'translate(0px, 0px)',
-  )
+  const tip = getByText('ctgA:1..100')
+  expect(tip.style.visibility).not.toBe('hidden')
+  expect(tip.style.transform).not.toBe('')
 })
 
 // The tooltip has to leave its track's `contain: strict` box, so it portals.
