@@ -250,8 +250,10 @@ echo "== each accession: the first $SPOTS read pairs, the ones seeding on the st
 # the run alone (a stream that ends early logs fewer reads and is dropped);
 # sl2_stretch, the reads aligned to the stretch on SL2.40, at the run's full
 # depth, for a run SRA holds sorted by SL2.40 position, whose first spots
-# all come from one place
+# all come from one place. A run any tool of the pipe fails on is dropped too
 stream() { # accession run reads
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local acc=$1 run=$2 mode=$3 reads want
   [ -s "hits/$acc.fq.gz" ] && return
   want=$([ "$mode" = sl2_stretch ] && echo 1 || echo "$SPOTS")
@@ -261,8 +263,12 @@ stream() { # accession run reads
     fastq-dump -X "$SPOTS" --split-spot --skip-technical --stdout "$run" 2>"hits/$acc.dump.log"
   fi |
     minimap2 -t 1 -ax sr --sam-hit-only --secondary=no sl4/stretch.fa - 2>"hits/$acc.log" |
-    samtools fastq -F 0x900 - 2>/dev/null | gzip >"hits/$acc.fq.gz.tmp"
-  reads=$(grep -o 'mapped [0-9]*' "hits/$acc.log" | awk '{ n += $2 } END { print n + 0 }')
+    samtools fastq -F 0x900 - 2>/dev/null | gzip >"hits/$acc.fq.gz.tmp" || {
+    echo "$acc: reading $run failed" >&2
+    return 0
+  }
+  # minimap2 logs no such line for a run that gave no reads
+  reads=$({ grep -o 'mapped [0-9]*' "hits/$acc.log" || true; } | awk '{ n += $2 } END { print n + 0 }')
   if [ "$reads" -ge "$want" ]; then mv "hits/$acc.fq.gz.tmp" "hits/$acc.fq.gz"; else echo "$acc: $reads reads" >&2; fi
 }
 export -f stream

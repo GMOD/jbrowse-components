@@ -335,13 +335,16 @@ print(links[0] if links else "")
 # One run's reads over a region, by range request: ARS-UCD1.2 names
 # chromosomes 1 to 29 and X, and bosTau9 prefixes chr
 slice_run() {
+  # bash -c does not inherit it, and a killed tool's partial output would be kept
+  set -euo pipefail
   local run=$1 url=$2 region=$3 dir=$4 out=$4/$1.bam try p
   [ -s "$out" ] && return 0
   for try in 1 2 3 4 5 6; do
     p=$(proto "$try")
     if samtools view -b -o "$out.tmp" -X "$p://$url" "$p://$url.bai" "$region" 2>/dev/null; then
       samtools view -H "$out.tmp" | sed -E 's/\tSN:([0-9]+|X|Y)\t/\tSN:chr\1\t/; s/\tSN:MT\t/\tSN:chrM\t/' >"$out.hdr"
-      samtools reheader "$out.hdr" "$out.tmp" >"$out"
+      samtools reheader "$out.hdr" "$out.tmp" >"$out.part"
+      mv "$out.part" "$out"
       rm -f "$out.tmp" "$out.hdr" "$(basename "$url").bai"
       return 0
     fi
@@ -822,8 +825,14 @@ for line in sys.stdin:
   hi=${WIDE#*-}
   for ((from = lo; from <= hi; from += 250000)); do echo "$from $((from + 249999 > hi ? hi : from + 249999))"; done |
     xargs -P "$THREADS" -L 1 bash -c '
-      [ -s wide/calls/$0.bcf ] || bcftools mpileup -Ou -f bosTau9.fa.gz -r chr1:$0-$1 -q 20 -Q 20 --ignore-RG -b wide/bams.txt 2>/dev/null |
-        bcftools call -m -v -Ob -o wide/calls/$0.bcf'
+      set -euo pipefail
+      if [ -s wide/calls/$0.bcf ]; then exit 0; fi
+      bcftools mpileup -Ou -f bosTau9.fa.gz -r chr1:$0-$1 -q 20 -Q 20 --ignore-RG -b wide/bams.txt 2>/dev/null |
+        bcftools call -m -v -Ob -o wide/calls/$0.bcf.part || {
+        echo "error: calling SNPs over chr1:$0-$1 failed" >&2
+        exit 1
+      }
+      mv wide/calls/$0.bcf.part wide/calls/$0.bcf'
   ls wide/calls/*.bcf | sort -t/ -k3,3n >wide/calls.txt
   sed -E 's|.*/||; s|\.bam$||' wide/bams.txt >wide/names.txt
   bcftools concat -Ou -f wide/calls.txt | bcftools reheader -s wide/names.txt |

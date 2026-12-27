@@ -66,7 +66,8 @@ KIV2_END=160646996
 if [ ! -s "$OUT/hprc_samples.txt" ]; then
   echo "reading the HPRC cohort from the wave VCF header"
   tabix -H "$WAVE_VCF" | tail -1 | tr '\t' '\n' |
-    grep -E '^(HG|NA)[0-9]+$' | sort -u >"$OUT/hprc_samples.txt"
+    grep -E '^(HG|NA)[0-9]+$' | sort -u >"$OUT/hprc_samples.txt.part"
+  mv "$OUT/hprc_samples.txt.part" "$OUT/hprc_samples.txt"
 fi
 echo "HPRC release 2: $(wc -l <"$OUT/hprc_samples.txt") assembled samples"
 
@@ -74,7 +75,8 @@ if [ ! -s "$OUT/cnv_samples.tsv" ]; then
   echo "deriving the copy-number panel from $TRACKDB"
   curl -sfL "$TRACKDB" |
     sed -n 's#^bigDataUrl kmer-1kg/\([A-Z]*\)/\([^.]*\)\..*#\2\t\1#p' \
-      >"$OUT/cnv_samples.tsv"
+      >"$OUT/cnv_samples.tsv.part"
+  mv "$OUT/cnv_samples.tsv.part" "$OUT/cnv_samples.tsv"
 fi
 echo "1000 Genomes depth panel: $(wc -l <"$OUT/cnv_samples.tsv") samples"
 
@@ -91,7 +93,13 @@ echo "fetching $JOINT bigWigs (~0.5 MB each, skipping any already here)"
 while IFS=$'\t' read -r s pop; do
   [ -s "$OUT/bw/$s.bw" ] || printf '%s\t%s\n' "$s" "$pop"
 done <"$OUT/join.tsv" |
-  xargs -r -P 12 -n2 sh -c 'curl -sf -m 120 -o '"$OUT"'/bw/$0.bw "'"$BW_BASE"'/$1/$0.qm2.CN.1k.bw" || echo "  no bigWig for $0" >&2'
+  OUT="$OUT" BW_BASE="$BW_BASE" xargs -r -P 12 -n2 sh -c '
+    bw=$OUT/bw/$0.bw
+    if curl -sf -m 120 -o "$bw.part" "$BW_BASE/$1/$0.qm2.CN.1k.bw"; then
+      mv "$bw.part" "$bw"
+    else
+      echo "  no bigWig for $0" >&2
+    fi'
 
 : >"$OUT/kiv2_cn.tsv"
 while IFS=$'\t' read -r s pop; do
