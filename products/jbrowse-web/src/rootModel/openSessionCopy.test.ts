@@ -185,7 +185,7 @@ test('a session listing a plugin that is not loaded goes to the loader whole', a
       id,
       configPath: 'http://localhost/config.json',
     }),
-  } as unknown as Partial<SessionDBHandle>)
+  })
   const reload = jest.fn()
   root.setReloadPluginManagerCallback(reload)
 

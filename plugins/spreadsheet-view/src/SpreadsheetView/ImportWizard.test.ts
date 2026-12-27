@@ -10,6 +10,9 @@ jest.mock('@jbrowse/core/util/io', () => ({
 
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
+  getSession: () => ({
+    assemblyManager: { getCanonicalAssemblyName: (name: string) => name },
+  }),
   fetchAndMaybeUnzip: () =>
     Promise.resolve(new TextEncoder().encode('chr1\t10\t20\tfeat\n')),
 }))

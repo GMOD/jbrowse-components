@@ -147,7 +147,7 @@ test('a later column also headed start or end does not move the row', () => {
   ].join('\n')
   expect(columnNames(bed).slice(6)).toEqual(['gene', 'start_1', 'end_2'])
   const { cellData, feature } = firstRow(bed)
-  expect(cellData).toMatchObject({ start: 100, end: 200, start_1: 9000 })
+  expect(cellData).toMatchObject({ start: 100, end: 200, start_1: '9000' })
   expect(feature).toMatchObject({ start: 100, end: 200 })
 })
 
@@ -161,5 +161,5 @@ test('a BED column headed as a BEDPE mate column shows its values', () => {
     columnNames(bed)
       .slice(6)
       .map(name => (cellData as Record<string, unknown>)[name]),
-  ).toEqual(['chr2', 9000])
+  ).toEqual(['chr2', '9000'])
 })

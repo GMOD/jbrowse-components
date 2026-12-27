@@ -207,7 +207,7 @@ test('the session a failed link fell back to takes the address once it is edited
   await new Promise(resolve => setTimeout(resolve, 2000))
   expect(window.location.search).toContain('session=share-nonexist')
 
-  const session = window.JBrowseSession as unknown as {
+  const session = window.JBrowseSession as {
     id: string
     setName: (name: string) => void
   }

@@ -605,8 +605,8 @@ test('what a missing plugin provided survives a save and comes back in place', a
         tracks: { configuration: { trackId: string } }[]
       }
     ).tracks.map(t => t.configuration.trackId),
-    own: root.session!.sessionTracks.map(t => t.trackId as string),
-    assemblies: root.session!.sessionAssemblies.map(a => a.name as string),
+    own: root.session!.sessionTracks.map(t => t.trackId),
+    assemblies: root.session!.sessionAssemblies.map(a => a.name),
     messages: root.session!.snackbarMessages.map(m => m.message),
   })
   const save = async (root: ReturnType<typeof createRootModel>) => {

@@ -190,9 +190,9 @@ export function placesBothEnds(
   { own, mate }: { own: JunctionEnd; mate: JunctionEnd },
 ) {
   const assembly = session.assemblyManager.get(assemblyName)
-  return [own, mate].every(
-    ({ refName }) =>
-      !assembly?.initialized || assembly.isValidRefName(refName),
+  return (
+    assembly?.initialized !== true ||
+    [own, mate].every(({ refName }) => assembly.isValidRefName(refName))
   )
 }
 
