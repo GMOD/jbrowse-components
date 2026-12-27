@@ -32,6 +32,12 @@ function paintedField(field: string | undefined) {
   return field === 'query' || field === 'target' ? undefined : field
 }
 
+// a fetch cuts a record to its window, and the piece states the whole's length
+function recordBp(record: Feature) {
+  const bp: unknown = record.get('recordBp')
+  return typeof bp === 'number' ? bp : record.get('end') - record.get('start')
+}
+
 /**
  * Each ribbon's color, through the synteny views' color, opacity and filter
  * functions over the channels the worker writes for a fetch: `records` are
@@ -63,7 +69,7 @@ export function ribbonPaintOf({
   paint?: SyntenyColorPaint
 }): (record: Feature, strand: number) => number | undefined {
   const fade = opacityFadeOf(opacity)
-  // a filter's `length` is the ribbon's bp, whatever the source calls length
+  // a filter's `length` is the record's bp, whatever the source calls length
   const read = [
     field,
     fade?.field,
@@ -108,7 +114,7 @@ export function ribbonPaintOf({
     opacity: fade,
     filter,
     filterExtras: {
-      lengthOf: () => current!.get('end') - current!.get('start'),
+      lengthOf: () => recordBp(current!),
     },
   })
   const level = opacityLevel(opacity, RIBBON_OPACITY, attributeRanges)

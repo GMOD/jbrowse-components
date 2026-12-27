@@ -134,6 +134,20 @@ test('a source attribute named length colors and fades a ribbon, and a length fi
   ).toEqual([low, high])
 })
 
+test('a length filter reads the whole record, not the piece a zoomed-in fetch cut from it', () => {
+  const piece = new SimpleFeature({ ...record.toJSON(), recordBp: 2_000_000 })
+  const paint = ribbonPaintOf({
+    records: [piece],
+    field: undefined,
+    ribbonColor: 'grey',
+    attributeRanges: {},
+    opacity: { value: 1 },
+    filter: [{ field: 'length', gte: 10_000 }],
+  })
+  expect(paint(piece, 1)).toBeDefined()
+  expect(paint(record, 1)).toBeUndefined()
+})
+
 describe('an MCScan .anchors pair, as its adapter emits it', () => {
   const pair = (id: string, block: string, blockSpan: number) =>
     new SimpleFeature({

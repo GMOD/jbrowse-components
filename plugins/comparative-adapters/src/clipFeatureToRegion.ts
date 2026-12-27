@@ -167,6 +167,7 @@ function clippedFeature(
     ...source,
     uniqueId: `${feature.id()}${suffix}`,
     recordId: feature.id(),
+    recordBp: feature.get('end') - feature.get('start'),
     clipWindow: `${window.start}-${window.end}`,
     ...(feature.get('start') < window.start || feature.get('end') > window.end
       ? { recordCut: true }
@@ -206,7 +207,8 @@ function clippedFeature(
  * suffix, so each run is its own group to a display grouping on it — one
  * placement per run rather than one ribbon across the gap. Every piece names
  * its record's id in `recordId`, so a gap between two pieces of one record
- * reads as the deletion the alignment states, `clipWindow` names the window it
+ * reads as the deletion the alignment states, and the record's uncut bp in
+ * `recordBp`, which a `length` filter tests. `clipWindow` names the window it
  * was cut in, since a gap between two windows is no part of the record, and
  * `recordCut` says that the record goes on past that window. With
  * `splitAtGapBp`, a record pairing no base inside the window, a deletion of any
