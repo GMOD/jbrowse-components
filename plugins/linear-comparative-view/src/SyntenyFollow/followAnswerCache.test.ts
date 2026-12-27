@@ -4,6 +4,7 @@ import { resolveFollowSpan } from './resolveFollowSpan.ts'
 import type { LinearSyntenyDisplayModel } from '../LinearSyntenyDisplay/model.ts'
 import type { FollowStep } from './planFollowStep.ts'
 import type { FollowAnswer } from './resolveFollowSpan.ts'
+import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 
 jest.mock('./resolveFollowSpan.ts', () => ({
   resolveFollowSpan: jest.fn(),
@@ -16,15 +17,21 @@ const ANSWER: FollowAnswer = {
   approximate: false,
 }
 
-// Only the five fields the key is built from matter here.
+// Only the six fields the key is built from matter here.
 function step({
   featId = 'f0',
+  lodTier = 'fine',
   start = 1000,
   windowInsideFeat = true,
-}: { featId?: string; start?: number; windowInsideFeat?: boolean } = {}) {
+}: {
+  featId?: string
+  lodTier?: LodTier
+  start?: number
+  windowInsideFeat?: boolean
+} = {}) {
   return {
     display: { id: 'd0' } as LinearSyntenyDisplayModel,
-    feat: { id: featId },
+    feat: { id: featId, lodTier },
     window: { refName: 'ctgA', start, end: start + 1000 },
     toMate: true,
     hasCigar: true,
@@ -63,6 +70,13 @@ test('a different block on the same window is a different question', async () =>
   const cache = createFollowAnswerCache()
   await cache(step())
   await cache(step({ featId: 'f1' }))
+  expect(resolve).toHaveBeenCalledTimes(2)
+})
+
+test('the same block at another level of detail is a different question', async () => {
+  const cache = createFollowAnswerCache()
+  await cache(step({ lodTier: 'coarse' }))
+  await cache(step({ lodTier: 'fine' }))
   expect(resolve).toHaveBeenCalledTimes(2)
 })
 

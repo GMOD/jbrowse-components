@@ -5,13 +5,14 @@ import type { FollowAnswer } from './resolveFollowSpan.ts'
 
 export type FollowAnswerCache = (step: FollowStep) => Promise<FollowAnswer>
 
+// The tier beside the id, since a v2 PIF's coarse and fine rows share one.
 // undefined for the envelope, which is a union of every loaded block and so can
 // resolve differently for the same window once more of them arrive
 function stepKey(step: FollowStep) {
   const { display, feat, toMate, window, windowInsideFeat } = step
   const { refName, start, end } = window
   return windowInsideFeat
-    ? `${display.id} ${feat.id} ${toMate} ${refName}:${start}-${end}`
+    ? `${display.id} ${feat.id} ${feat.lodTier} ${toMate} ${refName}:${start}-${end}`
     : undefined
 }
 
