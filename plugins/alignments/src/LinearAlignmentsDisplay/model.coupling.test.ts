@@ -1473,17 +1473,15 @@ describe('the feature-details lookup', () => {
 
     expect(call).toHaveBeenCalledWith(
       expect.any(String),
-      'GetPileupFeatureDetails',
+      'GetBasicFeatureDetails',
       expect.objectContaining({
         featureId: 'read1',
-        regions: [
-          {
-            refName: 'ctgA',
-            assemblyName: 'volvox',
-            start: 1000,
-            end: 1001,
-          },
-        ],
+        region: {
+          refName: 'ctgA',
+          assemblyName: 'volvox',
+          start: 1000,
+          end: 1001,
+        },
       }),
     )
   })

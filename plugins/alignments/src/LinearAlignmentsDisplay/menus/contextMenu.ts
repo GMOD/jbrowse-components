@@ -102,7 +102,7 @@ interface FilterModel {
 
 interface ContextMenuModel
   extends HitMenuModel, FeatureLookupModel, FilterModel {
-  // The read under the cursor, known only after a GetPileupFeatureDetails round
+  // The read under the cursor, known only after a GetBasicFeatureDetails round
   // trip — so it is undefined for the first paint of every menu. Items that can
   // be built from the id alone must not gate on it (see withContextMenuFeature).
   contextMenuFeature: Feature | undefined

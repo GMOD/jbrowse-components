@@ -3,6 +3,7 @@ import { getRpcSessionId } from './parentWalk.ts'
 import { getRpcHost } from './sessionServices.ts'
 import SimpleFeature from './simpleFeature.ts'
 
+import type { LodTier } from '../data_adapters/BaseAdapter/types.ts'
 import type { RegionLike, RpcHandles } from '../rpc/RpcRegistry.ts'
 import type { Feature } from './simpleFeature.ts'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -17,13 +18,16 @@ export interface AdapterRecordHost extends IStateTreeNode {
  * `region`, every field included, picked in the worker; `undefined` when the
  * adapter holds no record with that id there. Only the locus crosses to the
  * worker, not whatever else a loaded region carries. `adapterConfig` reads
- * another track's file.
+ * another track's file, and `lodTier` is the tier the id was fetched at.
  */
 export async function fetchAdapterRecordById(
   self: AdapterRecordHost,
   featureId: string,
   { assemblyName, refName, start, end }: RegionLike,
-  opts: RpcHandles & { adapterConfig?: Record<string, unknown> } = {},
+  opts: RpcHandles & {
+    adapterConfig?: Record<string, unknown>
+    lodTier?: LodTier
+  } = {},
 ) {
   const { feature } = await getRpcHost(self).rpcManager.call(
     getRpcSessionId(self),

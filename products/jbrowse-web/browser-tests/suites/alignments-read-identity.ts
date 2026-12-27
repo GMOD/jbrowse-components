@@ -15,7 +15,7 @@ const pileup = 'pileup-display'
 // ships a numeric record id plus a prefix rather than the string itself
 // (packages/alignments-core/src/readIdentity.ts). So the string is rebuilt on
 // the main thread and then compared, in the WORKER, against a real
-// `feature.id()` (`GetFeatureDetails`). Nothing in the unit suites crosses that
+// `feature.id()` (`GetBasicFeatureDetails`). Nothing in the unit suites crosses that
 // boundary, and a prefix that was wrong would not throw: the details fetch would
 // simply find nothing, and the click would land on a "Could not load details"
 // notification instead of a widget.

@@ -39,18 +39,16 @@ export async function withAlignmentString({
     () =>
       rpcManager.call(
         sessionId,
-        'GetPileupFeatureDetails',
+        'GetBasicFeatureDetails',
         // eslint-disable-next-line no-restricted-syntax -- a click owns no signal or status field, and one base of an open track is a short read
         {
           adapterConfig: readConfObject(track, 'adapter'),
-          regions: [
-            {
-              refName: feature.get('refName'),
-              assemblyName: `${feature.get('assemblyName')}`,
-              start: feature.get('start'),
-              end: feature.get('start') + 1,
-            },
-          ],
+          region: {
+            refName: feature.get('refName'),
+            assemblyName: `${feature.get('assemblyName')}`,
+            start: feature.get('start'),
+            end: feature.get('start') + 1,
+          },
           featureId: feature.id(),
           lodTier,
         },

@@ -1,4 +1,5 @@
 import type { ContigColumns } from '../data_adapters/BaseAdapter/contig.ts'
+import type { LodTier } from '../data_adapters/BaseAdapter/types.ts'
 import type { FieldPredicate } from '../util/fieldPredicateType.ts'
 import type {
   CoreGetEncodedLayersArgs,
@@ -70,6 +71,11 @@ export interface RpcRegistry {
       adapterConfig: Record<string, unknown>
       featureId: string
       region: RegionLike
+      /**
+       * The tier the feature was fetched at: a tiered adapter numbers each
+       * tier's rows apart, so an id only matches within one
+       */
+      lodTier?: LodTier
     }
     return: { feature?: SimpleFeatureSerialized }
   }
@@ -200,12 +206,9 @@ export type RpcCallContext = RpcSession & RpcHandles
  *
  * The silence was the problem. Both derivations are conditionals over `keyof
  * RpcRegistry`, and a name that misses falls out the bottom — where `unknown`
- * used to be. So `RpcMethodType<'GetFeatureDetails'>` type-checked with an
- * `execute` free to take and return anything at all. `GetFeatureDetails` is the
- * *class* name; the registry key beside it is `GetPileupFeatureDetails`, a
- * name the class does not carry — so the wrong guess is the natural one, and
- * an opt-in that silently opts you back out is worse than none, because it
- * reads as checked.
+ * used to be. So a class parameterized with a misspelled name type-checked with
+ * an `execute` free to take and return anything at all, and an opt-in that
+ * silently opts you back out is worse than none, because it reads as checked.
  *
  * Only for a name written out. The bare default `string` is the escape hatch
  * documented on {@link RpcMethodType} and still resolves to `unknown`;

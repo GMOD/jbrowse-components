@@ -280,9 +280,7 @@ export default abstract class RpcMethodType<
    * Narrowed to `MethodName` because the parameter was otherwise a claim about
    * a method that nothing checked was this one: `RpcMethodType<'A'>` with
    * `name = 'B'` type-checked, and then `execute` was checked against B's
-   * registry entry while the worker ran it for A. Not hypothetical here —
-   * `GetPileupFeatureDetails` is the registry key of a class called
-   * `GetFeatureDetails`.
+   * registry entry while the worker ran it for A.
    *
    * A class field initializer is not contextually typed by the base property,
    * so a parameterized subclass writes `name = 'CoreGetRegions' as const`.

@@ -7,7 +7,10 @@ import { ObservableCreate } from '../../util/rxjs.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
 import GetBasicFeatureDetails from './GetBasicFeatureDetails.ts'
 
-import type { BaseOptions } from '../../data_adapters/BaseAdapter/index.ts'
+import type {
+  BaseOptions,
+  LodTier,
+} from '../../data_adapters/BaseAdapter/index.ts'
 import type { Feature } from '../../util/simpleFeature.ts'
 
 function call(id: string, start: number, end: number) {
@@ -79,12 +82,13 @@ pluginManager.addAdapterType(
 pluginManager.createPluggableElements()
 pluginManager.configure()
 
-function details(featureId: string, refName: string) {
+function details(featureId: string, refName: string, lodTier?: LodTier) {
   return new GetBasicFeatureDetails(pluginManager).execute({
     sessionId: 'test',
     adapterConfig: { type: 'CallsAdapter' },
     featureId,
     region: { assemblyName: 'hg38', refName, start: 99, end: 100 },
+    lodTier,
   })
 }
 
@@ -110,4 +114,15 @@ test('answers a gene its operon holds, which draws as a feature of its own', asy
 
 test('answers nothing where the adapter holds no record with the id', async () => {
   expect(await details('ins', 'chr1')).toEqual({ feature: undefined })
+})
+
+// a tiered PIF numbers its coarse and fine rows apart, so an id read off one is
+// another row, or none, in the other
+test('looks the id up in the tier it came from', async () => {
+  const getFeatures = jest.spyOn(CallsAdapter.prototype, 'getFeatures')
+  await details('dup', 'chr1', 'coarse')
+  expect(getFeatures).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ lodTier: 'coarse' }),
+  )
 })

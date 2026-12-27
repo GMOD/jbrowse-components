@@ -153,9 +153,6 @@ export type {
   SectionsLayout,
 } from './LinearAlignmentsDisplay/sectionLayout.ts'
 export type { ColorPalette } from './shaders/colors.ts'
-// The synteny view makes this request, and its built types reach the registry
-// entry only through this export
-export type { GetFeatureDetailsArgs } from './RenderAlignmentDataRPC/GetFeatureDetails.ts'
 export type {
   ChainFields,
   ChainedPileupData,
