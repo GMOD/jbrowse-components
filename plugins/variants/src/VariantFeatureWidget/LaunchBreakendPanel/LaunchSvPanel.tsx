@@ -6,6 +6,7 @@ import {
   getBpDisplayStr,
   getSession,
 } from '@jbrowse/core/util'
+import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import {
   SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
@@ -36,6 +37,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
 }) {
   const assemblyName = getAssemblyName(model.view)
   const { trackId } = model
+  const record = new SimpleFeature(feature)
   const view = linearGenomeViewOf(model.view)
   const { refName, start, end, name, type = 'variant' } = feature
   const length = end - start
@@ -63,14 +65,17 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
                   session: getSession(model),
                   view,
                   assemblyName,
-                  feature: new SimpleFeature({
-                    uniqueId: 'sv',
-                    name,
-                    refName,
-                    start,
-                    end: start + 1,
-                    mate: { refName, start: end, end: end + 1 },
-                  }),
+                  // a deletion written as sequence names no other end
+                  feature: junctionEnds(record)
+                    ? record
+                    : new SimpleFeature({
+                        uniqueId: 'sv',
+                        name,
+                        refName,
+                        start,
+                        end: start + 1,
+                        mate: { refName, start: end, end: end + 1 },
+                      }),
                   stableViewId: breakpointSplitViewId(
                     view ? model.id : `${model.id}_${trackId}`,
                     assemblyName,
