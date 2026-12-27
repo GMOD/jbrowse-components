@@ -1,4 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { withFreshSvgClipIds } from '@jbrowse/core/util/SvgCanvas'
 import { SvgYAxis, exportedHeight } from '@jbrowse/display-kit/renderDisplaySvg'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
@@ -210,7 +211,8 @@ describe('an export from a screen of another pixel ratio', () => {
       ),
       REGION,
     )
-    return draw(await renderSvg(display, {}))
+    const body = await renderSvg(display, {})
+    return withFreshSvgClipIds(() => draw(body))
   }
 
   test('draws the same rows and the same strokes', async () => {
