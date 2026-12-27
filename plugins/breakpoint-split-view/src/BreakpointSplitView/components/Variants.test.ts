@@ -206,6 +206,7 @@ function sessionWith(
   idMiss = false,
 ) {
   const opened: unknown[][] = []
+  let misses = idMiss ? 1 : 0
   const Session = types
     .model({
       configuration: types.frozen({}),
@@ -233,13 +234,11 @@ function sessionWith(
           method === 'GetBasicFeatureDetails'
             ? {
                 feature:
-                  !idMiss && args.featureId === record.uniqueId
+                  misses-- <= 0 && args.featureId === record.uniqueId
                     ? record
                     : undefined,
               }
-            : method === 'CoreGetFeatures'
-              ? [new SimpleFeature(record)]
-              : descriptions,
+            : descriptions,
       },
       assemblyManager: { get: () => undefined },
       widgets: new Map(),

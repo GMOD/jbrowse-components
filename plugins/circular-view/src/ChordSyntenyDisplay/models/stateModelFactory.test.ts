@@ -111,7 +111,7 @@ test('a filter naming a field no alignment has is in the view warnings, where ev
   expect(display.ribbonPicks).toHaveLength(1)
   expect(view.trackWarnings).toEqual([])
 
-  view.setFilter([{ field: 'identty', gte: 0.5 }])
+  view.setFilter([{ field: 'noSuchField', gte: 0.5 }])
   expect(display.ribbonPicks).toHaveLength(0)
   expect(view.trackWarnings).toEqual([
     {
@@ -119,7 +119,7 @@ test('a filter naming a field no alignment has is in the view warnings, where ev
       warnings: [
         expect.objectContaining({
           message:
-            'The view\'s filter tests "identty", which no alignment in this track carries',
+            'The view\'s filter tests "noSuchField", which no alignment in this track carries',
         }),
       ],
     },

@@ -50,8 +50,8 @@ the DOM APIs consume; fill the methods it is missing rather than replacing it.
 
 A test that writes to the console fails: `consoleGate.js` reads what got past
 `console.js` after each test and after the file. `console.js` filters only
-output no one test causes, React's act() warnings and the GPU backend ladder's
-diagnostics.
+output no one test causes: React's act() warnings, the GPU backend ladder's
+diagnostics, and jest refusing an import that lands between two tests.
 
 A test whose output is expected spies on the console and asserts the message:
 `jest.spyOn(console, 'warn').mockImplementation(() => {})` replaces the

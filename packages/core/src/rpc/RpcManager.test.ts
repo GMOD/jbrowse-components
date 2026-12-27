@@ -443,7 +443,7 @@ describe('RpcManager falls back to the main thread when its worker cannot boot',
     await tick()
     manager.getDriver().destroy()
 
-    await expect(call).rejects.toThrow(/terminated/)
+    await expect(call).rejects.toThrow(/destroyed/)
     expect(manager.driverName).toBe('WebWorkerRpcDriver')
     expect(warn).not.toHaveBeenCalled()
   })

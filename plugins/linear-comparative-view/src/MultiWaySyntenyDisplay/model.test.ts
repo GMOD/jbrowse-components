@@ -496,7 +496,7 @@ test('lane genes wait until every near-screen lane pair holds its ribbons', () =
 
 test('a filter field is not called unread before the lane pairs that may carry it land', () => {
   const { display, hold } = displayAwaitingOneLaneLink()
-  setConf(display, ['ribbons', 'filter'], [{ field: 'identty', gte: 0.5 }])
+  setConf(display, ['ribbons', 'filter'], [{ field: 'noSuchField', gte: 0.5 }])
   expect(display.liveNotices).toEqual([])
   hold()
   expect(display.liveNotices).toHaveLength(1)
@@ -1436,11 +1436,11 @@ test('ribbons color by strand until the setting names a field or a color', () =>
 
 test('a ribbons.filter field no ribbon carries is in the notices', () => {
   const display = createDisplay()
-  setConf(display, ['ribbons', 'filter'], [{ field: 'identty', gte: 0.5 }])
+  setConf(display, ['ribbons', 'filter'], [{ field: 'noSuchField', gte: 0.5 }])
   expect(display.notices).toEqual([])
   drawOneRibbon(display, 1)
   expect(display.notices).toEqual([
-    'The filter tests "identty", which no loaded ribbon carries, so it hides every ribbon. Check the field name, or remove the entry.',
+    'The filter tests "noSuchField", which no loaded ribbon carries, so it hides every ribbon. Check the field name, or remove the entry.',
   ])
   setConf(
     display,

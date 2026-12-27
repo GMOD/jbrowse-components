@@ -26,9 +26,15 @@ function print(level, sink, args) {
 //   WebGPU nor WebGL2, so every suite that mounts a display steps down to
 //   Canvas2D and says so, and every suite that installs a fake or Dawn device
 //   reports what it got.
+// - Jest refusing an import made between two tests. A worker method imports its
+//   code on first call, so a track still loading as its test ends can land
+//   there, and the gate would charge the next test. Which suites hit it moves
+//   with a promise more or less in the fetch path.
 //
 // Everything else a test prints is that test's to spy on and assert.
 const actWarning = /not wrapped in act\(/
+const importBetweenTests =
+  /`require` a file outside of the scope of the test code/
 const gpuLadder = [
   '[GPU] WebGPU not supported in this browser',
   '[GPU] WebGL2 unavailable, falling back to Canvas2D',
@@ -38,7 +44,8 @@ const gpuLadder = [
 // Contract reports never reach this: `contractGate.js` (setupFilesAfterEnv)
 // wraps console.error after this file does and buffers them first.
 console.error = (...args) => {
-  if (!actWarning.test(`${args[0]}`)) {
+  const message = `${args[0]}`
+  if (!actWarning.test(message) && !importBetweenTests.test(message)) {
     print('error', originalError, args)
   }
 }

@@ -550,9 +550,9 @@ test('the rows settings the display warns of come back as warnings, and so do la
   ])
   expect(
     await warningsOf({
-      ribbons: { filter: [{ field: 'identty', gte: 0.5 }] },
+      ribbons: { filter: [{ field: 'noSuchField', gte: 0.5 }] },
     }),
-  ).toEqual([expect.stringContaining('The filter tests "identty"')])
+  ).toEqual([expect.stringContaining('The filter tests "noSuchField"')])
   const laneTracks: object = { laneTracks: [{ name: 'GC' }] }
   expect(await warningsOf(laneTracks)).toEqual([
     expect.stringMatching(/^laneTracks: /),
