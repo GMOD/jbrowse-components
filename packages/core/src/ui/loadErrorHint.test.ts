@@ -70,6 +70,14 @@ test.each([
     text: 'invalid .crai index file, expected 6 fields per record but got 1',
     hint: "The index is not a CRAI file: point the track's index location at the .crai made for this data file.",
   },
+  {
+    text: `Error: ${BAM} changed on the server while it was open (1000 bytes when first read, 2000 bytes now), so bytes already read from it cannot be combined with new ones; reload the page, or call clearCacheFor on it, to read the new copy`,
+    hint: `${BAM} changed on the server while this page had it open: reload the page to read the new copy.`,
+  },
+  {
+    text: 'Error: invalid bgzf header',
+    hint: 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again.',
+  },
   { text: 'HTTP 500 fetching https://example.org/a.bam', hint: undefined },
   { text: 'HTTP 404 - missing', hint: undefined },
   { text: 'Failed to fetch', hint: undefined },

@@ -15,6 +15,8 @@ import { fileNameOf, isIndexFileName } from '@jbrowse/add-track-core'
  * one that leads with the URL and names the setting to change. Two of its
  * network diagnoses are more specific than "server down or CORS" — a mixed
  * content block and an offline browser — so those stay as they are.
+ * `@gmod/bgzf-filehandle` adds `invalid bgzf header`, for a block that does not
+ * start where the index says one does.
  */
 const NETWORK_FAILURE =
   /(?:Network error|Failed to fetch|NetworkError when attempting to fetch resource|Load failed) fetching (\S+)/
@@ -24,6 +26,14 @@ const SPECIFIC_NETWORK_DIAGNOSIS =
 
 const IGNORED_RANGE =
   /HTTP 200 fetching (\S+) bytes|(\S+) fetch returned status 200, expected 206/
+
+/**
+ * A file replaced on the server under an open page, from
+ * `@gmod/range-cache-filehandle`. Its text advises a call only code can make.
+ */
+export function replacedFileUrl(text: string) {
+  return /(\S+) changed on the server while it was open/.exec(text)?.[1]
+}
 
 function indexFormatHint(format: string) {
   return `The index is not a ${format} file: point the track's index location at the .${format.toLowerCase()} made for this data file.`
@@ -36,6 +46,7 @@ export function loadErrorHint(text: string) {
     : NETWORK_FAILURE.exec(text)?.[1]
   const rangeMatch = IGNORED_RANGE.exec(text)
   const ignoredRange = rangeMatch?.[1] ?? rangeMatch?.[2]
+  const replaced = replacedFileUrl(text)
   const wrongIndex = /Not a (BAI|TBI|CSI) file/.exec(text)?.[1]
   return notFound
     ? isIndexFileName(fileNameOf(notFound))
@@ -45,9 +56,13 @@ export function loadErrorHint(text: string) {
       ? `${unreachable} could not be reached: the server is down, or it does not send the CORS headers (Access-Control-Allow-Origin, Access-Control-Expose-Headers: Content-Range) that let this site read it.`
       : ignoredRange
         ? `${ignoredRange} sent the whole file instead of the requested bytes: the server must support HTTP Range requests.`
-        : wrongIndex
-          ? indexFormatHint(wrongIndex)
-          : text.includes('invalid .crai index file')
-            ? indexFormatHint('CRAI')
-            : undefined
+        : replaced
+          ? `${replaced} changed on the server while this page had it open: reload the page to read the new copy.`
+          : text.includes('invalid bgzf header')
+            ? 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again.'
+            : wrongIndex
+              ? indexFormatHint(wrongIndex)
+              : text.includes('invalid .crai index file')
+                ? indexFormatHint('CRAI')
+                : undefined
 }
