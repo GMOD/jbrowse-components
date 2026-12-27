@@ -56,6 +56,23 @@ const adapterFileTypes: Record<string, (typeof fileTypes)[number]> = {
   StarFusionAdapter: 'STAR-Fusion',
 }
 
+// BedAdapter's settings for the columns its locus is in, and their older names
+const bedLocusColumns = {
+  refNameColumn: 0,
+  colRef: 0,
+  startColumn: 1,
+  colStart: 1,
+  endColumn: 2,
+  colEnd: 2,
+}
+
+// the sheet reads the file alone, and a BED's locus off its first three columns
+function readsLocusElsewhere(adapter: Record<string, unknown>) {
+  return Object.entries(bedLocusColumns).some(
+    ([slot, column]) => (adapter[slot] ?? column) !== column,
+  )
+}
+
 // The track an imported file becomes. Not `guessAdapter`, which makes a
 // `.vcf.gz` a tabix track that 404s without an index: these whole-file readers
 // cannot fail where the import succeeded.
@@ -205,7 +222,7 @@ export default function stateModelFactory() {
               return []
             }
             const fileType = adapterFileTypes[adapterTypeName]
-            if (!fileType) {
+            if (!fileType || readsLocusElsewhere(rawAdapter)) {
               return []
             }
             const { locationKey, normalizeSnapshot } =

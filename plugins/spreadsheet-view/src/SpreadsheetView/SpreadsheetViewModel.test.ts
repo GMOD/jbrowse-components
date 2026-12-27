@@ -383,7 +383,7 @@ describe('the imported file as a track', () => {
   })
 })
 
-test('"open from track" lists a track configured under an alias of the assembly', () => {
+function wizardOver(tracks: unknown[]) {
   const SpreadsheetView = stateModelFactory()
   const Session = types
     .model({
@@ -404,18 +404,7 @@ test('"open from track" lists a track configured under an alias of the assembly'
       rpcManager: {},
       configuration: {},
       assemblies: [],
-      tracks: [
-        {
-          type: 'VariantTrack',
-          trackId: 'calls',
-          name: 'calls',
-          assemblyNames: ['hg38'],
-          adapter: {
-            type: 'VcfAdapter',
-            vcfLocation: { uri: 'calls.vcf', locationType: 'UriLocation' },
-          },
-        },
-      ],
+      tracks,
       view: { type: 'SpreadsheetView' },
     },
     {
@@ -424,10 +413,48 @@ test('"open from track" lists a track configured under an alias of the assembly'
       },
     },
   )
-  const { importWizard } = session.view!
+  return session.view!.importWizard
+}
+
+test('"open from track" lists a track configured under an alias of the assembly', () => {
+  const importWizard = wizardOver([
+    {
+      type: 'VariantTrack',
+      trackId: 'calls',
+      name: 'calls',
+      assemblyNames: ['hg38'],
+      adapter: {
+        type: 'VcfAdapter',
+        vcfLocation: { uri: 'calls.vcf', locationType: 'UriLocation' },
+      },
+    },
+  ])
   expect(importWizard.tracksForAssembly('GRCh38').map(t => t.label)).toEqual([
     'calls',
   ])
+})
+
+// a UCSC table dump leads with a bin column
+test('"open from track" leaves out a BED track whose locus is in other columns', () => {
+  const bed = (name: string, columns: Record<string, number>) => ({
+    type: 'FeatureTrack',
+    trackId: name,
+    name,
+    assemblyNames: ['hg38'],
+    adapter: {
+      type: 'BedAdapter',
+      vcfLocation: { uri: `${name}.bed`, locationType: 'UriLocation' },
+      ...columns,
+    },
+  })
+  expect(
+    wizardOver([
+      bed('plain', {}),
+      bed('stated', { refNameColumn: 0, startColumn: 1, endColumn: 2 }),
+      bed('dump', { refNameColumn: 1, startColumn: 2, endColumn: 3 }),
+      bed('older', { colRef: 1, colStart: 2, colEnd: 3 }),
+    ]).importableTracks.map(t => t.label),
+  ).toEqual(['plain', 'stated'])
 })
 
 test('changing the file type clears the error a wrong-type import left', () => {
