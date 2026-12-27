@@ -34,15 +34,19 @@ export function getSiteGenotypesAutorun(
       !self.isMinimized &&
       self.siteGenotypes === undefined &&
       containingLgv(self).initialized,
-    prepare: () => ({
-      adapterConfig: self.adapterConfig,
-      rowSites: self.rowSites,
-      placed: placeSites(
-        self.rowSites,
-        containingLgv(self).assemblyNames[0]!,
-        refName => canonicalizeViewRefName(self, refName),
-      ),
-    }),
+    prepare: () => {
+      // a failed read runs again, as `installPrerequisiteFetch`'s does
+      void self.fetchGeneration
+      return {
+        adapterConfig: self.adapterConfig,
+        rowSites: self.rowSites,
+        placed: placeSites(
+          self.rowSites,
+          containingLgv(self).assemblyNames[0]!,
+          refName => canonicalizeViewRefName(self, refName),
+        ),
+      }
+    },
     run: async ({ adapterConfig, placed }, ctx) => {
       const { sites, regions, warnings } = placed
       const read =

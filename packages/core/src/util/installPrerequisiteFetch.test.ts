@@ -21,6 +21,7 @@ function makeHost() {
     .volatile(() => ({
       isMinimized: false,
       reloadCounter: 0,
+      fetchGeneration: 0,
       fetchInert: false,
       adapterConfig: FIRST as Record<string, unknown>,
       read: undefined as AdapterRead<string> | undefined,
@@ -30,6 +31,11 @@ function makeHost() {
     .actions(self => ({
       setAdapterConfig(config: Record<string, unknown>) {
         self.adapterConfig = config
+      },
+      // what a pan does to a display showing an error
+      lapse() {
+        self.error = undefined
+        self.fetchGeneration++
       },
       setRead(read: AdapterRead<string>) {
         self.read = read
@@ -123,4 +129,38 @@ test('an equal adapter config, as an undo rebuilds one, keeps the answer and rea
   await flush()
   expect(readFor(host, host.read)).toBe('first listing')
   expect(host.runs).toHaveLength(1)
+})
+
+test('a failed read runs again once per lapse of its error, however long the server fails', async () => {
+  const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const host = makeHost()
+  await flush()
+  for (const reads of [1, 2, 3]) {
+    host.runs.at(-1)!.reject(new Error('HTTP 503'))
+    await flush()
+    await flush()
+    expect(host.runs).toHaveLength(reads)
+    expect(host.error).toBeInstanceOf(Error)
+    host.lapse()
+    await flush()
+  }
+  logged.mockRestore()
+  host.runs.at(-1)!.resolve('listing')
+  await flush()
+  expect(readFor(host, host.read)).toBe('listing')
+
+  host.lapse()
+  await flush()
+  expect(host.runs).toHaveLength(4)
+})
+
+test('a read in flight is not restarted as the display fetches around it', async () => {
+  const host = makeHost()
+  await flush()
+  host.lapse()
+  await flush()
+  expect(host.runs).toHaveLength(1)
+  host.runs[0]!.resolve('listing')
+  await flush()
+  expect(readFor(host, host.read)).toBe('listing')
 })

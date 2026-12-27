@@ -21,6 +21,11 @@ export interface PrerequisiteFetchHost extends FetchSkeletonHost {
    * editor has to re-read, and `run`'s own reads are untracked by contract.
    */
   adapterConfig: Record<string, unknown>
+  /**
+   * `FetchMixin`'s, read in `prepare` too: a pan or a changed setting clears
+   * the display's error and bumps this, so a read that failed runs again
+   */
+  fetchGeneration: number
   isMinimized: boolean
 }
 
@@ -90,6 +95,12 @@ export function readFor<T>(
  *   on, still current; landing, it would stamp its key, force a second read of
  *   the held one and hand the display a list for another file, on which the
  *   variant display resets its arrangement.
+ * - **a failed read runs again when the display's fetches do**, off
+ *   `fetchGeneration`. The error it left is cleared by a pan as by Retry, and
+ *   the primary fetch declines without this answer, so nothing else would end
+ *   the spinner. No loop: this read's failure never bumps the counter, and the
+ *   primary fetch, whose every end does, is still declining. A read in flight
+ *   is left to finish, or each bump would restart a scan of the whole file.
  * - **minimized is the gate**, and a display with a second condition of its own
  *   passes `gate` — the sample-list read waits for the LGV to be measured as
  *   well, so a full-file scan does not start ahead of the display's own first
@@ -155,14 +166,22 @@ export function installPrerequisiteFetch<TResult>(
     setError: (error?: unknown) => void
   },
 ) {
+  let reading: Record<string, unknown> | undefined
   installFetch(self, {
     name,
     delay,
     report,
     gate: () => !self.isMinimized && gate(),
-    prepare: () => ({ adapterConfig: self.adapterConfig }),
+    prepare: () => {
+      const { adapterConfig } = self
+      void self.fetchGeneration
+      return reading !== undefined && isDataCurrent(reading, adapterConfig)
+        ? undefined
+        : { adapterConfig }
+    },
     fetchKey: ({ adapterConfig }) => adapterConfig,
     run: async ({ adapterConfig }, ctx) => {
+      reading = adapterConfig
       // an abort rather than `undefined`, which the skeleton counts as a run
       // that failed and would read the held config again for
       const checkHeld = () => {
@@ -183,5 +202,10 @@ export function installPrerequisiteFetch<TResult>(
       commit({ adapterConfig, value })
     },
     setError,
+    onEnd: current => {
+      if (current) {
+        reading = undefined
+      }
+    },
   })
 }
