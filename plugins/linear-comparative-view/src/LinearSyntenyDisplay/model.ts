@@ -27,7 +27,7 @@ import {
   refNamePositionFor,
   regionSignature,
   swappedAssembliesWarning,
-  syntenyFetchRegions,
+  syntenyPanBufferPx,
   unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
@@ -62,6 +62,7 @@ import type {
   SyntenyCell,
   SyntenyPickWithin,
 } from './syntenyRenderingBackendTypes.ts'
+import type { Region } from '@jbrowse/core/util'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
@@ -149,25 +150,39 @@ function featureIndexOf(data: SyntenyGeometry | undefined, idx: number) {
   return idx >= 0 ? data?.instanceFeatureIdx[idx] : undefined
 }
 
-// A row's fetch window, over every contig on screen. Not the row's own
-// `visibleBlocks`, which leave out a contig too thin for the row to draw: at
-// whole-genome zoom that can be every contig of a draft assembly.
-function rowFetchRegions(row: LinearGenomeViewModel) {
-  const { displayedRegions, width, bpPerPx } = row
-  return syntenyFetchRegions({
-    visibleBlocks: calculateDynamicBlocks(row, false, false).contentBlocks.map(
-      block => ({
-        refName: block.refName,
-        start: block.start,
-        end: block.end,
-        assemblyName: block.assemblyName,
-        displayedRegionIndex: block.displayedRegionIndex!,
-      }),
-    ),
+// A row's fetch window: the part of the row a pan buffer or more either side of
+// the screen, its edges on a grid of buffers, so a pan moves it once per
+// buffer however many contigs come on screen on the way. Read where the row
+// last settled, so a pan frame costs nothing. Contigs too thin for the row to
+// draw are in it, since at whole-genome zoom that can be all of a draft
+// assembly's.
+function rowFetchRegions(row: LinearGenomeViewModel): Region[] {
+  const {
     displayedRegions,
+    minimumBlockWidth,
     width,
-    bpPerPx,
-  })
+    coarseBpPerPx: bpPerPx,
+    coarseOffsetPx,
+  } = row
+  const buffer = syntenyPanBufferPx(width)
+  const offsetPx = (Math.floor(coarseOffsetPx / buffer) - 1) * buffer
+  const rightPx = (Math.ceil((coarseOffsetPx + width) / buffer) + 1) * buffer
+  return calculateDynamicBlocks(
+    {
+      displayedRegions,
+      minimumBlockWidth,
+      bpPerPx,
+      offsetPx,
+      width: rightPx - offsetPx,
+    },
+    false,
+    false,
+  ).contentBlocks.map(({ refName, assemblyName, start, end }) => ({
+    refName,
+    assemblyName,
+    start,
+    end,
+  }))
 }
 
 function featureIdOfUniqueId(
@@ -1004,9 +1019,9 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       /**
        * #getter
        * The query axis's (v0) fetch window, and the regions the fetch actually
-       * sends: every contig on screen (`rowFetchRegions`) expanded by the
-       * shared pan buffer and snapped outward to a buffer-sized grid, so a pan
-       * within the buffer neither refetches nor exposes an unfetched strip.
+       * sends: the settled row widened by the pan buffer and snapped outward
+       * to a grid of buffers (`rowFetchRegions`), so a pan within the buffer
+       * neither refetches nor exposes an unfetched strip.
        * The worker emits geometry for exactly this window, so the two cannot
        * disagree. The target axis is not scoped — the fetch is one-dimensional
        * (query regions in, every mate out) — so its window is

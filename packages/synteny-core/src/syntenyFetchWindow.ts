@@ -28,7 +28,7 @@ interface VisibleBlock {
   displayedRegionIndex: number
 }
 
-// Scope an indexed comparative fetch (synteny query axis, dotplot h axis) to the
+// Scope an indexed comparative fetch (dotplot h axis, `comparativeFrame`) to the
 // visible window instead of the whole concatenated genome. For each visible
 // content block, expand by the pan buffer, snap the result outward to a
 // buffer-sized grid (so panning within a grid cell reuses the same window and

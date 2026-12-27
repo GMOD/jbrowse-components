@@ -61,15 +61,17 @@ test('a pan of the lower row past its buffer moves the key with the bidirectiona
   const { view, display } = await openSynteny()
   view.setOffscreenDrawn(false)
   const lower = view.views[1]!
-  lower.navTo({ refName: 'ctgA', start: 8000, end: 8800 })
+  lower.navTo({ refName: 'ctgA', start: 8200, end: 9000 })
   const before = display.fetchRegionsKey
   expect(before).toBeDefined()
 
   // inside the 2000 bp snapped buffer: the same window, the same key
   lower.horizontalScroll(100)
+  lower.settleCoarseBlocks()
   expect(display.fetchRegionsKey).toBe(before)
 
   lower.horizontalScroll(5000)
+  lower.settleCoarseBlocks()
   expect(display.fetchRegionsKey).not.toBe(before)
 }, 20000)
 

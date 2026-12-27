@@ -103,6 +103,56 @@ test('two draft assemblies whose every contig is too thin for a row to draw stil
   expect(display.numFeats).toBe(400)
 }, 30000)
 
+// 6,000 contigs at 2 px each, so a pan brings one in every other pixel
+test('a pan over contigs thinner than its buffer refetches once per buffer', async () => {
+  const names = Array.from({ length: 6000 }, (_, i) => i)
+  const contigs = (prefix: string) =>
+    Object.fromEntries(names.map(i => [`${prefix}${i}`, 1000]))
+  const { view, upper, display } = await openPaf({
+    a: contigs('a'),
+    b: contigs('b'),
+    rows: names
+      .filter(i => i % 100 === 0)
+      .map(i =>
+        row(
+          ...[
+            `a${i}`,
+            1000,
+            0,
+            1000,
+            '+',
+            `b${i}`,
+            1000,
+            0,
+            1000,
+            1e3,
+            1e3,
+            60,
+          ],
+        ),
+      ),
+  })
+  upper.setNewView(500, 100)
+  await syntenyFetchesLanded(view)
+  expect(display.featureData!.refNameDict).toContain('a100')
+  expect(display.featureData!.refNameDict).not.toContain('a4000')
+
+  const keys = new Set([display.fetchRegionsKey])
+  for (let px = 0; px < 300; px += 10) {
+    upper.horizontalScroll(10)
+    upper.settleCoarseBlocks()
+    keys.add(display.fetchRegionsKey)
+  }
+  expect(keys.size).toBe(1)
+  expect(display.dataCurrent).toBe(true)
+
+  upper.horizontalScroll(6000)
+  upper.settleCoarseBlocks()
+  expect(display.dataCurrent).toBe(false)
+  await syntenyFetchesLanded(view)
+  expect(display.featureData!.refNameDict).toContain('a4000')
+}, 30000)
+
 const shownLoci = (view: LinearGenomeViewModel) =>
   view.dynamicBlocks.contentBlocks.map(
     b => `${b.refName}:${Math.round(b.start)}-${Math.round(b.end)}`,
