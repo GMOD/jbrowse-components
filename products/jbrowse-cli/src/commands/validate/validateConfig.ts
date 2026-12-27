@@ -252,6 +252,7 @@ function checkPluggable(
 // id it is
 function checkTrackAliases(
   tracks: Record<string, unknown>[],
+  at: string,
   report: Report,
   ctx: Ctx,
 ) {
@@ -259,7 +260,7 @@ function checkTrackAliases(
     const aliases = listOf(track.aliases)
     const trackId = typeof track.trackId === 'string' ? track.trackId : ''
     for (const [j, alias] of aliases.entries()) {
-      const where = `tracks[${i}].aliases[${j}]`
+      const where = `${at}[${i}].aliases[${j}]`
       if (typeof alias === 'string') {
         if (ctx.seenTrackIds.has(alias) || ctx.sequenceTrackIds.has(alias)) {
           report.error(
@@ -282,7 +283,8 @@ function checkTrackAliases(
 interface Ctx {
   assemblyNames: Set<string>
   // assemblies, not names: aliases put one assembly under several names, and
-  // a loose track's implied assembly is only unambiguous when there is one
+  // a loose track's implied assembly is only unambiguous when there is one.
+  // 0 in a session, whose tracks each have to name theirs
   assemblyCount: number
   seenTrackIds: Set<string>
   // ids tracks list in `aliases`, which a session may name too, to the trackId
@@ -898,6 +900,7 @@ function sessionContext(
   ].filter(isRecord)
   const sessionCtx: Ctx = {
     ...ctx,
+    assemblyCount: 0,
     assemblyNames: new Set([
       ...ctx.assemblyNames,
       ...assemblies.flatMap(a => assemblyNamesOf(a)),
@@ -909,17 +912,12 @@ function sessionContext(
       ...assemblies.flatMap(a => sequenceTrackIdOf(a)),
     ]),
   }
-  for (const [i, track] of listOf(session.sessionTracks).entries()) {
-    if (isRecord(track)) {
-      checkTrack(
-        track,
-        `${where}.sessionTracks[${i}]`,
-        manifest,
-        report,
-        sessionCtx,
-      )
-    }
+  const tracks = listOf(session.sessionTracks).filter(isRecord)
+  const at = `${where}.sessionTracks`
+  for (const [i, track] of tracks.entries()) {
+    checkTrack(track, `${at}[${i}]`, manifest, report, sessionCtx)
   }
+  checkTrackAliases(tracks, at, report, sessionCtx)
   return sessionCtx
 }
 
@@ -1749,7 +1747,7 @@ export function validateConfig(
   for (const [i, track] of tracks.entries()) {
     checkTrack(track, `tracks[${i}]`, manifest, report, ctx)
   }
-  checkTrackAliases(tracks, report, ctx)
+  checkTrackAliases(tracks, 'tracks', report, ctx)
   checkTableColumns(configuration, tracks, report)
 
   const pluggableLists = [

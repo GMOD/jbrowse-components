@@ -1914,6 +1914,37 @@ describe('validateConfig', () => {
       ])
     })
 
+    it('asks a track written as its file for the assembly the app does not guess', () => {
+      const config = {
+        ...baseConfig(),
+        tracks: [{ trackId: 'loose', uri: 'x.bam' }],
+        defaultSession: {
+          name: 's',
+          sessionTracks: [{ trackId: 'mine', uri: 'y.bam' }],
+        },
+      }
+      expect(errorsOf(config).map(e => e.where)).toEqual([
+        'defaultSession.sessionTracks[0].assemblyNames',
+      ])
+    })
+
+    it('knows its tracks by their aliases', () => {
+      const session = sessionWith({
+        views: [
+          { type: 'LinearGenomeView', assembly: 'extra', tracks: ['old'] },
+        ],
+      })
+      const [mine] = session.sessionTracks
+      const config = {
+        ...baseConfig(),
+        defaultSession: {
+          ...session,
+          sessionTracks: [{ ...mine, aliases: ['old'] }],
+        },
+      }
+      expect(errorsOf(config)).toEqual([])
+    })
+
     it('keeps one session from seeing the next one tracks', () => {
       const config = {
         ...baseConfig(),
