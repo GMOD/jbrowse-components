@@ -59,9 +59,9 @@ export function variantRowConfigViews(self: VariantRowConfigHost) {
     get rowSites(): RowSite[] {
       const sites = new Map(
         getSnapshot<Partial<RowSite>[]>(self.configuration.rows.sites).map(
-          ({ field = '', locus = '', alt = '' }) => [
+          ({ field = '', locus = '', ref = '', alt = '' }) => [
             field,
-            { field, locus, alt },
+            { field, locus, ref, alt },
           ],
         ),
       )

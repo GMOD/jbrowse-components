@@ -12,6 +12,7 @@ import {
   genotypeClass,
   readSiteGenotypes,
   sortGenotypeClasses,
+  unnamedSiteField,
   withSiteAlleles,
   withSiteGenotypes,
 } from '../shared/siteGenotypes.ts'
@@ -76,7 +77,7 @@ test('Group rows by genotype here bands the rows with no fetch', () => {
   clickMenuItem(display.contextMenuItems(), 'Group rows by genotype here')
 
   expect(display.rowSites).toEqual([
-    { field: 'DEL1', locus: 'ctgA:100', alt: '' },
+    { field: 'DEL1', locus: 'ctgA:100', ref: '', alt: '' },
   ])
   expect(display.facet).toEqual({ field: 'DEL1', sort: ['1/1', '0/1', '0/0'] })
   expect(display.drawnRows.map(r => r.name)).toEqual(['S1', 'S2', 'S3', 'S0'])
@@ -100,8 +101,93 @@ test('a record with no ID is named by its locus and alleles', () => {
   const display = grouped('')
   display.groupRowsByGenotype('v1')
   expect(display.rowSites).toEqual([
-    { field: 'ctgA:100 A>T', locus: 'ctgA:100', alt: 'T' },
+    { field: 'ctgA:100 A>T', locus: 'ctgA:100', ref: '', alt: '' },
   ])
+})
+
+test('a long allele is named by its length, and a symbolic one as written', () => {
+  const field = (ref: string, alt: string[]) =>
+    unnamedSiteField('ctgA:100', ref, alt)
+  expect(field('A'.repeat(20_000), ['A', 'AT'])).toBe('ctgA:100 20Kbp>A,AT')
+  expect(field('A', ['<INS:ME:ALU>'])).toBe('ctgA:100 A><INS:ME:ALU>')
+})
+
+describe('of two records starting at one base, a reload reads the one clicked', () => {
+  const read = async (
+    records: { name: string; ref: string; alt: string[] }[],
+    loaded: number[],
+    filter: unknown[] = [],
+  ) => {
+    const { display } = createTestEnvironment({
+      displayConfig: { filter },
+    }).createDisplay()
+    display.setSources([{ name: 'S0' }])
+    const at = { refName: 'ctgA', start: 99, end: 102 }
+    display.setCellData(
+      cellDataOf({
+        sampleNames: ['S0'],
+        genotypeDict: ['0/0', '1/1'],
+        simplifiedFeatures: loaded.map(i => ({
+          id: `v${i}`,
+          data: { ...at, name: records[i]!.name },
+        })),
+        perRegionCellData: {
+          0: cellPayloadOf(
+            loaded.map(i =>
+              featureInfoOf(`v${i}`, {
+                ...records[i],
+                genotypeCodes: Uint32Array.from([i + 1]),
+              }),
+            ),
+          ),
+        },
+      }),
+    )
+    display.groupRowsByGenotype('v1')
+    const { genotypes } = await readSiteGenotypes(
+      {
+        getFeaturesInMultipleRegionsArray: () =>
+          Promise.resolve(
+            records.map(
+              ({ name, ref, alt }, i) =>
+                new SimpleFeature({
+                  ...at,
+                  uniqueId: `v${i}`,
+                  name,
+                  REF: ref,
+                  ALT: alt,
+                  genotypes: { S0: ['0/0', '1/1'][i] },
+                }),
+            ),
+          ),
+      } as unknown as BaseFeatureDataAdapter,
+      display.rowSites,
+      [{ assemblyName: 'x', refName: 'ctgA', start: 99, end: 100 }],
+      {},
+    )
+    return Object.values(genotypes)
+  }
+  const split = [
+    { name: 'rs1', ref: 'A', alt: ['C'] },
+    { name: 'rs1', ref: 'A', alt: ['G'] },
+  ]
+
+  test('split per ALT and sharing an ID', async () => {
+    expect(await read(split, [0, 1])).toEqual([{ S0: '1/1' }])
+  })
+
+  test('deletions of two lengths with no ID', async () => {
+    const deletions = [
+      { name: '', ref: 'CA', alt: ['C'] },
+      { name: '', ref: 'CAA', alt: ['C'] },
+    ]
+    expect(await read(deletions, [0, 1])).toEqual([{ S0: '1/1' }])
+  })
+
+  test('the other one hidden by a filter', async () => {
+    const filter = [{ field: 'minorAlleleFrequency', gte: 0.05 }]
+    expect(await read(split, [1], filter)).toEqual([{ S0: '1/1' }])
+  })
 })
 
 test('a record whose ID is a row field leaves the rows their names', () => {
@@ -210,7 +296,7 @@ describe('the record a site reads', () => {
   const read = (field: string, alt = '', start = 99) =>
     readSiteGenotypes(
       adapter,
-      [{ field, locus: `ctgA:${start + 1}`, alt }],
+      [{ field, locus: `ctgA:${start + 1}`, ref: '', alt }],
       [{ assemblyName: 'x', refName: 'ctgA', start, end: start + 1 }],
       {},
     )

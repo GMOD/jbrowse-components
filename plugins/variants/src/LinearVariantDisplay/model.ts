@@ -80,6 +80,7 @@ import { CellSolidColorDialog } from '../shared/lazyDialogs.ts'
 import {
   rowGenotypeClass,
   sortGenotypeClasses,
+  unnamedSiteField,
   withSiteGenotypes,
 } from '../shared/siteGenotypes.ts'
 import {
@@ -1382,15 +1383,29 @@ export function stateModelFactory(
           }
           const refName = canonicalizeViewRefName(self, feature.get('refName'))
           const locus = `${refName}:${feature.get('start') + 1}`
-          const alt = info.alt.join(',')
+          // a record the filter hides may start here too
+          const oneOfSeveral =
+            self.filters.length > 0 ||
+            self.siteFilter.length > 0 ||
+            cellData.simplifiedFeatures.some(
+              ({ id, data }) =>
+                id !== featureId &&
+                data.start === feature.get('start') &&
+                data.refName === feature.get('refName'),
+            )
           const taken = rowSites.find(s => s.field === info.name)
           const named =
             info.name !== '' &&
             !INTERNAL_SOURCE_KEYS.has(info.name) &&
             (taken === undefined || taken.locus === locus)
-          const site: RowSite = named
-            ? { field: info.name, locus, alt: '' }
-            : { field: `${locus} ${info.ref}>${alt}`, locus, alt }
+          const site: RowSite = {
+            field: named
+              ? info.name
+              : unnamedSiteField(locus, info.ref, info.alt),
+            locus,
+            ref: oneOfSeveral ? info.ref : '',
+            alt: oneOfSeveral ? info.alt.join(',') : '',
+          }
           const sites = [...rowSites.filter(s => s.field !== site.field), site]
           const genotypes = Object.fromEntries(
             cellData.sampleNames.flatMap((name, i) => {
@@ -1414,7 +1429,11 @@ export function stateModelFactory(
           setConf(
             self,
             ['rows', 'sites'],
-            sites.map(({ alt, ...rest }) => (alt ? { ...rest, alt } : rest)),
+            sites.map(({ ref, alt, ...rest }) => ({
+              ...rest,
+              ...(ref ? { ref } : {}),
+              ...(alt ? { alt } : {}),
+            })),
           )
           self.facetByField(site.field)
           self.setFacetSort(

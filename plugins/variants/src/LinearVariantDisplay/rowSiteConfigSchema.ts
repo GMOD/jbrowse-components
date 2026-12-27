@@ -43,11 +43,20 @@ export const rowSiteConfigSchema = ConfigurationSchema(
     /**
      * #slot
      */
+    ref: {
+      type: 'string',
+      defaultValue: '',
+      description:
+        "the record's REF, where several records start at locus and share an ID or have none, as deletions of two lengths do; empty matches any",
+    },
+    /**
+     * #slot
+     */
     alt: {
       type: 'string',
       defaultValue: '',
       description:
-        "the record's ALT, comma-separated, for a site split into several records with no ID; empty reads whichever record field or locus picks",
+        "the record's ALT, comma-separated, where several records start at locus and share an ID or have none, as a site split into one record per ALT does; empty matches any",
     },
   },
   { closed: true },

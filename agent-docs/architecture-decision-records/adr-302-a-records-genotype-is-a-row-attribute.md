@@ -17,7 +17,7 @@ samples table column were labelled already.
 
 ## Decision
 
-- **`rows.sites` is a list of `{ field, locus, alt? }`.** The genotype each
+- **`rows.sites` is a list of `{ field, locus, ref?, alt? }`.** The genotype each
   sample has at the record fills the row attribute `field`, so every setting
   that names an attribute takes it with no code of its own.
 - **The record is read by its own RPC**, `MultiSampleVariantGetSiteGenotypes`,
@@ -25,8 +25,9 @@ samples table column were labelled already.
   `adapterSamples` waits for it, so no `rows.filter` tests an attribute still
   loading.
 - **The menu item fetches nothing**: the payload on screen holds the genotypes.
-- **A record is the one starting at `locus`**, by ID where several do, else by
-  `alt`. One spanning the locus never answers; a miss is a corner notice.
+- **A record is the one starting at `locus`**, by ID where several do, among
+  those `ref` and `alt` match; the menu item writes both where another record
+  starts there or a filter may hide one. One spanning the locus never answers; a miss is a corner notice.
 - **Values ignore phase** (`0|1` and `1|0` are `0/1`). A haplotype row takes its
   own allele, and `unphased` where the call does not say.
 

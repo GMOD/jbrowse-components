@@ -1,5 +1,6 @@
 import { parseChrBp } from '@jbrowse/ld-core'
 
+import { abbreviateAllele, isSymbolic } from '../VcfFeature/util.ts'
 import { INTERNAL_SOURCE_KEYS } from './constants.ts'
 import {
   altDosageByte,
@@ -16,7 +17,21 @@ import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
 export interface RowSite {
   field: string
   locus: string
+  ref: string
   alt: string
+}
+
+function alleleLabel(allele: string) {
+  return isSymbolic(allele) ? allele : abbreviateAllele(allele)
+}
+
+/** The `field` of a record with no ID: its locus and alleles, a long one by its length. */
+export function unnamedSiteField(
+  locus: string,
+  ref: string,
+  alt: readonly string[],
+) {
+  return `${locus} ${alleleLabel(ref)}>${alt.map(alleleLabel).join(',')}`
 }
 
 /** Each site's genotype by sample as the file writes it, by `RowSite.field`. */
@@ -150,8 +165,11 @@ function altText(feature: Feature) {
   return ((feature.get('ALT') as string[] | undefined) ?? []).join(',')
 }
 
-function pickRecord(records: Feature[], { field, alt }: RowSite) {
-  const candidates = alt ? records.filter(f => altText(f) === alt) : records
+function pickRecord(records: Feature[], { field, ref, alt }: RowSite) {
+  const candidates = records.filter(
+    f =>
+      (ref === '' || f.get('REF') === ref) && (alt === '' || altText(f) === alt),
+  )
   return candidates.find(f => f.get('name') === field) ?? candidates[0]
 }
 
@@ -183,8 +201,13 @@ export async function readSiteGenotypes(
           ...(record.get('genotypes') as Record<string, string> | undefined),
         }
       } else {
+        const { ref, alt } = site
+        const alleles = [
+          ...(ref ? [`REF ${alleleLabel(ref)}`] : []),
+          ...(alt ? [`ALT ${alt.split(',').map(alleleLabel).join(',')}`] : []),
+        ].join(' and ')
         warnings.push(
-          `rows.sites: no record ${site.alt ? `with ALT ${site.alt} ` : ''}starts at ${site.locus}, so no row has "${site.field}"`,
+          `rows.sites: no record ${alleles ? `with ${alleles} ` : ''}starts at ${site.locus}, so no row has "${site.field}"`,
         )
       }
     }),
