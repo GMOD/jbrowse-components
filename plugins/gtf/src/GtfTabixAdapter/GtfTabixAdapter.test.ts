@@ -5,15 +5,15 @@ import { toArray } from 'rxjs/operators'
 import GtfTabixAdapter from './GtfTabixAdapter.ts'
 import configSchema from './configSchema.ts'
 
-function makeAdapter() {
+function makeAdapter(file = 'demo.sorted.gtf.gz') {
   return new GtfTabixAdapter(
     configSchema.create({
       gtfGzLocation: {
-        localPath: require.resolve('../test_data/demo.sorted.gtf.gz'),
+        localPath: require.resolve(`../test_data/${file}`),
       },
       index: {
         location: {
-          localPath: require.resolve('../test_data/demo.sorted.gtf.gz.tbi'),
+          localPath: require.resolve(`../test_data/${file}.tbi`),
         },
       },
     }),
@@ -79,6 +79,31 @@ test('mints stable feature ids across different query windows', async () => {
   // id is derived from the tabix byte offset, not the per-query parse index),
   // so a feature stays selected while panning
   expect(await geneIdFor(40000, 40100)).toBe(await geneIdFor(41000, 41100))
+})
+
+test('a gene whose transcripts overlap in a chain is the same whole gene in every window', async () => {
+  // five transcripts and no gene line, each overlapping only the next
+  const adapter = makeAdapter('chain.gtf.gz')
+  for (const [start, end] of [
+    [0, 100_000],
+    [100, 200],
+    [10_000, 11_000],
+    [21_000, 21_100],
+  ] as const) {
+    const genes = await firstValueFrom(
+      adapter
+        .getFeatures({ refName: 'chr1', start, end, assemblyName: 'volvox' })
+        .pipe(toArray()),
+    )
+    expect(
+      genes.map(f => [
+        f.id(),
+        f.get('start'),
+        f.get('end'),
+        f.get('subfeatures')?.length,
+      ]),
+    ).toEqual([['chr1-gene-G-100', 100, 22_000, 5]])
+  }
 })
 
 describe('an abandoned setup', () => {

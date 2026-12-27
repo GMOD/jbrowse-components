@@ -6,6 +6,10 @@ import {
 import { SimpleFeature, downloadStatus } from '@jbrowse/core/util'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
+import {
+  calculateRedispatchRange,
+  doesIntersect2,
+} from '@jbrowse/core/util/range'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { readTabixLinesRedispatched } from '@jbrowse/core/util/tabix'
 
@@ -13,7 +17,8 @@ import { aggregateGtfFeatures, parseGtfToFeatures } from '../util.ts'
 
 import type { GtfTabixAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
-import type { Feature } from '@jbrowse/core/util'
+import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type { TabixLine } from '@jbrowse/core/util/tabix'
 import type { Region } from '@jbrowse/core/util/types'
 
 export default class GtfTabixAdapter extends BaseFeatureDataAdapter<GtfTabixAdapterConfig> {
@@ -87,25 +92,41 @@ export default class GtfTabixAdapter extends BaseFeatureDataAdapter<GtfTabixAdap
       // a gene short rather than merely flat. Nothing is lost by declining:
       // no GTF record shape makes this bound expensive (the fixtures top out
       // at 19 kb, against GFF3's chromosome-long `match`).
-      const lines = await readTabixLinesRedispatched(
-        gtf,
-        query,
-        line => !dontRedispatchSet.has(line.type),
-        opts,
-      )
-
-      const feats = parseGtfToFeatures(
-        lines,
-        record => `offset-${record.offset}`,
-      )
-      const aggregated = aggregateGtfFeatures({
-        feats,
-        aggregateField: this.getConf('aggregateField'),
-        refName: query.refName,
-        regionStart: query.start,
-        regionEnd: query.end,
-      })
-      for (const feat of aggregated) {
+      const expands = (line: TabixLine) => !dontRedispatchSet.has(line.type)
+      let genes: SimpleFeatureSerialized[] = []
+      let region: Region | undefined = query
+      // With no gene line, a gene's transcripts can overlap in a chain running
+      // past what was read, so this reads on until each gene is whole. Every
+      // pass reads a wider range than the last, up to the gene's own ends.
+      while (region) {
+        const { start, end } = region
+        const lines = await readTabixLinesRedispatched(
+          gtf,
+          region,
+          expands,
+          opts,
+        )
+        genes = aggregateGtfFeatures({
+          feats: parseGtfToFeatures(lines, record => `offset-${record.offset}`),
+          aggregateField: this.getConf('aggregateField'),
+          refName: query.refName,
+          regionStart: query.start,
+          regionEnd: query.end,
+        })
+        const inRegion = lines.filter(l =>
+          doesIntersect2(l.start, l.end, start, end),
+        )
+        const read =
+          calculateRedispatchRange(inRegion, expands, start, end) ?? region
+        const wider = calculateRedispatchRange(
+          genes,
+          gene => gene.type === 'gene',
+          read.start,
+          read.end,
+        )
+        region = wider && { ...query, ...wider }
+      }
+      for (const feat of genes) {
         observer.next(new SimpleFeature({ id: feat.uniqueId, data: feat }))
       }
       observer.complete()
