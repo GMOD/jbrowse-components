@@ -17,12 +17,15 @@ import {
 } from '@jbrowse/sv-core'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 
-import { SPLIT_VIEW_MIN_SPAN } from '../VariantFeatureWidget/svLaunchType.ts'
+import {
+  SPLIT_VIEW_MIN_SPAN,
+  isSvLaunchType,
+} from '../VariantFeatureWidget/svLaunchType.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type { JunctionRecord, JunctionSource } from '@jbrowse/core/util/svAlt'
+import type { JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // What launching the dialog needs from the display it was invoked on.
@@ -38,26 +41,14 @@ interface BreakendLaunchSelf extends IStateTreeNode, JunctionSource {
   fetchFullRecord(feature: Feature): Promise<Feature>
 }
 
-function isShortInOneContig(
-  { start, end, own, mate }: JunctionRecord,
-  type = '',
-) {
-  return (
-    !type.includes('breakend') &&
-    type !== 'fusion' &&
-    breakendLocKey(own.refName) === breakendLocKey(mate.refName) &&
-    Math.max(end - start, Math.abs(mate.pos - own.pos)) < SPLIT_VIEW_MIN_SPAN
-  )
-}
-
 /**
  * The "Show both breakends" row, launched from the full record the
  * clicked one names.
  *
  * Offered on a record that names another end, whatever its type. The display's
  * `junctionRecords` answers, since the click's own record carries no INFO, where
- * a `<TRA>` or `<DEL>` names its other end. A call inside one chromosome has to
- * be as long as the details panel asks, unless it is a breakend or a fusion.
+ * a `<TRA>` or `<DEL>` names its other end. A deletion, duplication or inversion
+ * inside one chromosome has to be as long as the details panel asks.
  */
 export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
@@ -65,8 +56,17 @@ export function breakendSplitViewMenuItem(
 ): MenuItem[] {
   const junction = self.junctionRecords.find(r => r.id === feature.id())
   const assemblyName = getAssemblyName(containingLgv(self))
+  const type = feature.get('type') ?? ''
+  const spansBothEnds =
+    isSvLaunchType(type) &&
+    !type.includes('breakend') &&
+    junction !== undefined &&
+    breakendLocKey(junction.own.refName) ===
+      breakendLocKey(junction.mate.refName)
   return junction &&
-    !isShortInOneContig(junction, feature.get('type')) &&
+    !(
+      spansBothEnds && junction.end - junction.start < SPLIT_VIEW_MIN_SPAN
+    ) &&
     assemblyName !== undefined &&
     placesBothEnds(getSession(self), assemblyName, junction) &&
     hasBreakpointSplitView(self)

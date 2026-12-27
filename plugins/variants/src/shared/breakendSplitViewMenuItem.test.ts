@@ -141,6 +141,12 @@ test.each([
   ['a 9,999 bp deletion', 'deletion', { end: 10_099, ALT: ['<DEL>'] }, 0],
   ['a 10 kb deletion', 'deletion', { end: 10_100, ALT: ['<DEL>'] }, 1],
   ['a 10 kb inversion', 'inversion', { end: 10_100, ALT: ['<INV>'] }, 1],
+  [
+    'a short translocation in one contig',
+    'translocation',
+    { ALT: ['<TRA>'], INFO: { CHR2: ['ctgA'], END: [900] } },
+    1,
+  ],
   ['a short breakend', 'breakend', { ALT: ['N[ctgA:500['] }, 1],
   [
     'a short fusion',

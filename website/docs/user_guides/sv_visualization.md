@@ -443,8 +443,8 @@ green line is the variant call, with feet over the side each end keeps.
   dropdown on a table row. See the
   [SV inspector guide](/docs/user_guides/sv_inspector_view).
 - **From a variant track:** right-click a call and pick **Show both breakends**,
-  or use the link in its feature details. A breakend, a fusion or a call joining
-  two chromosomes has it, and any other call from 10 kb long.
+  or use the link in its feature details. A deletion, duplication or inversion
+  has it from 10 kb long, and any other call that names another end always does.
 - **From a read whose mate or supplementary alignment is elsewhere:**
   right-click it and look under **View mate** or **View split alignments**, or
   use the link in its feature details. A read split over more than two loci
