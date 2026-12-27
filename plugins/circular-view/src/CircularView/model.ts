@@ -414,6 +414,12 @@ function stateModelFactory(pluginManager: PluginManager) {
       hoverClientXY: undefined as [number, number] | undefined,
       /**
        * #volatile
+       * trackIds a linear view opened from the circle also holds, from a host
+       * whose rows the circle draws: the SV inspector's callset and reads
+       */
+      hostLinearTrackIds: [] as string[],
+      /**
+       * #volatile
        * the canvas the chords and ribbons of every chord display draw on
        */
       chordPass: ChordPass.create({}),
@@ -1212,12 +1218,13 @@ function stateModelFactory(pluginManager: PluginManager) {
        * the tracks a linear view of one genome on this circle opens with: each
        * track on that genome but the synteny tracks, a ring as its display and
        * a chord track as the linear view's own. The SV inspector's chord track
-       * is its own and in no session, so no other view can open it
+       * is its own and in no session, so no other view can open it; the file
+       * it draws is among `hostLinearTrackIds`
        */
       linearTracksFor(assemblyName: string): TrackInit[] {
         const session = getSession(self)
         const { assemblyManager } = session
-        return self.tracks.flatMap(({ configuration, displays }) => {
+        const own = self.tracks.flatMap(({ configuration, displays }) => {
           const onGenome = getConfAssemblyNamesOrNone(configuration).some(
             name => isSameAssemblyName(name, assemblyName, assemblyManager),
           )
@@ -1236,6 +1243,13 @@ function stateModelFactory(pluginManager: PluginManager) {
               : { trackId },
           ]
         })
+        const ownIds = new Set(own.map(t => t.trackId))
+        return [
+          ...own,
+          ...self.hostLinearTrackIds
+            .filter(trackId => !ownIds.has(trackId))
+            .map(trackId => ({ trackId })),
+        ]
       },
     }))
     .actions(self => ({
@@ -1472,6 +1486,13 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       setLaunch(launch?: LaunchInput<CircularViewCommands>) {
         self.launch = launch
+      },
+
+      /**
+       * #action
+       */
+      setHostLinearTrackIds(trackIds: string[]) {
+        self.hostLinearTrackIds = trackIds
       },
 
       /**

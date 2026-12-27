@@ -253,10 +253,16 @@ function SvInspectorViewF(pluginManager: PluginManager) {
        * ends included
        */
       get canonicalFeatureRefNameSet() {
+        return this.canonicalRefNamesOf(this.features)
+      },
+      /**
+       * #method
+       */
+      canonicalRefNamesOf(features: SimpleFeatureSerialized[]) {
         const asm = this.currentAssembly
         return new Set(
           asm?.initialized
-            ? this.features
+            ? features
                 .flatMap(f => featureRefNames(f))
                 .filter(r => r !== undefined)
                 .map(r => asm.getCanonicalRefName2(r))
@@ -267,8 +273,10 @@ function SvInspectorViewF(pluginManager: PluginManager) {
        * #getter
        * the assembly's whole genome (`Assembly.wholeGenomeRegions`), or the
        * regions any feature names when narrowed to those, which may include a
-       * contig the whole genome leaves out. Never narrowed to nothing, which
-       * would draw an empty circle
+       * contig the whole genome leaves out. With no visible feature to name
+       * any, a circle already narrowed to contigs of this sheet keeps them, so
+       * a search that matches nothing on the way to one that does leaves it
+       * alone
        */
       get circularDisplayedRegions() {
         const assembly = this.currentAssembly
@@ -278,7 +286,17 @@ function SvInspectorViewF(pluginManager: PluginManager) {
         }
         const relevant = this.canonicalFeatureRefNameSet
         const narrowed = regions.filter(r => relevant.has(r.refName))
-        return narrowed.length ? narrowed : assembly.wholeGenomeRegions
+        if (narrowed.length) {
+          return narrowed
+        }
+        const drawn = self.circularView.displayedRegions
+        const inSheet = this.canonicalRefNamesOf(this.allFeatures)
+        return drawn.length &&
+          drawn.every(
+            r => r.assemblyName === assembly.name && inSheet.has(r.refName),
+          )
+          ? drawn
+          : assembly.wholeGenomeRegions
       },
       /**
        * #getter
@@ -543,6 +561,17 @@ function SvInspectorViewF(pluginManager: PluginManager) {
               )
             },
             { name: 'SvInspectorView height binding' },
+          ),
+        )
+        addDisposer(
+          self,
+          autorun(
+            () => {
+              self.circularView.setHostLinearTrackIds(
+                self.spreadsheetView.drilldownTrackIds,
+              )
+            },
+            { name: 'SvInspectorView linear tracks binding' },
           ),
         )
         addDisposer(

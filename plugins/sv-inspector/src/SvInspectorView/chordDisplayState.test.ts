@@ -92,6 +92,43 @@ test("a linear view opened from the circle leaves the inspector's own track out"
   expect(view.circularView.linearTracksFor('volvox')).toEqual([])
 })
 
+test("a linear view opened from the circle holds the tracks a row's does", async () => {
+  const { view } = await inspectorWithRows()
+  view.spreadsheetView.setDrilldownTracks(['tumor', 'normal'])
+  expect(view.circularView.linearTracksFor('volvox')).toEqual([
+    { trackId: 'tumor' },
+    { trackId: 'normal' },
+  ])
+})
+
+test('a search that matches nothing leaves a narrowed circle as it was', async () => {
+  const { view } = await inspectorWithRows()
+  const { circularView } = view
+  const drawn = () => circularView.displayedRegions.map(r => r.refName)
+  view.setOnlyDisplayRelevantRegionsInCircularView(true)
+  expect(drawn()).toEqual(['ctgA', 'ctgB'])
+
+  view.spreadsheetView.displaySpreadsheet({
+    assemblyName: 'volvox',
+    columns: [{ name: 'ID' }],
+    rowSet: { rows: [bnd('near', 100, 'C]ctgA:900]')] },
+  })
+  expect(drawn()).toEqual(['ctgA'])
+  view.spreadsheetView.spreadsheet!.setFilterText('nothing has this')
+  expect(drawn()).toEqual(['ctgA'])
+
+  // another file, none of whose records is on what the last one narrowed to
+  view.spreadsheetView.displaySpreadsheet({
+    assemblyName: 'volvox',
+    columns: [{ name: 'other' }],
+    rowSet: { rows: [] },
+  })
+  expect(drawn()).toEqual(['ctgA', 'ctgB'])
+
+  view.setOnlyDisplayRelevantRegionsInCircularView(false)
+  expect(drawn()).toEqual(['ctgA', 'ctgB'])
+})
+
 test('a filter narrows what the chord display draws, on the same track', async () => {
   const { view } = await inspectorWithRows()
   await when(() => view.circularView.tracks.length > 0)

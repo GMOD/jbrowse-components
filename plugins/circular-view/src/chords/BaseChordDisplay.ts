@@ -11,6 +11,7 @@ import {
   getSession,
   openFeatureWidget,
 } from '@jbrowse/core/util'
+import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { installFetch } from '@jbrowse/core/util/installFetch'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import RegionTooLargeMixin from '@jbrowse/display-kit/RegionTooLargeMixin'
@@ -18,6 +19,7 @@ import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { openGateCommit } from '@jbrowse/display-kit/gateCommit'
 import { types } from '@jbrowse/mobx-state-tree'
 import { computeDisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
+import { observable, runInAction } from 'mobx'
 
 import { sliceKey } from '../CircularView/slices.ts'
 import { figurePoint } from './chordStage.ts'
@@ -430,12 +432,20 @@ export interface BaseChordDisplayModel extends Instance<
   ReturnType<typeof BaseChordDisplay>
 > {}
 
+function regionKeys(regions: Region[]) {
+  return new Set(
+    regions.map(r => `${r.assemblyName}:${r.refName}:${r.start}-${r.end}`),
+  )
+}
+
 /**
  * A chord display's one fetch: the features `fetchFeatures` brings back over
  * the track's regions, once the circle is measured, since the gate cannot act
- * before then. Keyed on the region set ignoring order and `reversed`,
- * because the slice index re-places features and a reorder only moves and flips
- * regions, and on the byte limit, so a force load refetches.
+ * before then. The held features answer the same region set in any order or
+ * `reversed`, because the slice index re-places features and a reorder only
+ * moves and flips regions, and with `narrows` any part of that set too, for a
+ * display that draws only what the slices place. The byte limit is no part of
+ * it: a refused fetch holds nothing for a force load to be answered by.
  *
  * Where the gate may act, the index's estimate of the whole fetch comes first
  * and a fetch over the limit downloads nothing. The whole request rather than
@@ -446,15 +456,23 @@ export function installChordFetch(
   self: BaseChordDisplayModel,
   {
     name,
+    narrows = false,
     fetchFeatures,
   }: {
     name: string
+    narrows?: boolean
     fetchFeatures: (
       args: ChordFetchArgs,
       ctx: FetchContext,
     ) => Promise<Feature[]>
   },
 ) {
+  const held = observable.box<ChordFetchArgs | undefined>(undefined, {
+    deep: false,
+  })
+  // a run blanks the features before it knows it will land any, and part of a
+  // region set is answered only by features still here
+  let blank = true
   installFetch(self, {
     name,
     delay: 300,
@@ -471,13 +489,17 @@ export function installChordFetch(
           }
         : undefined
     },
-    fetchKey: ({ adapterConfig, regions, byteLimit }) => ({
-      adapterConfig,
-      byteLimit,
-      regions: regions
-        .map(r => `${r.assemblyName}:${r.refName}:${r.start}-${r.end}`)
-        .sort(),
-    }),
+    heldAnswers: ({ adapterConfig, regions }) => {
+      const last = held.get()
+      const asked = regionKeys(regions)
+      const drawn = regionKeys(last?.regions ?? [])
+      return (
+        !!last &&
+        ((narrows && !blank) || asked.size === drawn.size) &&
+        [...asked].every(key => drawn.has(key)) &&
+        deepEqual(last.adapterConfig, adapterConfig)
+      )
+    },
     run: async (args, ctx) => {
       const gate = openGateCommit(self)
       const { adapterConfig, regions, byteLimit } = args
@@ -494,10 +516,15 @@ export function installChordFetch(
         ? undefined
         : fetchFeatures(args, ctx)
     },
-    commit: features => {
-      self.setFeatures(features)
+    commit: (features, args) => {
+      runInAction(() => {
+        self.setFeatures(features)
+        held.set(args)
+        blank = false
+      })
     },
     onBegin: () => {
+      blank = true
       self.setFeatures(undefined)
     },
     setError: error => {

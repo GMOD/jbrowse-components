@@ -215,7 +215,7 @@ test('a one-genome variant track on a two-genome circle keeps to its genome', as
 test('a region change blanks the features until the refetch lands', async () => {
   const { view, display } = await setup()
 
-  view.setDisplayedRegions([view.displayedRegions[0]!])
+  view.setDisplayedRegions([{ ...view.displayedRegions[0]!, end: 9000 }])
 
   await when(() => display.features === undefined)
   expect(display.displayPhase).toBe('loading')
@@ -571,6 +571,7 @@ test('going back to the drawn regions after a failed fetch draws them again', as
   const reported = jest.spyOn(console, 'error').mockImplementation(() => {})
   const { session, view, display } = await setup()
   const both = [...view.displayedRegions]
+  const elsewhere = { ...both[0]!, end: 9000 }
   const { rpcManager } = session
   const call = rpcManager.call.bind(rpcManager)
   let down = true
@@ -582,7 +583,7 @@ test('going back to the drawn regions after a failed fetch draws them again', as
         : call(sessionId, method, args),
     )
 
-  view.setDisplayedRegions([both[0]!])
+  view.setDisplayedRegions([elsewhere])
   await when(() => display.displayPhase === 'error')
   await settle()
   expect(fetches).toHaveBeenCalledTimes(1)
@@ -606,7 +607,7 @@ test('going back to the drawn regions after a refused fetch draws them again', a
   const both = [...view.displayedRegions]
   expect(estimates()).toBe(1)
 
-  view.setDisplayedRegions([both[0]!])
+  view.setDisplayedRegions([{ ...both[0]!, end: 9000 }])
   await when(() => display.regionTooLarge)
   await settle()
   expect(display.displayPhase).toBe('tooLarge')
@@ -617,6 +618,55 @@ test('going back to the drawn regions after a refused fetch draws them again', a
   expect(display.displayPhase).toBe('ready')
   expect(display.features).toHaveLength(1)
   expect(estimates()).toBe(3)
+}, 20000)
+
+test('hiding a chromosome after a failed refetch fetches, since nothing is held', async () => {
+  const reported = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const { session, view, display } = await setup()
+  const both = [...view.displayedRegions]
+  const { rpcManager } = session
+  const call = rpcManager.call.bind(rpcManager)
+  let down = true
+  jest
+    .spyOn(rpcManager, 'call')
+    .mockImplementation((sessionId, method, args) =>
+      down
+        ? Promise.reject(new Error('HTTP 503'))
+        : call(sessionId, method, args),
+    )
+  view.setDisplayedRegions([{ ...both[0]!, end: 9000 }])
+  await when(() => display.displayPhase === 'error')
+  view.setDisplayedRegions(both)
+  await settle()
+  expect(display.displayPhase).toBe('error')
+
+  down = false
+  view.setDisplayedRegions([both[0]!])
+  await when(() => display.ready, { timeout: 5000 })
+  expect(display.features).toHaveLength(1)
+  reported.mockRestore()
+}, 20000)
+
+test('hiding chromosomes and showing them again draws the features already held', async () => {
+  const { session, view, display } = await setup()
+  const both = [...view.displayedRegions]
+  const fetches = jest.spyOn(session.rpcManager, 'call')
+
+  view.setDisplayedRegions([both[0]!])
+  await settle()
+  expect(display.displayPhase).toBe('ready')
+  // its other end is on the hidden one
+  expect(display.drawnCount).toBe(0)
+
+  view.setDisplayedRegions(both)
+  await settle()
+  expect(display.drawnCount).toBe(1)
+  expect(fetches).not.toHaveBeenCalled()
+
+  view.setDisplayedRegions([{ ...both[0]!, end: 9000 }])
+  await when(() => display.features === undefined)
+  await when(() => display.ready)
+  expect(fetches).toHaveBeenCalled()
 }, 20000)
 
 // Manta and DRAGEN place the two halves apart by the homology at the junction

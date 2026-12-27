@@ -447,6 +447,7 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
       afterAttach() {
         installChordFetch(self, {
           name: 'ChordVariantDisplay',
+          narrows: true,
           fetchFeatures: ({ adapterConfig, regions }, ctx) =>
             ctx.callRpc('CoreGetFeatures', { adapterConfig, regions }),
         })
