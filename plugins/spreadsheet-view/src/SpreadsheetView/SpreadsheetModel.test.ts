@@ -756,6 +756,31 @@ describe('sorting', () => {
     ])
   })
 
+  test('Location and Mate sort by position, not by their separated digits', () => {
+    const row = (start: number, mate: number) => ({
+      feature: {
+        uniqueId: `${start}`,
+        refName: 'chr1',
+        start,
+        end: start + 1,
+        mate: { refName: 'chr2', start: mate, end: mate + 1 },
+      },
+    })
+    const model = makeModel({
+      rowSet: { rows: [row(1_500_000, 5), row(999_000, 2_000_000)] },
+    })
+    model.setSort('Location', true)
+    expect(model.sortedRows.map(r => r.derived.location)).toEqual([
+      'chr1:999,001',
+      'chr1:1,500,001',
+    ])
+    model.setSort('Mate', false)
+    expect(model.sortedRows.map(r => r.derived.mate)).toEqual([
+      'chr2:2,000,001',
+      'chr2:6',
+    ])
+  })
+
   test('no sort, or a sort on a hidden column, keeps file order', () => {
     const model = sheet()
     model.setSort('POS', true)

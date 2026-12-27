@@ -6,7 +6,7 @@ import VirtualTable, {
   checkboxLeading,
   useTableSort,
 } from '@jbrowse/core/ui/VirtualTable'
-import { getSession } from '@jbrowse/core/util'
+import { assembleLocStringRaw, getSession } from '@jbrowse/core/util'
 import {
   HIGHLIGHT_ALPHA,
   getHighlightColor,
@@ -57,7 +57,9 @@ const HighlightGrid = observer(function HighlightGrid({
     {
       id: 'locString',
       header: 'Location',
-      sortValue: row => row.locString,
+      // a thousands separator splits a number in natural order
+      sortValue: ({ highlight: { refName, start, end } }) =>
+        assembleLocStringRaw({ refName, start, end }),
       title: row => row.locString,
       cell: row => (
         <ActionLink

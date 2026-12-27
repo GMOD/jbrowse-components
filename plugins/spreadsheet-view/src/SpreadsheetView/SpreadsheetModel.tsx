@@ -1,6 +1,7 @@
 import {
   SimpleFeature,
   assembleLocString,
+  assembleLocStringRaw,
   getSession,
   measureGridWidth,
   selectedFeatureIdFor,
@@ -57,6 +58,11 @@ export interface GridRow {
 
 type Ends = ReturnType<typeof junctionEnds>
 
+function mateRegion(ends: Ends) {
+  const mate = ends?.mate
+  return mate && { refName: mate.refName, start: mate.pos, end: mate.pos + 1 }
+}
+
 // a sheet with no SV class reports the plain interval length
 function deriveRow(
   feature: SimpleFeatureSerialized | undefined,
@@ -64,19 +70,13 @@ function deriveRow(
   ends: Ends,
   hasSvClass: boolean,
 ): RowDerived {
-  const mate = ends?.mate
+  const mate = mateRegion(ends)
   return feature
     ? {
         svType,
         location: assembleLocString(feature),
         size: hasSvClass ? svSize(feature, ends) : feature.end - feature.start,
-        mate:
-          mate &&
-          assembleLocString({
-            refName: mate.refName,
-            start: mate.pos,
-            end: mate.pos + 1,
-          }),
+        mate: mate && assembleLocString(mate),
       }
     : { svType }
 }
@@ -107,9 +107,10 @@ function sampleRows<T>(rows: T[] | undefined) {
 }
 
 /**
- * A column of the sheet. `value` is what sorting, the search and the CSV
- * export read; the table draws a `location` or `mate` column as a link and a
- * `number` column with thousands separators.
+ * A column of the sheet. `value` is what the search and the CSV export read,
+ * and sorting too where the column has no `sortValue`; the table draws a
+ * `location` or `mate` column as a link and a `number` column with thousands
+ * separators.
  */
 export interface SheetColumn {
   field: string
@@ -117,6 +118,7 @@ export interface SheetColumn {
   width: number
   kind: 'location' | 'mate' | 'number' | 'text'
   value: (row: GridRow) => unknown
+  sortValue?: (row: GridRow) => unknown
 }
 
 function eventLabel(row: GridRow, field?: string) {
@@ -392,6 +394,9 @@ export default function stateModelFactory() {
             kind: 'location' as const,
             width: measureGridWidth(sample.map(d => d.location ?? 'N/A')) + 40,
             value: (row: GridRow) => row.derived.location,
+            // a thousands separator splits a number in natural order
+            sortValue: ({ feature }: GridRow) =>
+              feature && assembleLocStringRaw(feature),
           },
           {
             // one field for both headers, so one saved visibility covers them
@@ -414,6 +419,12 @@ export default function stateModelFactory() {
                   kind: 'mate' as const,
                   width: measureGridWidth(sample.map(d => d.mate ?? '')),
                   value: (row: GridRow) => row.derived.mate,
+                  sortValue: ({ feature }: GridRow) => {
+                    const mate =
+                      feature &&
+                      mateRegion(junctionEnds(new SimpleFeature(feature)))
+                    return mate && assembleLocStringRaw(mate)
+                  },
                 },
               ]
             : []),
@@ -519,9 +530,10 @@ export default function stateModelFactory() {
         const rows = this.visibleRows ?? []
         const column = this.sortColumn
         const direction = self.sortAscending ? 1 : -1
-        return column
+        const sortValue = column?.sortValue ?? column?.value
+        return sortValue
           ? rows
-              .map(row => ({ row, key: column.value(row) }))
+              .map(row => ({ row, key: sortValue(row) }))
               .sort((a, b) => compareValues(a.key, b.key, direction))
               .map(({ row }) => row)
           : rows
