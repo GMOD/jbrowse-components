@@ -22,7 +22,6 @@ function input(overrides: Partial<BuildLanesInput> = {}): BuildLanesInput {
     collapsedKeys: new Set(),
     sizes: new Map(),
     showPileup: true,
-    fitHeightToDisplay: false,
     ...overrides,
   }
 }
@@ -47,16 +46,10 @@ test('maxY is zeroed by a collapse and by showPileup off, not by either alone', 
   expect(buildLanes(input({ showPileup: false }))[0]!.maxY).toBe(0)
 })
 
-// The two display-wide suppressions. Fit mode already clamps reads to a 1px
-// floor and flags the scroll instead; with the pileup hidden there is no ink for
-// the ceiling to clip.
-test('ceilingClipped needs the ceiling cap AND both display-wide suppressions off', () => {
+// With the pileup hidden there is no ink for the ceiling to clip.
+test('ceilingClipped needs the ceiling cap and the pileup shown', () => {
   const ceiling = { laidOutByGroup: new Map([['a', laidOut(4, 'ceiling')]]) }
   expect(buildLanes(input(ceiling))[0]!.ceilingClipped).toBe(true)
-  expect(
-    buildLanes(input({ ...ceiling, fitHeightToDisplay: true }))[0]!
-      .ceilingClipped,
-  ).toBe(false)
   expect(
     buildLanes(input({ ...ceiling, showPileup: false }))[0]!.ceilingClipped,
   ).toBe(false)

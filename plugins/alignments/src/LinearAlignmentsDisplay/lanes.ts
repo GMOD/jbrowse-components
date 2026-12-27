@@ -41,8 +41,8 @@ export interface AlignmentLane {
   // Whether the chip's "show all" lifted this lane's cap to the ceiling.
   expanded: boolean
   clippedBy: RowCapSource | undefined
-  // `clippedBy === 'ceiling'` with the display-wide suppressions already
-  // applied, i.e. whether THIS lane draws `PileupTruncationRule`. Resolved on
+  // `clippedBy === 'ceiling'` while the pileup is shown, i.e. whether THIS
+  // lane draws `PileupTruncationRule`. Resolved on
   // the lane for the same reason `maxY` folds in `showPileup`: the overlay walks
   // sections and would otherwise ask the model per section, by key.
   ceilingClipped: boolean
@@ -104,7 +104,6 @@ export interface BuildLanesInput {
   // The lane sizes IN EFFECT (`groupSizesInEffect`), which fit mode empties.
   sizes: ReadonlyMap<string, GroupSize>
   showPileup: boolean
-  fitHeightToDisplay: boolean
 }
 
 /**
@@ -127,13 +126,7 @@ export function buildLanes(input: BuildLanesInput): AlignmentLane[] {
     collapsedKeys,
     sizes,
     showPileup,
-    fitHeightToDisplay,
   } = input
-  // The two display-wide suppressions on the ceiling notice, hoisted: they are
-  // the same for every lane, so `ceilingClipped` below is the per-lane half
-  // alone. Fit mode already clamps reads to a 1px floor and flags the scroll
-  // instead; with the pileup hidden nothing is drawn for the ceiling to clip.
-  const drawsCeilingNotice = showPileup && !fitHeightToDisplay
   return order.map(({ key, label }) => {
     const laidOutPileupMap = laidOutByGroup.get(key) ?? EMPTY_LAID_OUT
     const junctionsStripKeys = junctionsStripKeysByGroup.get(key) ?? EMPTY_KEYS
@@ -157,7 +150,8 @@ export function buildLanes(input: BuildLanesInput): AlignmentLane[] {
       heightOverridePx: typeof size === 'number' ? size : undefined,
       expanded: size === 'all',
       clippedBy,
-      ceilingClipped: drawsCeilingNotice && clippedBy === 'ceiling',
+      // with the pileup hidden nothing is drawn for the ceiling to clip
+      ceilingClipped: showPileup && clippedBy === 'ceiling',
     }
   })
 }

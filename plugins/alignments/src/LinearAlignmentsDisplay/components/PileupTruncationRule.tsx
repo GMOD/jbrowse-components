@@ -35,8 +35,9 @@ import type { LinearAlignmentsDisplayModel } from '../model.ts'
 //
 // PER SECTION, not per display: the ceiling is display-wide but the boundary is
 // not, and a stacked grouping can have one lane clipped and the next not. The
-// gate is the lane's `ceilingClipped`, which also carries the fit-mode and
-// hidden-pileup suppressions.
+// gate is the lane's `ceilingClipped`, which also carries the hidden-pileup
+// suppression. Fit mode draws it too: its 1px floor still stacks a deep enough
+// pileup past the cap.
 // The caption hangs below the rule: this much clear of it, and this tall. Both
 // are read by the cull below as well as by the layout, which is the reason they
 // are numbers here rather than literals in the style block.
@@ -97,7 +98,7 @@ const PileupTruncationRule = observer(function PileupTruncationRule({
     <>
       {renderSections.map(section => {
         // Off the section, not looked back up by its key: a `renderSections`
-        // entry IS its lane, and the display-wide suppressions are already in
+        // entry IS its lane, and the hidden-pileup suppression is already in
         // the field.
         if (!section.ceilingClipped) {
           return null

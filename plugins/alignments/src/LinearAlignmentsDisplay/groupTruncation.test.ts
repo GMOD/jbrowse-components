@@ -342,6 +342,17 @@ test('an expanded lane the ceiling clips keeps the ceiling notice', () => {
   expect(expandable(display, '1')).toBe(false)
 })
 
+// Fit floors a read at 1px, so a pileup deeper than the cap's px still loses
+// reads past it.
+test('fit keeps the ceiling notice where the 1px floor stacks past the cap', () => {
+  const display = seed([{ key: '1', label: 'HP: 1', n: 400 }])
+  display.setPileupMaxLayoutHeight(300)
+  display.setHeightMode('fit')
+  expect(rowsIn(display, 0)).toBeLessThan(400)
+  expect(clippedBy(display, '1')).toBe('ceiling')
+  expect(ceilingClipped(display, '1')).toBe(true)
+})
+
 // The drag's own direction, on a lane with nothing left to reveal: it pads the
 // band rather than pinning at the content, so the handle keeps tracking the
 // pointer. Pinning read as the bar going dead — and in grow mode, where every

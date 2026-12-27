@@ -72,7 +72,6 @@ export interface LaneHost {
   collapsedGroups: BuildLanesInput['collapsedKeys']
   groupSizesInEffect: BuildLanesInput['sizes']
   showPileup: boolean
-  fitHeightToDisplay: boolean
 }
 
 /** The stacked lanes, and whether their sections are labelled. */
@@ -94,7 +93,6 @@ export function laneViews(self: LaneHost) {
         collapsedKeys: self.collapsedGroups,
         sizes: self.groupSizesInEffect,
         showPileup: self.showPileup,
-        fitHeightToDisplay: self.fitHeightToDisplay,
       })
     },
 
