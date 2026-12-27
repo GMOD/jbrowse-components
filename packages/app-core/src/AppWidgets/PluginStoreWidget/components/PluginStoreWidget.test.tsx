@@ -624,6 +624,29 @@ test('plugin store admin - a plugin only the session holds can be added to the c
   })
 })
 
+const fooStore = {
+  plugins: [
+    {
+      name: 'Foo',
+      packageName: 'jbrowse-plugin-foo',
+      authors: [],
+      description: 'foo',
+      location: 'https://example.com',
+      license: 'MIT',
+      url: 'https://jbrowse.org/plugins/jbrowse-plugin-foo/2.0.0/dist/jbrowse-plugin-foo.umd.production.min.js',
+      integrity: 'sha384-new',
+      versions: [
+        {
+          pluginVersion: '2.0.0',
+          jbrowseRange: '*',
+          url: 'https://jbrowse.org/plugins/jbrowse-plugin-foo/2.0.0/dist/jbrowse-plugin-foo.umd.production.min.js',
+          integrity: 'sha384-new',
+        },
+      ],
+    },
+  ],
+}
+
 test('offers an update when the store name differs from the plugin class name', async () => {
   const user = userEvent.setup()
   // installed at v1; the runtime plugin registers under its Plugin *class* name
@@ -638,31 +661,9 @@ test('offers an update when the store name differs from the plugin class name', 
     name = 'FooRuntimePlugin'
     version = '1.0.0'
   }
-  const store = {
-    plugins: [
-      {
-        name: 'Foo',
-        packageName: 'jbrowse-plugin-foo',
-        authors: [],
-        description: 'foo',
-        location: 'https://example.com',
-        license: 'MIT',
-        url: 'https://jbrowse.org/plugins/jbrowse-plugin-foo/2.0.0/dist/jbrowse-plugin-foo.umd.production.min.js',
-        integrity: 'sha384-new',
-        versions: [
-          {
-            pluginVersion: '2.0.0',
-            jbrowseRange: '*',
-            url: 'https://jbrowse.org/plugins/jbrowse-plugin-foo/2.0.0/dist/jbrowse-plugin-foo.umd.production.min.js',
-            integrity: 'sha384-new',
-          },
-        ],
-      },
-    ],
-  }
   jest
     .spyOn(global, 'fetch')
-    .mockImplementation(async () => new Response(JSON.stringify(store)))
+    .mockImplementation(async () => new Response(JSON.stringify(fooStore)))
 
   const session = createTestSession({
     adminMode: true,
@@ -694,6 +695,63 @@ test('offers an update when the store name differs from the plugin class name', 
       integrity: 'sha384-new',
     },
   ])
+})
+
+test('a kept plugin whose update cannot be stored stays kept', async () => {
+  localStorage.clear()
+  const user = userEvent.setup()
+  const definition = {
+    name: 'Foo',
+    url: 'https://jbrowse.org/plugins/jbrowse-plugin-foo/1.0.0/dist/jbrowse-plugin-foo.umd.production.min.js',
+  }
+  class FooRuntimePlugin extends Plugin {
+    name = 'FooRuntimePlugin'
+    version = '1.0.0'
+  }
+  jest
+    .spyOn(global, 'fetch')
+    .mockImplementation(async () => new Response(JSON.stringify(fooStore)))
+  const session = createTestSession({
+    runtimePlugins: [
+      { plugin: new FooRuntimePlugin(), definition, home: 'permanent' },
+    ],
+  })
+  const model = session.addWidget(
+    'PluginStoreWidget',
+    'pluginStoreWidget',
+  ) as PluginStoreModel
+  // @ts-expect-error
+  getRoot(session).setReloadPluginManagerCallback(() => {})
+  session.addPermanentPlugin(definition)
+  const { findByTestId } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DialogQueue session={session} />
+      <PluginStoreWidget model={model} />
+    </ThemeProvider>,
+  )
+  const button = await findByTestId('updatePlugin-FooRuntimePlugin')
+
+  // the shorter list a removal leaves still fits, and the newer entry does not
+  const storage = Object.getPrototypeOf(localStorage) as Storage
+  const write = storage.setItem
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const full = jest
+    .spyOn(storage, 'setItem')
+    .mockImplementation(function (this: Storage, key, value) {
+      if (value.includes('2.0.0')) {
+        throw new DOMException('full', 'QuotaExceededError')
+      }
+      write.call(this, key, value)
+    })
+  await user.click(button)
+  full.mockRestore()
+  warn.mockRestore()
+
+  expect(session.permanentPlugins).toEqual([definition])
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    expect.stringMatching(/could not be kept/),
+  ])
+  localStorage.clear()
 })
 
 test('plugin store admin - removes a custom plugin correctly', async () => {

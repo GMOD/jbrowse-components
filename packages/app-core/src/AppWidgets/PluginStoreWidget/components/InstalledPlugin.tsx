@@ -177,13 +177,18 @@ const UpdatePluginButton = observer(function UpdatePluginButton({
           // Install under the store's name (the UMD global, e.g. "GWAS")
           // — not the runtime class name (e.g. "GWASPlugin"), which would make
           // the UMD bundle fail to load.
-          removePluginFrom(session, home, current)
-          addPluginTo(session, home, {
-            ...update.definition,
-            name: update.name,
-            ...(home === 'permanent' ? { storePlugin: update.name } : {}),
-          })
-          setQueued(true)
+          // The permanent list replaces the entry as it adds, so a browser that
+          // cannot store the new one keeps the old.
+          if (home !== 'permanent') {
+            removePluginFrom(session, home, current)
+          }
+          setQueued(
+            addPluginTo(session, home, {
+              ...update.definition,
+              name: update.name,
+              ...(home === 'permanent' ? { storePlugin: update.name } : {}),
+            }),
+          )
         }}
       >
         {queued ? 'Update queued' : `Update to v${update.pluginVersion}`}
