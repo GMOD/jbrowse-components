@@ -36,6 +36,7 @@ import {
 } from '@jbrowse/plugin-linear-comparative-view'
 import {
   fetchResults,
+  navToOption,
   settledPageLayout,
   renderToSvg as renderLinearToSvg,
   stackLayout,
@@ -150,13 +151,16 @@ async function navToLocOrGene(
         })
       ).find(r => r.hasLocation())
     : undefined
-  // a list of genes otherwise opens the track they were found in
-  await view.navToLocString(
-    hit?.getLocation() ?? input,
-    assembly.name,
-    undefined,
-    { showHitTrack: false },
-  )
+  // a gene otherwise opens the track it was found in
+  const showHitTrack = false
+  await (hit
+    ? navToOption({
+        model: view,
+        option: hit,
+        assemblyName: assembly.name,
+        showHitTrack,
+      })
+    : view.navToLocString(input, assembly.name, undefined, { showHitTrack }))
 }
 
 type LoadedAssembly = NonNullable<

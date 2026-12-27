@@ -303,6 +303,18 @@ test("a config's own theme draws the figure", async () => {
   expect(svg).toMatch(/#123456|rgb\(18, ?52, ?86\)/)
 }, 90000)
 
+test('a gene is drawn with a fifth of its length each side', async () => {
+  const config = writeThemedConfig()
+  // EDEN.1 is ctgA:1050-9000
+  const gene = await renderRegion({ ...opts, config, loc: 'EDEN.1' })
+  const range = await renderRegion({ ...opts, config, loc: 'ctgA:1-10590' })
+  const flush = await renderRegion({ ...opts, config, loc: 'ctgA:1050-9000' })
+  const coordinates = (svg: string) =>
+    [...svg.matchAll(/>([\d,]{3,})</g)].map(m => m[1])
+  expect(coordinates(gene)).toEqual(coordinates(range))
+  expect(coordinates(gene)).not.toEqual(coordinates(flush))
+}, 90000)
+
 test('a list of genes opens no track of its own', async () => {
   const svg = await renderRegion({
     ...opts,

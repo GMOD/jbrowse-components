@@ -103,8 +103,8 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated \
   name, in any case. A name that matches nothing is an error listing the closest
   trackIds.
 - `--loc` takes a gene name, looked up in the config's text index with the view
-  going to the top hit, an ordinary location (`chr1:1-10000`,
-  `1:1,000,000-1,100,000`) or `all`.
+  going to the top hit and a fifth of its length each side, an ordinary location
+  (`chr1:1-10000`, `1:1,000,000-1,100,000`) or `all`.
 - `--config` takes the URL of any other JBrowse `config.json` the same way.
 
 The `list` subcommand prints genome names and trackIds:
