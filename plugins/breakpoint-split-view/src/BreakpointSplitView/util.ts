@@ -37,7 +37,8 @@ interface OverlayDisplayBase
   extends Partial<ReadSource>, Partial<JunctionSource>, IStateTreeNode {
   adapterConfig: Record<string, unknown>
   featureWidgetType: FeatureWidgetTypeRef
-  clickRotation: AbortRotation
+  /** absent on an outside plugin's display that composes no `FetchMixin` */
+  clickRotation?: AbortRotation
   height: number
   scrollTop?: number
   regionTooLarge?: boolean

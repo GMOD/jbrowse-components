@@ -35,12 +35,15 @@ test('a column is tied to its variant on its own genome', () => {
   display.setCellData(
     cellDataOf({
       simplifiedFeatures: [
-        { id: 'v1', data: { start: 1000, end: 1001, refName: 'ctgA' } },
+        {
+          id: 'v1',
+          data: { start: 1000, end: 1001, refName: 'ctgA', name: 'v1' },
+        },
       ],
     }),
   )
   const own = view.dynamicBlocks.contentBlocks.find(
-    b => b.assemblyName === 'volvox',
+    (b: { assemblyName: string }) => b.assemblyName === 'volvox',
   )!
   expect(display.connectorCoordsByColumn[0]!.gx).toBeGreaterThan(
     own.offsetPx - view.offsetPx,
@@ -60,7 +63,10 @@ test('a column of a track naming both genomes is tied to whichever shows its con
   display.setCellData(
     cellDataOf({
       simplifiedFeatures: [
-        { id: 'v1', data: { start: 1000, end: 1001, refName: 'ctgB' } },
+        {
+          id: 'v1',
+          data: { start: 1000, end: 1001, refName: 'ctgB', name: 'v1' },
+        },
       ],
     }),
   )

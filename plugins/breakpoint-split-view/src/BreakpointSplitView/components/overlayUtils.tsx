@@ -86,16 +86,16 @@ export function variantWidgetOpener(
       })
       const fetchMetadata = createAdapterMetadataFetch(display)
       let descriptions: unknown
+      const read = async (handles: RpcHandles) => {
+        const record =
+          (await fetchAdapterRecord(display, feature, handles)) ??
+          (await recordOverSpan(display, junction, handles))
+        descriptions = await fetchMetadata()
+        return record ?? feature
+      }
       void withFeatureDetails(
         display,
-        () =>
-          display.clickRotation.run(async handles => {
-            const record =
-              (await fetchAdapterRecord(display, feature, handles)) ??
-              (await recordOverSpan(display, junction, handles))
-            descriptions = await fetchMetadata()
-            return record ?? feature
-          }),
+        () => display.clickRotation?.run(read) ?? read({}),
         feat => {
           openFeatureWidget(display, feat.toJSON(), {
             widget: display.featureWidgetType,

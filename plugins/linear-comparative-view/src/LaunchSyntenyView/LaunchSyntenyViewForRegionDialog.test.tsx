@@ -93,7 +93,7 @@ function renderDialogFor(
     trackId: string,
   ) => (
     signal: AbortSignal | undefined,
-    statusCallback: StatusCallback,
+    statusCallback: StatusCallback | undefined,
   ) => Promise<MateDiscoveryResult>,
   {
     session = {} as AbstractSessionModel,

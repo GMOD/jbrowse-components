@@ -165,7 +165,7 @@ function renamed(
   return assemblyName
     ? {
         ...(isStateTreeNode(result)
-          ? getSnapshot<AugmentedRegion>(result)
+          ? getSnapshot(result as Instance<typeof MUIRegion>)
           : result),
         assemblyName,
       }
