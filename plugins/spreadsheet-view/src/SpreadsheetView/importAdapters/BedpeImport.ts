@@ -16,11 +16,14 @@ const coreColumns = [
 ]
 
 export function parseBedPEBuffer(buffer: Uint8Array) {
-  const { rest, extraNames, columns } = computeBedColumns(
+  const { rest, extraNames, headerNames, columns } = computeBedColumns(
     bufferToLines(buffer),
     coreColumns,
   )
-  const names = columns.map(c => c.name)
+  // the header's own names, one of which can say where the SV type is
+  const names = columns.map(({ name }, i) =>
+    i < coreColumns.length ? (headerNames[i] ?? name) : name,
+  )
   return {
     columns,
     rowSet: {

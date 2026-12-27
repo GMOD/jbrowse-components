@@ -14,7 +14,8 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * #trackType VariantTrack
  * #fileFormat variants | BEDPE | Paired/breakend records, e.g. SV calls or Hi-C loops
  * Reads BEDPE files of paired breakends, such as structural variant calls
- * within a single assembly.
+ * within a single assembly. The SV type is read from a column headed `type`,
+ * `svtype` or `svclass`, or from column 11 of a file with no such header.
  *
  * #example
  * ```js

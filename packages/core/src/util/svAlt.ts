@@ -183,6 +183,8 @@ const CLASS_OF_TOKEN: Readonly<Record<string, string>> = {
   DUP: 'DUP',
   INS: 'INS',
   INV: 'INV',
+  H2HINV: 'INV',
+  T2TINV: 'INV',
   CNV: 'CNV',
   TR: 'TR',
   VNTR: 'TR',
@@ -206,7 +208,8 @@ const ANY_OTHER_ALLELE = new Set(['<NON_REF>', '<*>'])
  * The class a symbolic allele id, `SVTYPE` or `EVENTTYPE` names. A subtype folds
  * into its first level (`DEL:ME:ALU` is DEL, `DUP:TANDEM` DUP), except the
  * tandem repeats VCF 4.4 spells `CNV:TR` and ExpansionHunter `STRn`, and the
- * inverted duplication `INV:DUP`. 1000 Genomes' `CNn` counts one haplotype's
+ * inverted duplication `INV:DUP`. PCAWG's `h2hINV` and `t2tINV` are
+ * inversions. 1000 Genomes' `CNn` counts one haplotype's
  * copies, so none is a deletion and two or more a duplication. `''` for an
  * empty or missing token.
  */

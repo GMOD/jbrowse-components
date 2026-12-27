@@ -281,6 +281,7 @@ describe('svClassOfToken', () => {
     ['CTX', 'BND'],
     ['INVDUP', 'CPX'],
     ['INV:DUP', 'CPX'],
+    ['h2hINV', 'INV'],
     ['CHROMOTHRIPSIS', 'CPX'],
     ['CN0', 'DEL'],
     ['CN1', 'CNV'],

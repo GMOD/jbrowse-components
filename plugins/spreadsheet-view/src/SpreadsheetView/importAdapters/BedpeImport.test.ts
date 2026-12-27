@@ -36,6 +36,29 @@ test('a Sniffles BEDPE sheet is classed by its SV type column', () => {
   ])
 })
 
+test("breakends are classed by svtools' TYPE column, and by a type column elsewhere", () => {
+  const svTypes = (header: string, ...rows: string[]) =>
+    stateModelFactory()
+      .create(
+        parseBedPEBuffer(stringToUint8Array([header, ...rows].join('\n'))),
+      )
+      .rows?.map(r => r.derived.svType)
+  expect(
+    svTypes(
+      '#CHROM_A\tSTART_A\tEND_A\tCHROM_B\tSTART_B\tEND_B\tID\tQUAL\tSTRAND_A\tSTRAND_B\tTYPE\tFILTER',
+      '1\t10\t11\t2\t30\t31\tv1\t9\t+\t-\tBND\tPASS',
+      '1\t10\t11\t1\t30\t31\tv2\t9\t+\t-\tDEL\tPASS',
+    ),
+  ).toEqual(['BND', 'DEL'])
+  // the NYGC calls the C-GIAB tutorial loads
+  expect(
+    svTypes(
+      '#chr1\tstart1\tend1\tchr2\tstart2\tend2\ttype\tscore\tstrand1\tstrand2\tevidence\ttools',
+      'chr1\t10\t11\tchr1\t30\t31\tDUP\t.\t-\t+\t[manta_SR=44]\tmanta',
+    ),
+  ).toEqual(['DUP'])
+})
+
 test('a row whose first end is unmapped is located at its mapped end, with no mate', () => {
   const sheet = stateModelFactory().create(
     parseBedPEBuffer(
