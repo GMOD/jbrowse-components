@@ -18,7 +18,9 @@ export default abstract class PluggableElementBase {
     displayName?: string
     aliases?: string[]
   }) {
-    this.name = args?.name || 'UNKNOWN'
+    // an RPC method states its name as a field, set after this runs, and
+    // PluginManager.addElementType refuses an element left without one
+    this.name = args?.name ?? ''
     this.maybeDisplayName = args?.displayName
     this.aliases = args?.aliases
   }

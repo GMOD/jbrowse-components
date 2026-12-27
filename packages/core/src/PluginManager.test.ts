@@ -145,6 +145,12 @@ describe('a missing pluggable type says what is missing', () => {
     )
   })
 
+  it('refuses an element with no name', () => {
+    expect(() => managerWithViews([''])).toThrow(
+      'cannot add a view with no name',
+    )
+  })
+
   // The other way to reach an empty record, and a different bug from a missing
   // plugin: nothing is registered until createPluggableElements() runs
   it('distinguishes a lookup made before createPluggableElements', () => {
