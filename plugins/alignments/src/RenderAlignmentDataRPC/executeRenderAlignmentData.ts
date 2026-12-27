@@ -35,7 +35,10 @@ import {
   readCompaction,
   sampleEventsOf,
 } from '../shared/drawnReads.ts'
-import { extractFeatureArrays } from '../shared/extractFeatureArrays.ts'
+import {
+  extractFeatureArrays,
+  facetFieldColorValues,
+} from '../shared/extractFeatureArrays.ts'
 import { fetchFeaturesFromAdapter } from '../shared/fetchFeaturesFromAdapter.ts'
 import { fetchReferenceSequence } from '../shared/fetchReferenceSequence.ts'
 import { lanePhaseSets } from '../shared/phaseSets.ts'
@@ -525,7 +528,12 @@ export async function groupsOfFetch({
   const numericKeys = recordIdsAreIds(featuresArray)
   const buildFeatureData = (f: Feature) => buildBaseFeatureData(f, numericKeys)
   const extractOpts = {
-    jexl: pluginManager.jexl,
+    colorValues: facetFieldColorValues(
+      colorField,
+      sample,
+      pluginManager.jexl,
+      refNames,
+    ),
     colorField,
     baseLayer,
     showSoftClips,

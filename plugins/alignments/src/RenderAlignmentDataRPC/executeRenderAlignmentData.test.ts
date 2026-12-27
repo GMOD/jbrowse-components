@@ -60,6 +60,7 @@ function run(
     facet?: WorkerFacet
     filter?: FieldPredicate[]
     tooltipField?: string
+    colorField?: string
   },
   featuresArray: Feature[] = spliced,
 ) {
@@ -211,6 +212,31 @@ test('a mapq floor shapes the band', async () => {
   )
   expect(band).toEqual(passing)
   expect(band).not.toEqual(await bandOf([...concordant, ...repeats]))
+})
+
+// read1 is unsplit and read2, on the other strand, is split to ctgB
+test("a strand facet leaves a read the color of its whole chain's references", async () => {
+  const [read1, read2] = pair('p', 300, SAM_FLAG_PAIRED, 'F1R2')
+  const split = new SimpleFeature({
+    ...read2!.toJSON(),
+    CIGAR: '20M20S',
+    tags: { SA: 'ctgB,500,-,20S20M,60,0;' },
+  })
+  const result = await run(
+    {
+      showCoverage: false,
+      facet: { field: 'strand' },
+      colorField: 'alignedRefNames',
+    },
+    [read1!, split],
+  )
+  if ('regionTooLarge' in result) {
+    throw new Error('the mocked adapter measured no bytes')
+  }
+  expect(result.value.groups.map(g => g.data.readTagValues)).toEqual([
+    ['ctgA + ctgB'],
+    ['ctgA + ctgB'],
+  ])
 })
 
 // an MCScan gene pair: the queried side's gene, and the ortholog as `mate`

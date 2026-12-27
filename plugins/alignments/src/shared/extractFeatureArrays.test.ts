@@ -3,6 +3,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import {
   MOD_TYPE_SAMPLE_READS,
   extractFeatureArrays,
+  facetFieldColorValues,
 } from './extractFeatureArrays.ts'
 import { layerForTest } from './splitField.fixture.ts'
 import { piecesOf } from './splitReadJunctions.ts'
@@ -73,6 +74,7 @@ const longRead = new SimpleFeature({
 function extract(features: Feature[], colorField: string) {
   return extractFeatureArrays(features, buildFeatureData, {
     colorField,
+    colorValues: facetFieldColorValues(colorField, features),
     showSoftClips: false,
     region,
     perBaseBinBp: 1,

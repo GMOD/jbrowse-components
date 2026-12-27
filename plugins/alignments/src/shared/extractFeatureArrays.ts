@@ -52,8 +52,32 @@ interface ExtractOpts {
   // reference for the bisulfite color mode (read-vs-reference C->T comparison)
   regionSequence?: string
   regionSequenceStart?: number
-  jexl?: JexlInstance
+  // `facetFieldColorValues` over the whole fetch
+  colorValues?: ReadonlyMap<Feature, string>
   refNames?: AssemblyRefNames
+}
+
+/**
+ * Each read's value for a color field read as a facet reads it, undefined for
+ * a tag or a field with colors of its own. Taken over the whole fetch, before
+ * a facet partitions it, since a value can be the read's chain's
+ * (`alignedRefNames`) and a section holds only some of a chain.
+ */
+export function facetFieldColorValues(
+  colorField: string | undefined,
+  sample: Feature[],
+  jexl?: JexlInstance,
+  refNames?: AssemblyRefNames,
+): ReadonlyMap<Feature, string> | undefined {
+  if (
+    colorField === undefined ||
+    colorFieldKindOf(colorField) !== 'tag' ||
+    fieldTag(colorField)
+  ) {
+    return undefined
+  }
+  const values = fieldValues(colorField, sample, jexl, refNames)
+  return new Map(sample.map((feature, i) => [feature, values[i]!]))
 }
 
 // Outside the modifications layer the MM tag answers one question, which types
@@ -76,6 +100,7 @@ export function extractFeatureArrays<T extends FeatureData>(
     region,
     sortTag,
     perBaseBinBp,
+    colorValues,
   } = opts
   const { regionSequence, regionSequenceStart } = opts
   const detectedModifications = new Set<string>()
@@ -135,12 +160,6 @@ export function extractFeatureArrays<T extends FeatureData>(
   // one a split junction is classed from.
   const alignedBases: number[] = []
   const colorTag = fieldTag(colorField)
-  const colorAttribute =
-    colorFieldKindOf(colorField) === 'tag' && !colorTag ? colorField : undefined
-  const attributeColorValues =
-    colorAttribute === undefined
-      ? undefined
-      : fieldValues(colorAttribute, featuresArray, opts.jexl, opts.refNames)
   // Chromosome painting reuses the tag channel: both resolve one string per
   // read that the main thread bakes into a color (see buildReadFillColors), so
   // the mate refName travels as a `tagColorValues` entry rather than earning a
@@ -206,8 +225,8 @@ export function extractFeatureArrays<T extends FeatureData>(
 
     if (colorTag) {
       tagColorValues.push(extractFeatureTagValue(feature, colorTag))
-    } else if (attributeColorValues) {
-      tagColorValues.push(attributeColorValues[readIndex]!)
+    } else if (colorValues) {
+      tagColorValues.push(colorValues.get(feature)!)
     } else if (isMateRefNameMode) {
       tagColorValues.push(getMateRefName(feature, opts.refNames) ?? '')
     }
