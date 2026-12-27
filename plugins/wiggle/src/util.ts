@@ -104,8 +104,8 @@ export interface RawSummary {
 // Raw per-feature typed arrays returned by adapters' fast path. `summary` is
 // absent where no row is a zoom bin.
 export interface RawFeatureArrays {
-  starts: Int32Array | Uint32Array
-  ends: Int32Array | Uint32Array
+  starts: Uint32Array
+  ends: Uint32Array
   scores: Float32Array
   summary?: RawSummary
   count: number

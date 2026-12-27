@@ -89,8 +89,8 @@ function axes({ left = 0, density = false, grid = false } = {}) {
 // layer has something to serialize.
 function makeRegionData() {
   const arrays = processFeaturesFromArrays({
-    starts: new Int32Array([0]),
-    ends: new Int32Array([500]),
+    starts: new Uint32Array([0]),
+    ends: new Uint32Array([500]),
     scores: new Float32Array([5]),
     count: 1,
   })

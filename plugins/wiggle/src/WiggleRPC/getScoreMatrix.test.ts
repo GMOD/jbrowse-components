@@ -210,8 +210,8 @@ describe('getScoreMatrix', () => {
 describe('getScoreMatrix multi-source adapter', () => {
   function raws(...spans: [number, number, number][]) {
     return {
-      starts: new Int32Array(spans.map(s => s[0])),
-      ends: new Int32Array(spans.map(s => s[1])),
+      starts: new Uint32Array(spans.map(s => s[0])),
+      ends: new Uint32Array(spans.map(s => s[1])),
       scores: new Float32Array(spans.map(s => s[2])),
       count: spans.length,
     }
@@ -250,8 +250,8 @@ describe('getScoreMatrix multi-source adapter', () => {
 
   it('bins the summaryField the plot draws, and skips a NaN score', async () => {
     const summary = {
-      starts: new Int32Array([0, 50]),
-      ends: new Int32Array([50, 100]),
+      starts: new Uint32Array([0, 50]),
+      ends: new Uint32Array([50, 100]),
       scores: new Float32Array([2, Number.NaN]),
       summary: {
         minScores: new Float32Array([1, Number.NaN]),

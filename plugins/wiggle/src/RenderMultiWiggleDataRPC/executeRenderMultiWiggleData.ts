@@ -41,8 +41,8 @@ interface ExecuteParams {
 // adapter's arrays (declined at processFeaturesFromArrays) would do exactly
 // that; make this a function at the same time.
 const EMPTY_RAW: RawFeatureArrays = {
-  starts: new Int32Array(0),
-  ends: new Int32Array(0),
+  starts: new Uint32Array(0),
+  ends: new Uint32Array(0),
   scores: new Float32Array(0),
   count: 0,
 }

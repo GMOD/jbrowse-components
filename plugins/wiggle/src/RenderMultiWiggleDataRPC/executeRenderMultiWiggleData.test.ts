@@ -22,8 +22,8 @@ const regions: Region[] = [
 
 function raw(scores: number[]): RawFeatureArrays {
   return {
-    starts: new Int32Array(scores.map((_s, i) => i * 10)),
-    ends: new Int32Array(scores.map((_s, i) => i * 10 + 5)),
+    starts: new Uint32Array(scores.map((_s, i) => i * 10)),
+    ends: new Uint32Array(scores.map((_s, i) => i * 10 + 5)),
     scores: new Float32Array(scores),
     count: scores.length,
   }

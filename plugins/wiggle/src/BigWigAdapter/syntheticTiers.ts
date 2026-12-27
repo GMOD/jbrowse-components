@@ -2,11 +2,6 @@ import type { RawFeatureArrays } from '../util.ts'
 import type { BigWig, BigWigHeaderWithRefNames } from '@gmod/bbi'
 import type { openLocation } from '@jbrowse/core/util/io'
 
-export interface BigWigRegionArrays extends RawFeatureArrays {
-  starts: Int32Array
-  ends: Int32Array
-}
-
 // Two, because under the second tier's floor the raw section already holds
 // about a row a pixel on the files ADR-129 measures, and a third tier's bins
 // would not halve the rows there, so binning would only cost a refetch.
@@ -283,6 +278,11 @@ export function binAlignedExtent(start: number, end: number, binBp: number) {
   }
 }
 
+// bbi's Int32 positions wrap past 2^31, so rows leave this file unsigned
+function unsigned({ buffer, byteOffset, length }: Int32Array) {
+  return new Uint32Array(buffer, byteOffset, length)
+}
+
 /** Rows `[lo, hi)` of bbi's packed arrays, copy-free. */
 export function sliceRows(
   rows: {
@@ -294,10 +294,10 @@ export function sliceRows(
   },
   lo: number,
   hi: number,
-): BigWigRegionArrays {
+): RawFeatureArrays {
   return {
-    starts: rows.starts.subarray(lo, hi),
-    ends: rows.ends.subarray(lo, hi),
+    starts: unsigned(rows.starts.subarray(lo, hi)),
+    ends: unsigned(rows.ends.subarray(lo, hi)),
     scores: rows.scores.subarray(lo, hi),
     summary:
       rows.minScores && rows.maxScores
@@ -329,19 +329,18 @@ export function sliceRows(
  * fetched. A merged row's bounds do follow the fetch: the extent's edge cuts a
  * run of identical bins, since the bins past it aren't known.
  *
- * bbi's Int32 positions wrap past 2^31, so they are read unsigned here and
- * handed back wrapped, as its raw rows are.
+ * bbi's Int32 positions wrap past 2^31, so they are read unsigned here.
  */
 export function binRawRegion(
-  starts: Int32Array,
-  ends: Int32Array,
+  starts: Int32Array | Uint32Array,
+  ends: Int32Array | Uint32Array,
   scores: Float32Array,
   lo: number,
   hi: number,
   regionStart: number,
   regionEnd: number,
   binBp: number,
-): BigWigRegionArrays {
+): RawFeatureArrays {
   const { start: extentStart, end: extentEnd } = binAlignedExtent(
     regionStart,
     regionEnd,
@@ -449,8 +448,8 @@ export function binRawRegion(
   }
 
   return {
-    starts: new Int32Array(outStarts.buffer, outStarts.byteOffset, n),
-    ends: new Int32Array(outEnds.buffer, outEnds.byteOffset, n),
+    starts: outStarts.subarray(0, n),
+    ends: outEnds.subarray(0, n),
     scores: outMeans.subarray(0, n),
     summary: {
       minScores: outMins.subarray(0, n),

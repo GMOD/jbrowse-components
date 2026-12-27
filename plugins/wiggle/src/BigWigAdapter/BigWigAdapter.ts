@@ -1,4 +1,4 @@
-import { ArrayFeatureView, BigWig, BigWigFeature } from '@gmod/bbi'
+import { BigWig } from '@gmod/bbi'
 import {
   BaseFeatureDataAdapter,
   cachedSetup,
@@ -118,30 +118,17 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
   public getFeatures(region: Region, opts: WiggleOptions = {}) {
     const { signal } = opts
     return ObservableCreate<Feature>(async observer => {
-      const { starts, ends, scores, summary } = await this.regionArrays(
-        region,
-        opts,
-      )
-      const view = new ArrayFeatureView(
-        summary
-          ? { starts, ends, scores, ...summary, isSummary: true }
-          : { starts, ends, scores, isSummary: false },
-        this.getConf('source'),
-        region.refName,
-      )
-      for (let i = 0; i < view.length; i++) {
-        observer.next(new BigWigFeature(view, i))
+      const table = await this.getFeatureTable(region, opts)
+      for (let i = 0; i < table.length; i++) {
+        observer.next(table.row(i))
       }
       observer.complete()
     }, signal)
   }
 
   override async getFeatureTable(region: Region, opts: WiggleOptions = {}) {
-    return bigWigFeatureTable(
-      await this.regionArrays(region, opts),
-      this.getConf('source'),
-      region.refName,
-    )
+    const [rows] = await this.getFeatureArrays([region], opts)
+    return bigWigFeatureTable(rows!, this.getConf('source'), region.refName)
   }
 
   private basesPerSpan({ bpPerPx = 0, resolution = 1 }: WiggleOptions) {
@@ -161,11 +148,6 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
       minBpPerPx: lo * resolution,
       maxBpPerPx: hi * resolution,
     }
-  }
-
-  private async regionArrays(region: Region, opts: WiggleOptions) {
-    const [arrays] = await this.getFeatureArrays([region], opts)
-    return arrays!
   }
 
   // One bbi pass over all regions, coalescing adjacent on-disk blocks across

@@ -11,8 +11,7 @@ function lane(values: NumberLane): Column {
 }
 
 /**
- * Scored rows as a table whose ids and hover JSON are `BigWigFeature`'s. A raw
- * record's min and max lanes hold its score, as a `BigWigFeature`'s do.
+ * Scored rows as a table. A raw record's min and max lanes hold its score.
  */
 export function wiggleRowsTable(
   rows: SummarizedRows,

@@ -352,8 +352,8 @@ async function bigwigFixture(): Promise<SourceColumns[]> {
   )
   const one = section!
   const count = one.count * tiles
-  const starts = new Int32Array(count)
-  const ends = new Int32Array(count)
+  const starts = new Uint32Array(count)
+  const ends = new Uint32Array(count)
   const scores = new Float32Array(count)
   for (let t = 0; t < tiles; t++) {
     const shift = t * length
@@ -377,8 +377,8 @@ async function bigwigFixture(): Promise<SourceColumns[]> {
 }
 
 function syntheticSource(name: string, n: number, phase: number) {
-  const starts = new Int32Array(n)
-  const ends = new Int32Array(n)
+  const starts = new Uint32Array(n)
+  const ends = new Uint32Array(n)
   const scores = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     starts[i] = i * 3
@@ -408,8 +408,8 @@ function multiFixture(): SourceColumns[] {
   )
   const out: SourceColumns[] = []
   for (let s = 0; s < sources; s++) {
-    const starts = new Int32Array(rows)
-    const ends = new Int32Array(rows)
+    const starts = new Uint32Array(rows)
+    const ends = new Uint32Array(rows)
     const scores = new Float32Array(rows)
     for (let i = 0; i < rows; i++) {
       starts[i] = i * 34

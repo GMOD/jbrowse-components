@@ -31,8 +31,8 @@ const normalizeScore = (
 describe('processFeaturesFromArrays', () => {
   test('keeps both infinities, whose sum is NaN though neither score is', () => {
     const out = processFeaturesFromArrays({
-      starts: new Int32Array([0, 10]),
-      ends: new Int32Array([10, 20]),
+      starts: new Uint32Array([0, 10]),
+      ends: new Uint32Array([10, 20]),
       scores: new Float32Array([Infinity, -Infinity]),
       count: 2,
     })
@@ -41,8 +41,8 @@ describe('processFeaturesFromArrays', () => {
 
   test('drops a NaN score with its position and its summary band', () => {
     const out = processFeaturesFromArrays({
-      starts: new Int32Array([0, 10, 20]),
-      ends: new Int32Array([10, 20, 30]),
+      starts: new Uint32Array([0, 10, 20]),
+      ends: new Uint32Array([10, 20, 30]),
       scores: new Float32Array([1, Number.NaN, -2]),
       summary: {
         minScores: new Float32Array([0, Number.NaN, -3]),
@@ -58,8 +58,8 @@ describe('processFeaturesFromArrays', () => {
   })
 
   test('produces same output as featuresToRaw + processFeaturesFromArrays for basic features', () => {
-    const starts = new Int32Array([100, 200, 300])
-    const ends = new Int32Array([200, 300, 400])
+    const starts = new Uint32Array([100, 200, 300])
+    const ends = new Uint32Array([200, 300, 400])
     const scores = new Float32Array([5, -3, 8])
     const fromArrays = processFeaturesFromArrays({
       starts,
@@ -84,8 +84,8 @@ describe('processFeaturesFromArrays', () => {
 
   test('handles summary features with min/max scores', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array([0, 100]),
-      ends: new Int32Array([100, 200]),
+      starts: new Uint32Array([0, 100]),
+      ends: new Uint32Array([100, 200]),
       scores: new Float32Array([5, 10]),
       summary: {
         minScores: new Float32Array([2, 7]),
@@ -102,8 +102,8 @@ describe('processFeaturesFromArrays', () => {
   // rather than just the values: a copy here would be a silent regression.
   test('min and max alias the scores where no feature is a summary', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array([0, 100]),
-      ends: new Int32Array([100, 200]),
+      starts: new Uint32Array([0, 100]),
+      ends: new Uint32Array([100, 200]),
       scores: new Float32Array([5, 10]),
       count: 2,
     })
@@ -115,8 +115,8 @@ describe('processFeaturesFromArrays', () => {
 
   test('summary arrays are materialized separately from the scores', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array([0]),
-      ends: new Int32Array([100]),
+      starts: new Uint32Array([0]),
+      ends: new Uint32Array([100]),
       scores: new Float32Array([5]),
       summary: {
         minScores: new Float32Array([2]),
@@ -135,8 +135,8 @@ describe('processFeaturesFromArrays', () => {
   // postMessage, per source per region.
   test('summary arrays that never diverge alias the scores', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array([0, 100]),
-      ends: new Int32Array([100, 200]),
+      starts: new Uint32Array([0, 100]),
+      ends: new Uint32Array([100, 200]),
       scores: new Float32Array([5, 10]),
       summary: {
         minScores: new Float32Array([5, 10]),
@@ -300,8 +300,8 @@ describe('processFeaturesFromArrays', () => {
 
   test('empty input produces empty arrays', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array(0),
-      ends: new Int32Array(0),
+      starts: new Uint32Array(0),
+      ends: new Uint32Array(0),
       scores: new Float32Array(0),
       count: 0,
     })
@@ -311,8 +311,8 @@ describe('processFeaturesFromArrays', () => {
 
   test('stores absolute positions', () => {
     const result = processFeaturesFromArrays({
-      starts: new Int32Array([50]),
-      ends: new Int32Array([100]),
+      starts: new Uint32Array([50]),
+      ends: new Uint32Array([100]),
       scores: new Float32Array([5]),
       count: 1,
     })

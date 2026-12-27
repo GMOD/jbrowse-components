@@ -892,8 +892,8 @@ describe('MultiWiggleAdapter.getMultiSourceFeatureArraysMulti', () => {
 
   function makeRaw(score: number) {
     return {
-      starts: new Int32Array([10]),
-      ends: new Int32Array([20]),
+      starts: new Uint32Array([10]),
+      ends: new Uint32Array([20]),
       scores: new Float32Array([score]),
       count: 1,
     }
@@ -1031,8 +1031,8 @@ describe('MultiWiggleAdapter.getMultiSourceFeatureArraysMulti', () => {
   it('returns raw arrays unchanged — bicolor split happens at the executor', async () => {
     const fast = jest.fn().mockResolvedValue([
       {
-        starts: new Int32Array([0, 10]),
-        ends: new Int32Array([5, 15]),
+        starts: new Uint32Array([0, 10]),
+        ends: new Uint32Array([5, 15]),
         scores: new Float32Array([3, -2]),
         count: 2,
       },
@@ -1180,8 +1180,8 @@ describe('MultiWiggleAdapter.getMultiSourceFeatureArraysMulti concurrency', () =
             inFlight--
             return [
               {
-                starts: new Int32Array(1),
-                ends: new Int32Array(1),
+                starts: new Uint32Array(1),
+                ends: new Uint32Array(1),
                 scores: new Float32Array(1),
                 count: 1,
               },
@@ -1325,8 +1325,8 @@ describe('MultiWiggleAdapter with samplesTsvLocation', () => {
   function adapterWithTsv() {
     const getFeatureArrays = jest.fn().mockResolvedValue([
       {
-        starts: new Int32Array(0),
-        ends: new Int32Array(0),
+        starts: new Uint32Array(0),
+        ends: new Uint32Array(0),
         scores: new Float32Array(0),
         count: 0,
       },

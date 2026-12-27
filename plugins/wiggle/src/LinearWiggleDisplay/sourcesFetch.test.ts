@@ -20,8 +20,8 @@ function makeEmptyWiggleData(): WiggleDataResult[] {
 // are irrelevant to source-list accumulation, so they stay empty).
 function makeMultiWiggleData(names: string[]): WiggleDataResult {
   const empty = processFeaturesFromArrays({
-    starts: new Int32Array(0),
-    ends: new Int32Array(0),
+    starts: new Uint32Array(0),
+    ends: new Uint32Array(0),
     scores: new Float32Array(0),
     count: 0,
   })

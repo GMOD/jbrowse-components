@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { BigWig } from '@gmod/bbi'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
@@ -66,34 +67,61 @@ describe('adapter can fetch features from volvox.bw', () => {
     expect(featuresJsonArray.slice(1000, 1010)).toMatchSnapshot()
   })
   it.each([
+    ['raw records', {}, false],
+    ['a summary tier', { bpPerPx: 1000, resolution: 1 }, true],
+    ['a synthetic tier', { bpPerPx: 5, resolution: 1 }, true],
+  ])('answers features over %s', async (_, opts, summary) => {
+    const region = {
+      refName: 'ctgA',
+      start: 0,
+      end: 40000,
+      assemblyName: 'volvox',
+    }
+    const features = await adapter.getFeaturesArray(region, opts)
+    const [rows] = await adapter.getFeatureArrays([region], opts)
+    expect(features.length).toBeGreaterThan(0)
+    expect(features).toHaveLength(rows!.count)
+    const first = features[0]!.toJSON()
+    expect(first).toMatchObject({
+      start: rows!.starts[0],
+      end: rows!.ends[0],
+      score: rows!.scores[0],
+      uniqueId: features[0]!.id(),
+      summary,
+    })
+    expect(first.minScore).toBeLessThanOrEqual(rows!.scores[0]!)
+  })
+
+  // bbi packs positions as Int32, which wrap there
+  it.each([
     ['raw records', {}],
-    ['a summary tier', { bpPerPx: 1000, resolution: 1 }],
     ['a synthetic tier', { bpPerPx: 5, resolution: 1 }],
-  ])(
-    'answers a table whose rows are its features, over %s',
-    async (_, opts) => {
-      const region = {
-        refName: 'ctgA',
-        start: 0,
-        end: 40000,
-        assemblyName: 'volvox',
-      }
-      const features = await adapter.getFeaturesArray(region, opts)
-      const table = await adapter.getFeatureTable(region, opts)
-      expect(table.length).toBe(features.length)
-      expect(features.length).toBeGreaterThan(0)
-      const summary = features[0]!.get('summary')
-      expect(summary).toBe('bpPerPx' in opts)
-      features.forEach((f, i) => {
-        const row = table.row(i)
-        expect(row.id()).toBe(f.id())
-        expect(row.toJSON()).toEqual(f.toJSON())
-        for (const field of ['start', 'end', 'score', 'minScore', 'summary']) {
-          expect(row.get(field)).toBe(f.get(field))
-        }
-      })
-    },
-  )
+  ])('keeps positions past 2^31 positive, over %s', async (_, opts) => {
+    const start = 2_200_000_000
+    await adapter.getReductionLevels()
+    const read = jest
+      .spyOn(BigWig.prototype, 'getFeaturesAsArraysMulti')
+      .mockResolvedValue({
+        starts: Int32Array.of(start),
+        ends: Int32Array.of(start + 100),
+        scores: Float32Array.of(5),
+        regionOffsets: [0, 1],
+        isSummary: false,
+      } as never)
+    const region = {
+      refName: 'ctgA',
+      start: start - 1000,
+      end: start + 1000,
+      assemblyName: 'volvox',
+    }
+    const [feature] = await adapter.getFeaturesArray(region, opts)
+    const [rows] = await adapter.getFeatureArrays([region], opts)
+    read.mockRestore()
+    expect(feature!.get('start')).toBe(start)
+    expect(feature!.get('end')).toBe(start + 100)
+    expect(rows!.starts[0]).toBe(start)
+    expect(rows!.ends[0]).toBe(start + 100)
+  })
   it('getFeatureArrays returns one result per region at base resolution', async () => {
     const regions = [
       { refName: 'ctgA', start: 0, end: 10000, assemblyName: 'volvox' },

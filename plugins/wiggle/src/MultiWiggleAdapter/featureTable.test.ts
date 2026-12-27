@@ -122,8 +122,8 @@ describe('MultiWiggleAdapter.getFeatureTable over arrays', () => {
     summary?: { min: number[]; max: number[] },
   ): RawFeatureArrays {
     return {
-      starts: Int32Array.from(starts),
-      ends: Int32Array.from(starts, s => s + 10),
+      starts: Uint32Array.from(starts),
+      ends: Uint32Array.from(starts, s => s + 10),
       scores: Float32Array.from(scores),
       summary: summary && {
         minScores: Float32Array.from(summary.min),
