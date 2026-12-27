@@ -22,6 +22,7 @@ jest.mock('@jbrowse/core/util', () => ({
   getSession: () => ({
     assemblyManager: {
       get: () => ({
+        initialized: true,
         isValidRefName: (refName: string) => refName.startsWith('ctg'),
       }),
     },

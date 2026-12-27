@@ -1,6 +1,7 @@
 import BaseCard from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard'
 import { ActionLink } from '@jbrowse/core/ui'
 import { SimpleFeature, getSession } from '@jbrowse/core/util'
+import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import {
   SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
@@ -10,6 +11,7 @@ import {
   linearGenomeViewOf,
   makeFindJunctionsNear,
   navToLoc,
+  placesBothEnds,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -59,7 +61,11 @@ const LaunchBreakpointSplitViewPanel = observer(
     feature: SimpleFeatureSerialized
   }) {
     const assemblyName = getAssemblyName(model.view)
-    return assemblyName ? (
+    const record = new SimpleFeature(feature)
+    const ends = junctionEnds(record)
+    return assemblyName &&
+      ends &&
+      placesBothEnds(getSession(model), assemblyName, ends) ? (
       <ActionLink
         onClick={() => {
           const { track, trackId } = model
@@ -76,7 +82,7 @@ const LaunchBreakpointSplitViewPanel = observer(
             session: getSession(model),
             view,
             assemblyName,
-            feature: new SimpleFeature(feature),
+            feature: record,
             findJunctionsNear: track
               ? makeFindJunctionsNear(track, assemblyName)
               : undefined,

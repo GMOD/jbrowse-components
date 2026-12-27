@@ -21,10 +21,18 @@ jest.mock('@jbrowse/sv-core', () => ({
   linearGenomeViewOf: () => undefined,
   makeFindJunctionsNear: () => () => Promise.resolve([]),
   navToLoc: jest.fn(),
+  placesBothEnds: jest.requireActual('@jbrowse/sv-core').placesBothEnds,
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
-  getSession: () => ({}),
+  getSession: () => ({
+    assemblyManager: {
+      get: () => ({
+        initialized: true,
+        isValidRefName: (refName: string) => refName.startsWith('ctg'),
+      }),
+    },
+  }),
 }))
 
 function widgetOnTrack() {
@@ -119,4 +127,16 @@ test('a record with no linear view to copy tracks from opens its own track', () 
   const args = jest.mocked(launchBreakpointSplitView).mock.lastCall![0]
   expect(args.defaultTrackIds).toEqual(['calls'])
   expect(args.stableViewId).toBe(`${root.widget.id}_calls`)
+})
+
+test('a mate on a contig the assembly lacks offers no split view', () => {
+  const root = widgetOnTrack()
+  const { queryByText } = render(
+    <LaunchBreakendPanel
+      model={root.widget}
+      feature={{ ...record, ALT: ['N[hs37d5:500['] }}
+      locStrings={['hs37d5:500']}
+    />,
+  )
+  expect(queryByText(SHOW_BOTH_BREAKENDS)).toBeNull()
 })

@@ -16,6 +16,7 @@ jest.mock('@jbrowse/sv-core', () => ({
 const session = {
   assemblyManager: {
     get: () => ({
+      initialized: true,
       isValidRefName: (refName: string) => refName.startsWith('chr'),
     }),
   },
