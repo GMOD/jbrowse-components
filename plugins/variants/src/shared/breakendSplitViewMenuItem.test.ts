@@ -53,7 +53,7 @@ function displayShowing(
     .volatile(() => ({
       adapterConfig: {},
       filters: [],
-      junctionRecords: [junctionRecordOf(record) ?? []].flat(),
+      cellData: { junctions: [junctionRecordOf(record) ?? []].flat() },
     }))
     .actions(() => ({ fetchFullRecord }))
     .create()

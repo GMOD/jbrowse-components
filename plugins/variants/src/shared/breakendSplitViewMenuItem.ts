@@ -25,13 +25,16 @@ import {
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
-import type { JunctionSource } from '@jbrowse/core/util/svAlt'
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // What launching the dialog needs from the display it was invoked on.
 // `IStateTreeNode`, never `IAnyStateTreeNode` — the latter resolves to `any` and
 // silently stops checking `adapterConfig`.
-interface BreakendLaunchSelf extends IStateTreeNode, JunctionSource {
+interface BreakendLaunchSelf extends IStateTreeNode {
+  // every fetched record naming another end, those in a hidden section included,
+  // since a genotype cell of one can still be clicked
+  cellData?: { junctions: readonly JunctionRecord[] }
   // what `makeFindJunctionsNear` queries to continue a chain past this record,
   // through the record predicates the display's own fetch sends
   adapterConfig: Record<string, unknown>
@@ -46,7 +49,7 @@ interface BreakendLaunchSelf extends IStateTreeNode, JunctionSource {
  * clicked one names.
  *
  * Offered on a record that names another end, whatever its type. The display's
- * `junctionRecords` answers, since the click's own record carries no INFO, where
+ * fetched junctions answer, since the click's own record carries no INFO, where
  * a `<TRA>` or `<DEL>` names its other end. A deletion, duplication or inversion
  * inside one chromosome has to be as long as the details panel asks.
  */
@@ -54,7 +57,7 @@ export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
   feature: Feature,
 ): MenuItem[] {
-  const junction = self.junctionRecords.find(r => r.id === feature.id())
+  const junction = self.cellData?.junctions.find(r => r.id === feature.id())
   const assemblyName = getAssemblyName(containingLgv(self))
   const type = feature.get('type') ?? ''
   const spansBothEnds =
