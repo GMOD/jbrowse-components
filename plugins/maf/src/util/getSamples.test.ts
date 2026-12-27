@@ -23,20 +23,6 @@ describe('getSamplesFromConfig sample-set resolution', () => {
   })
 })
 
-test('says which of the samples slot the guide tree leaves out', async () => {
-  const { samples, warnings } = await getSamplesFromConfig(
-    {
-      uri: `data:text/plain,${encodeURIComponent('((hg38,mm10),panTro6);')}`,
-      locationType: 'UriLocation',
-    },
-    ['hg38', 'mm39', 'panTro6', { id: 'rn7' }],
-  )
-  expect(samples.map(s => s.name)).toEqual(['hg38', 'mm10', 'panTro6'])
-  expect(warnings).toEqual([
-    '2 of the 4 species in the samples slot are not in the guide tree, which sets the rows, and are not shown: mm39,rn7',
-  ])
-})
-
 describe('getSamplesFromConfig with samplesTsvLocation', () => {
   const local = (file: string) => ({
     localPath: require.resolve(file),

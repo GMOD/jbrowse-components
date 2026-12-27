@@ -230,8 +230,7 @@ export default function stateModelFactory(
           speciesListed: false,
           /**
            * #volatile
-           * What the adapter's samples slot, its table and its guide tree
-           * disagree about.
+           * What the adapter's samples table disagreed with its species about.
            */
           sampleWarnings: [],
           /**
@@ -484,7 +483,7 @@ export default function stateModelFactory(
           },
           /**
            * #getter
-           * What the samples slot, its table and the guide tree disagree about,
+           * What the samples table disagreed with the track's samples about,
            * that no region on screen aligns a listed species, `rowNotices`: a
            * `rows.kept` naming no row, or naming species the config does not
            * list, the bands left alone on the summary tier, which draws

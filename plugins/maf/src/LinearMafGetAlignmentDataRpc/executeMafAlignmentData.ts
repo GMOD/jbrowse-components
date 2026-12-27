@@ -35,7 +35,7 @@ export interface LinearMafGetAlignmentDataResult {
    * has (see `setSamples`).
    */
   samplesCanonical: boolean
-  /** What the samples slot, its table and the guide tree disagree about. */
+  /** What the samples table disagreed with the track's samples about. */
   sampleWarnings: string[]
   regionData: MafWireRegionData
   /**
