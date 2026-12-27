@@ -242,6 +242,20 @@ Haplotype walks
   file held a 3.6 Mb deletion in NA18879#1 at chr16:30.31-33.91 Mb, which is a
   gap in that assembly; this one has no row for it.
 
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.moved-copies.v1.bed.gz
+                                                        199,806 bytes
+
+  Stretches of GRCh38 that the graph has some haplotypes skip although their
+  own contigs have them near by, turned round or further on, each with the
+  names of those haplotypes: 67,188 names at 3,110 stretches. Read from the
+  walks alone, each of them looks like a deletion. A viewer that reads this
+  list beside the walk file above says that the haplotype skips the stretch.
+  Haplotypes of which it can't be told, such as at a gap in the assembly, are
+  named too. Made on 2026-12-27 from the walk file and HPRC's assemblies, with
+  the scripts in GMOD/jb2hubs website/pangenome-config/movedCopies/.
+  GMOD/gfa-to-tabix docs/moved-copies.md describes the format. The list has no
+  index: a reader takes it whole.
+
   hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz           1,580,961,534 bytes
   hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz.idx               8,149
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz             1,784,716,865
