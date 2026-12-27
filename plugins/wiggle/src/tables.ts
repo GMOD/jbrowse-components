@@ -29,13 +29,13 @@ import {
   resolveRenderState,
   resolveSymlogConstant,
 } from '@jbrowse/wiggle-core'
+import { matrixScale } from '@jbrowse/wiggle-core/normalize'
 import { runInAction } from 'mobx'
 
 import BigWigAdapterF from './BigWigAdapter/index.ts'
 import MultiWiggleAdapterF from './MultiWiggleAdapter/index.ts'
 import { executeRenderMultiWiggleData } from './RenderMultiWiggleDataRPC/executeRenderMultiWiggleData.ts'
 import { getScoreMatrix } from './WiggleRPC/getScoreMatrix.ts'
-import { matrixScale } from './WiggleRPC/matrixScale.ts'
 import { buildSourceRenderData } from './shared/buildSourceRenderData.ts'
 import { makeRowFadeFn } from './shared/getDensityColor.ts'
 import { scoreRampFill } from './shared/scoreRampScale.ts'

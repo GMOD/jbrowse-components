@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@jbrowse/core/util/hooks'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
+import { matrixScale } from '@jbrowse/wiggle-core/normalize'
 
-import { matrixScale } from '../../WiggleRPC/matrixScale.ts'
 import { parseSamplesPerPixel } from './parseSamplesPerPixel.ts'
 
 import type { ReducedModel } from '../clusterModelTypes.ts'

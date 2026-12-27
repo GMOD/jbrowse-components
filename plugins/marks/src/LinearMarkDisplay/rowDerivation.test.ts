@@ -6,9 +6,10 @@ import {
   menuSubItems,
 } from '@jbrowse/display-test-utils'
 import { rowSlot } from '@jbrowse/render-core/marks'
+import { SCALE_TYPE_LOG } from '@jbrowse/wiggle-core/normalize'
 import { waitFor } from '@testing-library/react'
 
-import { runMarkClustering } from './runMarkClustering.ts'
+import { markRowMatrixArgs, runMarkClustering } from './runMarkClustering.ts'
 import {
   REGION,
   createLoadedDisplay,
@@ -208,6 +209,20 @@ test('a cluster run landing after a reorder still names the rows it clustered', 
   display.setRowOrder([s10!, s2!, mom!, dad!])
   await run
   expect(display.rowSort).toEqual(wanted)
+})
+
+test('a log axis goes with the values a cluster run compares', async () => {
+  const display = loaded({ rows: 'source' })
+  const { signal } = new AbortController()
+  expect((await markRowMatrixArgs(display, [REGION], signal)).scale).toBe(
+    undefined,
+  )
+  display.setScaleType('log')
+  const { scale } = await markRowMatrixArgs(display, [REGION], signal)
+  expect(scale).toMatchObject({
+    scaleType: SCALE_TYPE_LOG,
+    domain: display.domain,
+  })
 })
 
 test('a cluster run landing after rows.field moved on writes nothing over the new rows', async () => {

@@ -3,6 +3,7 @@ import {
   applyClusterRun,
   clusterProvenanceFromRegions,
 } from '@jbrowse/tree-sidebar'
+import { matrixScale } from '@jbrowse/wiggle-core/normalize'
 
 import { hiddenEntriesOf } from './keyHides.ts'
 
@@ -21,6 +22,7 @@ import type {
   Row,
   RpcMethodCaller,
 } from '@jbrowse/tree-sidebar'
+import type { ScaleType } from '@jbrowse/wiggle-core'
 
 export interface MarkClusterModel extends ClusterRunModel<Row> {
   shownRows: Row[]
@@ -32,6 +34,9 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
   layerRequests: LayerRequest[]
   markColors: ColorSource[]
   host: { width: number }
+  scaleType: ScaleType
+  domain: [number, number] | undefined
+  symlogConstant: number
   rpcProps: () => { transform: TransformStep[]; facet?: FacetSpec }
   adapterOptions: object | undefined
   resolveAdapterOptions: (
@@ -77,6 +82,7 @@ export async function markRowMatrixArgs(
     bpPerPx: span / (model.host.width || 1),
     layer,
     compare: rowCompare.by,
+    scale: rowCompare.by === 'y' ? matrixScale(model) : undefined,
     hidden: hiddenEntriesOf(model.markColors[rowCompare.mark]),
     ...(model.clusterPartition ? { partition: model.clusterPartition } : {}),
     ...(options
@@ -119,6 +125,7 @@ export async function runMarkClustering({
       args.compare === 'y'
         ? { name: 'y', value: String(args.layer.encoding.y ?? '') }
         : { name: 'compared on', value: model.rowCompareLabel },
+      ...(args.scale ? [{ name: 'scale', value: model.scaleType }] : []),
     ]),
     matrix: async () => {
       const result = await rpcManager.call(sessionId, 'MarkClusterRows', {

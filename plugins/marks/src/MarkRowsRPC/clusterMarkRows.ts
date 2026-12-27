@@ -1,4 +1,7 @@
-import { clusterMatrix } from '@jbrowse/tree-sidebar/clusterMatrix'
+import {
+  clusterMatrix,
+  imputeMissingToSiteMean,
+} from '@jbrowse/tree-sidebar/clusterMatrix'
 
 import { collectMarkRowMatrix } from './collectMarkRowMatrix.ts'
 
@@ -14,7 +17,9 @@ export async function clusterMarkRows({
   args: MarkRowMatrixArgs & RpcCallContext
 }) {
   return clusterMatrix({
-    data: await collectMarkRowMatrix({ pluginManager, args }),
+    data: imputeMissingToSiteMean(
+      await collectMarkRowMatrix({ pluginManager, args }),
+    ),
     partition: args.partition,
     statusCallback: args.statusCallback,
     signal: args.signal,

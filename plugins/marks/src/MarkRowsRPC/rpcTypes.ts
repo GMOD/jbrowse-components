@@ -4,6 +4,7 @@ import type {
   LayerRequest,
   TransformStep,
 } from '@jbrowse/core/util/markEncoding'
+import type { MatrixScale } from '@jbrowse/wiggle-core/normalize'
 
 // No `byteLimit`: the gate stops an incidental viewport fetch, and clustering
 // is asked for by name over a locus the reader chose.
@@ -24,6 +25,8 @@ export interface MarkRowMatrixArgs {
   // the mark whose instances fill each row, and what of them
   layer: LayerRequest
   compare: RowCompareBy
+  // a log or symlog y axis, which `y` values are placed up
+  scale?: MatrixScale
   hidden?: readonly (string | number)[]
   // the rows of each band, which cluster apart
   partition?: string[][]

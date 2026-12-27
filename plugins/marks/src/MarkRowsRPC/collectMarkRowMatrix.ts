@@ -8,6 +8,7 @@ import {
   columnMeans,
   columnSegments,
 } from '@jbrowse/tree-sidebar/binColumns'
+import { toAxisSpace } from '@jbrowse/wiggle-core/normalize'
 
 import { shownByKey } from '../LinearMarkDisplay/keyHides.ts'
 import {
@@ -24,6 +25,7 @@ import type {
   EncodedChannels,
   FacetSection,
 } from '@jbrowse/core/util/markEncoding'
+import type { MatrixScale } from '@jbrowse/wiggle-core/normalize'
 
 /** Where each split row's matrix row starts in the flat matrix, -1 for none asked. */
 function rowOffsets(
@@ -56,6 +58,8 @@ function valueMatrix(
   rows: readonly string[],
   encodedRegions: readonly EncodedRegion[],
   lane: 'y' | 'colorValue',
+  empty: number,
+  scale: MatrixScale | undefined,
 ) {
   const { segments, width } = columnSegments(regions, bpPerPx)
   const matrixRowOf = new Map(rows.map((name, r) => [name, r]))
@@ -75,10 +79,14 @@ function valueMatrix(
     }
   }
   return new Map(
-    rows.map((name, r) => [
-      name,
-      columnMeans(sums, counts, r * width, new Float32Array(width)),
-    ]),
+    rows.map((name, r) => {
+      const row = new Float32Array(width)
+      columnMeans(sums, counts, r * width, row, empty)
+      if (scale) {
+        toAxisSpace(row, scale)
+      }
+      return [name, row]
+    }),
   )
 }
 
@@ -157,6 +165,7 @@ export async function collectMarkRowMatrix({
     bpPerPx,
     layer,
     compare,
+    scale,
     hidden = [],
     regionOpts,
     signal,
@@ -211,7 +220,22 @@ export async function collectMarkRowMatrix({
       sections: sections ?? [],
     }
   })
+  // Where the steps count features, a column none covers holds 0 of them;
+  // elsewhere it holds nothing, which the clustering run imputes.
+  const counted = [...transform, ...(layer.transform ?? [])].some(
+    step =>
+      step.type === 'coverage' ||
+      (step.type === 'aggregate' && step.ops.some(({ op }) => op === 'count')),
+  )
   return compare === 'y' || compare === 'colorValue'
-    ? valueMatrix(regions, bpPerPx, rows, encodedRegions, compare)
+    ? valueMatrix(
+        regions,
+        bpPerPx,
+        rows,
+        encodedRegions,
+        compare,
+        counted ? 0 : Number.NaN,
+        scale,
+      )
     : categoryMatrix(regions, bpPerPx, rows, encodedRegions)
 }

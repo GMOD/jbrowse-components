@@ -3,6 +3,7 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import { asTable } from '@jbrowse/core/util/featureTable'
 import * as transforms from '@jbrowse/core/util/featureTransforms'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { SCALE_TYPE_LOG } from '@jbrowse/wiggle-core/normalize'
 
 import { clusterMarkRows } from './clusterMarkRows.ts'
 import { collectMarkRowMatrix } from './collectMarkRowMatrix.ts'
@@ -13,6 +14,7 @@ import type { Region } from '@jbrowse/core/util'
 jest.mock('@jbrowse/core/data_adapters/getFeatureAdapter')
 
 const pluginManager = new PluginManager()
+const N = Number.NaN
 
 function region(start: number, end: number, refName = 'ctgA'): Region {
   return { refName, start, end, assemblyName: 'volvox' }
@@ -71,8 +73,8 @@ test('each row averages the instances split into it, over the columns each cover
   ])
   expect(await matrix({})).toEqual({
     a: [3, 3, 2, 2],
-    b: [0, 1, 0, 0],
-    c: [0, 0, 0, 0],
+    b: [N, 1, N, N],
+    c: [N, N, N, N],
   })
   expect(getFeatureTable).toHaveBeenCalledWith(
     region(0, 10),
@@ -94,8 +96,8 @@ test('the rows keep the order asked, and each region takes its own columns', asy
     }),
   })
   expect([...rows.keys()]).toEqual(['z', 'a'])
-  expect([...rows.get('z')!]).toEqual([1, 0, 0, 0])
-  expect([...rows.get('a')!]).toEqual([0, 0, 0, 5])
+  expect([...rows.get('z')!]).toEqual([1, N, N, N])
+  expect([...rows.get('a')!]).toEqual([N, N, N, 5])
 })
 
 test("the layer's own steps run over each row's features alone", async () => {
@@ -117,6 +119,62 @@ test("the layer's own steps run over each row's features alone", async () => {
       },
     }),
   ).toEqual({ a: [2], b: [1] })
+})
+
+test.each([
+  ['count', { type: 'aggregate' as const, ops: [{ op: 'count' as const }] }],
+  ['coverage', { type: 'coverage' as const }],
+])('a column no feature falls in holds 0 where y is a %s', async (y, step) => {
+  stubAdapter([feats([{ source: 'a', start: 0, end: 5 }])])
+  expect(
+    await matrix({
+      rows: ['a', 'b'],
+      bpPerPx: 5,
+      layer: { encoding: { y }, lanes: [], transform: [step] },
+    }),
+  ).toEqual({ a: [1, 0], b: [0, 0] })
+})
+
+test('a sparse row clusters by what it measured, not by its gaps', async () => {
+  const calls = (source: string, starts: number[], score: number) =>
+    starts.map(start => ({ source, start, end: start + 1, score }))
+  const cpgs = [0, 10, 20, 30, 40]
+  stubAdapter([
+    feats([
+      ...calls('high', cpgs, 0.9),
+      ...calls('sparse', [0, 10], 0.9),
+      ...calls('low', cpgs, 0.1),
+    ]),
+  ])
+  const { tree } = await clusterMarkRows({
+    pluginManager,
+    args: args({
+      regions: [region(0, 50)],
+      rows: ['high', 'sparse', 'low'],
+      bpPerPx: 10,
+    }),
+  })
+  expect(tree).toMatch(/\((high|sparse):[\d.]+,(high|sparse):[\d.]+\)/)
+})
+
+test('each value sits where a log axis draws it', async () => {
+  stubAdapter([
+    feats([
+      { source: 'a', start: 0, end: 5, score: 10 },
+      { source: 'a', start: 5, end: 10, score: 100 },
+    ]),
+  ])
+  expect(
+    await matrix({
+      rows: ['a'],
+      bpPerPx: 5,
+      scale: {
+        scaleType: SCALE_TYPE_LOG,
+        domain: [1, 100],
+        symlogConstant: 1,
+      },
+    }),
+  ).toEqual({ a: [0.5, 1] })
 })
 
 // A bedMethyl's CpGs are 1 bp, far narrower than a column at any window worth
@@ -144,7 +202,7 @@ test('1 bp calls cluster on their values in a window of wide columns', async () 
     ]),
   ])
   const rows = await matrix(window)
-  expect(rows.early1!.filter(v => v !== 0)).toHaveLength(200)
+  expect(rows.early1!.filter(v => !Number.isNaN(v))).toHaveLength(200)
   expect(rows.early1![0]).toBe(90)
   expect(rows.late2!.at(-5)).toBe(95)
 
@@ -275,7 +333,7 @@ test("a span's ramped numbers average into the columns, a missing value skipped"
       },
       compare: 'colorValue',
     }),
-  ).toEqual({ a: [3, 4], b: [0, 0] })
+  ).toEqual({ a: [3, 4], b: [N, N] })
 })
 
 test('where two spans in one row meet, the later one takes the column', async () => {
@@ -345,5 +403,5 @@ test('a bar in a hidden category adds nothing to its row', async () => {
       },
       hidden: ['Quies'],
     }),
-  ).toEqual({ a: [5, 5], b: [0, 0] })
+  ).toEqual({ a: [5, 5], b: [N, N] })
 })
