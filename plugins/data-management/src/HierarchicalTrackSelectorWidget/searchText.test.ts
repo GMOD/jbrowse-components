@@ -2,6 +2,7 @@ import { getSession } from '@jbrowse/core/util'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 import { trackTableModelFactory } from '../TrackTable/trackTableModel.ts'
+import { buildTrackSearchText } from '../shared/searchText.ts'
 import { matchHint } from './util.ts'
 
 import type { HierarchicalTrackSelectorModel } from './model.ts'
@@ -213,4 +214,10 @@ test('both selectors agree on markup and case normalization', () => {
     const tableIds = table.rows.map(r => r.id).toSorted()
     expect(treeMatches(model, query)).toEqual(tableIds)
   }
+})
+
+test('a < in one field and a > in a later one hide nothing between them', () => {
+  expect(
+    buildTrackSearchText(['Indels <50bp', 'K562 liver', 'QUAL >20']),
+  ).toContain('k562')
 })

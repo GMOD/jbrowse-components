@@ -12,9 +12,10 @@ import { buildSearchText } from '@jbrowse/core/util/searchText'
  * table's search box so a query means the same everywhere.
  */
 export function buildTrackSearchText(fields: unknown[]) {
-  return buildSearchText([
-    coarseStripHTML(
-      fields.filter(f => f !== undefined && f !== null).join('\n'),
-    ),
-  ])
+  // each on its own, so a `<` in one and a `>` in a later one are no tag
+  return buildSearchText(
+    fields
+      .filter(f => f !== undefined && f !== null)
+      .map(f => coarseStripHTML(String(f))),
+  )
 }
