@@ -27,7 +27,7 @@ export interface MateDiscoveryHost extends AssemblyHost {
 
 export type MateDiscovery = (
   signal: AbortSignal | undefined,
-  statusCallback: StatusCallback,
+  statusCallback: StatusCallback | undefined,
 ) => Promise<MateDiscoveryResult>
 
 // Which assemblies a region aligns to, and on which alignment each.

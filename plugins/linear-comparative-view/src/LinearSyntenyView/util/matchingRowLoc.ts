@@ -59,7 +59,7 @@ export async function matchingRowLoc({
     track,
     region,
     widthPx,
-  })(signal, () => {})
+  })(signal, undefined)
   const panel = mates.find(m =>
     isSameAssemblyName(m.assemblyName, assembly, session.assemblyManager),
   )

@@ -474,12 +474,10 @@ export default abstract class RpcMethodType<
       return thing
     }
 
-    // Skip renderingProps — it may contain circular references and never has
-    // FileHandleLocations or UriLocations inside. Own the rest of the tree (see
-    // ownArgs) so blob conversion and auth augmentation mutate owned data, never
-    // the read-only config snapshots that flow in through readConfObject.
-    const { renderingProps, ...rest } = thing
-    const owned = ownArgs(rest) as Record<string, unknown>
+    // Own the tree (see ownArgs) so blob conversion and auth augmentation mutate
+    // owned data, never the read-only config snapshots that flow in through
+    // readConfObject.
+    const owned = ownArgs(thing) as Record<string, unknown>
 
     const uris: UriLocation[] = []
     walkLocationObjects(owned, {
@@ -491,9 +489,6 @@ export default abstract class RpcMethodType<
       await this.serializeNewAuthArguments(uri)
     }
 
-    if ('renderingProps' in thing) {
-      owned.renderingProps = renderingProps
-    }
     return owned
   }
 }
