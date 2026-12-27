@@ -5,6 +5,7 @@ import {
 } from '@jbrowse/add-track-core'
 import { objectHash } from '@jbrowse/core/util'
 import {
+  generateProblemTrackConf,
   generateUnknownTrackConf,
   generateUnsupportedTrackConf,
 } from '@jbrowse/core/util/tracks'
@@ -113,25 +114,44 @@ function wiggleDisplays(jb1TrackConfig: Track, jb2TrackConfig: Jb2Track) {
 /**
  * `dataDir` is the data directory as `fetchJb1` resolved it: each file the
  * track names becomes a location of the same kind, so a local data directory
- * gives local files and a URL one keeps its internet account.
+ * gives local files and a URL one keeps its internet account. A track that
+ * cannot be converted is listed as an unsupported one, saying why.
  */
 export function convertTrackConfig(
   jb1TrackConfig: Track,
   dataDir: FileLocation,
 ): Jb2Track {
+  try {
+    return convertTrack(jb1TrackConfig, dataDir)
+  } catch (e) {
+    console.error(e)
+    return generateProblemTrackConf(
+      text(jb1TrackConfig.key) ?? text(jb1TrackConfig.label) ?? 'unnamed',
+      [],
+      'Unsupported',
+      `${e}`,
+    )
+  }
+}
+
+// a tracks.conf value that looks like a number is read as one
+function text(value: unknown) {
+  return value ? `${value}` : undefined
+}
+
+function convertTrack(jb1TrackConfig: Track, dataDir: FileLocation): Jb2Track {
   const jb2TrackConfig: Jb2Track = {
     trackId: objectHash(jb1TrackConfig),
-    name: jb1TrackConfig.key || jb1TrackConfig.label,
+    name: text(jb1TrackConfig.key) ?? text(jb1TrackConfig.label) ?? 'unnamed',
   }
 
-  const description =
-    jb1TrackConfig.metadata &&
-    (jb1TrackConfig.metadata.description || jb1TrackConfig.metadata.Description)
+  const { metadata } = jb1TrackConfig
+  const description = text(metadata?.description) ?? text(metadata?.Description)
   if (description) {
     jb2TrackConfig.description = description
   }
 
-  const category = jb1TrackConfig.category || jb1TrackConfig.metadata?.category
+  const category = text(jb1TrackConfig.category) ?? text(metadata?.category)
   jb2TrackConfig.category = category ? category.split(/\s*\/\s*/) : []
 
   const unsupported = (detail: string) =>

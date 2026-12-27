@@ -57,7 +57,7 @@ async function connect(tracks: unknown[]) {
     dataDirLocation: { uri: DATA_DIR, locationType: 'UriLocation' },
   })
   const instance = session.makeConnection(conf)
-  await instance.connect()
+  await when(() => !instance.loading)
   return instance
 }
 
@@ -99,6 +99,19 @@ test('a connection drops a JBrowse 1 sequence store', async () => {
   ])
   expect(instance.tracks).toHaveLength(1)
   expect(instance.tracks[0]!.type).toBe('FeatureTrack')
+})
+
+test('a track it cannot convert is listed as unsupported beside the others', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  const bigWig = 'JBrowse/Store/SeqFeature/BigWig'
+  const instance = await connect([
+    { label: 'broken', storeClass: 'JBrowse/Store/FromConfig', features: {} },
+    { label: 'y', storeClass: bigWig, urlTemplate: 'y.bw', category: 2019 },
+  ])
+  expect(instance.tracks.map(t => [t.name, t.category])).toEqual([
+    ['broken (Unsupported)', []],
+    ['y', ['2019']],
+  ])
 })
 
 test('a data directory it cannot read is reported and the connection breaks', async () => {

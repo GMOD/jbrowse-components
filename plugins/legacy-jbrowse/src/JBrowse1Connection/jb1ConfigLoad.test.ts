@@ -51,7 +51,7 @@ test('a data directory with no tracks.conf still loads', async () => {
 
 test('a data directory with neither file fails, naming both', async () => {
   await expect(fetchJb1(dataDir, pluginManager)).rejects.toThrow(
-    'could not read trackList.json or tracks.conf in https://example.com/data',
+    /could not read trackList.json or tracks.conf in https:\/\/example.com\/data: .*404/,
   )
 })
 
@@ -127,6 +127,130 @@ test('hoists a track config subobject, with the outer keys winning', async () =>
     key: 'Outer',
     urlTemplate: 'g.bam',
   })
+})
+
+test('merges the tracks of one label, the file read later winning', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    include: 'more.json',
+    tracks: [
+      {
+        label: 'genes',
+        key: 'Old',
+        urlTemplate: 'g.bam',
+        metadata: { category: 'A', description: 'kept' },
+      },
+    ],
+  })
+  files['https://example.com/data/more.json'] = JSON.stringify({
+    tracks: [{ label: 'genes', metadata: { category: 'B' } }],
+  })
+  files['https://example.com/data/tracks.conf'] =
+    '[tracks.genes]\nkey = New name\n'
+  const { tracks } = await fetchJb1(dataDir, pluginManager)
+  expect(tracks).toEqual([
+    {
+      label: 'genes',
+      key: 'New name',
+      urlTemplate: 'g.bam',
+      metadata: { category: 'B', description: 'kept' },
+    },
+  ])
+})
+
+test('a file is relative to its baseUrl, or else to the config file naming it', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    include: [{ url: '{dataRoot}/sub/more.json' }],
+    tracks: [
+      { label: 'here', urlTemplate: 'g.bam' },
+      {
+        label: 'elsewhere',
+        baseUrl: 'https://other.org/d/',
+        urlTemplate: 'e.bam',
+        baiUrlTemplate: 'idx/e.bai',
+      },
+    ],
+  })
+  files['https://example.com/data/sub/more.json'] = JSON.stringify({
+    tracks: [{ label: 'nclist', urlTemplate: 'n/{refseq}/trackData.json' }],
+  })
+  const { tracks } = await fetchJb1(dataDir, pluginManager)
+  expect(tracks.map(t => t.urlTemplate)).toEqual([
+    'g.bam',
+    'https://other.org/d/e.bam',
+    'https://example.com/data/sub/n/{refseq}/trackData.json',
+  ])
+  expect(tracks[1]!.baiUrlTemplate).toBe('https://other.org/d/idx/e.bai')
+})
+
+test('lists every track of one file, whatever their labels', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    tracks: [
+      { key: 'A', urlTemplate: 'a.bam', baiUrlTemplate: 'odd.bai' },
+      { key: 'B', urlTemplate: 'b.bam' },
+      { label: 'x', urlTemplate: 'c.bam' },
+      { label: 'x', urlTemplate: 'd.bam' },
+    ],
+  })
+  const { tracks } = await fetchJb1(dataDir, pluginManager)
+  expect(tracks.map(t => t.urlTemplate)).toEqual([
+    'a.bam',
+    'b.bam',
+    'c.bam',
+    'd.bam',
+  ])
+  expect(tracks[1]!.baiUrlTemplate).toBeUndefined()
+})
+
+test('a track given a new file drops the old store and index', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    tracks: [
+      {
+        label: 'g',
+        key: 'Reads',
+        storeClass: 'JBrowse/Store/SeqFeature/BAM',
+        urlTemplate: 'old.bam',
+        baiUrlTemplate: 'odd.bai',
+      },
+    ],
+  })
+  files['https://example.com/data/tracks.conf'] =
+    '[tracks.g]\nurlTemplate = new.cram\n'
+  const { tracks } = await fetchJb1(dataDir, pluginManager)
+  expect(tracks).toEqual([
+    { label: 'g', key: 'Reads', urlTemplate: 'new.cram' },
+  ])
+})
+
+test('ignores a baseUrl that is relative, null or malformed', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    baseUrl: 'data/',
+    tracks: [
+      { label: 'a', urlTemplate: 'a.bam' },
+      { label: 'b', baseUrl: null, urlTemplate: 'b.bam' },
+      { label: 'c', baseUrl: 'http://[bad', urlTemplate: 'c.bam' },
+    ],
+  })
+  const { tracks } = await fetchJb1(dataDir, pluginManager)
+  expect(tracks.slice(0, 2).map(t => t.urlTemplate)).toEqual(['a.bam', 'b.bam'])
+  expect(labels(tracks)).toEqual(['a', 'b', 'c'])
+})
+
+test('names the includes it cannot read or parse, and loads the rest', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    include: ['gone.json', 'bad.json', 5, { format: 'JB_json' }, 'good.json'],
+  })
+  files['https://example.com/data/bad.json'] = '{ "tracks": [ }'
+  files['https://example.com/data/good.json'] = JSON.stringify({
+    tracks: [{ label: 'genes', urlTemplate: 'g.bam' }],
+  })
+  const { tracks, unreadIncludes } = await fetchJb1(dataDir, pluginManager)
+  expect(labels(tracks)).toEqual(['genes'])
+  expect(unreadIncludes.map(u => u.path)).toEqual([
+    'https://example.com/data/gone.json',
+    'https://example.com/data/bad.json',
+    '5',
+    '{"format":"JB_json"}',
+  ])
 })
 
 test('leaves NCList {refseq} alone', async () => {

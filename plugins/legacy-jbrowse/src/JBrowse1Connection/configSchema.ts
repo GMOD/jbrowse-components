@@ -1,6 +1,8 @@
 import { ConfigurationSchema, fillLocations } from '@jbrowse/core/configuration'
 import { baseConnectionConfig } from '@jbrowse/core/pluggableElementTypes/models'
 
+import type { Instance } from '@jbrowse/mobx-state-tree'
+
 /**
  * #config JBrowse1Connection
  * Adds the tracks of a JBrowse 1 data directory to the session, translated to
@@ -82,5 +84,9 @@ const JBrowse1Connection = ConfigurationSchema(
     },
   },
 )
+
+export interface JBrowse1ConnectionConfigModel extends Instance<
+  typeof JBrowse1Connection
+> {}
 
 export default JBrowse1Connection

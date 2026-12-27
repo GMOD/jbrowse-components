@@ -1,5 +1,6 @@
 export interface ProtoTrack {
   [key: string]: unknown
+  baseUrl?: string
   category?: string
   config?: ProtoTrack
   features?: Feature[]
@@ -35,9 +36,12 @@ export interface Feature {
   name?: string
 }
 
+export type Include = string | { url: string }
+
 export interface Config {
   [key: string]: unknown
+  baseUrl?: string
   dataRoot?: string
-  include?: string | string[]
+  include?: Include | Include[]
   tracks?: Track | Track[] | Record<string, Track | ProtoTrack>
 }

@@ -75,6 +75,10 @@ single entry ([](/docs/config/jbrowse1connection)):
 }
 ```
 
+A track whose label is in more than one file is one track, as in JBrowse 1. The
+settings in `tracks.conf` win over `trackList.json`, and an `include`d file over
+the one naming it.
+
 #### Migrating a JBrowse 1 instance
 
 [This gist](https://gist.github.com/cmdcolin/2ef875fc19c5f164aad41bd330f1bb37)
