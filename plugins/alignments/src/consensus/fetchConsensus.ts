@@ -6,6 +6,7 @@ import {
   toLocale,
 } from '@jbrowse/core/util'
 import { formatSeqFasta } from '@jbrowse/core/util/formatFastaStrings'
+import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 
 import { workerInsertSizeBand } from '../shared/groupFeatures.ts'
 
@@ -89,9 +90,14 @@ export async function resolveConsensusRequest(
       `fetchConsensus takes no ${unknown.join(', ')}; it takes ${REQUEST_KEYS.join(', ')}`,
     )
   }
-  const asked = request.regions ?? (view.initialized ? view.visibleRegions : [])
+  const onTrack = onTrackAssembly(display)
+  const asked =
+    request.regions ??
+    (view.initialized
+      ? view.visibleRegions.filter(r => onTrack(r.assemblyName))
+      : [])
   if (!asked.length) {
-    throw new Error('No region on screen — pass regions')
+    throw new Error("No region of the track's genome on screen — pass regions")
   }
   const { assemblyManager } = getSession(display)
   const regions = await Promise.all(

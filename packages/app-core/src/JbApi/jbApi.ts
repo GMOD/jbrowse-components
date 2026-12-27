@@ -37,6 +37,7 @@ import {
   getConfRpcSessionId,
   guessTrackConfForLocation,
   isSameAssemblyName,
+  onAssemblies,
 } from '@jbrowse/core/util/tracks'
 // eslint-disable-next-line no-restricted-imports -- jb.mst hands scripts the whole MST namespace
 import * as mst from '@jbrowse/mobx-state-tree'
@@ -1408,17 +1409,11 @@ async function visibleRegionsOf(
   }
   // a view on another assembly than the track would hand its region to a file
   // that has no such sequence, which answers nothing, silently
-  const candidates = trackAssemblies.length
-    ? regionBearing.filter(
-        v =>
-          !viewSelf(v).assemblyNames?.length ||
-          viewSelf(v).assemblyNames!.some(name =>
-            trackAssemblies.some(t =>
-              isSameAssemblyName(name, t, session.assemblyManager),
-            ),
-          ),
-      )
-    : regionBearing
+  const onTrack = onAssemblies(trackAssemblies, session.assemblyManager)
+  const candidates = regionBearing.filter(v => {
+    const { assemblyNames } = viewSelf(v)
+    return !assemblyNames?.length || assemblyNames.some(onTrack)
+  })
   if (!candidates.length) {
     throw new Error(
       `No open view is on ${trackAssemblies.join(', ')} (open views: ${regionBearing.map(v => describeView(session, v)).join('; ')}) — pass loc, or open a view on that assembly`,
@@ -1467,9 +1462,16 @@ async function visibleRegionsOf(
     }
     await delay(250)
   }
+  // the view may show another genome beside the track's
+  const own = visible.filter(r => onTrack(r.assemblyName))
+  if (!own.length) {
+    throw new Error(
+      `View ${describeView(session, chosen)} shows nothing of ${trackAssemblies.join(', ')}, the genome of the track — navigate with view.navToLocString, or pass loc`,
+    )
+  }
   // whole bases: a block edge is a fractional bp, and 30000.000000000004
   // reads as a bug in every answer that echoes it
-  return visible.map(({ refName, start, end, assemblyName }) => ({
+  return own.map(({ refName, start, end, assemblyName }) => ({
     refName,
     start: Math.floor(start),
     end: Math.ceil(end),

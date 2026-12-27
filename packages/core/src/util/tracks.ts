@@ -221,6 +221,19 @@ export function isSameAssemblyName(
 }
 
 /**
+ * Whether an assembly is one of the `names` a track declares. A track naming
+ * none is on every assembly.
+ */
+export function onAssemblies(
+  names: readonly string[],
+  assemblyManager: AssemblyNameResolver,
+) {
+  return (assemblyName: string) =>
+    names.length === 0 ||
+    names.some(name => isSameAssemblyName(name, assemblyName, assemblyManager))
+}
+
+/**
  * The assemblies a track config names, or `undefined` when it names none.
  *
  * Two shapes, and the second is why this is a function rather than a slot read.

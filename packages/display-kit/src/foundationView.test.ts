@@ -27,7 +27,7 @@ jest.mock('@jbrowse/core/util/mstUtils', () => ({
 }))
 jest.mock('@jbrowse/core/util/tracks', () => ({
   getConfAssemblyNamesOrNone: () => ['hg19', 'hg38'],
-  isSameAssemblyName: (a: string, b: string) => a === b,
+  onAssemblies: (names: string[]) => (name: string) => names.includes(name),
 }))
 
 const names = async (regions: Region[]) =>

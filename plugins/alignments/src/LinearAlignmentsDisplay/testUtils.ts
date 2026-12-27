@@ -434,6 +434,7 @@ export function createRpcTestEnvironment({
       assemblyManager: {
         get: (name: string) => (name === 'volvox' ? asm : undefined),
         waitForAssembly: () => Promise.resolve(asm),
+        getCanonicalAssemblyName: (name: string) => name,
         isValidRefName: () => true,
       },
     }))

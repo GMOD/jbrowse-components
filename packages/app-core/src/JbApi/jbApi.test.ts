@@ -1353,6 +1353,38 @@ describe('getFeatures reads through the RPC', () => {
     expect(adapterSpy).not.toHaveBeenCalled()
   })
 
+  it("reads the track's genome alone off a view showing another beside it", async () => {
+    const region = (assemblyName: string) => ({
+      refName: 'ctgA',
+      start: 0,
+      end: 100,
+      assemblyName,
+    })
+    const view = {
+      id: 'v1',
+      type: 'LinearGenomeView',
+      assemblyNames: ['other', 'volvox'],
+      initialized: true,
+      visibleRegions: [region('other'), region('volvox')],
+      ownViews: [],
+      ownTracks: [],
+    }
+    const read = (visibleRegions: unknown[]) =>
+      createJbApi({
+        rootModel: {
+          session: { ...session, views: [{ ...view, visibleRegions }] },
+        },
+      } as unknown as PluginManager).getFeatures({ trackId: 'genes' })
+    await read(view.visibleRegions)
+    expect(calls.map(c => (c[2] as { regions: unknown }).regions)).toEqual([
+      [region('volvox')],
+      [region('volvox')],
+    ])
+    await expect(read([region('other')])).rejects.toThrow(
+      /shows nothing of volvox/,
+    )
+  })
+
   it('refuses a location wholly past the end of its sequence', async () => {
     const message =
       'ctgA:60,000..70,000 is past the end of ctgA, which ends at 50,001 bp in volvox'

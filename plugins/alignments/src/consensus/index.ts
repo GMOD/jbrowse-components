@@ -11,6 +11,7 @@ import {
   getContainingTrack,
   getDialogHost,
 } from '@jbrowse/core/util'
+import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import NotesIcon from '@mui/icons-material/Notes'
 
@@ -19,6 +20,7 @@ import { isLinearAlignmentsDisplay } from '../LinearAlignmentsDisplay/isLinearAl
 import type { ConsensusDisplay } from './fetchConsensus.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { TrackConfigModel } from '@jbrowse/core/pluggableElementTypes/models'
+import type { Region } from '@jbrowse/core/util'
 
 // plugin install() runs at startup, so a static import would put the dialog
 // (and the MUI Slider it uses) in the first-paint bundle
@@ -43,16 +45,23 @@ interface TrackLike {
 
 // Which track a consensus is called from changes the answer, so it is always
 // named: launchTargetsMenuItem makes these the submenu under the entry, one
-// open alignments track included.
-function alignmentsDisplays(tracks: readonly TrackLike[]) {
-  const out: { name: string; display: ConsensusDisplay }[] = []
+// open alignments track included. A track with none of its genome selected is
+// left out.
+function alignmentsDisplays(tracks: readonly TrackLike[], selected: Region[]) {
+  const out: { name: string; display: ConsensusDisplay; regions: Region[] }[] =
+    []
   for (const track of tracks) {
     for (const display of track.displays) {
       if (isLinearAlignmentsDisplay(display)) {
-        out.push({
-          name: coarseStripHTML(getConf(track, 'name')),
-          display,
-        })
+        const onTrack = onTrackAssembly(display)
+        const regions = selected.filter(r => onTrack(r.assemblyName))
+        if (regions.length) {
+          out.push({
+            name: coarseStripHTML(getConf(track, 'name')),
+            display,
+            regions,
+          })
+        }
       }
     }
   }
@@ -67,34 +76,33 @@ export default function ConsensusSequenceF(pluginManager: PluginManager) {
     // inside onSelect's callback: the menu's onClose runs before that callback
     // and releases the selection, so a live read finds none and the entry does
     // nothing at all
-    items: self => {
-      const regions = self.getSelectedRegions(self.leftOffset, self.rightOffset)
-      return launchTargetsMenuItem({
+    items: self =>
+      launchTargetsMenuItem({
         label: CONSENSUS_LABEL,
         icon: NotesIcon,
-        entries: alignmentsDisplays(self.tracks),
+        entries: alignmentsDisplays(
+          self.tracks,
+          self.getSelectedRegions(self.leftOffset, self.rightOffset),
+        ),
         entryLabel: entry => entry.name,
         onSelect:
-          ({ name, display }) =>
+          ({ name, display, regions }) =>
           () => {
-            if (regions.length) {
-              getDialogHost(self).queueDialog(handleClose => [
-                ConsensusSequenceDialog,
-                {
-                  model: self,
-                  display,
-                  trackName: name,
-                  regions,
-                  handleClose: () => {
-                    handleClose()
-                    self.setOffsets()
-                  },
+            getDialogHost(self).queueDialog(handleClose => [
+              ConsensusSequenceDialog,
+              {
+                model: self,
+                display,
+                trackName: name,
+                regions,
+                handleClose: () => {
+                  handleClose()
+                  self.setOffsets()
                 },
-              ])
-            }
+              },
+            ])
           },
-      })
-    },
+      }),
   })
 
   // The same dialog from the track menu, where a reader who has not already
@@ -111,12 +119,13 @@ export default function ConsensusSequenceF(pluginManager: PluginManager) {
       icon: NotesIcon,
       onClick: () => {
         const view = containingLgv(self)
+        const onTrack = onTrackAssembly(self)
         // Whole-base, as the rubberband entry passes: the dialog seeds its
         // Region field by way of `assembleLocString`, and a fractional
         // coordinate does not survive the parse back — the field opens red and
         // nothing can be fetched. Any pan or zoom leaves the view between
         // bases, so this is the ordinary case rather than an edge.
-        const regions = view.visibleRegions
+        const regions = view.visibleRegions.filter(r => onTrack(r.assemblyName))
         if (!regions.length) {
           return
         }

@@ -1,6 +1,7 @@
 import { applyConfSettings } from '@jbrowse/core/configuration'
 
 import { createRpcTestEnvironment } from '../LinearAlignmentsDisplay/testUtils.ts'
+import { resolveConsensusRequest } from './fetchConsensus.ts'
 
 import type { ConsensusVariant } from '@jbrowse/alignments-core'
 import type { Region } from '@jbrowse/core/util'
@@ -86,6 +87,20 @@ test('regions default to the view visible regions', async () => {
   expect(consensusCalls().map(c => c.regions)).toEqual(
     view.visibleRegions.map((r: Region) => [r]),
   )
+})
+
+test("the default leaves out another genome's regions", async () => {
+  const { display } = setup()
+  const { regions } = await resolveConsensusRequest(
+    display,
+    {
+      initialized: true,
+      visibleRegions: [{ ...r1, assemblyName: 'other' }, r2],
+      assemblyNames: ['other', 'volvox'],
+    },
+    {},
+  )
+  expect(regions).toEqual([r2])
 })
 
 test('over 500 kb throws before any RPC', async () => {

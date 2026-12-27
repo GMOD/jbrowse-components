@@ -6,7 +6,7 @@ import {
 } from '@jbrowse/core/util/mstUtils'
 import {
   getConfAssemblyNamesOrNone,
-  isSameAssemblyName,
+  onAssemblies,
 } from '@jbrowse/core/util/tracks'
 
 import type { RegionHost } from './regionHost.ts'
@@ -43,13 +43,10 @@ export function trackCanvasWidthPx(host: Pick<RegionHost, 'trackWidthPx'>) {
  * naming no genome admits every block.
  */
 export function onTrackAssembly(self: IStateTreeNode) {
-  const names = getConfAssemblyNamesOrNone(
-    getContainingTrack(self).configuration,
+  return onAssemblies(
+    getConfAssemblyNamesOrNone(getContainingTrack(self).configuration),
+    getSession(self).assemblyManager,
   )
-  const { assemblyManager } = getSession(self)
-  return (assemblyName: string) =>
-    names.length === 0 ||
-    names.some(name => isSameAssemblyName(name, assemblyName, assemblyManager))
 }
 
 /**

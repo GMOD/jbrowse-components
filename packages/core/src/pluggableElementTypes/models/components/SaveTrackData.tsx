@@ -32,7 +32,11 @@ import {
   statusProgressLabel,
   toLocale,
 } from '../../../util/index.ts'
-import { getTrackName } from '../../../util/tracks.ts'
+import {
+  getConfAssemblyNamesOrNone,
+  getTrackName,
+  onAssemblies,
+} from '../../../util/tracks.ts'
 import { makeStyles } from '../../../util/tss-react/index.ts'
 import { useFetch } from '../../../util/useFetch.ts'
 import {
@@ -210,7 +214,7 @@ function previewText({
   str: string
 }) {
   if (!regions.length) {
-    return 'This view has no region on screen to export.'
+    return "This view has no region of the track's genome on screen to export."
   }
   if (loading) {
     return statusProgressLabel(status) || 'Loading...'
@@ -239,8 +243,17 @@ function hasVisibleRegions(view: object): view is { visibleRegions: Region[] } {
   return 'visibleRegions' in view && Array.isArray(view.visibleRegions)
 }
 
-function visibleRegionsOf(view: object) {
-  return hasVisibleRegions(view) ? view.visibleRegions : []
+// A view can show a genome the track is not on, whose coordinates mean nothing
+// in the track's file
+function visibleRegionsOf(model: ExportableTrack) {
+  const view = getContainingView(model)
+  const onTrack = onAssemblies(
+    getConfAssemblyNamesOrNone(model.configuration),
+    getSession(model).assemblyManager,
+  )
+  return hasVisibleRegions(view)
+    ? view.visibleRegions.filter(r => onTrack(r.assemblyName))
+    : []
 }
 
 const SaveTrackDataDialog = observer(function SaveTrackDataDialog({
@@ -260,9 +273,7 @@ const SaveTrackDataDialog = observer(function SaveTrackDataDialog({
   // its width — and a window resize behind the dialog would otherwise change
   // the fetch key and restart a long export from zero. Captured, they are also
   // what the Region field can name, so the label always describes the bytes.
-  const [regions] = useState(() =>
-    exportRegions(visibleRegionsOf(getContainingView(model))),
-  )
+  const [regions] = useState(() => exportRegions(visibleRegionsOf(model)))
   const regionStr = assembleLocStrings(regions)
 
   const { result, error, loading, status, setForce, retry } =
