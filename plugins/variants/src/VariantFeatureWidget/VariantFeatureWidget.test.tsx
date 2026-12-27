@@ -215,7 +215,8 @@ test('a STAR-Fusion call links to its other breakpoint', async () => {
     type: 'fusion',
     mate: { refName: 'chr22', start: 16_808_082, end: 16_808_083 },
   } as VCFFeatureSerialized)
-  await findByText('chr22:16,808,083', { exact: false })
+  const link = await findByText('Open in linear view')
+  expect(link.closest('li')!.textContent).toContain('chr22:16,808,083')
 })
 
 test('a breakend whose ALTs name no mate offers no navigation', async () => {
