@@ -7,7 +7,7 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { Dialog, ErrorMessage, LoadingEllipses } from '@jbrowse/core/ui'
 import AddCustomPluginDialog from '@jbrowse/core/ui/AddCustomPluginDialog'
-import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
+import { SearchField } from '@jbrowse/core/ui/ClearableSearchField'
 import { AvailableStorePlugins } from '@jbrowse/core/ui/PluginStoreCard'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -213,7 +213,7 @@ const GlobalPluginsDialog = observer(function GlobalPluginsDialog({
                   Remove all
                 </Button>
               </div>
-              <ClearableSearchField
+              <SearchField
                 fullWidth
                 label="Filter plugins"
                 value={filter.filterText}

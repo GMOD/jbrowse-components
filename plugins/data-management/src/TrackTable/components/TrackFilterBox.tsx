@@ -1,4 +1,4 @@
-import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
+import { SearchField } from '@jbrowse/core/ui/ClearableSearchField'
 import { observer } from 'mobx-react'
 
 import type { TrackTableModel } from '../trackTableModel.ts'
@@ -15,7 +15,7 @@ const TrackFilterBox = observer(function TrackFilterBox({
 }) {
   const { matchCounts } = table
   return (
-    <ClearableSearchField
+    <SearchField
       className={className}
       label="Filter tracks"
       inputRef={inputRef}

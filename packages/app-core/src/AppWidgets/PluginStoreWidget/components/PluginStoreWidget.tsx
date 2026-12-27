@@ -5,7 +5,7 @@ import {
   pluginLabel,
   samePlugin,
 } from '@jbrowse/core/pluginDefinitions'
-import ClearableSearchField from '@jbrowse/core/ui/ClearableSearchField'
+import { SearchField } from '@jbrowse/core/ui/ClearableSearchField'
 import { AvailableStorePlugins } from '@jbrowse/core/ui/PluginStoreCard'
 import {
   editableConfig,
@@ -115,7 +115,7 @@ const PluginStoreWidget = observer(function PluginStoreWidget({
           </Button>
         </>
       )}
-      <ClearableSearchField
+      <SearchField
         fullWidth
         label="Filter plugins"
         value={model.filterText}

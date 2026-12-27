@@ -1,4 +1,4 @@
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
 
 import { MonospaceTextField } from '@jbrowse/core/ui'
 import {
@@ -57,7 +57,6 @@ const CallbackEditor = observer(function CallbackEditor({
 
   const [draft, setDraft] = useState<string>()
   const [codeError, setCodeError] = useState<unknown>()
-  const [, startTransition] = useTransition()
   return (
     <MonospaceTextField
       className={classes.callbackEditor}
@@ -65,9 +64,7 @@ const CallbackEditor = observer(function CallbackEditor({
       error={codeError}
       onChange={value => {
         setDraft(value)
-        startTransition(() => {
-          validateAndSetCode(value, slot, setCodeError)
-        })
+        validateAndSetCode(value, slot, setCodeError)
       }}
       onBlur={() => {
         if (!codeError) {

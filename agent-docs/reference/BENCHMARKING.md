@@ -167,8 +167,8 @@ Measured null, so don't retry without new evidence:
   re-rendering them does.
 - **Resolving each track's name/description/categories once**: reading a slot off
   an un-hydrated frozen `jbrowse.tracks` entry is nearly a property access.
-- **Debouncing `filterText`**: `ClearableSearchField` already holds the input in
-  local state and wraps the model update in `startTransition`.
+- **Debouncing `filterText`**. The `startTransition` that once wrapped the model
+  update deferred nothing, since a MobX write re-renders urgently, and is gone.
 
 ## Interaction: count the components that re-render
 

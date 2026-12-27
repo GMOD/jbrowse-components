@@ -1,5 +1,3 @@
-import { useState, useTransition } from 'react'
-
 import ClearIcon from '@mui/icons-material/Clear'
 import SearchIcon from '@mui/icons-material/Search'
 import {
@@ -34,9 +32,9 @@ interface SearchFieldProps {
 }
 
 /**
- * A search box that shows exactly `value`, for a search cheap enough to run on
- * every keystroke. Its clear button shows while there is text to clear, and
- * keeps its room while there is none so the box does not change height
+ * A search box that shows exactly `value`. Its clear button shows while there
+ * is text to clear, and keeps its room while there is none so the box does not
+ * change height
  */
 export const SearchField = observer(function SearchField({
   value,
@@ -111,43 +109,3 @@ export const SearchField = observer(function SearchField({
     />
   )
 })
-
-/**
- * `SearchField` over a search too slow to run before the keystroke paints:
- * the box keeps its own text and hands each change on in a transition. A
- * `value` set from outside, such as a query an agent sets on the model,
- * replaces the box's text.
- */
-const ClearableSearchField = observer(function ClearableSearchField({
-  value,
-  onChange,
-  ...rest
-}: SearchFieldProps) {
-  const [localValue, setLocalValue] = useState(value)
-  const [lastValue, setLastValue] = useState(value)
-  const [, startTransition] = useTransition()
-
-  if (value !== lastValue) {
-    setLastValue(value)
-    setLocalValue(value)
-  }
-
-  return (
-    <SearchField
-      {...rest}
-      value={localValue}
-      onChange={next => {
-        setLocalValue(next)
-        if (next === '') {
-          onChange(next)
-        } else {
-          startTransition(() => {
-            onChange(next)
-          })
-        }
-      }}
-    />
-  )
-})
-
-export default ClearableSearchField

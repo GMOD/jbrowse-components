@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react'
 import { observable, runInAction } from 'mobx'
 import { observer } from 'mobx-react'
 
-import ClearableSearchField, { SearchField } from './ClearableSearchField.tsx'
+import { SearchField } from './ClearableSearchField.tsx'
 
 const clear = { name: 'Clear filter tracks' }
 
@@ -50,7 +50,7 @@ function renderOverModel(initial: string) {
   }
   const Box = observer(function Box() {
     return (
-      <ClearableSearchField
+      <SearchField
         label="Filter tracks"
         value={model.query}
         onChange={setQuery}
