@@ -149,6 +149,23 @@ describe('outlier fence', () => {
     ).toEqual([5, 10])
   })
 
+  it('counts an instance the window lies inside, whichever end it names first', () => {
+    const lane = Float32Array.of(5)
+    const reversed = {
+      count: 1,
+      starts: Uint32Array.of(1000),
+      ends: Uint32Array.of(0),
+      stride: 1,
+      endOffset: 0,
+      low: lane,
+      high: lane,
+      visStart: 400,
+      visEnd: 600,
+      sortedBins: false,
+    }
+    expect(computeSpanStats([reversed])).toEqual({ scoreMin: 5, scoreMax: 5 })
+  })
+
   it('a quantile of 1 does not clip', () => {
     expect(wiggleAutoscaleDomain(1, 'score', copyNumber, true)).toEqual([2, 3])
   })

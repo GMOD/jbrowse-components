@@ -155,19 +155,16 @@ function visibleIndexRange(span: ScoreSpan) {
 }
 
 // Half-open overlap test against the span's own window, for the drawn
-// instances the index range admits.
+// instances the index range admits. A mark's `x` may be its higher end.
 function spanOverlaps(span: ScoreSpan, i: number) {
   const { visStart, visEnd, starts, ends, stride, endOffset, drawnKeys } = span
+  const start = starts[i * stride]!
+  const end = ends[i * stride + endOffset]!
   return (
     (drawnKeys === undefined || drawnKeys[span.row?.[i] ?? 0] === 1) &&
     (visStart === undefined ||
       visEnd === undefined ||
-      overlaps(
-        starts[i * stride]!,
-        ends[i * stride + endOffset]!,
-        visStart,
-        visEnd,
-      ))
+      overlaps(Math.min(start, end), Math.max(start, end), visStart, visEnd))
   )
 }
 
