@@ -14,7 +14,11 @@ const coreColumns = ['refName', 'start', 'end', 'name', 'score', 'strand']
 // a header naming every column the data has names the three past the locus too,
 // unless that leaves a column blank or two alike, since a cell is read by name
 function sheetColumnNames(positional: string[], headerNames: string[]) {
-  const named = [...positional.slice(0, 3), ...headerNames.slice(3)]
+  const named = [
+    ...positional.slice(0, 3),
+    ...headerNames.slice(3, coreColumns.length),
+    ...positional.slice(coreColumns.length),
+  ]
   return headerNames.length === positional.length &&
     !named.includes('') &&
     new Set(named).size === named.length

@@ -124,3 +124,16 @@ test('a later column also headed start or end does not move the row', () => {
   expect(cellData).toMatchObject({ start: 100, end: 200, start_1: 9000 })
   expect(feature).toMatchObject({ start: 100, end: 200 })
 })
+
+test('a BED column headed as a BEDPE mate column shows its values', () => {
+  const bed = [
+    '#chrom\tstart\tend\tname\tscore\tstrand\tmateRefName\tmateStart',
+    'chr1\t100\t200\tsv1\t5\t+\tchr2\t9000',
+  ].join('\n')
+  const { cellData } = firstRow(bed)
+  expect(
+    columnNames(bed)
+      .slice(6)
+      .map(name => (cellData as Record<string, unknown>)[name]),
+  ).toEqual(['chr2', 9000])
+})
