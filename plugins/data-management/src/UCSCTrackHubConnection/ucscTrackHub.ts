@@ -113,11 +113,13 @@ export function generateTracks({
             ? { html: htmlLink(track.data.html, trackDbBaseUrl) }
             : {}),
         },
-        html: track.data.html,
+        html: settings.html,
         subGroups: subGroupMetadata(settings),
         category,
         ...makeTrackConfig({
           settings,
+          // UCSC inherits every setting but this one
+          description: track.data.longLabel,
           category,
           trackDbLoc,
           searched: trackName === searchedTrack,
@@ -291,11 +293,13 @@ function trackTypeAndAdapter({
 
 function makeTrackConfig({
   settings: data,
+  description,
   category,
   trackDbLoc,
   searched,
 }: {
   settings: Record<string, string>
+  description: string | undefined
   category: string[]
   trackDbLoc: HubLocation
   searched: boolean
@@ -324,7 +328,7 @@ function makeTrackConfig({
   return refusal !== undefined
     ? generateProblemTrackConf(name, category, 'Unsupported', refusal)
     : config
-      ? { name, description: data.longLabel, ...config }
+      ? { name, description, ...config }
       : generateUnknownTrackConf(name, baseType, category)
 }
 

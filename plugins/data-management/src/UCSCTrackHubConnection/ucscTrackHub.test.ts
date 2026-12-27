@@ -458,6 +458,8 @@ test('generateTracks nests the stanza under ucsc and lifts its subgroups to meta
       shortLabel: 'K562 CTCF',
       longLabel: 'K562 CTCF signal',
       bigDataUrl: 'k562ctcf.bw',
+      // its composite's page, as UCSC shows for it
+      html: expect.stringContaining('encTfbs.html'),
     },
   })
   expect(Object.keys(bam!.metadata)).toEqual(['ucsc'])
@@ -525,7 +527,7 @@ chromAlias ricCom1/ricCom1.chromAlias.txt
 })
 
 // cut from the human GenArk hub, whose composites alone state a group
-test('generateTracks files a subtrack under the group its composite states', () => {
+test('generateTracks gives a subtrack the group and page of its composite', () => {
   const tracks = generateTracks({
     trackDb: new TrackDbFile(`track refSeqComposite
 compositeTrack on
@@ -533,6 +535,7 @@ shortLabel NCBI RefSeq
 longLabel RefSeq gene predictions from NCBI
 group genes
 type bigBed
+html html/GCF_000001405.40_GRCh38.p14.refSeqComposite
 
         track ncbiRefSeq
         parent refSeqComposite on
@@ -553,6 +556,9 @@ bigDataUrl bbi/GCF_000001405.40_GRCh38.p14.augustus.bb
     ['genes', 'NCBI RefSeq'],
     ['genes'],
   ])
+  expect(tracks[0]!.metadata.ucsc.html).toContain('refSeqComposite.html')
+  // a long label is the one setting UCSC does not inherit
+  expect(tracks[0]!.description).toBeUndefined()
 })
 
 // the human GenArk hub's own stanza, and the id builds before the `.html` gave it

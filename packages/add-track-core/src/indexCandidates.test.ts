@@ -172,6 +172,20 @@ test('a presigned index with no data file is an orphan, not a data file', () => 
   expect(orphanIndexes).toEqual(['https://x/t.bam.bai?sig=2'])
 })
 
+test('files only a query tells apart leave their indexes as orphans', () => {
+  const { pairs, orphanIndexes } = pairSelection(
+    [
+      'https://x/get.bam?id=1',
+      'https://x/get.bam?id=2',
+      'https://x/get.bam.bai?id=2',
+      'https://x/get.bam.bai?id=1',
+    ],
+    f => f,
+  )
+  expect(pairs.map(p => p.index)).toEqual([undefined, undefined])
+  expect(orphanIndexes).toHaveLength(2)
+})
+
 test('a presigned file pairs with its index, each under its own signature', () => {
   const { pairs, orphanIndexes } = pairSelection(
     ['https://x/s.bam?sig=1', 'https://x/s.bam.bai?sig=2'],
