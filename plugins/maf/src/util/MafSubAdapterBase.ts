@@ -23,7 +23,7 @@ interface MafTextBlockReader {
     end: number,
     text: string,
   ): void
-  reportUnmatched(): void
+  reportUnmatched(sink: MafBlockSink): void
 }
 
 /**
@@ -100,6 +100,6 @@ export abstract class MafSubAdapterBase<
         this.blockText(feature),
       )
     })
-    reader.reportUnmatched()
+    reader.reportUnmatched(sink)
   }
 }

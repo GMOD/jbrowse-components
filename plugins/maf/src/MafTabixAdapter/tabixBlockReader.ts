@@ -269,7 +269,7 @@ export class MafTabixBlockReader {
     }
   }
 
-  reportUnmatched() {
-    this.resolver.reportUnmatched()
+  reportUnmatched(sink: MafBlockSink) {
+    this.resolver.reportUnmatched(sink)
   }
 }

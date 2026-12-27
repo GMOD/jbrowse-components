@@ -283,12 +283,10 @@ describe('refName renaming compatibility', () => {
 // with not one base under them. Only here are both sides in hand to tell those
 // apart.
 describe('makeSourceResolver reports a sample set that matches nothing', () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const warn = jest.fn<void, [string]>()
+  const sink = { noteUnmatched: warn }
   afterEach(() => {
     warn.mockClear()
-  })
-  afterAll(() => {
-    warn.mockRestore()
   })
 
   it('says nothing when a subset config matches some of the file', () => {
@@ -298,7 +296,7 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
       refName: 'chr1',
     })
     expect(r.resolve('panTro4.chr1')).toBeUndefined()
-    r.reportUnmatched()
+    r.reportUnmatched(sink)
     expect(warn).not.toHaveBeenCalled()
   })
 
@@ -307,9 +305,9 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
     for (const token of ['hg38.chr1', 'panTro4.chr1', 'mm10.chr1']) {
       expect(r.resolve(token)).toBeUndefined()
     }
-    r.reportUnmatched()
+    r.reportUnmatched(sink)
     expect(warn).toHaveBeenCalledTimes(1)
-    const msg = warn.mock.calls[0]![0] as string
+    const msg = warn.mock.calls[0]![0]
     // the file's tokens, so the user can see what the ids should have looked like
     expect(msg).toContain('"hg38.chr1"')
     // ...and their own ids back, so they can see which side is wrong
@@ -322,8 +320,8 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
     for (let i = 0; i < 40; i++) {
       r.resolve(`other${i}.chr1`)
     }
-    r.reportUnmatched()
-    const msg = warn.mock.calls[0]![0] as string
+    r.reportUnmatched(sink)
+    const msg = warn.mock.calls[0]![0]
     expect(msg).toContain('(+37 more)')
     expect(msg).toContain('(+35 more)')
   })
@@ -336,7 +334,7 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
       assemblyName: 'hg38',
       refName: 'chr1',
     })
-    r.reportUnmatched()
+    r.reportUnmatched(sink)
     expect(warn).not.toHaveBeenCalled()
   })
 
@@ -350,7 +348,7 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
       r.resolve('panTro4.chr1')
       r.resolve('mm10.chr1')
     }
-    r.reportUnmatched()
+    r.reportUnmatched(sink)
     expect(warn).not.toHaveBeenCalled()
   })
 
@@ -374,7 +372,7 @@ describe('makeSourceResolver reports a sample set that matches nothing', () => {
     for (let i = 0; i < 100; i++) {
       r.resolve('hg38.chr1')
     }
-    r.reportUnmatched()
+    r.reportUnmatched(sink)
     expect(warn).toHaveBeenCalledTimes(1)
   })
 })

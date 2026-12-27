@@ -1,4 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
+import { shorten2 } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { getSamplesTsvSources } from '@jbrowse/core/util/samplesTsv'
 import {
@@ -115,7 +116,7 @@ export function resolveSamplesFromTree(
  * `matchSampleId`). Resolution:
  * - With a tree: its leaf names are the set + order (so the sidebar tree lines
  *   up with the rows); any `samples` config supplies label/color overrides,
- *   matched by id.
+ *   matched by id, and an entry the tree lacks is a warning.
  * - Without a tree: the `samples` config is the set, in its listed order.
  * - With neither: empty — the caller discovers the genomes from the data.
  *
@@ -151,9 +152,16 @@ export async function getSamplesFromConfig(
   const samples = treeNewick
     ? resolveSamplesFromTree(treeNewick, configSamples)
     : configSamples
+  const drawn = new Set(samples.map(s => s.name))
+  const notInTree = configSamples.filter(s => !drawn.has(s.name))
+  const treeWarnings = notInTree.length
+    ? [
+        `${notInTree.length} of the ${configSamples.length} species in the samples slot are not in the guide tree, which sets the rows, and are not shown: ${shorten2(notInTree.map(s => s.name).join(','))}`,
+      ]
+    : []
 
   if (!samplesTsvLocation) {
-    return { samples, treeNewick, warnings: [] }
+    return { samples, treeNewick, warnings: treeWarnings }
   }
   const { sources, warnings } = await getSamplesTsvSources({
     location: samplesTsvLocation,
@@ -169,7 +177,7 @@ export async function getSamplesFromConfig(
       treeNewick && merged.length < samples.length
         ? pruneTree(treeNewick, merged)
         : treeNewick,
-    warnings,
+    warnings: [...treeWarnings, ...warnings],
   }
 }
 

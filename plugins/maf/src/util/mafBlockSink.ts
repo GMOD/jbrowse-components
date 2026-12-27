@@ -30,4 +30,6 @@ export interface MafBlockSink {
     context: AlignmentContext | undefined,
   ): void
   addEmpty(sampleId: string, empty: EmptyRecord): void
+  /** Told once, after the blocks, that no source in them is a listed sample. */
+  noteUnmatched?(message: string): void
 }

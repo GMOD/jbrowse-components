@@ -7,6 +7,7 @@ import {
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
+import { MafRegionSink } from '../LinearMafGetAlignmentDataRpc/mafRegionSink.ts'
 import MafTabixAdapter from './MafTabixAdapter.ts'
 import MafTabixConfigSchema from './configSchema.ts'
 
@@ -58,6 +59,12 @@ const REGION = {
 
 function features(a: MafTabixAdapter) {
   return firstValueFrom(a.getFeatures(REGION).pipe(toArray()))
+}
+
+async function unmatchedSources(a: MafTabixAdapter) {
+  const sink = new MafRegionSink()
+  await a.readBlocks(REGION, sink)
+  return sink.unmatchedSources
 }
 
 // A `samples` list in place of the fixture's guide tree, which would otherwise
@@ -133,7 +140,6 @@ describe('MafTabixAdapter reads a maf_to_bed BED', () => {
   // With a sample set the tokens resolve exactly (`matchSampleId`) instead of
   // heuristically, and species outside it are dropped rather than given a row.
   it('narrows to its sample set', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const out = await features(listing('volvox', 'simvolvox'))
     expect(Object.keys(alignmentsOf(out[0]!)).sort()).toEqual([
       'simvolvox',
@@ -141,8 +147,9 @@ describe('MafTabixAdapter reads a maf_to_bed BED', () => {
     ])
     // narrowing is the *point* of the slot, so dropping the other eight species
     // must stay silent
-    expect(warn).not.toHaveBeenCalled()
-    warn.mockRestore()
+    expect(
+      await unmatchedSources(listing('volvox', 'simvolvox')),
+    ).toBeUndefined()
   })
 
   // A `samples` config can leave the reference out. The stanza's first entry
@@ -162,14 +169,11 @@ describe('MafTabixAdapter reads a maf_to_bed BED', () => {
   // the alignment doesn't cover — except here, where the file's tokens and the
   // configured ids are both in hand.
   it('warns when the sample ids match nothing in the file', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const out = await features(listing('Volvox_carteri'))
     expect(Object.keys(alignmentsOf(out[0]!))).toEqual([])
-    expect(warn).toHaveBeenCalledTimes(1)
-    const msg = warn.mock.calls[0]![0] as string
+    const msg = await unmatchedSources(listing('Volvox_carteri'))
     expect(msg).toContain('"volvox.ctgA"')
     expect(msg).toContain('"Volvox_carteri"')
-    warn.mockRestore()
   })
 
   it('resolves its sample set and guide tree from the .nh', async () => {

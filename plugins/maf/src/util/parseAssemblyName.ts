@@ -1,3 +1,5 @@
+import type { MafBlockSink } from './mafBlockSink.ts'
+
 export interface ParsedAssemblyName {
   assemblyName: string
   refName: string
@@ -184,11 +186,10 @@ function quoteList(values: Iterable<string>, limit: number, total: number) {
  * them. The two are indistinguishable to the user and only distinguishable here,
  * where both the file's tokens and the configured ids are in hand.
  *
- * Reported once per fetch, and only in that all-or-nothing case, so a working
- * subset config stays silent. A warning rather than an error because the same
- * shape occurs legitimately when the chosen species simply do not align in the
- * region being viewed — that track is empty either way, and the hint costs it
- * nothing.
+ * Reported to the sink once per fetch, and only in that all-or-nothing case, so
+ * a working subset config stays silent. A warning rather than an error, worded
+ * for both, because the same shape occurs legitimately when the chosen species
+ * simply do not align in the region being viewed.
  */
 export function makeSourceResolver(sampleIds?: Set<string>) {
   const unmatched = new Set<string>()
@@ -232,13 +233,12 @@ export function makeSourceResolver(sampleIds?: Set<string>) {
       cache.set(token, parsed)
       return parsed
     },
-    reportUnmatched() {
+    reportUnmatched(sink: Pick<MafBlockSink, 'noteUnmatched'>) {
       if (sampleIds && matched === 0 && seen > 0) {
-        console.warn(
-          `MAF: none of the ${sampleIds.size} configured sample ids matched any source in this region, so every row was dropped. ` +
-            `Sources in the file look like ${quoteList(unmatched, REPORT_SOURCES, seen)}; ` +
-            `configured ids are ${quoteList(sampleIds, REPORT_IDS, sampleIds.size)}. ` +
-            'An id must equal the source token up to a dot boundary — "hg38" matches "hg38.chr1", "hg38.1" matches "hg38.1.chr3".',
+        sink.noteUnmatched?.(
+          `None of the track's ${sampleIds.size} listed species align here. If they should, check their names: ` +
+            `the file has ${quoteList(unmatched, REPORT_SOURCES, seen)} and the track lists ${quoteList(sampleIds, REPORT_IDS, sampleIds.size)}. ` +
+            'A listed name must match up to a dot, as "hg38" matches "hg38.chr1".',
         )
       }
     },

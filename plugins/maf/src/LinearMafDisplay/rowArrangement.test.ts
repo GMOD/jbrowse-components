@@ -1,6 +1,7 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
 
-import { createMafTestEnvironment } from './testEnv.ts'
+import { emptyMafWireRegionData } from './components/coverage.fixture.ts'
+import { createMafTestEnvironment, stageDetailRegion } from './testEnv.ts'
 
 const TREE = '((hg38,panTro4),mm10);'
 
@@ -634,4 +635,26 @@ test("the samples table's warnings show as the display's notices", () => {
     sampleWarnings: [warning],
   })
   expect(display.liveNotices).toContain(warning)
+})
+
+test('listed species that align in no region on screen are a notice', () => {
+  const { display } = createMafTestEnvironment().createDisplay({
+    regions: [0, 1000].map(start => ({
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start,
+      end: start + 500,
+    })),
+  })
+  const land = (index: number, unmatchedSources?: string) => {
+    stageDetailRegion(display, index, {
+      ...emptyMafWireRegionData(),
+      unmatchedSources,
+    })
+  }
+  land(0, 'none align here')
+  land(1, 'none align here either')
+  expect(display.liveNotices).toEqual(['none align here'])
+  land(1)
+  expect(display.liveNotices).toEqual([])
 })

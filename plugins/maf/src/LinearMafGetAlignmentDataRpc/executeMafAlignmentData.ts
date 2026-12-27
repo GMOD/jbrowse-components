@@ -35,7 +35,7 @@ export interface LinearMafGetAlignmentDataResult {
    * has (see `setSamples`).
    */
   samplesCanonical: boolean
-  /** What the samples table disagreed with the track's samples about. */
+  /** What the samples slot, its table and the guide tree disagree about. */
   sampleWarnings: string[]
   regionData: MafWireRegionData
   /**
@@ -114,7 +114,7 @@ export async function executeMafAlignmentData({
   const isVisible = visibleRowTest(configSamples, rowNarrowing)
   const sink = new MafRegionSink(isVisible)
   await adapter.readBlocks(region, sink, args)
-  const { refSampleId } = sink
+  const { refSampleId, unmatchedSources } = sink
 
   const samples = withCopyRows(
     hasConfiguredSamples
@@ -148,7 +148,12 @@ export async function executeMafAlignmentData({
   // `LinearMafGetAlignmentData.return` declaration. Hence no return annotation
   // on this function and no cast here.
   // #region zeroCopy
-  const regionData: MafWireRegionData = { ...packed, coverage, refSampleId }
+  const regionData: MafWireRegionData = {
+    ...packed,
+    coverage,
+    refSampleId,
+    unmatchedSources,
+  }
   const result: LinearMafGetAlignmentDataResult = {
     samples,
     treeNewick,

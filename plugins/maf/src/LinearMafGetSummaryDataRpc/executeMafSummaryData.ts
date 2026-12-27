@@ -28,7 +28,7 @@ export interface LinearMafGetSummaryDataResult {
    * has rather than replacing them.
    */
   samplesCanonical: boolean
-  /** What the samples table disagreed with the track's samples about. */
+  /** What the samples slot, its table and the guide tree disagree about. */
   sampleWarnings: string[]
   records: MafSummaryRecord[]
   /**

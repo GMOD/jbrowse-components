@@ -93,7 +93,7 @@ export abstract class MafTaiAdapterBase<
       pastQuery: (refSrc, start) =>
         start >= query.end && onQueriedRefName(refSrc),
     })
-    reader.reportUnmatched()
+    reader.reportUnmatched(sink)
   }
 }
 

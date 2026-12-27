@@ -179,8 +179,8 @@ export class MafStanzaReader implements MafLineTarget {
     this.emit(sink, id, this.refStart, this.refStart + this.refSize)
   }
 
-  reportUnmatched() {
-    this.resolver.reportUnmatched()
+  reportUnmatched(sink: MafBlockSink) {
+    this.resolver.reportUnmatched(sink)
   }
 
   private flip() {

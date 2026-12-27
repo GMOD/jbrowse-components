@@ -135,6 +135,7 @@ export function placeMafRegionData(
     blocks,
     coverage: data.coverage,
     refSampleId: data.refSampleId,
+    unmatchedSources: data.unmatchedSources,
   }
 }
 

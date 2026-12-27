@@ -20,6 +20,8 @@ export class MafRegionSink extends MafWirePacker {
 
   refSampleId: string | undefined
 
+  unmatchedSources: string | undefined
+
   private isVisible: (sampleId: string) => boolean
 
   private visibility = new Map<string, boolean>()
@@ -40,6 +42,10 @@ export class MafRegionSink extends MafWirePacker {
   ) {
     super.startBlock(id, start, end, ref, refFrom, refTo)
     this.refSampleId ??= refSampleId
+  }
+
+  noteUnmatched(message: string) {
+    this.unmatchedSources = message
   }
 
   /** Whether the row is visible, settled once per row id as it is discovered. */

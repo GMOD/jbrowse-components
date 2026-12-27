@@ -153,6 +153,8 @@ export interface MafWireRegionData {
    * resolved one.
    */
   refSampleId?: string
+  /** says that blocks landed holding none of the track's listed species */
+  unmatchedSources?: string
 }
 
 // Placed counterparts: `rowIndex` is the on-screen row, valid only against the
@@ -235,8 +237,9 @@ export interface MafCoverageRegion {
 export interface MafRegionData {
   blocks: MafBlock[]
   coverage: MafCoverageRegion
-  /** see `MafWireRegionData.refSampleId` — placement doesn't touch it */
+  /** see `MafWireRegionData` — placement touches neither */
   refSampleId?: string
+  unmatchedSources?: string
 }
 
 // Inputs to `buildMafChannels` — derived from theme + user toggles on

@@ -230,7 +230,8 @@ export default function stateModelFactory(
           speciesListed: false,
           /**
            * #volatile
-           * What the adapter's samples table disagreed with its species about.
+           * What the adapter's samples slot, its table and its guide tree
+           * disagree about.
            */
           sampleWarnings: [],
           /**
@@ -483,10 +484,11 @@ export default function stateModelFactory(
           },
           /**
            * #getter
-           * What the samples table disagreed with the track's samples about,
-           * `rowNotices`: a `rows.kept` naming no row, or naming species the
-           * config does not list, the bands left alone on the summary tier,
-           * which draws neither, and why CDS frames are missing.
+           * What the samples slot, its table and the guide tree disagree about,
+           * that no region on screen aligns a listed species, `rowNotices`: a
+           * `rows.kept` naming no row, or naming species the config does not
+           * list, the bands left alone on the summary tier, which draws
+           * neither, and why CDS frames are missing.
            */
           get liveNotices(): string[] {
             const bandsAlone =
@@ -497,8 +499,19 @@ export default function stateModelFactory(
                 ? `CDS frames: ${FRAMES_TOO_LARGE}`
                 : `CDS frames could not be read: ${problem.error}`,
             )
+            const onScreen = self.view.initialized
+              ? self.trackVisibleRegions
+              : []
+            const unmatched = onScreen.flatMap(
+              b =>
+                self.detailOnScreen.get(b.displayedRegionIndex)
+                  ?.unmatchedSources ?? [],
+            )
             return keepNotices([
               ...self.sampleWarnings,
+              ...(unmatched.length === onScreen.length
+                ? unmatched.slice(0, 1)
+                : []),
               ...self.rowNotices,
               ...(bandsAlone && self.coarseTierActive
                 ? [

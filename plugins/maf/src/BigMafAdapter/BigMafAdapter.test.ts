@@ -186,9 +186,7 @@ describe('getFeatures answers the MafFeatures the old parse did', () => {
     ['a sample set', ['mm10', '3', '7', 'rn6', 'baboon']],
     ['a set matching nothing', ['galGal6']],
   ])('%s', async (_, opts) => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const { rebuilt, legacy } = await featuresBothWays(ALL_STANZAS, opts)
-    spy.mockRestore()
     expect(rebuilt).toHaveLength(ALL_STANZAS.length)
     expect(rebuilt.every(f => f instanceof MafFeature)).toBe(true)
     expect(featureView(rebuilt)).toStrictEqual(featureView(legacy))
