@@ -240,3 +240,88 @@ describe('file-type track flags a comparative view never opens', () => {
     expect(dropped()).toEqual([])
   }, 60000)
 })
+
+// A config with a theme and a gene search index, which volvoxDir's lacks
+function writeThemedConfig() {
+  const testData = path.join(__dirname, '../../../test_data/volvox')
+  const local = (file: string) => ({ localPath: path.join(testData, file) })
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jb2export-themed-'))
+  const file = path.join(dir, 'config.json')
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      assemblies: [
+        {
+          name: 'volvox',
+          sequence: {
+            type: 'ReferenceSequenceTrack',
+            trackId: 'volvox_refseq',
+            adapter: {
+              type: 'TwoBitAdapter',
+              twoBitLocation: local('volvox.2bit'),
+            },
+          },
+        },
+      ],
+      tracks: [
+        {
+          type: 'FeatureTrack',
+          trackId: 'gff3tabix_genes',
+          name: 'genes',
+          assemblyNames: ['volvox'],
+          adapter: {
+            type: 'Gff3TabixAdapter',
+            gffGzLocation: local('volvox.sort.gff3.gz'),
+            index: { location: local('volvox.sort.gff3.gz.tbi') },
+          },
+        },
+      ],
+      aggregateTextSearchAdapters: [
+        {
+          type: 'TrixTextSearchAdapter',
+          textSearchAdapterId: 'volvox-index',
+          ixFilePath: local('trix/volvox.ix'),
+          ixxFilePath: local('trix/volvox.ixx'),
+          assemblyNames: ['volvox'],
+        },
+      ],
+      configuration: {
+        theme: { palette: { bases: { A: { main: '#123456' } } } },
+      },
+    }),
+  )
+  return file
+}
+
+test("a config's own theme draws the figure", async () => {
+  const svg = await renderRegion({
+    ...opts,
+    config: writeThemedConfig(),
+    loc: 'ctgA:1-60',
+    refseq: true,
+  })
+  expect(svg).toMatch(/#123456|rgb\(18, ?52, ?86\)/)
+}, 90000)
+
+test('a list of genes opens no track of its own', async () => {
+  const svg = await renderRegion({
+    ...opts,
+    config: writeThemedConfig(),
+    loc: 'EDEN.1 EDEN.2',
+  })
+  expect(svg).not.toContain('>genes<')
+}, 90000)
+
+test('a name in regions that matches nothing is said on stderr', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+  await renderRegion({
+    ...opts,
+    spec: JSON.stringify({
+      type: 'LinearGenomeView',
+      assembly: 'volvox',
+      regions: ['ctgQ'],
+    }),
+  })
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('ctgQ'))
+  warn.mockRestore()
+}, 90000)

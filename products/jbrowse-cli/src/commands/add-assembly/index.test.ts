@@ -396,6 +396,20 @@ test('can specify a refNameAliases file', async () => {
   })
 })
 
+test('an NCBI sequence report is written with the adapter that reads it', async () => {
+  await runInTmpDir(async ctx => {
+    await runCommand([
+      'add-assembly',
+      'https://example.com/data/simple.2bit',
+      '--refNameAliases',
+      'https://example.com/data/GCF_1_sequence_report.tsv',
+    ])
+    expect(readConf(ctx).assemblies[0].refNameAliases.adapter.type).toBe(
+      'NcbiSequenceReportAliasAdapter',
+    )
+  })
+})
+
 test('keeps a local refNameAliases path when there is no --load mode', async () => {
   await runInTmpDir(async ctx => {
     const aliases = dataDir('simple.aliases')

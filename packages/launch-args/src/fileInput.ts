@@ -1,4 +1,9 @@
-import { fileNameOf, isGzipName, stemFor } from '@jbrowse/add-track-core'
+import {
+  fileNameOf,
+  isGzipName,
+  refNameAliasAdapterTypeOf,
+  stemFor,
+} from '@jbrowse/add-track-core'
 
 import { adapterTypeByName, guessTrack, guessTrackType } from './fileAdapter.ts'
 import {
@@ -166,7 +171,7 @@ export function sequenceAssembly(
       ? {
           refNameAliases: {
             adapter: {
-              type: 'RefNameAliasAdapter',
+              type: refNameAliasAdapterTypeOf(fileNameOf(aliases)),
               location: makeLocation(aliases),
             },
           },

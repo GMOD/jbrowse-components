@@ -119,8 +119,7 @@ function readConfigFile(file: string) {
 
 // A raw session or an exported `{ session }`. A session from the LGV-only host
 // holds its one view as `view`.
-function readSession(file: string) {
-  const raw = read('session', file, FASTA_HINT).data as Record<string, unknown>
+function oneViewSession(raw: Record<string, unknown>) {
   const session = (raw.session ?? raw) as Record<string, unknown>
   const { view, ...rest } = session
   const views: unknown[] = Array.isArray(session.views)
@@ -314,9 +313,12 @@ export function readData(
     openTracks,
     // it can name assemblies other than the one opened
     defaultSession: session
-      ? readSession(session)
-      : defaultSession
-        ? file.defaultSession
+      ? oneViewSession(
+          read('session', session, FASTA_HINT).data as Record<string, unknown>,
+        )
+      : defaultSession && file.defaultSession
+        ? oneViewSession(file.defaultSession)
         : undefined,
+    configuration: file.configuration,
   }
 }

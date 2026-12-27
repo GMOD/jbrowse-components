@@ -539,7 +539,8 @@ jb2export --genome hg38 \
 ### Themes
 
 `--themeName` selects a palette (`default`, `stock` or `minimal`) and
-`--themeMode` draws it `light` or `dark`.
+`--themeMode` draws it `light` or `dark`. `default` is the config's own theme
+where its `configuration` sets one.
 
 <!-- jb2export: dark_theme -->
 
@@ -1253,7 +1254,8 @@ equals sign (`--width=1200`).
   or a `.chrom.sizes`, typed by its name. `--fasta <file>` opens a file with any
   other name as an indexed FASTA. Two modifiers may follow it:
   - `aliases:<file>` — tab-separated refname aliases; column 1 matches the
-    FASTA, other columns are aliases (e.g. maps `1` → `chr1`)
+    FASTA, other columns are aliases (e.g. maps `1` → `chr1`). An NCBI
+    `sequence_report.tsv` or `_assembly_report.txt` is read as it is
   - `cytobands:<file>` — a cytoband BED file for the assembly
 - `--genome` — a genomes.jbrowse.org assembly to pull the whole config from: a
   UCSC db name (`hg19`, `mm10`) or GenArk accession (`GCA_...`/`GCF_...`);

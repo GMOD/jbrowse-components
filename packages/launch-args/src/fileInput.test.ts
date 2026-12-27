@@ -286,6 +286,14 @@ describe('sequenceAssembly', () => {
     ).toBe('hs1')
   })
 
+  test('an NCBI report given as the aliases is read as one', () => {
+    expect(
+      sequenceAssembly(fileAdapter('ref.fa'), 'ref.fa', {
+        aliases: 'https://x.org/GCF_1_sequence_report.tsv?v=1',
+      }).refNameAliases,
+    ).toMatchObject({ adapter: { type: 'NcbiSequenceReportAliasAdapter' } })
+  })
+
   test('aliases and cytobands attach only when given', () => {
     const bare = sequenceAssembly(fileAdapter('ref.fa'), 'ref.fa')
     expect(bare.refNameAliases).toBeUndefined()

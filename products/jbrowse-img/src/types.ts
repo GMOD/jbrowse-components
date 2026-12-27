@@ -83,6 +83,7 @@ export interface ConfigFile {
   tracks?: Track[]
   aggregateTextSearchAdapters?: TextSearchAdapter[]
   defaultSession?: Record<string, unknown>
+  configuration?: Record<string, unknown>
   [key: string]: unknown
 }
 
@@ -102,4 +103,6 @@ export interface Config {
   /** Undefined stacks `assemblies` whole */
   comparativeRows?: ComparativeRow[]
   defaultSession?: Record<string, unknown>
+  /** The config's own settings: its theme, preferences and the like */
+  configuration?: Record<string, unknown>
 }

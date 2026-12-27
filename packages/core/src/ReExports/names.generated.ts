@@ -196,7 +196,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/svg/svgId': ['svgNodeId', 'svgSafeId'],
   '@jbrowse/core/svg/svgReady': ['awaitGateReady', 'awaitSvgReady', 'awaitSvgRenders', 'awaitViewInitialized', 'computeSvgReady', 'throwOnExportErrors'],
   '@jbrowse/core/svg/SvgThemeProviders': ['SvgThemeProviders'],
-  '@jbrowse/core/svg/trackNames': ['isSkippedSvgNotice', 'notifySkippedSvgTracks', 'svgTrackName'],
+  '@jbrowse/core/svg/trackNames': ['notifySkippedSvgTracks', 'svgTrackName'],
   '@jbrowse/core/svg/wrapSvgExport': ['wrapSvgExport'],
   '@jbrowse/core/TextSearch/BaseResults': ['RefSequenceResult', 'default'],
   '@jbrowse/core/TextSearch/places': ['canonicalLocString', 'groupByPlace', 'landsInAssembly'],

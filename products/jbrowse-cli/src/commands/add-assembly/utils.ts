@@ -1,7 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { fileNameOf, sequenceFormatOf } from '@jbrowse/add-track-core'
+import {
+  fileNameOf,
+  refNameAliasAdapterTypeOf,
+  sequenceFormatOf,
+} from '@jbrowse/add-track-core'
 import { siblingSidecar } from '@jbrowse/launch-args'
 
 import { isRecord } from '../../isRecord.ts'
@@ -258,7 +262,7 @@ async function resolveRefNameAliasAdapter(
   })
   debug(`refName aliases file location: ${location}`)
   return {
-    type: 'RefNameAliasAdapter',
+    type: refNameAliasAdapterTypeOf(fileNameOf(refNameAliases)),
     location: { uri: location, locationType: 'UriLocation' },
   }
 }

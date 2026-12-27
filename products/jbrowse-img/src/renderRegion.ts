@@ -1,5 +1,4 @@
 import { retainAdapterSession } from '@jbrowse/core/data_adapters/adapterSessionRefcount'
-import { isSkippedSvgNotice } from '@jbrowse/core/svg/trackNames'
 import { getEnv } from '@jbrowse/core/util'
 import { openTracks } from '@jbrowse/core/util/openViews'
 import {
@@ -101,7 +100,10 @@ async function createModel(data: Config) {
       tracks: data.tracks,
       aggregateTextSearchAdapters: data.aggregateTextSearchAdapters,
       defaultSession: data.defaultSession as { name: string } | undefined,
-      configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
+      configuration: {
+        ...data.configuration,
+        rpc: { defaultDriver: 'MainThreadRpcDriver' },
+      },
     },
   })
   return model
@@ -148,7 +150,13 @@ async function navToLocOrGene(
         })
       ).find(r => r.hasLocation())
     : undefined
-  await view.navToLocString(hit?.getLocation() ?? input, assembly.name)
+  // a list of genes otherwise opens the track they were found in
+  await view.navToLocString(
+    hit?.getLocation() ?? input,
+    assembly.name,
+    undefined,
+    { showHitTrack: false },
+  )
 }
 
 type LoadedAssembly = NonNullable<
@@ -316,14 +324,16 @@ function reportConfigProblems(session: Model['session']) {
   }
 }
 
-// stderr, since stdout may be carrying the SVG
-function printSkippedSvgNotices(session: Model['session']) {
+// What the app says in a snackbar: tracks an export leaves out, and names in a
+// `loc` or `regions` that matched nothing. An error is thrown or printed where
+// it happens. stderr, since stdout may be carrying the SVG
+function printNotices(session: Model['session']) {
   addMiddleware(session, (call, next) => {
-    const message: unknown = call.args[0]
+    const [message, level]: unknown[] = call.args
     if (
       call.name === 'notify' &&
       typeof message === 'string' &&
-      isSkippedSvgNotice(message)
+      level !== 'error'
     ) {
       console.warn(message)
     }
@@ -903,7 +913,7 @@ export async function renderRegionReport(
   }
   warnOptionsWithoutEffect(mode, opts)
   const model = await createModel(data)
-  printSkippedSvgNotices(model.session)
+  printNotices(model.session)
   const stopDeclining = declineDialogs(model.session)
   // feature colors are baked at fetch time from the session theme, before
   // renderToSvg applies themeName

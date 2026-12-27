@@ -28,6 +28,7 @@ import {
   validateAdapterType,
   validateAssemblies,
   validateLoad,
+  warnAdapterWithoutFile,
   warnUnknownAssemblyNames,
 } from './add-track-utils/validators.ts'
 import { upsertConfigEntry } from './shared/config-operations.ts'
@@ -299,6 +300,7 @@ export async function run(args?: string[]) {
         configObj,
         adapter,
       })
+      warnAdapterWithoutFile(trackConfig)
 
       await upsertConfigEntry({
         config: configContents,
@@ -398,6 +400,11 @@ function buildFileTrack({
   validateLoad({ load, sources: [location], sidecars: files })
   const adapter = addSyntenyAssemblyNames(guessedAdapter, assemblyNames)
   validateAdapterType(adapter.type)
+  if (index && !files.includes(index)) {
+    throw new Error(
+      `${adapter.type} reads no index, so --indexFile ${index} applies to nothing`,
+    )
+  }
   const fileName = fileNameOf(location)
   return {
     adapter,

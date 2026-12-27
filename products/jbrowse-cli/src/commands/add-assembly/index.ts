@@ -67,7 +67,7 @@ const options = {
   refNameAliases: {
     type: 'string',
     description:
-      'Reference sequence name aliases file or URL; assumed to be a tab-separated aliases file unless --refNameAliasesType is specified',
+      'Reference sequence name aliases file or URL; a tab-separated aliases file, or an NCBI sequence or assembly report known by its file name, unless --refNameAliasesType is specified',
   },
   refNameAliasesType: {
     type: 'string',

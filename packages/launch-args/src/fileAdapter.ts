@@ -206,7 +206,10 @@ export function guessTrack({
       files,
     }
   }
-  return { adapter: { type: typeOverride ?? 'UNKNOWN' }, files: [] }
+  return {
+    adapter: { type: typeOverride ?? 'UNKNOWN' },
+    files: [location, index],
+  }
 }
 
 /** The adapter a file's name says, without looking for its index. */

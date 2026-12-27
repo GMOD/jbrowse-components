@@ -1154,6 +1154,51 @@ test('can override adapter type with --adapterType BedAdapter', async () => {
   })
 })
 
+test("a plugin's adapter on an unknown extension copies the file and says it is unnamed", async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    fs.writeFileSync(ctxDir(ctx, 'thing.foo'), 'x')
+    fs.mkdirSync(ctxDir(ctx, 'out'))
+    fs.copyFileSync(ctxDir(ctx, 'config.json'), ctxDir(ctx, 'out/config.json'))
+    const add = (...args: string[]) =>
+      runCommand([
+        'add-track',
+        'thing.foo',
+        '--load',
+        'copy',
+        '--adapterType',
+        'MyAdapter',
+        '--out',
+        'out',
+        ...args,
+      ])
+    const { error, warnings } = await add()
+    expect(error).toBeUndefined()
+    expect(warnings).toContain('MyAdapter is written with no file')
+    expect(exists(ctxDir(ctx, 'out/thing.foo'))).toBeTruthy()
+    const named = await add(
+      '--force',
+      '--config',
+      '{"adapter":{"fooLocation":{"uri":"thing.foo"}}}',
+    )
+    expect(named.error).toBeUndefined()
+    expect(named.warnings).not.toContain('written with no file')
+  })
+})
+
+test('refuses an --indexFile the adapter does not read', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    const { error } = await runCommand([
+      'add-track',
+      'https://example.com/calls.vcf',
+      '--indexFile',
+      'https://example.com/calls.vcf.tbi',
+    ])
+    expect(error?.message).toContain('reads no index')
+  })
+})
+
 test('a multi-genome PAF takes its assembly list onto PAFAdapter', async () => {
   await runInTmpDir(async ctx => {
     await initctx(ctx)
