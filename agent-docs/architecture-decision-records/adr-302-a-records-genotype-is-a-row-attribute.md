@@ -26,8 +26,7 @@ samples table column were labelled already.
   loading.
 - **The menu item fetches nothing**: the payload on screen holds the genotypes.
 - **A record is the one starting at `locus`**, by ID where several do, among
-  those `ref` and `alt` match; the menu item writes both where another record
-  starts there or a filter may hide one. One spanning the locus never answers; a miss is a corner notice.
+  those `ref` and `alt` match; the menu item writes both. One spanning the locus never answers; a miss is a corner notice.
 - **Values ignore phase** (`0|1` and `1|0` are `0/1`). A haplotype row takes its
   own allele, and `unphased` where the call does not say.
 

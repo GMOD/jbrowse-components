@@ -77,7 +77,7 @@ test('Group rows by genotype here bands the rows with no fetch', () => {
   clickMenuItem(display.contextMenuItems(), 'Group rows by genotype here')
 
   expect(display.rowSites).toEqual([
-    { field: 'DEL1', locus: 'ctgA:100', ref: '', alt: '' },
+    { field: 'DEL1', locus: 'ctgA:100', ref: 'A', alt: 'T' },
   ])
   expect(display.facet).toEqual({ field: 'DEL1', sort: ['1/1', '0/1', '0/0'] })
   expect(display.drawnRows.map(r => r.name)).toEqual(['S1', 'S2', 'S3', 'S0'])
@@ -101,7 +101,7 @@ test('a record with no ID is named by its locus and alleles', () => {
   const display = grouped('')
   display.groupRowsByGenotype('v1')
   expect(display.rowSites).toEqual([
-    { field: 'ctgA:100 A>T', locus: 'ctgA:100', ref: '', alt: '' },
+    { field: 'ctgA:100 A>T', locus: 'ctgA:100', ref: 'A', alt: 'T' },
   ])
 })
 
@@ -116,11 +116,8 @@ describe('of two records starting at one base, a reload reads the one clicked', 
   const read = async (
     records: { name: string; ref: string; alt: string[] }[],
     loaded: number[],
-    filter: unknown[] = [],
   ) => {
-    const { display } = createTestEnvironment({
-      displayConfig: { filter },
-    }).createDisplay()
+    const { display } = createTestEnvironment().createDisplay()
     display.setSources([{ name: 'S0' }])
     const at = { refName: 'ctgA', start: 99, end: 102 }
     display.setCellData(
@@ -184,9 +181,8 @@ describe('of two records starting at one base, a reload reads the one clicked', 
     expect(await read(deletions, [0, 1])).toEqual([{ S0: '1/1' }])
   })
 
-  test('the other one hidden by a filter', async () => {
-    const filter = [{ field: 'minorAlleleFrequency', gte: 0.05 }]
-    expect(await read(split, [1], filter)).toEqual([{ S0: '1/1' }])
+  test('the other one never loaded', async () => {
+    expect(await read(split, [1])).toEqual([{ S0: '1/1' }])
   })
 })
 

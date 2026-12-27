@@ -1383,16 +1383,6 @@ export function stateModelFactory(
           }
           const refName = canonicalizeViewRefName(self, feature.get('refName'))
           const locus = `${refName}:${feature.get('start') + 1}`
-          // a record the filter hides may start here too
-          const oneOfSeveral =
-            self.filters.length > 0 ||
-            self.siteFilter.length > 0 ||
-            cellData.simplifiedFeatures.some(
-              ({ id, data }) =>
-                id !== featureId &&
-                data.start === feature.get('start') &&
-                data.refName === feature.get('refName'),
-            )
           const taken = rowSites.find(s => s.field === info.name)
           const named =
             info.name !== '' &&
@@ -1403,8 +1393,8 @@ export function stateModelFactory(
               ? info.name
               : unnamedSiteField(locus, info.ref, info.alt),
             locus,
-            ref: oneOfSeveral ? info.ref : '',
-            alt: oneOfSeveral ? info.alt.join(',') : '',
+            ref: info.ref,
+            alt: info.alt.join(','),
           }
           const sites = [...rowSites.filter(s => s.field !== site.field), site]
           const genotypes = Object.fromEntries(
