@@ -85,6 +85,15 @@ describe('a maf2bed --summary BED round-trips into summary records', () => {
     }
   })
 
+  it('reads a contig the alignment spells another way', async () => {
+    const query = { ...REGION, refName: '1', fileRefNames: ['1', 'ctgA'] }
+    const adapter = mafAdapter({ type: 'BedTabixAdapter' })
+    const out = await firstValueFrom(
+      adapter.getSummaryFeatures(query).pipe(toArray()),
+    )
+    expect(out.length).toBeGreaterThan(0)
+  })
+
   it('keys records by sample id, which is what the row lookup matches', async () => {
     const out = await records(mafAdapter({ type: 'BedTabixAdapter' }))
     // `volvox`, not `volvox.ctgA` — the display looks these up in

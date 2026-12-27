@@ -2,6 +2,7 @@ import {
   BaseFeatureDataAdapter,
   cachedSetup,
   isFeatureAdapter,
+  memberRegion,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { listedAttributes } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
 import {
@@ -130,6 +131,9 @@ export abstract class MafAdapterBase<
    * drops `chrom`/`chromStart`/`chromEnd` in favor of the tabix-supplied ones).
    * `src` answers as the sample id it names, as the alignment rows do.
    *
+   * The file may name the contig otherwise than the alignment, so `query` can
+   * carry its names as `fileRefNames`.
+   *
    * Emits nothing when no `summaryAdapter` is configured — callers fall back to
    * the byte-estimate force-load gate.
    */
@@ -138,7 +142,8 @@ export abstract class MafAdapterBase<
       const adapter = await this.summaryAdapter(opts)
       if (adapter) {
         const ids = await this.sampleIds(opts)
-        await subscribeToObservable(adapter.getFeatures(query, opts), f => {
+        const own = await memberRegion(adapter, query, opts)
+        await subscribeToObservable(adapter.getFeatures(own, opts), f => {
           const src = f.get('src')
           // `src` is what maps a row to its species — the display looks it up
           // in `rowIndexBySrc` and the summary RPC discovers the row set from

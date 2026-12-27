@@ -64,7 +64,8 @@ instances; two assemblies over one FASTA, or an alias spelling, hash to one.
 A stack's files can spell one contig two ways, and a region holds one name. So
 where they disagree the region carries every name as `fileRefNames`
 (`splitRefNamesOf`), and `memberRegion` gives each file the region under its
-own, for `MultiWiggleAdapter` and `MultiPairwiseSyntenyAdapter`.
+own, for `MultiWiggleAdapter` and `MultiPairwiseSyntenyAdapter`. A MAF track's
+summary file is read the same way, from names the display puts on the region.
 
 - `MultiWiggleAdapter`'s features keep their file's name, as their mates and
   subfeatures do, so a comparison across the stack's features takes any of the

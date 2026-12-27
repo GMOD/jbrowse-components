@@ -18,7 +18,14 @@ const mockRpcCall = jest.fn()
 // splits each of those per region, so a stub would be testing the stub
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
-  getSession: () => ({ rpcManager: { call: mockRpcCall } }),
+  getSession: () => ({
+    rpcManager: { call: mockRpcCall },
+    assemblyManager: {
+      get: () => ({
+        namesByCanonicalRefName: new Map([['ctgA', ['ctgA', '1']]]),
+      }),
+    },
+  }),
 }))
 jest.mock('@jbrowse/core/util/tracks', () => ({
   getRpcSessionId: () => 'session-1',
@@ -364,6 +371,13 @@ describe('the summary read', () => {
       partial: false,
     })
     expect(made.loadedIndices).toEqual([])
+  })
+
+  test('sends each contig with all its names, for the summary file', async () => {
+    await fetchSummary(makeSelf())
+    expect(
+      mockRpcCall.mock.calls.map(c => c[2].regions[0].fileRefNames),
+    ).toEqual([['ctgA', '1'], undefined])
   })
 
   test('hands a refusal back with its bytes, for the gate', async () => {

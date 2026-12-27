@@ -1,3 +1,4 @@
+import { memberRegion } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { measureRegionBytes } from '@jbrowse/core/rpc/byteBudget'
 import { subscribeToObservable } from '@jbrowse/core/util/rxjs'
 
@@ -91,7 +92,7 @@ export async function executeMafSummaryData({
   const { bytes, tooLarge } = summaryAdapter
     ? await measureRegionBytes({
         dataAdapter: summaryAdapter,
-        regions: [region],
+        regions: [await memberRegion(summaryAdapter, region, { signal })],
         byteLimit,
         signal,
         statusCallback,

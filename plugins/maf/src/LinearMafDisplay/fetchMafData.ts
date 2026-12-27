@@ -3,7 +3,11 @@ import {
   largestRegionBytes,
   measuredBytes,
 } from '@jbrowse/core/rpc/byteBudget'
-import { createStatusFanOut, isAbortException } from '@jbrowse/core/util'
+import {
+  createStatusFanOut,
+  getSession,
+  isAbortException,
+} from '@jbrowse/core/util'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import {
   callEachRegion,
@@ -21,7 +25,7 @@ import type {
 } from '../types.ts'
 import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
-import type { Region } from '@jbrowse/core/util'
+import type { AugmentedRegion, Region } from '@jbrowse/core/util'
 import type { FetchContext } from '@jbrowse/display-kit/FetchMixin'
 import type { CoarseTierResult } from '@jbrowse/display-kit/coarseTier'
 import type { FetchEachRegionModel } from '@jbrowse/display-kit/fetchEachRegion'
@@ -324,6 +328,20 @@ function payloadOf<R, T>(
 }
 
 /**
+ * The region with every name its contig has: the rename reads the alignment's
+ * names, and the summary file may use another.
+ */
+function withContigNames(self: MafFetchSelf, region: Region): AugmentedRegion {
+  const { assemblyName, refName } = region
+  return {
+    ...region,
+    fileRefNames: getSession(self)
+      .assemblyManager.get(assemblyName)
+      ?.namesByCanonicalRefName?.get(refName),
+  }
+}
+
+/**
  * The summary tier, as `CoarseTierMixin`'s read: `bigMafSummary` rows, one
  * payload per region. It publishes the sample set under the same staleness
  * guard, via the skeleton's `isStale`, and not from a read issued before an
@@ -345,7 +363,7 @@ export async function fetchMafSummaryData(
       regionCtx.callRpc('LinearMafGetSummaryData', {
         ...self.summaryReadArgs,
         byteLimit: self.resolvedByteLimit(),
-        regions: [region],
+        regions: [withContigNames(self, region)],
       }),
   )
   if (isRegionRefused(batch)) {
