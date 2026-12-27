@@ -139,6 +139,27 @@ test('the tree filter skips object and array metadata values', () => {
   expect(treeMatches(model, 'listed')).toEqual([])
 })
 
+test('a favorite and a recent track stored under an old id show under the new one', () => {
+  const { session, model } = setup()
+  session.addSessionTrackConf({
+    trackId: 'new_id',
+    aliases: ['old_id'],
+    assemblyNames: ['volMyt1'],
+    type: 'FeatureTrack',
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  const listed = () => model.listedTrackConfigurations.map(t => t.trackId)
+  model.addToFavorites('old_id')
+  model.setRecentlyUsed(['old_id', 'plain', 'new_id'])
+
+  model.setTrackList('recent')
+  expect(listed()).toEqual(['new_id', 'plain'])
+  model.setTrackList('favorites')
+  expect(listed()).toEqual(['new_id'])
+  model.removeFromFavorites('new_id')
+  expect(listed()).toEqual([])
+})
+
 test('a favorite kept for its category names the category', () => {
   const { model } = setup()
   model.addToFavorites('categorized')

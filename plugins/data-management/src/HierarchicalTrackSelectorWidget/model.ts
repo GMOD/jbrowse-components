@@ -12,7 +12,11 @@ import {
 } from '@jbrowse/core/util'
 import { partitionPoint } from '@jbrowse/core/util/binarySearch'
 import { parseSearchQuery, searchMatcher } from '@jbrowse/core/util/searchText'
-import { filterTracks, offeredTracks } from '@jbrowse/core/util/tracks'
+import {
+  canonicalTrackId,
+  filterTracks,
+  offeredTracks,
+} from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
 import { addDisposer, destroy, types } from '@jbrowse/mobx-state-tree'
 import { autorun, compareShallow, computed, observable, reaction } from 'mobx'
@@ -339,9 +343,14 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         },
         /**
          * #getter
+         * the favorites by the trackId each has now, since one may be stored
+         * under an id its track has since listed in `aliases`
          */
         get favoritesSet() {
-          return new Set(self.favorites)
+          const session = getSession(self)
+          return new Set(
+            self.favorites.map(id => canonicalTrackId(session, id)),
+          )
         },
         /**
          * #getter
@@ -393,7 +402,10 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        */
       removeFromFavorites(trackId: string) {
         if (self.favoritesSet.has(trackId)) {
-          self.favorites = self.favorites.filter(f => f !== trackId)
+          const session = getSession(self)
+          self.favorites = self.favorites.filter(
+            f => canonicalTrackId(session, f) !== trackId,
+          )
         }
       },
       /**
@@ -752,10 +764,17 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        * newest first; undefined when listing all
        */
       get listedTrackOrder() {
+        const session = getSession(self)
         return self.trackList === 'favorites'
-          ? self.favorites
+          ? [...self.favoritesSet]
           : self.trackList === 'recent'
-            ? self.recentlyUsed.toReversed()
+            ? [
+                ...new Set(
+                  self.recentlyUsed
+                    .toReversed()
+                    .map(id => canonicalTrackId(session, id)),
+                ),
+              ]
             : undefined
       },
       /**
