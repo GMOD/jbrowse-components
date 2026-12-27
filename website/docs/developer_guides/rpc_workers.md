@@ -272,11 +272,8 @@ Without it the call is a compile error saying there is no `RpcRegistry` entry
 for that name.
 
 A method another plugin registers is typed where that plugin exports the
-method's argument type and your code imports it:
-
-```ts
-import type { MultiSampleVariantGetSourcesArgs } from '@jbrowse/plugin-variants'
-```
+method's argument type and your code imports it, as a type import of
+`MultiSampleVariantGetSourcesArgs` from `@jbrowse/plugin-variants` does.
 
 For one that exports none, write the name as `'MarkGetRowSources' as string`,
 which leaves its arguments unchecked and its return `unknown`.
