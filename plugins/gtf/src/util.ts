@@ -299,6 +299,25 @@ function narrowToCommonAttributes(
   }
 }
 
+/**
+ * What a line's transcript is grouped under: its `transcript_id` in its own
+ * gene, since a file may give one placeholder id to every gene that has no
+ * transcript. A line naming no gene is in the gene of the last line with its
+ * `transcript_id`.
+ */
+function transcriptKeys() {
+  const latest = new Map<string, { key: string; gene?: string }>()
+  return (transcriptId: string, geneId: string | undefined) => {
+    const held = latest.get(transcriptId)
+    if (held && (geneId === undefined || (held.gene ??= geneId) === geneId)) {
+      return held.key
+    }
+    const key = `${transcriptId}\u0000${geneId ?? ''}`
+    latest.set(transcriptId, { key, gene: geneId })
+    return key
+  }
+}
+
 /** A raw GTF feature line; callers may extend it with their own identity. */
 export interface GtfLineRecord {
   line: string
@@ -317,8 +336,8 @@ export interface ParsedGtfRecord<R extends GtfLineRecord = GtfLineRecord> {
 
 /**
  * Parse an array of records wrapping raw GTF lines into top-level features.
- * Lines sharing a `transcript_id` are grouped under a transcript feature
- * (synthesized if the file has no explicit transcript line, per the
+ * A gene's lines sharing a `transcript_id` are grouped under a transcript
+ * feature (synthesized if the file has no explicit transcript line, per the
  * Cufflinks/StringTie convention); the transcript is spanned to cover its
  * children. FlyBase types that line `mRNA`, `ncRNA`, `pseudogene` and so on.
  * Lines without a `transcript_id` pass through as standalone features, as does
@@ -330,6 +349,7 @@ export function parseGtf<R extends GtfLineRecord>(
   records: readonly R[],
 ): ParsedGtfRecord<R>[] {
   const topLevel: ParsedGtfRecord<R>[] = []
+  const keyOf = transcriptKeys()
   const byTranscript = new Map<string, ParsedGtfRecord<R>>()
   // transcripts with no explicit line of their own, whose attributes are still
   // being narrowed down to what their children agree on
@@ -356,7 +376,8 @@ export function parseGtf<R extends GtfLineRecord>(
     if (Number.isNaN(feature.start) || Number.isNaN(feature.end)) {
       continue
     }
-    const transcriptId = feature.attributes.transcript_id?.[0]
+    const { transcript_id: ids, gene_id: geneIds } = feature.attributes
+    const transcriptId = ids && keyOf(ids[0]!, geneIds?.[0])
     if (transcriptId === undefined || feature.featureType === 'gene') {
       topLevel.push({ feature, record })
     } else if (

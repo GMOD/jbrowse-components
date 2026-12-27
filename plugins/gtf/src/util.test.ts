@@ -496,6 +496,33 @@ test('a copy keeps its id in a window holding that copy alone', () => {
   )
 })
 
+test('genes sharing a placeholder transcript_id keep a transcript each', () => {
+  // human ATP8 and ATP6 overlap, so their lines interleave in a sorted file
+  const id = 'transcript_id "unknown_transcript_1";'
+  const atp8 = [
+    `chrM\tRefSeq\tCDS\t8366\t8569\t.\t+\t0\tgene_id "ATP8"; ${id}`,
+    `chrM\tRefSeq\tstop_codon\t8570\t8572\t.\t+\t0\tgene_id "ATP8"; ${id}`,
+  ]
+  const atp6 = `chrM\tRefSeq\tCDS\t8527\t9207\t.\t+\t0\tgene_id "ATP6"; ${id}`
+  const both = genes([atp8[0]!, atp6, atp8[1]!])
+  expect(
+    both.map(f => [
+      f.name,
+      f.start,
+      f.end,
+      f.subfeatures!.map(t => t.subfeatures!.map(s => s.type)),
+    ]),
+  ).toEqual([
+    ['ATP8', 8365, 8572, [['CDS', 'stop_codon']]],
+    ['ATP6', 8526, 9207, [['CDS']]],
+  ])
+  expect(
+    new Set(both.flatMap(f => f.subfeatures!).map(t => t.uniqueId)).size,
+  ).toBe(2)
+  // a refetch of one gene over its own span finds it by the same id
+  expect(genes(atp8)[0]!.uniqueId).toBe(both[0]!.uniqueId)
+})
+
 test('a gene takes the attributes of its gene line', () => {
   const [gene, ...rest] = genes([
     'chr1\tHAVANA\tgene\t100\t400\t.\t+\t.\tgene_id "G1"; gene_type "lncRNA"; gene_name "ABC";',
