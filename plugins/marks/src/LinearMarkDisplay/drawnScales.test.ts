@@ -27,7 +27,7 @@ function layer(scale: 'linear' | 'log', quantile?: number): StoredLayer {
       domain: [1, 1000],
       pinned: [false, false],
       extent: [1, 1000],
-      ...(quantile === undefined ? {} : { quantile }),
+      ...(quantile === undefined ? {} : { quantile, extremes: [0, 1000] }),
       lut: new Uint8Array(256 * 4),
     },
   } as unknown as StoredLayer
@@ -43,6 +43,19 @@ test('a clipped ramp re-measured over the drawn instances clips them alike', () 
   const [lo, hi] = extentOf(drawnScales(layer('linear', 0.9), bothSections))!
   expect(hi).toBeLessThan(1000)
   expect(lo).toBeGreaterThanOrEqual(0)
+})
+
+test('a clipped ramp whose outlier is in a hidden section runs past no end', () => {
+  const extremesOf = (scale: 'linear' | 'log', ...drawn: number[]) => {
+    const { scale: ramp } = drawnScales(
+      layer(scale, 0.9),
+      Uint8Array.from(drawn),
+    )
+    return ramp?.kind === 'ramp' ? ramp.extremes : undefined
+  }
+  expect(extremesOf('linear', 0, 1)).toEqual([1, 20])
+  expect(extremesOf('linear', 1, 1)).toEqual([0, 1000])
+  expect(extremesOf('log', 1, 1)).toEqual([1, 1000])
 })
 
 test('a log ramp re-measured over the drawn instances reads the positive ones', () => {

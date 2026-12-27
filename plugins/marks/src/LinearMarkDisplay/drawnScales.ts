@@ -211,6 +211,11 @@ export function drawnScales(
           scale.quantile,
         )
       : [vMin, vMax]
+  // The key's ends say ≤ or ≥ where these run past a clipped domain
+  const rampExtremes =
+    ramp && scale?.kind === 'ramp' && scale.extremes
+      ? drawnExtent(ramp, layer.row, drawnKeys, count, scale.scale)
+      : undefined
   const sizeExtent: [number, number] =
     sizeScale && layer.size && sizeScale.scale === 'log'
       ? drawnExtent(layer.size, layer.row, drawnKeys, count, 'log')
@@ -230,6 +235,7 @@ export function drawnScales(
               ...(scale.pinned[0] && scale.pinned[1]
                 ? { ...scale, extent: rampExtent }
                 : rampOverExtent(scale, rampExtent)),
+              ...(rampExtremes ? { extremes: rampExtremes } : {}),
               missing,
               notNumber,
             }
