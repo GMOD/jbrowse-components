@@ -56,7 +56,7 @@ function formatSessionError(e: unknown) {
   const m = `${e}`
     .replace('[@jbrowse/mobx-state-tree] ', '')
     .replace(/\(.+/, '')
-    .replace(/[\s.]+$/, '')
+    .trimEnd()
   const r = m.length > 1000 ? `${m.slice(0, 1000)}...see more in console` : m
   return r.startsWith('Error:') ? r : `Error: ${r}`
 }
@@ -276,12 +276,11 @@ function initSession(
   } catch (e) {
     rootModel.startNewSession()
     // only the browser that saved a local session can open it by its address
-    const advice =
-      sessionSource?.type === 'error' && model.link?.type === 'local'
-        ? '. If you received this URL from another user, request that they send you a session generated with the "Share" button instead of copying and pasting their URL'
-        : ''
+    const message = formatSessionError(e)
     rootModel.session?.notifyError(
-      `${formatSessionError(e)}${advice}`,
+      sessionSource?.type === 'error' && model.link?.type === 'local'
+        ? `${message.replace(/\.+$/, '')}. If you received this URL from another user, request that they send you a session generated with the "Share" button instead of copying and pasting their URL`
+        : message,
       e,
       sessionSource?.type === 'snapshot' ? sessionSource.snapshot : undefined,
     )

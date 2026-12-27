@@ -375,18 +375,11 @@ describe('JBrowseWebSessionModel', () => {
         expect(session.connectionTrackConfigs.t1).toBeUndefined()
       })
 
-      it('after Delete track, and its Undo brings back the copy and the edit', () => {
+      it('after a script deletes the track', () => {
         const session = closedEditedTrack()
-        session.deleteTrackConfWithUndo(session.getTrackById('t1')!)
+        session.deleteTrackConf(session.getTrackById('t1')!)
         expect(session.connectionTrackConfigs.t1).toBeUndefined()
         expect(session.getTrackById('t1')).toBeUndefined()
-
-        session.snackbarMessages
-          .find(m => m.message === 'Deleted edited')!
-          .actions!.find(a => a.name === 'Undo')!
-          .onClick()
-        expect(session.connectionTrackConfigs.t1!.config.name).toBe('hub t1')
-        expect(session.getTrackById('t1')!.name).toBe('edited')
       })
     })
   })

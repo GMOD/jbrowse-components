@@ -171,9 +171,10 @@ is true when the viewport or a setting changed while the fetch ran.
 
 `rpcProps()` returns the settings the worker reads. When its **return value** or
 the adapter config changes, `SettingsInvalidate` cancels the fetch, clears a
-blocking error and refetches every region. The held data stays on screen under
-the loading scrim, except what `clearSettingsBakedData` drops as undrawable
-under the new setting.
+blocking error and refetches the regions on screen. The held data stays on
+screen under the loading scrim, except what `clearSettingsBakedData` drops as
+undrawable under the new setting. Regions off screen are dropped when the first
+refetched one lands.
 
 Put it in a `.views()` block:
 

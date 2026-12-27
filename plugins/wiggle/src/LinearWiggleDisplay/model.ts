@@ -228,8 +228,8 @@ export default function stateModelFactory(
       /**
        * #getter
        * The scores fetched under the adapter config the track has now. An edit
-       * of its subtracks leaves the others on screen until they are refetched,
-       * and an off-screen region for as long as it stays there.
+       * of its subtracks leaves the others held until the first refetched region
+       * lands.
        */
       get currentAdapterData(): ReadonlyMap<number, WiggleDataResult> {
         const adapterConfig = stampedAdapterConfig(self.settingsFetchInputs)

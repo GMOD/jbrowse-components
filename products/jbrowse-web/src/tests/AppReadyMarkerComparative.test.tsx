@@ -317,7 +317,10 @@ test('a canceled synteny ribbon is finished for the marker until Retry', async (
 
   const key = display.currentFetchKey
   view.views[0]!.scrollTo(view.views[0]!.offsetPx + 4000)
-  expect(display.currentFetchKey).not.toEqual(key)
+  // the fetch window follows the row's settled position
+  await waitFor(() => {
+    expect(display.currentFetchKey).not.toEqual(key)
+  })
   await new Promise(resolve => setTimeout(resolve, 1500))
   expect(display.fetchCanceled).toBe(true)
   expect(display.displayPhase).toBe('canceled')

@@ -1117,9 +1117,10 @@ export async function variantRecordTables(
 }
 
 /**
- * A cell's dosage as the display's clustering reads its genotype: a sample's
- * share of its called alleles that are any ALT, or under `haplotype` that
- * haplotype's allele, 1 for an ALT and 0 for the reference.
+ * A cell's dosage as the cell is drawn: a sample's share of its called alleles
+ * that are any ALT, or under `haplotype` that haplotype's allele, 1 for an ALT
+ * and 0 for the reference. `*` reads as missing here, where clustering keeps it
+ * as a column of its own.
  * null where nothing was called, and for a haplotype of an unphased call,
  * which says a sample carries an ALT but not on which haplotype: null, not
  * NaN, so a JSON host reads what the engine answers.
