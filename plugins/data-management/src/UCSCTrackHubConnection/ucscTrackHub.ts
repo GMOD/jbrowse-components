@@ -97,34 +97,32 @@ export function generateTracks({
   )
   const searchedTrack = searchedTrackName(trackDb, leaves)
   return leaves
-    .map(([trackName, track]) => ({
-      metadata: {
-        ...track.data,
-        ...(track.data.html
-          ? { html: htmlLink(track.data.html, trackDbBaseUrl) }
-          : {}),
-      },
-      subGroups: subGroupMetadata(trackDb.settings(trackName)),
-      // folder path: the leaf's UCSC track `group` (broadest), then each
-      // ancestor container's shortLabel root-first. Most hubs express structure
-      // through superTrack/compositeTrack nesting and set no `group` on leaves,
-      // so the parent shortLabels are the real folder names; fall back to a
-      // parent's `group` when it has no shortLabel.
-      category: [
-        track.data.group,
-        ...ancestorStanzas(trackDb, trackName).map(
-          p => p.data.shortLabel || p.data.group,
-        ),
-      ].filter((f): f is string => !!f),
-      // trackDb.settings() resolves `type` inherited from any ancestor
-      // (compositeTrack -> view -> track), not just the direct parent
-      ...makeTrackConfig({
-        track,
-        trackDbLoc,
-        resolvedType: trackDb.settings(trackName).type || '',
-        searched: trackName === searchedTrack,
-      }),
-    }))
+    .map(([trackName, track]) => {
+      // the track's own settings over those it inherits from its containers
+      const settings = trackDb.settings(trackName)
+      // folder path: the UCSC track `group` (broadest), then each ancestor
+      // container's shortLabel root-first
+      const category = [
+        settings.group,
+        ...ancestorStanzas(trackDb, trackName).map(p => p.data.shortLabel),
+      ].filter((f): f is string => !!f)
+      return {
+        metadata: {
+          ...track.data,
+          ...(track.data.html
+            ? { html: htmlLink(track.data.html, trackDbBaseUrl) }
+            : {}),
+        },
+        subGroups: subGroupMetadata(settings),
+        category,
+        ...makeTrackConfig({
+          settings,
+          category,
+          trackDbLoc,
+          searched: trackName === searchedTrack,
+        }),
+      }
+    })
     .map(({ metadata, subGroups, ...r }) => {
       // hashed with the stanza spread across metadata, as earlier builds
       // stored it, so a hub track keeps the id saved sessions know it by
@@ -163,10 +161,10 @@ function geneAggregateField(data: Record<string, string>) {
 // paralogs through other species' mRNAs, and waits on the slowest; GenArk's
 // mouse hub has 11, and a two-letter prefix took 8.5s across them
 function searchedTrackName(trackDb: TrackDbFile, leaves: [string, RaStanza][]) {
-  return leaves.find(([trackName, track]) => {
+  return leaves.find(([trackName]) => {
     const settings = trackDb.settings(trackName)
     return (
-      !!track.data.searchIndex &&
+      !!settings.searchIndex &&
       (settings.type ?? '').split(/\s+/)[0] === 'bigGenePred'
     )
   })?.[0]
@@ -240,7 +238,7 @@ function trackTypeAndAdapter({
       type: 'QuantitativeTrack',
       adapter: { type: 'BigWigAdapter', bigWigLocation: location },
     }
-  } else if (baseType === 'vcfTabix') {
+  } else if (baseType === 'vcfTabix' || baseType === 'vcfPhasedTrio') {
     return {
       type: 'VariantTrack',
       adapter: {
@@ -284,23 +282,22 @@ function trackTypeAndAdapter({
 }
 
 function makeTrackConfig({
-  track,
+  settings: data,
+  category,
   trackDbLoc,
-  resolvedType,
   searched,
 }: {
-  track: RaStanza
+  settings: Record<string, string>
+  category: string[]
   trackDbLoc: HubLocation
-  resolvedType: string
   searched: boolean
 }) {
-  const { data } = track
   const bigDataUrl = data.bigDataUrl || ''
   const bigDataIdx = data.bigDataIndex || ''
   const name =
     (data.shortLabel || '') + (bigDataUrl.includes('xeno') ? ' (xeno)' : '')
 
-  let baseType = resolvedType.split(/\s+/)[0] || ''
+  let baseType = data.type?.split(/\s+/)[0] || ''
   if (baseType === 'bam' && bigDataUrl.toLowerCase().endsWith('cram')) {
     baseType = 'cram'
   }
@@ -317,10 +314,10 @@ function makeTrackConfig({
     }),
   )
   return refusal !== undefined
-    ? generateProblemTrackConf(name, undefined, 'Unsupported', refusal)
+    ? generateProblemTrackConf(name, category, 'Unsupported', refusal)
     : config
       ? { name, description: data.longLabel, ...config }
-      : generateUnknownTrackConf(name, baseType)
+      : generateUnknownTrackConf(name, baseType, category)
 }
 
 // a track whose files cannot be located, such as a non-web url in a hub on the

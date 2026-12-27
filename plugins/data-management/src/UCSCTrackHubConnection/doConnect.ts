@@ -268,7 +268,7 @@ export async function doConnect(self: Self) {
     pluginManager,
   ).readFile('utf8')
   if (isAlive(self)) {
-    await (hubFileText.includes('useOneFile on')
+    await (/^\s*useOneFile\s+on\b/m.test(hubFileText)
       ? connectSingleFileHub(self, hubFileText, hubFileLocation)
       : connectMultiGenomeHub(self, hubFileText, hubFileLocation))
   }

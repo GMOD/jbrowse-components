@@ -100,7 +100,8 @@ export async function parseWithIncludes<T>(
  * UCSC's trackDbFromOpenRa reads them: the path is relative to the file holding
  * the line, and a line inside a track stanza is not an include. The included
  * tracks' own files stay relative to the trackDb the genome names. A file is
- * read once however many lines name it, which also ends a cycle.
+ * read once however many lines name it, which also ends a cycle. `subTrack`, the
+ * older word for `parent` that T2T-CHM13's GenArk hub uses, reads as `parent`.
  */
 async function expandLines(
   text: string,
@@ -116,7 +117,10 @@ async function expandLines(
         ? undefined
         : /^\s*include\s+(["']?)(.+?)\1(?:\s|$)/.exec(line)?.[2]
       return path === undefined
-        ? { line, unreadIncludes: [] }
+        ? {
+            line: line.replace(/^(\s*)subTrack(?=\s)/, '$1parent'),
+            unreadIncludes: [],
+          }
         : {
             line,
             ...(await readInclude(path, fileUrl, pluginManager, seen)),

@@ -726,6 +726,21 @@ describe('a UCSC hub', () => {
     ])
   })
 
+  it('reads a single-file hub that sets useOneFile with a tab', async () => {
+    files[`${HUB}hub.txt`] = [
+      'hub myHub\nshortLabel My Hub\nlongLabel x\nuseOneFile\ton\nemail hub@example.com',
+      'genome good\ntwoBitPath good.2bit',
+      trackDb('genes'),
+    ].join('\n\n')
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session), { silent: true })
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([`${HUB}genes.bb`])
+    expect(messages(session)).toEqual([])
+  })
+
   it('adds nothing when it is deleted while a trackDb is in flight', async () => {
     let arrive = (_body: string) => {}
     serveUcscHub(

@@ -1,8 +1,9 @@
 import { GenomesFile, TrackDbFile } from '@gmod/ucsc-hub'
+import PluginManager from '@jbrowse/core/PluginManager'
 
 import { generateAssembly } from './generateAssembly.ts'
 import { generateTracks, subGroupMetadata } from './ucscTrackHub.ts'
-import { hubBaseUrl } from './util.ts'
+import { hubBaseUrl, parseWithIncludes } from './util.ts'
 
 import type { HubLocation } from './util.ts'
 
@@ -520,6 +521,126 @@ chromAlias ricCom1/ricCom1.chromAlias.txt
         locationType: 'UriLocation',
       },
     },
+  })
+})
+
+// cut from the human GenArk hub, whose composites alone state a group
+test('generateTracks files a subtrack under the group its composite states', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(`track refSeqComposite
+compositeTrack on
+shortLabel NCBI RefSeq
+longLabel RefSeq gene predictions from NCBI
+group genes
+type bigBed
+
+        track ncbiRefSeq
+        parent refSeqComposite on
+        shortLabel RefSeq All
+        type bigGenePred
+        bigDataUrl bbi/GCF_000001405.40_GRCh38.p14.ncbiRefSeq.bb
+
+track augustus
+shortLabel Augustus
+group genes
+type bigGenePred
+bigDataUrl bbi/GCF_000001405.40_GRCh38.p14.augustus.bb
+`),
+    trackDbLoc: uri('https://x.org/hub.txt'),
+    assemblyName: 'GCF_000001405.40',
+  })
+  expect(tracks.map(t => t.category)).toEqual([
+    ['genes', 'NCBI RefSeq'],
+    ['genes'],
+  ])
+})
+
+test('generateTracks aggregates on a label field the composite states', () => {
+  const [track] = generateTracks({
+    trackDb: new TrackDbFile(`track gencode
+compositeTrack on
+type bigGenePred
+defaultLabelFields geneName
+
+track gencodeBasic
+parent gencode on
+bigDataUrl basic.bb
+`),
+    trackDbLoc: uri('https://x.org/trackDb.txt'),
+    assemblyName: 'hg38',
+  })
+  expect(track).toMatchObject({ adapter: { aggregateField: 'geneName' } })
+})
+
+test('generateTracks keeps an unsupported track in its folder', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(`track alignments
+superTrack on
+shortLabel Alignments
+
+track cactus
+parent alignments
+type halSnake
+shortLabel Cactus
+bigDataUrl cactus.hal
+
+track trio
+parent alignments
+type vcfPhasedTrio
+shortLabel Trio
+bigDataUrl trio.vcf.gz
+`),
+    trackDbLoc: uri('https://x.org/trackDb.txt'),
+    assemblyName: 'hg38',
+  })
+  expect(tracks).toMatchObject([
+    { name: 'Cactus (Unknown)', category: ['Alignments'] },
+    {
+      name: 'Trio',
+      category: ['Alignments'],
+      type: 'VariantTrack',
+      adapter: { type: 'VcfTabixAdapter' },
+    },
+  ])
+})
+
+// cut from T2T-CHM13's GenArk hub, with the first chain left to inherit its type
+test('a hub that writes subTrack for parent keeps its containers', async () => {
+  const { parsed } = await parseWithIncludes(
+    `track t2tChainNet
+compositeTrack on
+shortLabel Human Chain/Net
+subGroup1 view Views chain=Chains net=Nets
+subGroup2 species Species s000=GCA_021950905.1 s001=GCA_021951015.1
+group compGeno
+type bigChain
+
+    track t2tChainNetViewchain
+    shortLabel  Chains
+    view chain
+    subTrack t2tChainNet
+
+        track chainGCA_021950905.1
+        subTrack t2tChainNetViewchain off
+        subGroups view=chain species=s000
+        shortLabel HG002 pat Chain
+        bigDataUrl bbi/chainGCA_021950905.1.bb
+`,
+    uri('https://x.org/hub.txt'),
+    new PluginManager(),
+    text => new TrackDbFile(text),
+  )
+  const tracks = generateTracks({
+    trackDb: parsed,
+    trackDbLoc: uri('https://x.org/hub.txt'),
+    assemblyName: 'GCA_009914755.4',
+  })
+  expect(tracks).toHaveLength(1)
+  expect(tracks[0]).toMatchObject({
+    name: 'HG002 pat Chain',
+    category: ['compGeno', 'Human Chain/Net', 'Chains'],
+    metadata: { Views: 'Chains', Species: 'GCA 021950905.1' },
+    adapter: { type: 'BigBedAdapter' },
   })
 })
 
