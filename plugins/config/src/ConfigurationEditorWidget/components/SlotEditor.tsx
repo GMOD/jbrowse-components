@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import {
   isCallbackValue,
   toCallbackValue,
@@ -189,6 +191,8 @@ const SlotEditor = observer(function SlotEditor({
 }) {
   const { classes } = useSlotEditorStyles()
   const { type, modified } = slot
+  // remounts the field on a reset, dropping an unparsed draft it holds
+  const [resets, setResets] = useState(0)
   // A featureField's `jexl:` expression is a field, typed in its own text
   // field, since a featureField declares no contextVariable.
   const callback = slot.contextVariable.length > 0
@@ -199,11 +203,17 @@ const SlotEditor = observer(function SlotEditor({
   return (
     <Paper className={classes.paper}>
       <div className={classes.paperContent}>
-        <ValueComponent slot={slot} />
+        <ValueComponent key={resets} slot={slot} />
       </div>
       {modified ? (
         <div className={classes.resetButton}>
-          <ResetButton slot={slot} />
+          <ResetButton
+            slot={slot}
+            onReset={value => {
+              slot.set(value)
+              setResets(resets + 1)
+            }}
+          />
         </div>
       ) : null}
       {callback ? (
