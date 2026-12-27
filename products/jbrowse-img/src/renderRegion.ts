@@ -143,11 +143,10 @@ async function navToLocOrGene(
   const hit = hasSearchIndex
     ? (
         await fetchResults({
+          session,
           queryString: input,
           searchType: 'exact',
           assemblyName: assembly.name,
-          textSearchManager: session.textSearchManager,
-          assembly,
         })
       ).find(r => r.hasLocation())
     : undefined

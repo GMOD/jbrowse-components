@@ -775,7 +775,7 @@ async function searchNames({
   }
 }
 
-interface SessionSearchArgs {
+interface FetchResultsArgs {
   session: Pick<AbstractSessionModel, 'assemblyManager' | 'textSearchManager'>
   queryString: string
   assemblyName: string
@@ -783,27 +783,17 @@ interface SessionSearchArgs {
   signal?: AbortSignal
 }
 
-/**
- * The search box's hits for a query: refNames and text-index results, merged.
- * Pass the session and the function finds the index manager and the assembly
- * itself; passing `textSearchManager` and `assembly` is the older form.
- */
-export async function fetchResults(args: SessionSearchArgs | SearchArgs) {
-  if ('session' in args) {
-    const { session, ...rest } = args
-    const assembly = await session.assemblyManager
-      .waitForAssembly(args.assemblyName)
-      .catch(() => undefined)
-    return (
-      await searchNames({
-        ...rest,
-        textSearchManager: session.textSearchManager,
-        assembly,
-      })
-    ).results
-  } else {
-    return (await searchNames(args)).results
-  }
+/** The search box's hits for a query: refNames and text-index results, merged. */
+export async function fetchResults({ session, ...rest }: FetchResultsArgs) {
+  const assembly = await session.assemblyManager
+    .waitForAssembly(rest.assemblyName)
+    .catch(() => undefined)
+  const { results } = await searchNames({
+    ...rest,
+    textSearchManager: session.textSearchManager,
+    assembly,
+  })
+  return results
 }
 
 // A miss says when an index could not answer: with none answering it is a

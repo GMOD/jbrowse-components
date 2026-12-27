@@ -37,8 +37,23 @@ function fakeAssembly(
 
 const assemblyName = 'volvox'
 
-const labels = async (args: Parameters<typeof fetchResults>[0]) =>
-  (await fetchResults(args)).map(r => r.getLabel())
+function search({
+  assembly,
+  textSearchManager,
+  ...rest
+}: Omit<Parameters<typeof fetchResults>[0], 'session'> & {
+  assembly: Assembly
+  textSearchManager?: TextSearchManager
+}) {
+  const session = {
+    assemblyManager: { waitForAssembly: async () => assembly },
+    textSearchManager,
+  } as unknown as AbstractSessionModel
+  return fetchResults({ session, ...rest })
+}
+
+const labels = async (args: Parameters<typeof search>[0]) =>
+  (await search(args)).map(r => r.getLabel())
 
 describe('fetchResults refname matching', () => {
   it('returns refnames that prefix-match the query', async () => {
@@ -72,7 +87,7 @@ describe('fetchResults refname matching', () => {
       getCanonicalRefName,
     } as unknown as Assembly
 
-    const results = await fetchResults({
+    const results = await search({
       queryString: 'chr',
       assemblyName,
       assembly,
@@ -95,19 +110,6 @@ describe('fetchResults refname matching', () => {
     ).toEqual(['chr1'])
   })
 
-  it('finds the assembly itself when handed the session', async () => {
-    const session = {
-      assemblyManager: {
-        waitForAssembly: async () => fakeAssembly(['chr1', 'ctgA']),
-      },
-    } as unknown as AbstractSessionModel
-    expect(
-      (await fetchResults({ session, queryString: 'ctg', assemblyName })).map(
-        r => r.getLabel(),
-      ),
-    ).toEqual(['ctgA'])
-  })
-
   it('drops a hit on a sequence the assembly does not have', async () => {
     // RefSeq's index carries hits on patch scaffolds hg38 lacks; no view can
     // open them
@@ -127,7 +129,7 @@ describe('fetchResults refname matching', () => {
     } as unknown as TextSearchManager
     expect(
       (
-        await fetchResults({
+        await search({
           queryString: 'TP53',
           assemblyName,
           assembly,
@@ -188,7 +190,7 @@ describe('fetchResults refname matching', () => {
   describe('exactness tagging', () => {
     const exactness = async (queryString: string, assembly: Assembly) =>
       Object.fromEntries(
-        (await fetchResults({ queryString, assemblyName, assembly })).map(r => [
+        (await search({ queryString, assemblyName, assembly })).map(r => [
           r.getLabel(),
           r.isExact(),
         ]),
