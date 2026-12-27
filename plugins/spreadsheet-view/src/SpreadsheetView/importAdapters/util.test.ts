@@ -112,3 +112,15 @@ test('a header naming two columns alike leaves columns 4 to 6 as BED names them'
   const bed = ['#chrom\tstart\tend\tid\tid', 'chr1\t100\t250\tf1\t7'].join('\n')
   expect(columnNames(bed).slice(3)).toEqual(['name', 'score'])
 })
+
+test('a later column also headed start or end does not move the row', () => {
+  // an overlap table: a peak, then the gene it hits
+  const bed = [
+    '#chrom\tstart\tend\tname\tscore\tstrand\tgene\tstart\tend',
+    'chr1\t100\t200\tpeak1\t5\t+\tBRCA1\t9000\t9900',
+  ].join('\n')
+  expect(columnNames(bed).slice(6)).toEqual(['gene', 'start_1', 'end_2'])
+  const { cellData, feature } = firstRow(bed)
+  expect(cellData).toMatchObject({ start: 100, end: 200, start_1: 9000 })
+  expect(feature).toMatchObject({ start: 100, end: 200 })
+})

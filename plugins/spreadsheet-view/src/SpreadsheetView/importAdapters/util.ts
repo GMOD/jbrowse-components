@@ -5,6 +5,16 @@ import {
 
 import { isNumber } from './isNumber.ts'
 
+// a row is placed by its cells of these names, so no later column takes one
+const LOCUS_COLUMNS = new Set([
+  'refName',
+  'start',
+  'end',
+  'mateRefName',
+  'mateStart',
+  'mateEnd',
+])
+
 function parseExtraColNames(
   headerNames: string[],
   coreColCount: number,
@@ -15,7 +25,10 @@ function parseExtraColNames(
   const named = headerNames.slice(coreColCount)
   return Array.from(
     { length: Math.max(numExtraColumns, named.length) },
-    (_v, i) => named[i] || `field_${i}`,
+    (_v, i) => {
+      const name = named[i] || `field_${i}`
+      return LOCUS_COLUMNS.has(name) ? `${name}_${i}` : name
+    },
   )
 }
 
