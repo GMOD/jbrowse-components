@@ -684,7 +684,7 @@ with it:
 | `mapq`                     | MAPQ                                                    |
 | `insertSizeAndOrientation` | Combined insert size + orientation                      |
 | `mateRefName`              | Reference the mate maps to                              |
-| `alignedRefNames`          | References a read and its split pieces align to         |
+| `alignedRefNames`          | References a read, its mate and its split pieces are on |
 | `mateAssembly`             | Assembly the mate maps to, for synteny reads            |
 | `tags.<TAG>`               | Color by any BAM tag, as `encoding.color.field=tags.HP` |
 

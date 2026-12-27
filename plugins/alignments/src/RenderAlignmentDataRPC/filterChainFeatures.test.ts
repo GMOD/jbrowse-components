@@ -3,6 +3,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { withRefNameSpellings } from '../shared/alignmentsFilter.ts'
 import { filterChainFeatures } from './filterChainFeatures.ts'
 
+import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 const PAIRED = 0x1
@@ -666,15 +667,19 @@ describe('filterChainFeatures by aligned references', () => {
     ).toEqual(['pair:65', 'pair:129'])
   })
 
-  test('keeps an unsplit discordant pair with a mate on each', () => {
-    const pairs = [
+  // A fetch covers one region, so no call holds both mates of such a pair
+  test("keeps an unsplit discordant pair with a mate on each, in each region's fetch", () => {
+    const chr9Region = [
       mate('pair', 0x41, 'chr9', 'chr22'),
-      mate('pair', 0x81, 'chr22', 'chr9'),
       mate('withinChr9', 0x41, 'chr9', 'chr9'),
       mate('withinChr9', 0x81, 'chr9', 'chr9'),
+      // mate unmapped, its RNEXT naming no alignment
+      mate('halfMapped', 0x49, 'chr9', 'chr22'),
     ]
-    expect(
-      filterChainFeatures(pairs, onChr9AndChr22).map(f => f.get('uniqueId')),
-    ).toEqual(['pair:65', 'pair:129'])
+    const chr22Region = [mate('pair', 0x81, 'chr22', 'chr9')]
+    const kept = (reads: Feature[]) =>
+      filterChainFeatures(reads, onChr9AndChr22).map(f => f.get('uniqueId'))
+    expect(kept(chr9Region)).toEqual(['pair:65'])
+    expect(kept(chr22Region)).toEqual(['pair:129'])
   })
 })

@@ -74,12 +74,12 @@ the adapter's spelling beside its own where the regions are renamed
 (`respellRefNames`).
 
 `alignedRefNames`, the set of references every alignment of a read's chain is on
-(each record's own and SA entries', so its split pieces and a pair's both
-mates), filters, facets and colors beside `mateRefName`, which names only the
-mate's reference. An entry on it passes when any member does, so an entry each
-for `chr9` and `chr22` keeps a split read aligned to both and a discordant pair
-with a mate on each; every record of a chain holds the same set, so the mates
-and pieces stay in one section.
+(each record's own, its mapped mate's and its SA entries', so its split pieces
+and a pair's both mates), filters, facets and colors beside `mateRefName`, which
+names only the mate's reference. An entry on it passes when any member does, so
+an entry each for `chr9` and `chr22` keeps a split read aligned to both and a
+discordant pair with a mate on each; every record of a chain holds the same set,
+so the mates and pieces stay in one section.
 
 The group-by-tag scan reads the counted reads, not the drawn ones, and lists
 `''` when a read lacks the tag, so the dialog refuses exactly where the worker's

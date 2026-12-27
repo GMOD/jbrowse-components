@@ -61,8 +61,10 @@ export function saTagOf(feature: Feature) {
 }
 
 /**
- * Each reference the record aligns to: its own, then every SA entry's, read
- * up to the entry's first comma and no further.
+ * Each reference the record's chain is known to align to off this record
+ * alone: its own, a mapped mate's, since a fetch of one region never holds a
+ * mate on another reference, then every SA entry's, read up to the entry's
+ * first comma and no further.
  */
 export function forEachAlignedRefName(
   feature: Feature,
@@ -70,6 +72,10 @@ export function forEachAlignedRefName(
   sa = saTagOf(feature),
 ) {
   visit(feature.get('refName'))
+  const nextRef = feature.get('next_ref') as string | undefined
+  if (nextRef && !(getFlags(feature) & SAM_FLAG_MATE_UNMAPPED)) {
+    visit(nextRef)
+  }
   let at = 0
   while (at < sa.length) {
     const semi = sa.indexOf(';', at)
