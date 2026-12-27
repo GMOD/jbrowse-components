@@ -8,6 +8,7 @@ import {
 } from '@jbrowse/core/ui'
 import { getEnv, getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import {
   Button,
   FormControl,
@@ -101,7 +102,15 @@ const ImportWizard = observer(function ImportWizard({
 
   return (
     <div>
-      {err ? <ErrorBanner error={err} /> : null}
+      {err ? (
+        <ErrorBanner
+          error={err}
+          onReset={retryFailedAssemblies(
+            assemblyManager,
+            selectedAssembly ? [selectedAssembly] : [],
+          )}
+        />
+      ) : null}
       <Paper className={classes.container}>
         {loading ? <LoadingEllipses variant="h6" /> : null}
         {/* first: it decides which tracks the track selector below lists */}

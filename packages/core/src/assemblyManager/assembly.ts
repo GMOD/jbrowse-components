@@ -289,14 +289,19 @@ export class Assembly {
     // a `when` predicate), keeping the getters below pure. Both fields
     // are watched because consumers observe them independently (regions vs
     // refNameAliases/allRefNames); load() is idempotent so the overlapping
-    // triggers collapse to a single fetch.
-    for (const prop of ['regions', 'refNameAliases'] as const) {
-      onBecomeObserved(this, prop, () => {
+    // triggers collapse to a single fetch. A failed load waits for a caller
+    // of load(): one restarted here clears `error`, so an import form that
+    // mounts on the error and reads `regions` unmounts and mounts forever.
+    const loadUnlessFailed = action(() => {
+      if (!this.error) {
         // nothing awaits this fire-and-forget kick, so swallow the
         // rejection: load() has already logged it and recorded it on
         // this.error, which is what reactive consumers render
         this.load().catch(() => {})
-      })
+      }
+    })
+    for (const prop of ['regions', 'refNameAliases'] as const) {
+      onBecomeObserved(this, prop, loadUnlessFailed)
     }
   }
 

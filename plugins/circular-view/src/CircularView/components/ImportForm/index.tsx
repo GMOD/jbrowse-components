@@ -9,6 +9,7 @@ import {
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import {
   ChromosomeFilter,
   ImportFormModes,
@@ -153,7 +154,15 @@ const CircularImportForm = observer(function CircularImportForm({
       className={classes.importFormContainer}
       data-testid="import-form"
     >
-      {model.error ? <ErrorBanner error={model.error} /> : null}
+      {model.error ? (
+        <ErrorBanner
+          error={model.error}
+          onReset={retryFailedAssemblies(assemblyManager, [
+            ...model.launchAssemblyNames,
+            ...model.assemblyNames,
+          ])}
+        />
+      ) : null}
       <ImportFormModes
         model={model}
         quick={quick}

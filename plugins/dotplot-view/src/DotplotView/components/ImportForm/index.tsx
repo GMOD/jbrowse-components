@@ -2,6 +2,7 @@ import { AssemblySelector, ControlRow, ErrorBanner } from '@jbrowse/core/ui'
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import {
   ChromosomeFilter,
   ImportFormModes,
@@ -139,7 +140,15 @@ const DotplotImportForm = observer(function DotplotImportForm({
       className={classes.importFormContainer}
       data-testid="import-form"
     >
-      {model.error ? <ErrorBanner error={model.error} /> : null}
+      {model.error ? (
+        <ErrorBanner
+          error={model.error}
+          onReset={retryFailedAssemblies(
+            session.assemblyManager,
+            model.requestedAssemblyNames,
+          )}
+        />
+      ) : null}
       <ImportFormModes
         model={model}
         quick={quick}

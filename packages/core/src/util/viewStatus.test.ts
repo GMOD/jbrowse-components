@@ -1,6 +1,7 @@
 import {
   assembliesNotFoundMessage,
   assemblyErrorMessage,
+  retryFailedAssemblies,
   computeViewStatus,
   viewLoading,
 } from './viewStatus.ts'
@@ -152,4 +153,22 @@ test('the names the session has no assembly for are listed', () => {
     ]),
   ).toBe('Assemblies volvix,volvux not found')
   expect(assembliesNotFoundMessage(manager, ['volvox'])).toBeUndefined()
+})
+
+test('Retry loads each failed assembly once, and is absent with none failed', () => {
+  const loaded: string[] = []
+  const assembly = (name: string, error?: string) => ({
+    error,
+    load: () => {
+      loaded.push(name)
+      return Promise.resolve()
+    },
+  })
+  const assemblies = new Map([
+    ['volvox', assembly('volvox')],
+    ['volvox2', assembly('volvox2', 'fai missing')],
+  ])
+  expect(retryFailedAssemblies(assemblies, ['volvox', 'gone'])).toBeUndefined()
+  retryFailedAssemblies(assemblies, ['volvox', 'volvox2', 'volvox2'])?.()
+  expect(loaded).toEqual(['volvox2'])
 })

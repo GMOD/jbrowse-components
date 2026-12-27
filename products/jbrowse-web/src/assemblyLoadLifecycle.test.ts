@@ -3,6 +3,7 @@ import AssemblyManager, {
   assemblyConfigSchemaFactory,
 } from '@jbrowse/core/assemblyManager'
 import { types } from '@jbrowse/mobx-state-tree'
+import { autorun } from 'mobx'
 
 import corePlugins from './corePlugins.ts'
 
@@ -80,6 +81,23 @@ test('load() retries after a failure instead of resolving', async () => {
   const assembly = setup().assemblyManager.get('broken')!
   await expect(assembly.load()).rejects.toThrow()
   await expect(assembly.load()).rejects.toThrow()
+})
+
+// a reader that comes and goes with the error would restart the load forever
+test('reading a failed assembly leaves its error up, where load() tries again', async () => {
+  const assembly = setup().assemblyManager.get('broken')!
+  await expect(assembly.load()).rejects.toThrow()
+  const failure = assembly.error
+  const dispose = autorun(() => {
+    void assembly.regions
+  })
+  expect(assembly.loadingP).toBeUndefined()
+  expect(assembly.error).toBe(failure)
+  dispose()
+
+  const retried = assembly.load()
+  expect(assembly.error).toBeUndefined()
+  await expect(retried).rejects.toThrow()
 })
 
 test('waitForAssembly propagates the load failure', async () => {

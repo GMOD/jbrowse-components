@@ -96,7 +96,12 @@ const RefNameAliasesDialog = observer(function RefNameAliasesDialog({
     >
       <DialogContent className={classes.container}>
         {assembly?.error ? (
-          <ErrorBanner error={assembly.error} />
+          <ErrorBanner
+            error={assembly.error}
+            onReset={() => {
+              assembly.load().catch(() => {})
+            }}
+          />
         ) : !assembly ? (
           // a name the manager has no model for is not a load in flight, and
           // spinning on it is the failure RefNameInfoDialog beside this one was

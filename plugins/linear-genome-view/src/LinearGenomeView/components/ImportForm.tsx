@@ -13,6 +13,7 @@ import {
 } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import CloseIcon from '@mui/icons-material/Close'
 import { Button, CircularProgress, Container } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -64,6 +65,12 @@ const LinearGenomeViewImportForm = observer(
 
     const value = current?.text ?? regions?.[0]?.refName ?? ''
     const displayError = assemblyError ?? viewError
+    const retry = retryFailedAssemblies(
+      session.assemblyManager,
+      [selectedAsm, model.launchAssemblyName, ...model.assemblyNames].filter(
+        name => name !== undefined,
+      ),
+    )
 
     async function navigate({
       option,
@@ -102,7 +109,9 @@ const LinearGenomeViewImportForm = observer(
         className={classes.importFormContainer}
         data-testid="import-form"
       >
-        {displayError ? <ErrorBanner error={displayError} /> : null}
+        {displayError ? (
+          <ErrorBanner error={displayError} onReset={retry} />
+        ) : null}
         <form
           onSubmit={async event => {
             event.preventDefault()

@@ -123,6 +123,35 @@ export function assemblyErrorMessage(
 }
 
 /**
+ * What a banner's Retry does about failed assemblies: load each of
+ * `assemblyNames` that failed again. `undefined` where none did, so the banner
+ * offers no Retry. Nothing else reloads one, since reading a failed assembly
+ * does not.
+ */
+export function retryFailedAssemblies(
+  assemblyManager: {
+    get: (
+      name: string,
+    ) => { error?: unknown; load: () => Promise<void> } | undefined
+  },
+  assemblyNames: string[],
+) {
+  const failed = new Set(
+    assemblyNames
+      .map(name => assemblyManager.get(name))
+      .filter(assembly => assembly?.error),
+  )
+  return failed.size > 0
+    ? () => {
+        for (const assembly of failed) {
+          // the assembly's `error` carries a second failure
+          assembly?.load().catch(() => {})
+        }
+      }
+    : undefined
+}
+
+/**
  * The `assemblyNames` the session has no assembly for, or `undefined` when it
  * has them all. A name still being supplied counts as missing here.
  */
