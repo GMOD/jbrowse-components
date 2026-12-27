@@ -59,7 +59,7 @@ export function loadErrorHint(text: string) {
         : replaced
           ? `${replaced} changed on the server while this page had it open: reload the page to read the new copy.`
           : text.includes('invalid bgzf header')
-            ? 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again.'
+            ? 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again, or check that the server does not send it with Content-Encoding: gzip.'
             : wrongIndex
               ? indexFormatHint(wrongIndex)
               : text.includes('invalid .crai index file')

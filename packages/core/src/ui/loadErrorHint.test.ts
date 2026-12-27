@@ -76,7 +76,7 @@ test.each([
   },
   {
     text: 'Error: invalid bgzf header',
-    hint: 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again.',
+    hint: 'The index does not match the data file: if the files were just replaced on the server, reload the page to read the new copies; otherwise index the data file again, or check that the server does not send it with Content-Encoding: gzip.',
   },
   { text: 'HTTP 500 fetching https://example.org/a.bam', hint: undefined },
   { text: 'HTTP 404 - missing', hint: undefined },
