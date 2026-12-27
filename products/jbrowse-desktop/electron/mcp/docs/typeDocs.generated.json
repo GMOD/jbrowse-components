@@ -552,7 +552,7 @@
   },
   "Analytics": {
    "category": "Root",
-   "text": "# Analytics (Root config, core)\n\nThe root config's `analytics`: whether the app reports anonymous usage.\n\nUsed by: JBrowseConfiguration (configuration.analytics).\n\n```json\n{ \"configuration\": { \"analytics\": { \"enabled\": false } } }\n```\n\n## Slots\n- `enabled: boolean = true`: collect anonymous usage analytics"
+   "text": "# Analytics (Root config, core)\n\nThe root config's `analytics`: whether the app reports anonymous usage.\n\nUsed by: JBrowseConfiguration (configuration.analytics).\n\n```json\n{ \"configuration\": { \"analytics\": { \"enabled\": false } } }\n```\n\n## Slots\n- `enabled: boolean = true`: collect anonymous usage analytics — advanced"
   },
   "BamAdapter": {
    "category": "Adapter",
@@ -596,7 +596,7 @@
   },
   "BedGeneHeuristic": {
    "category": "Adapter",
-   "text": "# BedGeneHeuristic (Adapter config, bed plugin)\n\nA BED adapter's `geneHeuristic`: whether a BED12 line whose blocks look like exons is drawn as a gene with transcripts.\n\nUsed by: BedAdapter (geneHeuristic); BedTabixAdapter (geneHeuristic); BigBedAdapter (geneHeuristic); GWASAdapter (geneHeuristic).\n\n```js\n{\n  type: 'BedTabixAdapter',\n  uri: 'https://example.com/duplications.bed.gz',\n  geneHeuristic: { enabled: false },\n}\n```\n\n## Slots\n- `enabled: boolean = true`: Auto-detect BED12 features as gene/transcript structures. Turn off for files that have BED12-like structure but are not genes (e.g. tandem duplications)"
+   "text": "# BedGeneHeuristic (Adapter config, bed plugin)\n\nA BED adapter's `geneHeuristic`: whether a BED12 line whose blocks look like exons is drawn as a gene with transcripts.\n\nUsed by: BedAdapter (geneHeuristic); BedTabixAdapter (geneHeuristic); BigBedAdapter (geneHeuristic); GWASAdapter (geneHeuristic).\n\n```js\n{\n  type: 'FeatureTrack',\n  trackId: 'duplications',\n  name: 'Tandem duplications',\n  assemblyNames: ['hg38'],\n  adapter: {\n    type: 'BedTabixAdapter',\n    uri: 'https://example.com/duplications.bed.gz',\n    geneHeuristic: { enabled: false },\n  },\n}\n```\n\n## Slots\n- `enabled: boolean = true`: Auto-detect BED12 features as gene/transcript structures. Turn off for files that have BED12-like structure but are not genes (e.g. tandem duplications)"
   },
   "BedGraphAdapter": {
    "category": "Adapter",

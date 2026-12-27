@@ -26,4 +26,4 @@ A setting written to it names members one by one: a member left out stays as it 
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-enabled">**enabled**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | collect anonymous usage analytics |
+| <span id="slot-enabled">**enabled**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | collect anonymous usage analytics<br>_advanced_ |

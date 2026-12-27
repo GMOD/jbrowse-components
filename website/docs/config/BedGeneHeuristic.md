@@ -15,8 +15,8 @@ exons is drawn as a gene with transcripts.
 ```js
 {
   type: 'FeatureTrack',
-  trackId: 'my_track',
-  name: 'My track',
+  trackId: 'duplications',
+  name: 'Tandem duplications',
   assemblyNames: ['hg38'],
   adapter: {
     type: 'BedTabixAdapter',

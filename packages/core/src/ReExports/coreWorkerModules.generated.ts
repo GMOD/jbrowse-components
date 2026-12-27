@@ -348,7 +348,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/core/ui/BaseTooltip': uiStub,
   '@jbrowse/core/ui/buildExtraTrackMenuItems': m79,
   '@jbrowse/core/ui/CascadingMenuButton': uiStub,
-  '@jbrowse/core/ui/ClearableSearchField': uiNamespace(['SearchField', 'default'], true),
+  '@jbrowse/core/ui/ClearableSearchField': uiNamespace(['SearchField']),
   '@jbrowse/core/ui/ColorPicker': uiNamespace(['ColorPopover', 'default'], true),
   '@jbrowse/core/ui/colors': m83,
   '@jbrowse/core/ui/colorScale': m84,

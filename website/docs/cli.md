@@ -232,7 +232,7 @@ Notes:
 assembly config, so you can set fields the dedicated flags do not cover. A
 "sequence" object in it is merged into the generated ReferenceSequenceTrack
 rather than replacing it, e.g. --config
-'{"sequence":{"formatAbout":{"hideUris":true}}}' hides file URIs in the
+'{"sequence":{"formatAbout":{"uris":{"show":false}}}}' hides file URIs in the
 assembly's About dialog.
 
 Examples:
@@ -268,7 +268,7 @@ $ jbrowse add-assembly https://example.com/data/sample.2bit
 $ jbrowse add-assembly myfile.fa.gz --load copy
 
 # hide file URIs in the assembly About dialog
-$ jbrowse add-assembly GRCh38.fa --load copy --config '{"sequence":{"formatAbout":{"hideUris":true}}}'
+$ jbrowse add-assembly GRCh38.fa --load copy --config '{"sequence":{"formatAbout":{"uris":{"show":false}}}}'
 ```
 
 ## jbrowse add-track
@@ -304,9 +304,9 @@ Options:
 
       --config               Inline JSON of extra track settings. Nested objects
                              merge into the generated track key by key, so
-                             {"adapter":{"disableGeneHeuristic":true}} keeps the
-                             adapter type and file locations; arrays and scalars
-                             replace
+                             {"adapter":{"geneHeuristic":{"enabled":false}}}
+                             keeps the adapter type and file locations; arrays
+                             and scalars replace
 
       --color                Track color: a plain CSS color or a jexl callback.
                              Merged into displayDefaults as encoding.color.value
@@ -360,7 +360,7 @@ be checked, so it gets <file>.bai/.tbi; pass --indexFile for anything else.
 track config, so you can set fields the dedicated flags do not cover, e.g.
 --config '{"metadata":{"skipTextIndex":true}}' to exclude the track from jbrowse
 text-index. Nested objects merge key by key, so --config
-'{"adapter":{"disableGeneHeuristic":true}}' adds one key to the generated
+'{"adapter":{"geneHeuristic":{"enabled":false}}}' adds one key to the generated
 adapter; arrays and scalars replace.
 
 --color and --height set the two most common appearance settings without writing

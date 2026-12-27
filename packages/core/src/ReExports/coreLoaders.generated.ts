@@ -211,7 +211,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/ui/BaseTooltip': () => import('../ui/BaseTooltip.tsx').then(ns => ns.default),
   '@jbrowse/core/ui/buildExtraTrackMenuItems': () => import('../ui/buildExtraTrackMenuItems.ts'),
   '@jbrowse/core/ui/CascadingMenuButton': () => import('../ui/CascadingMenuButton.tsx').then(ns => ns.default),
-  '@jbrowse/core/ui/ClearableSearchField': () => import('../ui/ClearableSearchField.tsx').then(ns => ({ ...ns, __esModule: true })),
+  '@jbrowse/core/ui/ClearableSearchField': () => import('../ui/ClearableSearchField.tsx'),
   '@jbrowse/core/ui/ColorPicker': () => import('../ui/ColorPicker.tsx').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/core/ui/colors': () => import('../ui/colors.ts'),
   '@jbrowse/core/ui/colorScale': () => import('../ui/colorScale.ts'),

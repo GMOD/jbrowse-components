@@ -398,7 +398,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/core/ui/BaseTooltip': m78.default,
   '@jbrowse/core/ui/buildExtraTrackMenuItems': m79,
   '@jbrowse/core/ui/CascadingMenuButton': m80.default,
-  '@jbrowse/core/ui/ClearableSearchField': { ...m81, __esModule: true },
+  '@jbrowse/core/ui/ClearableSearchField': m81,
   '@jbrowse/core/ui/ColorPicker': { ...m82, __esModule: true },
   '@jbrowse/core/ui/colors': m83,
   '@jbrowse/core/ui/colorScale': m84,

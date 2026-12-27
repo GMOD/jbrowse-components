@@ -1733,8 +1733,7 @@
     "@jbrowse/core/ui/ClearableSearchField": {
       "package": "@jbrowse/core",
       "names": [
-        "SearchField",
-        "default"
+        "SearchField"
       ],
       "worker": "stub",
       "uiVia": [

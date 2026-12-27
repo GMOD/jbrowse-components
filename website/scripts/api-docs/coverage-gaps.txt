@@ -1372,9 +1372,8 @@ plugins/wiggle/src/shared/wiggleRowHookViews.ts sharesPanel
 # baseConfiguration references that resolved to no documented #config (0)
 # fix: document the base with #config, or accept that the page shows raw code
 
-# adapters whose #example defaulted to FeatureTrack (1)
+# adapters whose #example defaulted to FeatureTrack (0)
 # fix: add #trackType to the adapter’s #config JSDoc
-BedGeneHeuristic
 
 # config slots whose type prints as their source (0)
 # fix: write the slot as { type, ... }, or teach describeValue in slotSource.ts the MST type it holds

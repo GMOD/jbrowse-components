@@ -210,7 +210,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/ui/BaseTooltip': ['default'],
   '@jbrowse/core/ui/buildExtraTrackMenuItems': ['addExtraTrackMenuItems', 'buildExtraTrackMenuItems'],
   '@jbrowse/core/ui/CascadingMenuButton': ['default'],
-  '@jbrowse/core/ui/ClearableSearchField': ['SearchField', 'default'],
+  '@jbrowse/core/ui/ClearableSearchField': ['SearchField'],
   '@jbrowse/core/ui/ColorPicker': ['ColorPopover', 'default'],
   '@jbrowse/core/ui/colors': ['DEAL_COLOR_DIFFERENCE', 'annotationPaletteColorAt', 'categoricalColor', 'categoricalColorScale', 'categoricalPalette', 'categoricalScale', 'categoricalValueColor', 'category10', 'ciede2000', 'colorDifference', 'getQueryColor', 'hashString', 'paletteColors', 'paletteFromSpec', 'refNameColor', 'refNamePaletteColorAt', 'rowPaletteColorAt', 'set1', 'similarColors'],
   '@jbrowse/core/ui/colorScale': ['colorScaleIsEmpty', 'legendSpecOf', 'loneSectionTitle', 'missingRowLast', 'rampLabels', 'summarizePast'],
