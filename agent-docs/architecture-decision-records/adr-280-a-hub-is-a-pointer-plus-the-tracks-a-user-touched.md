@@ -106,8 +106,6 @@ may add genomes as session assemblies once their tracks are read.
   stripped from saved snapshots but is still session state, so an undo resets
   it and every loaded hub's group empties until expanded again; open tracks
   keep drawing from their copies.
-- A JBrowse 1 connection reports failure through its own code rather than the
-  shared `lazyConnect` handler, which lives in another plugin.
 - **A hub that never answers stalls a link or session-spec load.**
   `whenConnectionsSettle` (`loadSessionSpec.ts`) and `settleAssemblyResolution`
   (`assemblyManager.ts`) wait on `loading` with no bound and show no message.

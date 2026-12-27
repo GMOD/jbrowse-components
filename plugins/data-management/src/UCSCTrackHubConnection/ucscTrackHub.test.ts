@@ -632,6 +632,19 @@ bigDataUrl trio.vcf.gz
   ])
 })
 
+// as UCSC's refTSS and ENIGMA hubs name a supertrack
+test('generateTracks keeps a track that names its parent with superTrack', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(
+      'track folder\nsuperTrack on show\nshortLabel Folder\n\n' +
+        'track kid\nsuperTrack folder dense\nshortLabel Kid\ntype bigBed 6\nbigDataUrl kid.bb\n',
+    ),
+    trackDbLoc: uri('https://x.org/trackDb.txt'),
+    assemblyName: 'hg38',
+  })
+  expect(tracks).toMatchObject([{ name: 'Kid', category: ['Folder'] }])
+})
+
 // cut from T2T-CHM13's GenArk hub, with the first chain left to inherit its type
 test('a hub that writes subTrack for parent keeps its containers', async () => {
   const { parsed } = await parseWithIncludes(

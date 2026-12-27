@@ -4,12 +4,25 @@ import {
   ConfigurationReference,
   readConfObject,
 } from '../../configuration/index.ts'
+import { getSession } from '../../util/index.ts'
 import { getNotificationSink } from '../../util/sessionServices.ts'
 import { expandLooseTrackConfig } from '../../util/tracks.ts'
 import configSchema from './baseConnectionConfig.ts'
 
 import type PluginManager from '../../PluginManager.ts'
 import type { TrackConfigEntry } from '../../configuration/index.ts'
+import type { BaseConnectionConfigModel } from './baseConnectionConfig.ts'
+
+/** What a connection's fetching code needs of its model */
+export interface ConnectionDoConnectArg<
+  CONF extends BaseConnectionConfigModel = BaseConnectionConfigModel,
+> {
+  configuration: CONF
+  addTrackConfs: (arg: Record<string, unknown>[]) => void
+  // true when re-establishing on session load; suppress first-connect side
+  // effects (view launch, success snackbar)
+  silent?: boolean
+}
 
 /**
  * #stateModel BaseConnectionModel
@@ -69,8 +82,9 @@ function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * no-op hook; concrete connections (UCSC/JB2 track hubs, etc.) override
-       * this to fetch and populate their `tracks`. Returns a promise so
-       * `afterAttach` can clear the loading flag once the fetch settles.
+       * this to fetch and populate their `tracks`. A connect that throws is
+       * reported by the connection's name and drops the connection, so an
+       * override handles no errors of its own.
        */
       connect(): Promise<void> {
         return Promise.resolve()
@@ -109,19 +123,28 @@ function stateModelFactory(pluginManager: PluginManager) {
         refused.push(...expanded.filter(conf => !isOfAKnownType(conf)))
         return expanded.filter(isOfAKnownType)
       }
+      // The connection can be removed at any point while it loads, and a
+      // failure after that is nobody's to hear about
+      async function load() {
+        self.setLoading(true)
+        try {
+          await self.connect()
+          if (isAlive(self)) {
+            self.setLoading(false)
+            reportRefused()
+          }
+        } catch (e) {
+          if (isAlive(self)) {
+            console.error(e)
+            getNotificationSink(self).notifyError(`${self.name}: "${e}"`, e)
+            getSession(self).breakConnection?.(self.configuration)
+          }
+        }
+      }
       return {
         afterAttach() {
           if (self.tracks.length === 0) {
-            self.setLoading(true)
-            // connect() is overridden to return the (lazy) fetch promise; clear
-            // the loading flag once it settles. On failure doConnect breaks the
-            // connection (destroying this node), so guard with isAlive.
-            void self.connect().finally(() => {
-              if (isAlive(self)) {
-                self.setLoading(false)
-                reportRefused()
-              }
-            })
+            void load()
           }
         },
         /**

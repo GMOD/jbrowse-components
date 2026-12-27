@@ -8,57 +8,51 @@ import {
 import { htmlLink, htmlPage, hubBaseUrl, makeLoc } from './util.ts'
 
 import type { HubLocation } from './util.ts'
-import type { RaStanza, TrackDbFile } from '@gmod/ucsc-hub'
-
-// stanzas that only group other tracks; never emitted as tracks themselves. A
-// `view` stanza groups too, but only by being named as a parent: ENCODE's
-// integrative hub also sets `view` on every data track
-const parentTrackKeys = new Set(['superTrack', 'compositeTrack', 'container'])
-
-// a track's container name, dropping the trailing `on`/`off` visibility flag
-function parentName(stanza: RaStanza | undefined) {
-  return stanza?.data.parent?.split(/\s+/)[0]
-}
-
-// the container stanzas above a track, root-first, for building its folder path.
-// `seen` guards against a malformed hub whose parent links form a cycle
-function ancestorStanzas(trackDb: TrackDbFile, trackName: string) {
-  const ancestors: RaStanza[] = []
-  const seen = new Set([trackName])
-  let name = parentName(trackDb.data[trackName])
-  while (name && !seen.has(name)) {
-    seen.add(name)
-    const stanza = trackDb.data[name]
-    if (stanza) {
-      ancestors.push(stanza)
-    }
-    name = parentName(stanza)
-  }
-  return ancestors.reverse()
-}
+import type { TrackDbFile } from '@gmod/ucsc-hub'
 
 function spaced(text: string) {
   return text.replaceAll('_', ' ')
 }
 
+interface SubGroup {
+  name: string
+  title: string
+  labels: Map<string, string>
+}
+
+// a `subGroupN` setting, `cell Cell_Line K562=K562 …`
+function parseSubGroup(value: string): SubGroup {
+  const [name = '', title = name, ...tags] = value.trim().split(/\s+/)
+  return {
+    name,
+    title: spaced(title),
+    labels: new Map(
+      tags.map(tag => {
+        const [id = '', label = id] = tag.split('=')
+        return [id, spaced(label)]
+      }),
+    ),
+  }
+}
+
 /**
  * A track's subgroups as metadata: its `subGroups view=Signal cell=K562`
  * against the composite's `subGroupN cell Cell_Line K562=K562 …` definitions,
- * as `{ 'Cell Line': 'K562' }`, with UCSC's underscores read as spaces.
+ * as `{ 'Cell Line': 'K562' }`, with UCSC's underscores read as spaces. Every
+ * subtrack inherits its composite's definitions, which name hundreds of cell
+ * lines in ENCODE's hubs, so `parsed` holds each one read across a hub.
  */
-export function subGroupMetadata(settings: Record<string, string>) {
+export function subGroupMetadata(
+  settings: Record<string, string>,
+  parsed = new Map<string, SubGroup>(),
+) {
   const definitions = new Map(
     Object.entries(settings)
       .filter(([key]) => /^subGroup\d+$/.test(key))
       .map(([, value]) => {
-        const [name = '', title = name, ...tags] = value.trim().split(/\s+/)
-        const labels = new Map(
-          tags.map(tag => {
-            const [id = '', label = id] = tag.split('=')
-            return [id, spaced(label)]
-          }),
-        )
-        return [name, { title: spaced(title), labels }] as const
+        const subGroup = parsed.get(value) ?? parseSubGroup(value)
+        parsed.set(value, subGroup)
+        return [subGroup.name, subGroup]
       }),
   )
   return Object.fromEntries(
@@ -87,24 +81,19 @@ export function generateTracks({
   // a track's `html` description page, like its `bigDataUrl`, is relative to the
   // trackDb file, so both resolve against the same base
   const trackDbBaseUrl = hubBaseUrl(trackDbLoc)
-  const parents = new Set(
-    Object.values(trackDb.data).map(stanza => parentName(stanza)),
-  )
-  const leaves = Object.entries(trackDb.data).filter(
-    ([trackName, track]) =>
-      !parents.has(trackName) &&
-      !Object.keys(track.data).some(k => parentTrackKeys.has(k)),
-  )
-  const searchedTrack = searchedTrackName(trackDb, leaves)
-  return leaves
-    .map(([trackName, track]) => {
+  const trackNames = trackDb.dataTracks()
+  const searchedTrack = searchedTrackName(trackDb, trackNames)
+  const parsedSubGroups = new Map<string, SubGroup>()
+  return trackNames
+    .map(trackName => {
+      const track = trackDb.data[trackName]!
       // the track's own settings over those it inherits from its containers
       const settings = trackDb.settings(trackName)
       // folder path: the UCSC track `group` (broadest), then each ancestor
       // container's shortLabel root-first
       const category = [
         settings.group,
-        ...ancestorStanzas(trackDb, trackName).map(p => p.data.shortLabel),
+        ...trackDb.ancestors(trackName).map(p => p.data.shortLabel),
       ].filter((f): f is string => !!f)
       return {
         metadata: {
@@ -114,7 +103,7 @@ export function generateTracks({
             : {}),
         },
         html: settings.html,
-        subGroups: subGroupMetadata(settings),
+        subGroups: subGroupMetadata(settings, parsedSubGroups),
         category,
         ...makeTrackConfig({
           settings,
@@ -170,14 +159,14 @@ function geneAggregateField(data: Record<string, string>) {
 // repeats each gene a few bases apart across RefSeq's subsets, reaches
 // paralogs through other species' mRNAs, and waits on the slowest; GenArk's
 // mouse hub has 11, and a two-letter prefix took 8.5s across them
-function searchedTrackName(trackDb: TrackDbFile, leaves: [string, RaStanza][]) {
-  return leaves.find(([trackName]) => {
+function searchedTrackName(trackDb: TrackDbFile, trackNames: string[]) {
+  return trackNames.find(trackName => {
     const settings = trackDb.settings(trackName)
     return (
       !!settings.searchIndex &&
       (settings.type ?? '').split(/\s+/)[0] === 'bigGenePred'
     )
-  })?.[0]
+  })
 }
 
 // A track declaring `searchIndex` was built with those columns extra-indexed,

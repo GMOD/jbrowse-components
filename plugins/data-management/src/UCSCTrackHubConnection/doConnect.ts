@@ -21,15 +21,34 @@ import {
   parseWithIncludes,
 } from './util.ts'
 
-import type { ConnectionDoConnectArg } from '../lazyConnect.ts'
 import type { UCSCTrackHubConnectionConfigModel } from './configSchema.ts'
 import type { HubLocation, UnreadInclude } from './util.ts'
 import type { RaStanza } from '@gmod/ucsc-hub'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { ConnectionDoConnectArg } from '@jbrowse/core/pluggableElementTypes/models'
 
 type Self = ConnectionDoConnectArg<UCSCTrackHubConnectionConfigModel>
 
 type Session = ReturnType<typeof getSession>
+
+const TRACKDB_BATCH = 6
+
+// whether the connection's `assemblyNames`, which may be empty for all, asks
+// for a genome of the hub
+function isListed(session: Session, assemblyNames: string[], genome: string) {
+  return (
+    assemblyNames.length === 0 ||
+    assemblyNames.some(name =>
+      isSameAssemblyName(name, genome, session.assemblyManager),
+    )
+  )
+}
+
+function noneListed(assemblyNames: string[]) {
+  return new Error(
+    `none of this hub's genomes is named ${assemblyNames.join(', ')}, as assemblyNames asks`,
+  )
+}
 
 // fetch a single genome's trackDb (resolved against the genomes.txt location)
 // and convert it into jbrowse track configs
@@ -58,6 +77,14 @@ async function loadGenomeTracks({
     }),
     unreadIncludes,
     trackErrors: trackDb.errors,
+  }
+}
+
+async function readGenomeTracks(args: Parameters<typeof loadGenomeTracks>[0]) {
+  try {
+    return { loaded: await loadGenomeTracks(args), error: undefined }
+  } catch (error) {
+    return { loaded: undefined, error }
   }
 }
 
@@ -114,6 +141,10 @@ async function connectSingleFileHub(
   }
   const { genome, tracks: trackDb } = parsed
   const genomeName = genome.name!
+  const assemblyNames = getConf(self, 'assemblyNames')
+  if (!isListed(session, assemblyNames, genomeName)) {
+    throw noneListed(assemblyNames)
+  }
   if (!canAttach(session, genome, genomeName)) {
     // the hub's single genome isn't present and can't be added, so its tracks
     // would have nowhere to attach
@@ -155,7 +186,7 @@ async function connectSingleFileHub(
     // Launch through the extension point rather than session.addView so a
     // plugin that hooks LaunchView-LinearGenomeView sees hub-driven launches
     // too. Awaited because a plugin's handler may be async, and Strict
-    // because lazyConnect owns the failure policy (snackbar + break the
+    // because the base model owns the failure policy (snackbar + break the
     // connection) and every other line here reports by throwing — the
     // swallowing variant would let a hub with an unresolvable assembly
     // report success and open nothing.
@@ -191,47 +222,51 @@ async function connectMultiGenomeHub(
   const unreadAssemblies: { genomeName: string; error: unknown }[] = []
   const unreadIncludes: UnreadInclude[] = []
   const trackErrors: Error[] = []
-  const genomes = Object.entries(genomesFile.data).filter(
-    ([genomeName]) =>
-      assemblyNames.length === 0 ||
-      assemblyNames.some(name =>
-        isSameAssemblyName(name, genomeName, session.assemblyManager),
-      ),
+  const genomes = Object.entries(genomesFile.data).filter(([genomeName]) =>
+    isListed(session, assemblyNames, genomeName),
   )
   if (assemblyNames.length > 0 && genomes.length === 0) {
-    throw new Error(
-      `none of this hub's genomes is named ${assemblyNames.join(', ')}, as assemblyNames asks`,
-    )
+    throw noneListed(assemblyNames)
   }
-  for (const [genomeName, genome] of genomes) {
+  // read a few at a time, and added in the hub's order
+  for (let i = 0; i < genomes.length && isAlive(self); i += TRACKDB_BATCH) {
+    const batch = await Promise.all(
+      genomes.slice(i, i + TRACKDB_BATCH).map(async ([genomeName, genome]) => {
+        const read = canAttach(session, genome, genomeName)
+          ? await readGenomeTracks({
+              genome,
+              genomeName,
+              genomesBaseUri,
+              pluginManager,
+            })
+          : undefined
+        return { genomeName, genome, read }
+      }),
+    )
     if (isAlive(self)) {
-      if (canAttach(session, genome, genomeName)) {
-        try {
-          const loaded = await loadGenomeTracks({
+      for (const { genomeName, genome, read } of batch) {
+        if (read) {
+          const attachError = attachOrError(
+            session,
             genome,
             genomeName,
             genomesBaseUri,
-            pluginManager,
-          })
-          if (isAlive(self)) {
-            attach(session, genome, genomeName, genomesBaseUri)
+          )
+          const { loaded } = read
+          if (loaded && attachError === undefined) {
             self.addTrackConfs(loaded.tracks)
             trackCounts[genomeName] = loaded.tracks.length
             unreadIncludes.push(...loaded.unreadIncludes)
             trackErrors.push(...loaded.trackErrors)
-          }
-        } catch (error) {
-          if (isAlive(self)) {
+          } else {
             unreadAssemblies.push({
               genomeName,
-              error:
-                attachOrError(session, genome, genomeName, genomesBaseUri) ??
-                error,
+              error: attachError ?? read.error,
             })
           }
+        } else {
+          notLoadedAssemblies.push(genomeName)
         }
-      } else {
-        notLoadedAssemblies.push(genomeName)
       }
     }
   }
@@ -265,7 +300,6 @@ async function connectMultiGenomeHub(
   }
 }
 
-// lazyConnect wraps this in the shared connect-failure handler
 export async function doConnect(self: Self) {
   const { pluginManager } = getEnv(self)
   const hubFileLocation = getConf(self, 'hubTxtLocation')

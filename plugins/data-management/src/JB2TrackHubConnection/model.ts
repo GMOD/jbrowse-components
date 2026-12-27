@@ -1,8 +1,7 @@
 import { ConfigurationReference } from '@jbrowse/core/configuration'
 import { BaseConnectionModelFactory } from '@jbrowse/core/pluggableElementTypes/models'
-import { types } from '@jbrowse/mobx-state-tree'
+import { isAlive, types } from '@jbrowse/mobx-state-tree'
 
-import { lazyConnect } from '../lazyConnect.ts'
 import configSchema from './configSchema.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -32,8 +31,11 @@ export default function JB2TrackHubConnection(pluginManager: PluginManager) {
       /**
        * #action
        */
-      connect() {
-        return lazyConnect(self, () => import('./doConnect.ts'))
+      async connect() {
+        const { doConnect } = await import('./doConnect.ts')
+        if (isAlive(self)) {
+          await doConnect(self)
+        }
       },
     }))
 }

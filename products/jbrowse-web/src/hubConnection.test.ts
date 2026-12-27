@@ -377,6 +377,24 @@ describe('a JBrowse 2 hub', () => {
     })
   })
 
+  it("puts a track naming no genome on the hub's one genome, as its own site does", async () => {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA')],
+      tracks: [
+        { trackId: 'loose', uri: 'https://example.com/loose.bb' },
+        { trackId: 'odd', uri: 'https://x.org/odd.xyz', assemblyNames: ['b'] },
+      ],
+    })
+    const session = setup()
+
+    session.makeConnection(addJb2Hub(session, { assemblyNames: ['asmA'] }))
+    await settled(session)
+
+    expect(session.connectionInstances[0]!.tracks).toMatchObject([
+      { trackId: 'loose', assemblyNames: ['asmA'] },
+    ])
+  })
+
   it('leaves an open config track alone when its trackId is also a hub track', async () => {
     files[JB2] = JSON.stringify({
       assemblies: [assembly('asmA')],
@@ -832,6 +850,53 @@ describe('a UCSC hub', () => {
 
     expect(trackIds(session)).toHaveLength(1)
     expect(sessionAssemblyNames(session)).toEqual([])
+  })
+
+  it('loads the genomes of a hub of many in its order', async () => {
+    const names = Array.from({ length: 14 }, (_, i) => `asm${i}`)
+    serveUcscHub(
+      names
+        .map(n => `genome ${n}\ntrackDb ${n}.txt\ntwoBitPath ${n}.2bit`)
+        .join('\n\n'),
+    )
+    for (const [i, n] of names.entries()) {
+      files[`${HUB}${n}.txt`] = new Promise(resolve => {
+        setTimeout(() => {
+          resolve(trackDb(n))
+        }, names.length - i)
+      })
+    }
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(sessionAssemblyNames(session)).toEqual(names)
+    expect(session.connectionInstances[0]!.tracks.map(t => t.name)).toEqual(
+      names,
+    )
+  })
+
+  it('refuses a single-file hub whose genome assemblyNames does not list', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    files[`${HUB}hub.txt`] =
+      `hub h\nshortLabel h\nlongLabel x\nuseOneFile on\nemail a@example.com\n\ngenome asmA\ntwoBitPath a.2bit\n\n${trackDb('one')}`
+    const session = setup()
+    session.makeConnection(
+      session.addConnectionConf({
+        type: 'UCSCTrackHubConnection',
+        connectionId: 'ucsc',
+        name: 'My Hub',
+        assemblyNames: ['asmZ'],
+        hubTxtLocation: uri(`${HUB}hub.txt`),
+      }),
+    )
+    await when(() => session.connectionInstances.length === 0)
+
+    expect(sessionAssemblyNames(session)).toEqual([])
+    expect(messages(session)).toEqual([
+      expect.stringContaining("none of this hub's genomes is named asmZ"),
+    ])
   })
 
   it('fails as a whole when no trackDb can be read', async () => {

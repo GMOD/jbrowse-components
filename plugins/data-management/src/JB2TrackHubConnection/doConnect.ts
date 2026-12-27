@@ -3,13 +3,16 @@ import { getEnv, getSession, isUriLocation } from '@jbrowse/core/util'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 import { expandSearchIndexes } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { openLocation } from '@jbrowse/core/util/io'
-import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import {
+  expandLooseTrackConfig,
+  isSameAssemblyName,
+} from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
 import { resolve } from './util.ts'
 
-import type { ConnectionDoConnectArg } from '../lazyConnect.ts'
 import type { JB2TrackHubConnectionConfigModel } from './configSchema.ts'
+import type { ConnectionDoConnectArg } from '@jbrowse/core/pluggableElementTypes/models'
 
 type HubAssembly = Record<string, unknown> & {
   name: string
@@ -24,7 +27,6 @@ type HubConfig = Record<string, unknown> & {
   aggregateTextSearchAdapters?: unknown[]
 }
 
-// lazyConnect wraps this in the shared connect-failure handler
 export async function doConnect(
   self: ConnectionDoConnectArg<JB2TrackHubConnectionConfigModel>,
 ) {
@@ -70,9 +72,14 @@ export async function doConnect(
       everyGenome ||
       (Array.isArray(names) &&
         names.some((name: string) => listedNames.has(name) || isListed(name)))
-    const tracks = (configJson.tracks ?? []).filter(track =>
-      isAdmitted(track.assemblyNames),
-    )
+    // what a track or index naming no genome is on, as in a config.json that
+    // is loaded itself
+    const onlyGenome = assemblies.length === 1 ? assemblies[0]!.name : undefined
+    const tracks = (configJson.tracks ?? [])
+      .filter(({ assemblyNames }) =>
+        isAdmitted(assemblyNames ?? (onlyGenome ? [onlyGenome] : [])),
+      )
+      .map(track => expandLooseTrackConfig(track, pluginManager, onlyGenome))
     if (listedAssemblies.length === 0 && tracks.length === 0 && !everyGenome) {
       throw new Error(
         `none of this hub's genomes is named ${assemblyNames.join(', ')}, as assemblyNames asks`,
@@ -83,7 +90,7 @@ export async function doConnect(
       self.configuration.connectionId,
       expandSearchIndexes(
         configJson.aggregateTextSearchAdapters,
-        assemblies.length === 1 ? assemblies.map(a => a.name) : undefined,
+        onlyGenome ? [onlyGenome] : undefined,
       ).filter(index => isAdmitted(index.assemblyNames)),
     )
     if (!self.silent) {

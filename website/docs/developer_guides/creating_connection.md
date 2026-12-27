@@ -163,9 +163,8 @@ which runs when the connection is added:
 ```ts
 import { ConfigurationReference } from '@jbrowse/core/configuration'
 import { BaseConnectionModelFactory } from '@jbrowse/core/pluggableElementTypes/models'
-import { types } from '@jbrowse/mobx-state-tree'
+import { isAlive, types } from '@jbrowse/mobx-state-tree'
 
-import { lazyConnect } from '../lazyConnect.ts'
 import configSchema from './configSchema.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -195,72 +194,20 @@ export default function JB2TrackHubConnection(pluginManager: PluginManager) {
       /**
        * #action
        */
-      connect() {
-        return lazyConnect(self, () => import('./doConnect.ts'))
+      async connect() {
+        const { doConnect } = await import('./doConnect.ts')
+        if (isAlive(self)) {
+          await doConnect(self)
+        }
       },
     }))
 }
 ```
 
-`lazyConnect` is not exported, so copy it into your plugin. It loads the
-fetching code only when someone connects. If the fetch fails, it notifies the
-user and removes the connection. It checks `isAlive` because the connection can
-be removed while the code loads:
-
-<!-- include: plugins/data-management/src/lazyConnect.ts -->
-
-```ts
-import { readConfObject } from '@jbrowse/core/configuration'
-import { getSession } from '@jbrowse/core/util'
-import { isAlive } from '@jbrowse/mobx-state-tree'
-
-import type { BaseConnectionConfigModel } from '@jbrowse/core/pluggableElementTypes/models/baseConnectionConfig'
-import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
-
-/** the subset of a connection model that a `doConnect` implementation needs */
-export interface ConnectionDoConnectArg<
-  CONF extends BaseConnectionConfigModel = BaseConnectionConfigModel,
-> {
-  configuration: CONF
-  addTrackConfs: (arg: Record<string, unknown>[]) => void
-  // true when re-establishing on session load; suppress first-connect side
-  // effects (view launch, success snackbar)
-  silent?: boolean
-}
-
-/**
- * Lazily load a connection's `doConnect` implementation and run it, guarding
- * against the node being destroyed during the dynamic import (e.g. a React
- * StrictMode double-mount disposes the first rootModel). `doConnect` walks up
- * to the session, which requires a live node.
- *
- * Owns the connect failure policy so each `doConnect` is just the happy path:
- * on error, surface it and break the connection.
- */
-export async function lazyConnect<
-  T extends ConnectionDoConnectArg & IAnyStateTreeNode,
->(
-  self: T,
-  loadDoConnect: () => Promise<{
-    doConnect: (self: T) => unknown
-  }>,
-) {
-  const { doConnect } = await loadDoConnect()
-  if (isAlive(self)) {
-    try {
-      await doConnect(self)
-    } catch (e) {
-      if (isAlive(self)) {
-        console.error(e)
-        const session = getSession(self)
-        const conf: BaseConnectionConfigModel = self.configuration
-        session.notifyError(`${readConfObject(conf, 'name')}: "${e}"`, e)
-        session.breakConnection?.(self.configuration)
-      }
-    }
-  }
-}
-```
+The `import()` loads the fetching code only when someone connects. `connect`
+handles no errors of its own: when it throws, the base model shows the user the
+error and removes the connection. Test `isAlive` after each `await`, because the
+connection can be removed meanwhile.
 
 ## Fetching the tracks
 
@@ -274,13 +221,16 @@ import { getEnv, getSession, isUriLocation } from '@jbrowse/core/util'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 import { expandSearchIndexes } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { openLocation } from '@jbrowse/core/util/io'
-import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import {
+  expandLooseTrackConfig,
+  isSameAssemblyName,
+} from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
 import { resolve } from './util.ts'
 
-import type { ConnectionDoConnectArg } from '../lazyConnect.ts'
 import type { JB2TrackHubConnectionConfigModel } from './configSchema.ts'
+import type { ConnectionDoConnectArg } from '@jbrowse/core/pluggableElementTypes/models'
 
 type HubAssembly = Record<string, unknown> & {
   name: string
@@ -295,7 +245,6 @@ type HubConfig = Record<string, unknown> & {
   aggregateTextSearchAdapters?: unknown[]
 }
 
-// lazyConnect wraps this in the shared connect-failure handler
 export async function doConnect(
   self: ConnectionDoConnectArg<JB2TrackHubConnectionConfigModel>,
 ) {
@@ -341,9 +290,14 @@ export async function doConnect(
       everyGenome ||
       (Array.isArray(names) &&
         names.some((name: string) => listedNames.has(name) || isListed(name)))
-    const tracks = (configJson.tracks ?? []).filter(track =>
-      isAdmitted(track.assemblyNames),
-    )
+    // what a track or index naming no genome is on, as in a config.json that
+    // is loaded itself
+    const onlyGenome = assemblies.length === 1 ? assemblies[0]!.name : undefined
+    const tracks = (configJson.tracks ?? [])
+      .filter(({ assemblyNames }) =>
+        isAdmitted(assemblyNames ?? (onlyGenome ? [onlyGenome] : [])),
+      )
+      .map(track => expandLooseTrackConfig(track, pluginManager, onlyGenome))
     if (listedAssemblies.length === 0 && tracks.length === 0 && !everyGenome) {
       throw new Error(
         `none of this hub's genomes is named ${assemblyNames.join(', ')}, as assemblyNames asks`,
@@ -354,7 +308,7 @@ export async function doConnect(
       self.configuration.connectionId,
       expandSearchIndexes(
         configJson.aggregateTextSearchAdapters,
-        assemblies.length === 1 ? assemblies.map(a => a.name) : undefined,
+        onlyGenome ? [onlyGenome] : undefined,
       ).filter(index => isAdmitted(index.assemblyNames)),
     )
     if (!self.silent) {
