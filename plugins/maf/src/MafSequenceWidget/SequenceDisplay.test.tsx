@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import SequenceDisplay from './SequenceDisplay.tsx'
 import { CHAR_WIDTH } from './constants.ts'
@@ -9,7 +9,7 @@ jest.mock('@jbrowse/core/util/useMeasure', () => ({
   default: () => [() => {}, { width: 120, height: 64 }],
 }))
 
-test('a scroll under a resting pointer drops the tooltip and the genome highlight', () => {
+function renderDisplay(showSampleNames: boolean) {
   const model = stateModelFactory().create({
     id: 'mafSequence',
     type: 'MafSequenceWidget',
@@ -25,9 +25,14 @@ test('a scroll under a resting pointer drops the tooltip and the genome highligh
         regionStartCols: [0],
       }}
       colorBackground
-      showSampleNames={false}
+      showSampleNames={showSampleNames}
     />,
   )
+  return { model, container }
+}
+
+test('a scroll under a resting pointer drops the tooltip and the genome highlight', () => {
+  const { model, container } = renderDisplay(false)
   const canvas = container.querySelector('canvas')!
   fireEvent.mouseMove(canvas, { clientX: CHAR_WIDTH * 2 + 1, clientY: 1 })
   expect(model.hoverHighlight).toMatchObject({ start: 2, end: 3 })
@@ -38,4 +43,33 @@ test('a scroll under a resting pointer drops the tooltip and the genome highligh
   })
   expect(model.hoverHighlight).toBeUndefined()
   expect(screen.queryByText('mouse')).toBeNull()
+})
+
+test('the letters and the names redraw when the window moves to a screen of another ratio', () => {
+  const original = globalThis.devicePixelRatio
+  const queries: EventTarget[] = []
+  window.matchMedia = () => {
+    const query = new EventTarget()
+    queries.push(query)
+    return query as MediaQueryList
+  }
+  try {
+    globalThis.devicePixelRatio = 1
+    const { container } = renderDisplay(true)
+    const canvases = [...container.querySelectorAll('canvas')]
+    const before = canvases.map(canvas => canvas.width)
+    expect(before).toHaveLength(2)
+    act(() => {
+      globalThis.devicePixelRatio = 2
+      for (const query of queries.splice(0)) {
+        query.dispatchEvent(new Event('change'))
+      }
+    })
+    expect(canvases.map(canvas => canvas.width)).toEqual(
+      before.map(width => width * 2),
+    )
+  } finally {
+    Reflect.deleteProperty(window, 'matchMedia')
+    globalThis.devicePixelRatio = original
+  }
 })

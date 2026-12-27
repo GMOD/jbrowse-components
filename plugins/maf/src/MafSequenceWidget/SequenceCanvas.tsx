@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { virtualRange } from '@jbrowse/core/util/virtualRange'
-import { getPreparedCanvas2D } from '@jbrowse/render-core/canvas2dUtils'
+import { getDpr, getPreparedCanvas2D } from '@jbrowse/render-core/canvas2dUtils'
 import { observer } from 'mobx-react'
 
 import { CHAR_WIDTH, ROW_HEIGHT } from './constants.ts'
@@ -43,6 +43,7 @@ const SequenceCanvas = observer(function SequenceCanvas({
 }: SequenceCanvasProps) {
   const palette = usePalette()
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const dpr = getDpr()
 
   const seqLength = sequences[0]?.length ?? 0
 
@@ -93,6 +94,7 @@ const SequenceCanvas = observer(function SequenceCanvas({
     endCol,
     colorBackground,
     palette,
+    dpr,
   ])
 
   function handleMouseMove(e: React.MouseEvent<HTMLCanvasElement>) {

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { virtualRange } from '@jbrowse/core/util/virtualRange'
-import { getPreparedCanvas2D } from '@jbrowse/render-core/canvas2dUtils'
+import { getDpr, getPreparedCanvas2D } from '@jbrowse/render-core/canvas2dUtils'
 import { observer } from 'mobx-react'
 
 import { FONT, ROW_HEIGHT } from './constants.ts'
@@ -26,6 +26,7 @@ const LabelsCanvas = observer(function LabelsCanvas({
 }: LabelsCanvasProps) {
   const palette = usePalette()
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const dpr = getDpr()
 
   const { start: startRow, end: endRow } = virtualRange({
     scroll: scrollTop,
@@ -53,7 +54,7 @@ const LabelsCanvas = observer(function LabelsCanvas({
         )
       }
     }
-  }, [samples, labelWidth, canvasHeight, startRow, endRow, palette])
+  }, [samples, labelWidth, canvasHeight, startRow, endRow, palette, dpr])
 
   return (
     <canvas
