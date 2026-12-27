@@ -8,18 +8,46 @@ import type { WiggleHoveredFeature, WiggleTooltipRow } from '../util.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
 import type { WiggleSourceData } from '@jbrowse/wiggle-core'
 
+type SourceBins = Pick<
+  WiggleSourceData,
+  'featurePositions' | 'numFeatures' | 'unsorted'
+>
+
+// `findFeatureAtBp` over features that nest: the last containing `bp`, which
+// draws over the others, else the nearest.
+function walkToFeatureAtBp(
+  { featurePositions, numFeatures }: SourceBins,
+  bp: number,
+  reachBp: number,
+) {
+  const centre = bp + 0.5
+  let found = -1
+  let least = reachBp
+  for (let i = 0; i < numFeatures; i++) {
+    const gap = Math.max(
+      0,
+      featurePositions[i * 2]! - centre,
+      centre - featurePositions[i * 2 + 1]!,
+    )
+    if (gap <= least) {
+      found = i
+      least = gap
+    }
+  }
+  return found
+}
+
 /**
  * The feature drawn over base `bp`: the one containing it, else the nearer
  * of its neighbours whose edge lies within `reachBp` of the base's middle,
- * since a mark can draw wider than its bases. `featurePositions` is sorted by
- * start, and a source's bins don't overlap, so its ends are sorted too.
+ * since a mark can draw wider than its bases. A binary search, unless the
+ * source is `unsorted`.
  */
-export function findFeatureAtBp(
-  featurePositions: Uint32Array,
-  numFeatures: number,
-  bp: number,
-  reachBp = 0,
-) {
+export function findFeatureAtBp(source: SourceBins, bp: number, reachBp = 0) {
+  if (source.unsorted) {
+    return walkToFeatureAtBp(source, bp, reachBp)
+  }
+  const { featurePositions, numFeatures } = source
   let lo = 0
   let hi = numFeatures - 1
   let left = -1
@@ -131,8 +159,8 @@ export function findSourceHit(
   name?: string,
   color?: string,
 ): WiggleHoveredFeature | undefined {
-  const { featurePositions, numFeatures } = source
-  const i = findFeatureAtBp(featurePositions, numFeatures, bp, reachBp)
+  const { featurePositions } = source
+  const i = findFeatureAtBp(source, bp, reachBp)
   return i === -1
     ? undefined
     : {

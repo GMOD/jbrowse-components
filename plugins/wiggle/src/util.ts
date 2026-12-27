@@ -152,15 +152,23 @@ export function processFeaturesFromArrays(
   const { starts, ends, scores, summary, count } = raw
   const featurePositions = new Uint32Array(count * 2)
   const featureScores = new Float32Array(count)
-  // A sum is the check with no branch in the copy; it is also NaN for a file
+  // A sum checks for a NaN with no branch in the copy; it is also NaN for a file
   // holding both infinities, which `withoutNaNScores` then leaves whole.
   let sum = 0
+  let unsorted = false
+  let lastStart = 0
+  let lastEnd = 0
   for (let i = 0; i < count; i++) {
     const score = scores[i]!
-    featurePositions[i * 2] = starts[i]!
-    featurePositions[i * 2 + 1] = ends[i]!
+    const start = starts[i]!
+    const end = ends[i]!
+    featurePositions[i * 2] = start
+    featurePositions[i * 2 + 1] = end
     featureScores[i] = score
     sum += score
+    unsorted ||= start < lastStart || end < lastEnd
+    lastStart = start
+    lastEnd = end
   }
   if (Number.isNaN(sum)) {
     const kept = withoutNaNScores(raw)
@@ -204,6 +212,7 @@ export function processFeaturesFromArrays(
     featureMaxScores,
     numFeatures: count,
     hasSummaryScores,
+    ...(unsorted ? { unsorted } : {}),
   }
 }
 

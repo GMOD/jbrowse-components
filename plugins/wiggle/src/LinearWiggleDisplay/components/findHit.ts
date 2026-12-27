@@ -59,12 +59,7 @@ export function findOverlayHit(
   for (const src of visibleSources) {
     const ds = dataByName.get(src.name)
     if (ds) {
-      const i = findFeatureAtBp(
-        ds.featurePositions,
-        ds.numFeatures,
-        bp,
-        reachBp,
-      )
+      const i = findFeatureAtBp(ds, bp, reachBp)
       if (i !== -1) {
         rows.push(makeTooltipRow(ds, i, showsMinMax, shownName(src), src.color))
       }

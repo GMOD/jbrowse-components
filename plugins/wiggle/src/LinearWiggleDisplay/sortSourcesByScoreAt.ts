@@ -38,7 +38,7 @@ export function sortSourcesByScoreAt<T extends { name: string }>(
 ): T[] {
   const scoreByName = new Map<string, number>()
   for (const s of data.sources) {
-    const i = findFeatureAtBp(s.featurePositions, s.numFeatures, bp)
+    const i = findFeatureAtBp(s, bp)
     if (i !== -1) {
       const score = getEffectiveScores(s, summaryField)[i]!
       if (!Number.isNaN(score)) {

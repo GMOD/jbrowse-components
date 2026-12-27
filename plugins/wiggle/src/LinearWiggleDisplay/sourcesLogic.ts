@@ -27,6 +27,7 @@ export function sourcesFromRegionData(
       featureMaxScores: _maxScores,
       numFeatures: _numFeatures,
       hasSummaryScores: _hasSummaryScores,
+      unsorted: _unsorted,
       ...source
     } of data.sources) {
       if (!byName.has(source.name)) {

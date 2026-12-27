@@ -3,9 +3,11 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import {
   SCALE_TYPE_LINEAR,
   SCALE_TYPE_LOG,
+  computeScoreStats,
   makeScoreNormalizer,
 } from '@jbrowse/wiggle-core'
 
+import { findFeatureAtBp } from './shared/wiggleHitTest.ts'
 import { featuresToRaw, processFeaturesFromArrays } from './util.ts'
 
 function feature(
@@ -319,6 +321,40 @@ describe('processFeaturesFromArrays', () => {
 
     expect(result.featurePositions[0]).toBe(50)
     expect(result.featurePositions[1]).toBe(100)
+  })
+})
+
+describe('a long feature with shorter ones nested in it', () => {
+  const nested = processFeaturesFromArrays(
+    featuresToRaw([
+      feature({ start: 0, end: 10_000, score: 50 }, 0),
+      feature({ start: 100, end: 200, score: 5 }, 1),
+      feature({ start: 5400, end: 5450, score: 7 }, 2),
+    ]),
+  )
+  const range = (visStart: number, visEnd: number) =>
+    computeScoreStats('score', [{ data: nested, visStart, visEnd }], 'none')
+
+  test('counts in the axis wherever it is in view', () => {
+    expect(range(1000, 2000)).toEqual({ scoreMin: 50, scoreMax: 50 })
+    expect(range(5300, 5500)).toEqual({ scoreMin: 7, scoreMax: 50 })
+  })
+
+  test('answers the hover past a nested one, which wins where it draws', () => {
+    expect(findFeatureAtBp(nested, 1500)).toBe(0)
+    expect(findFeatureAtBp(nested, 150)).toBe(1)
+    expect(findFeatureAtBp(nested, 10_005)).toBe(-1)
+    expect(findFeatureAtBp(nested, 10_005, 10)).toBe(0)
+  })
+
+  test('features that nest nowhere carry no flag, and are searched', () => {
+    const beside = processFeaturesFromArrays(
+      featuresToRaw([
+        feature({ start: 0, end: 10, score: 1 }, 0),
+        feature({ start: 5, end: 20, score: 2 }, 1),
+      ]),
+    )
+    expect(beside).not.toHaveProperty('unsorted')
   })
 })
 

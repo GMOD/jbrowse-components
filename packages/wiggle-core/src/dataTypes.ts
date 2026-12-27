@@ -17,6 +17,11 @@ export interface WiggleFeatureArrays {
   featureMaxScores: Float32Array
   numFeatures: number
   hasSummaryScores: boolean
+  /**
+   * A start or an end falls below the one before it, as where a feature nests
+   * in a longer one, so a reader walks every bin rather than searching.
+   */
+  unsorted?: boolean
 }
 
 export type WiggleSourceData = SourceInfo & WiggleFeatureArrays

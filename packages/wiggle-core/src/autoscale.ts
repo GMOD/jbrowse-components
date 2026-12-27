@@ -15,6 +15,7 @@ export interface FeatureArrays {
   featureMaxScores: Float32Array
   numFeatures: number
   hasSummaryScores: boolean
+  unsorted?: boolean
 }
 
 export interface Dataset {
@@ -47,10 +48,10 @@ export interface ScoreSpan {
   visStart?: number
   visEnd?: number
   /**
-   * Whether the instances are bins sorted by start that never overlap, as a
-   * wiggle source's are, so a binary search finds the window's. A mark
-   * layer's features overlap and arrive source after source or section after
-   * section, so each is tested against the window instead.
+   * Whether the instances' starts and ends both ascend, as a wiggle source's
+   * bins do, so a binary search finds the window's. A mark layer's features
+   * overlap and arrive source after source or section after section, so each
+   * is tested against the window instead.
    */
   sortedBins: boolean
   /**
@@ -79,7 +80,7 @@ export function datasetSpan(
     high: high(data),
     visStart,
     visEnd,
-    sortedBins: true,
+    sortedBins: !data.unsorted,
   }
 }
 
