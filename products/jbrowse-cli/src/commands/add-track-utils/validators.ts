@@ -98,7 +98,7 @@ export function warnUnknownAssemblyNames(
 // a plugin's adapter on an extension the format table does not know: which slot
 // takes the file is the plugin's to say
 export function warnAdapterWithoutFile({ adapter }: Track) {
-  if (isRecord(adapter) && Object.keys(adapter).join() === 'type') {
+  if (isRecord(adapter) && Object.keys(adapter).join(',') === 'type') {
     console.warn(
       `Warning: ${adapter.type} is written with no file, since jbrowse does not know which of its settings takes one. ` +
         `Name it with --config, e.g. '{"adapter":{"fileLocation":{"uri":"file.ext"}}}'`,

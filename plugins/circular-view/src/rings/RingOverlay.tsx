@@ -122,7 +122,7 @@ const RingLabels = observer(function RingLabels({
   offsetRadians: number
 }) {
   // unique on a page of several circles, and the same each time one is exported
-  const idPrefix = useId()
+  const labelId = useId()
   const palette = usePalette()
   const { display } = ring
   if (!isFloatingLabelHost(display)) {
@@ -130,7 +130,7 @@ const RingLabels = observer(function RingLabels({
   }
   return ringLabels(ring, display.floatingLabels(palette), stripRadiusPx).map(
     (label, i) => {
-      const id = `${idPrefix}-${i}`
+      const id = `${labelId}-${i}`
       return (
         <g key={label.key} data-testid="ring-label">
           <path

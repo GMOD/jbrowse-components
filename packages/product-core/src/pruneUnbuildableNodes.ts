@@ -317,7 +317,7 @@ function collectConfigurations(value: unknown, into: Set<unknown>) {
     for (const item of value) {
       collectConfigurations(item, into)
     }
-  } else if (isRecord(value)) {
+  } else if (isPlainObject(value)) {
     if (typeof value.configuration === 'string') {
       into.add(value.configuration)
     }
@@ -338,7 +338,7 @@ function missingType(
   pluginManager: PluginManager,
   group?: 'track' | 'connection',
 ): UnbuildableNode | undefined {
-  if (!isRecord(config)) {
+  if (!isPlainObject(config)) {
     return undefined
   }
   const { type, adapter } = config
@@ -351,7 +351,7 @@ function missingType(
   ) {
     return { group, type }
   }
-  return isRecord(adapter) &&
+  return isPlainObject(adapter) &&
     typeof adapter.type === 'string' &&
     !pluginManager.hasAdapterType(adapter.type)
     ? { group: 'adapter', type: adapter.type }
@@ -369,7 +369,7 @@ function missingFromEntry(
   if (list === 'sessionConnections') {
     return missingType(entry, pluginManager, 'connection')
   }
-  return isRecord(entry)
+  return isPlainObject(entry)
     ? (missingType(entry.sequence, pluginManager) ??
         missingType(entry.refNameAliases, pluginManager) ??
         missingType(entry.cytobands, pluginManager))
@@ -551,9 +551,9 @@ function pruneConfigLists(
   const pruned: Record<string, unknown> = {}
   const { connectionTrackConfigs } = snapshot
   const tracks: unknown[] = [
-    ...(isRecord(connectionTrackConfigs)
+    ...(isPlainObject(connectionTrackConfigs)
       ? Object.values(connectionTrackConfigs).map(e =>
-          isRecord(e) ? e.config : undefined,
+          isPlainObject(e) ? e.config : undefined,
         )
       : []),
     ...configTracks,
@@ -568,7 +568,7 @@ function pruneConfigLists(
     const restoring = incoming.filter(
       h =>
         h.list === list &&
-        !entries.some(e => isRecord(e) && e[id] === h.snapshot[id]),
+        !entries.some(e => isPlainObject(e) && e[id] === h.snapshot[id]),
     )
     const kept: unknown[] = []
     for (const [index, { node, restored }] of withRestored(
@@ -576,12 +576,12 @@ function pruneConfigLists(
       restoring.map(held => ({ held, snapshot: held.snapshot })),
     ).entries()) {
       const missing = missingFromEntry(list, node, pluginManager)
-      if (missing && isRecord(node)) {
+      if (missing && isPlainObject(node)) {
         walk.quietly(restored, () => {
           walk.drop(missing)
         })
         walk.held.push({ group: missing.group, list, index, snapshot: node })
-        if (isRecord(node.sequence)) {
+        if (isPlainObject(node.sequence)) {
           walk.missingTracks.set(String(node.sequence.trackId), missing)
         }
       } else {
@@ -600,10 +600,10 @@ function pruneConfigLists(
   // the session's own last, since they win a shared id
   for (const track of tracks) {
     const aliases: unknown[] =
-      isRecord(track) && Array.isArray(track.aliases) ? track.aliases : []
+      isPlainObject(track) && Array.isArray(track.aliases) ? track.aliases : []
     // a config can list tens of thousands, and a session opens a few
     if (
-      isRecord(track) &&
+      isPlainObject(track) &&
       (named.has(track.trackId) || aliases.some(id => named.has(id)))
     ) {
       const missing = missingType(track, pluginManager, 'track')
