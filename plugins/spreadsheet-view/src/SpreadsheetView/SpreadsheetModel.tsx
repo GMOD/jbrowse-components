@@ -92,6 +92,10 @@ interface LegacyRow extends Row {
 /** VCF 4.4's key for the rearrangement event a record belongs to */
 const SV_EVENT_COLUMN = 'INFO.EVENT'
 
+// the fields of the columns the sheet adds, which a file's own column of that
+// name does not share
+const ADDED_COLUMNS = new Set(['Location', 'Length', 'Mate'])
+
 // spread over the whole sheet, since the widest REF/ALT can fall anywhere
 const WIDTH_SAMPLE_ROWS = 1000
 
@@ -430,7 +434,7 @@ export default function stateModelFactory() {
               ]
             : []),
           ...self.columns.map(f => ({
-            field: f.name,
+            field: ADDED_COLUMNS.has(f.name) ? `file:${f.name}` : f.name,
             header: f.name,
             // typed by the first populated cell, off every row: a sample
             // could miss the only values of a sparse column

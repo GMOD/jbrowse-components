@@ -781,6 +781,23 @@ describe('sorting', () => {
     ])
   })
 
+  test("a file's own Length column sorts and hides apart from the sheet's", () => {
+    const row = (Length: string, end: number) => ({
+      feature: { uniqueId: Length, refName: 'chr1', start: 0, end },
+      cellData: { Length },
+    })
+    const model = makeModel({
+      rowSet: { rows: [row('5000', 10), row('40', 20)] },
+      columns: [{ name: 'Length' }],
+    })
+    const own = model.sheetColumns.at(-1)!
+    expect(own.header).toBe('Length')
+    model.setSort(own.field, true)
+    expect(model.sortedRows.map(r => r.cellData.Length)).toEqual(['40', '5000'])
+    model.setColumnVisible(own.field, false)
+    expect(model.shownColumns.map(c => c.field)).toEqual(['Location', 'Length'])
+  })
+
   test('no sort, or a sort on a hidden column, keeps file order', () => {
     const model = sheet()
     model.setSort('POS', true)
