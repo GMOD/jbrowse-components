@@ -13,15 +13,6 @@ function splitInfo(info: string | undefined) {
         .filter(f => f !== '')
 }
 
-// the sample columns already hold each genotype as the file wrote it, and
-// nothing reads the record's parsed copy, which grows with every sample
-function withoutSamples<T extends { samples?: unknown }>({
-  samples: _samples,
-  ...rest
-}: T) {
-  return rest
-}
-
 export function parseVcfBuffer(buffer: Uint8Array) {
   const lines = isBcf(buffer)
     ? textToLines(bcfToVcf(buffer))
@@ -62,13 +53,12 @@ export function parseVcfBuffer(buffer: Uint8Array) {
           vcfParser.samples.map((s, idx) => [s, rest[idx]]),
         ),
       },
-      feature: withoutSamples(
-        new VcfFeature({
-          parser: vcfParser,
-          variant: vcfParser.parseLine(line),
-          id: `vcf-${i}`,
-        }).toJSON(),
-      ),
+      // the sample columns already hold each genotype as the file wrote it
+      feature: new VcfFeature({
+        parser: vcfParser,
+        variant: vcfParser.parseLine(line),
+        id: `vcf-${i}`,
+      }).siteJSON(),
     })
   }
   // SVTYPE right after ID, ahead of an SV's multi-kb REF/ALT

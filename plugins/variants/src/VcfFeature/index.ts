@@ -211,13 +211,17 @@ export default class VCFFeature implements Feature {
   // `impact` stays out: it scans the record's annotations, a cost every
   // serialized feature would pay for a field only a color reads.
   toJSON() {
+    return { ...this.siteJSON(), samples: this.samples() }
+  }
+
+  /** `toJSON` without `samples`, whose parse grows with every sample */
+  siteJSON() {
     const svType = this.svType()
     return {
       uniqueId: this._id,
       ...this.variant.toJSON(),
       ...this.data,
       ...(svType ? { svType } : {}),
-      samples: this.samples(),
     }
   }
 }
