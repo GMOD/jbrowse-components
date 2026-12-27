@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { highlightBoxColors } from '@jbrowse/core/ui/hoverBoxStyle'
 import { radToDeg } from '@jbrowse/core/util'
@@ -109,19 +111,18 @@ export function middleLineArcPath(
   )
 }
 
-// a ring display's labels, each curved along its arc; ids carry the view's
-// and the display's so two circles on one page never share a path
+// a ring display's labels, each curved along its arc
 const RingLabels = observer(function RingLabels({
   ring,
   stripRadiusPx,
   offsetRadians,
-  idPrefix,
 }: {
   ring: Ring
   stripRadiusPx: number
   offsetRadians: number
-  idPrefix: string
 }) {
+  // unique on a page of several circles, and the same each time one is exported
+  const idPrefix = useId()
   const palette = usePalette()
   const { display } = ring
   if (!isFloatingLabelHost(display)) {
@@ -211,7 +212,6 @@ export const RingOverlay = observer(function RingOverlay({
   exporting = false,
 }: {
   model: {
-    id: string
     offsetRadians: number
     radiusPx: number
     namesFeaturesOutside: boolean
@@ -219,7 +219,7 @@ export const RingOverlay = observer(function RingOverlay({
   }
   exporting?: boolean
 }) {
-  const { ringHost, offsetRadians, id, radiusPx, namesFeaturesOutside } = model
+  const { ringHost, offsetRadians, radiusPx, namesFeaturesOutside } = model
   const { stripRadiusPx } = ringHost
   return (
     <g data-testid="ring-overlay" pointerEvents="none">
@@ -235,7 +235,6 @@ export const RingOverlay = observer(function RingOverlay({
               ring={ring}
               stripRadiusPx={stripRadiusPx}
               offsetRadians={offsetRadians}
-              idPrefix={`ring-label-${id}-${ring.display.id}`}
             />
           )}
         </g>

@@ -276,6 +276,28 @@ test('only the 5′-most CDS row opens as one that can hold the start codon', ()
   ])
 })
 
+test('the first CDS row of a second protein can hold a start codon too', () => {
+  const cds = (start: number, protein_id: string) => ({
+    ...exon(start, 1),
+    type: 'CDS',
+    protein_id,
+  })
+  const { getByTestId, dialogs } = renderGene([
+    transcript('EDEN.1', { subfeatures: [cds(0, 'A'), cds(40, 'B')] }),
+  ])
+  const table = getByTestId('BaseCard-EDEN.1 · CDS (2)')
+  fireEvent.click(within(table).getAllByRole('button')[0]!)
+  for (const button of within(table).getAllByRole('button', {
+    name: 'Show sequence',
+  })) {
+    fireEvent.click(button)
+  }
+  expect(dialogs).toHaveLength(2)
+  for (const { feature } of dialogs as { feature: object }[]) {
+    expect(feature).not.toHaveProperty('continuesCDS')
+  }
+})
+
 test('features split over several rows are what a part table counts and numbers', () => {
   const row = (type: string, id: string, start: number, extra = {}) => ({
     ...exon(start, 1),

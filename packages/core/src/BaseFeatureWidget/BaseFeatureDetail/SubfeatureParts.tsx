@@ -214,10 +214,13 @@ const SubfeatureParts = observer(function SubfeatureParts({
                         aria-label="Show sequence"
                         className={classes.actionButton}
                         onClick={() => {
-                          // sorted 5′ to 3′, so only the first CDS row
-                          // can hold the start codon
+                          // sorted 5′ to 3′, so only a protein's first CDS
+                          // row can hold its start codon
                           showSequence(
-                            part === parts[0]?.feature
+                            part ===
+                              parts.find(
+                                p => p.feature.protein_id === part.protein_id,
+                              )?.feature
                               ? unformatted
                               : { ...unformatted, continuesCDS: true },
                           )

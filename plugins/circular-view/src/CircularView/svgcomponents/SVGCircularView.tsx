@@ -237,7 +237,6 @@ export async function renderToSvg(
         />
         <RingOverlay
           model={{
-            id: model.id,
             offsetRadians,
             radiusPx,
             namesFeaturesOutside,

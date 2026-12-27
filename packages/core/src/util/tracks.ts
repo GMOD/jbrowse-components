@@ -62,7 +62,6 @@ import {
   storeFileHandle,
   verifyPermission,
 } from './fileHandleStore.ts'
-import { makeIndex } from './formatGuessers.ts'
 import { getFileName } from './getFileName.ts'
 import {
   getContainingView,

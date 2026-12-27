@@ -66,7 +66,8 @@ const SPLICED_PART_TYPES = new Set(['cds', 'match_part', 'block'])
 
 export function isSplicedPart(feature: Feature) {
   return (
-    isExon(feature) || SPLICED_PART_TYPES.has(featureType(feature).toLowerCase())
+    isExon(feature) ||
+    SPLICED_PART_TYPES.has(featureType(feature).toLowerCase())
   )
 }
 
@@ -243,17 +244,19 @@ export function codingRows(transcript: Feature): Feature[] {
   if (rows.length > 0) {
     for (const stop of subs.filter(isStopCodon)) {
       const [start, end] = spanOf(stop)
-      const touching = rows.findIndex(
-        row => row.get('start') <= end && start <= row.get('end'),
-      )
-      const row = rows[touching]
-      if (row) {
-        rows[touching] = new SimpleFeature({
-          ...row.toJSON(),
-          start: Math.min(start, row.get('start')),
-          end: Math.max(end, row.get('end')),
-        })
-      } else {
+      let joined = false
+      // every row it touches, so a CDS row the file repeats stays a repeat
+      for (const [i, row] of rows.entries()) {
+        if (row.get('start') <= end && start <= row.get('end')) {
+          joined = true
+          rows[i] = new SimpleFeature({
+            ...row.toJSON(),
+            start: Math.min(start, row.get('start')),
+            end: Math.max(end, row.get('end')),
+          })
+        }
+      }
+      if (!joined) {
         rows.push(stop)
       }
     }

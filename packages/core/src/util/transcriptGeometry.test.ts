@@ -465,6 +465,19 @@ describe('a stop codon a GTF writes apart from its CDS', () => {
     return { bounds: codingBounds(tx), rows: codingRows(tx).map(spanOf) }
   }
 
+  test('joins both copies of a CDS row the file repeats', () => {
+    expect(
+      coding([
+        ['CDS', 300, 397],
+        ['CDS', 300, 397],
+        ['stop_codon', 397, 400],
+      ]).rows,
+    ).toEqual([
+      [300, 400],
+      [300, 400],
+    ])
+  })
+
   test('joins the CDS row it touches, on either strand', () => {
     expect(
       coding([

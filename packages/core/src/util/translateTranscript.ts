@@ -102,10 +102,14 @@ export function transcriptGeneticCodeId(
 // `stop_codon_redefined_as_selenocysteine`, and its GTF and Ensembl's one of
 // type `Selenocysteine`: written here as the `transl_except` NCBI would give
 function selenocysteineRows(transcript: Feature) {
-  return getSubfeatures(transcript)
-    .filter(f => /selenocysteine$/i.test(featureType(f)))
-    .map(f => `(pos:${f.get('start') + 1}..${f.get('end')},aa:Sec)`)
-    .join(',')
+  const rows = getSubfeatures(transcript).filter(f =>
+    /selenocysteine$/i.test(featureType(f)),
+  )
+  return rows.length
+    ? rows
+        .map(f => `(pos:${f.get('start') + 1}..${f.get('end')},aa:Sec)`)
+        .join(',')
+    : undefined
 }
 
 /**
