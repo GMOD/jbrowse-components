@@ -906,3 +906,55 @@ test('holds an open track that carries its own config on a missing adapter', () 
     prune(without.snapshot, fakeBuild(groups, {}, {}, ['ZarrAdapter'])).snapshot,
   ).toEqual(snapshot)
 })
+
+// every session set read all of them, and a config can list tens of thousands
+test('reads the config of an open track and of no other', () => {
+  const { pluginManager, sessionType } = fakeBuild({
+    view: ['LinearGenomeView'],
+    track: ['FeatureTrack'],
+  })
+  const read: string[] = []
+  const conf = (trackId: string, aliases?: string[]) => ({
+    trackId,
+    aliases,
+    type: 'FeatureTrack',
+    get adapter() {
+      read.push(trackId)
+      return { type: 'ZarrAdapter' }
+    },
+  })
+  const open = (configuration: string) => ({
+    id: `open-${configuration}`,
+    type: 'FeatureTrack',
+    configuration,
+    displays: [],
+  })
+  const configTracks = [conf('a'), conf('renamed', ['old']), conf('closed')]
+  const first = pruneUnbuildableNodes(
+    {
+      views: [
+        {
+          id: 'v',
+          type: 'LinearGenomeView',
+          tracks: [open('a'), open('old')],
+        },
+      ],
+    },
+    pluginManager,
+    sessionType,
+    configTracks,
+  )
+  // then from the held tracks alone, which the view no longer names
+  const second = pruneUnbuildableNodes(
+    first.snapshot,
+    pluginManager,
+    sessionType,
+    configTracks,
+  )
+
+  expect(new Set(read)).toEqual(new Set(['a', 'renamed']))
+  expect(second.snapshot.heldForMissingPlugins).toEqual([
+    { group: 'track', parent: 'v', index: 0, snapshot: open('a') },
+    { group: 'track', parent: 'v', index: 1, snapshot: open('old') },
+  ])
+})

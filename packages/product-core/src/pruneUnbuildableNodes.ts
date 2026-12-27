@@ -311,6 +311,22 @@ function collectIds(value: unknown, into: Set<string>) {
   }
 }
 
+/** The configs a session's nodes name, those of its held nodes included */
+function collectConfigurations(value: unknown, into: Set<unknown>) {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectConfigurations(item, into)
+    }
+  } else if (isRecord(value)) {
+    if (typeof value.configuration === 'string') {
+      into.add(value.configuration)
+    }
+    for (const child of Object.values(value)) {
+      collectConfigurations(child, into)
+    }
+  }
+}
+
 interface Pending {
   held: HeldNode
   snapshot: Record<string, unknown>
@@ -579,13 +595,18 @@ function pruneConfigLists(
       pruned[list] = kept
     }
   }
+  const named = new Set<unknown>()
+  collectConfigurations(snapshot, named)
   // the session's own last, since they win a shared id
   for (const track of tracks) {
-    if (isRecord(track)) {
+    const aliases: unknown[] =
+      isRecord(track) && Array.isArray(track.aliases) ? track.aliases : []
+    // a config can list tens of thousands, and a session opens a few
+    if (
+      isRecord(track) &&
+      (named.has(track.trackId) || aliases.some(id => named.has(id)))
+    ) {
       const missing = missingType(track, pluginManager, 'track')
-      const aliases: unknown[] = Array.isArray(track.aliases)
-        ? track.aliases
-        : []
       for (const id of [...aliases, track.trackId]) {
         if (missing) {
           walk.missingTracks.set(String(id), missing)
