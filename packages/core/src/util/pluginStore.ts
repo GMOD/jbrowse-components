@@ -1,5 +1,3 @@
-import { compareVersions, satisfies } from 'compare-versions'
-
 import { fetchPlugins } from '../checkPlugins.ts'
 import {
   isStorePluginDefinition,
@@ -8,6 +6,7 @@ import {
   storePluginName,
   vendoredPluginNames,
 } from '../pluginDefinitions.ts'
+import { compareVersions, satisfies } from './semver.ts'
 
 import type {
   PluginDefinition,
@@ -83,7 +82,7 @@ export function releaseVersion(jbrowseVersion: string) {
   return jbrowseVersion.split('-')[0]!
 }
 
-// `*` (and empty) mean "any JBrowse version"; compare-versions throws on those,
+// `*` (and empty) mean "any JBrowse version"; `satisfies` throws on those,
 // so handle them directly. A malformed range simply fails to match rather than
 // breaking the store UI — producer-side validation is the place to reject those.
 function rangeMatches(jbrowseVersion: string, range: string) {
