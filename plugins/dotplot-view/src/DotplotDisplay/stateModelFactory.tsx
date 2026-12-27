@@ -524,7 +524,7 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
        * Per-render fetch warnings, plus the load-time reversed-assembly hint
        * and a filter naming a field no alignment has.
        */
-      get warnings() {
+      get warnings(): ComparativeWarning[] {
         return [
           ...self.fetchWarnings,
           ...(self.assembliesSwapped
