@@ -131,3 +131,14 @@ test('htmlLink escapes hub-controlled text on both sides of the tag', () => {
   expect(link).not.toContain('<img')
   expect(link.match(/"/g)).toHaveLength(2)
 })
+
+// the first is how the human GenArk hub names its gap track's page
+test('htmlLink ends a relative page a hub names without .html', () => {
+  const page = (path: string) =>
+    htmlLink(path, 'https://x.org/hub/hub.txt').split('"')[1]
+  expect(page('html/GCF_000001405.40_GRCh38.p14.gap')).toBe(
+    'https://x.org/hub/html/GCF_000001405.40_GRCh38.p14.gap.html',
+  )
+  expect(page('html/gap.html')).toBe('https://x.org/hub/html/gap.html')
+  expect(page('https://lab.org/about')).toBe('https://lab.org/about')
+})

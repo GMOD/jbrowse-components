@@ -215,9 +215,12 @@ export function resolve(uri: string, baseUri?: string) {
 // stored in track/assembly metadata for display. `path` is hub-controlled text
 // going into markup, so it is escaped on both sides of the tag rather than
 // relying on the sanitizer that happens to sit at the far end of every current
-// reader
+// reader. UCSC lets a hub leave `.html` off a page's relative path, as GenArk's
+// do, whose names hold other dots
 export function htmlLink(path: string, baseUri?: string) {
-  return `<a href="${escapeHTML(resolve(path, baseUri))}">${escapeHTML(path)}</a>`
+  const page =
+    URL.canParse(path) || /\.html?$/i.test(path) ? path : `${path}.html`
+  return `<a href="${escapeHTML(resolve(page, baseUri))}">${escapeHTML(path)}</a>`
 }
 
 // build the connection's load notification: which assemblies had tracks loaded
