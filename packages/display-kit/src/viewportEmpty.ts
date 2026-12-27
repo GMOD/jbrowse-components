@@ -1,7 +1,8 @@
 /**
  * Nothing on screen for this display to fetch or draw: the view holds no
  * content block, so there is no region to ask a worker about and no span to
- * paint.
+ * paint. `TriangleMatrixMixin` widens it to a view holding none on the track's
+ * genome.
  *
  * **One way in, and it is worth knowing how narrow it is.** A region elides
  * below `minimumBlockWidth` (3px), so with the whole set on screen every region

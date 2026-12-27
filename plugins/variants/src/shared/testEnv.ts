@@ -19,6 +19,7 @@ export function createDisplayTestEnvironment<T>({
   extraDisplays = [],
   trackType = 'VariantTrack',
   displayConfig,
+  extraAssemblyNames,
 }: {
   displayName: string
   configSchema: AnyConfigurationSchemaType
@@ -34,6 +35,8 @@ export function createDisplayTestEnvironment<T>({
   trackType?: string
   // Display config slots, for the ones with no setter (`domain`).
   displayConfig?: Record<string, unknown>
+  // Genomes a view can show beside the track's `volvox`.
+  extraAssemblyNames?: string[]
 }) {
   return createSharedEnvironment<T>({
     trackType,
@@ -48,5 +51,6 @@ export function createDisplayTestEnvironment<T>({
     viewModel: linearGenomeViewStateModelFactory,
     assemblyEnd: 10_000_000,
     displayConfig,
+    extraAssemblyNames,
   })
 }

@@ -672,7 +672,7 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
           prepare: () => {
             const { binSize } = self
             const regions = displayedRegionSpans(
-              self.host.staticBlocks.contentBlocks,
+              self.trackBlocks(self.host.staticBlocks.contentBlocks),
             )
             if (binSize === undefined || !regions.length) {
               return undefined

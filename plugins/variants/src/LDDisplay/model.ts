@@ -518,7 +518,9 @@ export default function stateModelFactory(configSchema: LDDisplayConfigSchema) {
       afterAttach() {
         installGlobalFetchAutorun(self, {
           prepare: () => {
-            const regions = self.host.dynamicBlocks.contentBlocks
+            const regions = self.trackBlocks(
+              self.host.dynamicBlocks.contentBlocks,
+            )
             if (!regions.length) {
               return undefined
             }
@@ -526,7 +528,7 @@ export default function stateModelFactory(configSchema: LDDisplayConfigSchema) {
               regions,
               self.host.displayedRegions,
             )
-            return { regions: [...regions], axisBlocks, originBp, spanBp }
+            return { regions, axisBlocks, originBp, spanBp }
           },
           run: ({ regions, axisBlocks, originBp, spanBp }, ctx) =>
             ctx.callRpc('RenderLDData', {

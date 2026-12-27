@@ -9,7 +9,11 @@ import type { LDDisplayModel } from './model.ts'
 
 export function createTestEnvironment({
   displayConfig,
-}: { displayConfig?: Record<string, unknown> } = {}) {
+  extraAssemblyNames,
+}: {
+  displayConfig?: Record<string, unknown>
+  extraAssemblyNames?: string[]
+} = {}) {
   const configSchema = ldDisplayConfigSchema()
   return createDisplayTestEnvironment<LDDisplayModel>({
     trackType: 'LDTrack',
@@ -17,6 +21,7 @@ export function createTestEnvironment({
     configSchema,
     stateModel: stateModelFactory(configSchema),
     displayConfig,
+    extraAssemblyNames,
   })
 }
 

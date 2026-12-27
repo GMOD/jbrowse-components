@@ -16,15 +16,18 @@ import type { TestAdapterSpec } from '@jbrowse/display-test-utils'
 export function createTestEnvironment({
   adapter,
   assemblyRegions,
+  extraAssemblyNames,
   displayConfig,
 }: {
   adapter?: TestAdapterSpec
   assemblyRegions?: Region[]
+  extraAssemblyNames?: string[]
   displayConfig?: Record<string, unknown>
 } = {}) {
   return createDisplayTestEnvironment<LinearHicDisplayModel>({
     adapter,
     assemblyRegions,
+    extraAssemblyNames,
     trackType: 'HicTrack',
     displayName: 'LinearHicDisplay',
     configSchema: () => configSchemaF(),

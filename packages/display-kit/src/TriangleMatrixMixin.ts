@@ -4,6 +4,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { oneCell } from '@jbrowse/render-core/installUpload'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 
+import { onTrackAssembly } from './foundationView.ts'
 import { heightModeLabel } from './heightMode.ts'
 import {
   computeTriangleYScalar,
@@ -16,6 +17,7 @@ import type { HeightMode } from './heightMode.ts'
 import type { RegionHost } from './regionHost.ts'
 import type { ConfigModelForFields } from '@jbrowse/core/configuration'
 import type { MenuItem } from '@jbrowse/core/ui'
+import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
 
 /** The feature display's `heightMode` without `grow`: a triangle's height is its base's. */
 const TRIANGLE_HEIGHT_MODES = [
@@ -83,6 +85,29 @@ export default function TriangleMatrixMixin<D extends TrianglePayload>() {
       rpcData: null as D | null,
     }))
     .views(self => ({
+      /**
+       * #method
+       * The blocks of `blocks` on the first of them the track is on, which the
+       * matrix is fetched over: a request is about one genome, and a view can
+       * show more.
+       */
+      trackBlocks(blocks: ContentBlock[]): ContentBlock[] {
+        const onTrack = onTrackAssembly(self)
+        const own = blocks.find(b => onTrack(b.assemblyName))?.assemblyName
+        return blocks.filter(b => b.assemblyName === own)
+      },
+      /**
+       * #getter
+       * `GlobalFetchMixin`'s, over the track's own genomes: with none on
+       * screen there is no matrix to fetch, so nothing to wait for.
+       */
+      get viewportEmpty(): boolean {
+        const { host } = hostOf(self)
+        return (
+          host.initialized &&
+          this.trackBlocks(host.dynamicBlocks.contentBlocks).length === 0
+        )
+      },
       /**
        * #getter
        */
