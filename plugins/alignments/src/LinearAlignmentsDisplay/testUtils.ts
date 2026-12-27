@@ -535,7 +535,12 @@ export function createTestAlignmentsDisplay({
       // resolving a color — the cross-region arc geometry being the first.
       palette: resolvePalette(),
       assemblyManager: {
-        get: (name: string) => (name === 'volvox' ? asm : undefined),
+        // the track's genome, and any other a region names
+        get: (name: string) =>
+          name === 'volvox' || regions.some(r => r.assemblyName === name)
+            ? asm
+            : undefined,
+        getCanonicalAssemblyName: (name: string) => name,
         isValidRefName: () => true,
       },
       widgets: new Map<string, unknown>(),
@@ -598,6 +603,7 @@ export function createTestAlignmentsDisplay({
 
 /** A displayed region of the test assembly, ctgA:0-10,000 unless said, and what its fetch answered. */
 export interface TestRegion {
+  assemblyName?: string
   refName?: string
   start?: number
   end?: number

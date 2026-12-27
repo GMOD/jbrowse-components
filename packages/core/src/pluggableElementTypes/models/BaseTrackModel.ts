@@ -29,6 +29,7 @@ import {
 } from '../../util/index.ts'
 import {
   getConfAssemblyNamesOrNone,
+  isSameAssemblyName,
   viewDisplayNames,
 } from '../../util/tracks.ts'
 import { isSessionModelWithConfigEditing } from '../../util/types/index.ts'
@@ -196,6 +197,23 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
         // `undefined`, each read back as an object. So `| undefined` propagates a
         // case that cannot happen to ~33 call sites.
         return readConfObject(baseConfOf(self), 'adapter')
+      },
+
+      /**
+       * #getter
+       * the containing view's assembly this track is on, the first of them for
+       * a track on several and the view's first for one on none; see
+       * `viewAssemblyNameFor`
+       */
+      get viewAssemblyName(): string | undefined {
+        const { assemblyManager } = getSession(self)
+        const shown = getContainingView(self).assemblyNames ?? []
+        const own = getConfAssemblyNamesOrNone(self.configuration)
+        return (
+          shown.find(name =>
+            own.some(o => isSameAssemblyName(o, name, assemblyManager)),
+          ) ?? shown[0]
+        )
       },
 
       /**

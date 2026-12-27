@@ -1,4 +1,4 @@
-import { canonicalizeViewRefName, getContainingView } from './mstUtils.ts'
+import { canonicalizeViewRefName, viewAssemblyNameFor } from './mstUtils.ts'
 import { getRpcSessionId } from './parentWalk.ts'
 import { getRpcHost } from './sessionServices.ts'
 import SimpleFeature from './simpleFeature.ts'
@@ -50,7 +50,7 @@ export async function fetchAdapterRecord(
   feature: Feature,
   opts: RpcHandles = {},
 ) {
-  const assemblyName = getContainingView(self).assemblyNames?.[0]
+  const assemblyName = viewAssemblyNameFor(self)
   const start = feature.get('start')
   const end = feature.get('end')
   return assemblyName

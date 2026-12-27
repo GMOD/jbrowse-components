@@ -14,6 +14,7 @@ import {
   selectFeature,
   showsFeatureDetails,
   truncateMiddle,
+  viewAssemblyNameFor,
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { createAdapterMetadataFetch } from '@jbrowse/core/util/adapterMetadata'
@@ -48,7 +49,7 @@ async function recordOverSpan(
   display: OverlayDisplay,
   { id, refName, start, end }: JunctionRecord,
 ) {
-  const assemblyName = getContainingView(display).assemblyNames?.[0]
+  const assemblyName = viewAssemblyNameFor(display)
   const features = assemblyName
     ? await getSession(display).rpcManager.call(
         getRpcSessionId(display),

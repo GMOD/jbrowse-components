@@ -931,6 +931,9 @@ export interface AbstractTrackModel {
   // Write the config to the session now rather than after the session's
   // debounced save; absent on a track model that does not persist edits.
   persistConfigurationNow?: () => void
+  // The containing view's assembly this track is on; absent on a track model
+  // that does not say.
+  viewAssemblyName?: string
 }
 
 export function isTrackModel(thing: unknown): thing is AbstractTrackModel {

@@ -1,4 +1,7 @@
-import { canonicalizeViewRefName } from '@jbrowse/core/util'
+import {
+  canonicalizeViewRefName,
+  viewAssemblyNameFor,
+} from '@jbrowse/core/util'
 import { installFetch } from '@jbrowse/core/util/installFetch'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 
@@ -40,10 +43,8 @@ export function getSiteGenotypesAutorun(
       return {
         adapterConfig: self.adapterConfig,
         rowSites: self.rowSites,
-        placed: placeSites(
-          self.rowSites,
-          containingLgv(self).assemblyNames[0]!,
-          refName => canonicalizeViewRefName(self, refName),
+        placed: placeSites(self.rowSites, viewAssemblyNameFor(self)!, refName =>
+          canonicalizeViewRefName(self, refName),
         ),
       }
     },

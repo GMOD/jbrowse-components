@@ -164,12 +164,28 @@ export function canonicalRefNameOn(
 
 /**
  * #api core/util
+ * The assembly of the containing view that `node`'s track is on, as the view
+ * spells it: the genome a refName written for the track means where a view
+ * shows two. The view's first for a node outside a track.
+ */
+export function viewAssemblyNameFor(
+  node: IAnyStateTreeNode,
+): string | undefined {
+  return (
+    findParent(node, isTrackModel)?.viewAssemblyName ??
+    getContainingView(node).assemblyNames?.[0]
+  )
+}
+
+/**
+ * #api core/util
  * Resolve user-authored refName text against the assembly of the view
  * containing `node`, resolving aliases and casing together. Falls back to the
  * input when the assembly is absent or its aliases have not loaded.
  *
- * Uses the view's assembly, not the track's, because displayed regions, loaded
- * regions and blocks all use the refNames the view laid out.
+ * Uses the view's assembly the track is on (`viewAssemblyNameFor`), because
+ * displayed regions, loaded regions and blocks all use the refNames the view
+ * laid out.
  *
  * Call it wherever a refName a *person* wrote is about to be compared against
  * regions, features or blocks, which use the assembly's canonical name. A
@@ -195,8 +211,7 @@ export function canonicalizeViewRefName(
   refName: string,
 ): string {
   const { assemblyManager } = getSession(node)
-  const name = getContainingView(node).assemblyNames?.[0]
-  return canonicalRefNameOn(name, refName, assemblyManager)
+  return canonicalRefNameOn(viewAssemblyNameFor(node), refName, assemblyManager)
 }
 
 /**

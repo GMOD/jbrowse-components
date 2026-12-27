@@ -14,12 +14,17 @@ export const RECORDS_BAND_OFF = { records: { show: false } }
 export function createTestEnvironment({
   // Display config slots, for the ones with no setter (`domain`).
   displayConfig,
-}: { displayConfig?: Record<string, unknown> } = {}) {
+  extraAssemblyNames,
+}: {
+  displayConfig?: Record<string, unknown>
+  extraAssemblyNames?: string[]
+} = {}) {
   const configSchema = configSchemaFactory()
   return createDisplayTestEnvironment<LinearVariantDisplayModel>({
     displayName: 'LinearVariantDisplay',
     configSchema,
     stateModel: stateModelFactory(configSchema),
     displayConfig,
+    extraAssemblyNames,
   })
 }
