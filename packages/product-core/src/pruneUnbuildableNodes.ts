@@ -112,8 +112,19 @@ export interface HeldNode {
    * Absent for a map entry, which `key` places instead.
    */
   index?: number
+  /** the session's config list it came out of, for an entry that is a config */
+  list?: ConfigList
   snapshot: Record<string, unknown>
 }
+
+const configLists = {
+  sessionAssemblies: 'name',
+  temporaryAssemblies: 'name',
+  sessionTracks: 'trackId',
+  sessionConnections: 'connectionId',
+} as const
+
+type ConfigList = keyof typeof configLists
 
 // The registered elements a `pluggableMstType` union is built from. Mirrors
 // that function's own filter: a registered type whose `stateModel` is not a
@@ -305,7 +316,53 @@ interface Pending {
   snapshot: Record<string, unknown>
 }
 
+/** What a config names that this build has no plugin for */
+function missingType(
+  config: unknown,
+  pluginManager: PluginManager,
+  group?: 'track' | 'connection',
+): UnbuildableNode | undefined {
+  if (!isRecord(config)) {
+    return undefined
+  }
+  const { type, adapter } = config
+  if (
+    group &&
+    typeof type === 'string' &&
+    !pluginManager
+      .getElementTypesInGroup(group)
+      .some(t => t.name === type || t.aliases?.includes(type))
+  ) {
+    return { group, type }
+  }
+  return isRecord(adapter) &&
+    typeof adapter.type === 'string' &&
+    !pluginManager.hasAdapterType(adapter.type)
+    ? { group: 'adapter', type: adapter.type }
+    : undefined
+}
+
+function missingFromEntry(
+  list: ConfigList,
+  entry: unknown,
+  pluginManager: PluginManager,
+) {
+  if (list === 'sessionTracks') {
+    return missingType(entry, pluginManager, 'track')
+  }
+  if (list === 'sessionConnections') {
+    return missingType(entry, pluginManager, 'connection')
+  }
+  return isRecord(entry)
+    ? (missingType(entry.sequence, pluginManager) ??
+        missingType(entry.refNameAliases, pluginManager) ??
+        missingType(entry.cytobands, pluginManager))
+    : undefined
+}
+
 class Walk {
+  /** what each track config that cannot load is missing, by trackId */
+  readonly missingTracks = new Map<string, UnbuildableNode>()
   readonly dropped: UnbuildableNode[] = []
   readonly held: HeldNode[] = []
   /** ids of nodes taken out, so a reference container can drop the danglers */
@@ -396,6 +453,14 @@ function pruneNode(
   if (group === 'track' && isTrackRecipe(node)) {
     return node
   }
+  const missing =
+    group === 'track' && typeof node.configuration === 'string'
+      ? walk.missingTracks.get(node.configuration)
+      : undefined
+  if (missing) {
+    walk.drop(missing)
+    return undefined
+  }
   const type = node.type
   if (typeof type !== 'string') {
     return node
@@ -435,6 +500,101 @@ function pruneNode(
   return undefined
 }
 
+// ascending index, so a run of restores into one list lands in the order it
+// came out of it
+function withRestored(list: unknown[], restoring: Pending[]) {
+  const merged = list.map(node => ({ node, restored: false }))
+  for (const { held, snapshot } of restoring.toSorted(
+    (a, b) => (a.held.index ?? 0) - (b.held.index ?? 0),
+  )) {
+    merged.splice(Math.min(held.index ?? merged.length, merged.length), 0, {
+      node: snapshot,
+      restored: true,
+    })
+  }
+  return merged
+}
+
+/**
+ * The session's own track, connection and assembly configs, held and put back
+ * as the nodes are. Those lists are typed, so one entry of a type or adapter
+ * nothing registers fails the whole session. Records in `walk.missingTracks`
+ * the tracks this leaves without a config that loads, `configTracks` included,
+ * for the walk to hold the open ones.
+ */
+function pruneConfigLists(
+  snapshot: Record<string, unknown>,
+  incoming: HeldNode[],
+  configTracks: readonly unknown[],
+  pluginManager: PluginManager,
+  walk: Walk,
+) {
+  const pruned: Record<string, unknown> = {}
+  const { connectionTrackConfigs } = snapshot
+  const tracks: unknown[] = [
+    ...(isRecord(connectionTrackConfigs)
+      ? Object.values(connectionTrackConfigs).map(e =>
+          isRecord(e) ? e.config : undefined,
+        )
+      : []),
+    ...configTracks,
+  ]
+  for (const [list, id] of Object.entries(configLists) as [
+    ConfigList,
+    string,
+  ][]) {
+    const value = snapshot[list]
+    const entries: unknown[] = Array.isArray(value) ? value : []
+    // one added again meanwhile is the later, and two would share an id
+    const restoring = incoming.filter(
+      h =>
+        h.list === list &&
+        !entries.some(e => isRecord(e) && e[id] === h.snapshot[id]),
+    )
+    const kept: unknown[] = []
+    for (const [index, { node, restored }] of withRestored(
+      entries,
+      restoring.map(held => ({ held, snapshot: held.snapshot })),
+    ).entries()) {
+      const missing = missingFromEntry(list, node, pluginManager)
+      if (missing && isRecord(node)) {
+        walk.quietly(restored, () => {
+          walk.drop(missing)
+        })
+        walk.held.push({ group: missing.group, list, index, snapshot: node })
+        if (isRecord(node.sequence)) {
+          walk.missingTracks.set(String(node.sequence.trackId), missing)
+        }
+      } else {
+        kept.push(node)
+      }
+      if (list === 'sessionTracks') {
+        tracks.push(node)
+      }
+    }
+    if (restoring.length > 0 || kept.length !== entries.length) {
+      pruned[list] = kept
+    }
+  }
+  // the session's own last, since they win a shared id
+  for (const track of tracks) {
+    if (isRecord(track)) {
+      const missing = missingType(track, pluginManager, 'track')
+      const aliases: unknown[] = Array.isArray(track.aliases)
+        ? track.aliases
+        : []
+      for (const id of [...aliases, track.trackId]) {
+        if (missing) {
+          walk.missingTracks.set(String(id), missing)
+        } else {
+          walk.missingTracks.delete(String(id))
+        }
+      }
+    }
+  }
+  return Object.keys(pruned).length > 0 ? { ...snapshot, ...pruned } : snapshot
+}
+
 // Returns the same list by identity when nothing moved, so a session this build
 // produced itself comes back out of the whole walk as the object that went in.
 function pruneArray(
@@ -449,21 +609,7 @@ function pruneArray(
   if (!list && restoring.length === 0) {
     return undefined
   }
-  // ascending index, so a run of restores into one list lands in the order it
-  // came out of it
-  const merged = (list ?? []).map(node => ({ node, restored: false }))
-  for (const entry of restoring.sort(
-    (a, b) => (a.held.index ?? 0) - (b.held.index ?? 0),
-  )) {
-    merged.splice(
-      Math.min(entry.held.index ?? merged.length, merged.length),
-      0,
-      {
-        node: entry.snapshot,
-        restored: true,
-      },
-    )
-  }
+  const merged = withRestored(list ?? [], restoring)
   const out: unknown[] = []
   let changed = merged.length !== (list?.length ?? 0)
   for (const [index, { node, restored }] of merged.entries()) {
@@ -706,6 +852,8 @@ function walkModel(
  * cannot build out of the tree and holds them under `heldForMissingPlugins`,
  * and puts back the ones already held that it now can build — in one walk of
  * the session type, so the two can never disagree about where a node lives.
+ * The session's own configs, and the open tracks whose config cannot load, are
+ * held the same way (`pruneConfigLists`); `configTracks` is the config's list.
  * Returns the snapshot unchanged (by identity) when there is nothing to do
  * either way, which is every session this build produced itself.
  */
@@ -713,6 +861,7 @@ export function pruneUnbuildableNodes(
   snapshot: Record<string, unknown>,
   pluginManager: PluginManager,
   sessionModelType: IAnyType,
+  configTracks: readonly unknown[] = [],
 ): { snapshot: Record<string, unknown>; dropped: UnbuildableNode[] } {
   const registry = new Registry(pluginManager)
   const model = concreteModel(unwrapType(sessionModelType), snapshot)
@@ -720,7 +869,15 @@ export function pruneUnbuildableNodes(
     return { snapshot, dropped: [] }
   }
   const walk = new Walk(registry)
-  const incoming = readHeld(snapshot)
+  const allHeld = readHeld(snapshot)
+  const withConfigs = pruneConfigLists(
+    snapshot,
+    allHeld,
+    configTracks,
+    pluginManager,
+    walk,
+  )
+  const incoming = allHeld.filter(entry => entry.list === undefined)
   const restorable = new Set<HeldNode>()
   for (const entry of incoming) {
     // canonicalized on the way back in, so a held node whose type has since
@@ -745,7 +902,7 @@ export function pruneUnbuildableNodes(
           : { ...entry.snapshot, type: canonical },
     })
   }
-  const pruned = walkModel(model, snapshot, undefined, walk)
+  const pruned = walkModel(model, withConfigs, undefined, walk)
 
   // An entry whose container the recipient deleted is collected here rather than
   // riding along in every autosave and every share link forever — `HeldNode`

@@ -135,6 +135,7 @@ export function createEmbeddedRootModel<
               sessionSnapshot,
               pluginManager,
               sessionModelType,
+              self.config.tracks,
             )
             // assigned over rather than detached first, as the app root does:
             // this slot is required, so it cannot stand empty in between

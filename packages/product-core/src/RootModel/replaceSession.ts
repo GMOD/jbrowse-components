@@ -32,6 +32,7 @@ export function prepareSessionSnapshot(
   snapshot: Record<string, unknown>,
   pluginManager: PluginManager,
   sessionModelType: IAnyType,
+  configTracks?: readonly unknown[],
 ) {
   const fitted = fitSessionViews(snapshot, sessionModelType)
   const taken = takeAuthoredLayout(fitted.snapshot)
@@ -41,6 +42,7 @@ export function prepareSessionSnapshot(
       migrateSessionSnapshot(taken.snapshot, pluginManager),
       pluginManager,
       sessionModelType,
+      configTracks,
     ),
     leftOut: fitted.message,
     authoredLayout: taken.authoredLayout,
@@ -85,7 +87,12 @@ export function replaceSession({
   assign: (value: unknown) => AbstractSessionModel | undefined
 }) {
   const prepared = snapshot
-    ? prepareSessionSnapshot(snapshot, pluginManager, sessionModelType)
+    ? prepareSessionSnapshot(
+        snapshot,
+        pluginManager,
+        sessionModelType,
+        jbrowse.tracks,
+      )
     : undefined
   const incoming = prepared && dropConfigCopies(prepared.snapshot, jbrowse)
   const assignLoadable = () => {

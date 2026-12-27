@@ -4,7 +4,10 @@
 // regressed once this way: factoring its body into an MST action (which runs
 // untracked) left it with no dependencies, so it fired exactly once and quietly
 // stopped autosaving.
+import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import corePlugins from '../corePlugins.ts'
@@ -36,8 +39,14 @@ function saveCount() {
 // root model exists and has been handed to the manager, because a plugin's
 // configure reads pluginManager.rootModel to add its menu items, and
 // configuring first left them off entirely.
-function createRootModel(config: Record<string, unknown> = {}) {
-  const pluginManager = new PluginManager(corePlugins.map(P => new P()))
+function createRootModel(
+  config: Record<string, unknown> = {},
+  plugins: Plugin[] = [],
+) {
+  const pluginManager = new PluginManager([
+    ...corePlugins.map(P => new P()),
+    ...plugins,
+  ])
   pluginManager.createPluggableElements()
   const root = rootModelFactory({ pluginManager, sessionModelFactory }).create(
     {
@@ -504,4 +513,126 @@ test('a session v4 Desktop saved opens without its Drive and Dropbox accounts', 
   })
   expect(root.internetAccounts.map(a => a.internetAccountId)).toEqual(['lab'])
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('Google Drive'))
+})
+
+class ExtraAdapterPlugin extends Plugin {
+  name = 'ExtraAdapterPlugin'
+  install(pluginManager: PluginManager) {
+    pluginManager.addAdapterType(
+      () =>
+        new AdapterType({
+          name: 'ExtraAdapter',
+          configSchema: ConfigurationSchema(
+            'ExtraAdapter',
+            {},
+            { explicitlyTyped: true },
+          ),
+          getAdapterClass: () => Promise.reject(new Error('not read here')),
+        }),
+    )
+  }
+}
+
+// A plugin that failed to load once took its tracks out of the view, and the
+// autosave wrote that over the saved session
+test('what a missing plugin provided survives a save and comes back in place', async () => {
+  const conf = (trackId: string, adapterType: string) => ({
+    trackId,
+    type: 'FeatureTrack',
+    name: trackId,
+    assemblyNames: ['volvox'],
+    adapter: { type: adapterType },
+  })
+  const config = {
+    assemblies: [sequenceAssembly('volvox', { ctgA: 100 })],
+    tracks: [
+      conf('first', 'FromConfigAdapter'),
+      conf('extra', 'ExtraAdapter'),
+      conf('last', 'FromConfigAdapter'),
+    ],
+  }
+  const other = sequenceAssembly('other', { ctgB: 100 })
+  const session = {
+    name: 'test',
+    sessionTracks: [
+      conf('ownExtra', 'ExtraAdapter'),
+      conf('own', 'FromConfigAdapter'),
+    ],
+    sessionAssemblies: [
+      {
+        ...other,
+        sequence: { ...other.sequence, adapter: { type: 'ExtraAdapter' } },
+      },
+    ],
+    views: [
+      {
+        id: 'v1',
+        type: 'LinearGenomeView',
+        tracks: ['ownExtra', 'first', 'extra', 'other_refseq', 'last'].map(
+          trackId => ({
+            id: `open-${trackId}`,
+            type:
+              trackId === 'other_refseq'
+                ? 'ReferenceSequenceTrack'
+                : 'FeatureTrack',
+            configuration: trackId,
+            displays: [
+              {
+                id: `display-${trackId}`,
+                type:
+                  trackId === 'other_refseq'
+                    ? 'LinearReferenceSequenceDisplay'
+                    : 'LinearBasicDisplay',
+              },
+            ],
+          }),
+        ),
+      },
+    ],
+  }
+  const openSession = async (
+    snapshot: Record<string, unknown>,
+    plugins: Plugin[],
+  ) => {
+    const root = createRootModel(config, plugins)
+    await root.pluginManager.preloadSessionTypes(snapshot)
+    root.setSession(snapshot)
+    return root
+  }
+  const shown = (root: ReturnType<typeof createRootModel>) => ({
+    open: (
+      root.session!.views[0] as unknown as {
+        tracks: { configuration: { trackId: string } }[]
+      }
+    ).tracks.map(t => t.configuration.trackId),
+    own: root.session!.sessionTracks.map(t => t.trackId as string),
+    assemblies: root.session!.sessionAssemblies.map(a => a.name as string),
+    messages: root.session!.snackbarMessages.map(m => m.message),
+  })
+  const save = async (root: ReturnType<typeof createRootModel>) => {
+    await root.flushSession()
+    const [, , saved] = mockInvokeIpc.mock.calls.findLast(
+      ([channel]) => channel === 'saveSession',
+    )! as unknown as [string, string, { defaultSession: typeof session }]
+    return structuredClone(saved.defaultSession)
+  }
+
+  const without = await openSession(session, [])
+  expect(shown(without)).toEqual({
+    open: ['first', 'last'],
+    own: ['own'],
+    assemblies: [],
+    messages: [
+      'Kept but not shown, pending plugins this JBrowse does not have: ExtraAdapter. Install them and reload to get them back.',
+    ],
+  })
+
+  // a second visit without it, which must hold them again
+  const saved = await save(await openSession(await save(without), []))
+  expect(shown(await openSession(saved, [new ExtraAdapterPlugin()]))).toEqual({
+    open: ['ownExtra', 'first', 'extra', 'other_refseq', 'last'],
+    own: ['ownExtra', 'own'],
+    assemblies: ['other'],
+    messages: [],
+  })
 })
