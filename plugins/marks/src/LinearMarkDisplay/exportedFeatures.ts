@@ -1,4 +1,4 @@
-import { getSession } from '@jbrowse/core/util'
+import { createStatusFanOut, getSession } from '@jbrowse/core/util'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { isBlockCovered } from '@jbrowse/display-kit/planRegionFetch'
 
@@ -36,6 +36,7 @@ export async function drawnInPanels(
   const { rpcManager } = getSession(self)
   const sessionId = getRpcSessionId(self)
   const { adapterConfig, adapterOptions } = self
+  const slot = createStatusFanOut(statusCallback)
   const panels = await Promise.all(
     self.trackVisibleRegions.map(async block => {
       const read = self.featurePayloads.get(block.displayedRegionIndex)?.request
@@ -57,7 +58,7 @@ export async function drawnInPanels(
         opts: { ...resolved, wholeAcrossOrigin },
         plot,
         signal,
-        statusCallback,
+        statusCallback: slot(),
       })
     }),
   )

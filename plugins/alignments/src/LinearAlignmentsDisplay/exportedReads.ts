@@ -1,4 +1,4 @@
-import { getSession } from '@jbrowse/core/util'
+import { createStatusFanOut, getSession } from '@jbrowse/core/util'
 import { getRpcSessionId, isSameAssemblyName } from '@jbrowse/core/util/tracks'
 
 import type { ExportRead } from '../RenderAlignmentDataRPC/GetExportReads.ts'
@@ -108,6 +108,7 @@ export async function fetchExportedReads(
     [...self.loadedRegions.values()],
     (a, b) => isSameAssemblyName(a, b, assemblyManager),
   )
+  const slot = createStatusFanOut(statusCallback)
   const fetched = await Promise.all(
     fetches.map(async ({ region, windows }) => ({
       windows,
@@ -118,7 +119,7 @@ export async function fetchExportedReads(
         facet,
         pinnedInsertSizeBand,
         signal,
-        statusCallback,
+        statusCallback: slot(),
       }),
     })),
   )
