@@ -7,7 +7,12 @@ import {
 import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
 import { tagValues } from './tagValues.ts'
-import { getSubfeatures, isCDS, isExon } from './transcriptGeometry.ts'
+import {
+  featureType,
+  getSubfeatures,
+  isCDS,
+  isExon,
+} from './transcriptGeometry.ts'
 
 import type { TranslExcept } from './geneticCodes.ts'
 import type { Feature } from './simpleFeature.ts'
@@ -93,10 +98,21 @@ export function transcriptGeneticCodeId(
   )
 }
 
+// GENCODE's GFF3 gives a selenocysteine codon a row of type
+// `stop_codon_redefined_as_selenocysteine`, and its GTF and Ensembl's one of
+// type `Selenocysteine`: written here as the `transl_except` NCBI would give
+function selenocysteineRows(transcript: Feature) {
+  return getSubfeatures(transcript)
+    .filter(f => /selenocysteine$/i.test(featureType(f)))
+    .map(f => `(pos:${f.get('start') + 1}..${f.get('end')},aa:Sec)`)
+    .join(',')
+}
+
 /**
- * A transcript's `transl_except` overrides (RefSeq's selenocysteines), read off
- * the CDS by NCBI convention or the transcript itself, in the transcript-
- * relative, strand-corrected frame `translateTranscript` translates in.
+ * The codons a transcript's file says read as another residue: `transl_except`
+ * (RefSeq's), read off the CDS by NCBI convention or the transcript itself, or
+ * GENCODE's and Ensembl's selenocysteine rows. In the transcript-relative,
+ * strand-corrected frame `translateTranscript` translates in.
  * `circularLength` as `translateTranscript` takes it.
  */
 export function transcriptTranslExcept(
@@ -104,7 +120,10 @@ export function transcriptTranslExcept(
   circularLength?: number,
 ) {
   const cds = getSubfeatures(transcript).find(isCDS)
-  const raw = transcript.get('transl_except') ?? cds?.get('transl_except')
+  const raw =
+    transcript.get('transl_except') ??
+    cds?.get('transl_except') ??
+    selenocysteineRows(transcript)
   const start = transcript.get('start')
   return raw
     ? relativizeTranslExcept({
@@ -139,7 +158,9 @@ function isOpenAt5Prime(feature: Feature) {
  * Whether a transcript's first coding base is known not to begin its start
  * codon, so its first codon reads as the residue it codes for: its 5'-most CDS
  * is open there, GENCODE or Ensembl tags it `cds_start_NF`, or the transcript
- * lost its 5' end at a circular origin, and its first CDS rows may be there.
+ * lost its 5' end at a circular origin, and its first CDS rows may be there. So
+ * too for a piece read on its own: a mature peptide, or a CDS row its opener
+ * marks `continuesCDS`, having others 5' of it.
  */
 export function lacksStartCodon(transcript: Feature) {
   const rows = getSubfeatures(transcript)
@@ -148,6 +169,8 @@ export function lacksStartCodon(transcript: Feature) {
   const first =
     (transcript.get('strand') === -1 ? rows.at(-1) : rows[0]) ?? transcript
   return (
+    !isCDS(first) ||
+    first.get('continuesCDS') === true ||
     isOpenAt5Prime(first) ||
     cutAt5Prime(transcript) ||
     [transcript, first].some(f =>

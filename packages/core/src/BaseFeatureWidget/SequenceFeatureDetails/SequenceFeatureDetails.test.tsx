@@ -1333,6 +1333,31 @@ test('the protein reads a selenocysteine transl_except as U', () => {
   ).toContain('MUKK*')
 })
 
+test('a mature peptide or a later CDS row reads its first codon literally, and notes only the residues it holds', () => {
+  const row = {
+    uniqueId: 'c2',
+    refName: 'chr1',
+    start: 1000,
+    end: 1009,
+    strand: 1,
+  }
+  const seq = 'CTGGGATAA'
+  const type = 'mature_protein_region_of_CDS'
+  expect(renderedProtein({ ...row, type }, seq)).toContain('LG*')
+  expect(renderedProtein({ ...row, type: 'CDS' }, seq)).toContain('MG*')
+  const later = renderedProtein(
+    {
+      ...row,
+      type: 'CDS',
+      continuesCDS: true,
+      transl_except: '(pos:904..906,aa:Sec)',
+    },
+    seq,
+  )
+  expect(later).toContain('LG*')
+  expect(later).not.toContain('selenocysteine')
+})
+
 test('the protein of a CDS open at its 5′ end reads its first codon literally', () => {
   const seq = 'GTGAAAAAAAAATAA'
   expect(renderedProtein(codingFeature(), seq, 11)).toContain('MKKK*')

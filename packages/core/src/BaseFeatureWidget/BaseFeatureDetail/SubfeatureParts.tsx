@@ -214,7 +214,13 @@ const SubfeatureParts = observer(function SubfeatureParts({
                         aria-label="Show sequence"
                         className={classes.actionButton}
                         onClick={() => {
-                          showSequence(unformatted)
+                          // sorted 5′ to 3′, so only the first CDS row
+                          // can hold the start codon
+                          showSequence(
+                            part === parts[0]?.feature
+                              ? unformatted
+                              : { ...unformatted, continuesCDS: true },
+                          )
                         }}
                       >
                         <BiotechIcon fontSize="inherit" />

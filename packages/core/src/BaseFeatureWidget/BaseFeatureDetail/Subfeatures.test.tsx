@@ -255,6 +255,27 @@ test("a part's row opens that part's sequence in a dialog, as the data states it
   expect(dialogs[0]).toHaveProperty('settings', widget.sequenceFeatureDetails)
 })
 
+test('only the 5′-most CDS row opens as one that can hold the start codon', () => {
+  const cds = (start: number) => ({ ...exon(start, 1), type: 'CDS' })
+  const { getByTestId, dialogs } = renderGene([
+    transcript('EDEN.1', { subfeatures: [cds(0), cds(40)] }),
+  ])
+  const table = getByTestId('BaseCard-EDEN.1 · CDS (2)')
+  fireEvent.click(within(table).getAllByRole('button')[0]!)
+  for (const button of within(table).getAllByRole('button', {
+    name: 'Show sequence',
+  })) {
+    fireEvent.click(button)
+  }
+  // on the minus strand
+  expect(
+    dialogs.map(d => (d as { feature: Record<string, unknown> }).feature),
+  ).toEqual([
+    expect.not.objectContaining({ continuesCDS: true }),
+    expect.objectContaining({ start: 0, continuesCDS: true }),
+  ])
+})
+
 test('features split over several rows are what a part table counts and numbers', () => {
   const row = (type: string, id: string, start: number, extra = {}) => ({
     ...exon(start, 1),

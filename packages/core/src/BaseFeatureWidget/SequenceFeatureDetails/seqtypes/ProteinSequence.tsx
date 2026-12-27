@@ -13,20 +13,20 @@ import type { TranslExcept } from '../../../util/geneticCodes.ts'
 import type { SequenceFeatureDetailsModel } from '../model.ts'
 import type { Feat } from '../types.ts'
 
-// transl_except amino-acid overrides we annotate, in display order.
+// Amino-acid overrides we annotate, in display order.
 const TRANSL_EXCEPT_LABELS = [
   { aa: '*', name: 'polyA-completed stop' },
   { aa: 'U', name: 'selenocysteine' },
   { aa: 'O', name: 'pyrrolysine' },
 ]
 
-// Produce a human-readable note for any transl_except amino acids that were
-// applied.
-function translExceptNote(translExcept: TranslExcept[]): string | undefined {
+// A human-readable note for the overridden residues on show: a single CDS row
+// carries its whole protein's transl_except, most of it off the row
+function translExceptNote(protein: string, positions: ReadonlySet<number>) {
   const parts = TRANSL_EXCEPT_LABELS.flatMap(({ aa, name }) => {
-    const n = translExcept.filter(e => e.aa === aa).length
+    const n = [...positions].filter(i => protein[i] === aa).length
     return n > 0
-      ? [`${n} ${pluralize(n, name)} (${aa}) from transl_except`]
+      ? [`${n} ${pluralize(n, name)} (${aa}) named by the annotation`]
       : []
   })
   return parts.length > 0 ? parts.join('; ') : undefined
@@ -54,8 +54,8 @@ const ProteinSequence = observer(function ProteinSequence({
     starts,
     translExcept,
   })
-  const note = translExceptNote(translExcept)
   const highlightPositions = translExceptProteinPositions({ cds, translExcept })
+  const note = translExceptNote(str, highlightPositions)
 
   return (
     <>

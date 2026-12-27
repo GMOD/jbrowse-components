@@ -200,7 +200,7 @@ test('hoverTooltipRows marks a residue that came from a transl_except override',
         peptide: { ...makeAa('U', 0, 3, 839), isTranslExcept: true },
       }),
     ),
-  ).toEqual(['gene mouseover', 'U840 (transl_except)'])
+  ).toEqual(['gene mouseover', 'U840 (named by the annotation)'])
 })
 
 test('hoverTooltipRows leaves only the residue for a feature with no tooltip text', () => {

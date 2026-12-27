@@ -34,7 +34,8 @@ slider (100bp and 10bp by default), and the type's name follows it.
 <Figure caption="The sequence panel for HBB, colored by region: flanks red, UTR blue, CDS yellow, introns white." src="/img/feature_detail_sequence.png" />
 
 **Protein** highlights in amber each residue whose translation a `transl_except`
-attribute overrides. In _SELENOP_, ten in-frame UGA stop codons annotated as
+attribute overrides, or that GENCODE or Ensembl marks as a selenocysteine with a
+row of its own. In _SELENOP_, ten in-frame UGA stop codons annotated as
 `transl_except=(...,aa:Sec)` translate to selenocysteine (U):
 
 <Figure caption="SELENOP's translation, the transl_except residues highlighted amber." src="/img/feature_detail_protein.png" />

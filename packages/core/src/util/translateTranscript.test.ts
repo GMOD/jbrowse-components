@@ -168,6 +168,26 @@ describe('translateTranscript', () => {
     expect(result?.translExcept).toEqual([{ start: 3, end: 6, aa: 'U' }])
   })
 
+  // the row's type in GENCODE's GFF3, and in its GTF and Ensembl's
+  test.each(['stop_codon_redefined_as_selenocysteine', 'Selenocysteine'])(
+    'reads the codon of a %s row as U, on either strand',
+    type => {
+      const read = (strand: number, start: number, seq: string) => {
+        const { subfeatures = [], ...tx } = transcript({ strand }).toJSON()
+        const row = { refName: 'chr1', type, start, end: start + 3, strand }
+        return translateTranscript({
+          transcript: new SimpleFeature({
+            ...tx,
+            subfeatures: [...subfeatures, row],
+          }),
+          seq,
+        })?.protein
+      }
+      expect(read(1, 3, 'ATGTGAAAAAAATAA')).toBe('MUKK*')
+      expect(read(-1, 9, 'TTATTTTTTTCACAT')).toBe('MUKK*')
+    },
+  )
+
   test('places a minus-strand transl_except on the reverse-complemented codon', () => {
     // ATGTGAAAAAAATAA read backwards off the genome
     const seq = 'TTATTTTTTTCACAT'

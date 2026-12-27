@@ -211,7 +211,7 @@ annotation:
 - **Start codon:** the first codon shows as `M` when it is a valid start in that
   table, `GTG` and `TTG` included.
 - **Exceptions:** a `transl_except`, such as selenocysteine `U`, is applied and
-  highlighted.
+  highlighted. So are the selenocysteine rows of a GENCODE or Ensembl file.
 
 <Figure caption="GPX1 on hg19, its transl_except codon drawn as a highlighted U. The sequence track's six-frame translation above shows a stop there." src="/img/gene_track_selenocysteine.png" />
 

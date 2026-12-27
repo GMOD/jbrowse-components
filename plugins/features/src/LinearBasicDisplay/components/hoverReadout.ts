@@ -65,7 +65,7 @@ export function hoverTooltipRows(result: HitFeatureResult) {
   const title = isoform ?? result.feature.tooltip
   const { name, description } = result.feature
   const residue = peptide
-    ? `${residueLabel(peptide)}${peptide.isTranslExcept ? ' (transl_except)' : ''}`
+    ? `${residueLabel(peptide)}${peptide.isTranslExcept ? ' (named by the annotation)' : ''}`
     : undefined
   const featureRows = isoform
     ? [name, description, title]
