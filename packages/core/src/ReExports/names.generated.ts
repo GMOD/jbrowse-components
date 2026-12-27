@@ -497,7 +497,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/display-kit/heightMode': ['GROW_MAX_HEIGHT', 'GROW_THE_TRACK_LABEL', 'HEIGHT_MODE_VALUES', 'getHeightModeOptions', 'heightModeLabel'],
   '@jbrowse/display-kit/heightModeConfigSchemaFields': ['heightModeConfigSchemaFields'],
   '@jbrowse/display-kit/heightModeMenu': ['heightModeMenuItems'],
-  '@jbrowse/display-kit/HeightModeMixin': ['default', 'fitTargetHeightViews', 'grownHeightViews', 'heightModeViews', 'installGrowExitBake'],
+  '@jbrowse/display-kit/HeightModeMixin': ['default', 'fitTargetHeightViews', 'grownHeightViews', 'heightModeViews'],
   '@jbrowse/display-kit/heldColorSlots': ['heldColorSlots'],
   '@jbrowse/display-kit/HiddenGroupsMixin': ['NO_HIDDEN_GROUPS', 'default', 'hiddenGroupsOf', 'hiddenGroupsViews', 'hideGroupOn', 'setHiddenGroupsOn'],
   '@jbrowse/display-kit/hiddenLegendConfigSchema': ['figureLegendConfigSchema', 'hiddenLegendConfigSchema'],

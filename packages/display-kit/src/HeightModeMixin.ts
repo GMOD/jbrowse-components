@@ -1,14 +1,11 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { reaction } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
 
 import TrackHeightMixin from './TrackHeightMixin.tsx'
 import { containingHost } from './foundationView.ts'
 
 import type { HeightMode } from './heightMode.ts'
 import type { HeightModeConfigModel } from './heightModeConfigSchemaFields.ts'
-import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
-import type { IReactionDisposer } from 'mobx'
 
 /**
  * The whole of what `HeightModeMixin` needs a composing display to be. The
@@ -99,7 +96,7 @@ export function grownHeightViews(self: {
      * #getter
      * Target track height for `grow`: what the content wants, capped so a
      * deep stack doesn't grow the track to thousands of px (the remainder
-     * scrolls). What `installGrowExitBake` bakes into the slot on exit.
+     * scrolls). What `setHeightMode` writes into the slot on leaving grow.
      */
     get grownHeight(): number {
       return Math.min(self.growTargetHeight, self.growMaxHeight)
@@ -128,7 +125,7 @@ export function grownHeightViews(self: {
 /**
  * #stateModel HeightModeMixin
  * #category display
- * #crossCuttingMixin Track-height strategy over `TrackHeightMixin()`, which it composes and whose `height` and `resizeHeight` it overrides. `growTargetHeight` (default = the allotted height). Brings `heightMode`/`autoHeight`/`fitHeightToDisplay`, `grownHeight`, the reactive `height` override, `setHeightMode`, and the grow-aware `resizeHeight`, and the grow-exit bake reaction that writes the grown height into the slot when the mode leaves grow
+ * #crossCuttingMixin Track-height strategy over `TrackHeightMixin()`, which it composes and whose `height` and `resizeHeight` it overrides. `growTargetHeight` (default = the allotted height). Brings `heightMode`/`autoHeight`/`fitHeightToDisplay`, `grownHeight`, the reactive `height` override, `setHeightMode`, which writes the grown height into the slot on leaving grow, and the grow-aware `resizeHeight`
  *
  * The whole track-height strategy every display with a `heightMode` config slot
  * shares (the feature display, the alignments display), so the
@@ -191,13 +188,10 @@ export default function HeightModeMixin() {
       /**
        * #action
        * Set the track-height strategy by writing the unified `heightMode` slot;
-       * the modes are mutually exclusive by construction. Leaving grow bakes the
-       * grown height into the `height` slot in the same action, so the switch is
-       * atomic: `installGrowExitBake` also covers this exit, but it is a
-       * reaction, and an observer scheduled ahead of it would catch the new mode
-       * against the stale slot — a track grown to 800px fitting one frame into
-       * the 100px the slot still held. The reaction sees the slot move with the
-       * mode and skips, the same guard that protects a drag-resize exit.
+       * the modes are mutually exclusive by construction. Leaving grow writes the
+       * grown height into the `height` slot in the same action, so the track
+       * keeps the height on screen. An undo, a reset or a settings write leaves
+       * grow without this action and takes the height the slot states.
        * Entering a non-`fixed` mode drops a leftover scroll offset that the
        * reconfigured height contradicts — neither fit nor grow generally
        * scrolls, and a sticky canvas left at an out-of-range offset paints
@@ -224,8 +218,7 @@ export default function HeightModeMixin() {
        * grow first — otherwise the reactive `height` getter re-derives
        * `grownHeight` on the next relayout and the drag appears to do nothing.
        * The displayed (grown) height is read *before* the flip and written as
-       * `displayed + distance`, which is also why `installGrowExitBake` skips
-       * when the slot moved during the exit: re-baking would clobber this delta.
+       * `displayed + distance`.
        * Overrides `TrackHeightMixin.resizeHeight`.
        */
       resizeHeight(distance: number) {
@@ -238,63 +231,4 @@ export default function HeightModeMixin() {
         return self.setHeight(displayed + distance) - displayed
       },
     }))
-    .actions(self => ({
-      afterAttach() {
-        addDisposer(self, installGrowExitBake(self))
-      },
-    }))
-}
-
-/**
- * Leaving grow mode: bake the height the user was seeing into the `height` slot
- * so fixed/fit start from it rather than snapping to the stale slot value (grow
- * computes `height` reactively and never writes the slot). A reaction as well as
- * the call inside `setHeightMode` because `heightMode` also flips without any
- * imperative action — resetting a track customized to grow, say — and every such
- * exit must bake. Installed from the mixin's own `afterAttach`, which the fork
- * chains under the display's.
- *
- * The captured height is `prev.grown`, computed in the tracked expression while
- * still in grow mode: by the time the effect runs the mode has flipped and
- * `grownHeight` may already reflect the new layout, so reading it there would
- * bake the wrong value. Guarded on `view.initialized` (grownHeight transitively
- * reads view geometry that throws pre-init). No loop: `setHeight` writes only the
- * `height` slot, which the expression ignores once `autoHeight` is false.
- *
- * Skip the bake when the `height` slot itself was written during the exit (`slot`
- * changed alongside `mode`): that is an imperative exit that already settled the
- * slot — a drag-resize leaving grow (`resizeHeight` writes `grownHeight +
- * distance` in the same action), or `setHeightMode`'s own synchronous bake — and
- * re-baking `prev.grown` would clobber a drag delta. Cascade exits leave the
- * slot untouched, so they still bake the displayed height here.
- */
-export function installGrowExitBake(
-  self: IStateTreeNode & {
-    heightMode: HeightMode
-    autoHeight: boolean
-    grownHeight: number
-    configuredHeight: number
-    setHeight: (height: number) => number
-  },
-): IReactionDisposer {
-  const view = () => containingHost(self)
-  return reaction(
-    () => ({
-      mode: self.heightMode,
-      grown:
-        self.autoHeight && view().initialized ? self.grownHeight : undefined,
-      slot: self.configuredHeight,
-    }),
-    (curr, prev) => {
-      if (
-        prev.mode === 'grow' &&
-        curr.mode !== 'grow' &&
-        prev.grown !== undefined &&
-        curr.slot === prev.slot
-      ) {
-        self.setHeight(prev.grown)
-      }
-    },
-    { name: 'GrowExitBake' },
-  )
 }

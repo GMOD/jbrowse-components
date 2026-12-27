@@ -515,7 +515,7 @@ export function variantHeightViews(self: VariantHeightHost) {
      * slot; one without, or one that failed before its samples were
      * listed, takes the height its records opened at, else the records'
      * default. Overrides `TrackHeightMixin.configuredHeight`, so a
-     * drag, `fit` and the grow-exit bake start from the height on screen.
+     * drag, `fit` and the exit from grow start from the height on screen.
      */
     get configuredHeight(): number {
       return (

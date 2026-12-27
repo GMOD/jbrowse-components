@@ -439,20 +439,6 @@ describe('feature display fit-to-display-height', () => {
     expect(display.height).toBe(grown)
   })
 
-  it('bakes on a cascade-driven grow exit, not just the menu action', () => {
-    const { createDisplay } = createTestEnvironment()
-    const { display } = createDisplay()
-    display.setHeightMode('grow')
-    display.setRpcData(0, stackedRegionData(12, 20), ctgA)
-    const grown = display.grownHeight
-    expect(display.height).toBe(grown)
-
-    display.configuration.setSlot('heightMode', undefined)
-    expect(display.autoHeight).toBe(false)
-    expect(readConfObject(display.configuration, 'height')).toBe(grown)
-    expect(display.height).toBe(grown)
-  })
-
   it('a manual drag-resize leaves grow mode so the height sticks', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()

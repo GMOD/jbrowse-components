@@ -5305,8 +5305,7 @@
         "default",
         "fitTargetHeightViews",
         "grownHeightViews",
-        "heightModeViews",
-        "installGrowExitBake"
+        "heightModeViews"
       ],
       "worker": "real"
     },

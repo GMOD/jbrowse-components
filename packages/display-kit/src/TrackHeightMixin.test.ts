@@ -182,7 +182,7 @@ function withHeightMode() {
 // `afterAttach` fires on attach to a parent, which is how a display is really
 // created (it hangs off a track), so the fixture mounts one rather than a
 // standalone root — and the parent is view-shaped (`width` + `setWidth`, which
-// is what `getContainingView` looks for), since the mixin's grow-exit bake
+// is what `getContainingView` looks for), since the mixin's `height`
 // reads the view's `initialized` while in grow mode.
 function mount() {
   const Parent = types
