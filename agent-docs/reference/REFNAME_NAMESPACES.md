@@ -109,19 +109,22 @@ the file. A track and its adapter can spell one genome differently, and the
 records an adapter emits carry its own spelling, so respelling by the track
 sends a mate lane's region back under a name the adapter does not hold.
 
-Two helpers carry the rule, and nothing else respells:
+Three places carry the rule:
 
-- `regionsInAdapterNamespace` (`@jbrowse/synteny-core`) for a region's
-  `assemblyName`: `renameRegionsForAdapter` (linear synteny, dotplot, chord,
-  diagonalize), the multi-way display's `callSyntenyAdapter`, the LGV synteny
-  display's `fetchNeeded` and the launch's mate discovery.
+- the rename every request with `regions` goes through (`renameRegions.ts`)
+  respells each region's `assemblyName`, so a caller need not. The request's
+  own `assemblyName` stays as the caller wrote it.
+- `regionsInAdapterNamespace` (`@jbrowse/synteny-core`) for a caller that needs
+  the name itself, or whose config may name no genome: the multi-way display's
+  `callSyntenyAdapter`, the LGV synteny display's `fetchNeeded`, diagonalize's
+  target and the launch's mate discovery.
 - `adapterSpelling` (`@jbrowse/core/util/tracks`) for a bare assembly name
   sent to `CoreGetContigs` or `CoreGetRefNames`: `loadRefNameMap`, the
   swapped-assemblies check and the track prewarm. Missing it in
   `loadRefNameMap` leaves the refName map empty, so a file whose contigs are
   refName aliases draws nothing.
 
-Both keep a name the config already lists, and only then look for an alias: an
+All keep a name the config already lists, and only then look for an alias: an
 alias of one assembly can be another assembly's name, and the first match
 would hand over the wrong genome.
 

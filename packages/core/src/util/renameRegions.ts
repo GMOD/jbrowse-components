@@ -1,5 +1,7 @@
 import { getSnapshot, isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
+import { adapterAssemblyNames, spellingAmong } from './adapterAssemblyNames.ts'
+
 import type { LoadedRefNames } from '../assemblyManager/loadRefNameMap.ts'
 import type { StatusCallback } from './progress.ts'
 import type { AssemblyManager, AugmentedRegion, Region } from './types/index.ts'
@@ -67,6 +69,8 @@ export function renameRegionIfNeeded(
 // the FASTA-name lookup CRAM/BAM need for originalRefName.
 interface AssemblyRenameData extends LoadedRefNames {
   getSeqAdapterRefName: ((refName: string) => string) | undefined
+  // the adapter's name for the assembly, where the regions use another
+  respelledAssemblyName: string | undefined
 }
 
 // Region-shaped enough that, if it slipped through under a `region` key, it was
@@ -131,7 +135,17 @@ async function assemblyRenameData(
     return undefined
   }
   const assembly = await assemblyManager.requireAssembly(assemblyName)
+  // a synteny adapter compares this text with its config's names in a worker
+  // that has no assembly manager
+  const spelled = spellingAmong(
+    adapterAssemblyNames(args.adapterConfig),
+    assemblyName,
+    name =>
+      (assemblyManager.getCanonicalAssemblyName(name) ?? name) ===
+      assembly.name,
+  )
   return {
+    respelledAssemblyName: spelled === assemblyName ? undefined : spelled,
     ...(await assembly.getRefNamesForAdapter(args.adapterConfig, args)),
     getSeqAdapterRefName: (r: string) => assembly.getSeqAdapterRefName(r),
   }
@@ -141,12 +155,21 @@ function renamed(
   region: Region,
   data: AssemblyRenameData | undefined,
 ): AugmentedRegion {
-  return renameRegionIfNeeded(
+  const result = renameRegionIfNeeded(
     data?.refNameMap,
     region,
     data?.getSeqAdapterRefName,
     data?.splitRefNames,
   )
+  const assemblyName = data?.respelledAssemblyName
+  return assemblyName
+    ? {
+        ...(isStateTreeNode(result)
+          ? getSnapshot<AugmentedRegion>(result)
+          : result),
+        assemblyName,
+      }
+    : result
 }
 
 /**
@@ -154,7 +177,8 @@ function renamed(
  * comparative one. The call's genome is its regions' genome, and renaming
  * writes it as the call's `assemblyName`, the one field a call names its
  * genome in: `RpcMethodType.serializeArguments` turns it into the reference a
- * BAM/CRAM or scan adapter is built with. A region on another assembly is
+ * BAM/CRAM or scan adapter is built with. It stays as the caller wrote it where
+ * the regions take the adapter's spelling. A region on another assembly is
  * refused: a request over a synteny adapter renames with
  * {@link renameComparativeRegions}.
  */

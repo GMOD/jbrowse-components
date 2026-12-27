@@ -1,7 +1,5 @@
 import { renameComparativeRegions } from '@jbrowse/core/util'
 
-import { regionsInAdapterNamespace } from './regionsInAdapterNamespace.ts'
-
 import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { AssemblyManager, Region } from '@jbrowse/core/util'
 
@@ -39,10 +37,7 @@ export async function renameRegionsForAdapter({
     adapterConfig,
     signal,
     statusCallback,
-    regions: regionsInAdapterNamespace(regions, {
-      adapterConfig,
-      assemblyManager,
-    }),
+    regions,
   })
   return renamed
 }

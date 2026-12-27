@@ -188,11 +188,11 @@ export interface AssemblyArgs {
 }
 
 /**
- * The args with each region renamed as `renameRegionsIfNeeded` renames a
- * request's: `refName` into the file's spelling and `originalRefName` into
- * the reference's, unless the caller gave it, and the assembly's sequence
- * adapter where the args name none. Args naming no file rename only into the
- * reference's spelling.
+ * The args with each region's contig renamed as `renameRegionsIfNeeded` renames
+ * a request's, its `assemblyName` left as the caller wrote it: `refName` into
+ * the file's spelling and `originalRefName` into the reference's, unless the
+ * caller gave it, and the assembly's sequence adapter where the args name none.
+ * Args naming no file rename only into the reference's spelling.
  */
 export async function renameRegions<A extends AssemblyArgs>(
   pluginManager: PluginManager,

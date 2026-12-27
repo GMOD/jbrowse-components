@@ -23,7 +23,10 @@ function mockAssemblyManager({
   splitRefNames?: Record<string, string[]>
 }) {
   return {
+    getCanonicalAssemblyName: (name: string) =>
+      name === 'GRCh38' ? 'hg38' : name,
     requireAssembly: async () => ({
+      name: 'hg38',
       getRefNamesForAdapter: async () => ({
         refNameMap,
         splitRefNames: new Map(Object.entries(splitRefNames)),
@@ -179,6 +182,23 @@ test("renameRegionsIfNeeded names the regions' genome as the call's assemblyName
     mockAssemblyManager({ refNameMap: { chr1: '1' } }),
     { adapterConfig: {}, sessionId: 'test', regions: [region] },
   )
+  expect(result.assemblyName).toBe('hg38')
+})
+
+// A synteny adapter answers a region by comparing its genome with the config's
+// names, in a worker that knows no aliases
+test.each([
+  ['the alias the adapter names', ['GRCh38', 'mm10'], 'GRCh38'],
+  ['its own name where the adapter lists both', ['GRCh38', 'hg38'], 'hg38'],
+])('a region goes out under %s', async (_name, assemblyNames, expected) => {
+  const result = await renameRegionsIfNeeded(
+    mockAssemblyManager({ refNameMap: { chr1: '1' } }),
+    { adapterConfig: { assemblyNames }, sessionId: 'test', regions: [region] },
+  )
+  expect(result.regions[0]).toMatchObject({
+    refName: '1',
+    assemblyName: expected,
+  })
   expect(result.assemblyName).toBe('hg38')
 })
 

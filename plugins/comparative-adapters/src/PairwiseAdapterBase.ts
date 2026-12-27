@@ -11,8 +11,8 @@ import type {
 /**
  * A region reached a pairwise adapter naming an assembly its `assemblyNames`
  * does not. The main thread respells every region into the adapter's namespace
- * before the RPC (`renameRegionsForAdapter`, `regionsInAdapterNamespace`), so
- * this error means a caller skipped that step; the track itself may have data.
+ * as an RPC is sent (`renameRegions.ts`), so this error means the config names
+ * the genome by nothing the session knows; the track itself may have data.
  */
 export class AssemblyNotInAdapterError extends Error {
   override name = 'AssemblyNotInAdapterError'

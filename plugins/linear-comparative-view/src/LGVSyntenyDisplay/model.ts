@@ -212,11 +212,9 @@ function stateModelFactory(schema: LGVSyntenyDisplayConfigModel) {
         /**
          * #action
          * The inherited fetch, with each region's assembly respelled the way
-         * the adapter config names it. The view names its assembly canonically
-         * and the adapter answers a region by comparing that text against its
-         * configured names in a worker with no assembly manager, so an adapter
-         * naming an alias would fetch nothing. The comparative views do the
-         * same through `renameRegionsForAdapter`.
+         * the adapter names it. The request does this itself where the adapter
+         * config names its genomes (`renameRegions.ts`); here the track's names
+         * stand in for a config naming none.
          */
         fetchNeeded(needed: IndexedRegion[]) {
           const respelled = regionsInAdapterNamespace(
