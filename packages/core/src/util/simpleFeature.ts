@@ -161,16 +161,9 @@ function isProxied(value: unknown): value is Feature {
 /**
  * What an expression answered, with every feature in it unwrapped, for a caller
  * that keeps the value as data: a proxy has no callable `id()` and cannot be
- * posted to a worker. Made per expression, since only one naming `subfeatures`
- * can nest features in a list or an object, and any other is spared the walk.
+ * posted to a worker.
  */
-export function jexlResultUnwrapper(expr: string): (value: unknown) => unknown {
-  return expr.includes('subfeatures')
-    ? unwrapDeep
-    : value => (isProxied(value) ? unwrapFeature(value) : value)
-}
-
-function unwrapDeep(value: unknown): unknown {
+export function unwrapJexlResult(value: unknown): unknown {
   if (typeof value !== 'object' || value === null) {
     return value
   }
@@ -178,11 +171,11 @@ function unwrapDeep(value: unknown): unknown {
     return unwrapFeature(value)
   }
   if (Array.isArray(value)) {
-    return value.map(unwrapDeep)
+    return value.map(unwrapJexlResult)
   }
   return Object.getPrototypeOf(value) === Object.prototype
     ? Object.fromEntries(
-        Object.entries(value).map(([key, v]) => [key, unwrapDeep(v)]),
+        Object.entries(value).map(([key, v]) => [key, unwrapJexlResult(v)]),
       )
     : value
 }

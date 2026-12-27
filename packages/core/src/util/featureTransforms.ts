@@ -26,7 +26,7 @@ import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, {
   buildJexlContext,
   isFeature,
-  jexlResultUnwrapper,
+  unwrapJexlResult,
 } from './simpleFeature.ts'
 import {
   DEFAULT_COVERAGE_AS,
@@ -251,10 +251,9 @@ function formula(
   jexl: JexlInstance | undefined,
 ): Staged {
   const compiled = expression(expr, jexl)
-  const unwrap = jexlResultUnwrapper(expr)
   const values = new Array<unknown>(table.length)
   for (let i = 0; i < table.length; i++) {
-    values[i] = unwrap(
+    values[i] = unwrapJexlResult(
       compiled.eval(buildJexlContext({ feature: table.row(i) })),
     )
   }

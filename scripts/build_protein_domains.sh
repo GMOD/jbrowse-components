@@ -91,7 +91,9 @@ tabix -f -C -p gff genes.gff3.gz
 
 # ── Proteins, then Pfam domains on them ──────────────────────────────────────
 # -y writes each transcript's CDS translated, named by the transcript ID;
-# -S spells a stop codon `*`, which HMMER reads and gffread's own `.` is not
+# -S spells a stop codon `*`, which HMMER reads and gffread's own `.` is not.
+# gffread knows only the standard genetic code, so mitochondrial proteins can
+# carry false stops and lose part of a domain
 gffread -S -y proteins.fa -g "$FA" genes.gff3
 
 if [ ! -f Pfam-A.hmm.h3m ]; then

@@ -69,6 +69,11 @@ Translate every transcript's CDS into a protein FASTA:
 gffread -S -y proteins.fa -g genome.fa genes.gff3
 ```
 
+gffread reads every gene with the standard genetic code, so an animal's or
+yeast's mitochondrial proteins get false stop codons and their domains can come
+out short or go missing. For those genes, search the proteins your annotation
+comes with, such as NCBI's `_protein.faa.gz`.
+
 Download
 [Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz),
 then unpack and press it once:

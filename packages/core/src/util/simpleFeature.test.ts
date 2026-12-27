@@ -4,8 +4,8 @@ import SimpleFeature, {
   buildJexlContext,
   isFeature,
   jexlFeatureProxy,
-  jexlResultUnwrapper,
   unwrapFeature,
+  unwrapJexlResult,
 } from './simpleFeature.ts'
 
 import type { Feature } from './simpleFeature.ts'
@@ -400,18 +400,21 @@ describe('child features in a jexl expression', () => {
     )
   })
 
-  test('jexlResultUnwrapper gives back the features an expression answers', () => {
-    const unwrap = jexlResultUnwrapper('jexl:feature.subfeatures')
+  test('unwrapJexlResult gives back the features an expression answers', () => {
     const raw = t1!.get('subfeatures')!
-    const kept = unwrap(
+    const kept = unwrapJexlResult(
       ev("filter(feature.subfeatures, c => c.type == 'exon')", t1!),
     ) as Feature[]
     expect(kept[0]).toBe(raw[0])
-    expect(unwrap(ev('feature.subfeatures[1]', t1!))).toBe(raw[1])
-    expect(unwrap(ev('feature.parent', t1!))).toBe(gene)
+    expect(unwrapJexlResult(ev('feature.subfeatures[1]', t1!))).toBe(raw[1])
+    expect(unwrapJexlResult(ev('feature.parent', t1!))).toBe(gene)
+    const nested = unwrapJexlResult(
+      ev('[feature.parent, {p: feature.parent}]', t1!),
+    ) as [Feature, { p: Feature }]
+    expect(nested[0]).toBe(gene)
+    expect(nested[1].p).toBe(gene)
     const list = [1, 'a']
-    expect(unwrap(list)).toEqual(list)
-    expect(jexlResultUnwrapper('jexl:feature.score')(list)).toBe(list)
+    expect(unwrapJexlResult(list)).toEqual(list)
   })
 
   // the cookbook's "Coding exons by how many isoforms have them"
