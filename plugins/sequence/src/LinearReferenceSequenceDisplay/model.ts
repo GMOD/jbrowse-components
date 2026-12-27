@@ -436,7 +436,7 @@ export function modelFactory(
                   label: 'Get sequence (visible region)...',
                   onClick: () => {
                     const { view } = self
-                    // a fractional span comes back from fetchSequence the
+                    // a fractional span comes back from fetchSeq the
                     // wrong length
                     const regions = view.visibleRegions
                     if (!regions.length) {

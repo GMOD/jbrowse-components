@@ -8,11 +8,15 @@ import {
   MonospaceTextField,
 } from '@jbrowse/core/ui'
 import {
+  assembleLocString,
   complement,
+  createStatusFanOut,
+  getSession,
   reverse,
   statusProgressLabel,
   toLocale,
 } from '@jbrowse/core/util'
+import { fetchSeq } from '@jbrowse/core/util/fetchSeq'
 import { formatSeqFasta } from '@jbrowse/core/util/formatFastaStrings'
 import { useFetch } from '@jbrowse/core/util/useFetch'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
@@ -25,8 +29,6 @@ import {
   TextField,
 } from '@mui/material'
 import { observer } from 'mobx-react'
-
-import { fetchSequence } from './fetchSequence.ts'
 
 import type { Region } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -68,32 +70,38 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
     tooLargeToFetch
       ? false
       : ([
-          'fetchSequence',
-          regions.map(r => `${r.refName}:${r.start}-${r.end}`),
+          'GetSequenceDialog',
+          regions.map(r => assembleLocString(r)),
         ] as const),
     async (_name, _locs, signal, statusCallback) => {
       if (regions.length === 0) {
         throw new Error('Selected region is out of bounds')
       }
-      const chunks = await fetchSequence(model, regions, {
-        signal,
-        statusCallback,
-      })
-      // validate in the async path so a mismatch reaches ErrorBanner, not a render throw
-      return chunks.map(chunk => {
-        const seq = chunk.get('seq') as string
-        const start = chunk.get('start') + 1
-        const end = chunk.get('end')
-        const loc = `${chunk.get('refName')}:${start}-${end}`
-        if (seq.length !== end - start + 1) {
-          throw new Error(
-            `${loc} returned ${toLocale(seq.length)} bases, but should have returned ${toLocale(
-              end - start + 1,
-            )}`,
-          )
-        }
-        return { loc, seq }
-      })
+      const session = getSession(model)
+      const slot = createStatusFanOut(statusCallback)
+      const severalGenomes = new Set(regions.map(r => r.assemblyName)).size > 1
+      return Promise.all(
+        regions.map(async region => {
+          const { assemblyName, refName, start, end } = region
+          const seq = await fetchSeq({
+            assemblyName,
+            refName,
+            start,
+            end,
+            session,
+            signal,
+            statusCallback: slot(),
+          })
+          if (!seq) {
+            throw new Error(
+              `no sequence found for ${assembleLocString(region)} in assembly ${assemblyName}`,
+            )
+          }
+          // a region can run past the contig's end
+          const loc = `${refName}:${start + 1}-${start + seq.length}`
+          return { loc: severalGenomes ? `{${assemblyName}}${loc}` : loc, seq }
+        }),
+      )
     },
   )
   const entries =

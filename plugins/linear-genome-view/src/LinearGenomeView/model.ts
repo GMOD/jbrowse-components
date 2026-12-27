@@ -1875,7 +1875,6 @@ export function stateModelFactory(pluginManager: PluginManager) {
     .views(self => ({
       /**
        * #method
-       * Helper method for the fetchSequence.
        * Returns the regions the user selected with the
        * rubberband
        *

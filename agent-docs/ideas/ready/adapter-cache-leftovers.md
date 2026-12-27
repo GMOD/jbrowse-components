@@ -8,10 +8,9 @@ description: "What is open in dataAdapterCache, none of it wrong data: claims no
 None returns wrong data in the shipped app (ADR-086). A hand-set `adapterId`
 reused over changed inline features serves the first ones, which is kept.
 
-- **Claims nothing releases, on worker drivers**: `fetchSeq.ts` and LGV's
-  `fetchSequence.ts` under the literal `'getSequence'`, the `util/tracks.ts`
-  prefetch, `MafSequenceWidget` with no retain. One sequence adapter per
-  assembly, so cheap.
+- **Claims nothing releases, on worker drivers**: `fetchSeq.ts` under the
+  literal `'getSequence'`, the `util/tracks.ts` prefetch, `MafSequenceWidget`
+  with no retain. One sequence adapter per assembly, so cheap.
 - **The tables totals count the whole page cache**: `held().adapters` and
   `clear()` include adapters another claim holds.
 - **An older-credential request replaces a newer instance** (`entryFor`): t1, t2,
