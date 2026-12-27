@@ -449,21 +449,20 @@ export default function MultiRegionDisplayMixin() {
 
         /**
          * #action
-         * Once the store is over `MAX_STORED_REGIONS`, drop entries outside
-         * `keep` (the buffered viewport), oldest first.
+         * Drop the entries outside `keep` (the buffered viewport) that were
+         * fetched under other settings, since no fetch replaces them while they
+         * are off screen and a display lays out every entry it holds. Then,
+         * while the store is over `MAX_STORED_REGIONS`, the oldest others.
          */
         evictRegionStore(keep: ReadonlySet<number>) {
-          let over = self.loadedRegions.size - MAX_STORED_REGIONS
-          if (over <= 0) {
-            return
-          }
-          for (const idx of [...self.loadedRegions.keys()]) {
-            if (over <= 0) {
-              break
-            }
-            if (!keep.has(idx)) {
+          const settings = self.settingsFetchInputs
+          for (const [idx, { fetchInputs }] of [...self.loadedRegions]) {
+            if (
+              !keep.has(idx) &&
+              (self.loadedRegions.size > MAX_STORED_REGIONS ||
+                !isDataCurrent(fetchInputs.settings, settings))
+            ) {
               self.loadedRegions.delete(idx)
-              over--
             }
           }
         },
@@ -529,8 +528,9 @@ export default function MultiRegionDisplayMixin() {
            * #action
            * `SettingsInvalidate`'s reset: supersede the in-flight fetch, clear
            * a blocking error or cancel, and drop settings-baked data.
-           * `loadedRegions` stays, drawn under the scrim, since every held
-           * region already fails `isCacheValid` and is refetched.
+           * `loadedRegions` stays, drawn under the scrim: every held region
+           * already fails `isCacheValid`, so the ones on screen are refetched
+           * and `evictRegionStore` drops the rest.
            */
           invalidateSettings() {
             self.cancelFetch()

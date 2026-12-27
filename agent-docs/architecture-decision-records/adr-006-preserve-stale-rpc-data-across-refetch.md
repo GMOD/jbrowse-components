@@ -18,8 +18,14 @@ blanked labels and glyphs for about 300 ms plus the RPC. It was defended as
 ## Decision
 
 - **A settings change clears nothing.** `invalidateSettings` supersedes the
-  fetch; every held region then fails `isCacheValid` on its `fetchInputs` and is
-  refetched while it draws under the `staleSettingsDrawn` scrim.
+  fetch; every held region then fails `isCacheValid` on its `fetchInputs`. The
+  ones on screen are refetched, each drawing under the `staleSettingsDrawn`
+  scrim until its own lands.
+- **A held region off screen is dropped as that refetch starts**
+  (`evictRegionStore`), since nothing refetches it there and a display lays out
+  every region it holds: a facet turned off left the old sections standing,
+  empty, over the new reads. Scrolled back to, it loads as a region never
+  visited does.
 - **A display drops what is wrong rather than stale** through
   `clearSettingsBakedData`: the variant matrix's cell payload is one matrix over
   every visible region.

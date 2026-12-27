@@ -103,6 +103,24 @@ describe('stale-while-revalidate over the store', () => {
   })
 })
 
+// No fetch replaces an off-screen entry, and a display lays out every entry it
+// holds, so one fetched under other settings would mix the two in one layout.
+it('a settings refetch drops the off-screen regions it does not replace', async () => {
+  const { display, track, control } = setup()
+  await quiet(display)
+  display.setLoadedRegion(7, region, 'off-screen')
+
+  // a zoom-tier move leaves it for the pan back
+  display.setFetchKey('b')
+  await quiet(display)
+  expect(display.loadedRegions.has(7)).toBe(true)
+
+  control.payloadTag = 'refetched'
+  track.configuration.adapter.setSlot('flavor', 'b')
+  await quiet(display)
+  expect([...display.loadedData]).toEqual([[0, 'refetched']])
+})
+
 // The store is keyed by `displayedRegionIndex`, so its natural size is the
 // assembly's contig count — no bound worth the name on a fragmented one. Canvas
 // hand-rolled a prune to the buffered viewport; this is the one rule for

@@ -136,7 +136,7 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
 
   const loopGuard = makeSettingsLoopGuard('SettingsInvalidate')
   // Every held region already fails `isCacheValid` when the settings tier
-  // moves, so the plan refetches on its own; this supersedes the in-flight
+  // moves, so the plan refetches what is on screen; this supersedes the in-flight
   // fetch now and unblocks an errored display.
   //
   // #autorun `settingsFetchInputs`, the `rpcProps()` return and the adapter config compared structurally | `invalidateSettings()`: supersede the in-flight fetch, clear a blocking error or cancel, drop settings-baked data. `loadedRegions` stays, so the held data draws under the `staleSettingsDrawn` scrim until the refetch lands
