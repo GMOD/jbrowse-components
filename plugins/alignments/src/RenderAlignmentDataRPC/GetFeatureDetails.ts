@@ -6,7 +6,7 @@ import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Region } from '@jbrowse/core/util'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util/simpleFeature'
 
-interface GetFeatureDetailsArgs {
+export interface GetFeatureDetailsArgs {
   adapterConfig: Record<string, unknown>
   regions: Region[]
   featureId: string

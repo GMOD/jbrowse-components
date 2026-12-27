@@ -63,11 +63,9 @@ most two pixels wide.
 summary mode. `score` off a tier is the mean, the reading every wiggle track
 gives in its default mode; `minScore` and `maxScore` are the tier's extremes
 and a mark that wants them declares them. A raw record answers its score as
-`minScore` and `maxScore`, so `y: 'maxScore'` draws at the raw section:
-@gmod/bbi's `ArrayFeatureView` holds `scores` there, and the BigWig and
-MultiWiggle tables declare both fields on every row. An aggregate over a tier
-aggregates tier
-rows: `mean` is a mean of means, `min` and `max` of `score` are extremes of
+`minScore` and `maxScore`, so `y: 'maxScore'` draws at the raw section: the
+BigWig and MultiWiggle tables declare both fields on every row. An aggregate
+over a tier aggregates tier rows: `mean` is a mean of means, `min` and `max` of `score` are extremes of
 means and a config wanting true extremes aggregates `minScore` or `maxScore`,
 and `sum` and `count` count rows. A mark that must see every raw row declares
 nothing zoom-shaped and sits on a track whose adapter has no zoom levels.

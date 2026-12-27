@@ -36,7 +36,7 @@ them an identity `featureIndex`.
   (`mafFeatureTable`, `plugins/maf/src/util/mafFeatureTable.ts`), with
   `alignments` and `empties` as keyed lists over the species rows. **The BigWig
   adapter** answers a `ColumnTable` over the arrays `getFeatureArrays` returns
-  (`bigWigFeatureTable`), whose ids and hover JSON are `BigWigFeature`'s. Its
+  (`bigWigFeatureTable`), and its features are that table's rows. Its
   lanes are `subarray`s of bbi's buffer, or `binRawRegion`'s at a synthetic
   tier, and the encoder copies every lane it ships, so none of them reaches a
   transfer list.
