@@ -130,18 +130,25 @@ test('the circle and the linear synteny view open each other with their color', 
   expect(back.colorField).toBe('strand')
 }, 60000)
 
-test('a ribbon track with an inline config goes along to the linear synteny view', async () => {
+function inlineTrack(assemblyNames: string[]) {
+  return {
+    type: 'SyntenyTrack',
+    trackId: 'inline',
+    name: 'inline',
+    assemblyNames,
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  }
+}
+
+const offersCircle = (view: any) =>
+  view
+    .menuItems()
+    .some((item: any) => item.label === 'Open in circular synteny view')
+
+test('a ribbon track with an inline config goes along to the linear synteny view and back', async () => {
   const session = sessionWithTracks()
   const view = await circle(session, { autoDiagonalize: false })
-  await view.launchTrack('inline', {
-    inlineConf: {
-      type: 'SyntenyTrack',
-      trackId: 'inline',
-      name: 'inline',
-      assemblyNames: ['B', 'A'],
-      adapter: { type: 'FromConfigAdapter', features: [] },
-    },
-  })
+  await view.launchTrack('inline', { inlineConf: inlineTrack(['B', 'A']) })
   view.openInLinearSyntenyView()
   const linear = await viewOfType(session, 'LinearSyntenyView')
   linear.setWidth(800)
@@ -151,6 +158,44 @@ test('a ribbon track with an inline config goes along to the linear synteny view
   expect(
     linear.levels[0].tracks.map((t: any) => t.configuration.trackId),
   ).toEqual(['inline'])
+
+  expect(offersCircle(linear)).toBe(true)
+  linear.openInCircularSyntenyView()
+  await when(() => session.views.length === 3, { timeout: 30000 })
+  const back = session.views[2] as CircularViewModel
+  back.setWidth(800)
+  await when(() => back.pendingLaunch === undefined, { timeout: 30000 })
+  expect(back.tracks.map(t => t.configuration.trackId)).toEqual(['inline'])
+}, 60000)
+
+test('a dotplot takes its inline track to a circle', async () => {
+  const session = sessionWithTracks()
+  const dotplot = await session.launchView('DotplotView', {
+    views: [{ assembly: 'A' }, { assembly: 'B' }],
+    tracks: [inlineTrack(['B', 'A'])],
+  })
+  dotplot.setWidth(800)
+  await when(() => dotplot.tracks.length === 1, { timeout: 30000 })
+  expect(offersCircle(dotplot)).toBe(true)
+  dotplot.openInCircularSyntenyView()
+  const view = (await viewOfType(session, 'CircularView')) as CircularViewModel
+  view.setWidth(800)
+  await when(() => view.pendingLaunch === undefined, { timeout: 30000 })
+  expect(view.tracks.map(t => t.configuration.trackId)).toEqual(['inline'])
+}, 60000)
+
+// the dotplot gives the read's assembly back as it closes, so a circle of it
+// would lose its genome
+test('a dotplot of a read against its reference offers no circle', async () => {
+  const session = sessionWithTracks()
+  session.addTemporaryAssembly(assemblyConf('read', ['r1']))
+  const dotplot = await session.launchView('DotplotView', {
+    views: [{ assembly: 'A' }, { assembly: 'read' }],
+    tracks: [inlineTrack(['A', 'read'])],
+  })
+  dotplot.setWidth(800)
+  await when(() => dotplot.tracks.length === 1, { timeout: 30000 })
+  expect(offersCircle(dotplot)).toBe(false)
 }, 60000)
 
 test('the dotplot opens a circle of its two genomes with its color', async () => {

@@ -13,6 +13,7 @@ import {
   isSessionModelWithWidgets,
   localStorageGetItem,
   minmax,
+  namesTemporaryAssembly,
 } from '@jbrowse/core/util'
 import {
   computeMoveToLayout,
@@ -46,10 +47,10 @@ import {
   ImportFormSyntenyMixin,
   SyntenyViewMixin,
   carriedSyntenySettings,
+  carriedTrack,
   collectTrackWarnings,
   comparativeSurfacePhase,
   comparativeSurfaceSettled,
-  hasInlineConfig,
   liftSyntenyViewSettings,
   indelsDrawingOf,
   releaseTemporaryAssemblies,
@@ -1306,7 +1307,7 @@ export default function stateModelFactory(pm: PluginManager) {
           const assembly = [...new Set(self.assemblyNames)]
           void getSession(self).launchView('CircularView', {
             assembly,
-            tracks: self.tracks.map(track => track.configuration.trackId),
+            tracks: self.tracks.map(track => carriedTrack(track)),
             autoDiagonalize: assembly.length === 2,
             ...carriedSyntenySettings(self),
           })
@@ -1535,7 +1536,9 @@ export default function stateModelFactory(pm: PluginManager) {
               },
             },
             ...(self.assemblyNames.length > 0 &&
-            !self.tracks.some(hasInlineConfig) &&
+            !self.tracks.some(track =>
+              namesTemporaryAssembly(getSession(self), track.configuration),
+            ) &&
             pm.viewTypes.has('CircularView')
               ? [
                   {

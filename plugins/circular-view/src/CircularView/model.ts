@@ -44,7 +44,6 @@ import {
   addDisposer,
   cast,
   destroy,
-  getSnapshot,
   isAlive,
   isStateTreeNode,
   types,
@@ -56,9 +55,9 @@ import {
   WIDTH_FADE_FLOOR,
   autoFadeWidthOf,
   carriedSyntenySettings,
+  carriedTrack,
   colorByMenuItems,
   colorByMenuTargetFor,
-  hasInlineConfig,
   filterMenuItem,
   identityFadeMenuItem,
   installAutoFadeLatch,
@@ -1576,15 +1575,7 @@ function stateModelFactory(pluginManager: PluginManager) {
         }
         void session.launchView('LinearSyntenyView', {
           views: [row(first), row(second)],
-          tracks: [
-            self
-              .syntenyTracks()
-              .map(track =>
-                hasInlineConfig(track)
-                  ? getSnapshot(track.configuration)
-                  : track.configuration.trackId,
-              ),
-          ],
+          tracks: [self.syntenyTracks().map(track => carriedTrack(track))],
           autoDiagonalize: first !== second,
           ...carriedSyntenySettings(self),
         })

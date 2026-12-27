@@ -8,6 +8,7 @@ import {
   getDialogHost,
   getSession,
   isSessionModelWithWidgets,
+  namesTemporaryAssembly,
   scheduleDetachedDestroy,
   sum,
 } from '@jbrowse/core/util'
@@ -48,9 +49,9 @@ import {
   allSessionTracks,
   autoFadeWidthOf,
   carriedSyntenySettings,
+  carriedTrack,
   collectTrackWarnings,
   getSyntenyTracks,
-  hasInlineConfig,
   indelsDrawingOf,
   indelsOfDrawing,
   releaseTemporaryAssemblies,
@@ -1363,16 +1364,17 @@ export default function stateModelFactory(pluginManager: PluginManager) {
             self.views.flatMap(view => view.assemblyNames.slice(0, 1)),
           ),
         ]
-        const tracks = [
-          ...new Set(
-            self.levels.flatMap(level =>
-              level.tracks.map(track => track.configuration.trackId),
+        // a track in two bands goes along once
+        const tracks = new Map(
+          self.levels.flatMap(level =>
+            level.tracks.map(
+              track => [track.configuration.trackId, carriedTrack(track)] as const,
             ),
           ),
-        ]
+        )
         void getSession(self).launchView('CircularView', {
           assembly,
-          tracks,
+          tracks: [...tracks.values()],
           autoDiagonalize: assembly.length === 2,
           ...carriedSyntenySettings(self),
         })
@@ -1401,7 +1403,11 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       }
       const circularMenuItems = () =>
         self.views.length === 2 &&
-        !self.levels.some(level => level.tracks.some(hasInlineConfig)) &&
+        !self.levels.some(level =>
+          level.tracks.some(track =>
+            namesTemporaryAssembly(getSession(self), track.configuration),
+          ),
+        ) &&
         pluginManager.viewTypes.has('CircularView')
           ? [
               {
