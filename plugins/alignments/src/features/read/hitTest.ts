@@ -83,6 +83,24 @@ function chevronContainsCursor(
   return inside
 }
 
+// Whether the cursor is on a drawn exon of the read rather than on an intron's
+// line. The painter floors an exon at 1px, so it answers across that too.
+function segmentHoldsCursor(
+  { segmentReadIndices, segmentPositions }: PileupDataResult,
+  read: number,
+  { genomicPos, bpPerPx }: CigarCoords,
+) {
+  const { first, last } = segmentsOfRead(segmentReadIndices, read)
+  let holds = false
+  for (let s = first; !holds && s < last; s++) {
+    const start = segmentPositions[s * 2]!
+    const end = segmentPositions[s * 2 + 1]!
+    holds =
+      genomicPos >= start && genomicPos <= Math.max(end, start + bpPerPx)
+  }
+  return holds
+}
+
 export interface FeatureHit {
   id: string
   index: number
@@ -103,17 +121,28 @@ export function hitTestFeature(
   const { rpcData } = resolved
   const { readPositions, readYs, readKeys } = rpcData
   // Topmost, not first: see `findTopmostOnRow`. This is the read every mark
-  // hit test is reconciled against, so it and they must use the one rule.
-  const i = findTopmostOnRow(readYs, 0, readKeys.length, row, i => {
+  // hit test is reconciled against, so it and they must use the one rule. A
+  // read whose intron is here answers only where no read on the row draws an
+  // exon: a spliced mate's intron can span the other mate.
+  let intronOf: number | undefined
+  const drawn = findTopmostOnRow(readYs, 0, readKeys.length, row, i => {
     const readStart = readPositions[i * 2]
     const readEnd = readPositions[i * 2 + 1]
-    return (
-      readStart !== undefined &&
-      readEnd !== undefined &&
-      ((genomicPos >= readStart &&
-        genomicPos <= Math.max(readEnd, readStart + bpPerPx)) ||
-        chevronContainsCursor(rpcData, i, coords, chevrons))
-    )
+    if (readStart === undefined || readEnd === undefined) {
+      return false
+    }
+    if (
+      genomicPos >= readStart &&
+      genomicPos <= Math.max(readEnd, readStart + bpPerPx)
+    ) {
+      const holds = segmentHoldsCursor(rpcData, i, coords)
+      if (!holds) {
+        intronOf ??= i
+      }
+      return holds
+    }
+    return chevronContainsCursor(rpcData, i, coords, chevrons)
   })
+  const i = drawn ?? intronOf
   return i === undefined ? undefined : { id: readIdAt(rpcData, i)!, index: i }
 }

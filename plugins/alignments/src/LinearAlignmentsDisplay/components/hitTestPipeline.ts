@@ -275,16 +275,26 @@ function markHit(
 // nothing while its layer is off (`enabled`), so an undrawn deletion neither
 // intercepts the whole span of a read that paints solid across it nor masks a
 // skip beneath it on the same row.
+//
+// A skip answers only for `read`, the read under the cursor: another read's
+// intron line crossing that read's exon would otherwise take its hover.
 function hitTestSignificantGap(
   resolved: ResolvedBlock,
   state: RenderState,
   xPx: number,
   yPx: number,
   minLength: number,
+  read: number | undefined,
 ) {
   const data = resolved.rpcData
   const all = () => backToFront(0, data.gapYs.length)
-  const skip = markHit(SKIP_MARK, resolved, state, xPx, yPx, all())
+  const topSkip = markHit(SKIP_MARK, resolved, state, xPx, yPx, all())
+  const skip =
+    topSkip !== undefined &&
+    read !== undefined &&
+    data.gapReadIndices[topSkip] !== read
+      ? undefined
+      : topSkip
   const deletion = markHit(DELETION_MARK, resolved, state, xPx, yPx, all())
   const i =
     skip === undefined
@@ -335,6 +345,7 @@ function hitTestCigarItem(
   xPx: number,
   yPx: number,
   bpPerPx: number,
+  read: number | undefined,
 ): CigarHitResult | undefined {
   const data = resolved.rpcData
   const perBase = bpPerPx <= SNP_HIT_MAX_BP_PER_PX
@@ -361,6 +372,7 @@ function hitTestCigarItem(
     xPx,
     yPx,
     perBase ? 0 : bpPerPx,
+    read,
   )
   if (gap) {
     return gap
@@ -528,6 +540,7 @@ export function performHitTest(
     featureHeight,
   }
   const inReadBand = isWithinReadBand(coords, featureHeight)
+  const featureHit = hitTestFeature(resolved, coords, chevrons)
 
   if (inReadBand) {
     // Modification before CIGAR: a modified+mismatched base resolves as a
@@ -549,12 +562,13 @@ export function performHitTest(
       canvasX,
       canvasY,
       bpPerPx,
+      featureHit?.index,
     )
     if (modificationHit) {
       return {
         type: 'modification',
         hit: modificationHit,
-        featureHit: hitTestFeature(resolved, coords, chevrons),
+        featureHit,
         cigarHit,
         resolved,
       }
@@ -563,7 +577,7 @@ export function performHitTest(
       return {
         type: 'cigar',
         hit: cigarHit,
-        featureHit: hitTestFeature(resolved, coords, chevrons),
+        featureHit,
         resolved,
       }
     }
@@ -576,7 +590,7 @@ export function performHitTest(
   // of its reads, so the chain highlight/selection is unaffected by which read
   // answers.
   const hit =
-    hitTestFeature(resolved, coords, chevrons) ??
+    featureHit ??
     hitTestSoftclipBase(resolved, state, canvasX, canvasY) ??
     (unit === 'chain'
       ? hitTestChain(coords, resolved.rpcData, featureHeight)

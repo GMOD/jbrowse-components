@@ -840,6 +840,53 @@ describe('chain mode resolves the read under the cursor, not the chain first rea
   })
 })
 
+// A spliced pair's mates share a row, and one mate's intron can span the other.
+// mate1 is [100,120]; mate2 is exons [50,70] and [150,170], so its intron line
+// crosses mate1.
+describe("a read under another read's intron", () => {
+  const resolved: ResolvedBlock = {
+    ...makeResolved({
+      readKeys: ['mate1', 'mate2'],
+      readPositions: new Uint32Array([100, 120, 50, 170]),
+      readYs: new Uint16Array([0, 0]),
+      segmentPositions: new Uint32Array([100, 120, 50, 70, 150, 170]),
+      segmentReadIndices: new Uint32Array([0, 1, 1]),
+      segmentEdgeFlags: new Uint8Array([0b11, 0b01, 0b10]),
+      readStrands: new Int8Array(2),
+      gapPositions: new Uint32Array([70, 150]),
+      gapYs: new Uint16Array([0]),
+      gapTypes: new Uint8Array([GAP_SKIP]),
+      gapReadIndices: new Uint32Array([1]),
+      mismatchPositions: new Uint32Array([105]),
+      mismatchYs: new Uint16Array([0]),
+      mismatchBases: new Uint8Array([65]),
+      mismatchFrequencies: new Uint8Array([255]),
+    }),
+    bpRange: [0, 200],
+  }
+  const at = (x: number) => performHitTest(x, 60, resolved, opts())
+
+  it('answers on its own exon, a mismatch there included', () => {
+    expect(at(115)).toMatchObject({
+      type: 'feature',
+      hit: { id: 'mate1', index: 0 },
+    })
+    expect(at(105)).toMatchObject({
+      type: 'cigar',
+      hit: { type: 'mismatch' },
+      featureHit: { id: 'mate1', index: 0 },
+    })
+  })
+
+  it('leaves the intron to its read where no exon is drawn', () => {
+    expect(at(135)).toMatchObject({
+      type: 'cigar',
+      hit: { type: 'skip' },
+      featureHit: { id: 'mate2', index: 1 },
+    })
+  })
+})
+
 // `deletion` / `mismatch` / `insertion` are the three PILEUP_MARKS entries
 // gated on showMismatches, and the flag is a repaint-tier setting — the arrays
 // are still fetched. The mark's `enabled` is the hit gate too; without one the
@@ -926,6 +973,7 @@ describe('showMismatches off stops hit-testing the layers it stops drawing', () 
       gapPositions: new Uint32Array([50, 150]),
       gapYs: new Uint16Array([0]),
       gapTypes: new Uint8Array([GAP_SKIP]),
+      gapReadIndices: new Uint32Array([0]),
       readPositions: new Uint32Array([0, 200]),
       readYs: new Uint16Array([0]),
       readKeys: ['read1'],
@@ -948,6 +996,7 @@ describe('showMismatches off stops hit-testing the layers it stops drawing', () 
       gapPositions: new Uint32Array([50, 150, 60, 140]),
       gapYs: new Uint16Array([0, 0]),
       gapTypes: new Uint8Array([GAP_SKIP, GAP_DELETION]),
+      gapReadIndices: new Uint32Array([0, 0]),
       readPositions: new Uint32Array([0, 200]),
       readYs: new Uint16Array([0]),
       readKeys: ['read1'],
