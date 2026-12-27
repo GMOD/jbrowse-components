@@ -437,12 +437,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      setTrackContainerId(id: string | undefined) {
-        self.trackContainerId = id
-      },
-      /**
-       * #action
-       */
       setCategoryMode(id: string, mode: CategoryMode | undefined) {
         if (mode) {
           self.categoryMode.set(id, mode)

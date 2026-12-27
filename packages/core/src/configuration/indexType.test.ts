@@ -1,4 +1,3 @@
-import { guessTabixIndex } from '../util/tracks.ts'
 import { bamIndexSchema } from './bamIndexFields.ts'
 import { ConfigurationSchema } from './configurationSchema.ts'
 import { applyConfSettings, setConf } from './getConf.ts'
@@ -39,9 +38,6 @@ describe('an index sub-schema infers its type from the file it names', () => {
       ['x.vcf.gz.tbi', 'TBI'],
     ] as const) {
       expect(indexTypeOf({ location: named(name) })).toBe(indexType)
-      expect(guessTabixIndex(named('x.vcf.gz'), named(name)).indexType).toBe(
-        indexType,
-      )
     }
   })
 

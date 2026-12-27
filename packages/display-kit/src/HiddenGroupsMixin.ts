@@ -115,14 +115,6 @@ export default function HiddenGroupsMixin() {
     .views(self => ({
       /**
        * #getter
-       * Read `hiddenGroups`, which this returns
-       * @deprecated
-       */
-      get hiddenGroupKeys(): ReadonlySet<string> {
-        return self.hiddenGroups
-      },
-      /**
-       * #getter
        * All the per-group state as a plain, comparable value: the hidden
        * sections, sorted, beside `ownGroupState`. A live figure keys on it,
        * since a display's own state is volatile and in no snapshot; a Set

@@ -2818,7 +2818,7 @@ describe('modification detection follows the loaded regions', () => {
   })
 
   // Every group of every loaded region, including one a subclass hides
-  // (`hiddenGroupKeys` is empty on this display and only LGVSyntenyDisplay
+  // (`hiddenGroups` is empty on this display and only LGVSyntenyDisplay
   // fills it, so there is no setter here to drive). That is deliberate: the
   // menu is what asks, and a type belonging to a hidden lane is still one the
   // user can reveal. The legend asks `presentModifications` instead, which is
@@ -2931,13 +2931,13 @@ describe('per-lane state belongs to one grouping key space', () => {
     const display = createDisplay({ withRegions: true })
     display.facetByField('mapq')
     display.hideGroup('0')
-    expect([...display.hiddenGroupKeys]).toEqual(['0'])
+    expect([...display.hiddenGroups]).toEqual(['0'])
     display.setUnit('chain')
     expect(display.groupKeySpace).toBe('')
-    expect(display.hiddenGroupKeys.size).toBe(0)
+    expect(display.hiddenGroups.size).toBe(0)
     display.setUnit('read')
     display.facetByField('mapq')
-    expect([...display.hiddenGroupKeys]).toEqual(['0'])
+    expect([...display.hiddenGroups]).toEqual(['0'])
   })
 
   test('groupStateKey carries the hidden sections and the lane heights', () => {
