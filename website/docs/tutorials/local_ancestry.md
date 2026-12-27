@@ -290,7 +290,7 @@ The multi-row feature display (`LinearMultiRowFeatureDisplay`) draws one row per
   "assemblyNames": ["UU_Cfam_GSD_1.0"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "disableGeneHeuristic": true,
+    "geneHeuristic": { "enabled": false },
     "uri": "dog10k_wolfdog_named.chr1.bed.gz",
     "csi": true
   },
@@ -363,7 +363,7 @@ to label:
   "assemblyNames": ["UU_Cfam_GSD_1.0"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "disableGeneHeuristic": true,
+    "geneHeuristic": { "enabled": false },
     "uri": "dog10k_wolfdog_ancestry.chr1.bed.gz",
     "csi": true
   },

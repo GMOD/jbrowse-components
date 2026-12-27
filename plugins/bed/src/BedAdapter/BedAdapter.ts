@@ -111,7 +111,7 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
     const colRef = this.getConf('refNameColumn')
     const colStart = this.getConf('startColumn')
     const colEnd = this.getConf('endColumn')
-    const disableGeneHeuristic = this.getConf('disableGeneHeuristic')
+    const geneHeuristic = this.getConf(['geneHeuristic', 'enabled'])
 
     const intervalTree = new IntervalTree<Feature>()
 
@@ -125,7 +125,7 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
           parser,
           uniqueId: `${refName}-${i}`,
           names,
-          disableGeneHeuristic,
+          geneHeuristic,
         }),
       )
       intervalTree.insert([feat.get('start'), feat.get('end')], feat)

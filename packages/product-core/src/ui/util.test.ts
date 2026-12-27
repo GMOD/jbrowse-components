@@ -20,7 +20,11 @@ function makeSession(
   hideUris = false,
 ) {
   return SessionModel.create(
-    { configuration: { formatAbout: { config: formatAboutConfig, hideUris } } },
+    {
+      configuration: {
+        formatAbout: { config: formatAboutConfig, uris: { show: !hideUris } },
+      },
+    },
     { pluginManager: aboutTestPluginManager },
   ) as unknown as AbstractSessionModel
 }
@@ -75,7 +79,7 @@ describe('getAboutDialogConfig', () => {
   })
 
   // the two formatAbout slots fold differently: `config` is a merge a track can
-  // win key-by-key, `hideUris` is an OR a track cannot turn back off
+  // win key-by-key, `uris.show` shows only where both allow it
   it.each([
     [false, false, false],
     [false, true, true],
@@ -84,7 +88,7 @@ describe('getAboutDialogConfig', () => {
   ])('ORs hideUris (session %p, track %p)', (session, track, expected) => {
     const config = makeTrackConf({
       trackId: 't1',
-      formatAbout: { hideUris: track },
+      formatAbout: { uris: { show: !track } },
     })
     expect(
       getAboutDialogConfig({ config, session: makeSession({}, session) })

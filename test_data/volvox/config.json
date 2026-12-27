@@ -274,7 +274,7 @@
       "assemblyNames": ["volvox"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -328,7 +328,7 @@
       "assemblyNames": ["volvox"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -753,7 +753,7 @@
       "type": "VariantTrack",
       "trackId": "volvox_test_vcf",
       "formatAbout": {
-        "hideUris": true
+        "uris": { "show": false }
       },
       "name": "volvox 1000genomes vcf",
       "assemblyNames": ["volvox"],

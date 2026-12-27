@@ -114,7 +114,7 @@ const notes =
   'generated assembly config, so you can set fields the dedicated flags do ' +
   'not cover. A "sequence" object in it is merged into the generated ' +
   'ReferenceSequenceTrack rather than replacing it, e.g. --config ' +
-  '\'{"sequence":{"formatAbout":{"hideUris":true}}}\' hides file URIs in the ' +
+  '\'{"sequence":{"formatAbout":{"uris":{"show":false}}}}\' hides file URIs in the ' +
   "assembly's About dialog."
 
 const examples = [
@@ -149,7 +149,7 @@ const examples = [
   '$ jbrowse add-assembly myfile.fa.gz --load copy',
   '',
   '# hide file URIs in the assembly About dialog',
-  '$ jbrowse add-assembly GRCh38.fa --load copy --config \'{"sequence":{"formatAbout":{"hideUris":true}}}\'',
+  '$ jbrowse add-assembly GRCh38.fa --load copy --config \'{"sequence":{"formatAbout":{"uris":{"show":false}}}}\'',
 ]
 
 async function resolveBaseAssembly({

@@ -69,7 +69,8 @@ the address, time, file requested and browser of each request. We reduce them to
 counts of page visits and of the genomes and file types opened, and the logs
 themselves are deleted after 400 days.
 
-To opt out in the apps, set `disableAnalytics: true` in your config
+To opt out in the apps, set `analytics: { enabled: false }` in your config, or
+`disableAnalytics: true` before v5
 ([details](/docs/config_guides/disable_analytics)). On Windows, the JBrowse
 Desktop installer offers the same choice as a checkbox, which holds for that
 install whatever you open in it. Anywhere, you can block `google-analytics.com`,

@@ -41,7 +41,7 @@ protein-coordinate calls on the exons across introns and on either strand, is
   track, and the glyph has no domain lanes, domain color or domain hit.
 - **A BED whose header names `proteinStart` and `proteinEnd`** still skips
   the gene heuristic, so the domain track draws plain blocks with no
-  `disableGeneHeuristic`.
+  `geneHeuristic.enabled: false`.
 
 ## Rejected
 

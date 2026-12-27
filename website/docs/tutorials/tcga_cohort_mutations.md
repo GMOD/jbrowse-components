@@ -334,7 +334,7 @@ reviewed protein record:
   "adapter": {
     "type": "BigBedAdapter",
     "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipDomain.bb",
-    "disableGeneHeuristic": true
+    "geneHeuristic": { "enabled": false }
   },
   "displayDefaults": {
     "filter": [{ "field": "uniProtId", "equal": "P42336" }]

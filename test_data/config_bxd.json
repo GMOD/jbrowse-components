@@ -54,7 +54,7 @@
       "category": ["GeneNetwork / BXD"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "bedGzLocation": {
           "uri": "https://jbrowse.org/demos/bxd/bxd_painting.bed.gz",
           "locationType": "UriLocation"

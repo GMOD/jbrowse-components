@@ -483,7 +483,7 @@ test('--config merges a nested adapter key into the generated adapter', async ()
       '--load',
       'copy',
       '--config',
-      '{"adapter":{"disableGeneHeuristic":true}}',
+      '{"adapter":{"geneHeuristic":{"enabled":false}}}',
     ])
 
     const { adapter } = readConf(ctx).tracks[0]
@@ -494,7 +494,7 @@ test('--config merges a nested adapter key into the generated adapter', async ()
         indexType: 'TBI',
         location: { uri: 'volvox.bed.gz.tbi', locationType: 'UriLocation' },
       },
-      disableGeneHeuristic: true,
+      geneHeuristic: { enabled: false },
     })
   })
 })

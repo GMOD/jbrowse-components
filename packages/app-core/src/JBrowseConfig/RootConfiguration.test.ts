@@ -15,6 +15,28 @@ test("v4's logoPath loads as logoLocation", () => {
   })
 })
 
+test.each([
+  [{}, true, true],
+  [{ disableAnalytics: true }, false, true],
+  [{ disableAnalytics: false }, true, true],
+  [{ analytics: { enabled: false } }, false, true],
+  [{ formatAbout: { hideUris: true } }, true, false],
+  [{ formatAbout: { hideUris: false } }, true, true],
+  [{ formatAbout: { uris: { show: false } } }, true, false],
+  // the current name wins where a config writes both
+  [{ disableAnalytics: true, analytics: { enabled: true } }, true, true],
+])('%j loads as analytics %p, About locations %p', (snap, analytics, uris) => {
+  const pluginManager = new PluginManager([])
+  pluginManager.createPluggableElements()
+  pluginManager.configure()
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const config = RootConfiguration({ pluginManager }).create(snap)
+  expect(readConfObject(config, ['analytics', 'enabled'])).toBe(analytics)
+  expect(readConfObject(config, ['formatAbout', 'uris', 'show'])).toBe(uris)
+  expect(warn).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 // each dropped a misspelt key in silence
 test.each([
   ['formatDetails', { features: {} }, 'FormatDetails'],

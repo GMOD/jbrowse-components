@@ -29,14 +29,20 @@ export interface LaneGeneTracksInputs {
 
 /**
  * A track's rank as a lane's unnamed gene track; `undefined` for an adapter
- * that is no gene annotation, or a BED one whose `disableGeneHeuristic` says
- * its blocks are not genes
+ * that is no gene annotation, or a BED one whose `geneHeuristic` is off,
+ * under that name or v4's, since a track entry is as its config wrote it
  */
 function fallbackRank(track: AnyTrackConfig) {
   const adapter = track.adapter as
-    | { type?: unknown; disableGeneHeuristic?: unknown }
+    | {
+        type?: unknown
+        geneHeuristic?: { enabled?: unknown }
+        disableGeneHeuristic?: unknown
+      }
     | undefined
-  return adapter?.disableGeneHeuristic === true
+  const enabled =
+    adapter?.geneHeuristic?.enabled ?? adapter?.disableGeneHeuristic !== true
+  return enabled === false
     ? undefined
     : annotationRank(
         typeof adapter?.type === 'string' ? adapter.type : undefined,

@@ -284,7 +284,7 @@ cfg['tracks'] += [
             'type': 'BedTabixAdapter',
             'uri': f'{out}.bed.gz',
             'csi': True,
-            'disableGeneHeuristic': True,
+            'geneHeuristic': {'enabled': False},
         },
         'displays': [{
             'type': 'LinearMultiRowFeatureDisplay',

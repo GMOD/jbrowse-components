@@ -5,16 +5,18 @@ guide_category: Deployment
 ---
 
 JBrowse Web and JBrowse Desktop send an anonymous usage report.
-`disableAnalytics: true` in the `configuration` of `config.json` turns all of it
-off:
+`analytics: { enabled: false }` in the `configuration` of `config.json` turns
+all of it off:
 
 ```json
 {
   "configuration": {
-    "disableAnalytics": true
+    "analytics": { "enabled": false }
   }
 }
 ```
+
+Before v5 the setting was `"disableAnalytics": true`, which v5 still reads.
 
 ## What is sent
 

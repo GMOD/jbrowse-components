@@ -153,10 +153,10 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
       // warms the index under its own status label — getLines would otherwise
       // download it under "Downloading features"
       await this.getMetadata(opts)
-      const disableGeneHeuristic = readConfObject(
-        this.config,
-        'disableGeneHeuristic',
-      )
+      const geneHeuristic = readConfObject(this.config, [
+        'geneHeuristic',
+        'enabled',
+      ])
       // The names come from the file's leading blocks, so they are a read of
       // their own that the region read does not need: both start now, and
       // lines that arrive before the parser wait for it.
@@ -185,7 +185,7 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
               parser,
               uniqueId: `${offset}`,
               names,
-              disableGeneHeuristic,
+              geneHeuristic,
             }),
             scoreColumn,
           ),

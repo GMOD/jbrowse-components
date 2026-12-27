@@ -273,7 +273,7 @@ function trackTypeAndAdapter({
         bigBedLocation: location,
         ...(aggregateField ? { aggregateField } : {}),
         ...(nonGeneBed12Suffixes.some(suffix => trackName.endsWith(suffix))
-          ? { disableGeneHeuristic: true }
+          ? { geneHeuristic: { enabled: false } }
           : {}),
       },
       ...(searched

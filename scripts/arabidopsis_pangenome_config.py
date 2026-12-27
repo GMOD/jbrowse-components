@@ -214,7 +214,7 @@ def graph_tracks(names):
                 'trackId': 'arabidopsis_minigraph_paths',
                 'name': "1001G+ minigraph pangenome: each accession's allele at every bubble",
                 'assemblyNames': ['TAIR10'],
-                'adapter': {'type': 'BedTabixAdapter', 'uri': f'{GRAPH}.paths.bed.gz', 'disableGeneHeuristic': True},
+                'adapter': {'type': 'BedTabixAdapter', 'uri': f'{GRAPH}.paths.bed.gz', 'geneHeuristic': {'enabled': False}},
                 'displays': [
                     {
                         'type': 'LinearMultiRowFeatureDisplay',
@@ -310,7 +310,7 @@ def main():
                 'trackId': 'syri_regions_on_TAIR10',
                 'name': 'SyRI regions on TAIR10, one row per accession',
                 'assemblyNames': ['TAIR10'],
-                'adapter': {'type': 'BedTabixAdapter', 'uri': 'syri_regions.bed.gz', 'csi': True, 'disableGeneHeuristic': True},
+                'adapter': {'type': 'BedTabixAdapter', 'uri': 'syri_regions.bed.gz', 'csi': True, 'geneHeuristic': {'enabled': False}},
                 'displays': [
                     {
                         'type': 'LinearMultiRowFeatureDisplay',

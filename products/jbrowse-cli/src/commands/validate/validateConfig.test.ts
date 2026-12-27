@@ -1818,11 +1818,11 @@ describe('validateConfig', () => {
     it('still checks the root slots core does declare', () => {
       const config = {
         ...withPluginThings(),
-        configuration: { ApolloPlugin: {}, disableAnalytics: 'yes' },
+        configuration: { ApolloPlugin: {}, analytics: { enabled: 'yes' } },
         plugins: [{ name: 'Apollo', url: 'apollo.js' }],
       }
       expect(errorsOf(config).map(e => e.where)).toEqual([
-        'configuration.disableAnalytics',
+        'configuration.analytics.enabled',
       ])
     })
   })

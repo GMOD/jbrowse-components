@@ -153,7 +153,7 @@ The `uri` is relative to `config.json`, so put the BED and its `.csi` beside it:
   "assemblyNames": ["UU_Cfam_GSD_1.0"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "disableGeneHeuristic": true,
+    "geneHeuristic": { "enabled": false },
     "uri": "dog10k_roh.chr38.bed.gz",
     "csi": true
   },

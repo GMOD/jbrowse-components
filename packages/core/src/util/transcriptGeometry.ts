@@ -61,7 +61,7 @@ export function isStopCodon(feature: Feature) {
 // The child shapes whose gaps are introns: exon/CDS on an annotation,
 // match_part on a sequence alignment, and block on a BED12 the gene heuristic
 // declined to promote — an unstranded one, or a track with
-// `disableGeneHeuristic` set.
+// `geneHeuristic.enabled` off.
 const SPLICED_PART_TYPES = new Set(['cds', 'match_part', 'block'])
 
 export function isSplicedPart(feature: Feature) {

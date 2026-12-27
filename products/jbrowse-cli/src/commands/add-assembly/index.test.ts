@@ -489,7 +489,7 @@ test('can use --config to add extra assembly settings', async () => {
       '--load',
       'copy',
       '--config',
-      '{"sequence":{"formatAbout":{"hideUris":true}},"refNameColors":["red"]}',
+      '{"sequence":{"formatAbout":{"uris":{"show":false}}},"refNameColors":["red"]}',
     ])
 
     // the sequence hunk layers onto the generated ReferenceSequenceTrack

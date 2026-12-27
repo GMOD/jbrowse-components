@@ -1,6 +1,7 @@
 import { waitFor } from '@testing-library/react'
 import { observable, runInAction } from 'mobx'
 
+import { analyticsConfigSchema } from '../configuration/analyticsConfigSchema.ts'
 import { ConfigurationSchema } from '../configuration/index.ts'
 import {
   doAnalytics,
@@ -169,7 +170,7 @@ test('doAnalytics pings only once the app reports ready', async () => {
   document.body.append(marker)
 
   const configuration = ConfigurationSchema('AnalyticsTest', {
-    disableAnalytics: { type: 'boolean', defaultValue: false },
+    analytics: analyticsConfigSchema,
   }).create()
   doAnalytics(
     { ...rootModel, jbrowse: { ...rootModel.jbrowse, configuration } },
@@ -230,7 +231,7 @@ test('hiding the tab reports what the session held, under the start report’s s
   fetchMock.resetMocks()
   fetchMock.mockResponse('{}')
   const configuration = ConfigurationSchema('AnalyticsEndTest', {
-    disableAnalytics: { type: 'boolean', defaultValue: false },
+    analytics: analyticsConfigSchema,
   }).create()
   const session = observable({
     sessionTracks: [] as { type: string }[],
@@ -282,8 +283,8 @@ test('a config that disables analytics stops the end reports', async () => {
   fetchMock.resetMocks()
   fetchMock.mockResponse('{}')
   const configuration = ConfigurationSchema('AnalyticsOptOutTest', {
-    disableAnalytics: { type: 'boolean', defaultValue: true },
-  }).create()
+    analytics: analyticsConfigSchema,
+  }).create({ analytics: { enabled: false } })
 
   doAnalytics(
     {

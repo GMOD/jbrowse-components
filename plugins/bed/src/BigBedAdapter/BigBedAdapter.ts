@@ -181,7 +181,7 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
     // Picking this field from the autoSql column names was declined
     // (2026-11-22): a schema names no label column, so it would be a guess
     const aggregateField = this.getConf('aggregateField')
-    const disableGeneHeuristic = this.getConf('disableGeneHeuristic')
+    const geneHeuristic = this.getConf(['geneHeuristic', 'enabled'])
     const { parser, bigbed, positionalItemRgb } = await this.configure(opts)
     // downloadStatus, not updateStatus: bbi knows the total block bytes up front
     // (they come from the R-tree index) so this reports a determinate fraction
@@ -221,7 +221,7 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
             start: feat.start,
             end: feat.end,
             refName: query.refName,
-            disableGeneHeuristic,
+            geneHeuristic,
           })
           if (positionalItemRgb) {
             f.itemRgb ??= f[positionalItemRgb]

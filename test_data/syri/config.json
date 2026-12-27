@@ -119,7 +119,7 @@
           "itemRgb",
           "query"
         ],
-        "disableGeneHeuristic": true
+        "geneHeuristic": { "enabled": false }
       },
       "displays": [
         {

@@ -3,6 +3,11 @@ import {
   expandUriShorthand,
 } from '@jbrowse/core/configuration'
 
+import {
+  geneHeuristicConfigSchema,
+  geneHeuristicRetired,
+} from '../geneHeuristicConfigSchema.ts'
+
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function normalizeSnapshot(snap: Record<string, unknown>) {
@@ -59,17 +64,15 @@ const BigBedAdapter = ConfigurationSchema(
 
     /**
      * #slot
+     * whether a BED12 line whose blocks look like exons is drawn as a gene, see
+     * BedGeneHeuristic
      */
-    disableGeneHeuristic: {
-      type: 'boolean',
-      description:
-        'Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications)',
-      defaultValue: false,
-    },
+    geneHeuristic: geneHeuristicConfigSchema,
   },
   {
     explicitlyTyped: true,
     closed: true,
+    retired: geneHeuristicRetired,
 
     /**
      * #preProcessSnapshot

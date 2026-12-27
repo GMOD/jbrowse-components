@@ -1,4 +1,7 @@
-import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import {
+  ConfigurationSchema,
+  analyticsConfigSchema,
+} from '@jbrowse/core/configuration'
 import RpcManager from '@jbrowse/core/rpc/RpcManager'
 import { appRootConfigSchemaFields } from '@jbrowse/core/util/types'
 import {
@@ -64,11 +67,14 @@ export default function RootConfiguration({
       /**
        * #slot configuration.shareURL
        *
-       * #slot configuration.disableAnalytics
-       *
        * #slot configuration.logoLocation
        */
       ...appRootConfigSchemaFields,
+      /**
+       * #slot configuration.analytics
+       * whether the app reports anonymous usage, see Analytics
+       */
+      analytics: analyticsConfigSchema,
       /**
        * #slot configuration.hierarchical
        * configuration for the hierarchical track selector, controlling sorting
@@ -106,6 +112,7 @@ export default function RootConfiguration({
     },
     {
       retired: {
+        disableAnalytics: disabled => ({ analytics: { enabled: !disabled } }),
         logoPath: logoLocation => ({ logoLocation }),
         // the canvas scale of v4's renderers; v5 draws at the screen's
         highResolutionScaling: () => ({}),

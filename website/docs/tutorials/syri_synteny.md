@@ -161,8 +161,8 @@ and plotsr's color in the `color` tag. `MultiWaySyntenyDisplay` sets up the
 The second track places each accession's regions on Col-0:
 
 - The BED file's `query` column is the accession, and `name` is the type.
-- `disableGeneHeuristic` keeps the lanes from drawing the regions as Col-0's
-  genes.
+- `geneHeuristic.enabled` off keeps the lanes from drawing the regions as
+  Col-0's genes.
 
 ```json addtrack
 {
@@ -185,7 +185,7 @@ The second track places each accession's regions on Col-0:
       "itemRgb",
       "query"
     ],
-    "disableGeneHeuristic": true
+    "geneHeuristic": { "enabled": false }
   },
   "displays": [
     {

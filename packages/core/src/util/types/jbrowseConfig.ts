@@ -1,4 +1,5 @@
 import type { BaseAssemblyConfigModel } from '../../assemblyManager/assemblyConfigSchema.ts'
+import type { analyticsConfigSchema } from '../../configuration/analyticsConfigSchema.ts'
 import type {
   AnyConfiguration,
   AnyConfigurationModel,
@@ -41,7 +42,7 @@ export const DEFAULT_SHARE_URL = 'https://share.jbrowse.org/api/v1/'
 
 /**
  * The root config slots core reads that only jbrowse-web, desktop and
- * react-app declare, spread into their `RootConfiguration`.
+ * react-app declare, spread into their `RootConfiguration` beside `analytics`.
  */
 export const appRootConfigSchemaFields = {
   shareURL: {
@@ -49,12 +50,6 @@ export const appRootConfigSchemaFields = {
     defaultValue: DEFAULT_SHARE_URL,
     description:
       'URL of the session-sharing backend used by the Share button, a JBrowse-hosted service by default',
-    advanced: true,
-  },
-  disableAnalytics: {
-    type: 'boolean',
-    defaultValue: false,
-    description: 'disables collection of anonymous usage analytics',
     advanced: true,
   },
   logoLocation: {
@@ -66,7 +61,10 @@ export const appRootConfigSchemaFields = {
 } as const
 
 export type AppRootConfigModel = ConfigModelForFields<
-  ReturnType<typeof rootConfigSchemaFields> & typeof appRootConfigSchemaFields
+  ReturnType<typeof rootConfigSchemaFields> &
+    typeof appRootConfigSchemaFields & {
+      analytics: typeof analyticsConfigSchema
+    }
 >
 
 /**

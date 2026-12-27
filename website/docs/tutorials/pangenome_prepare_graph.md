@@ -616,7 +616,7 @@ column colors each block by class, so the track needs no color config:
   "adapter": {
     "type": "BedTabixAdapter",
     "uri": "graph.paths.bed.gz",
-    "disableGeneHeuristic": true
+    "geneHeuristic": { "enabled": false }
   },
   "displays": [
     {

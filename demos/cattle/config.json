@@ -103,7 +103,7 @@
       "assemblyNames": ["bosTau9"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",

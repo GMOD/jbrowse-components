@@ -203,7 +203,7 @@ export function featureData({
   uniqueId,
   scoreColumn,
   names,
-  disableGeneHeuristic,
+  geneHeuristic = true,
 }: {
   splitLine: string[]
   refName: string
@@ -215,7 +215,7 @@ export function featureData({
   // only for the dialects identified by their header, not for parsing: the
   // parser already carries the column names (see makeParser)
   names?: string[]
-  disableGeneHeuristic?: boolean
+  geneHeuristic?: boolean
 }): FeatureData {
   // bedMethyl detection runs on raw splitLine before parsing
   if (isBedMethylFeature({ splitLine, start, end })) {
@@ -281,7 +281,7 @@ export function featureData({
     thickEnd: toNumber(data.thickEnd),
   }
   if (
-    !disableGeneHeuristic &&
+    geneHeuristic &&
     !namesProteinFeatures(names) &&
     subfeatures &&
     isUcscTranscript(transcriptCheck)

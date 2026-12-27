@@ -313,12 +313,12 @@ async function buildSession(
   pluginManager.configure()
 
   // once per app launch, not per session opened: doAnalytics owns the
-  // disableAnalytics check, the idle deferral, and the send-once guard that
+  // analytics.enabled check, the idle deferral, and the send-once guard that
   // keeps repeat session opens from appending another GA <script> to <head>
   //
   // The installer's checkbox is checked here rather than inside it: that answer
   // lives beside the app (analyticsOptOut.ts) precisely so it holds whatever
-  // config or session the user opens, which the disableAnalytics slot would not.
+  // config or session the user opens, which the analytics.enabled slot would not.
   if (!(await invokeIpc('analyticsOptedOut'))) {
     doAnalytics(rootModel, initialTimestamp, undefined)
   }

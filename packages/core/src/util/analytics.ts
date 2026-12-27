@@ -13,12 +13,12 @@ import {
 import { pageUrlParams } from './sessionParam.ts'
 import { getConfAssemblyNamesOrNone } from './tracks.ts'
 
+import type { analyticsConfigSchema } from '../configuration/analyticsConfigSchema.ts'
 import type {
   ConfigModelForFields,
   TrackConfigEntry,
 } from '../configuration/index.ts'
 import type { ActivitySession } from './sessionActivity.ts'
-import type { appRootConfigSchemaFields } from './types/jbrowseConfig.ts'
 
 declare global {
   interface Window {
@@ -93,12 +93,12 @@ async function send(stats: AnalyticsObj, init?: RequestInit) {
   await fetch(`${analyticsUrl}?${qs}`, init)
 }
 
-// only doAnalytics reads the configuration, for the disableAnalytics slot
+// only doAnalytics reads the configuration, for the analytics.enabled slot
 type AnalyticsRootModelWithConfig = AnalyticsRootModel & {
   jbrowse: {
-    configuration: ConfigModelForFields<
-      Pick<typeof appRootConfigSchemaFields, 'disableAnalytics'>
-    >
+    configuration: ConfigModelForFields<{
+      analytics: typeof analyticsConfigSchema
+    }>
   }
 }
 
@@ -353,7 +353,9 @@ export function doAnalytics(
   }
   // a config that opts out stops the end reports too, whichever config or
   // session started them
-  if (readConfObject(rootModel.jbrowse.configuration, 'disableAnalytics')) {
+  if (
+    !readConfObject(rootModel.jbrowse.configuration, ['analytics', 'enabled'])
+  ) {
     activity.stop()
     return
   }

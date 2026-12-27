@@ -182,9 +182,20 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "disableGeneHeuristic",
-          "type": "boolean"
+          "name": "geneHeuristic",
+          "type": "BedGeneHeuristicConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "enabled",
+              "type": "boolean"
+            }
+          ],
+          "schema": "BedGeneHeuristic",
+          "writes": "members"
         }
+      ],
+      "legacyKeys": [
+        "disableGeneHeuristic"
       ],
       "shorthandKeys": [
         "uri",
@@ -226,8 +237,16 @@ export const configManifest: ConfigManifest = {
           "type": "number"
         },
         {
-          "name": "disableGeneHeuristic",
-          "type": "boolean"
+          "name": "geneHeuristic",
+          "type": "BedGeneHeuristicConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "enabled",
+              "type": "boolean"
+            }
+          ],
+          "schema": "BedGeneHeuristic",
+          "writes": "members"
         },
         {
           "name": "samplesTsvLocation",
@@ -235,6 +254,7 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
+        "disableGeneHeuristic",
         "colRef",
         "colStart",
         "colEnd"
@@ -314,13 +334,24 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "disableGeneHeuristic",
-          "type": "boolean"
+          "name": "geneHeuristic",
+          "type": "BedGeneHeuristicConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "enabled",
+              "type": "boolean"
+            }
+          ],
+          "schema": "BedGeneHeuristic",
+          "writes": "members"
         },
         {
           "name": "samplesTsvLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
         }
+      ],
+      "legacyKeys": [
+        "disableGeneHeuristic"
       ],
       "shorthandKeys": [
         "uri",
@@ -1931,8 +1962,16 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "disableGeneHeuristic",
-          "type": "boolean"
+          "name": "geneHeuristic",
+          "type": "BedGeneHeuristicConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "enabled",
+              "type": "boolean"
+            }
+          ],
+          "schema": "BedGeneHeuristic",
+          "writes": "members"
         },
         {
           "name": "samplesTsvLocation",
@@ -1947,6 +1986,9 @@ export const configManifest: ConfigManifest = {
           "type": "(frozen | undefined)",
           "holds": "adapter"
         }
+      ],
+      "legacyKeys": [
+        "disableGeneHeuristic"
       ],
       "shorthandKeys": [
         "uri",
@@ -2066,12 +2108,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2218,12 +2269,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2300,12 +2360,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2442,12 +2511,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2592,12 +2670,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2740,12 +2827,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -2889,12 +2985,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -3038,12 +3143,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -3186,12 +3300,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -3335,12 +3458,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -3483,12 +3615,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -3638,12 +3779,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -5259,9 +5409,6 @@ export const configManifest: ConfigManifest = {
         "maxHeight": [
           "pileup.maxLayoutHeight"
         ],
-        "hideMismatches": [
-          "pileup.mismatches.show"
-        ],
         "mismatchAlpha": [
           "pileup.mismatches.encoding.opacity.field",
           "pileup.mismatches.encoding.opacity.value"
@@ -6411,9 +6558,6 @@ export const configManifest: ConfigManifest = {
         ],
         "maxHeight": [
           "pileup.maxLayoutHeight"
-        ],
-        "hideMismatches": [
-          "pileup.mismatches.show"
         ],
         "mismatchAlpha": [
           "pileup.mismatches.encoding.opacity.field",
@@ -14440,12 +14584,21 @@ export const configManifest: ConfigManifest = {
               "type": "(JexlString | frozen)"
             },
             {
-              "name": "hideUris",
-              "type": "boolean"
+              "name": "uris",
+              "type": "FormatAboutUrisConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                }
+              ],
+              "schema": "FormatAboutUris",
+              "writes": "members"
             }
           ],
           "legacyKeys": [
-            "conf"
+            "conf",
+            "hideUris"
           ],
           "droppedKeys": [
             "conf"
@@ -14458,12 +14611,20 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "disableAnalytics",
-          "type": "boolean"
-        },
-        {
           "name": "logoLocation",
           "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
+        },
+        {
+          "name": "analytics",
+          "type": "AnalyticsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "enabled",
+              "type": "boolean"
+            }
+          ],
+          "schema": "Analytics",
+          "writes": "members"
         },
         {
           "name": "hierarchical",
@@ -14575,6 +14736,7 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
+        "disableAnalytics",
         "logoPath",
         "highResolutionScaling"
       ],

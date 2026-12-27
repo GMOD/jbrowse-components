@@ -7,6 +7,7 @@ export type {
   ConfigurationSchemaDefinition,
   RetiredSpelling,
 } from './configurationSchema.ts'
+export { analyticsConfigSchema } from './analyticsConfigSchema.ts'
 export { ConfigurationSchemaUnion } from './configurationSchemaUnion.ts'
 export type { ConfigurationSchemaUnionType } from './configurationSchemaUnion.ts'
 // Named in the shape `ConfigurationSchema()` returns, so every downstream

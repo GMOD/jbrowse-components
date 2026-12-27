@@ -715,8 +715,8 @@ describe('the root config a session reads', () => {
       assertType<Equal<typeof trackNames, boolean>>()
       const columns = getConf(session, ['hierarchical', 'table', 'columns'])
       assertType<Equal<typeof columns, string[]>>()
-      const hideUris = getConf(session, ['formatAbout', 'hideUris'])
-      assertType<Equal<typeof hideUris, boolean>>()
+      const showUris = getConf(session, ['formatAbout', 'uris', 'show'])
+      assertType<Equal<typeof showUris, boolean>>()
       const animationMode = readConfObject(
         session.configuration.preferences,
         'animationMode',

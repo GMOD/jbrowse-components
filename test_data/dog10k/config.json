@@ -432,7 +432,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -499,7 +499,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -558,7 +558,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -584,7 +584,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -658,7 +658,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -708,7 +708,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "columnNames": [
           "chrom",
           "chromStart",
@@ -774,7 +774,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "uri": "dog10k_roh.chr38.bed.gz",
         "csi": true
       },
@@ -850,7 +850,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "uri": "dog10k_wolfdog_ancestry.chr1.bed.gz",
         "csi": true
       },
@@ -879,7 +879,7 @@
       "assemblyNames": ["UU_Cfam_GSD_1.0"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "uri": "dog10k_wolfdog_named.chr1.bed.gz",
         "csi": true
       },

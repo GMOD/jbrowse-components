@@ -25,7 +25,7 @@ const SessionModel = types
 
 function makeSession(hideUris = false) {
   return SessionModel.create(
-    { configuration: { formatAbout: { hideUris } } },
+    { configuration: { formatAbout: { uris: { show: !hideUris } } } },
     { pluginManager: aboutTestPluginManager },
   ) as unknown as AbstractSessionModel
 }

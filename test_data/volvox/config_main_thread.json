@@ -4,7 +4,7 @@
       "defaultDriver": "MainThreadRpcDriver"
     },
     "formatAbout": {
-      "hideUris": true,
+      "uris": { "show": false },
       "config": "jexl:{extraField:'important data'}"
     },
     "formatDetails": {

@@ -41,7 +41,9 @@ a file, and fails on a key it does not know.
 <!-- prettier-ignore -->
 | Type | v4.3.0 key | v5 |
 | --- | --- | --- |
-| `configuration` | `logoPath` | `logoLocation` |
+| `configuration` | `disableAnalytics: true` | `analytics.enabled: false` |
+|  | `formatAbout.hideUris: true` | `formatAbout.uris.show: false` |
+|  | `logoPath` | `logoLocation` |
 |  | `rpc.drivers` | `rpc.workerCount` |
 |  | `formatAbout.conf`, `formatDetails.depth`, `highResolutionScaling` | dropped |
 | `BamAdapter` | `chunkSizeLimit` | dropped |
@@ -49,6 +51,7 @@ a file, and fails on a key it does not know.
 | `BedAdapter` | `colEnd` | `endColumn` |
 |  | `colRef` | `refNameColumn` |
 |  | `colStart` | `startColumn` |
+| `BedAdapter`, `BedTabixAdapter`, `BigBedAdapter`, `GWASAdapter` | `disableGeneHeuristic: true` | `geneHeuristic.enabled: false` |
 | `BgzipTaffyAdapter`, `BigMafAdapter`, `MafTabixAdapter` | `nhLocation` | `treeLocation` |
 | `BigWigAdapter`, `HicAdapter` | `resolutionMultiplier` | dropped |
 | `CytobandAdapter` | `cytobandsLocation` | `cytobandLocation` |
@@ -62,7 +65,8 @@ a file, and fails on a key it does not know.
 | `TrixTextSearchAdapter` | `ixFilePath` | `ixLocation` |
 |  | `ixxFilePath` | `ixxLocation` |
 |  | `metaFilePath`, `textSearchAdapterId` | dropped |
-| Every track | `formatAbout.conf`, `rpcDriverName` | dropped |
+| Every track | `formatAbout.hideUris: true` | `formatAbout.uris.show: false` |
+|  | `formatAbout.conf`, `rpcDriverName` | dropped |
 | Every track but `ReferenceSequenceTrack` | `textSearchAdapter`, `textSearching.textSearchAdapter` | `textSearch.adapter` |
 |  | `textSearchIndexingAttributes`, `textSearching.indexingAttributes` | `textSearch.attributes` |
 |  | `textSearching.indexingFeatureTypesToExclude` | `textSearch.excludeTypes` |
@@ -97,7 +101,7 @@ a file, and fails on a key it does not know.
 |  | `colorBy` (session), `colorBySetting` (session) | `encoding.color.field` |
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay` | `autoscale` | `coverage.encoding.y.scale.fenceQuantile` |
 |  | `featureHeight` | `pileup.mark.height` |
-|  | `hideMismatches` | `pileup.mismatches.show` |
+|  | `hideMismatches: true` | `pileup.mismatches.show: false` |
 |  | `lineWidth` | `readConnections.encoding.strokeWidth.value` |
 |  | `maxHeight` | `pileup.maxLayoutHeight` |
 |  | `maxScore` | `coverage.encoding.y.scale.domainMax` |

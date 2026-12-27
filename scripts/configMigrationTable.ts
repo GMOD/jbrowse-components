@@ -274,13 +274,16 @@ function retiredKeyRows(
   for (const [key, lift] of Object.entries(retired)) {
     if (!Object.hasOwn(meta.definition, key)) {
       const lands = landings(deps, meta, key, lift)
+      // an inverted one names a value, since the key alone reads backwards
+      const answers = [...leaves(quietly(() => lift(true))).values()]
+      const inverted = answers.length === 1 && answers[0] === false
       collect(rows, {
         group,
         owners: [element.name],
-        key: `${keyPrefix}${key}`,
-        kind: 'key',
+        key: `${keyPrefix}${key}${inverted ? ': true' : ''}`,
+        kind: inverted ? 'value' : 'key',
         session: false,
-        lands: lands.map(p => `${prefix}${p}`),
+        lands: lands.map(p => `${prefix}${p}${inverted ? ': false' : ''}`),
       })
       const [only] = lands
       if (lands.length === 1 && only && Object.hasOwn(meta.definition, only)) {

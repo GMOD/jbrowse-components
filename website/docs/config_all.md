@@ -278,7 +278,7 @@ retired maxScore: now coverage.encoding.y.scale.domainMax
 retired lineWidth: now readConnections.encoding.strokeWidth.value
 retired featureHeight: now pileup.mark.height
 retired maxHeight: now pileup.maxLayoutHeight
-retired hideMismatches: now pileup.mismatches.show (inverted)
+retired hideMismatches: now a current setting
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
@@ -431,7 +431,7 @@ retired maxScore: now coverage.encoding.y.scale.domainMax
 retired lineWidth: now readConnections.encoding.strokeWidth.value
 retired featureHeight: now pileup.mark.height
 retired maxHeight: now pileup.maxLayoutHeight
-retired hideMismatches: now pileup.mismatches.show (inverted)
+retired hideMismatches: now a current setting
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
@@ -1518,9 +1518,10 @@ retired and ignored: sequenceAdapter
 bigBedLocation: file
 scoreColumn: string
 aggregateField: string = "geneName2"
-disableGeneHeuristic: boolean = false
+geneHeuristic: BedGeneHeuristic
 uri: string
 baseUri: string
+retired disableGeneHeuristic: now a current setting
 ```
 
 ### BedAdapter
@@ -1535,10 +1536,11 @@ autoSql: string
 refNameColumn: number = 0
 startColumn: number = 1
 endColumn: number = 2
-disableGeneHeuristic: boolean = false
+geneHeuristic: BedGeneHeuristic
 samplesTsvLocation: file
 uri: string
 baseUri: string
+retired disableGeneHeuristic: now a current setting
 retired colRef: now refNameColumn
 retired colStart: now startColumn
 retired colEnd: now endColumn
@@ -1565,11 +1567,12 @@ index: TabixIndex
 columnNames: list of string
 scoreColumn: string
 autoSql: string
-disableGeneHeuristic: boolean = false
+geneHeuristic: BedGeneHeuristic
 samplesTsvLocation: file
 uri: string
 baseUri: string
 csi: boolean
+retired disableGeneHeuristic: now a current setting
 ```
 
 ### BedGraphAdapter
@@ -2218,13 +2221,14 @@ index: TabixIndex
 columnNames: list of string
 scoreColumn: string = "neg_log_pvalue"
 autoSql: string
-disableGeneHeuristic: boolean = false
+geneHeuristic: BedGeneHeuristic
 samplesTsvLocation: file
 scoreTransform: string|jexl = "none"
 ldAdapter: adapter
 uri: string
 baseUri: string
 csi: boolean
+retired disableGeneHeuristic: now a current setting
 ```
 
 ## Text search adapters
@@ -2364,8 +2368,8 @@ rpc.workerCount: number = 0
 formatDetails: FormatDetails
 formatAbout: FormatAbout
 shareURL: string = "https://share.jbrowse.org/api/v1/"
-disableAnalytics: boolean = false
 logoLocation: file
+analytics.enabled: boolean = true
 hierarchical.sort.trackNames: boolean = false
 hierarchical.sort.categories: boolean = false
 hierarchical.defaultFolderCategories: list of string
@@ -2381,6 +2385,7 @@ preferences.developerMode: boolean = false
 theme: any
 extraThemes: any
 LinearGenomeViewPlugin.trackLabels: offset|overlapping|hidden = "offset"
+retired disableAnalytics: converted on load
 retired logoPath: converted on load
 retired and ignored: highResolutionScaling
 ```
@@ -2405,6 +2410,12 @@ name: string
 blobId: string
 locationType: FileHandleLocation
 handleId: string
+```
+
+### BedGeneHeuristic
+
+```text
+enabled: boolean = true
 ```
 
 ### FeatureNameLabel
@@ -2435,7 +2446,7 @@ valid: boolean
 
 ```text
 config: any
-hideUris: boolean = false
+uris.show: boolean = true
 ```
 
 ### FormatDetails

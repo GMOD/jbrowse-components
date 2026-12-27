@@ -104,7 +104,7 @@ async function openWebLink(query: string) {
     configSnapshot: {
       configuration: {
         rpc: { defaultDriver: 'MainThreadRpcDriver' },
-        disableAnalytics: true,
+        analytics: { enabled: false },
       },
     },
   })

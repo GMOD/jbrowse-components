@@ -306,7 +306,7 @@ export function configAllMarkdown(
 
   // `hideX` became `x.show`, so its value flips on the way
   const flips = (key: string, targets: string[] = []) =>
-    /^(hide|disable)/.test(key) && targets.some(t => t.endsWith('show'))
+    /^(hide|disable)/.test(key) && targets.some(t => /(show|enabled)$/.test(t))
       ? ' (inverted)'
       : ''
 

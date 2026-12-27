@@ -483,7 +483,9 @@ exports[`can use --config to add extra assembly settings 1`] = `
           "type": "TwoBitAdapter",
         },
         "formatAbout": {
-          "hideUris": true,
+          "uris": {
+            "show": false,
+          },
         },
         "trackId": "simple-ReferenceSequenceTrack",
         "type": "ReferenceSequenceTrack",

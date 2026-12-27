@@ -466,7 +466,7 @@
         "type": "BedTabixAdapter",
         "uri": "syri_regions.bed.gz",
         "csi": true,
-        "disableGeneHeuristic": true
+        "geneHeuristic": { "enabled": false }
       },
       "displays": [
         {
@@ -700,7 +700,7 @@
       "adapter": {
         "type": "BedTabixAdapter",
         "uri": "arabidopsis-tair10-minigraph.paths.bed.gz",
-        "disableGeneHeuristic": true
+        "geneHeuristic": { "enabled": false }
       },
       "displays": [
         {

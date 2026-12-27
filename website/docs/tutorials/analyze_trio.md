@@ -298,7 +298,7 @@ four copies, so [`legend.show`](/docs/config/legend/#slot-show) is off:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "disableGeneHeuristic": true,
+    "geneHeuristic": { "enabled": false },
     "uri": "trio.hapibd.bed.gz",
     "csi": true
   },

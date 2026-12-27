@@ -10,7 +10,7 @@ import path from 'node:path'
  * it: $INSTDIR is the directory the installer knows, and the uninstaller takes
  * this with the rest of it.
  *
- * Separate from the `disableAnalytics` config slot, which travels with a config
+ * Separate from the `analytics.enabled` config slot, which travels with a config
  * or a session file — a choice made at install time has to hold whatever the
  * user opens afterwards.
  *

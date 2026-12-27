@@ -8,7 +8,7 @@ import {
 import type { TrackConfigModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
-/** About's two cards and `hideUris`, plus the raw `conf` Copy config copies. */
+/** About's two cards and `hideUris` (`formatAbout.uris.show` off), plus the raw `conf` Copy config copies. */
 export function getAboutDialogConfig({
   config,
   session,
@@ -31,9 +31,9 @@ export function getAboutDialogConfig({
     conf,
     config: shown,
     advanced,
-    hideUris: Boolean(
-      getConf(session, ['formatAbout', 'hideUris']) ||
-      readConfObject(config, ['formatAbout', 'hideUris']),
+    hideUris: !(
+      getConf(session, ['formatAbout', 'uris', 'show']) &&
+      readConfObject(config, ['formatAbout', 'uris', 'show'])
     ),
   }
 }

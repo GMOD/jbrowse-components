@@ -29,7 +29,7 @@ dialog shows the track's configuration and no feature:
     uri: 'https://example.com/genes.gff.gz',
   },
   formatAbout: {
-    hideUris: true,
+    uris: { show: false },
     config: "jexl:{Source:'GENCODE v44', adapter:undefined}",
   },
 }
@@ -59,4 +59,5 @@ A setting written to it names members one by one: a member left out stays as it 
 | Slot | Description |
 | --- | --- |
 | <span id="slot-formataboutconfig">**formatAbout.config**</span><br>[`frozen`](/docs/config_guides/slot_types#frozen) = <code>{}</code> | callback returning an object of fields to merge over the config shown<br>_callback args:_ `config` |
-| <span id="slot-formatabouthideuris">**formatAbout.hideUris**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | leave file locations out of the About dialog, for a deployment that would rather not show users where the data sits. Hides URIs and local paths alike, drops the "Copy config" button, and suppresses the File info panel — a BAM's `@SQ UR:` and `@PG CL:` lines are locations too. "Show ref names" stays, since it exposes none. The two tiers are OR'd, so a session-wide `true` cannot be turned back on by a track. It hides the locations from the dialog only, not from `config.json` |
+| <span id="slot-formatabouturis">**formatAbout.uris**</span><br>[FormatAboutUris sub-schema](#slot-formatabouturisshow) | the file locations the dialog prints |
+| <span id="slot-formatabouturisshow">**formatAbout.uris.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | `false` leaves file locations out of the About dialog, for a deployment that would rather not show users where the data sits. Hides URIs and local paths alike, drops the "Copy config" button, and suppresses the File info panel — a BAM's `@SQ UR:` and `@PG CL:` lines are locations too. "Show ref names" stays, since it exposes none. Locations show only where both tiers allow it, so a track cannot turn back on what a session-wide `false` hides. It hides the locations from the dialog only, not from `config.json` |

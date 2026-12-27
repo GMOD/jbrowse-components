@@ -661,7 +661,8 @@ v4 gave it no `type`, and `block` children.
   BED12 has no column that separates a spliced EST from an lncRNA. No coding
   claim is made: HGVS stays `n.`, and no protein is offered. The drawing is
   unchanged.
-- If the blocks are not exons, set `disableGeneHeuristic: true` on the adapter.
+- If the blocks are not exons, set `geneHeuristic: { enabled: false }` on the
+  adapter, which v4 spelt `disableGeneHeuristic: true`.
 
 ### A narrowPeak or broadPeak names its columns
 

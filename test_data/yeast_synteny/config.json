@@ -773,6 +773,6 @@
     }
   ],
   "configuration": {
-    "disableAnalytics": true
+    "analytics": { "enabled": false }
   }
 }

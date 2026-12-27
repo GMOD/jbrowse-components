@@ -299,6 +299,22 @@ const adapters: Record<string, unknown>[] = [
     colRef: 1,
     colStart: 2,
     colEnd: 3,
+    disableGeneHeuristic: true,
+  },
+  {
+    type: 'BedTabixAdapter',
+    bedGzLocation: loc('a.bed.gz'),
+    disableGeneHeuristic: true,
+  },
+  {
+    type: 'BigBedAdapter',
+    bigBedLocation: loc('a.bb'),
+    disableGeneHeuristic: true,
+  },
+  {
+    type: 'GWASAdapter',
+    bedGzLocation: loc('a.bed.gz'),
+    disableGeneHeuristic: true,
   },
   {
     type: 'BigWigAdapter',

@@ -157,15 +157,15 @@ callback's variable is `config`, the track's own configuration:
   "uri": "volvox.sort.gff3.gz",
   "assemblyNames": ["volvox"],
   "formatAbout": {
-    "hideUris": true,
+    "uris": { "show": false },
     "config": "jexl:{Source:'GENCODE v44',adapter:undefined}"
   }
 }
 ```
 
-- [`hideUris`](/docs/config/formatabout/#slot-formatabouthideuris) drops every
-  file location from the dialog only; `config.json` still has them. A
-  session-wide `true` cannot be turned back on by a track.
+- [`uris.show`](/docs/config/formatabout/#slot-formatabouturisshow) set to
+  `false` drops every file location from the dialog only; `config.json` still
+  has them. A track cannot turn back on what a session-wide `false` hides.
 - [`config`](/docs/config/formatabout/#slot-formataboutconfig) merges over the
   config shown, exactly as `formatDetails.feature` does.
 

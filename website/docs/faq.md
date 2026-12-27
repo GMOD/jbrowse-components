@@ -28,7 +28,7 @@ many others. [](/docs/config_guides/file_types)
 
 - **Usage:** JBrowse Web and Desktop send
   [anonymous counts and type names](/docs/config_guides/disable_analytics),
-  never file URLs or data. `disableAnalytics: true` turns that off.
+  never file URLs or data. `analytics: { enabled: false }` turns that off.
 - **Your data:** the browser reads your files directly from wherever they are,
   so they never pass through a JBrowse server. JBrowse Desktop works offline on
   local files.

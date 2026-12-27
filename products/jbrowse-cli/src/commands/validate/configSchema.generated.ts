@@ -675,6 +675,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "unevaluatedProperties": false
     },
+    "BedGeneHeuristic": {
+      "title": "BedGeneHeuristic",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "enabled": {
+          "description": "Auto-detect BED12 features as gene/transcript structures. Turn off for files that have BED12-like structure but are not genes (e.g. tandem duplications).",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "BigBedAdapterSlots": {
       "type": "object",
       "properties": {
@@ -710,14 +731,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "disableGeneHeuristic": {
-          "description": "Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications).",
-          "default": false,
+        "geneHeuristic": {
           "if": {
             "type": "null"
           },
           "else": {
-            "type": "boolean"
+            "$ref": "#/$defs/BedGeneHeuristic"
           }
         },
         "uri": {
@@ -727,6 +746,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
+        },
+        "disableGeneHeuristic": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -830,14 +853,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "number"
           }
         },
-        "disableGeneHeuristic": {
-          "description": "Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications).",
-          "default": false,
+        "geneHeuristic": {
           "if": {
             "type": "null"
           },
           "else": {
-            "type": "boolean"
+            "$ref": "#/$defs/BedGeneHeuristic"
           }
         },
         "samplesTsvLocation": {
@@ -856,6 +877,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "baseUri": {
           "type": "string",
           "description": "Shorthand: a base URL \`uri\` resolves against."
+        },
+        "disableGeneHeuristic": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "colRef": {
           "deprecated": true,
@@ -1045,14 +1070,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "disableGeneHeuristic": {
-          "description": "Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications).",
-          "default": false,
+        "geneHeuristic": {
           "if": {
             "type": "null"
           },
           "else": {
-            "type": "boolean"
+            "$ref": "#/$defs/BedGeneHeuristic"
           }
         },
         "samplesTsvLocation": {
@@ -1075,6 +1098,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "csi": {
           "type": "boolean",
           "description": "Shorthand: the index beside \`uri\` is a \`.csi\` rather than a \`.tbi\`/\`.bai\`."
+        },
+        "disableGeneHeuristic": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -4929,14 +4956,12 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "disableGeneHeuristic": {
-          "description": "Disable the heuristic that auto-detects BED12 features as gene/transcript structures. Useful for files that have BED12-like structure but are not genes (e.g. tandem duplications).",
-          "default": false,
+        "geneHeuristic": {
           "if": {
             "type": "null"
           },
           "else": {
-            "type": "boolean"
+            "$ref": "#/$defs/BedGeneHeuristic"
           }
         },
         "samplesTsvLocation": {
@@ -4978,6 +5003,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "csi": {
           "type": "boolean",
           "description": "Shorthand: the index beside \`uri\` is a \`.csi\` rather than a \`.tbi\`/\`.bai\`."
+        },
+        "disableGeneHeuristic": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -12475,7 +12504,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "laneGeneTracks": {
-          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track that sets \`disableGeneHeuristic\`; where an empty \`rows.kept\` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names. A row whose type is no gene's, transcript's or CDS's, such as an enhancer's or a repeat's, draws nothing.",
+          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track whose \`geneHeuristic.enabled\` is off; where an empty \`rows.kept\` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names. A row whose type is no gene's, transcript's or CDS's, such as an enhancer's or a repeat's, draws nothing.",
           "if": {
             "type": "null"
           },
@@ -18930,6 +18959,26 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "FormatAboutUris": {
+      "title": "FormatAboutUris",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "FormatAbout": {
       "title": "FormatAbout",
       "type": "object",
@@ -18939,16 +18988,19 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
+        "hideUris": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
         "config": {
           "description": "formats configuration object in about dialog. Any JSON value: the slot is \`frozen\`, so its shape is not checked here."
         },
-        "hideUris": {
-          "default": false,
+        "uris": {
           "if": {
             "type": "null"
           },
           "else": {
-            "type": "boolean"
+            "$ref": "#/$defs/FormatAboutUris"
           }
         }
       },
@@ -32404,6 +32456,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "Analytics": {
+      "title": "Analytics",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "enabled": {
+          "description": "collect anonymous usage analytics.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "hierarchicalSort": {
       "title": "hierarchicalSort",
       "type": "object",
@@ -32630,6 +32703,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "description": "Site-wide settings under the top-level \`configuration\` key.",
       "type": "object",
       "properties": {
+        "disableAnalytics": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
         "logoPath": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
@@ -32672,16 +32749,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "disableAnalytics": {
-          "description": "disables collection of anonymous usage analytics.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "logoLocation": {
           "description": "a custom logo image displayed in the app header; unset, the JBrowse logo.",
           "if": {
@@ -32689,6 +32756,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/FileLocation"
+          }
+        },
+        "analytics": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/Analytics"
           }
         },
         "hierarchical": {

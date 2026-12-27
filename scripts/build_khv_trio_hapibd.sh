@@ -128,7 +128,7 @@ track = {
     "assemblyNames": ["hg38"],
     "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": True,
+        "geneHeuristic": {"enabled": False},
         "uri": "trio.hapibd.bed.gz",
         "csi": True,
     },

@@ -42,7 +42,7 @@ const mockCreate = jest.mocked(createPluginManager)
 function makeLoader() {
   return SessionLoader.create({
     initialTimestamp: 1,
-    configSnapshot: { configuration: { disableAnalytics: true } },
+    configSnapshot: { configuration: { analytics: { enabled: false } } },
     sessionSource: { type: 'snapshot', snapshot: { id: 'a', name: 'a' } },
   })
 }

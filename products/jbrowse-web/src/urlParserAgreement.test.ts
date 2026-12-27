@@ -218,7 +218,7 @@ async function bootSnackbar() {
     configSnapshot: {
       configuration: {
         rpc: { defaultDriver: 'MainThreadRpcDriver' },
-        disableAnalytics: true,
+        analytics: { enabled: false },
       },
     },
   })

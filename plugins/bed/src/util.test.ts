@@ -233,7 +233,7 @@ describe('featureData', () => {
   it('still skips the heuristic for a non-coding BED12 when it is disabled', () => {
     const result = featureData({
       ...makeNonCodingInput(),
-      disableGeneHeuristic: true,
+      geneHeuristic: false,
     })
     expect(result.type).toBeUndefined()
     expect(result.subfeatures?.map(s => s.type)).toEqual([
@@ -243,10 +243,10 @@ describe('featureData', () => {
     ])
   })
 
-  it('skips transcript heuristic when disableGeneHeuristic is true', () => {
+  it('skips transcript heuristic when geneHeuristic is false', () => {
     const result = featureData({
       ...makeTranscriptLikeInput(),
-      disableGeneHeuristic: true,
+      geneHeuristic: false,
     })
     expect(result.type).toBeUndefined()
     const types = result.subfeatures?.map(s => s.type)
@@ -330,7 +330,7 @@ describe('featureData', () => {
     expect(result.geneName2).toBe('EDEN')
   })
 
-  it('preserves extra fields through the plain-blocks path (disableGeneHeuristic)', () => {
+  it('preserves extra fields through the plain-blocks path (geneHeuristic off)', () => {
     const result = featureData({
       splitLine: [
         'chr1',
@@ -353,7 +353,7 @@ describe('featureData', () => {
       uniqueId: 'test-2',
       scoreColumn: '',
       ...withNames(bigGenePredNames),
-      disableGeneHeuristic: true,
+      geneHeuristic: false,
     })
     expect(result.geneName2).toBe('EDEN')
   })

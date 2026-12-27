@@ -165,7 +165,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `featureHeight` | moved to `pileup.mark.height` |
 | `maxHeight` | moved to `pileup.maxLayoutHeight` |
 | `hideSmallIndels` | ignored |
-| `hideMismatches` | moved to `pileup.mismatches.show` |
+| `hideMismatches` | moved to a current slot |
 | `mismatchAlpha` | moved to `pileup.mismatches.encoding.opacity.field`, `pileup.mismatches.encoding.opacity.value` |
 | `hideLargeIndels` | ignored |
 | `minSubfeatureWidth` | ignored |

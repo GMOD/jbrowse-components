@@ -390,7 +390,7 @@ bigDataUrl tandemDups.bb
     assemblyName: 'volvox',
   })
   expect(tracks[0]).toMatchObject({
-    adapter: { disableGeneHeuristic: true },
+    adapter: { geneHeuristic: { enabled: false } },
   })
 })
 

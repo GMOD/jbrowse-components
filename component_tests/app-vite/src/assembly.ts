@@ -8,7 +8,7 @@ const assembly = {
       date: '2020-08-20',
     },
     formatAbout: {
-      hideUris: true,
+      uris: { show: false },
       config: "jexl:{extraField:'important data'}",
     },
     adapter: {

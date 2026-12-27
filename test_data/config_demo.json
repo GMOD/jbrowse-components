@@ -5261,7 +5261,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
+        "geneHeuristic": { "enabled": false },
         "bedGzLocation": {
           "uri": "https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.hapibd.bed.gz",
           "locationType": "UriLocation"

@@ -91,5 +91,5 @@
       }
     ]
   },
-  "configuration": { "disableAnalytics": true }
+  "configuration": { "analytics": { "enabled": false } }
 }

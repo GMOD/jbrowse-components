@@ -19,7 +19,7 @@ async function sessionNameFor(
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
       },
       sessionSource,
@@ -39,7 +39,7 @@ test('a default session gets the link’s sessionTracks', async () => {
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
         defaultSession: { name: 'Curated' },
       },
@@ -74,7 +74,7 @@ test('a hub link whose hub.txt cannot be read opens a session that says so', asy
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
       },
       sessionSource: {
@@ -113,7 +113,7 @@ test('a runtime plugin whose install() throws is reported on the session', async
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
       },
       runtimePlugins: [
@@ -171,7 +171,7 @@ async function viewTypesFor(
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
         ...configSnapshot,
       },
@@ -193,7 +193,7 @@ test('only a link with view params navigates the default view', async () => {
         configSnapshot: {
           configuration: {
             rpc: { defaultDriver: 'MainThreadRpcDriver' },
-            disableAnalytics: true,
+            analytics: { enabled: false },
           },
           assemblies: [volvoxAssembly],
           defaultSession: {
@@ -236,7 +236,7 @@ test('a copy of a saved session opens with its notice', async () => {
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
       },
       sessionSource: {
@@ -262,7 +262,7 @@ test('an extending link says when the default session has no view to navigate', 
       configSnapshot: {
         configuration: {
           rpc: { defaultDriver: 'MainThreadRpcDriver' },
-          disableAnalytics: true,
+          analytics: { enabled: false },
         },
         assemblies: [volvoxAssembly],
         defaultSession: {

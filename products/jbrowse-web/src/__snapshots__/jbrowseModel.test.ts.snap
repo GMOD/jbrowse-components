@@ -436,7 +436,9 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "itemRgb",
           "sample",
         ],
-        "disableGeneHeuristic": true,
+        "geneHeuristic": {
+          "enabled": false,
+        },
         "index": {
           "location": {
             "locationType": "UriLocation",
@@ -498,7 +500,9 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "rgb",
           "sample",
         ],
-        "disableGeneHeuristic": true,
+        "geneHeuristic": {
+          "enabled": false,
+        },
         "index": {
           "location": {
             "locationType": "UriLocation",
@@ -1052,7 +1056,9 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
         "Variants",
       ],
       "formatAbout": {
-        "hideUris": true,
+        "uris": {
+          "show": false,
+        },
       },
       "name": "volvox 1000genomes vcf",
       "trackId": "volvox_test_vcf",

@@ -899,6 +899,7 @@
         "FormatDetailsConfigSchemaFactory",
         "HierarchicalConfigSchemaFactory",
         "PreferencesConfigSchemaFactory",
+        "analyticsConfigSchema",
         "applyConfSettings",
         "applyRetiredSpellings",
         "bamIndexFields",
