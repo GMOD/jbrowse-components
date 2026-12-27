@@ -447,9 +447,7 @@ test('makeSimpleAltString - ref/alt under threshold consistently shown as bases'
 })
 
 test('makeSimpleAltString - long ref shown as bp count on both sides', () => {
-  expect(altString('0/1', 'ACGTACGTACGT', ['T'])).toEqual(
-    'ref(12bp)/12bp -> T',
-  )
+  expect(altString('0/1', 'ACGTACGTACGT', ['T'])).toEqual('ref(12bp)/12bp -> T')
 })
 
 test('makeSimpleAltString - two ALTs of one length are told apart', () => {
@@ -461,9 +459,7 @@ test('makeSimpleAltString - two ALTs of one length are told apart', () => {
 })
 
 test('makeSimpleAltString - ref 10+ chars shown as bp count', () => {
-  expect(altString('0/0', 'ACGTACGTAC', [])).toEqual(
-    'ref(10bp)/ref(10bp)',
-  )
+  expect(altString('0/0', 'ACGTACGTAC', [])).toEqual('ref(10bp)/ref(10bp)')
 })
 
 test('a record with a sequence ALT beside a symbolic one spans its REF', () => {
