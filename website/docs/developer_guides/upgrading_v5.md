@@ -267,14 +267,13 @@ register.
 | Removed | Use instead |
 | --- | --- |
 | `CoreRender`, `ComparativeRender` | none; the display draws |
-| `CoreGetFeatureDetails` | none |
+| `CoreGetFeatureDetails`, `MultiVariantGetFeatureDetails` | `GetBasicFeatureDetails`, or `fetchAdapterRecordById` from `@jbrowse/core/util` in a display: one record by id, looked up in the `region` you pass |
 | `CoreGetFeatureDensityStats` | none; the density estimate is gone |
 | `WiggleGetGlobalQuantitativeStats`, `WiggleGetMultiRegionQuantitativeStats` | `RenderMultiWiggleData` returns the score arrays of each region, and the display computes the domain from them |
 | `MultiWiggleGetSources` | `RenderMultiWiggleData`, whose payload lists the sources of each region |
 | `MultiVariantGetSources` | `MultiSampleVariantGetSources` |
 | `MultiVariantGetGenotypeMatrix`, `MultiWiggleGetScoreMatrix` | none; both fed the cluster dialog's R script, which is gone |
 | `MultiVariantClusterGenotypeMatrix` | `MultiSampleVariantClusterGenotypeMatrix` |
-| `MultiVariantGetFeatureDetails` | `MultiSampleVariantGetCellData` |
 | `MultiVariantGetSimplifiedFeatures`, `PileupGetVisibleModifications` | none |
 | `RenderLinearReadArcsDisplay`, `RenderLinearReadCloudDisplay` | none; `LinearAlignmentsDisplay` draws both |
 | `BreakpointGetFeatures` | each panel display's `junctionRecords` |
