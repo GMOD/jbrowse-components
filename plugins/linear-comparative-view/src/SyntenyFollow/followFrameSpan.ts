@@ -5,6 +5,7 @@ import { interpolateFollowSpan } from './interpolateFollowSpan.ts'
 import { windowInsideFeat } from './windowInsideFeat.ts'
 
 import type {
+  DrawnRows,
   FeatPos,
   SyntenyFeatureData,
 } from '../LinearSyntenyDisplay/model.ts'
@@ -28,6 +29,7 @@ export function followFrameSpan({
   window,
   toMate,
   mateAssembly,
+  drawn,
   transform,
   map,
   incumbent,
@@ -37,6 +39,7 @@ export function followFrameSpan({
   window: FollowWindow
   toMate: boolean
   mateAssembly?: string
+  drawn?: DrawnRows
   transform?: FollowTransform
   map?: SyntenyCigarMapResult
   incumbent?: ResolvedSpan
@@ -47,6 +50,7 @@ export function followFrameSpan({
       window,
       toMate,
       mateAssembly,
+      drawn,
       incumbent,
     })?.span
   }

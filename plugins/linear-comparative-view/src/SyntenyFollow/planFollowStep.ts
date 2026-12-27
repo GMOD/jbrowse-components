@@ -69,6 +69,7 @@ export function planFollowStep({
       window,
       toMate,
       mateAssembly,
+      drawn: display.drawnRows,
       incumbentId,
     })
     if (!candidate) {
@@ -100,6 +101,7 @@ export function planFollowStep({
         window,
         toMate,
         mateAssembly,
+        drawn: display.drawnRows,
         incumbent: held?.placed,
       })
   return {

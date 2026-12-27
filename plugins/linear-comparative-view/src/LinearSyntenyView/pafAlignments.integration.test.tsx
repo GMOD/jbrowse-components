@@ -4,6 +4,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { when } from 'mobx'
 
+import { getFeatureAtIndex } from '../LinearSyntenyDisplay/model.ts'
 import { syntenyWidgetFeature } from '../LinearSyntenyDisplay/syntenyWidgetFeature.ts'
 import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
 import LinkToSyntenyView from '../SyntenyFeatureDetail/LinkToSyntenyView.tsx'
@@ -200,3 +201,30 @@ test('with the off-screen marks off, the follow still leads from the lower row',
   })
   expect(view.followReport.unaligned).toBe(false)
 }, 30000)
+
+test.each(['Hide this feature', 'a filter'])(
+  'Follow lines a row up on a ribbon that %s left drawn',
+  async how => {
+    const { view, upper, lower, display } = await openPaf({
+      a: { a1: 100000 },
+      b: { b1: 100000, b2: 100000 },
+      rows: [
+        // the wider of the two, at 50% identity
+        row('a1', 100000, 0, 90000, '+', 'b1', 100000, 0, 90000, 45e3, 9e4, 60),
+        row('a1', 100000, 0, 80000, '+', 'b2', 100000, 0, 80000, 8e4, 8e4, 60),
+      ],
+    })
+    if (how === 'a filter') {
+      view.setFilter([{ field: 'identity', gte: 0.9 }])
+    } else {
+      const wide = [...display.featureData!.ends].indexOf(90000)
+      display.hideFeature(getFeatureAtIndex(display.featureData!, wide))
+    }
+    view.setNavigation({ follow: true, anchor: 0 })
+    upper.navTo({ refName: 'a1', start: 20000, end: 22000 })
+    await when(() => shownLoci(lower).join() === 'b2:20000-22000', {
+      timeout: 20000,
+    })
+  },
+  30000,
+)

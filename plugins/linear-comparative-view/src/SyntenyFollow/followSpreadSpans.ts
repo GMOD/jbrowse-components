@@ -37,6 +37,7 @@ export function followSpreadSpans({
         windows,
         toMate,
         mateAssembly,
+        drawn: display.drawnRows,
         incumbentTargets,
       }).entries()) {
         if (span) {

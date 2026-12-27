@@ -3,7 +3,10 @@ import { unnamedNameId } from '@jbrowse/synteny-core'
 import { preferIncumbent, voteEvidence } from '../syntenyHysteresis.ts'
 import { followAxes } from './followAxes.ts'
 
-import type { SyntenyFeatureData } from '../LinearSyntenyDisplay/model.ts'
+import type {
+  DrawnRows,
+  SyntenyFeatureData,
+} from '../LinearSyntenyDisplay/model.ts'
 import type { ResolvedSpan } from '../LinearSyntenyRPC/resolveAlignmentSpan.ts'
 import type { FollowWindow } from './followAnchorWindow.ts'
 
@@ -174,12 +177,14 @@ function scan({
   windows,
   toMate,
   mateAssembly,
+  drawn,
   binned,
 }: {
   data: SyntenyFeatureData
   windows: FollowWindow[]
   toMate: boolean
   mateAssembly?: string
+  drawn?: DrawnRows
   // false puts each target's blocks in one bin, for an answer through the
   // whole contig
   binned: boolean
@@ -212,7 +217,8 @@ function scan({
     if (
       w < 0 ||
       (mateAssemblyId !== undefined &&
-        mateAssemblyNameIds[i] !== mateAssemblyId)
+        mateAssemblyNameIds[i] !== mateAssemblyId) ||
+      (drawn && !drawn(i))
     ) {
       continue
     }
@@ -400,12 +406,14 @@ export function followWindowsMapping({
   windows,
   toMate,
   mateAssembly,
+  drawn,
   incumbentTargets,
 }: {
   data: SyntenyFeatureData
   windows: FollowWindow[]
   toMate: boolean
   mateAssembly?: string
+  drawn?: DrawnRows
   // per window, the contig it last mapped to
   incumbentTargets?: readonly (string | undefined)[]
 }): (ResolvedSpan | undefined)[] {
@@ -414,6 +422,7 @@ export function followWindowsMapping({
     windows,
     toMate,
     mateAssembly,
+    drawn,
     binned: false,
   }).map((targets, w) => {
     const target = chooseTarget(targets, incumbentTargets?.[w])
@@ -442,12 +451,14 @@ export function followWindowMapping({
   window,
   toMate,
   mateAssembly,
+  drawn,
   incumbent,
 }: {
   data: SyntenyFeatureData
   window: FollowWindow
   toMate: boolean
   mateAssembly?: string
+  drawn?: DrawnRows
   // where the row was last placed
   incumbent?: ResolvedSpan
 }): FollowEnvelope | undefined {
@@ -456,6 +467,7 @@ export function followWindowMapping({
     windows: [window],
     toMate,
     mateAssembly,
+    drawn,
     binned: true,
   })
   const target = chooseTarget(targets, incumbent?.refName)

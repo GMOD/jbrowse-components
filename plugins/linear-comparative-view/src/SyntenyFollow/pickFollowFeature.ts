@@ -1,7 +1,10 @@
 import { preferIncumbent } from '../syntenyHysteresis.ts'
 import { followAxes } from './followAxes.ts'
 
-import type { SyntenyFeatureData } from '../LinearSyntenyDisplay/model.ts'
+import type {
+  DrawnRows,
+  SyntenyFeatureData,
+} from '../LinearSyntenyDisplay/model.ts'
 import type { FollowWindow } from './followAnchorWindow.ts'
 
 export interface FollowCandidate {
@@ -19,12 +22,14 @@ export function pickFollowFeature({
   window,
   toMate,
   mateAssembly,
+  drawn,
   incumbentId,
 }: {
   data: SyntenyFeatureData
   window: FollowWindow
   toMate: boolean
   mateAssembly?: string
+  drawn?: DrawnRows
   incumbentId?: string
 }): FollowCandidate | undefined {
   const {
@@ -43,8 +48,9 @@ export function pickFollowFeature({
       continue
     }
     if (
-      mateAssemblyId !== undefined &&
-      mateAssemblyNameIds[i] !== mateAssemblyId
+      (mateAssemblyId !== undefined &&
+        mateAssemblyNameIds[i] !== mateAssemblyId) ||
+      (drawn && !drawn(i))
     ) {
       continue
     }

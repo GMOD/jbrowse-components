@@ -624,6 +624,7 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
             window,
             toMate,
             mateAssembly,
+            drawn: pick.display.drawnRows,
             transform: pick.transform,
             // at the tier drawn now, which a refetch since the settle moves
             map: sameBlock(state.map, {

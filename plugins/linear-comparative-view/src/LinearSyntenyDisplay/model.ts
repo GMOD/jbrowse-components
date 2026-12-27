@@ -20,6 +20,7 @@ import {
   coarseWalkIsApproximate,
   cappedMeanWidthPx,
   comparativeDisplayPhase,
+  comparativeFilter,
   featureAttributes,
   getCoarseBpPerPxThreshold,
   fetchWindowSignature,
@@ -112,6 +113,9 @@ export interface SyntenyFeatureData extends SyntenyFeatureLanes {
   // or on a v2 PIF, whose tiers share ids, finds the other tier's CIGAR
   lodTier: LodTier
 }
+
+/** Whether the ribbon of a payload's feature index is drawn */
+export type DrawnRows = (featureIdx: number) => boolean
 
 export interface FeatPos {
   id: string
@@ -711,6 +715,26 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get hiddenFeatureIdx(): ReadonlySet<number> {
         return featuresMatchingKeys(self.featureData, self.hiddenFeatureKeys)
+      },
+      /**
+       * #getter
+       * The alignments whose ribbons the view's `filter` and "Hide this
+       * feature" leave drawn, which are the ones the follow places a row by.
+       * Undefined while neither takes any out
+       */
+      get drawnRows(): DrawnRows | undefined {
+        const { featureData } = self
+        const hidden = this.hiddenFeatureIdx
+        const passes =
+          featureData &&
+          comparativeFilter(
+            this.view.predicates,
+            featureData,
+            this.filterExtras,
+          )
+        return passes || hidden.size > 0
+          ? i => !hidden.has(i) && (!passes || passes(i))
+          : undefined
       },
       /**
        * #getter
