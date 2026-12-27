@@ -4,6 +4,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { RenderLifecycleMixin } from '@jbrowse/render-core/RenderLifecycleMixin'
 import { regionDataMap } from '@jbrowse/render-core/regionDataMap'
 import { buildRenderBlocks } from '@jbrowse/render-core/renderBlock'
+import { runInAction } from 'mobx'
 
 import FetchMixin from './FetchMixin.ts'
 import RegionTooLargeMixin from './RegionTooLargeMixin.ts'
@@ -578,13 +579,6 @@ export default function MultiRegionDisplayMixin() {
             const issued = new Map(
               needed.map(n => [n.displayedRegionIndex, n.region]),
             )
-            self.evictRegionStore(
-              new Set(
-                self.host.bufferedVisibleRegions.map(
-                  b => b.displayedRegionIndex,
-                ),
-              ),
-            )
             await self.runFetch(async ctx => {
               let committed = 0
               await work({
@@ -597,12 +591,24 @@ export default function MultiRegionDisplayMixin() {
                     checks.unknownRegion(displayedRegionIndex, issued.keys())
                   } else if (!ctx.isStale()) {
                     committed++
-                    self.setLoadedRegion(
-                      displayedRegionIndex,
-                      region,
-                      payload,
-                      fetchInputs,
-                    )
+                    // one transaction, so a display lays out once; and here
+                    // rather than at issue, so a setting changed back before
+                    // anything lands finds the off-screen regions still valid
+                    runInAction(() => {
+                      self.setLoadedRegion(
+                        displayedRegionIndex,
+                        region,
+                        payload,
+                        fetchInputs,
+                      )
+                      self.evictRegionStore(
+                        new Set(
+                          self.host.bufferedVisibleRegions.map(
+                            b => b.displayedRegionIndex,
+                          ),
+                        ),
+                      )
+                    })
                   }
                 },
               })

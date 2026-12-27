@@ -21,7 +21,7 @@ blanked labels and glyphs for about 300 ms plus the RPC. It was defended as
   fetch; every held region then fails `isCacheValid` on its `fetchInputs`. The
   ones on screen are refetched, each drawing under the `staleSettingsDrawn`
   scrim until its own lands.
-- **A held region off screen is dropped as that refetch starts**
+- **A held region off screen is dropped as the refetch's first region lands**
   (`evictRegionStore`), since nothing refetches it there and a display lays out
   every region it holds: a facet turned off left the old sections standing,
   empty, over the new reads. Scrolled back to, it loads as a region never

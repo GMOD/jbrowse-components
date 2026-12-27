@@ -1,4 +1,5 @@
 import { MAX_STORED_REGIONS } from '@jbrowse/display-kit/MultiRegionDisplayMixin'
+import { waitFor } from '@testing-library/react'
 
 import { createPerRegionTestEnvironment } from './testEnv.ts'
 
@@ -121,6 +122,24 @@ it('a settings refetch drops the off-screen regions it does not replace', async 
   expect([...display.loadedData]).toEqual([[0, 'refetched']])
 })
 
+it('a setting changed back before its refetch lands keeps the off-screen regions', async () => {
+  const { display, track, control } = setup()
+  await quiet(display)
+  display.setLoadedRegion(7, region, 'off-screen')
+
+  control.fetchDelayMs = 5000
+  track.configuration.adapter.setSlot('flavor', 'b')
+  await waitFor(() => {
+    expect(display.isLoading).toBe(true)
+  })
+  expect(display.fetchLog).toHaveLength(2)
+  track.configuration.adapter.setSlot('flavor', 'a')
+  await quiet(display)
+
+  expect(display.loadedRegions.has(7)).toBe(true)
+  expect(display.isCacheValid(7)).toBe(true)
+})
+
 // The store is keyed by `displayedRegionIndex`, so its natural size is the
 // assembly's contig count — no bound worth the name on a fragmented one. Canvas
 // hand-rolled a prune to the buffered viewport; this is the one rule for
@@ -163,11 +182,13 @@ describe('the store is bounded', () => {
       display.setLoadedRegion(i, region, `off-screen-${i}`)
     }
 
+    // not `reload()`, which empties the store whatever the bound does
     control.payloadTag = 'refetched'
-    display.reload()
+    display.setFetchKey('b')
     expect(await quiet(display)).toBeGreaterThan(1)
 
-    expect(display.loadedRegions.size).toBeLessThanOrEqual(MAX_STORED_REGIONS)
+    expect(display.loadedData.get(0)).toBe('refetched')
+    expect(display.loadedRegions.size).toBe(MAX_STORED_REGIONS)
   })
 })
 

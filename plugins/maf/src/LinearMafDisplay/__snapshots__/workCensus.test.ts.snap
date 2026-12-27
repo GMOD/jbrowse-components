@@ -5,7 +5,7 @@ exports[`what each row step recomputes 1`] = `
 second region arrival     arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  Maf:placedRows 1
 pan, no arrival           arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  ClearBlockingStateOnViewportChange 1, FetchVisibleRegions 1
 drag reorder              arrange 1 (4 rows)  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  Maf:placedRows 1
-focus                     arrange 0  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  FetchVisibleRegions 2, Maf:placedRows 2, SettingsInvalidate 1
+focus                     arrange 0  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  FetchVisibleRegions 2, Maf:placedRows 1, SettingsInvalidate 1
 relabel                   arrange 1 (4 rows)  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  -
 recolor                   arrange 1 (4 rows)  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 1  resolvedRowColors 1  -
 cluster run lands a tree  arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  -
