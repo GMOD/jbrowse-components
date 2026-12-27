@@ -8,15 +8,28 @@ import type {
   VariantSampleGridRow,
 } from './types.ts'
 
-function countAlleles(gt: string, resolve: (allele: string) => string) {
+// Counts are keyed on the GT index, never on the label: a long allele's label is
+// only its length, so two ALTs can share one.
+function countAlleles(gt: string, label: (allele: string) => string) {
   const counts: Record<string, number> = {}
   for (const allele of gt.split(GENOTYPE_SPLITTER)) {
-    const key = resolve(allele)
-    counts[key] = (counts[key] ?? 0) + 1
+    counts[allele] = (counts[allele] ?? 0) + 1
   }
   return Object.entries(counts)
-    .map(([key, val]) => `${key}:${val}`)
+    .map(([allele, val]) => `${label(allele)}:${val}`)
     .join(';')
+}
+
+// Labels an allele by its GT index, adding the index where another ALT of the
+// site has the same label
+function makeAlleleLabeler(REF: string, ALT: string[]) {
+  const altLabels = ALT.map((_, i) => resolveAllele(`${i + 1}`, REF, ALT))
+  return (allele: string) => {
+    const label = resolveAllele(allele, REF, ALT)
+    return altLabels.filter(l => l === label).length > 1
+      ? `${label} (ALT ${allele})`
+      : label
+  }
 }
 
 // Build one grid row from a sample's FORMAT fields. Guarantees string `GT` and
@@ -30,6 +43,7 @@ function makeSampleGridRow(
   fields: InfoFields,
   REF: string,
   ALT: string[],
+  label: (allele: string) => string,
   useCounts: boolean,
 ): VariantSampleGridRow {
   const gt = fields.GT?.[0]
@@ -44,7 +58,7 @@ function makeSampleGridRow(
       : '',
     genotype: gtStr
       ? useCounts
-        ? countAlleles(gtStr, allele => resolveAllele(allele, REF, ALT))
+        ? countAlleles(gtStr, label)
         : makeSimpleAltString(gtStr, REF, ALT)
       : '',
   }
@@ -62,8 +76,9 @@ export function getSampleGridRows(
   ALT: string[],
   useCounts = false,
 ): VariantSampleGridRow[] {
+  const label = makeAlleleLabeler(REF, ALT)
   return Object.entries(samples).map(([sample, fields]) =>
-    makeSampleGridRow(sample, fields, REF, ALT, useCounts),
+    makeSampleGridRow(sample, fields, REF, ALT, label, useCounts),
   )
 }
 
@@ -84,19 +99,19 @@ export function getAlleleFrequencies(
     if (gt) {
       for (const allele of `${gt}`.split(GENOTYPE_SPLITTER)) {
         if (allele && allele !== '.') {
-          const key = resolveAllele(allele, REF, ALT)
-          counts[key] = (counts[key] ?? 0) + 1
+          counts[allele] = (counts[allele] ?? 0) + 1
           total++
         }
       }
     }
   }
+  const label = makeAlleleLabeler(REF, ALT)
   return total === 0
     ? []
     : Object.entries(counts)
         .map(([allele, count]) => ({
           id: allele,
-          allele,
+          allele: label(allele),
           count,
           frequency: `${((count / total) * 100).toPrecision(3)}%`,
         }))

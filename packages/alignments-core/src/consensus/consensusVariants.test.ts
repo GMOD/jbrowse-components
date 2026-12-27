@@ -105,6 +105,25 @@ describe('computeConsensusVariants', () => {
     ])
   })
 
+  test('an insertion directly before a deletion shares its record', () => {
+    const reads = times(5, {
+      start: 0,
+      end: 5,
+      ins: [{ afterPos: 0, bases: 'TT' }],
+      dels: [{ pos: 1, len: 2 }],
+    })
+    expect(variants('ACGTA', reads)).toEqual([
+      { pos: 0, ref: 'ACG', alt: 'ATT', depth: 5, af: 1, type: 'delins' },
+    ])
+    const mismatched = reads.map(r => ({
+      ...r,
+      mismatches: [{ pos: 0, base: 'C' }],
+    }))
+    expect(variants('ACGTA', mismatched)).toEqual([
+      { pos: 0, ref: 'ACG', alt: 'CTT', depth: 5, af: 1, type: 'delins' },
+    ])
+  })
+
   test('N (no-call) positions are not variants', () => {
     const reads = [
       ...times(5, { start: 0, end: 1, mismatches: [{ pos: 0, base: 'G' }] }),

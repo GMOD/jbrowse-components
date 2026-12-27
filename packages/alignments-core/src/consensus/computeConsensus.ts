@@ -173,6 +173,9 @@ export function buildConsensusTally(
       covDiff[e]!--
     }
 
+    // A CIGAR can write one insertion as several I ops with padding between
+    // them (1I2P2I), and the read still votes once
+    let lastInsertion = -1
     feature.forEachMismatch((type, start, len, base) => {
       const gpos = fStart + start
       if (type === MISMATCH_TYPE) {
@@ -209,7 +212,12 @@ export function buildConsensusTally(
             arr = []
             insertionAfter.set(p, arr)
           }
-          arr.push(base)
+          if (p === lastInsertion) {
+            arr[arr.length - 1] += base
+          } else {
+            arr.push(base)
+          }
+          lastInsertion = p
         }
       }
     })

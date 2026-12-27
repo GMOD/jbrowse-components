@@ -55,9 +55,29 @@ test('an invalid regex surfaces an error but keeps the rows', () => {
 test('allele frequencies count called alleles, excluding missing', () => {
   // HG001 0/1, HG002 1/1, HG003 ./. -> ref x1, T x3, missing excluded
   expect(getAlleleFrequencies(samples, 'A', ['T'])).toEqual([
-    { id: 'T', allele: 'T', count: 3, frequency: '75.0%' },
-    { id: 'ref(A)', allele: 'ref(A)', count: 1, frequency: '25.0%' },
+    { id: '1', allele: 'T', count: 3, frequency: '75.0%' },
+    { id: '0', allele: 'ref(A)', count: 1, frequency: '25.0%' },
   ])
+})
+
+test('two ALTs of one length are counted apart', () => {
+  const ALT = [`A${'CAG'.repeat(5)}`, `A${'CAA'.repeat(5)}`]
+  const calls = {
+    a: { GT: ['1/1'] },
+    b: { GT: ['1/2'] },
+    c: { GT: ['0/2'] },
+    d: { GT: ['0/0'] },
+  }
+  expect(
+    getAlleleFrequencies(calls, 'A', ALT).map(r => [r.allele, r.count]),
+  ).toEqual([
+    ['ref(A)', 3],
+    ['A -> 16bp (ALT 1)', 3],
+    ['A -> 16bp (ALT 2)', 2],
+  ])
+  expect(getSampleGridRows(calls, 'A', ALT, true)[1]!.genotype).toBe(
+    'A -> 16bp (ALT 1):1;A -> 16bp (ALT 2):1',
+  )
 })
 
 test('allele frequencies are empty when no sample has a GT call', () => {

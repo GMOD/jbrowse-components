@@ -147,6 +147,18 @@ describe('computeConsensus', () => {
     expect(run('ACG', reads)).toBe('ATTCG')
   })
 
+  test('an insertion split by padding is one vote per read', () => {
+    const reads = times(3, {
+      start: 0,
+      end: 4,
+      ins: [
+        { afterPos: 1, bases: 'G' },
+        { afterPos: 1, bases: 'CA' },
+      ],
+    })
+    expect(run('ACGT', reads)).toBe('ACGCAGT')
+  })
+
   test('minority insertion is dropped', () => {
     const reads = [
       { start: 0, end: 3, ins: [{ afterPos: 0, bases: 'TT' }] },
