@@ -132,7 +132,6 @@ export async function getLDMatrixFromPlink({
     adapterConfig: Record<string, unknown>
     signal?: AbortSignal
     sessionId: string
-    headers?: Record<string, string>
     regions: Region[]
     field?: LDMetric
   }

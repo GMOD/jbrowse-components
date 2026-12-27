@@ -100,7 +100,6 @@ export interface RpcRegistry {
       adapterConfig: Record<string, unknown>
       regions: RegionLike[]
       scope: ByteEstimateScope
-      headers?: Record<string, string>
     }
     return: number | undefined
   }

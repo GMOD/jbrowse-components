@@ -19,16 +19,12 @@ export function getVariantSourcesAutorun(
 ) {
   // The shared prerequisite-read declaration, which owns the adapter-config
   // trigger and key, the minimized gate, the lent status window and the reason
-  // there is no `contract` here. What the skeleton under it brings is
-  // load-bearing for this one in particular: `getSources` has no index to
-  // consult and scans every feature in every region, so the latest-wins
-  // rotation, the currency-guarded error rule and the retired status slot are
-  // all doing work.
+  // there is no `contract` here.
   installPrerequisiteFetch(self, {
     report: { statusWindow: self.statusWindow },
     // The view-measured term this read has carried since it was hand-rolled.
     // It reads no view geometry itself, so nothing here throws before init —
-    // the gate is what keeps a full-file scan from starting ahead of the
+    // the gate is what keeps the header read from starting ahead of the
     // display's own first fetch.
     gate: () => containingLgv(self).initialized,
     run: (adapterConfig, ctx) =>

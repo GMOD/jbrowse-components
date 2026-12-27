@@ -8,7 +8,6 @@ import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 interface BaseVariantRpcArgs {
   adapterConfig: Record<string, unknown>
-  headers?: Record<string, string>
   regions: Region[]
   bpPerPx?: number
   // the display filter's site fields, `minorAlleleFrequency` and
@@ -65,7 +64,7 @@ export interface GetCellDataArgs extends BaseVariantRpcArgs, GatedFetchArgs {
 
 export interface MultiSampleVariantGetSourcesArgs {
   adapterConfig: Record<string, unknown>
-  headers?: Record<string, string>
+  // Where an adapter with only the base class's `getSources` looks for samples.
+  // The display sends none, so it lists none from such an adapter.
   regions?: Region[]
-  bpPerPx?: number
 }
