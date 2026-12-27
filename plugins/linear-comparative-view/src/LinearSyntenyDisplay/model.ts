@@ -35,7 +35,6 @@ import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMate
 import { computePresentCigarKinds } from '../LinearSyntenyRPC/presentCigarKinds.ts'
 import { bandHeightBucket } from '../LinearSyntenyRPC/tileMerge.ts'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
-import { followDirection } from '../SyntenyFollow/followDirection.ts'
 import {
   getCigarOpsAt,
   getHoveredStretch,
@@ -636,16 +635,13 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       /**
        * #getter
        * Whether the fetch asks for the lower row's window as well as the upper
-       * one's: for the off-screen marks, and for the follow while it leads from
-       * the lower row, whose alignments the upper row's window can miss
+       * one's: for the off-screen marks, and for the follow, which reads the
+       * lower row's alignments while that row leads. Not only while it leads,
+       * so changing the anchor refetches nothing
        */
       get lowerRowQueried() {
-        const { offscreenDrawn, followSynteny, followAnchorIndex } = this.view
-        return (
-          offscreenDrawn ||
-          (followSynteny &&
-            !followDirection(this.level, followAnchorIndex).toMate)
-        )
+        const { offscreenDrawn, followSynteny } = this.view
+        return offscreenDrawn || followSynteny
       },
       /**
        * #getter
