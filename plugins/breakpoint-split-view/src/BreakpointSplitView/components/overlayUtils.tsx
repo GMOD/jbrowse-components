@@ -6,6 +6,7 @@ import {
   bezierConnectorPath,
   canonicalizeViewRefName,
   fetchAdapterRecord,
+  fetchAdapterRecordById,
   getContainingTrack,
   getContainingView,
   getSession,
@@ -19,7 +20,6 @@ import {
 } from '@jbrowse/core/util'
 import { createAdapterMetadataFetch } from '@jbrowse/core/util/adapterMetadata'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
-import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { observer } from 'mobx-react'
 
 import { readIdOf } from '../readChains.ts'
@@ -46,31 +46,25 @@ export interface OverlayProps {
 // The record over its whole span, for when the adapter answers no record with
 // its id over its first base: the curve holds only the record's id, span and
 // ends, and a widget on those alone shows no ALT or INFO.
-async function recordOverSpan(
+function recordOverSpan(
   display: OverlayDisplay,
   { id, refName, start, end }: JunctionRecord,
   handles: RpcHandles,
 ) {
   const assemblyName = viewAssemblyNameFor(display)
-  const features = assemblyName
-    ? await getSession(display).rpcManager.call(
-        getRpcSessionId(display),
-        'CoreGetFeatures',
+  return assemblyName
+    ? fetchAdapterRecordById(
+        display,
+        id,
         {
-          ...handles,
-          adapterConfig: display.adapterConfig,
-          regions: [
-            {
-              assemblyName,
-              refName: canonicalizeViewRefName(display, refName),
-              start,
-              end: Math.max(end, start + 1),
-            },
-          ],
+          assemblyName,
+          refName: canonicalizeViewRefName(display, refName),
+          start,
+          end: Math.max(end, start + 1),
         },
+        handles,
       )
-    : []
-  return features.find(f => f.id() === id)
+    : undefined
 }
 
 // Opened from the row's display, whichever display draws the row, on the

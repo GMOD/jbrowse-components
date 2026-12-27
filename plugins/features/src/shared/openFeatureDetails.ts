@@ -17,9 +17,8 @@ export interface FeatureDetailsHost extends IStateTreeNode {
 }
 
 /**
- * A factory called once per display inside an `.actions` closure, because the
- * header-metadata memo it holds has to outlive the click. The last click wins:
- * a second aborts the first and drops what it answers.
+ * Opens the details panel on what a click's read answers, the header's field
+ * descriptions beside it. The last click wins: a second aborts the first.
  */
 export function createFeatureDetailsOpener(self: FeatureDetailsHost) {
   const fetchMetadata = createAdapterMetadataFetch(self)
