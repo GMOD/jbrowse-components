@@ -240,11 +240,13 @@ export async function diagonalizeRegions(
   let regionsReversed = 0
 
   for (const { refName, shouldReverse } of queryOrdering) {
-    for (const region of regionsByName.get(refName) ?? []) {
+    const slices = regionsByName.get(refName) ?? []
+    const flipped = slices.filter(r => !!r.reversed !== shouldReverse).length
+    regionsReversed += flipped
+    // a contig on show in several slices turns round as a whole
+    const ordered = flipped === slices.length ? slices.toReversed() : slices
+    for (const region of ordered) {
       newQueryRegions.push({ ...region, reversed: shouldReverse })
-      if (shouldReverse !== (region.reversed ?? false)) {
-        regionsReversed++
-      }
     }
   }
 

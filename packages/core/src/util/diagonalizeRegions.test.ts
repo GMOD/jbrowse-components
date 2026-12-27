@@ -145,6 +145,36 @@ describe('reversal decision', () => {
     expect(newRegions.find(r => r.refName === 'qFwd')?.reversed).toBe(false)
     expect(newRegions.find(r => r.refName === 'qRev')?.reversed).toBe(true)
   })
+
+  test('a contig on show in several slices turns round as a whole', async () => {
+    const slices = [0, 400, 900].map(start => ({
+      ...region('q', start + 100, 'asm'),
+      start,
+    }))
+    const reorder = (currentRegions: Region[]) =>
+      diagonalizeRegions(
+        [
+          aln({
+            ref: 'chr1',
+            query: 'q',
+            refStart: 0,
+            queryStart: 0,
+            length: 1000,
+            strand: -1,
+          }),
+        ],
+        [region('chr1', 1000, 'ref')],
+        currentRegions,
+      )
+    const once = await reorder(slices)
+    expect(once.newRegions.map(r => [r.start, r.reversed])).toEqual([
+      [900, true],
+      [400, true],
+      [0, true],
+    ])
+    const again = await reorder(once.newRegions)
+    expect(again.newRegions).toEqual(once.newRegions)
+  })
 })
 
 describe('reference axis handling', () => {
