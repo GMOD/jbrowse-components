@@ -83,7 +83,10 @@ export interface EditableJBrowseConfigModel extends JBrowseConfigModel {
   ): TrackConfigEntry | undefined
   updateTrackConf(conf: { trackId: string; [key: string]: unknown }): void
   deleteTrackConf(conf: AnyConfigurationModel | { trackId: string }): void
-  addAssemblyConf(conf: AnyConfiguration): BaseAssemblyConfigModel
+  addAssemblyConf(
+    conf: AnyConfiguration,
+    index?: number,
+  ): BaseAssemblyConfigModel
   removeAssemblyConf(assemblyName: string): void
   addPlugin(pluginDefinition: PluginDefinition): void
   removePlugin(pluginDefinition: PluginDefinition): void

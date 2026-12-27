@@ -4,15 +4,21 @@ import { AssembliesMixin } from './AssembliesMixin.ts'
 
 import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
 
-// the mixin reads an assembly's name and nothing else
-const assemblySchema = types.model('Assembly', {
+// what the mixin reads of an assembly
+const Assembly = types.model('Assembly', {
   name: types.identifier,
-}) as unknown as BaseAssemblyConfigSchema
+  aliases: types.array(types.string),
+  sequence: types.frozen({ trackId: '' }),
+})
+const assemblySchema = Assembly as unknown as BaseAssemblyConfigSchema
 
 function makeSession(adminMode: boolean) {
   const removeAssemblyConf = jest.fn()
+  const dereferenceTrack = jest.fn()
   const jbrowse = {
-    assemblies: [],
+    assemblies: types
+      .array(Assembly)
+      .create([{ name: 'volvox', sequence: { trackId: 'volvox_seq' } }]),
     removeAssemblyConf,
     addTrackConf: jest.fn(),
     updateTrackConf: jest.fn(),
@@ -26,12 +32,20 @@ function makeSession(adminMode: boolean) {
         get jbrowse() {
           return jbrowse
         },
+        get root() {
+          return {}
+        },
+        getReferring: (trackId: string) => [`shows ${trackId}`],
+        dereferenceTrack,
       })),
       AssembliesMixin(assemblySchema),
     )
     .create()
-  session.addSessionAssembly({ name: 'fromSpec' })
-  return { session, removeAssemblyConf }
+  session.addSessionAssembly({
+    name: 'fromSpec',
+    sequence: { trackId: 'spec_seq' },
+  })
+  return { session, removeAssemblyConf, dereferenceTrack }
 }
 
 test.each([true, false])(
@@ -48,6 +62,15 @@ test('an admin deleting a config assembly edits the config', () => {
   const { session, removeAssemblyConf } = makeSession(true)
   session.removeAssembly('volvox')
   expect(removeAssemblyConf).toHaveBeenCalledWith('volvox')
+})
+
+test.each([
+  ['fromSpec', 'spec_seq'],
+  ['volvox', 'volvox_seq'],
+])('deleting %s hides its sequence track first', (name, trackId) => {
+  const { session, dereferenceTrack } = makeSession(true)
+  session.removeAssembly(name)
+  expect(dereferenceTrack.mock.calls).toEqual([[trackId, [`shows ${trackId}`]]])
 })
 
 test('a non-admin cannot delete a config assembly', () => {

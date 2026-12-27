@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { editableConfig } from '@jbrowse/core/util'
-import { types } from '@jbrowse/mobx-state-tree'
+import { recordStep } from '@jbrowse/core/util/TimeTraveller'
+import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { asSession } from '@jbrowse/product-core'
 
 import { AssemblyManager } from '../AssemblyManager/index.ts'
@@ -11,6 +12,7 @@ import type {
   BaseAssemblyConfigSchema,
 } from '@jbrowse/core/assemblyManager'
 import type { AnyConfiguration } from '@jbrowse/core/configuration'
+import type { SessionWithReferenceManagement } from '@jbrowse/product-core'
 
 // the session this mixin is composed onto is the whole app session the manager
 // is declared over; the mixin's own `self` is only the slice composed so far
@@ -129,12 +131,38 @@ export function AssembliesMixin(
 
         /**
          * #action
+         * Its sequence track is hidden first: the track's config is the
+         * assembly's, so one left open would throw wherever it is read. One
+         * from the config goes as an undoable step, since the history
+         * snapshots the session alone.
          */
         removeAssembly(name: string) {
-          if (self.sessionAssemblies.some(a => a.name === name)) {
+          const session = self as typeof self & SessionWithReferenceManagement
+          const hideSequence = (trackId: string) => {
+            session.dereferenceTrack(trackId, session.getReferring(trackId))
+          }
+          const own = self.sessionAssemblies.find(a => a.name === name)
+          const { assemblies } = self.jbrowse
+          const conf = assemblies.find(a => a.name === name)
+          if (own) {
+            hideSequence(own.sequence.trackId)
             this.removeSessionAssembly(name)
-          } else if (self.adminMode) {
-            editableConfig(self).removeAssemblyConf(name)
+          } else if (conf && self.adminMode) {
+            const { trackId } = conf.sequence
+            const index = assemblies.indexOf(conf)
+            const snapshot = getSnapshot<AnyConfiguration>(conf)
+            recordStep(self.root, {
+              redo: () => {
+                hideSequence(trackId)
+                editableConfig(self).removeAssemblyConf(name)
+              },
+              undo: () => {
+                // one of that name may have been added since
+                if (!self.findAssemblyConf(name)) {
+                  editableConfig(self).addAssemblyConf(snapshot, index)
+                }
+              },
+            })
           }
         },
 

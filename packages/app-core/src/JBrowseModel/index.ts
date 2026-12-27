@@ -99,8 +99,10 @@ export function JBrowseModelF({
     .actions(self => ({
       /**
        * #action
+       * Appends, or inserts at `index`, which is how an undone delete puts an
+       * assembly back where it was.
        */
-      addAssemblyConf(conf: AnyConfiguration) {
+      addAssemblyConf(conf: AnyConfiguration, index?: number) {
         const { name } = conf
         if (!name) {
           throw new Error('Can\'t add assembly with no "name"')
@@ -112,8 +114,10 @@ export function JBrowseModelF({
             `Can't add assembly with name "${name}", an assembly with that name already exists`,
           )
         }
-        const length = self.assemblies.push(conf)
-        return self.assemblies[length - 1]!
+        const { length } = self.assemblies
+        const at = Math.min(index ?? length, length)
+        self.assemblies.splice(at, 0, conf)
+        return self.assemblies[at]!
       },
       /**
        * #action
