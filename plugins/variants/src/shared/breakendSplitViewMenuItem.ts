@@ -12,6 +12,7 @@ import {
   hasBreakpointSplitView,
   launchBreakpointSplitView,
   makeFindJunctionsNear,
+  placesBothEnds,
 } from '@jbrowse/sv-core'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 
@@ -46,7 +47,11 @@ export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
   feature: Feature,
 ): MenuItem[] {
-  return self.junctionRecords.some(record => record.id === feature.id()) &&
+  const junction = self.junctionRecords.find(r => r.id === feature.id())
+  const assemblyName = getAssemblyName(containingLgv(self))
+  return junction &&
+    assemblyName !== undefined &&
+    placesBothEnds(getSession(self), assemblyName, junction) &&
     hasBreakpointSplitView(self)
     ? [
         {

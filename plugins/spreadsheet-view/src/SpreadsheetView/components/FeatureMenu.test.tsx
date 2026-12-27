@@ -13,13 +13,21 @@ jest.mock('@jbrowse/sv-core', () => ({
   hasBreakpointSplitView: () => true,
 }))
 
+const session = {
+  assemblyManager: {
+    get: () => ({
+      isValidRefName: (refName: string) => refName.startsWith('chr'),
+    }),
+  },
+} as unknown as BreakpointSplitViewHost
+
 async function menuLabels(feature: SimpleFeatureSerialized) {
   const user = userEvent.setup()
   render(
     <FeatureMenu
       spreadsheetViewId="sheet"
       assemblyName="hg38"
-      session={{} as BreakpointSplitViewHost}
+      session={session}
       feature={feature}
       trackIds={[]}
       svEventFor={() => undefined}
@@ -41,6 +49,18 @@ test('a breakend row offers its breakends', async () => {
       ALT: ['C]chr5:900]'],
     }),
   ).toContain('Show both breakends')
+})
+
+test('a breakend row whose mate is on a contig the assembly lacks offers no breakends', async () => {
+  expect(
+    await menuLabels({
+      uniqueId: 'a',
+      refName: 'chr1',
+      start: 100,
+      end: 101,
+      ALT: ['C]hs37d5:900]'],
+    }),
+  ).toEqual(['Open in linear genome view'])
 })
 
 test('a plain interval row offers no breakends', async () => {

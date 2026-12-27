@@ -19,7 +19,13 @@ jest.mock('@jbrowse/plugin-linear-genome-view', () => ({
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
-  getSession: () => ({}),
+  getSession: () => ({
+    assemblyManager: {
+      get: () => ({
+        isValidRefName: (refName: string) => refName.startsWith('ctg'),
+      }),
+    },
+  }),
   getContainingTrack: () => ({ configuration: { trackId: 'calls' } }),
 }))
 
@@ -87,8 +93,8 @@ test('repeated launches from one view name the same split view to reuse', async 
 
 // typed `breakend` too, and with no other end the view opened two panels of
 // the record's own locus
-test.each(['G.', '.A', 'G<DEL>'])(
-  'a breakend naming no mate (%s) offers no split view',
+test.each(['G.', '.A', 'G<DEL>', 'N[hs37d5:500['])(
+  'a breakend naming no mate in this assembly (%s) offers no split view',
   alt => {
     const record = new SimpleFeature({ ...clicked.toJSON(), ALT: [alt] })
     expect(breakendSplitViewMenuItem(displayShowing(record), record)).toEqual(

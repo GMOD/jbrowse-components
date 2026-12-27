@@ -178,6 +178,22 @@ export function getBreakendCoveringRegions({
       }
 }
 
+/**
+ * #api
+ * Whether a launch can open both of a junction's ends: false where either is on
+ * a contig the assembly lacks, such as a decoy or a virus.
+ */
+export function placesBothEnds(
+  session: AssemblyHost,
+  assemblyName: string,
+  { own, mate }: { own: JunctionEnd; mate: JunctionEnd },
+) {
+  const assembly = session.assemblyManager.get(assemblyName)
+  return [own, mate].every(
+    ({ refName }) => assembly?.isValidRefName(refName) !== false,
+  )
+}
+
 export async function loadAssemblyRegions({
   session,
   assemblyName,

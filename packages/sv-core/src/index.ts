@@ -32,6 +32,7 @@ export {
   junctionFlipsPanel,
   panelIsTurned,
   parseSvAlt,
+  placesBothEnds,
   readTranslocationMate,
   splitRegionAtPosition,
   svMateLocus,

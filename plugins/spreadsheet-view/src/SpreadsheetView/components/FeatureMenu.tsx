@@ -6,6 +6,7 @@ import {
   hasBreakpointSplitView,
   junctionEnds,
   launchBreakpointSplitView,
+  placesBothEnds,
 } from '@jbrowse/sv-core'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import { observer } from 'mobx-react'
@@ -42,6 +43,7 @@ const FeatureMenu = observer(function FeatureMenu({
   svEventFor: (feature: SimpleFeatureSerialized) => SvEvent | undefined
   onOpenLinear: () => void
 }) {
+  const ends = junctionEnds(new SimpleFeature(feature))
   return (
     <CascadingMenuButton
       size="small"
@@ -53,9 +55,10 @@ const FeatureMenu = observer(function FeatureMenu({
           onClick: onOpenLinear,
         },
         // a host may ship the sheet without breakpoint-split-view, and a row
-        // naming no other end has nothing to open in it
+        // naming no other end this assembly has leaves it nothing to open
         ...(hasBreakpointSplitView(session) &&
-        junctionEnds(new SimpleFeature(feature))
+        ends &&
+        placesBothEnds(session, assemblyName, ends)
           ? [
               {
                 label: SHOW_BOTH_BREAKENDS,
