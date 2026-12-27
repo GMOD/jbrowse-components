@@ -225,23 +225,32 @@ test('a log axis goes with the values a cluster run compares', async () => {
   })
 })
 
-test('an empty column clusters as 0 only where the compared mark counts features', () => {
-  const plotted = (y: string, transform: Record<string, unknown>[] = []) =>
-    loaded({
-      rows: 'source',
-      transform,
-      marks: [{ mark: 'bar', encoding: { y } }],
-    }).emptyColumnIsZero
-  expect(plotted('score')).toBe(false)
+test('an empty column clusters as 0 only where the compared field counts features', () => {
+  const zero = (mark: Record<string, unknown>, ...transform: unknown[]) =>
+    loaded({ rows: 'source', transform, marks: [mark] }).emptyColumnIsZero
+  const bar = (y: string) => ({ mark: 'bar', encoding: { y } })
+  const rect = (field: string) => ({
+    mark: 'rect',
+    encoding: { color: { field, scale: { type: 'linear' } } },
+  })
+  const both = {
+    type: 'aggregate',
+    ops: [
+      { op: 'count' },
+      { op: 'count', as: 'n' },
+      { op: 'mean', field: 'score' },
+    ],
+  }
+  expect(zero(bar('score'))).toBe(false)
+  expect(zero(bar('coverage'), { type: 'coverage' })).toBe(true)
   expect(
-    plotted('mean_score', [
-      { type: 'aggregate', ops: [{ op: 'mean', field: 'score' }] },
-    ]),
-  ).toBe(false)
-  expect(
-    plotted('count', [{ type: 'aggregate', ops: [{ op: 'count' }] }]),
+    zero({ mark: 'bar' }, { type: 'aggregate', ops: [{ op: 'count' }] }),
   ).toBe(true)
-  expect(plotted('coverage', [{ type: 'coverage' }])).toBe(true)
+  for (const mark of [bar, rect]) {
+    expect(zero(mark('count'), both)).toBe(true)
+    expect(zero(mark('n'), both)).toBe(true)
+    expect(zero(mark('mean_score'), both)).toBe(false)
+  }
 })
 
 test('a cluster run landing after rows.field moved on writes nothing over the new rows', async () => {

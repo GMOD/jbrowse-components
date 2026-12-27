@@ -28,6 +28,7 @@ import {
 } from '@jbrowse/core/util/installPrerequisiteFetch'
 import { writeJexlFilters } from '@jbrowse/core/util/jexlFilters'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
+import { aggregateFieldName } from '@jbrowse/core/util/stepOutputs'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import FacetWritesMixin from '@jbrowse/display-kit/FacetWritesMixin'
@@ -1047,16 +1048,30 @@ export function stateModelFactory(
          * #getter
          * Overridable hook: whether a stretch where a row draws nothing
          * clusters as 0 rather than as missing. True where the compared
-         * mark's steps count features.
+         * field is a count of features.
          */
         get emptyColumnIsZero(): boolean {
           const compare = this.rowCompare
-          const steps = compare ? self.markStepLists[compare.mark]! : []
-          return steps.some(
+          if (!compare) {
+            return false
+          }
+          const { mark, by } = compare
+          const color = self.markColors[mark]
+          const compared =
+            by === 'y'
+              ? self.encodings[mark]?.y
+              : color?.kind === 'numbers'
+                ? color.encoding.field
+                : undefined
+          return self.markStepLists[mark]!.some(
             step =>
               step.type === 'coverage' ||
               (step.type === 'aggregate' &&
-                step.ops.some(({ op }) => op === 'count')),
+                step.ops.some(
+                  ({ op, field, as }) =>
+                    op === 'count' &&
+                    aggregateFieldName({ op, field, as }) === compared,
+                )),
           )
         },
         /**
