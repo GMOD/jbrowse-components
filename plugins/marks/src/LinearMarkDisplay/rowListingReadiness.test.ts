@@ -53,6 +53,36 @@ test('a declared run does not start on the rows the features alone name', async 
   expect(display.shownRows).toHaveLength(3)
 })
 
+test('a declared run on a log axis waits for its domain, or for regions holding nothing', async () => {
+  const listed = async (type: 'linear' | 'log') => {
+    const env = createTestEnvironment({ marks: BARS, rows: 'source' })
+    env.mockRpcCall.mockImplementation((_sessionId: string, method: string) =>
+      method === 'MarkGetRowSources'
+        ? Promise.resolve({ field: 'source', sources: LISTED })
+        : new Promise(() => {}),
+    )
+    const { display } = env.createDisplay()
+    display.setScaleType(type)
+    await waitFor(() => {
+      expect(display.shownRows).toHaveLength(3)
+    })
+    expect(display.domain).toBeUndefined()
+    return display
+  }
+  expect((await listed('linear')).autoClusterReady).toBe(true)
+
+  const scored = await listed('log')
+  expect(scored.autoClusterReady).toBe(false)
+  scored.setRpcData(0, workerResult(scored, TWO_SOURCES), REGION)
+  expect(scored.domain).toBeDefined()
+  expect(scored.autoClusterReady).toBe(true)
+
+  const empty = await listed('log')
+  empty.setRpcData(0, workerResult(empty, []), REGION)
+  expect(empty.domain).toBeUndefined()
+  expect(empty.autoClusterReady).toBe(true)
+})
+
 test('a failed listing lets the export draw the rows the features name', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
