@@ -162,7 +162,7 @@ describe('of two records starting at one base, a reload reads the one clicked', 
       [{ assemblyName: 'x', refName: 'ctgA', start: 99, end: 100 }],
       {},
     )
-    return Object.values(genotypes)
+    return Object.values(genotypes).map(site => site.genotypes)
   }
   const split = [
     { name: 'rs1', ref: 'A', alt: ['C'] },
@@ -209,7 +209,9 @@ test('haplotype rows band by their own allele', () => {
 })
 
 test('an unphased call tells no haplotype apart, and a haploid one has no second', () => {
-  const sites = { X: { S0: '0/1', S1: '.|1', MALE: '1' } }
+  const sites = {
+    X: { genotypes: { S0: '0/1', S1: '.|1', MALE: '1' }, spanning: 0 },
+  }
   const rows = [
     { name: 'S0 HP1', sampleName: 'S0', HP: 0 },
     { name: 'S1 HP1', sampleName: 'S1', HP: 0 },
@@ -241,7 +243,12 @@ test('a config naming a site reads it, and the samples wait for it', async () =>
       method === 'MultiSampleVariantGetSources'
         ? { sources: SAMPLES.map(name => ({ name })), warnings: [] }
         : method === 'MultiSampleVariantGetSiteGenotypes'
-          ? { genotypes: { DEL1: { S0: '0/0', S1: '1/1' } }, warnings: ['w'] }
+          ? {
+              genotypes: {
+                DEL1: { genotypes: { S0: '0/0', S1: '1/1' }, spanning: 0 },
+              },
+              warnings: ['w'],
+            }
           : cellDataOf(),
     ),
   )
@@ -258,6 +265,34 @@ test('a config naming a site reads it, and the samples wait for it', async () =>
   })
   expect(display.rowBands.map(b => b.key)).toEqual(['0/0', '1/1', ''])
   expect(display.liveNotices).toContain('w')
+})
+
+// allele 2 is `*`, which a sample row paints as missing and a haplotype row as
+// an alt of its own
+test.each([
+  ['sample', ['./1', '0/1', './0', 'no call']],
+  ['haplotype', ['1', '2', '0']],
+])('%s rows band the spanning deletion as they paint it', (field, bands) => {
+  const { display } = createTestEnvironment({
+    displayConfig: { rows: { field } },
+  }).createDisplay()
+  display.setSources(SAMPLES.map(name => ({ name })))
+  const data = payload()
+  display.setCellData({
+    ...data,
+    genotypeDict: ['2|2', '0|2', '1|2', '0|1'],
+    perRegionCellData: {
+      0: cellPayloadOf([
+        featureInfoOf('v1', {
+          name: 'DEL1',
+          alt: ['T', '*'],
+          genotypeCodes: Uint32Array.from([1, 2, 3, 4]),
+        }),
+      ]),
+    },
+  })
+  display.groupRowsByGenotype('v1')
+  expect(display.rowBands.map(b => b.label)).toEqual(bands)
 })
 
 test('a site removed from the config gives its rows back', () => {
@@ -298,9 +333,11 @@ describe('the record a site reads', () => {
     )
 
   test('starts at the locus, by ID, else by ALT, else the first', async () => {
-    expect((await read('B')).genotypes).toEqual({ B: { S0: '0/1' } })
-    expect((await read('x', 'T')).genotypes).toEqual({ x: { S0: '1/1' } })
-    expect((await read('x')).genotypes).toEqual({ x: { S0: '0/0' } })
+    const call = async (field: string, alt?: string) =>
+      (await read(field, alt)).genotypes[field]?.genotypes
+    expect(await call('B')).toEqual({ S0: '0/1' })
+    expect(await call('x', 'T')).toEqual({ S0: '1/1' })
+    expect(await call('x')).toEqual({ S0: '0/0' })
   })
 
   test('missing is a warning, never the record spanning it', async () => {

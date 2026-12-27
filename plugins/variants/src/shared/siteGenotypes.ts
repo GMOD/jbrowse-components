@@ -6,6 +6,8 @@ import {
   altDosageByte,
   isNoCall,
   isPhasedOrHaploid,
+  maskSpanningDeletion,
+  spanningDeletionAllele,
   splitPhasedAlleles,
 } from './getPhasedColor.ts'
 
@@ -34,10 +36,16 @@ export function unnamedSiteField(
   return `${locus} ${alleleLabel(ref)}>${alt.map(alleleLabel).join(',')}`
 }
 
-/** Each site's genotype by sample as the file writes it, by `RowSite.field`. */
-export type SiteGenotypes = Readonly<
-  Record<string, Readonly<Record<string, string>>>
->
+/** One record's genotypes. */
+export interface SiteCalls {
+  /** by sample, as the file writes them */
+  genotypes: Readonly<Record<string, string>>
+  /** the number they give `*` (`spanningDeletionAllele`) */
+  spanning: number
+}
+
+/** Each site's genotypes, by `RowSite.field`. */
+export type SiteGenotypes = Readonly<Record<string, SiteCalls>>
 
 export interface SiteGenotypesRead {
   genotypes: SiteGenotypes
@@ -72,12 +80,17 @@ function haplotypeClass(genotype: string, HP: number) {
 }
 
 /**
- * The group a row's genotype falls in: its sample's, or on a row drawn per
- * haplotype that haplotype's own allele.
+ * The group a row's genotype falls in: its sample's, `*` read as missing as
+ * the cell paints it, or on a row drawn per haplotype that haplotype's own
+ * allele.
  */
-export function rowGenotypeClass(genotype: string, HP: number | undefined) {
+export function rowGenotypeClass(
+  genotype: string,
+  HP: number | undefined,
+  spanning: number,
+) {
   return HP === undefined
-    ? genotypeClass(genotype)
+    ? genotypeClass(maskSpanningDeletion(genotype, spanning))
     : haplotypeClass(genotype, HP)
 }
 
@@ -93,7 +106,7 @@ export function sortGenotypeClasses(classes: Iterable<string>) {
 function tagRows<T extends Source>(
   rows: T[],
   sites: SiteGenotypes,
-  classOf: (genotype: string, row: T) => string | undefined,
+  haplotypeOf: (row: T) => number | undefined,
 ): T[] {
   // a field naming a row's own plumbing would overwrite the row's identity
   const fields = Object.keys(sites).filter(f => !INTERNAL_SOURCE_KEYS.has(f))
@@ -103,9 +116,9 @@ function tagRows<T extends Source>(
         const sample = row.sampleName ?? row.name
         const tags: Record<string, string> = {}
         for (const field of fields) {
-          const genotypes = sites[field]!
+          const { genotypes, spanning } = sites[field]!
           const value = Object.hasOwn(genotypes, sample)
-            ? classOf(genotypes[sample]!, row)
+            ? rowGenotypeClass(genotypes[sample]!, haplotypeOf(row), spanning)
             : undefined
           if (value !== undefined) {
             tags[field] = value
@@ -117,7 +130,7 @@ function tagRows<T extends Source>(
 
 /** The samples, each with its genotype at every site as a row attribute. */
 export function withSiteGenotypes(sources: Source[], sites: SiteGenotypes) {
-  return tagRows(sources, sites, genotypeClass)
+  return tagRows(sources, sites, () => undefined)
 }
 
 /**
@@ -125,9 +138,7 @@ export function withSiteGenotypes(sources: Source[], sites: SiteGenotypes) {
  * its sample's genotype says which haplotype carries which.
  */
 export function withSiteAlleles(rows: ProcessedSource[], sites: SiteGenotypes) {
-  return tagRows(rows, sites, (genotype, { HP }) =>
-    rowGenotypeClass(genotype, HP),
-  )
+  return tagRows(rows, sites, row => row.HP)
 }
 
 /**
@@ -184,7 +195,7 @@ export async function readSiteGenotypes(
   regions: readonly Region[],
   opts: { signal?: AbortSignal; statusCallback?: StatusCallback },
 ): Promise<SiteGenotypesRead> {
-  const genotypes: Record<string, Record<string, string>> = {}
+  const genotypes: Record<string, SiteCalls> = {}
   const warnings: string[] = []
   await Promise.all(
     sites.map(async (site, i) => {
@@ -199,7 +210,10 @@ export async function readSiteGenotypes(
       )
       if (record) {
         genotypes[site.field] = {
-          ...(record.get('genotypes') as Record<string, string> | undefined),
+          genotypes: {
+            ...(record.get('genotypes') as Record<string, string> | undefined),
+          },
+          spanning: spanningDeletionAllele(record.get('ALT')),
         }
       } else {
         const { ref, alt } = site

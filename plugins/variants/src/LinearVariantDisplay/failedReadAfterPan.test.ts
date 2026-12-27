@@ -26,7 +26,10 @@ test.each([
         : method === 'MultiSampleVariantGetSources'
           ? Promise.resolve({ sources: SAMPLES, warnings: [] })
           : method === 'MultiSampleVariantGetSiteGenotypes'
-            ? Promise.resolve({ genotypes: { DEL1: {} }, warnings: [] })
+            ? Promise.resolve({
+                genotypes: { DEL1: { genotypes: {}, spanning: 0 } },
+                warnings: [],
+              })
             : new Promise(() => {}),
     )
     const { display, view } = createDisplay()

@@ -71,6 +71,7 @@ import {
   VARIANT_DISPLAY,
 } from '../shared/constants.ts'
 import { buildSampleIndex, decodeGenotype } from '../shared/genotypeCodec.ts'
+import { spanningDeletionAllele } from '../shared/getPhasedColor.ts'
 import {
   haplotypeNameCollisions,
   parseRowName,
@@ -1409,7 +1410,13 @@ export function stateModelFactory(
           if (held) {
             self.setSiteGenotypes(
               {
-                genotypes: { ...held, [site.field]: genotypes },
+                genotypes: {
+                  ...held,
+                  [site.field]: {
+                    genotypes,
+                    spanning: spanningDeletionAllele(info.alt),
+                  },
+                },
                 warnings: self.siteRead?.value.warnings ?? [],
               },
               sites,
@@ -1513,6 +1520,7 @@ export function stateModelFactory(
                       row.sampleName,
                     ) ?? '.',
                     row.HP,
+                    spanningDeletionAllele(info.alt),
                   ),
                 }))
               : []
