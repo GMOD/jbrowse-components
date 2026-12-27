@@ -719,8 +719,8 @@ export function createTablesEngine() {
     /**
      * The matrix the variant display's "Cluster rows by genotype" clusters,
      * for the args `variants` takes and over its rows and records: `rows`,
-     * its `rows.name`; `columns`, a record's ALT each (a record each under
-     * haplotype rows), its `variant` key, `allele` and `name`; and `values`,
+     * its `rows.name`; `columns`, a record's ALT each but `*` (a record each
+     * under haplotype rows), its `variant` key, `allele` and `name`; and `values`,
      * the rows' dosages end to end, NaN for a no-call
      * (`variantGenotypeMatrix`).
      */
