@@ -14,14 +14,14 @@ import {
 } from '@jbrowse/core/ui/palette'
 import { OTHER_VALUES_LABEL } from '@jbrowse/core/util/categoricalField'
 import { abgrToHex } from '@jbrowse/core/util/colorBits'
-import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
+import {
+  compareGroupKeys,
+  groupKeyComparator,
+} from '@jbrowse/core/util/groupKeys'
 import { isMethylationFillType } from '@jbrowse/modifications-utils'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
 
-import {
-  bakedValueOrder,
-  undeclaredValueColor,
-} from '../LinearAlignmentsDisplay/colorTagUtils.ts'
+import { undeclaredValueColor } from '../LinearAlignmentsDisplay/colorTagUtils.ts'
 import {
   categorySwatchColor,
   rgb255,
@@ -1194,23 +1194,22 @@ export function colorRampScales({
 // Chromosome painting lists in the assembly's own chromosome order — the order
 // the reads are colored in (`refNameColor` hands the palette out by position),
 // so the swatch column reads down the karyotype. A name the assembly cannot
-// place, and every name while it is still loading, falls back to the rule above
-// and sorts after the placed ones.
+// place, and every name while it is still loading, falls back to
+// `compareGroupKeys` and sorts after the placed ones.
 function sortedBakedValues(
   values: string[],
   field: string,
   refNamePosition: RefNamePosition | undefined,
 ) {
-  const compare = bakedValueOrder(values)
   const position = field === 'mateRefName' ? refNamePosition : undefined
   return position === undefined
-    ? [...values].sort(compare)
+    ? [...values].sort(compareGroupKeys)
     : [...values].sort((a, b) => {
         const posA = position(a)
         const posB = position(b)
         return posA === undefined
           ? posB === undefined
-            ? compare(a, b)
+            ? compareGroupKeys(a, b)
             : 1
           : posB === undefined
             ? -1

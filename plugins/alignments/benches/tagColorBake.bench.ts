@@ -32,11 +32,9 @@
 // RG 1.84 vs 1.17, mateRefName 1.90 vs 0.97, control 0.99-1.01. That is why a
 // value already held packs at its first read.
 import { cssColorToRgb, packAbgr } from '@jbrowse/core/util/colorBits'
+import { compareGroupKeys } from '@jbrowse/core/util/groupKeys'
 
-import {
-  bakedValueOrder,
-  undeclaredValueColor,
-} from '../src/LinearAlignmentsDisplay/colorTagUtils.ts'
+import { undeclaredValueColor } from '../src/LinearAlignmentsDisplay/colorTagUtils.ts'
 
 const arg = (name: string, dflt: string) =>
   process.argv
@@ -77,8 +75,7 @@ function bakeDeferred(values: string[], color: Color, settled: Settled) {
     }
   }
   if (unseen.size > 0) {
-    const sorted = [...unseen]
-    for (const value of sorted.sort(bakedValueOrder(sorted))) {
+    for (const value of [...unseen].sort(compareGroupKeys)) {
       cache.set(value, packRgb(color(value)))
     }
     for (let i = 0; i < n; i++) {
@@ -130,8 +127,7 @@ function bakeControl(values: string[], color: Color, settled: Settled) {
     }
   }
   if (unseen.size > 0) {
-    const sorted = [...unseen]
-    for (const value of sorted.sort(bakedValueOrder(sorted))) {
+    for (const value of [...unseen].sort(compareGroupKeys)) {
       cache.set(value, packRgb(color(value)))
     }
     for (let i = 0; i < n; i++) {

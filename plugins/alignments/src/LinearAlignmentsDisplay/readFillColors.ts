@@ -1,10 +1,10 @@
 import { colorFwdStrand, colorRevStrand } from '@jbrowse/core/ui/palette'
 import { cssColorToRgb, packAbgr } from '@jbrowse/core/util/colorBits'
+import { compareGroupKeys } from '@jbrowse/core/util/groupKeys'
 
 import { isBakedField } from '../shared/alignmentsColor.ts'
 import { fieldTag } from '../shared/facetLabels.ts'
 import { MAPQ_UNAVAILABLE } from '../shared/util.ts'
-import { bakedValueOrder } from './colorTagUtils.ts'
 
 import type {
   LaidOutPileupData,
@@ -77,7 +77,7 @@ const PENDING = 1
 // "no color", the shader's palette fallback, which `readColorCategory` also
 // reads to file the read under `noTagValue`. The pack is cached per distinct
 // value across every region. The values the deal has yet to place are dealt
-// together after the walk, in `bakedValueOrder`, so which read comes first does
+// together after the walk, in `compareGroupKeys` order, so which read comes first does
 // not pick a collided pair's colors and the key, dealing in that order too,
 // agrees (ADR-205); a settled value packs at its first read.
 function valueBaker(scale: BakedColorScale) {
@@ -109,8 +109,7 @@ function valueBaker(scale: BakedColorScale) {
       }
     }
     if (unseen.size > 0) {
-      const values = [...unseen]
-      for (const value of values.sort(bakedValueOrder(values))) {
+      for (const value of [...unseen].sort(compareGroupKeys)) {
         cache.set(value, pack(value))
       }
       for (let i = 0; i < n; i++) {

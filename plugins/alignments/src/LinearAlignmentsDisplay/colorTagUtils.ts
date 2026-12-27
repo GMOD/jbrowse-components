@@ -56,16 +56,3 @@ export function undeclaredValueColor(
     ? value => refNameColor(value, refNamePosition?.(value))
     : categoricalColorScale(undefined, TAG_PALETTE, held)
 }
-
-const INTEGER_VALUE = /^-?\d+$/
-
-/**
- * The order a set of baked values is listed and dealt in: "1, 2, 10" and not
- * "1, 10, 2", as HP, NM and cluster ids are numbers written as text, but only
- * when every value is an integer, so a mixed vocabulary keeps one order.
- */
-export function bakedValueOrder(values: readonly string[]) {
-  return values.every(value => INTEGER_VALUE.test(value))
-    ? (a: string, b: string) => Number(a) - Number(b)
-    : (a: string, b: string) => a.localeCompare(b)
-}

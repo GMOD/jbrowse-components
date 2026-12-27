@@ -283,12 +283,10 @@ describe('getReadDisplayLegendItems', () => {
       '2',
       '10',
     ])
-    // one non-integer and the whole vocabulary is text again, in one order
-    expect(tagLabels('tags.RG', new Set(['10', '2', 'sampleA']))).toEqual([
-      '10',
-      '2',
-      'sampleA',
-    ])
+    // numbers by value, then text with its digits by value, as sections stack
+    expect(
+      tagLabels('tags.RG', new Set(['c10', '10', 'c2', '9.5', '2'])),
+    ).toEqual(['2', '9.5', '10', 'c2', 'c10'])
     // empty until reads carrying the tag are laid out
     expect(tagLabels('tags.HP', new Set())).toEqual([])
     expect(tagLabels('tags.HP')).toEqual([])
@@ -473,7 +471,7 @@ describe('getReadDisplayLegendItems', () => {
       legendFor('mateRefName', ['tag'], {
         presentTagValues: new Set(['chr10', 'chr2']),
       }).map(i => i.label),
-    ).toEqual(['chr10', 'chr2'])
+    ).toEqual(['chr2', 'chr10'])
   })
 
   test('strand-encoding tags (XS/TS/ts) show the strand key, not a value list', () => {
