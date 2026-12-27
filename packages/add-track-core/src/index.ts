@@ -53,6 +53,7 @@ export {
   refinesProblem,
   staleKeyedMembers,
 } from './keyedWrites.ts'
+export { overlappingRuns } from './overlappingRuns.ts'
 export {
   type VcfSpanRecord,
   firstNumericInfo,

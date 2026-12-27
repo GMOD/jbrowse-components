@@ -1,3 +1,5 @@
+import { overlappingRuns } from '@jbrowse/add-track-core'
+
 import { trixLine } from '../util.ts'
 import { readLines } from './common.ts'
 
@@ -70,18 +72,26 @@ export function parseGtfAttributes(attrString: string) {
 // either keeps two loci from colliding
 const SEP = '\u0000'
 
-interface Group {
-  refName: string
+interface Span {
   start: number
   end: number
-  attrs: Set<string>
+  gene?: string
+}
+
+interface Group {
+  refName: string
+  values: Set<string>
+  spans: Set<Span>
 }
 
 /**
- * GTF, unlike GFF3, has no gene or transcript rows: a gene exists only as the
+ * A GTF may have no gene or transcript rows: a gene exists only as the
  * exon/CDS/UTR rows repeating its `gene_id`. Indexing per row would point every
- * hit at a single exon, so rows are grouped by `gene_id` and `transcript_id`
- * and each group is emitted once spanning all of its rows.
+ * hit at a single exon, so rows are grouped by `transcript_id` and by gene, and
+ * each transcript is emitted once spanning all of its rows. A gene is emitted
+ * once for each gene the track draws: as plugins/gtf does, its transcripts and
+ * `gene` rows split into the runs that overlap, since UCSC's refGene gives every
+ * copy of RNU1-1 one `gene_id`, 130 Mb apart.
  *
  * Grouping is what keeps one entry per gene rather than one per exon, so
  * `featureTypesToExclude` does not apply here — dropping rows would only
@@ -105,25 +115,24 @@ export async function* indexGtf({
 
   const attributeNames = expandAttributeNames(attributesToIndex)
   const groups = new Map<string, Group>()
+  // each transcript's span, with the gene that its first row to name one names:
+  // gffread leaves gene_id off the exon rows of some transcripts
+  const transcripts = new Map<string, Span>()
 
   function accumulate(
     key: string,
     refName: string,
-    start: number,
-    end: number,
+    span: Span,
     values: string[],
   ) {
-    if (values.length > 0) {
-      const group = groups.get(key)
-      if (group) {
-        group.start = Math.min(group.start, start)
-        group.end = Math.max(group.end, end)
-        for (const value of values) {
-          group.attrs.add(value)
-        }
-      } else {
-        groups.set(key, { refName, start, end, attrs: new Set(values) })
-      }
+    let group = groups.get(key)
+    if (!group) {
+      group = { refName, values: new Set(), spans: new Set() }
+      groups.set(key, group)
+    }
+    group.spans.add(span)
+    for (const value of values) {
+      group.values.add(value)
     }
   }
 
@@ -145,11 +154,12 @@ export async function* indexGtf({
         col9 !== undefined
       ) {
         const parsed = parseGtfAttributes(col9)
-        const geneId = parsed.gene_id?.[0]
+        // as GtfAdapter names a gene, by its default aggregateField with no id
+        const geneId = parsed.gene_id?.[0] ?? parsed.gene_name?.[0]
         // GENCODE v19 repeats the gene's id as the transcript_id of its gene line
         const transcriptId =
           type === 'gene' ? undefined : parsed.transcript_id?.[0]
-        const s = Number(start)
+        const s = Number(start) - 1
         const e = Number(end)
 
         // `gene`, `gene_*` and `locus_tag` describe the gene, everything else
@@ -164,35 +174,42 @@ export async function* indexGtf({
           }
         }
 
-        if (transcriptId === undefined) {
-          const values = [...geneValues, ...otherValues]
-          // no id to group on: merge rows that carry identical values, which
-          // still collapses the repeated rows of one feature into one entry
-          const key = geneId ?? values.join(SEP)
-          accumulate(`gene${SEP}${seq_id}${SEP}${key}`, seq_id, s, e, values)
-        } else {
+        const values = [...geneValues, ...otherValues]
+        // no id to group on: merge rows that carry identical values, which
+        // still collapses the repeated rows of one feature into one entry
+        const gene =
+          geneId ?? (transcriptId === undefined ? values.join(SEP) : undefined)
+        const key = [seq_id, transcriptId ?? `${SEP}${gene}`].join(SEP)
+        // a gene row is a span of its own, holding its transcripts together
+        const known = type === 'gene' ? undefined : transcripts.get(key)
+        const span: Span = known ?? { start: s, end: e }
+        span.start = Math.min(span.start, s)
+        span.end = Math.max(span.end, e)
+        span.gene ??= gene
+        if (type !== 'gene') {
+          transcripts.set(key, span)
+        }
+
+        if (transcriptId !== undefined) {
+          accumulate(['tx', key].join(SEP), seq_id, span, otherValues)
+        }
+        if (span.gene !== undefined) {
           accumulate(
-            `tx${SEP}${seq_id}${SEP}${transcriptId}`,
+            ['gene', seq_id, span.gene].join(SEP),
             seq_id,
-            s,
-            e,
-            otherValues,
+            span,
+            transcriptId === undefined ? values : geneValues,
           )
-          if (geneId !== undefined) {
-            accumulate(
-              `gene${SEP}${seq_id}${SEP}${geneId}`,
-              seq_id,
-              s,
-              e,
-              geneValues,
-            )
-          }
         }
       }
     }
   }
 
-  for (const { refName, start, end, attrs } of groups.values()) {
-    yield trixLine(`${refName}:${start}..${end}`, trackId, [...attrs])
+  for (const { refName, values, spans } of groups.values()) {
+    if (values.size > 0) {
+      for (const { start, end } of overlappingRuns([...spans])) {
+        yield trixLine(`${refName}:${start + 1}..${end}`, trackId, [...values])
+      }
+    }
   }
 }

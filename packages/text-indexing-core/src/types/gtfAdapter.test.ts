@@ -143,6 +143,48 @@ describe('indexGtf', () => {
     ])
   })
 
+  // UCSC's hg38.refGene.gtf writes RNU1-1 this way, and the track draws a gene
+  // at each locus
+  test('copies of one gene_id at separate loci are a hit each', async () => {
+    const results = await index([
+      'chr1\t.\texon\t100\t200\t.\t-\t.\tgene_id "RNU1-1"; transcript_id "NR_004430";',
+      'chr1\t.\texon\t150\t260\t.\t-\t.\tgene_id "RNU1-1"; transcript_id "NR_004431";',
+      'chr1\t.\texon\t9000\t9100\t.\t+\t.\tgene_id "RNU1-1"; transcript_id "NR_004430_dup1";',
+    ])
+    expect(
+      results.filter(r => words(r).includes('RNU1-1')).map(r => loc(r)),
+    ).toEqual(['chr1:100..260', 'chr1:9000..9100'])
+  })
+
+  test('a gene row keeps transcripts that do not overlap in one hit', async () => {
+    const results = await index([
+      'chr1\t.\tgene\t100\t400\t.\t+\t.\tgene_id "G1";',
+      'chr1\t.\texon\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1";',
+      'chr1\t.\texon\t300\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t2";',
+    ])
+    expect(
+      results.filter(r => words(r).includes('G1')).map(r => loc(r)),
+    ).toEqual(['chr1:100..400'])
+  })
+
+  // gffread writes gene_id on the transcript row alone for a transcript with no
+  // gene of its own
+  test('a gene_name is found with no gene_id, and once where only some rows have one', async () => {
+    const found = async (attributes: string) => {
+      const results = await index([
+        `chr1\t.\ttranscript\t100\t900\t.\t+\t.\t${attributes}`,
+        'chr1\t.\texon\t100\t300\t.\t+\t.\ttranscript_id "rna1"; gene_name "ABC1";',
+      ])
+      return results.filter(r => words(r).includes('ABC1')).map(r => loc(r))
+    }
+    expect(await found('transcript_id "rna1"; gene_name "ABC1";')).toEqual([
+      'chr1:100..900',
+    ])
+    expect(
+      await found('transcript_id "rna1"; gene_id "rna1"; gene_name "ABC1";'),
+    ).toEqual(['chr1:100..900'])
+  })
+
   test('same-named genes on different refs stay separate entries', async () => {
     const results = await index([
       'chr1\t.\texon\t1\t9\t.\t+\t.\tgene_id "dup";',
