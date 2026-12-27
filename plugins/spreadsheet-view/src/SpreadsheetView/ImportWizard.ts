@@ -411,7 +411,14 @@ export default function stateModelFactory() {
           }
           const typeParser = await fileTypeParsers[self.fileType]()
           return isAlive(self)
-            ? { ...typeParser(data), assemblyName }
+            ? {
+                ...typeParser(data),
+                // canonical, as a circle beside the sheet names it
+                assemblyName:
+                  getSession(self).assemblyManager.getCanonicalAssemblyName(
+                    assemblyName,
+                  ) ?? assemblyName,
+              }
             : undefined
         } catch (e) {
           console.error(e)

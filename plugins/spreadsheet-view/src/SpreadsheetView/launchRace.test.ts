@@ -35,6 +35,12 @@ function makeSession() {
       configuration: types.frozen(),
       view: types.maybe(SpreadsheetView),
     })
+    .volatile(() => ({
+      assemblyManager: {
+        getCanonicalAssemblyName: (name: string) =>
+          name === 'vvx' ? 'volvox' : undefined,
+      },
+    }))
     .actions(self => ({
       setView(view: ReturnType<typeof SpreadsheetView.create>) {
         self.view = view
@@ -94,4 +100,18 @@ test('a second launch supersedes the first rather than racing it', async () => {
   expect(JSON.stringify(model.spreadsheet?.rowSet)).not.toContain('OLD')
   expect(model.importWizard.loading).toBe(false)
   expect(model.fileName).toBe('new.bed')
+})
+
+test('a sheet launched by an assembly alias holds the canonical name', async () => {
+  const { Session, SpreadsheetView } = makeSession()
+  const session = Session.create({ rpcManager: {}, configuration: {} })
+  const model = session.setView(
+    SpreadsheetView.create({ type: 'SpreadsheetView' }),
+  )
+  mockBodies.set('a.bed', bed('A'))
+  model.setLaunch({ assembly: 'vvx', uri: 'a.bed', fileType: 'BED' })
+  await flush()
+  mockGates.get('a.bed')!()
+  await flush()
+  expect(model.spreadsheet?.assemblyName).toBe('volvox')
 })
