@@ -51,6 +51,13 @@ said nothing about an old view key.
   setters, which the MSA and Protein3d plugins read.
 - **`disableAddTracks` stays**: it is a permission core's guards ask for, and
   v4 embeds pass it.
+- **A behavior turns off through `enabled`, on an object named for it**
+  (2026-12-27): the root config's `analytics.enabled` and the BED adapters'
+  `geneHeuristic.enabled`, with `formatAbout.uris.show` for the locations the
+  About dialog prints. v4's `disableAnalytics`, `disableGeneHeuristic` and
+  `hideUris` are `retired` on their schemas with the value inverted, and
+  `renamedBooleanSlots.test.ts` loads a config, a saved session and a share
+  link in the old names.
 - **`scripts/switchNames.ts` finds a boolean named for a verb, `…Visible` or `…Hidden`**,
   on a view, the session or a display, and `configSpellingRulings.test.ts` fails on one without
   an entry in `SWITCH_NAME_RULINGS`.
@@ -69,6 +76,9 @@ said nothing about an old view key.
 | Lifting in each view's own `preProcessSnapshot` | It runs before the partition unwraps v4's nested `init`, so an old key there was dropped |
 | `interactiveOverlay`, `linkViews`, `scalebarOnly`, `minimized`, `pinned` as parts | Each is a mode or state: the overlay's curves draw either way |
 | `onlyDisplayRelevantRegionsInCircularView` as a part | It filters which regions the circle lays out |
+| `axis.grid.show`, `rows.axis.tree.show` and the like for the bare `axis.grid`, `axis.labels`, `rows.axis.tree`, `rows.axis.labels` | Vega-Lite's spelling, and none has other settings to lose when off |
+| `strand: 'both' \| 'forward' \| 'reverse'` for the search adapters' `searchForward` and `searchReverse` | Two switches that are both on by default, which the search panels draw as two checkboxes; only both-off is useless |
+| `enabled` on `scrollZoom`, `numberGrouping`, `developerMode`, `navigation.follow`, `forceLoad` | Each is already positive and holds nothing else |
 | An ESLint rule in place of the schema test | It would miss launch keys, and would flag adapters and root config, which the rule does not cover |
 
 ## Consequences
