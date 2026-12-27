@@ -16,7 +16,9 @@ None changes a file format, and none is a wait anyone has reported.
   follow and "move other panel" send `feat.start` to `feat.end`. For a 50.7 Mb
   mm39 chain on chr17 that parsed 1,291 rows (3.4 MB of text) where the block's
   first base returns 1 row (1.9 MB, its own CIGAR). Other blocks tried saved
-  little, since the row's own CIGAR is most of the read.
+  little, since the row's own CIGAR is most of the read. A one-base read was
+  tried and dropped: a graph plugin's adapter clips records to the window asked
+  for, so it answers a stub and the row moves to that.
 - **`PIFAdapter.getContigLengths` reads a fine row per contig.** The coarse row
   has the same length column without the CIGAR: 0.07 MB of text against 2.41 MB
   over hg38ToMm39's 349 target contigs. Only the table exports call it. A file

@@ -1,6 +1,7 @@
 import { getBpDisplayStr, getSession, toLocale } from '@jbrowse/core/util'
 import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
 
+import { alignmentSeed } from '../LinearSyntenyRPC/findAlignmentById.ts'
 import { centerStackOnFeature } from '../SyntenyFeatureDetail/centerOnFeature.ts'
 
 import type { ResolvedBlock } from '../LinearSyntenyRPC/resolveBlock.ts'
@@ -137,14 +138,7 @@ export async function centerOnBlock({
           assemblyName: feat.assemblyName,
         },
       ],
-      seed: {
-        featureId: feat.id,
-        start: feat.start,
-        end: feat.end,
-        strand: feat.strand,
-        mateStart: feat.mate.start,
-        mateEnd: feat.mate.end,
-      },
+      seed: alignmentSeed(feat),
       targetAssemblyName: adapterSpelling(mateAssembly, adapterConfig),
       gap,
     }),

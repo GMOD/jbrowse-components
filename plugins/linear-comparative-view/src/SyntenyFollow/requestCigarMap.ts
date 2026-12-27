@@ -1,6 +1,8 @@
 import { getSession } from '@jbrowse/core/util'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 
+import { alignmentLookupArgs } from '../LinearSyntenyDisplay/moveMatchingPanel.ts'
+
 import type {
   FeatPos,
   LinearSyntenyDisplayModel,
@@ -28,17 +30,7 @@ export async function requestCigarMap({
     // eslint-disable-next-line no-restricted-syntax -- reports nothing: a fire-and-forget per-block precision fetch; the display's status would flash its fetch chip once per block crossed during a drag
     {
       signal,
-      adapterConfig: model.adapterConfig,
-      regions: [
-        {
-          refName: feat.refName,
-          start: feat.start,
-          end: feat.end,
-          assemblyName: feat.assemblyName,
-        },
-      ],
-      featureId: feat.id,
-      lodTier: feat.lodTier,
+      ...alignmentLookupArgs(model, feat),
     },
   )
 }

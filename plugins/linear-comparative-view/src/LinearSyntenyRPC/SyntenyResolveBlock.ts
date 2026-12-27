@@ -1,7 +1,8 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
-import type { BlockSeed, ResolvedBlock } from './resolveBlock.ts'
+import type { AlignmentSeed } from './findAlignmentById.ts'
+import type { ResolvedBlock } from './resolveBlock.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Region } from '@jbrowse/core/util'
 import type { ComparativeOptions } from '@jbrowse/synteny-core'
@@ -10,7 +11,7 @@ export interface SyntenyResolveBlockArgs {
   adapterConfig: Record<string, unknown>
   /** the clicked alignment's whole contig, so a pan or zoom changes no answer */
   regions: Region[]
-  seed: BlockSeed
+  seed: AlignmentSeed
   /** spelled as the adapter config spells it */
   targetAssemblyName: string
   gap: number

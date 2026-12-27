@@ -4,12 +4,14 @@ import {
   assembleLocStringRaw,
   getSession,
 } from '@jbrowse/core/util'
-import { getRpcSessionId } from '@jbrowse/core/util/tracks'
+import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { getCanonicalRefNameFn } from '@jbrowse/synteny-core'
 
+import { alignmentSeed } from '../LinearSyntenyRPC/findAlignmentById.ts'
 import { beginStackMove, notifyStackMove } from '../SyntenyFollow/stackMove.ts'
 
+import type { AlignmentLookupArgs } from '../LinearSyntenyRPC/findAlignmentById.ts'
 import type {
   ResolvedSpan,
   SpanOfInterest,
@@ -167,6 +169,26 @@ export async function movePanelsToSpan({
   }
 }
 
+/** What finds `feat` again in the worker, on the pair its band was fetched for */
+export function alignmentLookupArgs(
+  model: LinearSyntenyDisplayModel,
+  feat: FeatPos,
+): AlignmentLookupArgs {
+  const { adapterConfig, connectedViews } = model
+  const { refName, start, end, assemblyName, lodTier } = feat
+  const lowerName = connectedViews?.v1.assemblyNames[0]
+  const lower = lowerName
+    ? getSession(model).assemblyManager.get(lowerName)
+    : undefined
+  return {
+    adapterConfig,
+    regions: [{ refName, start, end, assemblyName }],
+    seed: alignmentSeed(feat),
+    targetAssemblyName: lower && adapterSpelling(lower, adapterConfig),
+    lodTier,
+  }
+}
+
 /**
  * The slice of the other axis that one loaded alignment puts opposite `window`,
  * resolved in the worker.
@@ -198,7 +220,6 @@ export async function resolveMatchingSpan({
 }) {
   const { assemblyManager, rpcManager } = getSession(model)
   const sessionId = getRpcSessionId(model)
-  const { adapterConfig } = model
   // Read BEFORE the call, and as a string: the span comes back canonicalized
   // against whichever panel it landed on -- `toMate` moves the mate axis (v1),
   // otherwise the feature axis (v0) -- and by the time it does, that panel may
@@ -221,26 +242,12 @@ export async function resolveMatchingSpan({
     // ride one call, which its integration suite asserts.
     {
       ...handles,
-      adapterConfig,
-      // The lookup fields, whose terms are `AlignmentLookupArgs` — why the
-      // QUERY axis, and why the tier travels with the id.
-      //
-      // Canonical since the fetch canonicalizes `refNameDict`, and this is the
-      // one refName on this path that goes back OUT: the method extends
+      // The one refName on this path that goes back OUT: the method extends
       // `RpcMethodTypeWithRenameRegions`, so the outbound pass maps it into the
-      // adapter's namespace again. Do not rename it here as well.
-      regions: [
-        {
-          refName: feat.refName,
-          start: feat.start,
-          end: feat.end,
-          assemblyName: feat.assemblyName,
-        },
-      ],
-      featureId: feat.id,
+      // adapter's namespace. Do not rename it here as well.
+      ...alignmentLookupArgs(model, feat),
       window,
       toMate,
-      lodTier: feat.lodTier,
     },
   )
   if (!span) {
@@ -282,9 +289,9 @@ export async function resolveMatchingSpan({
  * item that does nothing reads as a broken one.
  *
  * The message can name the CIGAR because that is the only way the resolve
- * answers `undefined` from a menu this session opened: the other way is an id
- * the worker cannot find, and `setRpcData` closes the menu on every refetch
- * precisely so a click cannot outlive the fetch its feature came from.
+ * answers `undefined` from a menu this session opened: the other way is an
+ * alignment the worker cannot find, and `setRpcData` closes the menu on every
+ * refetch precisely so a click cannot outlive the fetch its feature came from.
  *
  * IT TAKES THE FOLLOW ANCHOR, onto the panel that STAYS. A panel the follow
  * moves is re-asserted onto the anchor's mapping the moment it settles, and this

@@ -1,18 +1,10 @@
 import { statedBlock } from '../statedBlock.ts'
 import { getMate } from '../syntenyMate.ts'
 import { collinearRun } from './collinearRun.ts'
+import { seededAlignment } from './findAlignmentById.ts'
 
+import type { AlignmentSeed } from './findAlignmentById.ts'
 import type { Feature } from '@jbrowse/core/util'
-
-/** A clicked alignment, by what every tier of its file agrees on. */
-export interface BlockSeed {
-  featureId: string
-  start: number
-  end: number
-  strand: number
-  mateStart: number
-  mateEnd: number
-}
 
 export interface ResolvedBlock {
   start: number
@@ -32,7 +24,7 @@ export interface ResolvedBlock {
  */
 export function resolveBlock(
   features: readonly Feature[],
-  seed: BlockSeed,
+  seed: AlignmentSeed,
   gap: number,
 ): ResolvedBlock | undefined {
   const rows = features.flatMap(feature => {
@@ -52,17 +44,8 @@ export function resolveBlock(
         ]
       : []
   })
-  const matches = rows.filter(
-    r =>
-      r.start === seed.start &&
-      r.end === seed.end &&
-      r.strand === seed.strand &&
-      r.mateStart === seed.mateStart &&
-      r.mateEnd === seed.mateEnd,
-  )
-  // by id first: one stretch can align at the same coordinates of two contigs
-  const clicked =
-    matches.find(r => r.feature.id() === seed.featureId) ?? matches[0]
+  const alignment = seededAlignment(features, seed)
+  const clicked = rows.find(r => r.feature === alignment)
   if (!clicked) {
     return undefined
   }

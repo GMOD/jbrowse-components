@@ -96,3 +96,12 @@ test('tells apart two contigs aligned at the same coordinates', () => {
   expect(resolveBlock(rows, seedOf(rows[2]!), 500)?.count).toBe(1)
   expect(resolveBlock(rows, seedOf(rows[0]!), 500)?.count).toBe(2)
 })
+
+test('a ribbon carrying the id of a self-alignment’s other end keeps its own', () => {
+  const rows = [
+    row('other', [500, 600, 0, 100, 1]),
+    row('own', [0, 100, 500, 600, 1]),
+  ]
+  const seed = { ...seedOf(rows[1]!), featureId: 'other' }
+  expect(resolveBlock(rows, seed, 60)).toMatchObject({ start: 0, end: 100 })
+})

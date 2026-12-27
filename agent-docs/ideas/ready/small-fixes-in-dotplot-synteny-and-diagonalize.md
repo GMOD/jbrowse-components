@@ -1,18 +1,9 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Five synteny faults: a hover measures a cut deletion short, by-id lookup opens every genome, slices stay blank unmarked, many slices place slowly, and a dotplot zoom-out shows a stub."
+description: "Four synteny faults: a hover measures a cut deletion short, slices stay blank unmarked, many slices place slowly, and a dotplot zoom-out shows a stub."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
-
-## Looking up one alignment opens every genome
-
-On a three-child `MultiPairwiseSyntenyAdapter`, the band fetch reads 1 file and
-a by-id lookup reads 3; a 241-child star would open 241 indexes on each follow
-settle. Reproduced with a test. Pass `targetAssemblyName` through
-`findAlignmentById`, respelled for the adapter. This multiplies the whole-span
-query in
-[three-synteny-reads-that-do-more-than-they-need](three-synteny-reads-that-do-more-than-they-need.md).
 
 ## A slice with no ribbon can go unmarked
 
