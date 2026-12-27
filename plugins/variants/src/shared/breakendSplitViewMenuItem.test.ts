@@ -134,3 +134,28 @@ test.each([
     breakendSplitViewMenuItem(displayShowing(record), click),
   ).toHaveLength(1)
 })
+
+// the details panel offers a call inside one chromosome the same from 10 kb
+test.each([
+  ['a 9,999 bp deletion', 'deletion', { end: 10_099, ALT: ['<DEL>'] }, 0],
+  ['a 10 kb deletion', 'deletion', { end: 10_100, ALT: ['<DEL>'] }, 1],
+  ['a 10 kb inversion', 'inversion', { end: 10_100, ALT: ['<INV>'] }, 1],
+  ['a short breakend', 'breakend', { ALT: ['N[ctgA:500['] }, 1],
+  [
+    'a short fusion',
+    'fusion',
+    { ALT: undefined, mate: { refName: 'ctgA', start: 499, end: 500 } },
+    1,
+  ],
+])('the split view on %s', (_name, type, fields, rows) => {
+  const { end = 101 } = fields as { end?: number }
+  const record = new SimpleFeature({
+    ...clicked.toJSON(),
+    INFO: { END: [end] },
+    ...fields,
+    type,
+  })
+  expect(breakendSplitViewMenuItem(displayShowing(record), record)).toHaveLength(
+    rows,
+  )
+})

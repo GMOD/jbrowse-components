@@ -2,6 +2,11 @@ import { svClassOfAlt } from '@jbrowse/core/util/svAlt'
 
 import type { VCFFeatureSerialized } from './types.ts'
 
+// The split view shows each end of a call in its own panel, which only helps once
+// the call is too wide to inspect both ends in one linear view, so a call inside
+// one chromosome is offered it from this length.
+export const SPLIT_VIEW_MIN_SPAN = 10_000
+
 // SO-term substrings that mark a variant as structural enough to warrant the SV
 // launch panel. Matched as substrings of the feature's `type` (e.g.
 // 'copy_number' catches 'copy_number_variation', 'duplication' catches

@@ -442,9 +442,9 @@ green line is the variant call, with feet over the side each end keeps.
 - **From the SV inspector:** click a chord in the circle, or use the triangle
   dropdown on a table row. See the
   [SV inspector guide](/docs/user_guides/sv_inspector_view).
-- **From a variant track:** right-click a call that names another end (a BND or
-  TRA, a symbolic SV, a BEDPE or fusion row) and pick **Show both breakends**.
-  The feature details have it too, for a symbolic SV of 10 kb or more.
+- **From a variant track:** right-click a call and pick **Show both breakends**,
+  or use the link in its feature details. A breakend, a fusion or a call joining
+  two chromosomes has it, and any other call from 10 kb long.
 - **From a read whose mate or supplementary alignment is elsewhere:**
   right-click it and look under **View mate** or **View split alignments**, or
   use the link in its feature details. A read split over more than two loci
