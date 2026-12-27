@@ -170,3 +170,37 @@ test('a session switch still loading does not replace a copy opened after it', a
 
   expect(root.session?.name).toBe('dropped')
 })
+
+// SessionLoader.test.ts has the other half: the reload asks about a plugin the
+// replaced app had not loaded, and restores the session if it is declined
+test('a session listing a plugin that is not loaded goes to the loader whole', async () => {
+  const listed = {
+    name: 'has a plugin',
+    sessionPlugins: [{ name: 'Extra', umdUrl: 'https://x.org/extra.js' }],
+    views: [{ id: 'v1', type: 'ExtraView' }],
+  }
+  const root = makeRoot({
+    get: async (_store: string, id: string) => ({
+      ...listed,
+      id,
+      configPath: 'http://localhost/config.json',
+    }),
+  } as unknown as Partial<SessionDBHandle>)
+  const reload = jest.fn()
+  root.setReloadPluginManagerCallback(reload)
+
+  await root.activateSession('saved')
+  await root.openSessionCopy({ ...listed, id: 'from-file' })
+
+  expect(reload.mock.calls.map(([, session]) => session)).toEqual([
+    expect.objectContaining({ ...listed, id: 'saved' }),
+    listed,
+  ])
+  expect(root.session?.name).toBe('open session')
+
+  // one the config or this load already has under that name opens in place
+  root.pluginManager.runtimePluginDefinitions.push(listed.sessionPlugins[0]!)
+  await root.openSessionCopy({ ...listed, views: [] })
+  expect(reload).toHaveBeenCalledTimes(2)
+  expect(root.session?.name).toBe('has a plugin')
+})

@@ -20,6 +20,10 @@ import {
   undoMenuItem,
 } from '@jbrowse/app-core'
 import assemblyConfigSchemaFactory from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
+import {
+  dropVendoredPlugins,
+  pluginsNotIn,
+} from '@jbrowse/core/pluginDefinitions'
 import { sessionLoading } from '@jbrowse/core/ui/AppReadyMarker'
 import { indexedDBAvailable } from '@jbrowse/core/util'
 import { getSnapshot, isAlive, types } from '@jbrowse/mobx-state-tree'
@@ -65,6 +69,7 @@ import type {
   AbstractWebSessionDbRootModel,
 } from '@jbrowse/app-core'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 import type { IsAny } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { AssertExtends, AssertNotAny } from '@jbrowse/product-core'
@@ -295,6 +300,32 @@ export default function RootModel({
             self.upsertSessionMetadata(flushed)
           }
         }
+        // A session listing a plugin this page has not loaded goes to the loader,
+        // which asks about the plugin, loads it and restores the session. The
+        // loader sets the session on the new root itself, so a plugin that fails
+        // again opens without it rather than coming back here.
+        const openSnapshot = (snap: Record<string, unknown>) => {
+          const { sessionPlugins } = snap
+          const missing = pluginsNotIn(
+            dropVendoredPlugins(
+              Array.isArray(sessionPlugins)
+                ? (sessionPlugins as PluginDefinition[])
+                : [],
+            ),
+            self.pluginManager.runtimePluginDefinitions,
+          )
+          if (missing.length > 0) {
+            self.reloadPluginManagerCallback(
+              structuredClone(
+                getSnapshot<Record<string, unknown>>(self.jbrowse),
+              ),
+              structuredClone(snap),
+            )
+            return false
+          }
+          self.setSession(snap)
+          return true
+        }
         return {
           /**
            * #action
@@ -390,10 +421,11 @@ export default function RootModel({
               if (latestActivation.get(self) === activation) {
                 if (copyBecause) {
                   const { id: _id, ...copy } = ret
-                  self.setSession(namedAsCopy(copy))
-                  self.session?.notify(copyNotice(copyBecause), 'info')
+                  if (openSnapshot(namedAsCopy(copy))) {
+                    self.session?.notify(copyNotice(copyBecause), 'info')
+                  }
                 } else {
-                  self.setSession(ret)
+                  openSnapshot(ret)
                 }
               }
             })
@@ -412,7 +444,7 @@ export default function RootModel({
               await flushOutgoingSession()
               await self.pluginManager.preloadSessionTypes(rest)
               if (latestActivation.get(self) === activation) {
-                self.setSession(rest)
+                openSnapshot(rest)
               }
             })
           },
