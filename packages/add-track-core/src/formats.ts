@@ -508,16 +508,20 @@ const isLocalPath = (location: string) =>
   /^(?:~|\/(?!\/)|\.\.?[/\\]|[a-z]:[/\\])/i.test(location)
 
 /**
- * The bare filename the format table matches against. A URL, absolute or
- * relative, loses its query string and fragment, slashes in a presigned
- * signature included; a path that is plainly local (`/` but not `//`, `./`, `../`,
- * `~` or a drive letter) keeps a `?` or `#`, which are legal in a filename.
+ * `location` with a URL's query string and fragment dropped, slashes in a
+ * presigned signature included; a path that is plainly local (`/` but not `//`,
+ * `./`, `../`, `~` or a drive letter) keeps a `?` or `#`, which are legal in a
+ * filename.
  */
-export function fileNameOf(location: string) {
-  const path = isLocalPath(location)
+export function pathOf(location: string) {
+  return isLocalPath(location)
     ? location
     : (location.split(/[?#]/, 1)[0] ?? '')
-  return path.replaceAll('\\', '/').split('/').at(-1) ?? ''
+}
+
+/** The bare filename the format table matches against. */
+export function fileNameOf(location: string) {
+  return pathOf(location).replaceAll('\\', '/').split('/').at(-1) ?? ''
 }
 
 /**

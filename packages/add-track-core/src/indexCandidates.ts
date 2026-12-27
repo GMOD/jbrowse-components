@@ -1,4 +1,10 @@
-import { fileNameOf, formats, isGzipName, matchFormat } from './formats.ts'
+import {
+  fileNameOf,
+  formats,
+  isGzipName,
+  matchFormat,
+  pathOf,
+} from './formats.ts'
 
 import type { AdapterSpec } from './formats.ts'
 
@@ -192,7 +198,8 @@ function selectionNames(dataName: string, extraSuffixes: readonly string[]) {
  * every adapter needing it derives it from the data file's own location.
  *
  * `nameOf` is what pairs: a bare filename, or a path where same-named files in
- * different folders must stay apart. It is compared without regard to case.
+ * different folders must stay apart. It is compared without regard to case or
+ * to a URL's query, since a signed file and its index carry different ones.
  * `extraIndexSuffixes` are the index suffixes plugins register for formats the
  * table does not list ({@link isIndexFileName}).
  */
@@ -201,7 +208,7 @@ export function pairSelection<T>(
   nameOf: (file: T) => string,
   extraIndexSuffixes: readonly string[] = [],
 ) {
-  const lower = (file: T) => nameOf(file).toLowerCase()
+  const lower = (file: T) => pathOf(nameOf(file)).toLowerCase()
   const isIndex = (file: T) =>
     isIndexFileName(fileNameOf(nameOf(file)), extraIndexSuffixes)
   const indexes = files.filter(isIndex)
