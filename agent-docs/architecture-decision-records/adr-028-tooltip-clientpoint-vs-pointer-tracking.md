@@ -7,32 +7,22 @@ summary: "Hover tooltips pass a controlled `clientPoint`; pointer-tracking is op
 
 ## Status
 
-Accepted.
-
-**Amended 2026-12-27:** `BaseTooltip` no longer uses floating-ui.
-`packages/core/src/ui/positionTooltip.ts` measures the box and writes its
-transform. A controlled `clientPoint` still adds no listener, and costs the
-caller's one render where floating-ui took three. Pointer-tracking still adds a
-`window` listener, but it moves the box without rendering or allocating, so
-MAF's compounding below can no longer happen. The rule stands: a tooltip whose
-caller renders per move passes `clientPoint`. The mechanism described below is
-floating-ui's.
+Accepted. Amended 2026-12-27: `BaseTooltip` no longer uses floating-ui.
 
 ## Context: `BaseTooltip` has two positioning modes, and the cheap one is not the default
 
-`BaseTooltip` (`packages/core/src/ui/BaseTooltip.tsx`) positions its floating
-element with floating-ui's `useClientPoint(context, clientPointCoords)`. That
-hook has two distinct runtime behaviors depending on whether coordinates are
-supplied:
+When this was decided, `BaseTooltip` (`packages/core/src/ui/BaseTooltip.tsx`)
+positioned its floating element with floating-ui, whose client-point hook has two
+distinct runtime behaviors depending on whether coordinates are supplied:
 
-- **Controlled** — caller passes `clientPoint={{x, y}}`. `useClientPoint` sets
+- **Controlled** — caller passes `clientPoint={{x, y}}`. The hook sets
   the position reference once per render in a layout effect and **adds no
   listeners**. The tooltip moves only because the caller re-renders it with new
   coordinates. This is what alignments, wiggle, canvas, gwas, hic, and the
   variant displays all do.
 
 - **Pointer-tracking** — caller omits `clientPoint` (so `x`/`y` default to
-  `null`). `useClientPoint` attaches a `window` `mousemove` listener whose
+  `null`). The hook attaches a `window` `mousemove` listener whose
   handler calls `refs.setPositionReference(createVirtualElement(...))` —
   **allocating a fresh virtual-reference object on every mouse move** and kicking
   floating-ui's positioning state, which drives an additional render. This is the
@@ -68,6 +58,11 @@ memo-skip when the body re-renders. The per-move cost was genuinely isolated to
 the tooltip — which is why the fix is one prop, not a re-architecture.
 
 ## Decision
+
+`packages/core/src/ui/positionTooltip.ts` now measures the box and writes its
+transform. Pointer-tracking still adds a `window` listener, but moves the box
+without rendering or allocating, so MAF's compounding can no longer happen. The
+rule stands, because a controlled `clientPoint` adds no listener.
 
 **A tooltip that already re-renders per mouse move passes a controlled
 `clientPoint`.** MAF threaded client coordinates from `useDragSelection` through
