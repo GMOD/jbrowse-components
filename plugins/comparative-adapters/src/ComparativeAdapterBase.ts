@@ -52,13 +52,14 @@ export abstract class ComparativeAdapterBase<
   ): Observable<Feature> {
     const { clipToRegion, splitAtGapBp, keepAlignment, ...rest } = opts
     const clip = clipToRegion && this.recordsAreAlignments
-    return this.getFeatures(region, rest).pipe(
-      mergeMap((feature): Feature[] =>
-        clip
-          ? clipFeatureToRegion(feature, region, splitAtGapBp, keepAlignment)
-          : [feature],
-      ),
-    )
+    const features = this.getFeatures(region, rest)
+    return clip
+      ? features.pipe(
+          mergeMap(feature =>
+            clipFeatureToRegion(feature, region, splitAtGapBp, keepAlignment),
+          ),
+        )
+      : features
   }
 
   /**

@@ -28,3 +28,25 @@ test('a record the merge emits once per spanned region comes back once', async (
   )
   expect(features.map(f => f.id())).toEqual(['snp1', 'del', 'snp2'])
 })
+
+test('under a heap limit the adapter still sees the caller abort', async () => {
+  let seen: AbortSignal | undefined
+  const adapter = {
+    getFeaturesInMultipleRegions: (
+      _regions: unknown,
+      opts: { signal?: AbortSignal },
+    ) => {
+      seen = opts.signal
+      return { forEach: async () => {} }
+    },
+  } as unknown as BaseFeatureDataAdapter
+  const caller = new AbortController()
+  await fetchVariantFeatures(
+    adapter,
+    [{ refName: 'ctgA', start: 0, end: 2000, assemblyName: 'a' }],
+    { heapLimit: 1e9, signal: caller.signal },
+  )
+  expect(seen?.aborted).toBe(false)
+  caller.abort()
+  expect(seen?.aborted).toBe(true)
+})

@@ -24,7 +24,12 @@ async function featuresWithin(
   let held = 0
   try {
     await adapter
-      .getFeaturesInMultipleRegions(regions, { ...opts, signal: stop.signal })
+      .getFeaturesInMultipleRegions(regions, {
+        ...opts,
+        signal: opts.signal
+          ? AbortSignal.any([opts.signal, stop.signal])
+          : stop.signal,
+      })
       .forEach(feature => {
         held += hasHeapBytes(feature) ? feature.heapBytes() : 0
         if (held > heapLimit) {
