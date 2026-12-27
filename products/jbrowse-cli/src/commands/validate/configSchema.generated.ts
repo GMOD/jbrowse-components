@@ -13378,8 +13378,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "ref": {
+          "description": "the record's REF, where several records start at locus and share an ID or have none, as deletions of two lengths do; empty matches any.",
+          "default": "",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/PlainString"
+          }
+        },
         "alt": {
-          "description": "the record's ALT, comma-separated, for a site split into several records with no ID; empty reads whichever record field or locus picks.",
+          "description": "the record's ALT, comma-separated, where several records start at locus and share an ID or have none, as a site split into one record per ALT does; empty matches any.",
           "default": "",
           "if": {
             "type": "null"
@@ -15651,7 +15661,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "field": {
-              "description": "the feature field plotted on the value axis, as a mark's encoding.y names one. \`score\`, \`minScore\` and \`maxScore\` are a zoom bin's stored mean, minimum and maximum, which every quantitative source serves, a raw record answering its score for all three. Any other name, a dotted path or a \`jexl:\` expression reads a raw column the adapter left alone (a BED extra column, a GFF attribute) and draws no min-max extent. A feature with no finite value in the field plots at 0.",
+              "description": "the feature field plotted on the value axis, as a mark's encoding.y names one. \`score\`, \`minScore\` and \`maxScore\` are a zoom bin's stored mean, minimum and maximum, which every quantitative source serves, a raw record answering its score for all three. Any other name, a dotted path or a \`jexl:\` expression reads a raw column the adapter left alone (a BED extra column, a GFF attribute) and draws no min-max extent. A feature with no finite value in the field is not drawn, and a chip counts those skipped. A source that stores a score alone (a bigWig, GC content) draws its score under any other name and says so.",
               "default": "score",
               "if": {
                 "type": "null"
@@ -31172,7 +31182,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "show": {
-          "description": "draw the marks; off also skips the second query per pair of rows they cost.",
+          "description": "draw the marks; off also skips the second query per pair of rows they cost, which Follow still makes.",
           "default": true,
           "if": {
             "type": "null"

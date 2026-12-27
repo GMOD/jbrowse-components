@@ -2098,6 +2098,7 @@ interface JunctionRecord {
   start: number
   end: number
   name?: string
+  mateId?: string
   own: JunctionEnd
   mate: JunctionEnd
 }
@@ -2547,6 +2548,18 @@ function matedBy(f: Feature): 'alt' | 'mate' | 'pair' | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/featureTransforms.ts)
+
+### mateIdOf
+
+The VCF ID of the record at a breakend's other end, its `MATEID`.
+
+```ts
+import { mateIdOf } from '@jbrowse/core/util/svAlt'
+
+function mateIdOf(feature: Feature): string | undefined
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
 
 ### MateStep
 
@@ -3847,9 +3860,9 @@ function svClassOfAlt(
 The class a symbolic allele id, `SVTYPE` or `EVENTTYPE` names. A subtype folds
 into its first level (`DEL:ME:ALU` is DEL, `DUP:TANDEM` DUP), except the tandem
 repeats VCF 4.4 spells `CNV:TR` and ExpansionHunter `STRn`, and the inverted
-duplication `INV:DUP`. 1000 Genomes' `CNn` counts one haplotype's copies, so
-none is a deletion and two or more a duplication. `''` for an empty or missing
-token.
+duplication `INV:DUP`. PCAWG's `h2hINV` and `t2tINV` are inversions. 1000
+Genomes' `CNn` counts one haplotype's copies, so none is a deletion and two or
+more a duplication. `''` for an empty or missing token.
 
 ```ts
 import { svClassOfToken } from '@jbrowse/core/util/svAlt'

@@ -232,7 +232,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/display-kit/sectionHost': m92,
   '@jbrowse/display-kit/sectionsHeading': m93,
   '@jbrowse/display-kit/sectionsMenu': m94,
-  '@jbrowse/display-kit/SkippedFeaturesIndicator': uiNamespace(['default', 'skippedFeatures'], true),
+  '@jbrowse/display-kit/SkippedFeaturesIndicator': uiNamespace(['default', 'everyFeatureSkipped', 'skippedFeatures'], true),
   '@jbrowse/display-kit/SolidColorDialog': uiNamespace(['default', 'queueSolidColorDialog'], true),
   '@jbrowse/display-kit/stableIdentityComputed': m97,
   '@jbrowse/display-kit/StoredHoverMixin': m98.default,

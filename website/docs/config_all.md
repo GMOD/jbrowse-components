@@ -569,6 +569,7 @@ rows.step: number or fit = "fit"
 rows.sites: list of object
 rows.sites[].field: string
 rows.sites[].locus: string
+rows.sites[].ref: string
 rows.sites[].alt: string
 tooltip.show: boolean = true
 encoding.color: field or object

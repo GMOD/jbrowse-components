@@ -979,13 +979,16 @@ $ jbrowse add-track-json track.json --out /path/to/jb2/
 ## jbrowse remove-track
 
 ```text
-Remove a track configuration from a JBrowse 2 configuration. Be aware that this
-can cause crashes in saved sessions that refer to this track!
+
+```
+
+                                                            Remove a track
+configuration from a JBrowse 2 configuration. Be aware that this can cause
+crashes in saved sessions that refer to this track!
 
 Usage: jbrowse remove-track <trackId> [options]
 
-Options:
-  -h, --help                 Show help
+Options: -h, --help Show help
 
       --target               Path to config file in JB2 installation directory
                              to write out to
@@ -995,14 +998,19 @@ Options:
 Examples:
 
 # remove a track from the config.json in the current directory
+
 $ jbrowse remove-track my_track_id
 
 # remove a track from a config.json in a specific installation directory
+
 $ jbrowse remove-track my_track_id --out /path/to/jb2/
 
 # remove a track from a specific config file
+
 $ jbrowse remove-track my_track_id --target /path/to/jb2/config.json
-```
+
+````
+
 
 ## jbrowse set-default-session
 
@@ -1051,4 +1059,4 @@ $ jbrowse set-default-session --currentSession
 
 # remove the existing default session
 $ jbrowse set-default-session --delete
-```
+````

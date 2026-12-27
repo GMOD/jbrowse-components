@@ -78,6 +78,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | --- | --- |
 | <span id="getter-featurescarryrowsfield">**featuresCarryRowsField**</span><br><code>boolean &#124; undefined</code> | Whether the loaded regions show the features in view carrying the rows field in force: undefined until one read for it holds a feature, and while no field splits the rows. |
 | <span id="getter-unsetcolor">**unsetColor**</span><br><code>ColorSource</code> | A mark naming no color under a display naming none paints each feature's own BED color, a placeholder black reading as none (ADR-265). |
+| <span id="getter-emptycolumniszero">**emptyColumnIsZero**</span><br><code>boolean</code> | On: a row with no peak or segment in a stretch differs there from the rows that have one. |
 | <span id="getter-colorfield">**colorField**</span><br><code>string &#124; undefined</code> | The field the display's color paints by, or undefined for none. |
 | <span id="getter-colorbyattribute">**colorByAttribute**</span><br><code>string</code> | The field Color by's Attribute... picker opens on: the one painting, else the one parked, never strand, which has its own row. |
 | <span id="getter-solidcolor">**solidColor**</span><br><code>string &#124; undefined</code> | The constant every feature paints, undefined for none or a `jexl:` callback. |
@@ -85,7 +86,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-rowshint">**rowsHint**</span><br><code>{ title: string; text: string; } &#124; undefined</code> | The chip at the head of the plot while no feature in view carries the rows field in force, so every feature draws in the one row of no value. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>268 inherited getters from 15 models</summary>
+<summary>267 inherited getters from 15 models</summary>
 
 From [ColorWritesMixin](../colorwritesmixin): <span id="getter-writtencolor">[`writtenColor`](../colorwritesmixin#getter-writtencolor)</span>
 
@@ -95,7 +96,7 @@ From [LinearMarkDisplay](../linearmarkdisplay): <span id="getter-gateenabled">[`
 
 From [FacetWritesMixin](../facetwritesmixin): <span id="getter-writtenfacet">[`writtenFacet`](../facetwritesmixin#getter-writtenfacet)</span>
 
-From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="getter-hiddengroups">[`hiddenGroups`](../hiddengroupsmixin#getter-hiddengroups)</span>, <span id="getter-owngroupstate">[`ownGroupState`](../hiddengroupsmixin#getter-owngroupstate)</span>, <span id="getter-hiddengroupkeys">[`hiddenGroupKeys`](../hiddengroupsmixin#getter-hiddengroupkeys)</span>, <span id="getter-groupstatekey">[`groupStateKey`](../hiddengroupsmixin#getter-groupstatekey)</span>
+From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="getter-hiddengroups">[`hiddenGroups`](../hiddengroupsmixin#getter-hiddengroups)</span>, <span id="getter-owngroupstate">[`ownGroupState`](../hiddengroupsmixin#getter-owngroupstate)</span>, <span id="getter-groupstatekey">[`groupStateKey`](../hiddengroupsmixin#getter-groupstatekey)</span>
 
 From [LegendMixin](../legendmixin): <span id="getter-showlegend">[`showLegend`](../legendmixin#getter-showlegend)</span>, <span id="getter-showlegendinexport">[`showLegendInExport`](../legendmixin#getter-showlegendinexport)</span>, <span id="getter-legendright">[`legendRight`](../legendmixin#getter-legendright)</span>, <span id="getter-legendtop">[`legendTop`](../legendmixin#getter-legendtop)</span>, <span id="getter-legendspec">[`legendSpec`](../legendmixin#getter-legendspec)</span>, <span id="getter-haslegendkey">[`hasLegendKey`](../legendmixin#getter-haslegendkey)</span>, <span id="getter-keydrawnbyhost">[`keyDrawnByHost`](../legendmixin#getter-keydrawnbyhost)</span>
 

@@ -19,6 +19,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-type">**type**</span><br><code>"SyntenyFeatureWidget"</code> | Always `"SyntenyFeatureWidget"`, the name a snapshot selects this model by. |
 | <span id="property-stretch">**stretch**</span><br><code>SimpleFeatureSerialized &#124; undefined</code> | the feature cut to the stretch of matches that was clicked, where the ribbon is drawn as several |
+| <span id="property-lodtier">**lodTier**</span><br><code>LodTier &#124; undefined</code> | the level of detail a clicked ribbon was fetched at, which finds its record again. Unset where the feature came with its whole record |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>9 inherited properties from one model</summary>

@@ -1374,6 +1374,7 @@
       "package": "@jbrowse/core",
       "names": [
         "ExportFontFamilyContext",
+        "SvgIdPrefixContext",
         "exportFontFamily",
         "exportMargin",
         "useExportFontFamily"
@@ -2047,7 +2048,8 @@
     "@jbrowse/core/ui/loadErrorHint": {
       "package": "@jbrowse/core",
       "names": [
-        "loadErrorHint"
+        "loadErrorHint",
+        "replacedFileUrl"
       ],
       "worker": "real"
     },
@@ -2677,6 +2679,7 @@
         "isNode",
         "isObject",
         "isPalindromic",
+        "isPlainObject",
         "isPluginInstalled",
         "isRootModelWithInternetAccounts",
         "isRpcResult",
@@ -3380,8 +3383,7 @@
       "package": "@jbrowse/core",
       "names": [
         "censusFields",
-        "isBlobText",
-        "isRecord"
+        "isBlobText"
       ],
       "worker": "real"
     },
@@ -4241,6 +4243,7 @@
         "isBreakend",
         "junctionEnds",
         "junctionRecordOf",
+        "mateIdOf",
         "mayNameOtherEnd",
         "parseSvAlt",
         "readTranslocationMate",
@@ -4376,7 +4379,6 @@
         "getTrackAssemblyNames",
         "getTrackName",
         "guessAdapter",
-        "guessTabixIndex",
         "guessTrackConf",
         "guessTrackConfForLocation",
         "guessTrackType",
@@ -4425,11 +4427,14 @@
       "names": [
         "codingBounds",
         "codingRows",
+        "exonRows",
         "featureType",
         "getSubfeatures",
         "impliedUTRs",
         "isCDS",
         "isExon",
+        "isExonType",
+        "isIntron",
         "isSplicedPart",
         "isStopCodon",
         "isUTR",
@@ -4659,6 +4664,7 @@
         "assembliesNotFoundMessage",
         "assemblyErrorMessage",
         "computeViewStatus",
+        "retryFailedAssemblies",
         "viewLoading"
       ],
       "worker": "real"
@@ -5663,6 +5669,7 @@
       "package": "@jbrowse/display-kit",
       "names": [
         "default",
+        "everyFeatureSkipped",
         "skippedFeatures"
       ],
       "worker": "stub",

@@ -8015,6 +8015,10 @@ export const configManifest: ConfigManifest = {
                   "type": "string"
                 },
                 {
+                  "name": "ref",
+                  "type": "string"
+                },
+                {
                   "name": "alt",
                   "type": "string"
                 }

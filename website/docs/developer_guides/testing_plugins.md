@@ -314,6 +314,22 @@ test('the header checkbox selects every highlight for the bulk actions', async (
   fireEvent.click(all)
   expect(widget.selectedHighlights).toHaveLength(0)
 })
+
+test('the Location header sorts by position', async () => {
+  const { session } = setup()
+  for (const start of [1_500_000, 999_000]) {
+    session.addHighlight({
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start,
+      end: start + 1,
+    })
+  }
+  fireEvent.click(await screen.findByRole('button', { name: 'Location' }))
+  expect(
+    screen.getAllByText(/^ctgA:/).map(location => location.textContent),
+  ).toEqual(['ctgA:1..100', 'ctgA:201..300', 'ctgA:999,001', 'ctgA:1,500,001'])
+})
 ```
 
 - **Wrap the component in a `ThemeProvider`** from `createJBrowseTheme`, as

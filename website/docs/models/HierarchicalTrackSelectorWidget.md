@@ -47,7 +47,7 @@ favorites and recently used tracks, and a group for each connection.
 | <span id="getter-tablewide">**tableWide**</span><br><code>boolean</code> |  |
 | <span id="getter-overlaydrawerwidth">**overlayDrawerWidth**</span><br><code>number &#124; undefined</code> | the width the drawer's paper slides out to over the views |
 | <span id="getter-showntrackids">**shownTrackIds**</span><br><code>Set&lt;string&gt;</code> |  |
-| <span id="getter-favoritesset">**favoritesSet**</span><br><code>Set&lt;string&gt;</code> |  |
+| <span id="getter-favoritesset">**favoritesSet**</span><br><code>Set&lt;string&gt;</code> | the favorites by the trackId each has now, since one may be stored under an id its track has since listed in `aliases` |
 | <span id="getter-assemblynames">**assemblyNames**</span><br><code>string[]</code> |  |
 | <span id="getter-configandsessiontrackconfigurations">**configAndSessionTrackConfigurations**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>((ConfigNodeProps&lt;…&gt; &amp; ConfigNodeActions &amp; ConfigNodeBrand&lt;…&gt;)…</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>((ConfigNodeProps&lt;TrackConfigDefinition&gt; &amp; ConfigNodeActions &amp; ConfigNodeBrand&lt;TrackConfigSchema&gt;) &#124; TrackConfigEntry)[]</code></pre></dialog></span> | the tracks this view can be offered — its assemblies' sequence tracks, then the session's list filtered to what it can draw |
 | <span id="getter-sessiontrackids">**sessionTrackIds**</span><br><code>Set&lt;any&gt;</code> | a non-admin's added/copied tracks, which the tree groups under a "Session tracks" category. Membership is the session's own list — the source of truth — not a suffix baked into the trackId |
@@ -100,7 +100,6 @@ favorites and recently used tracks, and a group for each connection.
 | <span id="action-clearrecentlyused">**clearRecentlyUsed**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-settracklist">**setTrackList**</span><br><code>(trackList: TrackList) =&gt; void</code> |  |
 | <span id="action-setview">**setView**</span><br><code>(view: IBaseViewModel &#124; undefined) =&gt; void</code> |  |
-| <span id="action-settrackcontainerid">**setTrackContainerId**</span><br><code>(id: string &#124; undefined) =&gt; void</code> |  |
 | <span id="action-setcategorymode">**setCategoryMode**</span><br><code>(id: string, mode: CategoryMode &#124; undefined) =&gt; void</code> |  |
 | <span id="action-clearcategorymodes">**clearCategoryModes**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setfiltertext">**setFilterText**</span><br><code>(newText: string) =&gt; void</code> |  |

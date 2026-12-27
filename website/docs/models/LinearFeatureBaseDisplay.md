@@ -213,9 +213,9 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-colorscales">**colorScales**</span><br><code>ColorScale[]</code> | `LegendMixin`'s hook: the key the color channel's scale derives. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>97 inherited getters from 13 models</summary>
+<summary>96 inherited getters from 13 models</summary>
 
-From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="getter-hiddengroups">[`hiddenGroups`](../hiddengroupsmixin#getter-hiddengroups)</span>, <span id="getter-owngroupstate">[`ownGroupState`](../hiddengroupsmixin#getter-owngroupstate)</span>, <span id="getter-hiddengroupkeys">[`hiddenGroupKeys`](../hiddengroupsmixin#getter-hiddengroupkeys)</span>, <span id="getter-groupstatekey">[`groupStateKey`](../hiddengroupsmixin#getter-groupstatekey)</span>
+From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="getter-hiddengroups">[`hiddenGroups`](../hiddengroupsmixin#getter-hiddengroups)</span>, <span id="getter-owngroupstate">[`ownGroupState`](../hiddengroupsmixin#getter-owngroupstate)</span>, <span id="getter-groupstatekey">[`groupStateKey`](../hiddengroupsmixin#getter-groupstatekey)</span>
 
 From [FeatureGateMixin](../featuregatemixin): <span id="getter-gateenabled">[`gateEnabled`](../featuregatemixin#getter-gateenabled)</span>, <span id="getter-visiblefeaturedensityperpx">[`visibleFeatureDensityPerPx`](../featuregatemixin#getter-visiblefeaturedensityperpx)</span>, <span id="getter-configuredmaxfeaturescreendensity">[`configuredMaxFeatureScreenDensity`](../featuregatemixin#getter-configuredmaxfeaturescreendensity)</span>, <span id="getter-maxfeaturedensity">[`maxFeatureDensity`](../featuregatemixin#getter-maxfeaturedensity)</span>, <span id="getter-densitytoolarge">[`densityTooLarge`](../featuregatemixin#getter-densitytoolarge)</span>
 

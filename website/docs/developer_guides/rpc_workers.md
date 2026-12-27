@@ -144,7 +144,12 @@ each object, so name a nested object too:
 <!-- include: plugins/maf/src/LinearMafGetAlignmentDataRpc/executeMafAlignmentData.ts#zeroCopy -->
 
 ```ts
-const regionData: MafWireRegionData = { ...packed, coverage, refSampleId }
+const regionData: MafWireRegionData = {
+  ...packed,
+  coverage,
+  refSampleId,
+  unmatchedSources,
+}
 const result: LinearMafGetAlignmentDataResult = {
   samples,
   treeNewick,

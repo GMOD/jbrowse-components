@@ -111,8 +111,8 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated \
   name, in any case. A name that matches nothing is an error listing the closest
   trackIds.
 - `--loc` takes a gene name, looked up in the config's text index with the view
-  going to the top hit, an ordinary location (`chr1:1-10000`,
-  `1:1,000,000-1,100,000`) or `all`.
+  going to the top hit and a fifth of its length each side, an ordinary location
+  (`chr1:1-10000`, `1:1,000,000-1,100,000`) or `all`.
 - `--config` takes the URL of any other JBrowse `config.json` the same way.
 
 The `list` subcommand prints genome names and trackIds:
@@ -547,7 +547,8 @@ jb2export --genome hg38 \
 ### Themes
 
 `--themeName` selects a palette (`default`, `stock` or `minimal`) and
-`--themeMode` draws it `light` or `dark`.
+`--themeMode` draws it `light` or `dark`. `default` is the config's own theme
+where its `configuration` sets one.
 
 <!-- jb2export: dark_theme -->
 
@@ -691,7 +692,7 @@ with it:
 | `mapq`                     | MAPQ                                                    |
 | `insertSizeAndOrientation` | Combined insert size + orientation                      |
 | `mateRefName`              | Reference the mate maps to                              |
-| `alignedRefNames`          | References a read and its split pieces align to         |
+| `alignedRefNames`          | References a read, its mate and its split pieces are on |
 | `mateAssembly`             | Assembly the mate maps to, for synteny reads            |
 | `tags.<TAG>`               | Color by any BAM tag, as `encoding.color.field=tags.HP` |
 
@@ -1261,7 +1262,8 @@ equals sign (`--width=1200`).
   or a `.chrom.sizes`, typed by its name. `--fasta <file>` opens a file with any
   other name as an indexed FASTA. Two modifiers may follow it:
   - `aliases:<file>` — tab-separated refname aliases; column 1 matches the
-    FASTA, other columns are aliases (e.g. maps `1` → `chr1`)
+    FASTA, other columns are aliases (e.g. maps `1` → `chr1`). An NCBI
+    `sequence_report.tsv` or `_assembly_report.txt` is read as it is
   - `cytobands:<file>` — a cytoband BED file for the assembly
 - `--genome` — a genomes.jbrowse.org assembly to pull the whole config from: a
   UCSC db name (`hg19`, `mm10`) or GenArk accession (`GCA_...`/`GCF_...`);

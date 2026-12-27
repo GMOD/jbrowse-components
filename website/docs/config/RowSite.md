@@ -39,4 +39,5 @@ Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot typ
 | --- | --- |
 | <span id="slot-field">**field**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the row attribute the genotypes fill; where several records start at locus, the one with this ID is read |
 | <span id="slot-locus">**locus**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the record's CHROM and POS, as chr1:25,265,081 |
-| <span id="slot-alt">**alt**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the record's ALT, comma-separated, for a site split into several records with no ID; empty reads whichever record field or locus picks |
+| <span id="slot-ref">**ref**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the record's REF, where several records start at locus and share an ID or have none, as deletions of two lengths do; empty matches any |
+| <span id="slot-alt">**alt**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the record's ALT, comma-separated, where several records start at locus and share an ID or have none, as a site split into one record per ALT does; empty matches any |

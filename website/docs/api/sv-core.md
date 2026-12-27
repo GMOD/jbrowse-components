@@ -136,6 +136,24 @@ function junctionFlipsPanel(leftKeeps: number, rightKeeps: number): boolean
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
 
+## junctionKeys
+
+The key of the junction each record states, one per record: records of one
+junction share it. `positionKey` files a record by its two ends, and a pair
+whose halves disagree on those is joined by MATEID where both halves are in
+`records`.
+
+```ts
+import { junctionKeys } from '@jbrowse/sv-core'
+
+function junctionKeys<R extends PairableRecord>(
+  records: readonly R[],
+  positionKey: (record: R) => string,
+): string[]
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/junctionKeys.ts)
+
 ## linearGenomeViewOf
 
 A feature widget's view when a launch can copy its tracks: a linear genome
@@ -199,6 +217,24 @@ reversed on the left panel, one keeping its LEFT is reversed on the right.
 import { panelIsTurned } from '@jbrowse/sv-core'
 
 function panelIsTurned(keeps: number, side: 'left' | 'right'): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
+
+## placesBothEnds
+
+Whether a launch can open both of a junction's ends: false where either is on
+a contig the assembly lacks, such as a decoy or a virus. True until the
+assembly has loaded, when it cannot say.
+
+```ts
+import { placesBothEnds } from '@jbrowse/sv-core'
+
+function placesBothEnds(
+  session: AssemblyHost,
+  assemblyName: string,
+  opts: { own: JunctionEnd; mate: JunctionEnd },
+): boolean
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/sv-core/src/util.ts)
