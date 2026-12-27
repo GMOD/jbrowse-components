@@ -108,8 +108,9 @@ function within(r: DisplayedRegion, bp: number) {
 
 // Where an end places: through the region its read was fetched in where that
 // holds the bp, else the first that does, since a long read fetched in one
-// region can end, and so join, in the next. Where none does, the read overhangs
-// its region's edge and the end stops there, as the read's own body does.
+// region can end, and so join, in the next. A region of another genome holds no
+// bp of this one, whatever its refName. Where none does, the read overhangs its
+// region's edge and the end stops there, as the read's own body does.
 function placeEnd(
   displayedRegions: readonly DisplayedRegion[],
   fetchedIn: number,
@@ -118,7 +119,12 @@ function placeEnd(
 ) {
   const holding = within(r, bp)
     ? fetchedIn
-    : displayedRegions.findIndex(o => o.refName === r.refName && within(o, bp))
+    : displayedRegions.findIndex(
+        o =>
+          o.refName === r.refName &&
+          o.assemblyName === r.assemblyName &&
+          within(o, bp),
+      )
   return holding === -1
     ? {
         region: fetchedIn,

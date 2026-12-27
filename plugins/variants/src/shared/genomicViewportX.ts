@@ -1,4 +1,5 @@
-import { getSession } from '@jbrowse/core/util'
+import { getSession, viewAssemblyNameFor } from '@jbrowse/core/util'
+import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -13,6 +14,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 interface ViewLike {
   offsetPx: number
   bpToPx: (arg: {
+    assemblyName?: string
     refName: string
     coord: number
   }) => { offsetPx: number } | undefined
@@ -28,8 +30,10 @@ export function genomicViewportX(
   assembly: { getCanonicalRefName2: (refName: string) => string },
   refName: string,
   coord: number,
+  assemblyName?: string,
 ) {
   const pos = view.bpToPx({
+    assemblyName,
     refName: assembly.getCanonicalRefName2(refName),
     coord,
   })
@@ -41,18 +45,26 @@ interface ConnectorHost extends IStateTreeNode {
 }
 
 /**
- * The above with the view's assembly resolved once, for the callers that map a
- * whole column list per frame. One `assemblyManager.get` per pass rather than
- * one per locus: a miss there reaches the unrecognized-assembly extension
- * point, which is not a per-item cost. Every locus answers undefined while the
- * assembly is unresolved, which is the same "no line to draw" a per-locus miss
- * gives.
+ * The above on the track's own genome (`viewAssemblyNameFor`), resolved once
+ * for the callers that map a whole column list per frame. One
+ * `assemblyManager.get` per pass rather than one per locus: a miss there
+ * reaches the unrecognized-assembly extension point, which is not a per-item
+ * cost. Every locus answers undefined while the assembly is unresolved, which
+ * is the same "no line to draw" a per-locus miss gives. A locus does not say
+ * which it is on where the track is on several genomes shown, so there the
+ * refName alone places it.
  */
 export function locusViewportXFor(self: ConnectorHost) {
   const { view } = self
-  const assembly = getSession(self).assemblyManager.get(view.assemblyNames[0]!)
+  const assemblyName = viewAssemblyNameFor(self)
+  const assembly =
+    assemblyName === undefined
+      ? undefined
+      : getSession(self).assemblyManager.get(assemblyName)
+  const own = view.assemblyNames.filter(onTrackAssembly(self))
+  const placedOn = own.length === 1 ? own[0] : undefined
   return (refName: string, coord: number) =>
     assembly === undefined
       ? undefined
-      : genomicViewportX(view, assembly, refName, coord)
+      : genomicViewportX(view, assembly, refName, coord, placedOn)
 }

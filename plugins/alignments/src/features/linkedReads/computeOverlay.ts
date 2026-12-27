@@ -182,6 +182,7 @@ export function resolveConnectorsByGroup(
 }
 
 export interface DisplayedRegion {
+  assemblyName?: string
   refName: string
   reversed?: boolean
   start?: number

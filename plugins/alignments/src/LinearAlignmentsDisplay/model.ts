@@ -51,6 +51,7 @@ import {
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
+import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
 import {
   GROUP_LABEL_HEIGHT,
@@ -599,21 +600,29 @@ function stateModelFactory(
         /**
          * #getter
          * The VIEW's displayed regions in the same shape: not "where did
-         * reads come from" but "where can a coordinate be drawn". The arc
-         * partition (`CrossRegionArc`) keys on this list, since `view.bpToPx`
-         * projects through `displayedRegions` (see `ArcRegions`).
+         * reads come from" but "where can a coordinate be drawn", which is on
+         * the track's own genomes alone. The arc partition (`CrossRegionArc`)
+         * keys on this list, since `view.bpToPx` projects through
+         * `displayedRegions` (see `ArcRegions`).
          * `displayedRegions` changes on navigation, not on pan, so
          * `arcsByGroup` keeps its fetch invalidation tier.
          */
         get displayedRegionInfos() {
           const view = self.host
+          const onTrack = onTrackAssembly(self)
           return view.initialized
-            ? view.displayedRegions.map((r, displayedRegionIndex) => ({
-                refName: r.refName,
-                start: r.start,
-                end: r.end,
-                displayedRegionIndex,
-              }))
+            ? view.displayedRegions.flatMap((r, displayedRegionIndex) =>
+                onTrack(r.assemblyName)
+                  ? [
+                      {
+                        refName: r.refName,
+                        start: r.start,
+                        end: r.end,
+                        displayedRegionIndex,
+                      },
+                    ]
+                  : [],
+              )
             : []
         },
 
