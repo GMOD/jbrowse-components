@@ -110,6 +110,14 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * On: a row with no peak or segment in a stretch differs there from
+       * the rows that have one.
+       */
+      get emptyColumnIsZero(): boolean {
+        return true
+      },
+      /**
+       * #getter
        * The field the display's color paints by, or undefined for none.
        */
       get colorField(): string | undefined {

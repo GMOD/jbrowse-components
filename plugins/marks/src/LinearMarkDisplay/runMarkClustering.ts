@@ -30,6 +30,7 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
   rowsField: string
   rowCompare: RowCompare | undefined
   rowCompareLabel: string
+  emptyColumnIsZero: boolean
   clusterPartition: string[][] | undefined
   layerRequests: LayerRequest[]
   markColors: ColorSource[]
@@ -82,6 +83,7 @@ export async function markRowMatrixArgs(
     bpPerPx: span / (model.host.width || 1),
     layer,
     compare: rowCompare.by,
+    emptyColumnIsZero: model.emptyColumnIsZero,
     scale: rowCompare.by === 'y' ? matrixScale(model) : undefined,
     hidden: hiddenEntriesOf(model.markColors[rowCompare.mark]),
     ...(model.clusterPartition ? { partition: model.clusterPartition } : {}),

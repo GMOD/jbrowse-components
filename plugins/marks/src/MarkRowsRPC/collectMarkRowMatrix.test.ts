@@ -53,6 +53,7 @@ function args(over: Partial<MarkRowMatrixArgs>) {
     bpPerPx: 2.5,
     layer: { encoding: { y: 'score' }, lanes: [] },
     compare: 'y' as const,
+    emptyColumnIsZero: false,
     ...over,
   }
 }
@@ -121,18 +122,31 @@ test("the layer's own steps run over each row's features alone", async () => {
   ).toEqual({ a: [2], b: [1] })
 })
 
-test.each([
-  ['count', { type: 'aggregate' as const, ops: [{ op: 'count' as const }] }],
-  ['coverage', { type: 'coverage' as const }],
-])('a column no feature falls in holds 0 where y is a %s', async (y, step) => {
-  stubAdapter([feats([{ source: 'a', start: 0, end: 5 }])])
+test('an empty column holds 0 where the display says so', async () => {
+  const peak = { start: 0, end: 10, signal: 9 }
+  stubAdapter([
+    feats([
+      { source: 'a', ...peak },
+      { source: 'b', ...peak },
+      { source: 'c', start: 40, end: 50, signal: 9 },
+    ]),
+  ])
   expect(
     await matrix({
-      rows: ['a', 'b'],
-      bpPerPx: 5,
-      layer: { encoding: { y }, lanes: [], transform: [step] },
+      regions: [region(0, 50)],
+      bpPerPx: 10,
+      layer: {
+        encoding: { color: { field: 'signal', scale: 'linear' } },
+        lanes: [],
+      },
+      compare: 'colorValue',
+      emptyColumnIsZero: true,
     }),
-  ).toEqual({ a: [1, 0], b: [0, 0] })
+  ).toEqual({
+    a: [9, 0, 0, 0, 0],
+    b: [9, 0, 0, 0, 0],
+    c: [0, 0, 0, 0, 9],
+  })
 })
 
 test('a sparse row clusters by what it measured, not by its gaps', async () => {

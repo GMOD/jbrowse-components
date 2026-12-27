@@ -1045,6 +1045,22 @@ export function stateModelFactory(
         },
         /**
          * #getter
+         * Overridable hook: whether a stretch where a row draws nothing
+         * clusters as 0 rather than as missing. True where the compared
+         * mark's steps count features.
+         */
+        get emptyColumnIsZero(): boolean {
+          const compare = this.rowCompare
+          const steps = compare ? self.markStepLists[compare.mark]! : []
+          return steps.some(
+            step =>
+              step.type === 'coverage' ||
+              (step.type === 'aggregate' &&
+                step.ops.some(({ op }) => op === 'count')),
+          )
+        },
+        /**
+         * #getter
          * The hidden categories a color drawn now reads, so a hide kept
          * across a field change counts only once its field is back.
          */

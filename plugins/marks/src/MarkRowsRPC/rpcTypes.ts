@@ -25,6 +25,9 @@ export interface MarkRowMatrixArgs {
   // the mark whose instances fill each row, and what of them
   layer: LayerRequest
   compare: RowCompareBy
+  // whether a column no instance covers compares as 0, or as missing, which
+  // the run fills with the other rows' mean
+  emptyColumnIsZero: boolean
   // a log or symlog y axis, which `y` values are placed up
   scale?: MatrixScale
   hidden?: readonly (string | number)[]

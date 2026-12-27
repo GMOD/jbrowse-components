@@ -16,6 +16,7 @@ import { SPLICED_MARKS } from '../LinearMarkDisplay/markPlot.ts'
 import { markProblems } from '../LinearMarkDisplay/markProblems.ts'
 import { NORMAL_ROW_PROPORTION } from '../LinearMarkDisplay/markVocabulary.ts'
 import { splitField, withSplitField } from '../LinearMarkDisplay/plotEdit.ts'
+import { markRowMatrixArgs } from '../LinearMarkDisplay/runMarkClustering.ts'
 import { REGION, features, workerResult } from '../LinearMarkDisplay/testEnv.ts'
 import { configSchemaFactory } from './configSchema.ts'
 import { multiRowMenuItems } from './multiRowMenus.ts'
@@ -558,6 +559,24 @@ test("Reset row order returns a config arrangement stating no field to the defau
 test("a spliced painting's rows sort and cluster on its blocks, not the line under them", () => {
   const model = display({ rows: 'sample', marks: SPLICED_MARKS })
   expect(model.rowCompare?.mark).toBe(1)
+})
+
+test('a stretch where a row has no peak clusters as 0, not as missing', async () => {
+  const model = loaded(
+    display({
+      rows: 'sample',
+      encoding: { color: { field: 'signal', scale: { type: 'linear' } } },
+    }),
+    features([
+      { sample: 'mom', start: 0, end: 400, signal: 9 },
+      { sample: 'dad', start: 500, end: 900, signal: 4 },
+    ]),
+  )
+  const { signal } = new AbortController()
+  expect(await markRowMatrixArgs(model, [REGION], signal)).toMatchObject({
+    compare: 'colorValue',
+    emptyColumnIsZero: true,
+  })
 })
 
 test("Row height sizes a spliced painting's blocks and leaves the line under them a line", () => {

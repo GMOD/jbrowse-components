@@ -165,6 +165,7 @@ export async function collectMarkRowMatrix({
     bpPerPx,
     layer,
     compare,
+    emptyColumnIsZero,
     scale,
     hidden = [],
     regionOpts,
@@ -220,13 +221,6 @@ export async function collectMarkRowMatrix({
       sections: sections ?? [],
     }
   })
-  // Where the steps count features, a column none covers holds 0 of them;
-  // elsewhere it holds nothing, which the clustering run imputes.
-  const counted = [...transform, ...(layer.transform ?? [])].some(
-    step =>
-      step.type === 'coverage' ||
-      (step.type === 'aggregate' && step.ops.some(({ op }) => op === 'count')),
-  )
   return compare === 'y' || compare === 'colorValue'
     ? valueMatrix(
         regions,
@@ -234,7 +228,7 @@ export async function collectMarkRowMatrix({
         rows,
         encodedRegions,
         compare,
-        counted ? 0 : Number.NaN,
+        emptyColumnIsZero ? 0 : Number.NaN,
         scale,
       )
     : categoryMatrix(regions, bpPerPx, rows, encodedRegions)

@@ -225,6 +225,25 @@ test('a log axis goes with the values a cluster run compares', async () => {
   })
 })
 
+test('an empty column clusters as 0 only where the compared mark counts features', () => {
+  const plotted = (y: string, transform: Record<string, unknown>[] = []) =>
+    loaded({
+      rows: 'source',
+      transform,
+      marks: [{ mark: 'bar', encoding: { y } }],
+    }).emptyColumnIsZero
+  expect(plotted('score')).toBe(false)
+  expect(
+    plotted('mean_score', [
+      { type: 'aggregate', ops: [{ op: 'mean', field: 'score' }] },
+    ]),
+  ).toBe(false)
+  expect(
+    plotted('count', [{ type: 'aggregate', ops: [{ op: 'count' }] }]),
+  ).toBe(true)
+  expect(plotted('coverage', [{ type: 'coverage' }])).toBe(true)
+})
+
 test('a cluster run landing after rows.field moved on writes nothing over the new rows', async () => {
   const display = loaded({ rows: 'source' })
   const run = clusterRun(display, '((dad,s2),(mom,s10));')
