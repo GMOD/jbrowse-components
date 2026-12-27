@@ -16,9 +16,13 @@ const REGIONS = [100, 200].map(start => ({
   end: start + 12,
 }))
 
-function codonDisplay(regions = REGIONS) {
+function codonDisplay(
+  regions = REGIONS,
+  assemblyAliases?: Record<string, string>,
+) {
   const { display, view } = createMafTestEnvironment({
     framesAdapter: { type: 'BigBedAdapter' },
+    assemblyAliases,
   }).createDisplay({ regions })
   view.zoomTo(0.05)
   view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
@@ -115,6 +119,50 @@ describe("codons are read with the reference contig's genetic code", () => {
   it('finds a code written under an alias of the contig', () => {
     expect(change({ MT: 2 }, ['TGG', 'TGA'], 1)).toEqual(['W', 'syn', 2])
   })
+})
+
+// the reference's row, or the view's assembly where `samples` lists no
+// reference; `mafFrames` names the reference either way
+test("codons keep the reference's frame when the samples list leaves it out", () => {
+  const { display } = codonDisplay(REGIONS, { hg38: 'volvox' })
+  display.setSamples({
+    samples: [{ name: 'mm10', label: 'mm10' }],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  const land = (srcs: Partial<MafFrameRecord>[]) => {
+    stageDetailRegion(
+      display,
+      0,
+      testWireRegionData(
+        [
+          {
+            startBp: 100,
+            refSeq: 'ATGGCTTTT',
+            rows: [{ sampleId: 'mm10', seq: 'ATGGATTTT' }],
+          },
+        ],
+        { coverage: emptyMafCoverage(100) },
+      ),
+      {
+        frames: srcs.map(f => ({
+          refName: 'ctgA',
+          start: 100,
+          end: 109,
+          src: 'hg38',
+          frame: 0,
+          strand: 1,
+          name: 'g',
+          ...f,
+        })),
+      },
+    )
+    return display.codonsByRegion.get(0)?.map(c => c.codon.positions[0])
+  }
+  const mouse = { src: 'mm10', start: 103 }
+  expect(land([mouse, {}])).toEqual([100, 103, 106])
+  // no gene of the reference's here
+  expect(land([mouse])).toBeUndefined()
 })
 
 describe('codons are located once per region', () => {

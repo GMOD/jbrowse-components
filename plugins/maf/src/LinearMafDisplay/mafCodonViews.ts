@@ -4,6 +4,7 @@
  */
 import { getSession } from '@jbrowse/core/util'
 import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
+import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
 
 import { locateRegionCodons } from './codons.ts'
@@ -50,12 +51,17 @@ export function mafCodonViews(self: MafCodonHost) {
   const keepSources = keepEntries<number, CodonSource>()
   const located = createEncodeMemo(
     () => {
-      const anchor = self.defaultCodonSpecies
+      const species = self.defaultCodonSpecies
+      const { assemblyManager } = getSession(self)
       const sources: [number, CodonSource][] = []
-      if (anchor && (self.codonCellsActive || self.codonConservationActive)) {
+      if (species && (self.codonCellsActive || self.codonConservationActive)) {
         for (const [i, detail] of self.detailOnScreen) {
           const frames = self.framesDataMap.get(i)
-          if (frames) {
+          // the frames file may spell the species by an alias
+          const anchor = frames?.find(f =>
+            isSameAssemblyName(f.src, species, assemblyManager),
+          )?.src
+          if (frames && anchor) {
             const { codonTable } = regionGeneticCode(self, i)
             sources.push([i, { detail, frames, anchor, codonTable }])
           }

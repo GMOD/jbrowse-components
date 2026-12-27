@@ -235,6 +235,7 @@ export interface MafDrawnRowHost {
   rowSidebarProps: SvgSidebarProps
   showReferenceRow: boolean
   referenceSampleId: string | undefined
+  view: { assemblyNames: string[] }
 }
 
 /** The rows drawn, in order, and the row each species sits on. */
@@ -322,13 +323,16 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
      * The anchor species whose `mafFrames` reading frame translates every
      * row (UCSC `codonDefault`). Tied to the reference assembly's
      * `referenceSampleId`, not the top row, since codons compare against
-     * the reference sequence (`block.refSeqBytes`). Falls back to the
-     * worker's first row when the reference is not a listed sample.
+     * the reference sequence (`block.refSeqBytes`). The view's assembly where
+     * the sample list leaves the reference out; another species' frame is not
+     * the reference's.
      */
     get defaultCodonSpecies(): string | undefined {
       const refSrc = self.referenceSampleId
       const rows = self.reportedRows
-      return rows.some(s => s.name === refSrc) ? refSrc : rows[0]?.name
+      return rows.length === 0 || rows.some(s => s.name === refSrc)
+        ? refSrc
+        : self.view.assemblyNames[0]
     },
     /**
      * #getter

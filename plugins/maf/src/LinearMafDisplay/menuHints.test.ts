@@ -1,6 +1,10 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 
-import { emptyMafWireRegionData } from './components/coverage.fixture.ts'
+import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
+import {
+  emptyMafCoverage,
+  emptyMafWireRegionData,
+} from './components/coverage.fixture.ts'
 import {
   createMafTestEnvironment,
   stageDetailRegion,
@@ -322,6 +326,37 @@ describe('a frames read that brought back nothing is reported', () => {
     display.clearAllRpcData()
     expect(display.liveNotices).toEqual([])
   })
+})
+
+test('the reference row says when the samples list leaves the reference out', () => {
+  const { display } = createMafTestEnvironment().createDisplay()
+  display.setSamples({
+    samples: ['panTro6', 'mm10'].map(name => ({ name, label: name })),
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  const hint = () => hintOn(display.trackMenuItems(), 'Show reference row')
+  const land = (refSampleId?: string) => {
+    stageDetailRegion(
+      display,
+      0,
+      testWireRegionData(
+        [
+          {
+            startBp: 100,
+            refSeq: 'AAAA',
+            rows: [{ sampleId: 'panTro6', seq: 'AAAA' }],
+          },
+        ],
+        { coverage: emptyMafCoverage(0), refSampleId },
+      ),
+    )
+  }
+  expect(hint()).toBeUndefined()
+  land()
+  expect(hint()).toBe('the samples list leaves the reference out')
+  land('panTro6')
+  expect(hint()).toBeUndefined()
 })
 
 describe('identity says it yields to the bases at base level', () => {

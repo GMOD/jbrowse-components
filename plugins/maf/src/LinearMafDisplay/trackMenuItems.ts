@@ -28,6 +28,7 @@ import {
   MAF_COLOR_FIELD_LABELS,
 } from './rowPlan.ts'
 
+import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { MafFramesProblem, MafRow } from '../types.ts'
 import type { ConservationUnit } from './conservationUnits.ts'
 import type {
@@ -77,6 +78,8 @@ interface MafMenuSelf
   showAlignments: boolean
   showConservation: boolean
   showReferenceRow: boolean
+  referenceSampleId: string | undefined
+  rpcDataMap: ReadonlyMap<number, MafRegionData>
   // Not settings: states in which a tick is correct yet inert (summary tier,
   // base-level zoom, a frames read that came to nothing). Read only to say so.
   coarseTierActive: boolean
@@ -230,6 +233,14 @@ function mismatchesHint(self: MafMenuSelf) {
   )
 }
 
+/** Why ticking "Show reference row" adds none: blocks landed naming no row. */
+function referenceRowHint(self: MafMenuSelf) {
+  return self.referenceSampleId === undefined &&
+    [...self.rpcDataMap.values()].some(region => region.blocks.length > 0)
+    ? 'the samples list leaves the reference out'
+    : undefined
+}
+
 /** Why a ticked per-position layer draws nothing at this zoom or plot. */
 function basesHint(self: MafMenuSelf, field: MafBasesField) {
   return (
@@ -301,9 +312,13 @@ function showMenuItems(self: MafMenuSelf): MenuItem[] {
         self.setShowMismatches(f)
       },
     ),
-    toggleItem('Show reference row', self.showReferenceRow, f => {
-      self.setShowReferenceRow(f)
-    }),
+    toggleItem(
+      withHint('Show reference row', referenceRowHint(self)),
+      self.showReferenceRow,
+      f => {
+        self.setShowReferenceRow(f)
+      },
+    ),
     toggleItem(
       withHint(
         'Show conservation',
