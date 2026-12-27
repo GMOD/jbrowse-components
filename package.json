@@ -88,7 +88,7 @@
     "@emotion/styled": "^11.14.1",
     "@eslint-react/eslint-plugin": "^5.30.10",
     "@eslint/js": "^10.0.1",
-    "@gmod/bbi": "^12.3.1",
+    "@gmod/bbi": "^12.4.0",
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/web": "workspace:^",
     "@jest/environment-jsdom-abstract": "30.5.2",
