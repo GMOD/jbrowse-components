@@ -153,16 +153,12 @@ import type {
 } from './transcriptMode.ts'
 import type { SequenceHoverPosition } from '@jbrowse/core/BaseFeatureWidget'
 import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { Reversibles } from '@jbrowse/core/ui/filterMenuItems'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
-import type {
-  Feature,
-  ParentFeatureSummary,
-  Region,
-  StatusCallback,
-} from '@jbrowse/core/util'
+import type { Feature, ParentFeatureSummary, Region } from '@jbrowse/core/util'
 import type { CanonicalTranscripts } from '@jbrowse/core/util/isoformRank'
 import type {
   FloatingLabel,
@@ -906,7 +902,7 @@ export default function baseStateModelFactory(
          * to nothing is reported as a miss.
          */
         openFeatureDetails(
-          fetch: () => Promise<Feature | undefined>,
+          fetch: (handles: RpcHandles) => Promise<Feature | undefined>,
           parentFeature?: ParentFeatureSummary,
         ) {
           void openDetails(fetch, parentFeature)
@@ -924,6 +920,7 @@ export default function baseStateModelFactory(
          * #action
          */
         clearSelection() {
+          self.clickRotation.cancel()
           getSession(self).clearSelection()
         },
 
@@ -1043,10 +1040,7 @@ export default function baseStateModelFactory(
       async fetchFullFeature(
         featureId: string,
         displayedRegionIndex: number,
-        opts: {
-          signal?: AbortSignal
-          statusCallback?: StatusCallback
-        } = {},
+        opts: RpcHandles = {},
       ) {
         const region = self.loadedRegions.get(displayedRegionIndex)
         if (!region) {
@@ -1135,10 +1129,11 @@ export default function baseStateModelFactory(
           ? self.featureIdIndex.get(featureId)
           : undefined
         self.openFeatureDetails(
-          async () => {
+          async handles => {
             const parentFeature = await self.fetchFullFeature(
               featureId,
               displayedRegionIndex,
+              handles,
             )
             return parentFeature && subfeatureInfo
               ? (findSubfeatureById(

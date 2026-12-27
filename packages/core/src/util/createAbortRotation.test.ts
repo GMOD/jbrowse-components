@@ -1,5 +1,6 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
+import { isAbortException } from './aborting.ts'
 import {
   createStatusChannel,
   createAbortRotation,
@@ -50,6 +51,29 @@ test('dispose() aborts the fetch still in flight', () => {
   expect(signal.aborted).toBe(false)
   rotation.dispose()
   expect(signal.aborted).toBe(true)
+})
+
+test('run() answers the newest click only, and lets its failure out', async () => {
+  const rotation = createAbortRotation(...hostAndReporter())
+  const late = Promise.withResolvers<string>()
+  const failing = Promise.withResolvers<string>()
+  const outcome = (p: Promise<string>) =>
+    p.catch((e: unknown) => (isAbortException(e) ? 'aborted' : `${e}`))
+  const clicks = [late, failing].map(({ promise }) =>
+    outcome(rotation.run(() => promise)),
+  )
+  const last = outcome(rotation.run(async () => 'newest'))
+  late.resolve('late')
+  failing.reject(new Error('late failure'))
+  expect(await Promise.all([...clicks, last])).toEqual([
+    'aborted',
+    'aborted',
+    'newest',
+  ])
+  expect(
+    await outcome(rotation.run(() => Promise.reject(new Error('HTTP 503')))),
+  ).toBe('Error: HTTP 503')
+  rotation.dispose()
 })
 
 test('dispose() is safe when no fetch ever began', () => {

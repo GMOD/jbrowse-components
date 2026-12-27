@@ -1,6 +1,7 @@
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { observable, runInAction } from 'mobx'
 
+import { makeAbortError } from './aborting.ts'
 import {
   createStatusWindow,
   statusFraction,
@@ -140,9 +141,9 @@ export interface ActiveFetch {
  * fetch installers borrow it. `CoarseTierMixin` holds its own, so navigation
  * and the user's Cancel can reach the summary read without the detail fetch's
  * supersede reaching it. `installFetch` creates one for an installation lent
- * none, and a host with a second operation beside its fetch holds another
- * directly (`withDiagonalizeProgress`, the mark display's detail and plot
- * scans).
+ * none, a click's read goes through `FetchMixin`'s `clickRotation`, and a host
+ * with a further operation holds another directly (`withDiagonalizeProgress`,
+ * the mark display's plot scan).
  *
  * `report` is passed rather than read off `self`, so where the status lands is
  * the caller's decision and not a shape this imposes. A display passes itself —
@@ -197,37 +198,61 @@ export function createAbortRotation(
     openStream?.clear()
     openStream = undefined
   }
+  const begin = (): ActiveFetch => {
+    current?.abort()
+    const controller = new AbortController()
+    current = controller
+    // `ended` is the term a completed fetch has no other way to express: the
+    // controller comparison catches a SUPERSEDED one, but a fetch that simply
+    // finished still holds the current one. The stream reads it as well as
+    // the caller's commit guard, which is why both go through this closure.
+    let ended = false
+    const isCurrent = () => !ended && controller === current && isAlive(self)
+    // Opened before the superseded slot retires, so the window is never idle
+    // across the handover and the label on screen survives it (ADR-080).
+    // Retired here rather than left to the superseded run's `finally`, which
+    // comes only when its work settles — and a CRAM record read, or a shared
+    // `cachedSetup` parse the replacement rejoins, runs on past the abort,
+    // its last reading summed into this fetch's bar the whole time.
+    const stream = statusWindow.open({ isCurrent })
+    openStream?.clear()
+    openStream = stream
+    return {
+      signal: controller.signal,
+      isCurrent,
+      statusCallback: stream.statusCallback,
+      end() {
+        ended = true
+        if (openStream === stream) {
+          openStream = undefined
+        }
+        stream.clear()
+      },
+    }
+  }
   return {
-    begin(): ActiveFetch {
-      current?.abort()
-      const controller = new AbortController()
-      current = controller
-      // `ended` is the term a completed fetch has no other way to express: the
-      // controller comparison catches a SUPERSEDED one, but a fetch that simply
-      // finished still holds the current one. The stream reads it as well as
-      // the caller's commit guard, which is why both go through this closure.
-      let ended = false
-      const isCurrent = () => !ended && controller === current && isAlive(self)
-      // Opened before the superseded slot retires, so the window is never idle
-      // across the handover and the label on screen survives it (ADR-080).
-      // Retired here rather than left to the superseded run's `finally`, which
-      // comes only when its work settles — and a CRAM record read, or a shared
-      // `cachedSetup` parse the replacement rejoins, runs on past the abort,
-      // its last reading summed into this fetch's bar the whole time.
-      const stream = statusWindow.open({ isCurrent })
-      openStream?.clear()
-      openStream = stream
-      return {
-        signal: controller.signal,
-        isCurrent,
-        statusCallback: stream.statusCallback,
-        end() {
-          ended = true
-          if (openStream === stream) {
-            openStream = undefined
-          }
-          stream.clear()
-        },
+    begin,
+    /**
+     * One read under this rotation, for a click: aborted by the next, and
+     * rejecting as aborted where its answer or its failure comes after that
+     * or after the display closed, so the caller acts on the newest only.
+     */
+    async run<T>(
+      read: (
+        handles: Pick<ActiveFetch, 'signal' | 'statusCallback'>,
+      ) => Promise<T>,
+    ) {
+      const { signal, statusCallback, isCurrent, end } = begin()
+      try {
+        const answer = await read({ signal, statusCallback })
+        if (!isCurrent()) {
+          throw makeAbortError()
+        }
+        return answer
+      } catch (e) {
+        throw isCurrent() ? e : makeAbortError()
+      } finally {
+        end()
       }
     },
     cancel,

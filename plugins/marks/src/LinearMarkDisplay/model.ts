@@ -1121,12 +1121,6 @@ export function stateModelFactory(
         plotFieldsError: undefined as unknown,
         plotFieldsPromise: undefined as Promise<PlotFields> | undefined,
         plotScanned: [] as Region[],
-        // The click-driven details fetch, lent the display's status window so
-        // it reports through the same chip as the viewport fetch and a second
-        // click supersedes the first.
-        detailsRotation: createAbortRotation(self, {
-          statusWindow: self.statusWindow,
-        }),
         plotScanRotation: createAbortRotation(self, {
           statusWindow: self.statusWindow,
         }),
@@ -1177,7 +1171,7 @@ export function stateModelFactory(
           const request =
             hit.request ?? self.featurePayloads.get(hit.regionIndex)?.request
           if (request) {
-            selectEncodedFeature(self, self.detailsRotation, {
+            selectEncodedFeature(self, self.clickRotation, {
               ...request,
               layer: hit.markIndex,
               featureIndex: hit.featureIndex,
@@ -1597,6 +1591,9 @@ export function stateModelFactory(
                 await runMarkClustering({ model: self, ...args })
               },
             },
+          })
+          addDisposer(self, () => {
+            self.plotScanRotation.cancel()
           })
           // Nothing declared draws nothing, and the Display types menu offers
           // this display on every feature, alignments and variant track. So

@@ -1,4 +1,4 @@
-import { getSession } from '@jbrowse/core/util'
+import { getSession, isAbortException } from '@jbrowse/core/util'
 
 import { centerItems } from '../SyntenyFeatureDetail/centerOnFeature.ts'
 import { BLOCK_PARTS, canResolveBlock, centerOnBlock } from './centerOnBlock.ts'
@@ -41,7 +41,9 @@ export function centerMenuItems({
               onClick: () => {
                 centerOnBlock({ model, feat: feature, part }).catch(
                   (e: unknown) => {
-                    session.notifyError(`${e}`, e)
+                    if (!isAbortException(e)) {
+                      session.notifyError(`${e}`, e)
+                    }
                   },
                 )
               },

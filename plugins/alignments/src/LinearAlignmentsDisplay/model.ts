@@ -1672,6 +1672,7 @@ function stateModelFactory(
            * #action
            */
           clearSelection() {
+            self.clickRotation.cancel()
             const session = getSession(self)
             if (isFeature(session.selection)) {
               session.clearSelection()
@@ -2018,11 +2019,11 @@ function stateModelFactory(
       }))
       .actions(self => {
         const superOpenContextMenu = self.openContextMenu
-        // The one place a feature is resolved from an id: menu items are
-        // offered from the id alone and land here on click, and opening the
-        // menu pre-warms `contextMenuFeature` through the same call. `onMiss`
-        // is passed at every call because a user-initiated item must say the
-        // lookup failed, while the speculative pre-warm stays quiet.
+        // Where the menu resolves a feature from an id: its items are offered
+        // from the id alone and land here on click, and opening it pre-warms
+        // `contextMenuFeature` through the same call. `onMiss` is passed at
+        // every call because a user-initiated item must say the lookup failed,
+        // while the speculative pre-warm stays quiet.
         async function withFeature(
           featureId: string,
           onFeat: (feat: Feature) => void,
@@ -2055,8 +2056,12 @@ function stateModelFactory(
            * #action
            */
           async selectFeatureById(featureId: string) {
-            await withFeature(
-              featureId,
+            await withFeatureDetails(
+              self,
+              () =>
+                self.clickRotation.run(handles =>
+                  fetchFeatureDetails(self, featureId, handles),
+                ),
               feat => {
                 self.selectFeature(feat)
               },

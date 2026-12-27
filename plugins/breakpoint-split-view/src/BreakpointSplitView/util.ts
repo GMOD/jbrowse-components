@@ -8,6 +8,7 @@ import type { LayoutRecord, OverlayKind, OverlayLevel } from './types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { Feature, FeatureWidgetTypeRef } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
+import type { AbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import type { JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -36,6 +37,7 @@ interface OverlayDisplayBase
   extends Partial<ReadSource>, Partial<JunctionSource>, IStateTreeNode {
   adapterConfig: Record<string, unknown>
   featureWidgetType: FeatureWidgetTypeRef
+  clickRotation: AbortRotation
   height: number
   scrollTop?: number
   regionTooLarge?: boolean

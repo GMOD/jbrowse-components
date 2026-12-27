@@ -3,6 +3,7 @@ import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 
 import type { RenderAlignmentDataArgs } from '../RenderAlignmentDataRPC/types.ts'
 import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { GatedFetchArgs } from '@jbrowse/core/rpc/byteBudget'
 import type { Region } from '@jbrowse/core/util'
 import type { FetchContext } from '@jbrowse/display-kit/FetchMixin'
@@ -28,6 +29,7 @@ export interface FetchFeatureDetailsSelf {
 export async function fetchFeatureDetails(
   self: FetchFeatureDetailsSelf,
   featureId: string,
+  handles: RpcHandles = {},
 ) {
   const session = getSession(self)
   const info = self.getFeatureInfoById(featureId)
@@ -55,10 +57,6 @@ export async function fetchFeatureDetails(
   const { feature } = await session.rpcManager.call(
     sessionId,
     'GetPileupFeatureDetails',
-    // Nothing to report and nothing worth stopping: the region is a single base
-    // (see above), the adapter's index is already resident by the time a read is
-    // on screen to right-click, and the widget this feeds opens on the result.
-    // eslint-disable-next-line no-restricted-syntax
     {
       adapterConfig: self.adapterConfig,
       regions: [region],
@@ -71,6 +69,7 @@ export async function fetchFeatureDetails(
       // a tier flip is a `zoomFetchArgs` move: the held regions keep drawing
       // until the refetch lands, at the tier they were fetched at.
       lodTier: info.lodTier,
+      ...handles,
     },
   )
   if (!feature) {

@@ -11,9 +11,9 @@ import {
   getSession,
   SimpleFeature,
 } from '@jbrowse/core/util'
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { createAdapterMetadataFetch } from '@jbrowse/core/util/adapterMetadata'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
+import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import {
   lowerBoundOf,
@@ -43,7 +43,7 @@ import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
-import { types } from '@jbrowse/mobx-state-tree'
+import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import {
   createFeatureDetailsOpener,
   FeatureGateMixin,
@@ -176,6 +176,7 @@ import type { MatrixHoveredCell } from './matrix/VariantMatrixComponent.tsx'
 import type { VariantMatrixRenderingBackend } from './matrix/variantMatrixRenderingBackendTypes.ts'
 import type { Placed } from './placeVariantRows.ts'
 import type { SequenceHoverPosition } from '@jbrowse/core/BaseFeatureWidget'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { Feature, Region } from '@jbrowse/core/util'
@@ -464,6 +465,17 @@ export function stateModelFactory(
          * written.
          */
         openingRecordsHeight: undefined as number | undefined,
+      }))
+      .volatile(self => ({
+        /**
+         * #volatile
+         * The record read a split view launch waits on, apart from
+         * `clickRotation` so that opening a details panel meanwhile leaves
+         * the launch running.
+         */
+        launchRotation: createAbortRotation(self, {
+          statusWindow: self.statusWindow,
+        }),
       }))
       .actions(self => {
         const { clearHoveredFeature: superClearHoveredFeature } = self
@@ -820,24 +832,10 @@ export function stateModelFactory(
       .actions(self => {
         const fetchMetadata = createAdapterMetadataFetch(self)
         const openDetails = createFeatureDetailsOpener(self)
-        // a click in flight is aborted by the next one for the same
-        // consumer, so the last click wins; each consumer holds its own, so
-        // the details widget and the split view never abort each other
-        function latestFullRecord() {
-          let clickInFlight: AbortController | undefined
-          return async (feature: Feature) => {
-            clickInFlight?.abort()
-            const click = new AbortController()
-            clickInFlight = click
-            const full = await fetchAdapterRecord(self, feature, {
-              signal: click.signal,
-            })
-            checkAbortSignal(click.signal)
-            return full ? withClickedSample(full, feature) : feature
-          }
+        async function fullRecordOf(feature: Feature, handles: RpcHandles) {
+          const full = await fetchAdapterRecord(self, feature, handles)
+          return full ? withClickedSample(full, feature) : feature
         }
-        const detailsRecordOf = latestFullRecord()
-        const fullRecordOf = latestFullRecord()
         return {
           /**
            * #action
@@ -863,18 +861,21 @@ export function stateModelFactory(
            * where the adapter finds none.
            */
           fetchFullRecord(feature: Feature) {
-            return fullRecordOf(feature)
+            return self.launchRotation.run(handles =>
+              fullRecordOf(feature, handles),
+            )
           },
           /**
            * #action
            */
           selectFeature(feature: Feature) {
-            void openDetails(() => detailsRecordOf(feature))
+            void openDetails(handles => fullRecordOf(feature, handles))
           },
           /**
            * #action
            */
           clearSelection() {
+            self.clickRotation.cancel()
             getSession(self).clearSelection()
           },
           /**
@@ -1914,6 +1915,9 @@ export function stateModelFactory(
             { name: 'RecordsHitIndexes' },
           )
           installRecordsOpeningHeight(self)
+          addDisposer(self, () => {
+            self.launchRotation.cancel()
+          })
         },
       }))
   )

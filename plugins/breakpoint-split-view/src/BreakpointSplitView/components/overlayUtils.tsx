@@ -31,6 +31,7 @@ import type { ReadEntry } from '../readChains.ts'
 import type { LayoutRecord, OverlayLevel, OverlayMatch } from '../types.ts'
 import type { OverlayDisplay, OverlayTrack } from '../util.ts'
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
@@ -48,14 +49,15 @@ export interface OverlayProps {
 async function recordOverSpan(
   display: OverlayDisplay,
   { id, refName, start, end }: JunctionRecord,
+  handles: RpcHandles,
 ) {
   const assemblyName = viewAssemblyNameFor(display)
   const features = assemblyName
     ? await getSession(display).rpcManager.call(
         getRpcSessionId(display),
         'CoreGetFeatures',
-        // eslint-disable-next-line no-restricted-syntax
         {
+          ...handles,
           adapterConfig: display.adapterConfig,
           regions: [
             {
@@ -92,13 +94,14 @@ export function variantWidgetOpener(
       let descriptions: unknown
       void withFeatureDetails(
         display,
-        async () => {
-          const record =
-            (await fetchAdapterRecord(display, feature)) ??
-            (await recordOverSpan(display, junction))
-          descriptions = await fetchMetadata()
-          return record ?? feature
-        },
+        () =>
+          display.clickRotation.run(async handles => {
+            const record =
+              (await fetchAdapterRecord(display, feature, handles)) ??
+              (await recordOverSpan(display, junction, handles))
+            descriptions = await fetchMetadata()
+            return record ?? feature
+          }),
         feat => {
           openFeatureWidget(display, feat.toJSON(), {
             widget: display.featureWidgetType,

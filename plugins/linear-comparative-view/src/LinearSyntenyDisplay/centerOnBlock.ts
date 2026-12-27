@@ -1,6 +1,5 @@
 import { getBpDisplayStr, getSession, toLocale } from '@jbrowse/core/util'
 import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
-import { isAlive } from '@jbrowse/mobx-state-tree'
 
 import { centerStackOnFeature } from '../SyntenyFeatureDetail/centerOnFeature.ts'
 
@@ -99,7 +98,8 @@ export function blockPartSpans(
 /**
  * Both rows onto the block a ribbon belongs to, or one end of it. The worker
  * reads the ribbon's whole contig, so the block does not depend on what is in
- * view, and the notice names the rule that made it.
+ * view, and the notice names the rule that made it. That read can be long, so a
+ * later click on the display, or its closing, rejects this one as aborted.
  */
 export async function centerOnBlock({
   model,
@@ -125,11 +125,9 @@ export async function centerOnBlock({
   const gap = blockGap(own.end, mate.end)
   const { adapterConfig, view, level } = model
   const mateAssembly = assemblyManager.get(feat.mate.assemblyName)!
-  const block = await rpcManager.call(
-    getRpcSessionId(model),
-    'SyntenyResolveBlock',
-    // eslint-disable-next-line no-restricted-syntax -- a click owns no signal or status field, as in resolveMatchingSpan
-    {
+  const block = await model.clickRotation.run(handles =>
+    rpcManager.call(getRpcSessionId(model), 'SyntenyResolveBlock', {
+      ...handles,
       adapterConfig,
       regions: [
         {
@@ -149,11 +147,8 @@ export async function centerOnBlock({
       },
       targetAssemblyName: adapterSpelling(mateAssembly, adapterConfig),
       gap,
-    },
+    }),
   )
-  if (!isAlive(model)) {
-    return
-  }
   if (!block) {
     session.notify('Could not find the block of this alignment', 'warning')
     return

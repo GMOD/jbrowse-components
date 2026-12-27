@@ -27,26 +27,17 @@ export function selectEncodedFeature(
     featureIndex: number
   },
 ) {
-  const fetch = rotation.begin()
   void withFeatureDetails(
     self,
     async () => {
-      try {
-        const feature = await getRpcHost(self).rpcManager.call(
+      const feature = await rotation.run(handles =>
+        getRpcHost(self).rpcManager.call(
           getRpcSessionId(self),
           'CoreGetEncodedFeature',
-          {
-            ...args,
-            signal: fetch.signal,
-            statusCallback: fetch.statusCallback,
-          },
-        )
-        return feature && fetch.isCurrent()
-          ? new SimpleFeature(feature)
-          : undefined
-      } finally {
-        fetch.end()
-      }
+          { ...args, ...handles },
+        ),
+      )
+      return feature ? new SimpleFeature(feature) : undefined
     },
     feature => {
       openFeatureWidget(self, feature.toJSON(), {

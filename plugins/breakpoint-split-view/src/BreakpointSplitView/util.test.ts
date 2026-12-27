@@ -1,3 +1,5 @@
+import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
+
 import {
   OFFSCREEN_Y_SENTINEL,
   computeOverlayX,
@@ -18,6 +20,7 @@ import type { OverlayDisplay, OverlayTrack } from './util.ts'
 const ANY_DISPLAY = {
   adapterConfig: {},
   featureWidgetType: { type: 'BaseFeatureWidget', id: 'baseFeature' },
+  clickRotation: createAbortRotation({}, { setStatusMessage: () => {} }),
 }
 
 function trackWith(display: OverlayDisplay) {

@@ -23,7 +23,6 @@ import {
   persistTrackConfigNow,
   selectedFeatureIdFor,
 } from '@jbrowse/core/util'
-import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import {
   fieldTextReader,
   mayReadSubfeatures,
@@ -625,16 +624,6 @@ export function stateModelFactory(
       laneDragPx: new Map(),
     }))
     .volatile(laneTreeState)
-    .volatile(self => ({
-      /**
-       * #volatile
-       * the feature fetch a click on a lane track mark starts, which a second
-       * click supersedes
-       */
-      detailsRotation: createAbortRotation(self, {
-        statusWindow: self.statusWindow,
-      }),
-    }))
     .actions(self => {
       function observeRibbonFeatures(features: readonly Feature[]) {
         self.seenAttributeRanges = widenAttributeRanges(
@@ -3991,12 +3980,12 @@ export function stateModelFactory(
             ? undefined
             : self.laneGeneAdapters.get(geneLane)
         if (geneLane === undefined || adapterConfig === undefined) {
-          self.detailsRotation.cancel()
+          self.clickRotation.cancel()
           self.selectFeature(feature, trackId)
         } else {
           void openLaneGene(
             self,
-            self.detailsRotation,
+            self.clickRotation,
             { feature, assemblyName: laneGenome(geneLane), adapterConfig },
             gene => {
               self.selectFeature(gene, trackId)
@@ -4164,9 +4153,9 @@ export function stateModelFactory(
       selectHovered() {
         const { hoverTarget, laneTrackHover } = self
         const pin = hoverTarget?.pin
-        self.detailsRotation.cancel()
+        self.clickRotation.cancel()
         if (laneTrackHover?.request) {
-          selectEncodedFeature(self, self.detailsRotation, {
+          selectEncodedFeature(self, self.clickRotation, {
             ...laneTrackHover.request,
             layer: laneTrackHover.layer,
             featureIndex: laneTrackHover.hit.featureIndex,

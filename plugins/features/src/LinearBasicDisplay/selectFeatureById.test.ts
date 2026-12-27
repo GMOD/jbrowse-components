@@ -114,6 +114,56 @@ it('sends the worker the feature span and nothing of the loaded payload', async 
   })
 })
 
+it('opens the feature clicked last, though the one before it answers later', async () => {
+  const { createDisplay } = createTestEnvironment()
+  const { display, mockRpcCall, session } = createDisplay()
+  const answers = new Map<string, () => void>()
+  const signals = new Map<string, AbortSignal | undefined>()
+  mockRpcCall.mockImplementation(
+    async (
+      _sessionId: string,
+      method: string,
+      { featureId, signal }: { featureId: string; signal?: AbortSignal },
+    ) => {
+      if (method === 'GetBasicFeatureDetails') {
+        signals.set(featureId, signal)
+        await new Promise<void>(resolve => {
+          answers.set(featureId, resolve)
+        })
+        return { feature: { ...edenRecord, uniqueId: featureId } }
+      }
+      return undefined
+    },
+  )
+  const later = { ...gene, featureId: 'later' }
+  display.setRpcData(0, makeFeatureData({ flatbushItems: [gene, later] }), ctgA)
+  display.selectFeatureById('EDEN', undefined, 0)
+  display.selectFeatureById('later', undefined, 0)
+  await waitFor(() => {
+    expect(answers.size).toBe(2)
+  })
+  expect(signals.get('EDEN')?.aborted).toBe(true)
+  answers.get('later')!()
+  await waitFor(() => {
+    expect(session.openedWidgets).toHaveLength(1)
+  })
+  answers.get('EDEN')!()
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+  expect(session.openedWidgets).toMatchObject([
+    { featureData: { uniqueId: 'later' } },
+  ])
+
+  // a click on empty space drops the one still being read
+  display.selectFeatureById('EDEN', undefined, 0)
+  await waitFor(() => {
+    expect(signals.get('EDEN')?.aborted).toBe(false)
+  })
+  display.clearSelection()
+  expect(signals.get('EDEN')?.aborted).toBe(true)
+})
+
 describe('the containing feature the panel is told about', () => {
   function setupOpening() {
     const { createDisplay } = createTestEnvironment()

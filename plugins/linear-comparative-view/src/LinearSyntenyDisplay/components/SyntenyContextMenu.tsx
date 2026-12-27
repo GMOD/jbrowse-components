@@ -1,5 +1,5 @@
 import { ContextMenu } from '@jbrowse/core/ui'
-import { getSession } from '@jbrowse/core/util'
+import { getSession, isAbortException } from '@jbrowse/core/util'
 import SyncAltIcon from '@mui/icons-material/SyncAlt'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { observer } from 'mobx-react'
@@ -59,7 +59,9 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
                 stayingIndex,
                 toMate,
               }).catch((e: unknown) => {
-                session.notifyError(`${e}`, e)
+                if (!isAbortException(e)) {
+                  session.notifyError(`${e}`, e)
+                }
               })
             },
           }),

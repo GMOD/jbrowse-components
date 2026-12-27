@@ -164,6 +164,16 @@ export default function FetchMixin() {
       fetchRotation: createAbortRotation(self, {
         statusWindow: self.statusWindow,
       }),
+      /**
+       * #volatile
+       * The read a click on this display started, for its details panel or a
+       * move of the view: the next click aborts it, and so does the display
+       * closing. A read the user expects to finish beside a later click, such
+       * as a copy or a split view launch, does not go through it.
+       */
+      clickRotation: createAbortRotation(self, {
+        statusWindow: self.statusWindow,
+      }),
     }))
     .views(self => ({
       /**
@@ -349,6 +359,7 @@ export default function FetchMixin() {
        */
       beforeDestroy() {
         self.stopActiveFetch()
+        self.clickRotation.cancel()
         self.statusWindow.reset()
       },
       /**

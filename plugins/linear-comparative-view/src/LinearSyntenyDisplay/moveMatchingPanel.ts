@@ -16,6 +16,7 @@ import type {
 } from '../LinearSyntenyRPC/resolveAlignmentSpan.ts'
 import type { FollowAnchorTake } from '../SyntenyFollow/stackMove.ts'
 import type { FeatPos, LinearSyntenyDisplayModel } from './model.ts'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { NotificationSink } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
@@ -186,11 +187,14 @@ export async function resolveMatchingSpan({
   feat,
   window,
   toMate,
+  handles,
 }: {
   model: LinearSyntenyDisplayModel
   feat: FeatPos
   window: SpanOfInterest
   toMate: boolean
+  // a click's; the follow passes none
+  handles?: RpcHandles
 }) {
   const { assemblyManager, rpcManager } = getSession(model)
   const sessionId = getRpcSessionId(model)
@@ -211,18 +215,12 @@ export async function resolveMatchingSpan({
   const span = await rpcManager.call(
     sessionId,
     'SyntenyResolveMatchingRegion',
-    // The two callers want opposite things, so neither handle can be a constant
-    // here. `SyntenyFollow` fires this every settle and its latest-wins is
-    // `seq`, not a signal — an answer it discards is one it deliberately let
-    // finish, because the per-level promise is shared by key and three
-    // re-entrant passes ride one call, which its integration suite asserts. The
-    // click-driven move below would take both, and has nowhere to put either: no
-    // lifecycle owns the click, so a signal would never be aborted, and the
-    // display's status field belongs to its fetch autorun, whose `fetching` flag
-    // is what raises the chip. Both are answered by giving the click a surface
-    // of its own, not by picking a default here.
-    // eslint-disable-next-line no-restricted-syntax -- reports nothing and stops for nothing: see the paragraph above
+    // `SyntenyFollow` fires this every settle and its latest-wins is `seq`, not
+    // a signal — an answer it discards is one it deliberately let finish,
+    // because the per-level promise is shared by key and three re-entrant passes
+    // ride one call, which its integration suite asserts.
     {
+      ...handles,
       adapterConfig,
       // The lookup fields, whose terms are `AlignmentLookupArgs` — why the
       // QUERY axis, and why the tier travels with the id.
@@ -302,7 +300,8 @@ export async function resolveMatchingSpan({
  *
  * NOTHING IS TOUCHED ACROSS THE RESOLVE WITHOUT ASKING FIRST. The menu closes
  * on a refetch, not on the view being closed under it, so the stack and the
- * moved panel can both be gone by the time an RPC answers. The two reads that
+ * moved panel can both be gone by the time an RPC answers. A later click on
+ * the display, or its closing, rejects this one as aborted. The two reads that
  * WALK the tree are hoisted above the await for the reason `resolveMatchingSpan`
  * hoists its assembly name — `getContainingView` and `getSession` throw on a
  * node that has left it — and the writes below are gated on liveness, since the
@@ -328,12 +327,9 @@ export async function moveMatchingPanel({
 }) {
   const stack = model.view
   const session = getSession(model)
-  const span = await resolveMatchingSpan({
-    model,
-    feat,
-    window,
-    toMate,
-  })
+  const span = await model.clickRotation.run(handles =>
+    resolveMatchingSpan({ model, feat, window, toMate, handles }),
+  )
   if (isAlive(stack) && isAlive(movingView)) {
     if (span) {
       // after the resolve, so an alignment that turns out to have no answer
