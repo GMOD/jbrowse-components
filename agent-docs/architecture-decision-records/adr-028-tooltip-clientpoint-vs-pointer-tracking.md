@@ -1,13 +1,22 @@
 ---
 status: Accepted
-summary: "Hover tooltips pass a controlled `clientPoint`; floating-ui pointer-tracking is opt-in"
+summary: "Hover tooltips pass a controlled `clientPoint`; pointer-tracking is opt-in"
 ---
 
-# ADR-028: Hover tooltips pass a controlled `clientPoint`; floating-ui pointer-tracking is opt-in, not the default
+# ADR-028: Hover tooltips pass a controlled `clientPoint`; pointer-tracking is opt-in, not the default
 
 ## Status
 
 Accepted.
+
+**Amended 2026-12-27:** `BaseTooltip` no longer uses floating-ui.
+`packages/core/src/ui/positionTooltip.ts` measures the box and writes its
+transform. A controlled `clientPoint` still adds no listener, and costs the
+caller's one render where floating-ui took three. Pointer-tracking still adds a
+`window` listener, but it moves the box without rendering or allocating, so
+MAF's compounding below can no longer happen. The rule stands: a tooltip whose
+caller renders per move passes `clientPoint`. The mechanism described below is
+floating-ui's.
 
 ## Context: `BaseTooltip` has two positioning modes, and the cheap one is not the default
 
@@ -86,10 +95,10 @@ consumers.
 ### `clientPoint` is the pointer, not the pointer plus a gap
 
 **Pass the true client point. `BaseTooltip` owns the distance to the cursor**,
-as `offset(CURSOR_GAP_PX)` in its middleware. A call site that adds its own
+as `CURSOR_GAP_PX`. A call site that adds its own
 nudge to `x` sits the affordance at a different distance per track, and moves
-the *reference point* that only `offset()` knows the placement of, so when
-`flip()` puts the tooltip left of the cursor near the viewport's right edge, a
+the *reference point*, so when the tooltip flips to the left of the cursor near
+the viewport's right edge, a
 `+15` on `x` pushes it *toward* the cursor rather than away.
 
 ### MAF holds no pointer position in React state
@@ -127,9 +136,8 @@ into the deps of an expensive full-surface redraw.**
   per-move driver to deduplicate against.
 - New `BaseTooltip` consumers should default to passing `clientPoint`. Omit it
   **only** as a deliberate "follow the cursor, I have no coordinates to give"
-  choice (the synteny/arc case) — and know that choice adds a `window` listener
-  and a per-move allocation, which is fine precisely because nothing else is
-  re-rendering the tooltip on those displays.
+  choice (the synteny/arc case) — and know that choice adds a `window`
+  listener.
 - The fix is two independent, self-contained changes (tooltip `clientPoint`;
   sequence-widget overlay), each verifiable or revertible alone. All 208
   `plugins/maf` tests stay green.
@@ -141,6 +149,3 @@ into the deps of an expensive full-surface redraw.**
   `useFollowPointer()` helper that returns `{x, y}` for the controlled path could
   earn its keep, replacing both the omitted-prop mode and ad-hoc coordinate
   plumbing.
-- floating-ui changing `useClientPoint` so the uncontrolled path no longer
-  allocates per move, which would neutralize the cost difference and make the
-  mode choice purely about who owns positioning.

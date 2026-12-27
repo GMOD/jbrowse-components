@@ -66,8 +66,7 @@ test('a default-only module is served bare; a mixed one as an __esModule namespa
   expect(typeof pluginManager.default).toBe('function')
 })
 
-// Published apollo reads `BaseTooltip` off the `@jbrowse/core/ui` namespace;
-// the barrel serves it lazily so @floating-ui stays off the startup path.
+// Published apollo reads `BaseTooltip` off the `@jbrowse/core/ui` namespace.
 test('the ui namespace serves BaseTooltip', () => {
   expect(
     (libs['@jbrowse/core/ui'] as Record<string, unknown>).BaseTooltip,

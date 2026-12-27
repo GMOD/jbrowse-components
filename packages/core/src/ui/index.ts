@@ -98,11 +98,7 @@ export { default as ActionLink } from './ActionLink.tsx'
 export { default as ExternalLink } from './ExternalLink.tsx'
 export { default as HelpLinks, jbrowseCopyright } from './HelpLinks.tsx'
 export { default as SanitizedHTML } from './SanitizedHTML.tsx'
-// The eager BaseTooltip reaches @floating-ui (~266KB), and this barrel is
-// imported by eager plugin entries, so the barrel serves the lazy wrapper:
-// published apollo reads `BaseTooltip` off the served ui namespace. In-tree
-// consumers deep-import '@jbrowse/core/ui/BaseTooltip'.
-export { default as BaseTooltip } from './LazyBaseTooltip.tsx'
+export { default as BaseTooltip } from './BaseTooltip.tsx'
 export { default as PluggableComponent } from './PluggableComponent.tsx'
 export { default as PluggableComponents } from './PluggableComponents.tsx'
 export type { ComponentExtensionPointName } from './PluggableComponents.tsx'

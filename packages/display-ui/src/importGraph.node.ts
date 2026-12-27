@@ -1,12 +1,10 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-// The module-graph walk two guards in this package share: `muiFree.test.ts`
-// asks what reaches Material UI, `tooltip/eagerBoundary.test.ts` asks what
-// reaches a positioning library without going through a `lazy()` first. Both
-// are claims about *imports*, which no census of rendered elements or of
-// bundle bytes can make, and both want the same answer shape — the trail, not
-// the verdict. "plainChromeOverlays pulls MUI" is unactionable; "via ./x.tsx ->
+// The module-graph walk behind `muiFree.test.ts`, which asks what reaches
+// Material UI. That is a claim about *imports*, which no census of rendered
+// elements or of bundle bytes can make, and the answer is the trail, not the
+// verdict. "plainChromeOverlays pulls MUI" is unactionable; "via ./x.tsx ->
 // @jbrowse/core/ui/index.ts" names the edge to cut.
 
 const packages = path.join(__dirname, '../..')
@@ -91,22 +89,12 @@ export function valueImports(file: string) {
 }
 
 /**
- * Every trail from `entry` to a bare specifier `offends` accepts.
- *
- * `followDynamic` is the whole difference between the two guards.
- * `import('x')` is a separate chunk rather than startup weight, so a caller
- * asking "what is on the critical path" leaves it false; one asking "is this
- * library anywhere in the graph at all" sets it true, because this repo reaches
- * for `lazy(() => import(…))` constantly and a claim a one-line idiom can
- * falsify without the check noticing is not a claim.
+ * Every trail from `entry` to a bare specifier `offends` accepts, dynamic
+ * imports included: this repo reaches for `lazy(() => import(…))` constantly,
+ * and a claim a one-line idiom can falsify without the check noticing is not a
+ * claim.
  */
-export function moduleReach(
-  entry: string,
-  {
-    offends,
-    followDynamic,
-  }: { offends: (spec: string) => boolean; followDynamic: boolean },
-) {
+export function moduleReach(entry: string, offends: (spec: string) => boolean) {
   const seen = new Set<string>()
   const offenders: string[] = []
   const walk = (file: string, trail: string[]) => {
@@ -115,7 +103,7 @@ export function moduleReach(
     }
     seen.add(file)
     const { statics, dynamics } = valueImports(file)
-    for (const spec of followDynamic ? [...statics, ...dynamics] : statics) {
+    for (const spec of [...statics, ...dynamics]) {
       const target = spec.startsWith('.')
         ? resolveFile(path.join(path.dirname(file), spec))
         : resolveFile(resolveWorkspace(spec) ?? '')

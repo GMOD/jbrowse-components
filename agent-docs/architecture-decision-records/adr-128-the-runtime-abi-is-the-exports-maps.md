@@ -88,7 +88,7 @@ reads `.default` rather than wrapping the namespace; a module with no default
 is the namespace.
 
 **The worker serves a module for real unless its own source graph names
-react-dom, a Material UI component, the data grid or floating-ui** — walked
+react-dom, a Material UI component or the data grid** — walked
 through workspace packages, stopped at third-party specifiers. Those are the
 modules a plugin reads only to render, and a stub carrying the module's export
 names stands in. The rule reproduced the hand-kept split exactly once two
@@ -128,7 +128,7 @@ the dependencies guide.
   than a moving one. `abi.test.ts`, `publicUtil.ts`, `publicTracks.ts`,
   `publicUi.tsx`, `barrelOnlyNames.ts`, `workerNamespaceNames.ts` and
   `sharedModules.ts` are deleted; `@jbrowse/core/ui` is served as its barrel,
-  which now exports the lazy `BaseTooltip` published apollo reads off it.
+  which exports the `BaseTooltip` published apollo reads off it.
 - A served package's version is the host's. A plugin rebuilt against v5
   externalizes display-kit and render-core and needs a v5 host — the "an ABI
   addition is a version floor for the next build" rule from the ledger, at
@@ -189,4 +189,4 @@ the dependencies guide.
   through `Portal`, which marks `ui/theme.ts`, `pluggableElementTypes/models`
   and the pluggable-element barrel as UI — three modules every adapter plugin
   needs real in the worker. The walk stops at third-party specifiers and names
-  the four packages that mean rendering.
+  the three packages that mean rendering.

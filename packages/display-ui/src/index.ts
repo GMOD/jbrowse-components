@@ -67,8 +67,7 @@ export type { LabelBox } from './cullOverlappingLabels.ts'
 // The hover label every control in here used to delegate to the browser's
 // `title` attribute. The box it draws is `@jbrowse/core`'s `BaseTooltip`, the
 // same one the display tooltips draw, anchored to the control instead of to the
-// cursor — what lives here is the hover, the focus and the dismissal. It stays
-// behind a `lazy()` one module in, which `tooltip/eagerBoundary.test.ts` pins.
+// cursor — what lives here is the hover, the focus and the dismissal.
 export { default as Tooltip } from './tooltip/Tooltip.tsx'
 export { useTooltip } from './tooltip/useTooltip.tsx'
 export type { TooltipTrigger } from './tooltip/useTooltip.tsx'

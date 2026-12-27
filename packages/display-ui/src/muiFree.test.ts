@@ -26,9 +26,7 @@ import { moduleReach, valueImports } from './importGraph.node.ts'
 // The walk follows dynamic imports as well as static ones: a lazy chunk is a
 // weaker offence than startup weight, but a deliberate lazy Material import
 // here would need a `@mui/*` entry in package.json anyway, and "no Material UI
-// in the graph" that `lazy(() => import(…))` can falsify is not a claim. What
-// the tooltip's separate chunk costs the *critical path* is
-// `tooltip/eagerBoundary.test.ts`, which walks the static edges only.
+// in the graph" that `lazy(() => import(…))` can falsify is not a claim.
 const isMui = (spec: string) => spec.startsWith('@mui/')
 
 // The error bar's "Fix file location" dialog is Material by design and reached
@@ -37,7 +35,7 @@ const isMui = (spec: string) => spec.startsWith('@mui/')
 const lazyMaterialDialog = 'display-kit/src/TrackFilesDialog.tsx'
 
 function muiReach(entry: string) {
-  return moduleReach(entry, { offends: isMui, followDynamic: true }).filter(
+  return moduleReach(entry, isMui).filter(
     trail => !trail.includes(lazyMaterialDialog),
   )
 }

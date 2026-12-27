@@ -796,7 +796,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/Attributes": {
@@ -810,7 +811,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard": {
@@ -832,7 +834,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/Formatter": {
@@ -844,7 +847,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/SimpleField": {
@@ -856,7 +860,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/BaseFeatureWidget/SequenceFeatureDetails/dialogs/FeatureSequenceDialog": {
@@ -868,7 +873,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/checkPlugins": {
@@ -1646,7 +1652,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/core/ui/aboutPanels": {
@@ -5444,7 +5451,8 @@
       "uiVia": [
         "@mui/material",
         "@mui/material/IconButton",
-        "@mui/material/Tooltip"
+        "@mui/material/Tooltip",
+        "react-dom"
       ]
     },
     "@jbrowse/display-kit/plotMenu": {

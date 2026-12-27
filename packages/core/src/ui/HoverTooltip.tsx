@@ -19,10 +19,6 @@ import type React from 'react'
  *
  * The body stays each display's own — a wiggle bin, a SNP and a genotype cell
  * have nothing to share below this line.
- *
- * Deep-imported, never through the `@jbrowse/core/ui` barrel, for the reason
- * `BaseTooltip` is: it reaches @floating-ui (~266KB) and that barrel is on the
- * eager plugin-entry path.
  */
 const HoverTooltip = observer(function HoverTooltip({
   hit,

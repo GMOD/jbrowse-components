@@ -1,24 +1,13 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+
+import BaseTooltip from '@jbrowse/core/ui/BaseTooltip'
 
 import type { TooltipPlacement } from '@jbrowse/core/ui/BaseTooltip'
 import type { ReactNode } from 'react'
 
-// The bubble is `BaseTooltip`, the same component the ten display tooltips draw
-// — this hook supplies the hover, the focus and the dismissal, and hands it an
-// element to hang off instead of a cursor position. There is one tooltip in
-// JBrowse and one @floating-ui in the tree; a second one here would have
-// differed only in which reference it positioned against.
-//
-// The `lazy` is the point rather than an optimization. @floating-ui is ~266KB
-// and this package's chrome — the plain overlay set, the corner control, the
-// legend — is imported eagerly by every display that renders one, so a static
-// import would put a positioning library on the cold shell's critical path of
-// every JBrowse product and every embed for a box nobody has hovered yet.
-// `@jbrowse/core` broke a published ABI over exactly this, moving `BaseTooltip`
-// out of its `ui` barrel onto its own lazy module (see `ReExports/modules.ts`);
-// `eagerBoundary.test.ts` beside this file is what stops someone quietly
-// turning the import below into an `import … from`.
-const BaseTooltip = lazy(() => import('@jbrowse/core/ui/BaseTooltip'))
+// The bubble is `BaseTooltip`, the same component the display tooltips draw —
+// this hook supplies the hover, the focus and the dismissal, and hands it an
+// element to hang off instead of a cursor position.
 
 // How long the pointer rests before the tooltip appears. The browser's own
 // `title` waited about a second, which is long enough that people stop
@@ -107,9 +96,8 @@ export function useTooltip(
     // Escape is the one dismissal a pointer leaving cannot cover: a tooltip
     // raised by keyboard focus stays up until the focus moves, and a bubble
     // over the thing being read is in the way. Scrolling and resizing need no
-    // handler — the bubble follows its anchor through `autoUpdate` rather than
-    // being measured once, which is the difference between this and the menu in
-    // `useTrackControlMenu`, where a scroll dismisses.
+    // handler here: the bubble follows its anchor, unlike the menu in
+    // `useTrackControlMenu`, which a scroll dismisses.
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false)
@@ -171,11 +159,9 @@ export function useTooltip(
       onBlur: hide,
     },
     tooltip: show ? (
-      <Suspense>
-        <BaseTooltip id={id} anchor={anchor} placement={placement}>
-          {title}
-        </BaseTooltip>
-      </Suspense>
+      <BaseTooltip id={id} anchor={anchor} placement={placement}>
+        {title}
+      </BaseTooltip>
     ) : null,
   }
 }

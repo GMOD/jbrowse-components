@@ -100,7 +100,7 @@ cuts, measured on MsaView with the same source, esbuild and machine:
   `@jbrowse/core/ReExports/list` with a host-floor file naming what the
   **oldest supported host** serves. Every specifier only a newer host serves is
   bundled rather than externalized, and a bundled `@jbrowse` module drags its
-  relative closure, which is how MUI, floating-ui and rxjs arrive. One bundle is
+  relative closure, which is how MUI and rxjs arrive. One bundle is
   not required: the store publishes a per-version `jbrowseRange`, so a
   v5-floor build beside the old one costs the plugin a second artifact.
 

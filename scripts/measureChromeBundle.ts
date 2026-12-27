@@ -28,9 +28,7 @@
  * comparison, since `DisplayChrome`'s Material weight is mostly lazy too and
  * counting only entry chunks scores it 5 KB gzip against the plain set's 20,
  * inverting the result. It is the wrong basis for a critical-path claim, so
- * don't quote these as pre-first-paint numbers: measured with `splitting: true`,
- * the plain entry chunk is 19.5 KB gzip and the tooltip's @floating-ui is a
- * separate 18.5 KB chunk fetched on first hover.
+ * don't quote these as pre-first-paint numbers.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
