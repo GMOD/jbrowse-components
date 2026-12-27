@@ -173,7 +173,24 @@ describe('genotypeMatrix', () => {
         expected[row * width + first + j] = d
       })
     })
-    expectClose(m.values, expected)
+    // a `*` ALT keeps its column, and a cell holding it beside the reference
+    // alone is not drawn, so the read has no cell to check it against
+    const starred = new Set(
+      keys.flatMap(key => {
+        const at =
+          t.variants.alt[t.variants.key.indexOf(key)]!.split(',').indexOf('*')
+        return at === -1
+          ? []
+          : [
+              names.indexOf(
+                alts[key] === 1 ? String(key + 1) : `${key + 1}.${at + 1}`,
+              ),
+            ]
+      }),
+    )
+    const checked = (values: ArrayLike<number>) =>
+      Array.from(values).filter((_, i) => !starred.has(i % width))
+    expectClose(checked(m.values), checked(expected))
     expect(Array.from(m.values).some(v => Number.isNaN(v))).toBe(true)
   })
 

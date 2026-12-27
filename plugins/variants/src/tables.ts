@@ -95,6 +95,10 @@ import { matrixWalkOf } from './VariantRPC/matrixWalk.ts'
 import VcfAdapterF from './VcfAdapter/index.ts'
 import VcfTabixAdapterF from './VcfTabixAdapter/index.ts'
 import { buildSampleIndex, decodeGenotype } from './shared/genotypeCodec.ts'
+import {
+  maskSpanningDeletion,
+  spanningDeletionAllele,
+} from './shared/getPhasedColor.ts'
 import { hasSampleCount } from './shared/hasProcessGenotypes.ts'
 import {
   placeSites,
@@ -674,18 +678,22 @@ export async function variantTables(
       }
       cells.variant.push(variant)
       cells.row.push(name)
-      cells.genotype.push(
+      const { alt, genotypeCodes } = data.featureInfo[f]!
+      const genotype =
         decodeGenotype(
           value.genotypeDict,
           sampleIndex,
-          data.featureInfo[f]!.genotypeCodes,
+          genotypeCodes,
           rows.sample[row]!,
-        ) ?? '',
-      )
+        ) ?? ''
+      cells.genotype.push(genotype)
       cells.dosage.push(
         cellDosage(
-          cells.genotype[cells.genotype.length - 1]!,
-          data.featureInfo[f]!.alt.length,
+          // `*` as missing, which is how the cell is drawn
+          phased
+            ? genotype
+            : maskSpanningDeletion(genotype, spanningDeletionAllele(alt)),
+          alt.length,
           phased ? rows.haplotype[row]! - 1 : undefined,
           rows.ploidy[row]!,
         ),
@@ -1109,9 +1117,9 @@ export async function variantRecordTables(
 }
 
 /**
- * A cell's dosage as the display's clustering reads its genotype: a
- * sample's share of its called alleles that are any ALT, or under
- * `haplotype` that haplotype's allele, 1 for an ALT and 0 for the reference.
+ * A cell's dosage as the display's clustering reads its genotype: a sample's
+ * share of its called alleles that are any ALT, or under `haplotype` that
+ * haplotype's allele, 1 for an ALT and 0 for the reference.
  * null where nothing was called, and for a haplotype of an unphased call,
  * which says a sample carries an ALT but not on which haplotype: null, not
  * NaN, so a JSON host reads what the engine answers.

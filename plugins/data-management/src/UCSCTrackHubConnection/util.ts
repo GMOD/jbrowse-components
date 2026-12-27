@@ -214,6 +214,7 @@ export function resolve(uri: string, baseUri?: string) {
 // a hub's html/htmlPath with the `.html` UCSC lets it leave off a relative path,
 // as GenArk's do, whose names hold other dots
 export function htmlPage(path: string) {
+  // eslint-disable-next-line no-restricted-syntax -- a description page
   return URL.canParse(path) || /\.html?$/i.test(path) ? path : `${path}.html`
 }
 

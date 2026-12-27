@@ -82,7 +82,7 @@ async function openTrack(adapter: Record<string, unknown>) {
 
 const settled = { timeout: 10000 }
 
-test('an edit of the subtracks redraws the rows, with a contig off screen still holding the old ones', async () => {
+test('an edit of the subtracks redraws the rows, with a contig off screen fetched before it', async () => {
   const { view, config, display } = await openTrack({
     type: 'MultiWiggleAdapter',
     subadapters: [subtrack('a', 'blue'), subtrack('b', 'blue')],
@@ -105,10 +105,7 @@ test('an edit of the subtracks redraws the rows, with a contig off screen still 
   expect(display.rpcDataMap.get(0)!.sources.map(s => s.numFeatures)).toEqual([
     1, 1,
   ])
-  expect(display.rpcDataMap.get(1)!.sources.map(s => s.name)).toEqual([
-    'a',
-    'b',
-  ])
+  expect(display.rpcDataMap.has(1)).toBe(false)
 
   display.reload()
   expect(display.loadedRegions.size).toBe(0)

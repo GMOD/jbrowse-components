@@ -278,7 +278,7 @@ test.each(['Hide this feature', 'a filter'])(
     }
     view.setNavigation({ follow: true, anchor: 0 })
     upper.navTo({ refName: 'a1', start: 20000, end: 22000 })
-    await when(() => shownLoci(lower).join() === 'b2:20000-22000', {
+    await when(() => shownLoci(lower).join(',') === 'b2:20000-22000', {
       timeout: 20000,
     })
   },

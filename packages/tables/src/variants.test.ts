@@ -31,6 +31,15 @@ function rowsOf(table: Record<string, ArrayLike<unknown>>, drop: string[]) {
   )
 }
 
+/** The GT index of `*` at a cell's site, which reads as a missing allele. */
+function starAllele(
+  t: { variants: { alt: string[] }; cells: { variant: ArrayLike<number> } },
+  cell: number,
+) {
+  const at = t.variants.alt[t.cells.variant[cell]!]!.split(',').indexOf('*')
+  return at === -1 ? undefined : String(at + 1)
+}
+
 test('a multi-sample VCF comes back as the display paints its genotypes', async () => {
   const t = await engine.variants(DOG_VCF)
   const n = t.variants.start.length
@@ -42,9 +51,11 @@ test('a multi-sample VCF comes back as the display paints its genotypes', async 
   expect(t.cells.genotype).not.toContain('0/0')
   const colorOf = new Map<string, Set<string>>()
   t.cells.genotype.forEach((gt, i) => {
-    const set = colorOf.get(gt) ?? new Set()
-    set.add(t.cells.color[i]!)
-    colorOf.set(gt, set)
+    if (starAllele(t, i) === undefined) {
+      const set = colorOf.get(gt) ?? new Set()
+      set.add(t.cells.color[i]!)
+      colorOf.set(gt, set)
+    }
   })
   const [het] = colorOf.get('0/1')!
   const [hom] = colorOf.get('1/1')!
@@ -53,7 +64,10 @@ test('a multi-sample VCF comes back as the display paints its genotypes', async 
   expect(het).not.toBe(hom)
   expect(new Set(t.variants.color)).toEqual(new Set([GOLDENROD]))
   t.cells.dosage.forEach((d, i) => {
-    const called = t.cells.genotype[i]!.split(/[/|]/).filter(a => a !== '.')
+    const star = starAllele(t, i)
+    const called = t.cells.genotype[i]!.split(/[/|]/).filter(
+      a => a !== '.' && a !== star,
+    )
     const alt = called.filter(a => a !== '0').length
     if (called.length) {
       expect(d).toBeCloseTo(alt / called.length, 6)
@@ -87,7 +101,9 @@ test('under a picked color each record takes its alt cells’ hue at full dose',
     ...DOG_VCF,
     display: { encoding: { color: { value: '#cc3300' } } },
   })
-  const hom = t.cells.color.filter((_, i) => t.cells.genotype[i] === '1/1')
+  const hom = t.cells.color.filter(
+    (_, i) => t.cells.genotype[i] === '1/1' && starAllele(t, i) !== '1',
+  )
   expect(new Set(hom)).toEqual(new Set(['#cc3300']))
   expect(new Set(t.variants.color)).toEqual(new Set(['#cc3300']))
 })
