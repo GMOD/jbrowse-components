@@ -37,6 +37,10 @@ import {
   normalizedRgbToHex,
 } from '@jbrowse/core/util/colorBits'
 import {
+  unreadFieldNotice,
+  unreadInEveryRegion,
+} from '@jbrowse/core/util/fieldPredicate'
+import {
   byteGatedFetchRegions,
   regionBlocks,
   windowFrames,
@@ -1332,6 +1336,9 @@ function laidOutTables(
     warnings: [
       ...host.configProblems.map(({ message }) => `filter: ${message}`),
       ...facetUnitNotices(host.facet, unit),
+      ...unreadInEveryRegion(
+        [...fetched.values()].map(f => f.unreadFilterFields),
+      ).map(field => unreadFieldNotice(field, 'read')),
       ...layoutWarnings({
         sortField: readConfObject(host.configuration.sort, 'field'),
         sortColumn: host.sortColumn,

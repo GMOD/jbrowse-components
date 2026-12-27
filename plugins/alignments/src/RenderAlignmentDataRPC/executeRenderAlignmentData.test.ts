@@ -6,6 +6,7 @@ import {
   SAM_FLAG_SECOND_IN_PAIR,
 } from '@jbrowse/cigar-utils'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { ungatedResult } from '@jbrowse/core/rpc/byteBudget'
 import { SimpleFeature } from '@jbrowse/core/util'
 
 import { computeReadBaseCounts } from '../features/modCoverage/readBaseCounts.ts'
@@ -282,6 +283,32 @@ test('reads with no mate ship no mate lines', async () => {
     throw new Error('the mocked adapter measured no bytes')
   }
   expect(result.value.groups[0]?.data.readBlockLines).toBeUndefined()
+})
+
+test('a region a tag filter empties says which tag no read carries', async () => {
+  const run = async (reads: Feature[]) => {
+    jest
+      .mocked(fetchFeaturesFromAdapter)
+      .mockImplementation(async ({ filter }) => ({
+        featuresArray: filter?.length ? [] : reads,
+      }))
+    const { value } = ungatedResult(
+      await executeRenderAlignmentData({
+        pluginManager: new PluginManager(),
+        args: {
+          sessionId: 'sess',
+          adapterConfig: { type: 'BamAdapter' },
+          regions: [region],
+          filter: [{ field: 'tags.HP', equal: '1' }],
+          statusCallback: undefined,
+        },
+      }),
+      'RenderAlignmentData',
+    )
+    return value.unreadFilterFields
+  }
+  expect(await run(spliced)).toEqual(['tags.HP'])
+  expect(await run([])).toBeUndefined()
 })
 
 // An abort reaches the worker as a posted message, so it lands only when the

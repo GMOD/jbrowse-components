@@ -51,6 +51,7 @@ import {
   buildReadNextRefs,
 } from '../shared/readNextRefs.ts'
 import { runCoveragePipeline } from '../shared/runCoveragePipeline.ts'
+import { unreadTagFields } from '../shared/unreadTagFields.ts'
 import { getFlags } from '../shared/util.ts'
 import { drawnReadMask, mateKey } from './filterChainFeatures.ts'
 import { sampleLanes } from './sampleLanes.ts'
@@ -70,6 +71,7 @@ import type {
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature, Region, StatusCallback } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 
 // Per-group context shared across every section of one fetch. The region
@@ -428,17 +430,26 @@ export async function executeRenderAlignmentData({
     return tooLarge
   }
 
-  const { featuresArray } = await fetchFeaturesFromAdapter({
-    pluginManager,
-    sessionId,
-    adapterConfig,
-    sequenceAdapter,
-    region,
+  const fetchReads = async (filter: FieldPredicate[] | undefined) => {
+    const { featuresArray } = await fetchFeaturesFromAdapter({
+      pluginManager,
+      sessionId,
+      adapterConfig,
+      sequenceAdapter,
+      region,
+      filter,
+      lodTier,
+      statusCallback,
+      signal,
+    })
+    return featuresArray
+  }
+  const featuresArray = await fetchReads(filter)
+  const unreadFilterFields = await unreadTagFields(
     filter,
-    lodTier,
-    statusCallback,
-    signal,
-  })
+    featuresArray.length,
+    fetchReads,
+  )
   const groups = await groupsOfFetch({ pluginManager, args, featuresArray })
   // A group's buffers live one level down, and its `sampleEvents` one further.
   return rpcResult(
@@ -446,6 +457,7 @@ export async function executeRenderAlignmentData({
       groups,
       bytes,
       lodTier,
+      unreadFilterFields,
     },
     transferableBuffers(
       groups.flatMap(({ data }) =>

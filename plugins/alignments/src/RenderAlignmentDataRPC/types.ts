@@ -591,4 +591,6 @@ export interface GroupedAlignmentsResult {
    * offsets, and the region on screen may predate a tier flip.
    */
   lodTier?: LodTier
+  /** The tags `filter` tests that no read here carries (`unreadTagFields`). */
+  unreadFilterFields?: string[]
 }

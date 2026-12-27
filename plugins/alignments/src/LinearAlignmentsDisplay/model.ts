@@ -31,7 +31,11 @@ import {
 } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
-import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import {
+  predicatesOf,
+  unreadFieldNotice,
+  unreadInEveryRegion,
+} from '@jbrowse/core/util/fieldPredicate'
 import { bandChipsShown } from '@jbrowse/display-kit/BandChips'
 import ColorWritesMixin, {
   writtenColorOf,
@@ -676,8 +680,9 @@ function stateModelFactory(
 
           /**
            * #getter
-           * A color or facet field no fetched read answers, and the values whose
-           * reads split between their own section and the overflow one.
+           * A color or facet field no fetched read answers, the values whose
+           * reads split between their own section and the overflow one, and a
+           * `filter` tag no read carries.
            */
           get liveNotices(): string[] {
             const facet = self.effectiveFacet
@@ -698,6 +703,9 @@ function stateModelFactory(
               ...overflowSplitNotices(
                 splitOverflowKeys(self.rpcDataMap, compare),
               ),
+              ...unreadInEveryRegion(
+                [...self.rpcDataMap.values()].map(d => d.unreadFilterFields),
+              ).map(field => unreadFieldNotice(field, 'read')),
             ]
           },
 
