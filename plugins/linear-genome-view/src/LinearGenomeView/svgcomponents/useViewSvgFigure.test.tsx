@@ -260,12 +260,9 @@ function initialize() {
   return { Session, LinearGenomeModel, stubManager }
 }
 
-// A real view's id is a nanoid, and `svgNodeId` falls back to it for a view
-// sitting at a path with no index — which this harness's `/view` is. One
-// hardcoded id shared across two harness views would make them share every SVG
-// id, a collision the app cannot produce and the one-figure-per-view check
-// correctly reports.
-let viewCount = 0
+// The one id every embedded `createViewState` gives its view, which
+// `svgNodeId` falls back to at a path with no index, as `/view` is.
+const VIEW_ID = 'linearGenomeView'
 
 function makeView(tracks: { trackId: string; name: string; type: string }[]) {
   const { Session, LinearGenomeModel, stubManager } = initialize()
@@ -279,7 +276,7 @@ function makeView(tracks: { trackId: string; name: string; type: string }[]) {
     { pluginManager: stubManager },
   ).setView(
     LinearGenomeModel.create({
-      id: `svgFigureView${viewCount++}`,
+      id: VIEW_ID,
       type: 'LinearGenomeView',
     }),
   )
@@ -475,26 +472,31 @@ test('a display with no renderSvg is named, not drawn, and reserves no height', 
   expect(alone.text('size')).toBe(both.text('size'))
 })
 
-// The two ways to hold a figure wrong. Both draw a plausible picture and say
-// nothing, so they report through the `[jbrowse figure contract]` channel —
-// `takeContractReports()` is both the assertion and the opt-in that stops the
-// gate failing a violation provoked on purpose.
-
-test('two figures of one view report their colliding ids', async () => {
-  const view = makeView([{ trackId: 'first', name: 'first', type: 'SvgTrack' }])
-  const first = await renderFigure(view)
-  const second = await renderFigure(view)
-
-  // the collision is real, not merely reported: every id the second figure
-  // minted is one the first already owns, and url(#...) takes the first
-  const ids = (c: HTMLElement) => [...c.querySelectorAll('[id]')].map(e => e.id)
-  expect(ids(second.container)).toEqual(ids(first.container))
-
-  const [report, ...rest] = takeContractReports()
-  expect(rest).toHaveLength(0)
-  expect(report).toContain('2 live figures of one view')
+// `url(#...)` takes the page's first match, so an id two embedded views' figures
+// shared clipped the second by the first's box.
+test('two figures on one page share no id, and each clips by its own', async () => {
+  const tracks = [{ trackId: 'first', name: 'first', type: 'SvgTrack' }]
+  const figures = [
+    await renderFigure(makeView(tracks)),
+    await renderFigure(makeView(tracks)),
+  ].map(({ container }) => ({
+    ids: [...container.querySelectorAll('[id]')].map(e => e.id),
+    clippedBy: [...container.querySelectorAll('[clip-path]')].map(
+      e => /^url\(#(.*)\)$/.exec(e.getAttribute('clip-path')!)![1]!,
+    ),
+  }))
+  const ids = figures.flatMap(f => f.ids)
+  expect(new Set(ids).size).toBe(ids.length)
+  for (const f of figures) {
+    expect(f.clippedBy.length).toBeGreaterThan(0)
+    expect(f.ids).toEqual(expect.arrayContaining(f.clippedBy))
+  }
 })
 
+// A figure held wrong draws a plausible picture and says nothing, so it reports
+// through the `[jbrowse figure contract]` channel. `takeContractReports()` is
+// both the assertion and the opt-in that stops the gate failing a violation
+// provoked on purpose.
 test('an observer contributed to the highlight layer reports when it drifts', async () => {
   const view = makeView([{ trackId: 'first', name: 'first', type: 'SvgTrack' }])
   // the door left open once SVGHighlights stopped being one: a plugin's own
@@ -563,7 +565,7 @@ test('an unmeasured view with no regions draws nothing instead of throwing', asy
     { pluginManager: stubManager },
   ).setView(
     LinearGenomeModel.create({
-      id: `svgFigureView${viewCount++}`,
+      id: VIEW_ID,
       type: 'LinearGenomeView',
     }),
   )

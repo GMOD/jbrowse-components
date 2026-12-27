@@ -2,12 +2,13 @@ import {
   memo,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useSyncExternalStore,
 } from 'react'
 
 import { SvgThemeProviders } from '@jbrowse/core/svg/SvgThemeProviders'
-import { exportMargin } from '@jbrowse/core/svg/constants'
+import { SvgIdPrefixContext, exportMargin } from '@jbrowse/core/svg/constants'
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import { svgTrackName } from '@jbrowse/core/svg/trackNames'
 import { getSession } from '@jbrowse/core/util'
@@ -16,10 +17,7 @@ import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
 import { reaction } from 'mobx'
 
 import SVGStackedRow from './SVGStackedRow.tsx'
-import {
-  useFrozenFigureContract,
-  useOneFigurePerView,
-} from './figureContract.ts'
+import { useFrozenFigureContract } from './figureContract.ts'
 import { renderViewTracks } from './renderViewTracks.ts'
 import {
   defaultTextHeight,
@@ -151,6 +149,7 @@ const FrozenSvgFigure = memo(function FrozenSvgFigure({
 }) {
   const { width, height, margin, theme } = snapshot
   const ref = useRef<SVGSVGElement>(null)
+  const figureId = useId()
   useFrozenFigureContract(ref, snapshot)
   return (
     <SvgThemeProviders theme={theme}>
@@ -161,19 +160,21 @@ const FrozenSvgFigure = memo(function FrozenSvgFigure({
         viewBox={`0 0 ${width} ${height}`}
         style={{ display: 'block', maxWidth: '100%' }}
       >
-        <SVGStackedRow
-          view={view}
-          rendered={snapshot}
-          top={snapshot.bandHeight}
-          margin={margin}
-          fontSize={snapshot.fontSize}
-          textHeight={snapshot.textHeight}
-          rulerHeight={snapshot.rulerHeight}
-          trackLabels={snapshot.trackLabels}
-          trackLabelOffset={snapshot.trackLabelOffset}
-          showGridlines={snapshot.showGridlines}
-          showScalebar={snapshot.showScalebar}
-        />
+        <SvgIdPrefixContext value={`${figureId}-`}>
+          <SVGStackedRow
+            view={view}
+            rendered={snapshot}
+            top={snapshot.bandHeight}
+            margin={margin}
+            fontSize={snapshot.fontSize}
+            textHeight={snapshot.textHeight}
+            rulerHeight={snapshot.rulerHeight}
+            trackLabels={snapshot.trackLabels}
+            trackLabelOffset={snapshot.trackLabelOffset}
+            showGridlines={snapshot.showGridlines}
+            showScalebar={snapshot.showScalebar}
+          />
+        </SvgIdPrefixContext>
       </svg>
     </SvgThemeProviders>
   )
@@ -257,7 +258,6 @@ export function useViewSvgFigure(
   }: ViewSvgFigureOptions = {},
 ): ViewSvgFigureResult {
   const key = useFigureKey(view, themeName)
-  useOneFigurePerView(view)
   const opts = {
     fontSize,
     rulerHeight,

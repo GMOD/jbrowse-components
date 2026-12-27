@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- geometry constants belong with this leaf SVG primitive; no component state to fast-refresh */
-import { useId } from 'react'
+import { use, useId } from 'react'
 
-import { useExportFontFamily } from '../svg/constants.ts'
+import { SvgIdPrefixContext, useExportFontFamily } from '../svg/constants.ts'
 import { svgSafeId } from '../svg/svgId.ts'
 import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import { usePalette } from './PaletteContext.tsx'
@@ -265,7 +265,7 @@ export default function SvgColorLegend({
   const reactId = useId()
   const inks = useLegendInks()
   const fontFamily = useExportFontFamily()
-  const legendId = idPrefix ?? reactId
+  const legendId = use(SvgIdPrefixContext) + (idPrefix ?? reactId)
   const {
     shown,
     columns,

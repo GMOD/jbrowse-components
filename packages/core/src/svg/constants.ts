@@ -27,3 +27,11 @@ export const ExportFontFamilyContext = createContext<string | undefined>(
 export function useExportFontFamily() {
   return use(ExportFontFamilyContext)
 }
+
+/**
+ * What `SvgClipRect` and `SvgColorLegend` put before their ids. Empty in a file
+ * export, whose ids stay the same bytes each time. A live figure provides its
+ * own, since ids are shared by the whole page and two figures there may be of
+ * views at one state-tree path.
+ */
+export const SvgIdPrefixContext = createContext('')

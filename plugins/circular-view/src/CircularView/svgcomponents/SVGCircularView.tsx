@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 
 import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { exportFontFamily } from '@jbrowse/core/svg/constants'
+import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import {
   awaitSvgRenders,
   awaitViewInitialized,
@@ -91,7 +92,7 @@ export function SvgCircularLegend({
       x={width + KEY_GAP_PX}
       maxHeight={height}
       testid="color-legend"
-      idPrefix={`legend-${model.id}`}
+      idPrefix={`legend-${svgNodeId(model)}`}
     />
   )
 }
@@ -264,7 +265,11 @@ export async function renderToSvg(
     children: (
       <>
         {box ? (
-          <SvgClipRect id={`circle-${model.id}`} width={width} height={height}>
+          <SvgClipRect
+            id={`circle-${svgNodeId(model)}`}
+            width={width}
+            height={height}
+          >
             {figure}
           </SvgClipRect>
         ) : (

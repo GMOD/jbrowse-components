@@ -144,7 +144,9 @@ test('a circle a zoom cuts off exports as the screen shows it', async () => {
   view.zoomToPoint(view.bpPerPx / 6, 0, -view.radiusPx)
   const svg = await renderToSvg(view, {})
   expect(svg).toContain(`viewBox="0 0 ${view.width} ${view.height}"`)
-  expect(svg).toContain('<clipPath')
+  // named by the view's place in the session, so re-exporting it gives the
+  // same bytes
+  expect(svg).toContain('<clipPath id="circle-0">')
 
   view.resetView()
   expect(await renderToSvg(view, {})).not.toContain('<clipPath')

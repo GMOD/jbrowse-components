@@ -3,10 +3,13 @@
 // (`constants.ts`, `svgReady.ts`) so this stays component-only for
 // react-refresh.
 
+import { use } from 'react'
+
 import { usePalette } from '../ui/PaletteContext.tsx'
 import { getFillProps, stripAlpha } from '../util/svgColorProps.ts'
 import {
   ExportFontFamilyContext,
+  SvgIdPrefixContext,
   exportFontFamily,
   exportMargin,
 } from './constants.ts'
@@ -180,7 +183,7 @@ export function SvgClipRect({
   rx?: number
   children: React.ReactNode
 }) {
-  const safeId = svgSafeId(id)
+  const safeId = svgSafeId(use(SvgIdPrefixContext) + id)
   return (
     <>
       <defs>

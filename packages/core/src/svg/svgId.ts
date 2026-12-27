@@ -68,8 +68,9 @@ export function svgSafeId(id: string) {
  * snapshots churned on `wiggle-clip-5GfQp_z8Ji` → `-FePoZy7IhS` without a
  * pixel moving, and why diffing two saved SVGs shows changes that aren't real.
  *
- * The state tree path is both. It is unique by construction — two nodes cannot
- * occupy one path — and it is a function of where the node sits in the session
+ * The state tree path is both. It is unique within one tree — two nodes cannot
+ * occupy one path, and a page with several trees tells its live figures apart
+ * through `SvgIdPrefixContext` — and it is a function of where the node sits in the session
  * rather than of when it was created, so the same session exports to the same
  * bytes. Only the numeric indices are kept (`/views/0/tracks/2/displays/0` →
  * `0-2-0`), since the property names in between are fixed by the schema and

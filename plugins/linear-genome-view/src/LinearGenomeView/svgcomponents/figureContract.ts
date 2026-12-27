@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import {
   contractReportsOn,
   reportContractViolation,
@@ -14,35 +13,6 @@ import type { RefObject } from 'react'
  */
 function report(message: string) {
   reportContractViolation('figure', message)
-}
-
-const figuresPerView = new Map<string, number>()
-
-export function useOneFigurePerView(view: { id: string }) {
-  useEffect(() => {
-    // captured: on cleanup the view may have left the tree, and `svgNodeId` walks it
-    const key = svgNodeId(view)
-    const live = (figuresPerView.get(key) ?? 0) + 1
-    figuresPerView.set(key, live)
-    if (live > 1) {
-      report(
-        `${live} live figures of one view are mounted at once. They mint the ` +
-          `same SVG ids (ruler-clip-${key}, track-clip-${key}-<trackId>, …), ` +
-          `ids are document-global, and url(#…) resolves to the first match — ` +
-          `so every figure after the first is clipped by the first one's rects ` +
-          `and draws its tracks and highlights at the wrong extent. Render one ` +
-          `figure per view.`,
-      )
-    }
-    return () => {
-      const left = (figuresPerView.get(key) ?? 1) - 1
-      if (left > 0) {
-        figuresPerView.set(key, left)
-      } else {
-        figuresPerView.delete(key)
-      }
-    }
-  }, [view])
 }
 
 /**
