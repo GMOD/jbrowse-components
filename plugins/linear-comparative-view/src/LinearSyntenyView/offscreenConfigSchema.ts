@@ -22,7 +22,7 @@ export const syntenyOffscreenConfigSchema = ConfigurationSchema(
       type: 'boolean',
       defaultValue: true,
       description:
-        'draw the marks; off also skips the second query per pair of rows they cost',
+        'draw the marks; off also skips the second query per pair of rows they cost, which Follow still makes while a lower row leads',
     },
   },
   { closed: true },

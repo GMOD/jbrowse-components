@@ -35,6 +35,7 @@ import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMate
 import { computePresentCigarKinds } from '../LinearSyntenyRPC/presentCigarKinds.ts'
 import { bandHeightBucket } from '../LinearSyntenyRPC/tileMerge.ts'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
+import { followDirection } from '../SyntenyFollow/followDirection.ts'
 import {
   getCigarOpsAt,
   getHoveredStretch,
@@ -622,6 +623,20 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       },
       /**
        * #getter
+       * Whether the fetch asks for the lower row's window as well as the upper
+       * one's: for the off-screen marks, and for the follow while it leads from
+       * the lower row, whose alignments the upper row's window can miss
+       */
+      get lowerRowQueried() {
+        const { offscreenDrawn, followSynteny, followAnchorIndex } = this.view
+        return (
+          offscreenDrawn ||
+          (followSynteny &&
+            !followDirection(this.level, followAnchorIndex).toMate)
+        )
+      },
+      /**
+       * #getter
        * `KeyedFetchMixin`'s hook, this display's half of `currentFetchKey`:
        * the fetch-input signature (region set/order, snapped fetch window,
        * zoom bucket, CIGAR draw options, LOD tier) for the view's current
@@ -643,7 +658,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           // parse, and the band shape decides which match tiles merge.
           // `axis.grid` stays out, since `computedColors` paints the ticks.
           view.cigarMode,
-          view.offscreenDrawn,
+          this.lowerRowQueried,
           this.fetchBand.heightPx,
           // the resolved tier, not view.resolution: in 'auto' the mode is constant
           // while the tier flips, and the tier is what the fetch differs by

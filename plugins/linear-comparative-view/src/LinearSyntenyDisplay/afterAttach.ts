@@ -44,7 +44,7 @@ export function doAfterAttach(
     // Query axis (v0) drives the scoped fetch, so it alone carries the width;
     // the target axis (v1) supplies its cumBp index and the window the
     // geometry is emitted for, and asks the worker to query that window too
-    // only when the view marks off-screen mates.
+    // only when `lowerRowQueried`.
     prepare: () => {
       const connected = self.connectedViews
       if (connected) {
@@ -75,7 +75,7 @@ export function doAfterAttach(
             offsetPx: v1.offsetPx,
             displayedRegions: v1.displayedRegions,
             windowRegions: self.targetWindowRegions,
-            queried: view.offscreenDrawn,
+            queried: self.lowerRowQueried,
           },
         }
       }

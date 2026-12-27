@@ -179,3 +179,24 @@ test("a clicked ribbon's links open the mate where its CIGAR puts it", async () 
   // the matching kilobase and the launch's 1 kb either side
   expect(shownLoci(mate)).toEqual(['b1:59000-62000'])
 }, 30000)
+
+test('with the off-screen marks off, the follow still leads from the lower row', async () => {
+  const { view, upper, lower } = await openPaf({
+    a: { a1: 1000000 },
+    b: { b1: 1000000 },
+    rows: Array.from({ length: 100 }, (_, i) => i * 10000).map(at =>
+      row(
+        ...['a1', 1000000, at, at + 9000, '+'],
+        ...['b1', 1000000, at, at + 9000, 9000, 9000, 60],
+      ),
+    ),
+  })
+  view.setOffscreenDrawn(false)
+  upper.navTo({ refName: 'a1', start: 1000, end: 5000 })
+  view.setNavigation({ follow: true, anchor: 1 })
+  lower.navTo({ refName: 'b1', start: 501000, end: 505000 })
+  await when(() => shownLoci(upper)[0] === 'a1:501000-505000', {
+    timeout: 20000,
+  })
+  expect(view.followReport.unaligned).toBe(false)
+}, 30000)
