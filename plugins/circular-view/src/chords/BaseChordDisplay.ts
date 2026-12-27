@@ -12,7 +12,7 @@ import {
   openFeatureWidget,
 } from '@jbrowse/core/util'
 import { installFetch } from '@jbrowse/core/util/installFetch'
-import { getRpcSessionId, isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import RegionTooLargeMixin from '@jbrowse/display-kit/RegionTooLargeMixin'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { openGateCommit } from '@jbrowse/display-kit/gateCommit'
@@ -50,7 +50,6 @@ export interface PlacedEnd {
 }
 
 export interface ChordFetchArgs {
-  sessionId: string
   adapterConfig: Record<string, unknown>
   /** the displayed regions on the track's assemblies, canonical */
   regions: Region[]
@@ -466,7 +465,6 @@ export function installChordFetch(
       const regions = self.trackRegions
       return regions.length
         ? {
-            sessionId: getRpcSessionId(self),
             adapterConfig: structuredClone(self.adapterConfig),
             regions: structuredClone(regions),
             byteLimit: self.resolvedByteLimit(),

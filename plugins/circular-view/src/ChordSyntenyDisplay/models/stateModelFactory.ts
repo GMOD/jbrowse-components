@@ -17,7 +17,6 @@ import {
   featureAttributeRanges,
   featureColorInputs,
   getMate,
-  renameRegionsForAdapter,
   unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
@@ -644,24 +643,16 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       afterAttach() {
         installChordFetch(self, {
           name: 'ChordSyntenyDisplay',
-          fetchFeatures: async ({ sessionId, adapterConfig, regions }, ctx) => {
-            // A worker has no assembly manager, and a pairwise adapter compares
-            // a region's assembly name against its own config text, so an alias
-            // is spelled the adapter's way before the RPC (REFNAME_NAMESPACES.md)
-            const renamed = await renameRegionsForAdapter({
-              assemblyManager: getSession(self).assemblyManager,
-              sessionId,
-              adapterConfig,
-              regions: anchorRegions(regions),
-              signal: ctx.signal,
-              statusCallback: ctx.statusCallback,
-            })
+          fetchFeatures: async ({ adapterConfig, regions }, ctx) => {
             // One fetch per assembly, since a CoreGetFeatures request is
             // about one genome; dedupeRibbons folds an alignment a file writes
             // twice. A ribbon draws no CIGAR, and a PIF's coarse tier is the
             // same rows with the CIGAR folded: a twentieth of the bytes on a
             // chain
-            const perAssembly = Map.groupBy(renamed, r => r.assemblyName)
+            const perAssembly = Map.groupBy(
+              anchorRegions(regions),
+              r => r.assemblyName,
+            )
             const fetched = await Promise.all(
               [...perAssembly.values()].map(regionsOfOne =>
                 ctx.callRpc('CoreGetFeatures', {
