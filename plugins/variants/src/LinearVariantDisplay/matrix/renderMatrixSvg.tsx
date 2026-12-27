@@ -77,7 +77,6 @@ function VariantMatrixSvgBody({
           // takes the same grid, so both forms of an export shade alike.
           state={{
             ...renderState,
-            snapScale: 1,
             columnScale: svgRasterScaleX(width, height, opts),
           }}
           width={width}

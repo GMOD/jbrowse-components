@@ -44,8 +44,6 @@ export interface CellParams {
   rowHeight: number
   /** Rows-area scroll offset in CSS px. */
   scrollTop: number
-  /** The grid cells snap to; the canvas's `backingScale` when unset. */
-  snapScale?: number
 }
 
 interface CellFrame extends BpProjection {
@@ -76,8 +74,8 @@ function cellFrame(
     rowHeight: params.rowHeight,
     scrollTop: params.scrollTop,
     drawnHeight: drawnCellHeightPx(params.rowHeight),
-    dpr: params.snapScale ?? backingScale(frame.canvasHeight),
-    dprX: params.snapScale ?? backingScale(frame.canvasWidth),
+    dpr: frame.pixelRatio ?? backingScale(frame.canvasHeight),
+    dprX: frame.pixelRatio ?? backingScale(frame.canvasWidth),
     height: 0,
     left: 0,
     top: 0,
@@ -156,8 +154,8 @@ export const cellMark: MarkShape<CellChannels, CellParams> = {
       rowHeight: params.rowHeight,
       scrollTop: params.scrollTop,
       drawnHeight: drawnCellHeightPx(params.rowHeight),
-      dpr: params.snapScale ?? backingScale(frame.canvasHeight),
-      dprX: params.snapScale ?? backingScale(frame.canvasWidth),
+      dpr: frame.pixelRatio ?? backingScale(frame.canvasHeight),
+      dprX: frame.pixelRatio ?? backingScale(frame.canvasWidth),
       height: 0,
       left: 0,
       top: 0,

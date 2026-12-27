@@ -172,3 +172,52 @@ test.each([
     expect(exportedHeight(display)).toBe(display.height - line)
   },
 )
+
+describe('an export from a screen of another pixel ratio', () => {
+  const screenRatio = globalThis.devicePixelRatio
+  function setScreenRatio(value: number) {
+    Object.defineProperty(globalThis, 'devicePixelRatio', {
+      value,
+      writable: true,
+      configurable: true,
+    })
+  }
+  afterEach(() => {
+    setScreenRatio(screenRatio)
+  })
+
+  async function exportedAt(ratio: number) {
+    setScreenRatio(ratio)
+    const { display } = createTestEnvironment({
+      rows: 'source',
+      height: 200,
+      marks: [
+        { mark: 'rect' },
+        { mark: 'link', encoding: { strokeWidth: { value: 1 } } },
+      ],
+    }).createDisplay()
+    display.setRpcData(
+      0,
+      workerResult(
+        display,
+        features(
+          ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(source => ({
+            source,
+            start: 1000,
+            end: 6000,
+          })),
+        ),
+      ),
+      REGION,
+    )
+    return draw(await renderSvg(display, {}))
+  }
+
+  test('draws the same rows and the same strokes', async () => {
+    const svg = await exportedAt(1)
+    expect(svg).toContain('stroke-width="1.5"')
+    for (const ratio of [1.25, 1.5, 2]) {
+      expect(await exportedAt(ratio)).toBe(svg)
+    }
+  })
+})

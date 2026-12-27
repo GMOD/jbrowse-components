@@ -98,7 +98,14 @@ export type MarkTexture = Uint8Array | MarkImage | MarkTexels
  */
 export type MarkTextures = Readonly<Record<string, MarkTexture | undefined>>
 
-export type MarkFrame = FrameDimensions
+export interface MarkFrame extends FrameDimensions {
+  /**
+   * Device px per CSS px a painter snaps and floors strokes to; the window's
+   * when unset. An SVG export sets 1, so the file does not depend on the screen
+   * it was saved from. The GPU passes never read it.
+   */
+  pixelRatio?: number
+}
 
 export type MarkValueScaleType = 'linear' | 'log' | 'symlog'
 

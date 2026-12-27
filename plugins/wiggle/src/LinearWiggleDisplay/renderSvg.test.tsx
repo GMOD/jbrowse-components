@@ -5,6 +5,7 @@ import { getStrokeProps } from '@jbrowse/core/util/svgColorProps'
 import { SvgLegend, SvgYAxis } from '@jbrowse/display-kit/renderDisplaySvg'
 import { leftAxisGutterWidth } from '@jbrowse/display-ui'
 import { clusterLayout } from '@jbrowse/tree-sidebar'
+import { RENDERING_TYPE_DENSITY } from '@jbrowse/wiggle-core'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
 
@@ -235,6 +236,43 @@ describe('MultiLinearWiggleDisplay renderSvg', () => {
     expect(html).toContain('<rect x="0" y="25" width="400.8" height="25"')
     expect(html).toContain('<rect x="0" y="75" width="400.8" height="25"')
     expect(html).toContain('fill="rgb(0,104,209)"')
+  })
+
+  // Three rows in 100 px meet on fractional px, where a file snapped to the
+  // screen's own grid showed pale seams once opened at another scale.
+  it("snaps density rows to whole px whatever the screen's pixel ratio", async () => {
+    const screenRatio = globalThis.devicePixelRatio
+    async function rowsAt(value: number) {
+      Object.defineProperty(globalThis, 'devicePixelRatio', {
+        value,
+        writable: true,
+        configurable: true,
+      })
+      const model = makeModel()
+      const html = render(
+        await renderSvg({
+          ...model,
+          plotGeometry: { ...model.plotGeometry, numRows: 3 },
+          renderState: {
+            ...model.renderState,
+            renderingType: RENDERING_TYPE_DENSITY,
+            numRows: 3,
+          },
+          gpuProps: () => ({ ...model.gpuProps(), renderingType: 'density' }),
+        }),
+      )
+      return [
+        ...html.matchAll(
+          /<rect x="0" y="([\d.]+)" width="[\d.]+" height="([\d.]+)" fill/g,
+        ),
+      ].map(m => [m[1], m[2]])
+    }
+    const rows = await rowsAt(1.25)
+    await rowsAt(screenRatio)
+    expect(rows).toEqual([
+      ['0', '33'],
+      ['33', '34'],
+    ])
   })
 
   // the circular view's rings sample the canvas, which carries no labels

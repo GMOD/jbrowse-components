@@ -90,7 +90,7 @@ interface SpanFrame extends BpProjection {
 
 function spanFrame(
   block: RenderBlock,
-  { canvasHeight }: MarkFrame,
+  { canvasHeight, pixelRatio }: MarkFrame,
   params: SpanParams,
 ): SpanFrame {
   const { rowHeight, rowProportion } = params
@@ -106,7 +106,7 @@ function spanFrame(
     bandHeightPx: drawnRowHeightPx(rowHeight, rowProportion),
     minWidthPx: params.minWidthPx,
     table: params.rowTable,
-    dpr: backingScale(canvasHeight),
+    dpr: pixelRatio ?? backingScale(canvasHeight),
     left: 0,
     top: 0,
     width: 0,

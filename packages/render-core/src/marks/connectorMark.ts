@@ -267,7 +267,7 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
 
   paintBlock(ctx, c, block, frame, params) {
     const own = block.displayedRegionIndex
-    const dpr = getDpr()
+    const dpr = frame.pixelRatio ?? getDpr()
     ctx.lineCap = 'butt'
     for (let i = 0; i < c.count; i++) {
       if (
@@ -291,9 +291,8 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
 
   ink(c, block, frame, params, i) {
     const p = newPlaced()
-    if (
-      !placeConnector(c, params, block.displayedRegionIndex, i, p, getDpr())
-    ) {
+    const dpr = frame.pixelRatio ?? getDpr()
+    if (!placeConnector(c, params, block.displayedRegionIndex, i, p, dpr)) {
       return undefined
     }
     return {
@@ -309,7 +308,7 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
 
   hitNearest(c, block, frame, params, xPx, yPx, candidates, maxDistSq) {
     const own = block.displayedRegionIndex
-    const dpr = getDpr()
+    const dpr = frame.pixelRatio ?? getDpr()
     const reach = Math.sqrt(maxDistSq)
     return nearestInk(candidates, maxDistSq, i => {
       if (!placeConnector(c, params, own, i, PLACED, dpr)) {

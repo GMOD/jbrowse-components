@@ -72,7 +72,7 @@ function nearestThenTop(best: CellHit | undefined, hit: CellHit) {
 }
 
 function deviceCentrePx(cssPx: number, state: VariantRenderState) {
-  const dpr = state.snapScale ?? backingScale(state.canvasWidth)
+  const dpr = backingScale(state.canvasWidth)
   return (Math.floor(cssPx * dpr) + 0.5) / dpr
 }
 

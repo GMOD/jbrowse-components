@@ -101,7 +101,7 @@ function VariantSvgBody({
         marks={VARIANT_MARKS}
         regions={perRegionCellMap}
         blocks={renderBlocks}
-        state={{ ...renderState, snapScale: 1 }}
+        state={renderState}
         width={canvasWidth}
         height={canvasHeight}
         opts={opts}

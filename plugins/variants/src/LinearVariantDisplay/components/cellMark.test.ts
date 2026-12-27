@@ -8,7 +8,7 @@ import { drawnCellHeightPx } from './shaders/variant.js.generated.ts'
 import { SHAPE_RECT, SHAPE_TRI_LEFT, drawVariantShape } from './variantShape.ts'
 
 import type { CellChannels, CellParams } from './cellMark.ts'
-import type { MarkShape } from '@jbrowse/render-core/marks'
+import type { MarkFrame, MarkShape } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 // Rows on the canvas's device pixel grid, a whole device px at least. An
@@ -100,9 +100,10 @@ function paintWith(
   channels: CellChannels,
   block: RenderBlock,
   params: CellParams,
+  frame: MarkFrame = FRAME,
 ) {
   const { ctx, calls, styles } = styleRecording()
-  shape.paintBlock(ctx, channels, block, FRAME, params)
+  shape.paintBlock(ctx, channels, block, frame, params)
   return { calls, styles }
 }
 
@@ -216,7 +217,7 @@ describe.each(regions)('$name', ({ start, bp, px }) => {
 // An SVG export has no screen of its own, so it snaps to whole CSS px, which
 // lands every cell on a pixel at any whole raster scale, whatever the
 // exporting screen's ratio.
-test('an export at snapScale 1 puts every cell on the CSS px grid at dpr 1.25', () => {
+test('an export at pixelRatio 1 puts every cell on the CSS px grid at dpr 1.25', () => {
   const block: RenderBlock = {
     displayedRegionIndex: 0,
     start: 52_000,
@@ -225,9 +226,12 @@ test('an export at snapScale 1 puts every cell on the CSS px grid at dpr 1.25', 
     screenEndPx: 800,
     reversed: false,
   }
-  const params = { rowHeight: 7.3, scrollTop: 0.37, snapScale: 1 }
+  const params = { rowHeight: 7.3, scrollTop: 0.37 }
   const { calls } = withDpr(1.25, () =>
-    paintWith(cellMark, cells(52_000, 400), block, params),
+    paintWith(cellMark, cells(52_000, 400), block, params, {
+      ...FRAME,
+      pixelRatio: 1,
+    }),
   )
   expect(calls.length).toBeGreaterThan(0)
   for (const c of calls) {

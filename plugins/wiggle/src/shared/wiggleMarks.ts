@@ -238,7 +238,7 @@ function wiggleShape(
           block,
           rowHeight: rowHeight - 2 * inset,
           rowTop: getRowTop(source.rowIndex, rowHeight) + inset,
-          dpr: backingScale(frame.canvasHeight),
+          dpr: frame.pixelRatio ?? backingScale(frame.canvasHeight),
           bandColors: [
             source.negColor ?? source.color,
             ...p.innerColors,

@@ -49,7 +49,12 @@ function MarkTextSvg({
     model.textMarkEntries,
     model.rpcDataMap,
     blocks,
-    { ...model.renderState, canvasWidth, canvasHeight: plotHeight },
+    {
+      ...model.renderState,
+      canvasWidth,
+      canvasHeight: plotHeight,
+      pixelRatio: 1,
+    },
     font,
     palette.text.primary,
   )

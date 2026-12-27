@@ -35,17 +35,21 @@ function booted(
   }).display
 }
 
-// The one arc the export draws: the rect its band clips it to, the y its feet
-// stand at, and whether it bows toward the top of the page.
-async function exportedArc(display: TestDisplay) {
+async function exportedSvg(display: TestDisplay) {
   const body = await display.renderSvg({})
-  const svg = renderToString(
+  return renderToString(
     <ThemeProvider theme={createJBrowseTheme()}>
       <PaletteProvider palette={getPaletteHost(display).palette}>
         <svg>{body as React.ReactElement}</svg>
       </PaletteProvider>
     </ThemeProvider>,
   )
+}
+
+// The one arc the export draws: the rect its band clips it to, the y its feet
+// stand at, and whether it bows toward the top of the page.
+async function exportedArc(display: TestDisplay) {
+  const svg = await exportedSvg(display)
   const clip = /<clipPath[^>]*><path d="M0,([\d.]+)h[\d.]+v([\d.]+)h/.exec(svg)
   const arc =
     /<path d="M([\d.]+),([\d.]+)L[^A]*A[\d.]+,[\d.]+ 0 0 ([01]) ([\d.]+),/.exec(
@@ -173,4 +177,22 @@ describe('the junction arcs export where their placement puts them', () => {
       rises: false,
     })
   })
+})
+
+test("an exported arc is as wide whatever the screen's pixel ratio", async () => {
+  const screenRatio = globalThis.devicePixelRatio
+  async function strokeAt(value: number) {
+    Object.defineProperty(globalThis, 'devicePixelRatio', {
+      value,
+      writable: true,
+      configurable: true,
+    })
+    const svg = await exportedSvg(
+      booted({ readConnections: { show: true, placement: 'above' } }, READ_PAIR),
+    )
+    return /<path d="M[^"]*A[^>]*stroke-width="([\d.]+)"/.exec(svg)?.[1]
+  }
+  expect(await strokeAt(1)).toBe('1.5')
+  expect(await strokeAt(2)).toBe('1.5')
+  await strokeAt(screenRatio)
 })

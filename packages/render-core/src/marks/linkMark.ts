@@ -227,6 +227,7 @@ function linkFrame(
   const { valueScaleType, valueSymlogConstant } = valueScaleUniforms(params)
   const { sizeScale } = params
   const size = linkSizeUniforms(params)
+  const dpr = frame.pixelRatio ?? getDpr()
   return {
     ...size,
     widestHalfPx:
@@ -235,7 +236,7 @@ function linkFrame(
         size.sizeConstantPx,
         size.sizeRangeMin,
         size.sizeRangeMax,
-        getDpr(),
+        dpr,
       ) / 2,
     band,
     rowOffsetPx: params.rowOffsetPx ?? 0,
@@ -247,7 +248,7 @@ function linkFrame(
     screenW: frame.canvasWidth,
     regions: params.regions,
     own: block.displayedRegionIndex,
-    dpr: getDpr(),
+    dpr,
     scaleType: valueScaleType,
     symlogConstant: valueSymlogConstant,
     domainMin: params.domain[0],
@@ -273,7 +274,7 @@ function linkFrame(
           sizeScale?.range[0] ?? 0,
           sizeScale?.range[1] ?? 0,
         ),
-        getDpr(),
+        dpr,
       ) /
         2 +
       LINK_LINE_MIN_PX / 2,

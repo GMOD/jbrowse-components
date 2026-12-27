@@ -34,8 +34,6 @@ interface MatrixCellParams {
   rowHeight: number
   /** Rows-area scroll offset in CSS px. */
   scrollTop: number
-  /** The grid rows snap to; the canvas's `backingScale` when unset. */
-  snapScale?: number
   /** Device px per CSS px across; the canvas's `backingScale` when unset. */
   columnScale?: number
 }
@@ -108,14 +106,14 @@ interface CellGrid {
 }
 
 function cellGrid(
-  { canvasWidth, canvasHeight }: MarkFrame,
-  { numFeatures, snapScale, columnScale }: MatrixCellParams,
+  { canvasWidth, canvasHeight, pixelRatio }: MarkFrame,
+  { numFeatures, columnScale }: MatrixCellParams,
 ): CellGrid {
   const dprX = columnScale ?? backingScale(canvasWidth)
   const deviceWidth = Math.round(canvasWidth * dprX)
   return {
     dprX,
-    dprY: snapScale ?? backingScale(canvasHeight),
+    dprY: pixelRatio ?? backingScale(canvasHeight),
     columnDevicePx: deviceWidth / numFeatures,
     dense: numFeatures > deviceWidth,
   }

@@ -109,6 +109,7 @@ function AlignmentsSvgBody({
   const state = {
     ...model.renderState,
     canvasWidth,
+    pixelRatio: 1,
     hairlinePx: 1,
     colors: themed.colors,
   }
