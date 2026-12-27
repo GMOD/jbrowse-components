@@ -185,6 +185,24 @@ describe('indexGtf', () => {
     ).toEqual(['chr1:100..900'])
   })
 
+  test('genes sharing a placeholder transcript_id are a hit each', async () => {
+    const results = await index(
+      [100, 2000, 5000].map(
+        (start, i) =>
+          `chrM\t.\tCDS\t${start}\t${start + 100}\t.\t+\t0\tgene_id "g${i}"; transcript_id "unknown_transcript_1";`,
+      ),
+    )
+    expect(
+      results
+        .filter(r => /^g\d$/.test(words(r)[0]!))
+        .map(r => [words(r).join(' '), loc(r)]),
+    ).toEqual([
+      ['g0', 'chrM:100..200'],
+      ['g1', 'chrM:2000..2100'],
+      ['g2', 'chrM:5000..5100'],
+    ])
+  })
+
   test('same-named genes on different refs stay separate entries', async () => {
     const results = await index([
       'chr1\t.\texon\t1\t9\t.\t+\t.\tgene_id "dup";',

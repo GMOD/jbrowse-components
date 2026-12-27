@@ -154,8 +154,9 @@ export async function* indexGtf({
         col9 !== undefined
       ) {
         const parsed = parseGtfAttributes(col9)
+        const ownGeneId = parsed.gene_id?.[0]
         // as GtfAdapter names a gene, by its default aggregateField with no id
-        const geneId = parsed.gene_id?.[0] ?? parsed.gene_name?.[0]
+        const geneId = ownGeneId ?? parsed.gene_name?.[0]
         // GENCODE v19 repeats the gene's id as the transcript_id of its gene line
         const transcriptId =
           type === 'gene' ? undefined : parsed.transcript_id?.[0]
@@ -180,8 +181,17 @@ export async function* indexGtf({
         const gene =
           geneId ?? (transcriptId === undefined ? values.join(SEP) : undefined)
         const key = [seq_id, transcriptId ?? `${SEP}${gene}`].join(SEP)
-        // a gene row is a span of its own, holding its transcripts together
-        const known = type === 'gene' ? undefined : transcripts.get(key)
+        const held = transcripts.get(key)
+        // a gene row is a span of its own, holding its transcripts together, and
+        // so is a transcript_id's row in another gene: a file may give one
+        // placeholder to every gene that has no transcript
+        const known =
+          type === 'gene' ||
+          (ownGeneId !== undefined &&
+            held?.gene !== undefined &&
+            held.gene !== ownGeneId)
+            ? undefined
+            : held
         const span: Span = known ?? { start: s, end: e }
         span.start = Math.min(span.start, s)
         span.end = Math.max(span.end, e)
