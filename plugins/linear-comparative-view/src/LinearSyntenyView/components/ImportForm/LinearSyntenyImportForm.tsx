@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { ErrorBanner } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import {
   ImportFormModes,
   LaunchFooter,
@@ -140,7 +141,15 @@ const LinearSyntenyViewImportForm = observer(
         className={classes.importFormContainer}
         data-testid="import-form"
       >
-        {model.error ? <ErrorBanner error={model.error} /> : null}
+        {model.error ? (
+          <ErrorBanner
+            error={model.error}
+            onReset={retryFailedAssemblies(
+              session.assemblyManager,
+              model.views.flatMap(v => v.launchAssemblyName ?? []),
+            )}
+          />
+        ) : null}
         <ImportFormModes
           model={model}
           quick={quick}

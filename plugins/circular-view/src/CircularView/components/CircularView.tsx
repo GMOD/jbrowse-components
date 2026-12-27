@@ -2,8 +2,10 @@ import { Suspense, lazy } from 'react'
 
 import { ErrorBanner, ResizeHandle, ViewLoadingScreen } from '@jbrowse/core/ui'
 import ContextMenu from '@jbrowse/core/ui/ContextMenu'
+import { getSession } from '@jbrowse/core/util'
 import { getEnv } from '@jbrowse/core/util/mstUtils'
 import { cx, makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import { FloatingLegend } from '@jbrowse/display-ui'
 import {
   ComparativeTooltip,
@@ -155,7 +157,15 @@ const CircularView = observer(function CircularView({
     )
   } else if (model.error) {
     // reached only with `importForm.show` off
-    return <ErrorBanner error={model.error} />
+    return (
+      <ErrorBanner
+        error={model.error}
+        onReset={retryFailedAssemblies(getSession(model).assemblyManager, [
+          ...model.launchAssemblyNames,
+          ...model.assemblyNames,
+        ])}
+      />
+    )
   } else if (showView) {
     return (
       <>

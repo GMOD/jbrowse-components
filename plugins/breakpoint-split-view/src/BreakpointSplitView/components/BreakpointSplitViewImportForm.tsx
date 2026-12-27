@@ -4,6 +4,7 @@ import { ErrorBanner } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
 import { allSessionTracks } from '@jbrowse/core/util/tracks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { retryFailedAssemblies } from '@jbrowse/core/util/viewStatus'
 import { Button, Container, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -60,7 +61,15 @@ const BreakpointSplitViewImportForm = observer(
 
     return (
       <Container className={classes.container} data-testid="import-form">
-        {error ? <ErrorBanner error={error} /> : null}
+        {error ? (
+          <ErrorBanner
+            error={error}
+            onReset={retryFailedAssemblies(
+              session.assemblyManager,
+              model.views.flatMap(v => v.launchAssemblyName ?? []),
+            )}
+          />
+        ) : null}
         <Typography variant="h6">
           Open a breakpoint split view comparing two or more regions
         </Typography>
