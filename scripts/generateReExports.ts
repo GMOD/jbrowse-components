@@ -28,11 +28,11 @@
 //
 // The worker serves a module for real unless the module's own source graph —
 // followed through workspace packages, stopped at third-party specifiers —
-// names react-dom, a Material UI component, the data grid or floating-ui.
-// Those are the modules a plugin reads only to render, and a stub with the
-// module's own export names stands in so the plugin's module-scope reads
-// succeed without the worker fetching the UI graph. agent-docs/reference/
-// EAGER_BUNDLE.md says why the map is not confined by a lazy import.
+// names react-dom, a Material UI component or the data grid. Those are the
+// modules a plugin reads only to render, and a stub with the module's own
+// export names stands in so the plugin's module-scope reads succeed without the
+// worker fetching the UI graph. agent-docs/reference/EAGER_BUNDLE.md says why
+// the map is not confined by a lazy import.
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,
@@ -66,7 +66,7 @@ const PRODUCTS = [
 // A specifier that means "this module renders": named by a module's own graph,
 // it puts the module behind a stub in the worker.
 const UI_SPECIFIER =
-  /^(react-dom(\/.*)?|@mui\/material(\/(?!styles|utils|colors)[A-Z].*)?|@mui\/x-data-grid.*|@floating-ui\/.*)$/
+  /^(react-dom(\/.*)?|@mui\/material(\/(?!styles|utils|colors)[A-Z].*)?|@mui\/x-data-grid.*)$/
 
 interface Manifest {
   name: string

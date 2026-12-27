@@ -52,7 +52,7 @@ bundle would hold a second copy of that plugin's models.
 
 **In the RPC worker, part of the list is a stub.** Your bundle runs there too,
 where nothing renders, so a module that reaches react-dom, a Material UI
-component, the data grid or floating-ui is replaced by a stub.
+component or the data grid is replaced by a stub.
 
 - Reading a stub gives a zero, an empty list or another stub, with no error.
 - Import what the worker computes with from a subpath that is real there.

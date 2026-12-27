@@ -224,7 +224,6 @@ import type { IModelType, Instance } from '@jbrowse/mobx-state-tree'
 import type { LinkRegion } from '@jbrowse/render-core/marks'
 import type { ValueScale } from '@jbrowse/wiggle-core'
 
-// Lazy so the eager state model keeps @floating-ui off the startup path.
 const AlignmentsTooltip = lazy(
   () => import('./components/AlignmentsTooltip.tsx'),
 )

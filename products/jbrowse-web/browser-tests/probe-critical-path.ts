@@ -16,7 +16,6 @@ import { buildPath, startServer } from './server.ts'
 // so reported ON CRITICAL PATH forever — including after ADR-068 removed
 // dockview from the tree entirely, when there was nothing left to find.
 const MARKERS: Record<string, string> = {
-  '@floating-ui': 'clippingAncestors',
   'pako inflate': 'incorrect header check',
   'MUI Autocomplete': 'MuiAutocomplete',
   'MUI Slider': 'MuiSlider',

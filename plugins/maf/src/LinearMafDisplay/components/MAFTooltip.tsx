@@ -118,9 +118,8 @@ const MAFTooltip = observer(function MAFTooltip({
   /** the cursor already projected + hit-tested by the display body */
   hit: MafPointerHit
   /**
-   * The chrome's measured pointer, required: an omitted `clientPoint` puts
-   * floating-ui into pointer-tracking mode, which allocates a virtual reference
-   * on every window mousemove (ADR-028).
+   * The chrome's measured pointer, required: without a `clientPoint` the
+   * tooltip adds its own window listener (ADR-028).
    */
   mouseState: MouseState
   model: LinearMafDisplayModel

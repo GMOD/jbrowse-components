@@ -80,7 +80,7 @@ test('every value in a stubbed namespace is the stub', () => {
 
 // What an adapter, an RPC method, a config schema or a state-model mixin reads
 // in the worker. A module whose graph reaches react-dom, a Material UI
-// component, the data grid or floating-ui is stubbed there, and a stub answers
+// component or the data grid is stubbed there, and a stub answers
 // every read and call with itself — so a demotion costs a plugin silent zeros,
 // not an error. One `export … from` naming a package barrel is enough to do it.
 test('the modules a worker-side plugin reads are served for real', () => {

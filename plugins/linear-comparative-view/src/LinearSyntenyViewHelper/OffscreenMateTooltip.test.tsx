@@ -64,9 +64,7 @@ function draw(
       />
     </ThemeProvider>,
   )
-  // hidden: floating-ui has not positioned it in jsdom, and `BaseTooltip`
-  // hides an unpositioned tooltip so it cannot flash at the top left
-  return getByRole('tooltip', { hidden: true }).textContent
+  return getByRole('tooltip').textContent
 }
 
 // The marks a reader most wants explained are the unlabelled ones: a stretch
