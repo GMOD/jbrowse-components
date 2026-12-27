@@ -14,7 +14,10 @@ import {
 import { basePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
 import { arcsToRegionMap } from './arcRegions.ts'
-import { computeArcsByGroup, computeArcsFromPileupData } from './arcs.fixture.ts'
+import {
+  computeArcsByGroup,
+  computeArcsFromPileupData,
+} from './arcs.fixture.ts'
 import { buildArcBandFeeds } from './bandFeed.ts'
 import {
   ARC_SHAPE_FLAT,

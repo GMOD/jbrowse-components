@@ -75,7 +75,7 @@ test('labelled bands with no field paint the score threshold and warn nothing', 
 
 test('a field no loaded feature holds is counted in a chip, and reported', () => {
   const { display } = createTestEnvironment().createDisplay()
-  display.setY('covrage')
+  display.setY('noSuchField')
   display.setRpcData(
     0,
     { sources: [makeSource('a')], skipped: 4 },
@@ -84,10 +84,10 @@ test('a field no loaded feature holds is counted in a chip, and reported', () =>
   expect(display.skippedFeatures).toEqual({
     skipped: 4,
     total: 4,
-    fields: ['covrage'],
+    fields: ['noSuchField'],
   })
   expect(display.notices).toEqual([
-    'every one of 4 features was skipped: covrage missing or not a number',
+    'every one of 4 features was skipped: noSuchField missing or not a number',
   ])
   expect(display.cornerNotices).toEqual([])
 })

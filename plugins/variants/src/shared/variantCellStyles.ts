@@ -304,7 +304,9 @@ export function makeSiteStyler({
       touchedCodes.length = 0
       if (!phased) {
         spanning = spanningDeletionAllele(feature.get('ALT'))
-        siteStyles = alleleCountStyles.get(spanning) ?? new Array(numCodes)
+        siteStyles =
+          alleleCountStyles.get(spanning) ??
+          new Array<VariantCellStyle | null | undefined>(numCodes)
         alleleCountStyles.set(spanning, siteStyles)
       }
       // `read` is false for a feature that cannot report FORMAT ranges, which

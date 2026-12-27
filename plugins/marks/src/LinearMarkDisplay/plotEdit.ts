@@ -220,7 +220,9 @@ export const STEP_PRESETS: readonly StepPreset[] = [
 ]
 
 export function stepsOfMark(mark: DraftMark): StepSnapshot[] {
-  return Array.isArray(mark.transform) ? mark.transform.filter(isPlainObject) : []
+  return Array.isArray(mark.transform)
+    ? mark.transform.filter(isPlainObject)
+    : []
 }
 
 export function withSteps(mark: DraftMark, steps: StepSnapshot[]): DraftMark {

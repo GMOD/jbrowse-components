@@ -511,7 +511,9 @@ export const retiredState: RetiredDisplayState = {
     return {
       ...slots,
       ...heightsOf(instance, slots),
-      ...(isPlainObject(filter) ? { filter: predicatesOfFilterObject(filter) } : {}),
+      ...(isPlainObject(filter)
+        ? { filter: predicatesOfFilterObject(filter) }
+        : {}),
     }
   },
 }

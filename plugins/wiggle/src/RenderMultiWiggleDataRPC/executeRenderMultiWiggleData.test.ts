@@ -261,7 +261,7 @@ describe('plain feature adapter fallback', () => {
       getValueDomain: async () => undefined,
     } as never)
 
-    const results = await run({ yField: 'covrage' })
+    const results = await run({ yField: 'noSuchField' })
     expect(results.map(r => r.skipped)).toEqual([2, undefined])
   })
 

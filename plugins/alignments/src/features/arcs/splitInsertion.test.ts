@@ -6,7 +6,6 @@ import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { piecesOf, splitReadKind } from '../../shared/splitReadJunctions.ts'
 import { iterLinkedPairs } from '../linkedReads/compute.ts'
 import { groupReadsByName } from './arcChains.ts'
-import { collectPendingArcs } from './arcs.fixture.ts'
 import {
   ARC_COLOR_SPLIT_BACK,
   ARC_COLOR_SPLIT_FORWARD,
@@ -16,6 +15,7 @@ import {
   getArcColorType,
   splitJunctionSlot,
 } from './arcColors.ts'
+import { collectPendingArcs } from './arcs.fixture.ts'
 
 import type { SamRecordFixture } from '../../LinearAlignmentsDisplay/samRecord.fixture.ts'
 import type { SvKind } from '../../shared/readFieldLevels.ts'

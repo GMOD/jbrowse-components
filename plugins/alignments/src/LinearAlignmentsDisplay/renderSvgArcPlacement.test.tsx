@@ -188,7 +188,10 @@ test("an exported arc is as wide whatever the screen's pixel ratio", async () =>
       configurable: true,
     })
     const svg = await exportedSvg(
-      booted({ readConnections: { show: true, placement: 'above' } }, READ_PAIR),
+      booted(
+        { readConnections: { show: true, placement: 'above' } },
+        READ_PAIR,
+      ),
     )
     return /<path d="M[^"]*A[^>]*stroke-width="([\d.]+)"/.exec(svg)?.[1]
   }

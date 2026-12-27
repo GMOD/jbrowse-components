@@ -30,7 +30,9 @@ export function takeAuthoredLayout(snapshot: Record<string, unknown>): {
   }
   const views = (
     Array.isArray(rest.views) ? (rest.views as unknown[]) : []
-  ).map(view => (isPlainObject(view) ? { id: createElementId(), ...view } : view))
+  ).map(view =>
+    isPlainObject(view) ? { id: createElementId(), ...view } : view,
+  )
   return {
     snapshot: { ...rest, views },
     authoredLayout: {

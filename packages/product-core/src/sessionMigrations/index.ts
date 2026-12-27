@@ -211,7 +211,9 @@ function applyExtractedSettings(
   const sessionTrackIndex = new Map(
     sessionTracks.map((t, i) => [isPlainObject(t) ? t.trackId : undefined, i]),
   )
-  const deltas: Record<string, unknown> = isPlainObject(snapshot.trackConfigDeltas)
+  const deltas: Record<string, unknown> = isPlainObject(
+    snapshot.trackConfigDeltas,
+  )
     ? { ...snapshot.trackConfigDeltas }
     : {}
   let sessionTracksChanged = false

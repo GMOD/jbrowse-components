@@ -903,7 +903,8 @@ test('holds an open track that carries its own config on a missing adapter', () 
   expect(without.dropped).toEqual([{ group: 'adapter', type: 'ZarrAdapter' }])
 
   expect(
-    prune(without.snapshot, fakeBuild(groups, {}, {}, ['ZarrAdapter'])).snapshot,
+    prune(without.snapshot, fakeBuild(groups, {}, {}, ['ZarrAdapter']))
+      .snapshot,
   ).toEqual(snapshot)
 })
 

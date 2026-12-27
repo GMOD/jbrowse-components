@@ -164,8 +164,8 @@ A tabix GTF needs a `transcript` line for each transcript. The tabix adapter
 reads only the lines in view, and a `transcript` line tells it how far to reach
 for the rest. In a file of only exon, CDS and codon lines, such as the UCSC
 Table Browser writes, a gene is cut to the exons in view, and is missing where
-the view is inside an intron. Load such a file with
-[](/docs/config/gtfadapter), which reads it whole.
+the view is inside an intron. Load such a file with [](/docs/config/gtfadapter),
+which reads it whole.
 
 `jbrowse sort-gff` sorts a GTF for tabix too
 ([quickstart](/docs/quickstart_web#gff3-and-gtf)).

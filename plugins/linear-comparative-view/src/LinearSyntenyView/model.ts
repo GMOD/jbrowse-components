@@ -1368,7 +1368,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         const tracks = new Map(
           self.levels.flatMap(level =>
             level.tracks.map(
-              track => [track.configuration.trackId, carriedTrack(track)] as const,
+              track =>
+                [track.configuration.trackId, carriedTrack(track)] as const,
             ),
           ),
         )

@@ -156,8 +156,8 @@ async renderSvg(opts: ExportSvgDisplayOptions) {
 - **The y axis** runs from 0 at the top to `height` at the bottom.
 - **Clip with `SvgClipRect`** from `@jbrowse/core/svg/SvgExport`, its id built
   from `svgNodeId(model)`. SVG ids are shared by the whole page, and a duplicate
-  clips the second group by the first one's box. `SvgClipRect` also keeps the ids
-  of two live figures apart.
+  clips the second group by the first one's box. `SvgClipRect` also keeps the
+  ids of two live figures apart.
 
 ## Colors, fonts and live figures
 

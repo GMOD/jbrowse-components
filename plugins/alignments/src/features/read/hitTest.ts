@@ -95,8 +95,7 @@ function segmentHoldsCursor(
   for (let s = first; !holds && s < last; s++) {
     const start = segmentPositions[s * 2]!
     const end = segmentPositions[s * 2 + 1]!
-    holds =
-      genomicPos >= start && genomicPos <= Math.max(end, start + bpPerPx)
+    holds = genomicPos >= start && genomicPos <= Math.max(end, start + bpPerPx)
   }
   return holds
 }

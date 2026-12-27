@@ -131,9 +131,9 @@ test.each([
     end: 101,
     type,
   })
-  expect(
-    breakendSplitViewMenuItem(displayShowing(record), click),
-  ).toHaveLength(1)
+  expect(breakendSplitViewMenuItem(displayShowing(record), click)).toHaveLength(
+    1,
+  )
 })
 
 // the details panel offers a call inside one chromosome the same from 10 kb
@@ -162,7 +162,7 @@ test.each([
     ...fields,
     type,
   })
-  expect(breakendSplitViewMenuItem(displayShowing(record), record)).toHaveLength(
-    rows,
-  )
+  expect(
+    breakendSplitViewMenuItem(displayShowing(record), record),
+  ).toHaveLength(rows)
 })

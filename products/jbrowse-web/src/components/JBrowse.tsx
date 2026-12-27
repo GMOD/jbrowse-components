@@ -65,7 +65,8 @@ const JBrowse = observer(function JBrowse({
     // reader's work only once they have clicked or typed
     const edited =
       undoIdx > 0 &&
-      (!('userActivation' in navigator) || navigator.userActivation.hasBeenActive)
+      (!('userActivation' in navigator) ||
+        navigator.userActivation.hasBeenActive)
     if (edited || id !== fallbackId.current) {
       fallbackId.current = undefined
       pointUrlAtSession(id)

@@ -67,9 +67,7 @@ export function breakendSplitViewMenuItem(
     breakendLocKey(junction.own.refName) ===
       breakendLocKey(junction.mate.refName)
   return junction &&
-    !(
-      spansBothEnds && junction.end - junction.start < SPLIT_VIEW_MIN_SPAN
-    ) &&
+    !(spansBothEnds && junction.end - junction.start < SPLIT_VIEW_MIN_SPAN) &&
     assemblyName !== undefined &&
     placesBothEnds(getSession(self), assemblyName, junction) &&
     hasBreakpointSplitView(self)

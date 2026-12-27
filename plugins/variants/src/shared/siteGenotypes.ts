@@ -168,7 +168,8 @@ function altText(feature: Feature) {
 function pickRecord(records: Feature[], { field, ref, alt }: RowSite) {
   const candidates = records.filter(
     f =>
-      (ref === '' || f.get('REF') === ref) && (alt === '' || altText(f) === alt),
+      (ref === '' || f.get('REF') === ref) &&
+      (alt === '' || altText(f) === alt),
   )
   return candidates.find(f => f.get('name') === field) ?? candidates[0]
 }

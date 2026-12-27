@@ -14,7 +14,9 @@ function propertiesOf(type: IAnyType | undefined): Record<string, IAnyType> {
 
 function typeNames(views: unknown[]) {
   return views
-    .map(v => (isPlainObject(v) && typeof v.type === 'string' ? v.type : 'unknown'))
+    .map(v =>
+      isPlainObject(v) && typeof v.type === 'string' ? v.type : 'unknown',
+    )
     .join(', ')
 }
 
@@ -23,7 +25,9 @@ function widgetsOn(viewId: unknown, widgets: unknown) {
     ? Object.fromEntries(
         Object.entries(widgets).filter(
           ([, w]) =>
-            !isPlainObject(w) || typeof w.view !== 'string' || w.view === viewId,
+            !isPlainObject(w) ||
+            typeof w.view !== 'string' ||
+            w.view === viewId,
         ),
       )
     : widgets

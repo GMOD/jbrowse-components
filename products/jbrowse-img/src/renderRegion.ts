@@ -332,7 +332,8 @@ function reportConfigProblems(session: Model['session']) {
 // it happens. stderr, since stdout may be carrying the SVG
 function printNotices(session: Model['session']) {
   addMiddleware(session, (call, next) => {
-    const [message, level]: unknown[] = call.args
+    const args: readonly unknown[] = call.args
+    const [message, level] = args
     if (
       call.name === 'notify' &&
       typeof message === 'string' &&

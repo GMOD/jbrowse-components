@@ -514,9 +514,7 @@ const isLocalPath = (location: string) =>
  * filename.
  */
 export function pathOf(location: string) {
-  return isLocalPath(location)
-    ? location
-    : (location.split(/[?#]/, 1)[0] ?? '')
+  return isLocalPath(location) ? location : (location.split(/[?#]/, 1)[0] ?? '')
 }
 
 /** The bare filename the format table matches against. */

@@ -735,14 +735,16 @@ test('a kept plugin whose update cannot be stored stays kept', async () => {
   const storage = Object.getPrototypeOf(localStorage) as Storage
   const write = storage.setItem
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-  const full = jest
-    .spyOn(storage, 'setItem')
-    .mockImplementation(function (this: Storage, key, value) {
-      if (value.includes('2.0.0')) {
-        throw new DOMException('full', 'QuotaExceededError')
-      }
-      write.call(this, key, value)
-    })
+  const full = jest.spyOn(storage, 'setItem').mockImplementation(function (
+    this: Storage,
+    key,
+    value,
+  ) {
+    if (value.includes('2.0.0')) {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    write.call(this, key, value)
+  })
   await user.click(button)
   full.mockRestore()
   warn.mockRestore()
