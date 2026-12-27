@@ -175,3 +175,17 @@ describe('MultiLinearWiggleDisplay reorder', () => {
     expect(display.loadedRegions.size).toBe(1)
   })
 })
+
+test('a warning about the subtracks an edit replaced does not outlive it', () => {
+  const { display, view } = createTestEnvironment().createDisplay()
+  const warning = '1 subtrack is not in the samples table'
+  const data = { ...makeMultiWiggleData(['a']), warnings: [warning] }
+  display.setRpcData(0, data, view.displayedRegions[0])
+  expect(display.liveNotices).toContain(warning)
+
+  display.setLoadedRegion(0, view.displayedRegions[0], data, {
+    settings: { adapterConfig: { type: 'MultiWiggleAdapter', before: 'edit' } },
+    zoom: undefined,
+  })
+  expect(display.liveNotices).not.toContain(warning)
+})

@@ -362,7 +362,7 @@ export default function stateModelFactory(
        */
       get sharedNotices(): string[] {
         return [
-          ...sourceWarnings(self.rpcDataMap),
+          ...sourceWarnings(self.currentAdapterData),
           ...self.rowNotices,
           ...self.wiggleRowNotices,
         ]
