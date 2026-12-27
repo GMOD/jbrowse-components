@@ -1,4 +1,5 @@
 import {
+  formatHubLoadSummary,
   htmlLink,
   htmlPage,
   hubBaseUrl,
@@ -145,4 +146,16 @@ test('htmlPage ends a relative page a hub names without .html', () => {
   )
   expect(htmlPage('html/gap.html')).toBe('html/gap.html')
   expect(htmlPage('https://lab.org/about')).toBe('https://lab.org/about')
+})
+
+test('formatHubLoadSummary says what was wrong with the tracks left out', () => {
+  const errors = [new Error('Track a is missing x'), new Error('other')]
+  expect(
+    formatHubLoadSummary({ hg38: 5 }, [], [], [], errors.slice(0, 1)),
+  ).toBe(
+    'Loaded data from these assemblies: hg38 (5 tracks). Left out 1 track because: Track a is missing x',
+  )
+  expect(formatHubLoadSummary({}, [], [], [], errors)).toBe(
+    'Left out 2 tracks, the first because: Track a is missing x',
+  )
 })

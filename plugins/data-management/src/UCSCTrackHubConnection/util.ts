@@ -229,13 +229,14 @@ export function htmlLink(path: string, baseUri?: string) {
 
 // build the connection's load notification: which assemblies had tracks loaded
 // (with counts), which were skipped because no matching assembly was present
-// and none could be added, which had a trackDb that could not be read, and
-// which included files could not be read
+// and none could be added, which had a trackDb that could not be read, which
+// included files could not be read, and what was wrong with the tracks left out
 export function formatHubLoadSummary(
   trackCounts: Record<string, number>,
   skippedAssemblies: string[],
   unreadAssemblies: string[] = [],
   unreadIncludes: string[] = [],
+  trackErrors: Error[] = [],
 ) {
   const loaded = Object.entries(trackCounts)
   const loadedStr = loaded.length
@@ -255,7 +256,13 @@ export function formatHubLoadSummary(
   const includesStr = unreadIncludes.length
     ? `Could not read these included files: ${[...new Set(unreadIncludes)].join(', ')}`
     : ''
-  return [loadedStr, skippedStr, unreadStr, includesStr]
+  const [firstError] = trackErrors
+  const tracksStr = firstError
+    ? `Left out ${trackErrors.length} ${
+        trackErrors.length === 1 ? 'track' : 'tracks, the first'
+      } because: ${firstError.message}`
+    : ''
+  return [loadedStr, skippedStr, unreadStr, includesStr, tracksStr]
     .filter(f => !!f)
     .join('. ')
 }

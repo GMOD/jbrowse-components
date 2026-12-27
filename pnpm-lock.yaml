@@ -1218,8 +1218,8 @@ importers:
   plugins/data-management:
     dependencies:
       '@gmod/ucsc-hub':
-        specifier: ^2.2.1
-        version: 2.2.1
+        specifier: ^3.0.0
+        version: 3.0.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -4690,8 +4690,8 @@ packages:
   '@gmod/twobit@6.0.15':
     resolution: {integrity: sha512-FUR3c/mfKyOb6H9w9zV+Yrgcy43iGWF6vc8pdBvzfuvfRXIA5XHCDhe7p6jVeTGy34JMyYkfJurdU59QXMm1lw==}
 
-  '@gmod/ucsc-hub@2.2.1':
-    resolution: {integrity: sha512-zP2xD3lSaO38jPfISAkeJQAwMVNiBlmzubdQNxHFhwJXg+mKv47a7dBXS8q5ryigz3DwX7+C4tFHOjkEoPJJQQ==}
+  '@gmod/ucsc-hub@3.0.0':
+    resolution: {integrity: sha512-7ivaMpI+UrZnt+dod0UsNlqTqcCJX3KIB/9KE/LiMEN7iFWWQcH4cX/D+GvRQqeytFlMT44HILpJHMmIsH0d5Q==}
 
   '@gmod/vcf@7.5.0':
     resolution: {integrity: sha512-6ys51jda8QJHnHoAFQfcfRL/cQXO7/WATcjOdSzfSFwsNTXL4/Tw1afQ/l6KlvLPZ804leX2zvd+QOLKzH4IkA==}
@@ -12837,7 +12837,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.7.4
 
-  '@gmod/ucsc-hub@2.2.1': {}
+  '@gmod/ucsc-hub@3.0.0': {}
 
   '@gmod/vcf@7.5.0': {}
 

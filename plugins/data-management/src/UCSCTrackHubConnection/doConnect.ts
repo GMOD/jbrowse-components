@@ -57,6 +57,7 @@ async function loadGenomeTracks({
       assemblyName: genomeName,
     }),
     unreadIncludes,
+    trackErrors: trackDb.errors,
   }
 }
 
@@ -131,8 +132,12 @@ async function connectSingleFileHub(
     assemblyName: genomeName,
   })
   self.addTrackConfs(tracks)
-  if (unreadIncludes.length) {
-    for (const { error } of unreadIncludes) {
+  const errors = [
+    ...unreadIncludes.map(({ error }) => error),
+    ...trackDb.errors,
+  ]
+  if (errors.length) {
+    for (const error of errors) {
       console.error(error)
     }
     session.notify(
@@ -141,6 +146,7 @@ async function connectSingleFileHub(
         [],
         [],
         unreadIncludes.map(({ path }) => path),
+        trackDb.errors,
       ),
       'warning',
     )
@@ -184,6 +190,7 @@ async function connectMultiGenomeHub(
   const notLoadedAssemblies: string[] = []
   const unreadAssemblies: { genomeName: string; error: unknown }[] = []
   const unreadIncludes: UnreadInclude[] = []
+  const trackErrors: Error[] = []
   const genomes = Object.entries(genomesFile.data).filter(
     ([genomeName]) =>
       assemblyNames.length === 0 ||
@@ -211,6 +218,7 @@ async function connectMultiGenomeHub(
             self.addTrackConfs(loaded.tracks)
             trackCounts[genomeName] = loaded.tracks.length
             unreadIncludes.push(...loaded.unreadIncludes)
+            trackErrors.push(...loaded.trackErrors)
           }
         } catch (error) {
           if (isAlive(self)) {
@@ -234,8 +242,11 @@ async function connectMultiGenomeHub(
     if (firstUnread && !loadedAny) {
       throw firstUnread.error
     }
-    const unread = [...unreadAssemblies, ...unreadIncludes]
-    for (const { error } of unread) {
+    const errors = [
+      ...[...unreadAssemblies, ...unreadIncludes].map(({ error }) => error),
+      ...trackErrors,
+    ]
+    for (const error of errors) {
       console.error(error)
     }
     const summary = formatHubLoadSummary(
@@ -243,11 +254,12 @@ async function connectMultiGenomeHub(
       notLoadedAssemblies,
       unreadAssemblies.map(({ genomeName }) => genomeName),
       unreadIncludes.map(({ path }) => path),
+      trackErrors,
     )
-    if (summary && (unread.length || !self.silent)) {
+    if (summary && (errors.length || !self.silent)) {
       session.notify(
         summary,
-        loadedAny && !unread.length ? 'success' : 'warning',
+        loadedAny && !errors.length ? 'success' : 'warning',
       )
     }
   }
