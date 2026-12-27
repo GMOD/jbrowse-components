@@ -37,8 +37,8 @@ function region(refName: string, assemblyName: string): Region {
 function axis(regions: Region[]) {
   return {
     displayedRegions: regions,
-    setDisplayedRegions(r: Region[]) {
-      this.displayedRegions = r
+    editDisplayedRegions({ regions }: { regions: Region[] }) {
+      this.displayedRegions = regions
     },
   }
 }

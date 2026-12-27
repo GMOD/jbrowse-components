@@ -1,4 +1,5 @@
 import { getSession } from '@jbrowse/core/util'
+import { withRegionsRearranged } from '@jbrowse/core/util/Base1DUtils'
 import { prepareDiagonalizeAdapters } from '@jbrowse/synteny-core'
 
 import type { LinearSyntenyViewModel } from '../model.ts'
@@ -102,18 +103,10 @@ export async function runDiagonalize(
         ),
       })
       if (result) {
-        const { newRegions } = result
         const row = model.views[currentIndex]!
-        const shown = row.displayedRegions
-        row.editDisplayedRegions({
-          regions: newRegions,
-          newIndexOf: index => {
-            const { refName, start, end } = shown[index]!
-            return newRegions.findIndex(
-              r => r.refName === refName && r.start === start && r.end === end,
-            )
-          },
-        })
+        row.editDisplayedRegions(
+          withRegionsRearranged(row.displayedRegions, result.newRegions),
+        )
         totalReversed += result.stats.regionsReversed
         totalReordered += result.stats.regionsReordered
         // committed, not merely computed: the next level diagonalizes against

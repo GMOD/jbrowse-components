@@ -1,4 +1,5 @@
 import { getSession } from '@jbrowse/core/util'
+import { withRegionsRearranged } from '@jbrowse/core/util/Base1DUtils'
 import { prepareDiagonalizeAdapters } from '@jbrowse/synteny-core'
 
 import type { DotplotViewModel } from '../model.ts'
@@ -35,7 +36,10 @@ export async function runDotplotDiagonalize(
       statusCallback: opts.statusCallback,
     })
     if (result) {
-      model.vview.setDisplayedRegions(result.newRegions)
+      const { vview } = model
+      vview.editDisplayedRegions(
+        withRegionsRearranged(vview.displayedRegions, result.newRegions),
+      )
       return {
         totalReordered: result.stats.regionsReordered,
         totalReversed: result.stats.regionsReversed,

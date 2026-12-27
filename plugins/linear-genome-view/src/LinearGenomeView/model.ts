@@ -27,6 +27,7 @@ import {
   getOverviewRegionPxSpan,
   moveTo,
   pxToBp,
+  setDisplayedRegionsKeepingCenter,
 } from '@jbrowse/core/util/Base1DUtils'
 import { scaleBandHeights } from '@jbrowse/core/util/bandHeight'
 import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
@@ -124,7 +125,6 @@ import {
   getScalebarRefNameLabels,
   regionsOrientation,
   sequenceBp,
-  setDisplayedRegionsKeepingCenter,
 } from './util.ts'
 import { sessionTrackLabels, storedTrackLabels } from './viewPreferences.ts'
 import { visibleBlocksOf } from './visibleBlocks.ts'
@@ -141,13 +141,12 @@ import type {
   ViewTrackLabelMode,
   VolatileGuide,
 } from './types.ts'
-import type { RegionEdit } from './util.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type BaseResult from '@jbrowse/core/TextSearch/BaseResults'
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { AssemblyManager, ParsedLocString } from '@jbrowse/core/util'
-import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
+import type { RegionEdit, ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { BlockSet, ContentBlock } from '@jbrowse/core/util/blockTypes'
 import type { LaunchTrackOptions } from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'

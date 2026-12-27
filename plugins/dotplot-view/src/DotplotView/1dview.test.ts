@@ -1,3 +1,4 @@
+import { withRegionsRearranged } from '@jbrowse/core/util/Base1DUtils'
 import { syntenyFetchRegions } from '@jbrowse/synteny-core'
 
 import { Dotplot1DView } from './1dview.ts'
@@ -102,4 +103,46 @@ test('anchored zoom stays stable across repeated steps', () => {
   }
   // zoomTo rounds offsetPx to whole px, so a few steps accumulate sub-px drift
   expect(Math.abs(locusPx(view, coord) - anchorPx)).toBeLessThan(2)
+})
+
+// what Re-order chromosomes does to an axis: ctgA and ctgB swap, and ctgA flips
+describe('regions swapped under an axis', () => {
+  const swap = (view: ReturnType<typeof setupTwoRegions>) => {
+    const [a, b] = view.displayedRegions
+    view.editDisplayedRegions(
+      withRegionsRearranged(view.displayedRegions, [
+        b!,
+        { ...a!, reversed: true },
+      ]),
+    )
+  }
+  const centerOf = (view: ReturnType<typeof setupTwoRegions>) => {
+    const { refName, coord0 } = view.pxToBp(view.width / 2)
+    return `${refName}:${coord0}`
+  }
+
+  test('a zoomed-in axis stays on its locus', () => {
+    const view = setupTwoRegions()
+    view.scrollTo(20000)
+    expect(centerOf(view)).toBe('ctgA:20250')
+    swap(view)
+    expect(view.displayedRegions.map(r => r.refName)).toEqual(['ctgB', 'ctgA'])
+    expect(Math.abs(view.pxToBp(view.width / 2).coord0 - 20250)).toBeLessThan(2)
+  })
+
+  test('a locus that lands at the end leaves no blank past it', () => {
+    const view = setupTwoRegions()
+    view.scrollTo(0)
+    swap(view)
+    expect(view.offsetPx).toBe(view.displayedRegionsTotalPx - view.width)
+  })
+
+  test('an axis showing everything does not move', () => {
+    const view = setupTwoRegions()
+    view.setBpPerPx(1000)
+    view.center()
+    const { offsetPx } = view
+    swap(view)
+    expect(view.offsetPx).toBe(offsetPx)
+  })
 })

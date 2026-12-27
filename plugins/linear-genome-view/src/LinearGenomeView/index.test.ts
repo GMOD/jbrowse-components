@@ -18,6 +18,7 @@ import {
   statusMessageText,
   statusSource,
 } from '@jbrowse/core/util'
+import { setDisplayedRegionsKeepingCenter } from '@jbrowse/core/util/Base1DUtils'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
@@ -30,7 +31,6 @@ import hg38Regions from './hg38DisplayedRegions.json' with { type: 'json' }
 import { stateModelFactory } from './index.ts'
 import { exportLinearViewToR, saveRScript } from './rExport/exportLinearView.ts'
 import {
-  setDisplayedRegionsKeepingCenter,
   withRegionRemoved,
   withRegionReversed,
   withRegionsKept,

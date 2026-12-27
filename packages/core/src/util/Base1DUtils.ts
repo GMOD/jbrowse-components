@@ -1,4 +1,5 @@
 import type { BaseBlock } from './blockTypes.ts'
+import type { Region } from './types/data.ts'
 
 export interface BpOffset {
   refName?: string
@@ -298,6 +299,63 @@ function locateCoord({
     bpBefore += r.end - r.start
   }
   return undefined
+}
+
+interface CenterKeepingView extends ViewLayout {
+  displayedRegions: Region[]
+  pxToBp: (px: number) => PxToBpResult
+  setDisplayedRegions: (regions: Region[]) => void
+  scrollTo: (offsetPx: number) => void
+  // a linear genome view's, which no other axis has
+  settleCoarseBlocks?: () => void
+}
+
+/** A new region list, and where each region of the old one went (-1 if gone). */
+export interface RegionEdit {
+  regions: Region[]
+  newIndexOf: (oldIndex: number) => number
+}
+
+/** The edit that puts `before`'s own regions in the order and orientation of `regions`. */
+export function withRegionsRearranged(
+  before: Region[],
+  regions: Region[],
+): RegionEdit {
+  return {
+    regions,
+    newIndexOf: index => {
+      const { assemblyName, refName, start, end } = before[index]!
+      return regions.findIndex(
+        r =>
+          r.assemblyName === assemblyName &&
+          r.refName === refName &&
+          r.start === start &&
+          r.end === end,
+      )
+    },
+  }
+}
+
+/** Replace a view's regions, leaving the locus at its center where it was. */
+export function setDisplayedRegionsKeepingCenter(
+  model: CenterKeepingView,
+  { regions, newIndexOf }: RegionEdit,
+) {
+  const { displayedRegions, width } = model
+  const center = displayedRegions.length ? model.pxToBp(width / 2) : undefined
+  const before = center ? displayedRegions[center.index] : undefined
+  model.setDisplayedRegions(regions)
+  const index = center ? newIndexOf(center.index) : -1
+  const after = regions[index]
+  if (center && before && after) {
+    // the fraction of a base too, which is many pixels at a base-level zoom
+    const coord = before.reversed
+      ? before.end - center.offset
+      : before.start + center.offset
+    const offset = bpOffsetInRegion(after, coord)
+    model.scrollTo(offsetBpToPx(model, index, offset) - width / 2)
+    model.settleCoarseBlocks?.()
+  }
 }
 
 // Accepts a 0-based genomic coord (BED-style feature.start/end). NOT a proper

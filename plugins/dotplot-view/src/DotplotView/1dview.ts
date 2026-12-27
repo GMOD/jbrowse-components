@@ -1,4 +1,5 @@
-import { getSession } from '@jbrowse/core/util'
+import { clamp, getSession } from '@jbrowse/core/util'
+import { setDisplayedRegionsKeepingCenter } from '@jbrowse/core/util/Base1DUtils'
 import Base1DView from '@jbrowse/core/util/Base1DViewModel'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { getParent } from '@jbrowse/mobx-state-tree'
@@ -15,6 +16,7 @@ import {
   truncateRefNames,
 } from './components/util.ts'
 
+import type { RegionEdit } from '@jbrowse/core/util/Base1DUtils'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -155,6 +157,20 @@ const Dotplot1DView = Base1DView.extend(self => {
         const centerBp = self.totalBp / 2
         const centerPx = centerBp / self.bpPerPx
         self.scrollTo(centerPx - self.width / 2)
+      },
+      /**
+       * #action
+       * Replace the regions, leaving the locus at the axis' center where it
+       * was. No blank opens up past either end, which the axis' own scroll
+       * limits allow, and an axis showing everything it has does not move.
+       */
+      editDisplayedRegions(edit: RegionEdit) {
+        const { offsetPx } = self
+        setDisplayedRegionsKeepingCenter(self, edit)
+        const beyondPx = self.displayedRegionsTotalPx - self.width
+        self.scrollTo(
+          beyondPx > 0 ? clamp(self.offsetPx, 0, beyondPx) : offsetPx,
+        )
       },
     },
   }

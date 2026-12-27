@@ -9,12 +9,12 @@ import {
   parseLocString,
   splitLocStrings,
 } from '@jbrowse/core/util'
-import { bpOffsetInRegion, offsetBpToPx } from '@jbrowse/core/util/Base1DUtils'
+import { bpOffsetInRegion } from '@jbrowse/core/util/Base1DUtils'
 import { chooseGridPitch } from '@jbrowse/core/util/chooseGridPitch'
 import { tickLabelsWorthDrawing } from '@jbrowse/core/util/tickLabels'
 
 import type { AssemblyManager, ParsedLocString } from '@jbrowse/core/util'
-import type { PxToBpResult } from '@jbrowse/core/util/Base1DUtils'
+import type { RegionEdit } from '@jbrowse/core/util/Base1DUtils'
 import type {
   BaseBlock,
   BlockSet,
@@ -28,18 +28,6 @@ import type { Region } from '@jbrowse/core/util/types'
  */
 export function sequenceBp(blocks: BlockSet, bpPerPx: number) {
   return Number((blocks.totalWidthPxWithoutBorders * bpPerPx).toFixed(3))
-}
-
-interface CenterKeepingView {
-  minimumBlockWidth: number
-  width: number
-  bpPerPx: number
-  offsetPx: number
-  displayedRegions: Region[]
-  pxToBp: (px: number) => PxToBpResult
-  setDisplayedRegions: (regions: Region[]) => void
-  scrollTo: (offsetPx: number) => void
-  settleCoarseBlocks: () => void
 }
 
 export function fitAllRegionsWindow(
@@ -333,11 +321,6 @@ export function regionMoveActions(idx: number, numRegions: number) {
   ].flatMap(({ when, label, to }) => (when ? [{ label, to }] : []))
 }
 
-export interface RegionEdit {
-  regions: Region[]
-  newIndexOf: (oldIndex: number) => number
-}
-
 export function withRegionMoved(
   regions: Region[],
   from: number,
@@ -385,27 +368,6 @@ export function withRegionReversed(
       i === index ? { ...region, reversed: !region.reversed } : region,
     ),
     newIndexOf: i => i,
-  }
-}
-
-export function setDisplayedRegionsKeepingCenter(
-  model: CenterKeepingView,
-  { regions, newIndexOf }: RegionEdit,
-) {
-  const { displayedRegions, width } = model
-  const center = displayedRegions.length ? model.pxToBp(width / 2) : undefined
-  const before = center ? displayedRegions[center.index] : undefined
-  model.setDisplayedRegions(regions)
-  const index = center ? newIndexOf(center.index) : -1
-  const after = regions[index]
-  if (center && before && after) {
-    // the fraction of a base too, which is many pixels at a base-level zoom
-    const coord = before.reversed
-      ? before.end - center.offset
-      : before.start + center.offset
-    const offset = bpOffsetInRegion(after, coord)
-    model.scrollTo(offsetBpToPx(model, index, offset) - width / 2)
-    model.settleCoarseBlocks()
   }
 }
 
