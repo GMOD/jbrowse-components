@@ -100,7 +100,10 @@ function openSyntenyFeatureWidget(
   }
   openFeatureWidget(display, syntenyWidgetFeature(feat), {
     widget: display.featureWidgetType,
-    extra: { stretch: clickedStretch(display, feat, hit) },
+    extra: {
+      stretch: clickedStretch(display, feat, hit),
+      lodTier: feat.lodTier,
+    },
   })
 }
 

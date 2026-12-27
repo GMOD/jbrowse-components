@@ -1,5 +1,6 @@
 import type { LinearSyntenyViewModel } from '../LinearSyntenyView/model.ts'
 import type { FeatureDetailsModel } from '@jbrowse/core/BaseFeatureWidget'
+import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { TrackConfigModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type {
   AbstractViewModel,
@@ -19,6 +20,7 @@ export interface SyntenyFeatureDetailModel extends FeatureDetailsModel {
   error?: unknown
   level?: number
   stretch?: SimpleFeatureSerialized
+  lodTier?: LodTier
   // A plain LGV when opened from an LGVSyntenyDisplay's own context menu, the
   // outer LinearSyntenyView itself when opened from a ribbon click (in which
   // case `level` says which row-pair produced the feature), or a view with no

@@ -7,6 +7,7 @@ import { getParent, types } from '@jbrowse/mobx-state-tree'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 
 const configSchema = ConfigurationSchema('SyntenyFeatureWidget', {})
@@ -32,6 +33,12 @@ function stateModelF(pluginManager: PluginManager) {
          * ribbon is drawn as several
          */
         stretch: types.frozen<SimpleFeatureSerialized | undefined>(),
+        /**
+         * #property
+         * the level of detail a clicked ribbon was fetched at, which finds its
+         * record again. Unset where the feature came with its whole record
+         */
+        lodTier: types.frozen<LodTier | undefined>(),
       }),
     )
     .views(self => ({

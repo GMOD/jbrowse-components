@@ -1,11 +1,17 @@
+import { openFeatureWidget } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { when } from 'mobx'
 
+import { syntenyWidgetFeature } from '../LinearSyntenyDisplay/syntenyWidgetFeature.ts'
 import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
+import LinkToSyntenyView from '../SyntenyFeatureDetail/LinkToSyntenyView.tsx'
 import { runDiagonalize } from './util/runDiagonalize.ts'
 
+import type { SyntenyFeatureDetailModel } from '../SyntenyFeatureDetail/types.ts'
 import type { LinearSyntenyViewModel } from './model.ts'
+import type { Feature } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
@@ -64,12 +70,15 @@ async function openPaf({
     ...spec,
   })) as LinearSyntenyViewModel
   cleanups.push(() => {
-    session.removeView(view)
+    for (const open of [...session.views]) {
+      session.removeView(open)
+    }
   })
   view.setWidth(800)
   await when(() => view.levels[0]?.linearSyntenyDisplays.length === 1)
   await syntenyFetchesLanded(view)
   return {
+    session,
     view,
     upper: view.views[0]!,
     lower: view.views[1]!,
@@ -131,4 +140,42 @@ test('Re-order chromosomes on zoomed-in rows leaves each row on its locus', asyn
   expect(lower.displayedRegions.map(r => r.refName)).toEqual(['b2', 'b1'])
   expect(shownLoci(upper)).toEqual(['a2:50000-52000'])
   expect(shownLoci(lower)).toEqual(['b1:50000-52000'])
+}, 30000)
+
+// A 40 kb deletion in the first tenth: across the whole block, a1:20000-21000
+// is a third of the way along B, and through the CIGAR it is b1:60000-61000
+test("a clicked ribbon's links open the mate where its CIGAR puts it", async () => {
+  const { session, view, upper, display } = await openPaf({
+    a: { a1: 60000 },
+    b: { b1: 100000 },
+    rows: [
+      row(
+        ...['a1', 60000, 0, 60000, '+', 'b1', 100000, 0, 100000, 6e4, 1e5, 60],
+        'cg:Z:10000M40000D50000M',
+      ),
+    ],
+  })
+  upper.navTo({ refName: 'a1', start: 20000, end: 21000 })
+  await syntenyFetchesLanded(view)
+  const feat = display.getFeature(0)!
+  const widget = openFeatureWidget(display, syntenyWidgetFeature(feat), {
+    widget: display.featureWidgetType,
+    extra: { lodTier: feat.lodTier },
+  }) as unknown as SyntenyFeatureDetailModel
+  render(
+    <LinkToSyntenyView model={widget} feat={widget.unformattedFeatureData!} />,
+  )
+
+  fireEvent.click(screen.getByText('Linear synteny view with B'))
+  await when(() => session.DialogProps !== undefined)
+  const { feature } = session.DialogProps as { feature: Feature }
+  expect(feature.get('CIGAR')).toBe('10000M40000D50000M')
+
+  fireEvent.click(screen.getByText('Open B at the matching region'))
+  await when(() => session.views.length === 2)
+  const mate = session.views[1] as unknown as LinearGenomeViewModel
+  mate.setWidth(800)
+  await when(() => mate.initialized)
+  // the matching kilobase and the launch's 1 kb either side
+  expect(shownLoci(mate)).toEqual(['b1:59000-62000'])
 }, 30000)

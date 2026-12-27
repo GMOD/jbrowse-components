@@ -14,6 +14,7 @@ import {
 import { visibleSpanOnFeature } from '../LaunchSyntenyView/visibleSpanOnRefName.ts'
 import { getMate } from '../syntenyMate.ts'
 import { centerItems } from './centerOnFeature.ts'
+import { withAlignmentString } from './withAlignmentString.ts'
 
 import type { SyntenyFeatureDetailModel } from './types.ts'
 import type {
@@ -103,25 +104,25 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
   model: SyntenyFeatureDetailModel
   feat: SimpleFeatureSerialized
 }) {
-  const { view, level, stretch, trackConfiguration: track } = model
+  const { view, level, stretch, lodTier, trackConfiguration: track } = model
   const session = getSession(model)
   const row = anchorRow(model)
   const feature = new SimpleFeature(feat)
   const anchor = launchAnchor(model, session, feature)
-  const mate = anchor
-    ? openMateInLinearView({
-        host: session,
-        feature,
-        viewId: anchor.viewId,
-        region: anchor.region,
-      })
-    : undefined
-  const mateAssembly = getMate(feature)?.assemblyName
-  const launch =
+  const mateLinkFor = (alignment: Feature) =>
+    anchor
+      ? openMateInLinearView({
+          host: session,
+          feature: alignment,
+          viewId: anchor.viewId,
+          region: anchor.region,
+        })
+      : undefined
+  const launchFor = (alignment: Feature) =>
     anchor && track
       ? pairwiseSyntenyLaunch({
           host: session,
-          feature,
+          feature: alignment,
           anchorAssembly: anchor.assembly,
           anchorTracks: anchor.tracks,
           mateTracks: anchor.mateTracks,
@@ -138,6 +139,17 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
           sourceView: view,
         })
       : undefined
+  const mate = mateLinkFor(feature)
+  const launch = launchFor(feature)
+  const mateAssembly = getMate(feature)?.assemblyName
+  // both links map the window through the alignment, so they wait for its CIGAR
+  const openAligned = (open: (alignment: Feature) => unknown) => {
+    withAlignmentString({ session, track, feat, lodTier })
+      .then(open)
+      .catch((e: unknown) => {
+        session.notifyError(`${e}`, e)
+      })
+  }
   const allAssemblies =
     row && track
       ? allAssembliesLaunchItems({
@@ -169,7 +181,11 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
           : null}
         {launch && mateAssembly !== undefined ? (
           <li>
-            <ActionLink onClick={launch}>
+            <ActionLink
+              onClick={() => {
+                openAligned(aligned => launchFor(aligned)?.())
+              }}
+            >
               {pairwiseLaunchLabel(mateAssembly)}
             </ActionLink>
           </li>
@@ -191,9 +207,7 @@ const LinkToSyntenyView = observer(function LinkToSyntenyView({
           <li>
             <ActionLink
               onClick={() => {
-                mate.open().catch((e: unknown) => {
-                  session.notifyError(`${e}`, e)
-                })
+                openAligned(aligned => mateLinkFor(aligned)?.open())
               }}
             >
               {openMateLabel(mate.assemblyName)}
