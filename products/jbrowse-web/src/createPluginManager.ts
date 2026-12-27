@@ -29,6 +29,7 @@ import sessionModelFactory from './sessionModel/index.ts'
 
 import type { WebRootModel } from './rootModel/rootModel.ts'
 import type { SessionSource } from './types.ts'
+import type { LinkSession } from '@jbrowse/app-core'
 import type {
   PluginLoadFailure,
   PluginRecord,
@@ -44,6 +45,7 @@ export interface PluginManagerSource {
   readonly configSnapshot?: Record<string, unknown>
   readonly configPath?: string
   readonly adminKey?: string
+  readonly link?: LinkSession
   readonly sessionSource?: SessionSource
   readonly sessionName?: string
   readonly initialTimestamp: number
@@ -273,8 +275,13 @@ function initSession(
     }
   } catch (e) {
     rootModel.startNewSession()
+    // only the browser that saved a local session can open it by its address
+    const advice =
+      sessionSource?.type === 'error' && model.link?.type === 'local'
+        ? '. If you received this URL from another user, request that they send you a session generated with the "Share" button instead of copying and pasting their URL'
+        : ''
     rootModel.session?.notifyError(
-      `${formatSessionError(e)}. If you received this URL from another user, request that they send you a session generated with the "Share" button instead of copying and pasting their URL`,
+      `${formatSessionError(e)}${advice}`,
       e,
       sessionSource?.type === 'snapshot' ? sessionSource.snapshot : undefined,
     )

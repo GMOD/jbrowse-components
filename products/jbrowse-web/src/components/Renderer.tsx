@@ -40,7 +40,15 @@ const Renderer = observer(function Renderer({
       </Suspense>
     )
   } else if (pluginManager) {
-    return <JBrowse pluginManager={pluginManager} />
+    return (
+      <JBrowse
+        pluginManager={pluginManager}
+        linkFailed={
+          loader.link.type === 'imported' &&
+          loader.sessionSource?.type === 'error'
+        }
+      />
+    )
   } else {
     return <Loading />
   }

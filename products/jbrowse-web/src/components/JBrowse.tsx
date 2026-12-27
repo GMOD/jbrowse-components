@@ -30,8 +30,11 @@ const TourPlayer = lazy(() => import('../tour/TourPlayer.tsx'))
 
 const JBrowse = observer(function JBrowse({
   pluginManager,
+  linkFailed = false,
 }: {
   pluginManager: PluginManager
+  /** the link's own session could not be read, so the default one is open */
+  linkFailed?: boolean
 }) {
   const [{ adminKey, adminServer, config: configPath }] = useState(() =>
     readQueryParams(['adminKey', 'adminServer', 'config']),
@@ -40,6 +43,10 @@ const JBrowse = observer(function JBrowse({
   const { error, jbrowse, session: s } = rootModel!
   const session = s as WebSessionModel
   const { id, theme, styleTheme } = session
+
+  // the link stays in the address bar while the session it fell back to is
+  // open, so a refresh tries it again
+  const [fallbackId] = useState(linkFailed ? id : undefined)
 
   // Read once and taken out of the address bar: the session moves on as the
   // reader takes the steps, so a reload could not resume the route.
@@ -52,7 +59,9 @@ const JBrowse = observer(function JBrowse({
   }, [])
 
   useEffect(() => {
-    pointUrlAtSession(id)
+    if (id !== fallbackId) {
+      pointUrlAtSession(id)
+    }
     // ...and this is "far enough to be called a successful boot". React runs a
     // parent's effects after its children's, so reaching here means the whole
     // app tree below rendered and committed without reaching the app-level
@@ -93,7 +102,7 @@ const JBrowse = observer(function JBrowse({
       window.JBrowseSession = undefined
       window.jb = undefined
     }
-  }, [id, pluginManager, rootModel, session])
+  }, [id, fallbackId, pluginManager, rootModel, session])
 
   useEffect(() => {
     rememberBootShell(theme)

@@ -165,6 +165,18 @@ test('pops up a warning for evil plugin in sessionPlugins', async () => {
   await findByText(/Warning/, {}, delay)
 }, 20000)
 
+test('a local session this browser does not have asks for a share link', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const { findAllByText } = render(
+    <App search="?config=test_data/volvox/config_main_thread.json&session=local-theirs" />,
+  )
+  await findAllByText(/Local session not found.*"Share" button/, {}, delay)
+  await waitFor(() => {
+    expect(window.location.search).not.toContain('local-theirs')
+  })
+  error.mockRestore()
+}, 20000)
+
 test('can use config from a url with nonexistent share param ', async () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
   const { findAllByText } = render(
@@ -172,5 +184,9 @@ test('can use config from a url with nonexistent share param ', async () => {
   )
   await findAllByText(/Error/, {}, delay)
   expect(error.mock.calls.flat().join(' ')).toContain('lost its key')
+  // so a refresh tries the link again, and nobody holding a share link is told
+  // to ask for one
+  expect(window.location.search).toContain('session=share-nonexist')
+  expect(document.body.textContent).not.toContain('"Share" button')
   error.mockRestore()
 }, 20000)
