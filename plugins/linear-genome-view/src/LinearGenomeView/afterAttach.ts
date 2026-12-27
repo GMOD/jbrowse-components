@@ -5,7 +5,6 @@ import {
   resolveNamedRegions,
   SearchResultsNotFoundError,
 } from '@jbrowse/core/util'
-import { coerceHighlight } from '@jbrowse/core/util/highlights'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
   normalizeTrackInit,
@@ -16,13 +15,11 @@ import { requestedDisplayType } from '@jbrowse/launch-args/displayAlias'
 import { addDisposer } from '@jbrowse/mobx-state-tree'
 import { autorun, untracked, when } from 'mobx'
 
+import { readHighlight } from './util.ts'
+
 import type { LinearGenomeViewModel } from './model.ts'
 import type { InitState } from './types.ts'
-import type {
-  AbstractSessionModel,
-  AssemblyHost,
-  NotificationSink,
-} from '@jbrowse/core/util'
+import type { AssemblyHost, NotificationSink } from '@jbrowse/core/util'
 import type { InitApplyContext } from '@jbrowse/core/util/installInitAutorun'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -174,20 +171,16 @@ export async function showInitTracks(
 }
 
 export function applyInitHighlights(
-  session: AssemblyHost &
-    NotificationSink &
-    Pick<AbstractSessionModel, 'addHighlight'>,
+  self: LinearGenomeViewModel,
   init: Pick<InitState, 'highlight' | 'assembly'>,
-  sink: NotificationSink = session,
+  sink: NotificationSink,
 ) {
   for (const h of asArray(init.highlight)) {
     // parseLocString throws; one bad entry must not take out the rest
     try {
-      const highlight = coerceHighlight(h, init.assembly, (refName, asm) =>
-        session.assemblyManager.isValidRefName(refName, asm ?? init.assembly),
-      )
+      const highlight = readHighlight(self, h, init.assembly)
       if (highlight) {
-        session.addHighlight(highlight)
+        getSession(self).addHighlight(highlight)
       }
     } catch (e) {
       console.error(e)
@@ -223,7 +216,7 @@ async function applyInit(
   if (init.nav !== undefined) {
     self.setShowHeader(!!init.nav)
   }
-  applyInitHighlights(session, init, getNotificationSink(self))
+  applyInitHighlights(self, init, getNotificationSink(self))
 }
 
 function setupInitWarmup(self: LinearGenomeViewModel) {

@@ -196,7 +196,7 @@ async function applyInitViewLocsAndTracks(
         // seen twice" -- and it was being dropped in silence, which is the
         // failure mode the launch partition exists to end everywhere else.
         applyInitHighlights(
-          getSession(self),
+          view,
           {
             highlight: viewInit.highlight,
             assembly: viewInit.assembly,

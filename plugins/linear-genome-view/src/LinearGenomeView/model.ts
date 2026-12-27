@@ -35,7 +35,6 @@ import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import calculateStaticBlocks, {
   MINIMUM_BLOCK_WIDTH,
 } from '@jbrowse/core/util/calculateStaticBlocks'
-import { coerceHighlight } from '@jbrowse/core/util/highlights'
 import {
   canonicalTrackId,
   getTrackName,
@@ -123,6 +122,7 @@ import {
   getPaddingSpans,
   getScalebarLabels,
   getScalebarRefNameLabels,
+  readHighlight,
   regionsOrientation,
   sequenceBp,
 } from './util.ts'
@@ -153,7 +153,11 @@ import type { Region } from '@jbrowse/core/util/types'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { LinearDisplayModel } from '@jbrowse/display-kit/types'
-import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
+import type {
+  IAnyStateTreeNode,
+  IStateTreeNode,
+  Instance,
+} from '@jbrowse/mobx-state-tree'
 
 /** One place a name search points at, as a picker lists it. */
 export interface SearchPickerRow {
@@ -248,13 +252,24 @@ function getCenteredOffsetPx(contentPx: number, viewportPx: number) {
   return Math.round(contentPx / 2 - viewportPx / 2)
 }
 
-function canonicalHighlight(self: IAnyStateTreeNode, region: HighlightRegion) {
+// `locus` under the names the view's regions have, so `bpToPx` finds it on its
+// own genome in a view of two holding one refName. One naming no genome takes
+// the first region of its refName, read as the view's first genome spells it.
+function inViewNames<T extends { assemblyName?: string; refName: string }>(
+  self: IStateTreeNode & { assemblyNames: string[] },
+  locus: T,
+) {
   const { assemblyManager } = getSession(self)
+  const { assemblyName, refName } = locus
   return {
-    ...region,
+    ...locus,
+    assemblyName:
+      self.assemblyNames.find(name =>
+        isSameAssemblyName(name, assemblyName, assemblyManager),
+      ) ?? assemblyName,
     refName: canonicalRefNameOn(
-      region.assemblyName,
-      region.refName,
+      assemblyName ?? self.assemblyNames[0],
+      refName,
       assemblyManager,
     ),
   }
@@ -1652,14 +1667,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * region, writing none.
        */
       setHighlights(highlights: readonly (string | HighlightInput)[]) {
-        const session = getSession(self)
         const assemblyName =
           self.assemblyNames[0] ?? self.launchAssemblyName ?? ''
-        session.setHighlights(
+        getSession(self).setHighlights(
           highlights.map(h => {
-            const highlight = coerceHighlight(h, assemblyName, (ref, asm) =>
-              session.assemblyManager.isValidRefName(ref, asm ?? assemblyName),
-            )
+            const highlight = readHighlight(self, h, assemblyName)
             if (!highlight) {
               throw new Error(`not a region to highlight: ${JSON.stringify(h)}`)
             }
@@ -2861,15 +2873,23 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #method
        */
       bpToPx({
+        assemblyName,
         refName,
         coord,
         displayedRegionIndex,
       }: {
+        assemblyName?: string
         refName: string
         coord: number
         displayedRegionIndex?: number
       }) {
-        return bpToPx({ refName, coord, displayedRegionIndex, self })
+        return bpToPx({
+          assemblyName,
+          refName,
+          coord,
+          displayedRegionIndex,
+          self,
+        })
       },
 
       /**
@@ -2880,20 +2900,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
       get zoomMarkers() {
         const sourceLeft = -self.offsetPx
         const sourceRight = self.displayedRegionsTotalPx - self.offsetPx
-        const { assemblyManager } = getSession(self)
         const toPx = (edge: {
           assemblyName: string
           refName: string
           coord: number
-        }) =>
-          this.bpToPx({
-            refName: canonicalRefNameOn(
-              edge.assemblyName,
-              edge.refName,
-              assemblyManager,
-            ),
-            coord: edge.coord,
-          })
+        }) => this.bpToPx(inViewNames(self, edge))
         return getSession(self)
           .views.filter(isZoomLinkable)
           .filter(
@@ -2937,10 +2948,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #method
        * Map a highlight region to its pixel position+width inside the tracks
-       * container. A missing or unknown assemblyName falls back to the raw refName.
+       * container, undefined where its genome is not shown. One naming no
+       * genome is placed by refName alone.
        */
       getHighlightCoords(region: HighlightRegion) {
-        return getLayoutHighlightCoords(self, canonicalHighlight(self, region))
+        return getLayoutHighlightCoords(self, inViewNames(self, region))
       },
 
       /**
@@ -2968,7 +2980,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
       getOverviewHighlightCoords(region: HighlightRegion) {
         const coords = getLayoutHighlightCoords(
           self.overviewLayout,
-          canonicalHighlight(self, region),
+          inViewNames(self, region),
         )
         return coords
           ? { ...coords, left: coords.left + self.cytobandOffset }

@@ -69,10 +69,7 @@ export function laneRectInPage(
       lane.glyphTop + glyphHeight - display.scrollTop,
     )
     const x = region
-      ? view.getHighlightCoords?.({
-          ...region,
-          assemblyName: view.assemblyNames?.[0],
-        })
+      ? view.getHighlightCoords?.(region)
       : { left: 0, width: r.width }
     return x && bottom > top
       ? {

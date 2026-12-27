@@ -3,6 +3,7 @@ import {
   assembleLocString,
   assembleLocStrings,
   assertStartsOnSequence,
+  getSession,
   getTickDisplayStr,
   measureText,
   parseBpString,
@@ -11,6 +12,7 @@ import {
 } from '@jbrowse/core/util'
 import { bpOffsetInRegion } from '@jbrowse/core/util/Base1DUtils'
 import { chooseGridPitch } from '@jbrowse/core/util/chooseGridPitch'
+import { coerceHighlight } from '@jbrowse/core/util/highlights'
 import { tickLabelsWorthDrawing } from '@jbrowse/core/util/tickLabels'
 
 import type { AssemblyManager, ParsedLocString } from '@jbrowse/core/util'
@@ -20,7 +22,31 @@ import type {
   BlockSet,
   ContentBlock,
 } from '@jbrowse/core/util/blockTypes'
+import type { HighlightInput } from '@jbrowse/core/util/highlights'
 import type { Region } from '@jbrowse/core/util/types'
+import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
+
+/**
+ * A highlight as written, for the session to hold. One naming no genome is on
+ * the first the view shows its refName of, else on `assemblyName`.
+ */
+export function readHighlight(
+  view: IStateTreeNode & { displayedRegions: readonly Region[] },
+  written: string | HighlightInput,
+  assemblyName: string,
+) {
+  const { assemblyManager } = getSession(view)
+  const highlight = coerceHighlight(written, '', (refName, asm) =>
+    assemblyManager.isValidRefName(refName, asm ?? assemblyName),
+  )
+  if (highlight && !highlight.assemblyName) {
+    const shown = view.displayedRegions.find(
+      r => r.refName === highlight.refName,
+    )
+    return { ...highlight, assemblyName: shown?.assemblyName ?? assemblyName }
+  }
+  return highlight
+}
 
 /**
  * by width, since BlockSet.totalBp drops scaffolds too narrow to see; rounded

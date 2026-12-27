@@ -270,14 +270,17 @@ export function offsetBpToPx(
 }
 
 function locateCoord({
+  assemblyName,
   refName,
   coord,
   displayedRegions,
   displayedRegionIndex,
 }: {
+  assemblyName?: string
   refName: string
   coord: number
   displayedRegions: {
+    assemblyName?: string
     refName: string
     start: number
     end: number
@@ -290,6 +293,7 @@ function locateCoord({
     const r = displayedRegions[index]!
     if (
       refName === r.refName &&
+      (assemblyName === undefined || assemblyName === r.assemblyName) &&
       coord >= r.start &&
       coord <= r.end &&
       (displayedRegionIndex === undefined || displayedRegionIndex === index)
@@ -361,12 +365,17 @@ export function setDisplayedRegionsKeepingCenter(
 // Accepts a 0-based genomic coord (BED-style feature.start/end). NOT a proper
 // inverse of pxToBp's `coord` field, which is 1-based — for that round-trip,
 // use offsetBpToPx with pxToBp's `offset` field instead.
+//
+// `assemblyName`, as the displayed regions spell it, says which genome's
+// `refName` is meant where a view shows two holding one of that name.
 export function bpToPx({
+  assemblyName,
   refName,
   coord,
   displayedRegionIndex,
   self,
 }: {
+  assemblyName?: string
   refName: string
   coord: number
   displayedRegionIndex?: number
@@ -374,6 +383,7 @@ export function bpToPx({
 }) {
   const { bpPerPx, displayedRegions } = self
   const hit = locateCoord({
+    assemblyName,
     refName,
     coord,
     displayedRegions,
@@ -480,7 +490,12 @@ export function compareBpOffsets(a: BpOffset, b: BpOffset) {
 // Base1DView's .bpToPx() view method — returns just the offsetPx.
 export function layoutBpToPx(
   layout: ViewLayout,
-  args: { refName: string; coord: number; displayedRegionIndex?: number },
+  args: {
+    assemblyName?: string
+    refName: string
+    coord: number
+    displayedRegionIndex?: number
+  },
 ) {
   return bpToPx({ ...args, self: layout })?.offsetPx
 }
@@ -502,13 +517,23 @@ export function layoutBpToPx(
 // cannot use.
 export function clipToDisplayedRegions(
   layout: Pick<ViewLayout, 'displayedRegions'>,
-  region: { refName: string; start: number; end: number },
+  region: {
+    assemblyName?: string
+    refName: string
+    start: number
+    end: number
+  },
 ) {
+  const { assemblyName, refName } = region
   const [start, end] =
     region.start <= region.end
       ? [region.start, region.end]
       : [region.end, region.start]
-  const rs = layout.displayedRegions.filter(r => r.refName === region.refName)
+  const rs = layout.displayedRegions.filter(
+    r =>
+      r.refName === refName &&
+      (assemblyName === undefined || r.assemblyName === assemblyName),
+  )
   const placeable = (c: number) => rs.some(r => c >= r.start && c <= r.end)
   if (placeable(start) && placeable(end)) {
     return { start, end }
@@ -523,22 +548,30 @@ export function clipToDisplayedRegions(
 // render a highlight band. `minWidth` floors the band so it stays visible when
 // zoomed out far enough that it would otherwise collapse to a sub-pixel sliver.
 // Math.min/Math.abs make the result independent of whether the displayed region
-// is reversed.
+// is reversed. `assemblyName` is `bpToPx`'s.
 export function getLayoutHighlightCoords(
   layout: ViewLayout,
-  region: { refName: string; start: number; end: number },
+  region: {
+    assemblyName?: string
+    refName: string
+    start: number
+    end: number
+  },
   minWidth = 3,
 ) {
   const clipped = clipToDisplayedRegions(layout, region)
   if (!clipped) {
     return undefined
   }
+  const { assemblyName, refName } = region
   const s = layoutBpToPx(layout, {
-    refName: region.refName,
+    assemblyName,
+    refName,
     coord: clipped.start,
   })
   const e = layoutBpToPx(layout, {
-    refName: region.refName,
+    assemblyName,
+    refName,
     coord: clipped.end,
   })
   return s !== undefined && e !== undefined

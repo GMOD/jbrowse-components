@@ -298,7 +298,6 @@ export interface AnchorView {
   tracks?: AnchorTrack[]
   assemblyNames?: string[]
   getHighlightCoords?: (region: {
-    assemblyName?: string
     refName: string
     start: number
     end: number
@@ -561,15 +560,7 @@ export function drawAnnotationOverlay(
         : viewArea(view)
     const r = el?.getBoundingClientRect()
     const { region } = anchor
-    // the view's own assembly, so getHighlightCoords resolves the locus's
-    // refName through it: without a name it cannot, and a 'chr1' authored
-    // against an assembly whose canonical refName is '1' resolves to nothing
-    const coords =
-      region &&
-      view?.getHighlightCoords?.({
-        ...region,
-        assemblyName: view.assemblyNames?.[0],
-      })
+    const coords = region && view?.getHighlightCoords?.(region)
     return !r
       ? undefined
       : !region

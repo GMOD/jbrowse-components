@@ -567,10 +567,12 @@ export const RingHost = types
      * undefined off every drawn slice, an elided run included.
      */
     bpToPx({
+      assemblyName,
       refName,
       coord,
       displayedRegionIndex,
     }: {
+      assemblyName?: string
       refName: string
       coord: number
       displayedRegionIndex?: number
@@ -579,6 +581,7 @@ export const RingHost = types
       for (const block of this.staticBlocks.contentBlocks) {
         if (
           block.refName === refName &&
+          (assemblyName === undefined || block.assemblyName === assemblyName) &&
           coord >= block.start &&
           coord <= block.end &&
           (displayedRegionIndex === undefined ||

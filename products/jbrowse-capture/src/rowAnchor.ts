@@ -185,10 +185,7 @@ export function rowRectInPage(
       ? { left: 0, width: r.width }
       : display.drawsGenomicCoordinates === false
         ? columnsOf(display, view)
-        : view.getHighlightCoords?.({
-            ...region,
-            assemblyName: view.assemblyNames?.[0],
-          })
+        : view.getHighlightCoords?.(region)
     return x && bottom > top
       ? {
           left: r.left + x.left,

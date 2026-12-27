@@ -146,6 +146,8 @@ function axisHighlightRegion(
   return onAxis
     ? {
         ...region,
+        // the axis shows this one genome, which its regions can spell otherwise
+        assemblyName: undefined,
         refName: asm?.getCanonicalRefName2(region.refName) ?? region.refName,
       }
     : undefined

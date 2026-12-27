@@ -29,12 +29,7 @@ export function featureRectInPage(
     d => typeof d.featuresNamed === 'function',
   )
   const matches = display?.featuresNamed?.(name) ?? []
-  const span =
-    region &&
-    view?.getHighlightCoords?.({
-      ...region,
-      assemblyName: view.assemblyNames?.[0],
-    })
+  const span = region && view?.getHighlightCoords?.(region)
   const candidates = span
     ? matches.filter(
         ({ box: b }) =>

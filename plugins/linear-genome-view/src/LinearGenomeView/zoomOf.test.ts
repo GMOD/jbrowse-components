@@ -32,19 +32,21 @@ function setup({
   windowStart = 500_000,
 } = {}) {
   const session = createTestSession()
-  session.addAssemblyConf({
-    name: 'volMyt1',
-    sequence: {
-      trackId: 'seq',
-      type: 'ReferenceSequenceTrack',
-      adapter: {
-        type: 'FromConfigSequenceAdapter',
-        features: [
-          { refName: 'ctgA', uniqueId: 'a', start: 0, end: 1_000_000 },
-        ],
+  for (const name of ['volMyt1', 'volMyt2']) {
+    session.addAssemblyConf({
+      name,
+      sequence: {
+        trackId: `${name}-seq`,
+        type: 'ReferenceSequenceTrack',
+        adapter: {
+          type: 'FromConfigSequenceAdapter',
+          features: [
+            { refName: 'ctgA', uniqueId: 'a', start: 0, end: 1_000_000 },
+          ],
+        },
       },
-    },
-  })
+    })
+  }
   const overview = addLgv(session, { id: 'overview' }, sourceEnd)
   overview.showAllRegions()
   const closeUp = addLgv(session, {
@@ -75,6 +77,36 @@ test('the close-up connects its marker to its full width', () => {
     top: { leftPx: marker!.left, rightPx: marker!.left + marker!.width },
     bottom: { leftPx: 0, rightPx: 800 },
   })
+})
+
+// two builds of one organism side by side share every chromosome name
+function overviewOfTwo() {
+  const views = setup()
+  const second = { ...region, assemblyName: 'volMyt2' }
+  views.overview.setDisplayedRegions([region, second])
+  views.overview.showAllRegions()
+  return { ...views, second }
+}
+
+test("the marker is on the close-up's own genome of two with one contig name", () => {
+  const { overview, closeUp, second } = overviewOfTwo()
+  expect(overview.zoomMarkers[0]!.left).toBeLessThan(overview.width / 2)
+  closeUp.setDisplayedRegions([second])
+  closeUp.setWindow(10_000, 500_000)
+  expect(overview.zoomMarkers[0]!.left).toBeGreaterThan(overview.width / 2)
+})
+
+test('a highlight is drawn on its own genome of two with one contig name', () => {
+  const { overview } = overviewOfTwo()
+  const span = { refName: 'ctgA', start: 100_000, end: 200_000 }
+  const regionPx = region.end / overview.bpPerPx
+  const [first, second, other] = ['volMyt1', 'volMyt2', 'volMyt3'].map(
+    assemblyName => overview.getHighlightCoords({ ...span, assemblyName }),
+  )
+  expect(second!.left - first!.left).toBeCloseTo(regionPx, -1)
+  expect(second!.width).toBeCloseTo(first!.width, -1)
+  // one on a genome not shown is not drawn on one that is
+  expect(other).toBeUndefined()
 })
 
 test('the link adds nothing to the header', () => {

@@ -58,7 +58,6 @@ export function scoresInPage(
         refName,
         start: Math.max(start, Math.min(mark.start, end)),
         end: Math.min(end, Math.max(mark.end, start)),
-        assemblyName: view.assemblyNames?.[0],
       })
       return x
         ? [
