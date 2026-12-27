@@ -17,7 +17,7 @@ import {
 import { cast, isAlive, types } from '@jbrowse/mobx-state-tree'
 import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 
-import ImportWizard, { fileSourceIdentity } from './ImportWizard.ts'
+import ImportWizard from './ImportWizard.ts'
 import Spreadsheet from './SpreadsheetModel.tsx'
 import { spreadsheetLaunchKeys } from './launchKeys.ts'
 import { omitRows, rowsExceedSnapshotBudget } from './snapshotBudget.ts'
@@ -170,16 +170,8 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
             file?: FileLocation,
           ) {
             const prev = self.spreadsheet
-            const { shownFile } = self
             // row ids repeat from one file to the next
-            if (
-              prev?.selectedRowId !== undefined &&
-              !(
-                file &&
-                shownFile &&
-                fileSourceIdentity(file) === fileSourceIdentity(shownFile)
-              )
-            ) {
+            if (prev?.selectedRowId !== undefined) {
               prev.setSelectedFeature()
             }
             if (file && spreadsheet?.rowSet) {

@@ -63,7 +63,7 @@ test('selecting a record of an event names the chords of that event', async () =
   expect(display.highlightedFeatureIds).toBeUndefined()
 })
 
-test('another file opens with no row selected, and the same file keeps its row', async () => {
+test('another file opens with no row selected', async () => {
   const { view } = await inspectorWithRows()
   const { spreadsheetView } = view
   const show = (uri: string) => {
@@ -74,9 +74,7 @@ test('another file opens with no row selected, and the same file keeps its row',
   }
   show('a.vcf')
   spreadsheetView.spreadsheet!.setSelectedFeature(rows[1]!.feature)
-  show('a.vcf')
   expect(spreadsheetView.spreadsheet!.selectedRowId).toBe(1)
-
   show('b.vcf')
   expect(spreadsheetView.spreadsheet!.selectedRowId).toBeUndefined()
 
