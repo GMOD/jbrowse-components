@@ -24,8 +24,8 @@ import {
   arcPaintRank,
 } from './arcColors.ts'
 import { arcsToRegionResult, groupArcsByRef } from './arcRegions.ts'
-import { computeArcsByGroup } from './arcs.fixture.ts'
-import { collectArcs, computeArcsFromPileupData } from './compute.ts'
+import { computeArcsByGroup, computeArcsFromPileupData } from './arcs.fixture.ts'
+import { collectArcs } from './compute.ts'
 import {
   ARC_SHAPE_ARC,
   ARC_SHAPE_FLAT,

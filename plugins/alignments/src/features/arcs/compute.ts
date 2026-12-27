@@ -3,11 +3,9 @@ import { adapterRefNameText } from '@jbrowse/core/util'
 
 import { passesCategory } from '../../shared/readCategoryFilters.ts'
 import {
-  collectPendingArcs,
   collectPendingArcsByLane,
   insertSizeStatsOf,
   groupLaneReadsByName,
-  groupReadsByName,
 } from './arcChains.ts'
 import {
   DEFAULT_INTERCHROM_WINDOW_BP,
@@ -46,7 +44,6 @@ import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { InsertSizeBand } from '../../shared/insertSizeStats.ts'
 import type { InterchromClusters } from './arcClustering.ts'
 import type {
-  ArcChainContext,
   ArcRegions,
   ArcSettings,
   ComputedArc,
@@ -116,31 +113,6 @@ function computeArcShape({
     }
   }
   return { shapeType: ARC_SHAPE_ARC, yBp: absrad, spanBp: absrad }
-}
-
-// One group's pending arcs and the insert-size band its scale is built from.
-interface ArcInputs {
-  pendingArcs: PendingArc[]
-  stats: InsertSizeBand | undefined
-}
-
-// The filter and refName normalizer pending-arc emission takes, built in one
-// place so both entry points hand the chainer the same.
-function arcChainContext(settings: ArcCollectionSettings): ArcChainContext {
-  return {
-    filter: settings.filter ?? {},
-    canonicalRefName: settings.canonicalRefName ?? adapterRefNameText,
-  }
-}
-
-function collectArcInputs(
-  rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  regions: RegionInfo[],
-  settings: ArcSettings,
-): ArcInputs {
-  const readsByName = groupReadsByName(rpcDataMap, regions, '')
-  const pendingArcs = collectPendingArcs(readsByName, arcChainContext(settings))
-  return { pendingArcs, stats: insertSizeStatsOf(rpcDataMap) }
 }
 
 // What is pooled across the whole fetched read set rather than per group.
@@ -224,7 +196,7 @@ export function mergeSkippedPieces(
   }
 }
 
-function resolveArcs(
+export function resolveArcs(
   pendingArcs: PendingArc[],
   settings: ArcSettings,
   regions: ArcRegions,
@@ -601,28 +573,6 @@ function interchromClusters(
 }
 
 /**
- * Arcs, cross-region arcs and connector ticks for one group's pileup data:
- * the single-group entry point (`collectArcs` and `resolveArcsByGroup`
- * pool across lanes).
- * `displayedRegions` defaults to the fetched list (`ArcRegions`).
- */
-export function computeArcsFromPileupData(
-  rpcDataMap: ReadonlyMap<number, WorkerPileupData>,
-  regions: RegionInfo[],
-  settings: ArcSettings,
-  displayedRegions: RegionInfo[] = regions,
-) {
-  const inputs = collectArcInputs(rpcDataMap, regions, settings)
-  const scale = poolArcScale([inputs])
-  return resolveArcs(
-    inputs.pendingArcs,
-    settings,
-    { loaded: regions, displayed: displayedRegions },
-    interchromClusters(inputs.pendingArcs, scale, settings),
-  )
-}
-
-/**
  * Everything one fetch's arcs are: both drawable halves, plus the facts asked
  * across lanes. Those are computed here, over both halves and after
  * regionization, because which arcs a lane draws has two answers once
@@ -675,7 +625,10 @@ export function collectArcs(
   // reservation reads `byGroup` for every drawn group.
   const arcsByLane = collectPendingArcsByLane(
     groupLaneReadsByName(rawDataByGroup, loaded),
-    arcChainContext(settings),
+    {
+      filter: settings.filter ?? {},
+      canonicalRefName: settings.canonicalRefName ?? adapterRefNameText,
+    },
   )
   const scale = poolArcScale(
     [...rawDataByGroup.values()].map(rawMap => ({

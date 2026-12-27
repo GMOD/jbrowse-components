@@ -23,7 +23,7 @@ const LANE_B = { key: 'r1', name: 'readB' }
 // `n` reads stacked at one position, so the lane lays out exactly `n` rows —
 // enough of them that the fit pitch lands under the Normal cap and a change in
 // the budget is visible in it. `mateBp` pairs the FIRST read, which is all
-// `computeArcsFromPileupData` needs to give the lane an arc.
+// `collectArcs` needs to give the lane an arc.
 function stackedLane(
   n: number,
   mateBp: number | undefined,

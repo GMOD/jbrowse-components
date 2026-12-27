@@ -10,8 +10,8 @@ import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fi
 import { buildBaseFeatureData } from '../../shared/buildBaseFeatureData.ts'
 import { buildBaseReadArrays } from '../../shared/buildBaseReadArrays.ts'
 import { extractFeatureArrays } from '../../shared/extractFeatureArrays.ts'
-import { collectPendingArcs, groupLaneReadsByName } from './arcChains.ts'
-import { computeArcsByGroup } from './arcs.fixture.ts'
+import { groupLaneReadsByName } from './arcChains.ts'
+import { collectPendingArcs, computeArcsByGroup } from './arcs.fixture.ts'
 
 import type { WorkerPileupData } from '../../RenderAlignmentDataRPC/types.ts'
 import type { RegionInfo } from './arcTypes.ts'

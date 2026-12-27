@@ -5,7 +5,8 @@ import { makePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fi
 import { arcSlotCategory } from '../../shaders/palettes.ts'
 import { piecesOf, splitReadKind } from '../../shared/splitReadJunctions.ts'
 import { iterLinkedPairs } from '../linkedReads/compute.ts'
-import { collectPendingArcs, groupReadsByName } from './arcChains.ts'
+import { groupReadsByName } from './arcChains.ts'
+import { collectPendingArcs } from './arcs.fixture.ts'
 import {
   ARC_COLOR_SPLIT_BACK,
   ARC_COLOR_SPLIT_FORWARD,

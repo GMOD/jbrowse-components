@@ -2,7 +2,7 @@ import { namesToBlock } from '@jbrowse/alignments-core'
 
 import { basePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { clusteredInterchromSupport } from './arcClustering.ts'
-import { computeArcsFromPileupData } from './compute.ts'
+import { computeArcsFromPileupData } from './arcs.fixture.ts'
 
 import type { PileupDataResult } from '../../RenderAlignmentDataRPC/types.ts'
 import type { PendingArc } from './arcTypes.ts'

@@ -16,7 +16,7 @@ export interface RegionInfo {
 }
 
 // The two region lists the pass needs, which are not interchangeable. `loaded`
-// is the fetch: `collectArcInputs` walks it for reads. `displayed` is the
+// is the fetch: `collectArcs` walks it for reads. `displayed` is the
 // view's, and a foot's region is resolved against it because `CrossRegionArc`
 // asks whether `view.bpToPx` can project both feet, which reads
 // `displayedRegions`. Resolving against the loaded list instead files an arc

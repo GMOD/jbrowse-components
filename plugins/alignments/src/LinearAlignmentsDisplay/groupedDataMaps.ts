@@ -227,7 +227,7 @@ export function splitOverflowKeys(
 }
 
 // Regroup the fetched `rpcDataMap` (region idx → grouped result) into group key
-// → region idx → raw data. The arc compute (`computeArcsFromPileupData`) takes
+// → region idx → raw data. The arc compute (`collectArcs`) takes
 // one of these per-group maps, which is what lets arcs run per group.
 //
 // `hidden` drops HERE, not in each consumer, and that is the point: the per-lane

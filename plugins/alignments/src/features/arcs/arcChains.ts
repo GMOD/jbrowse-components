@@ -484,18 +484,3 @@ export function collectPendingArcsByLane(
   }
   return byLane
 }
-
-/**
- * The ungrouped feed: every pending arc of a display drawing one band. Routed
- * through the lane pass so the two cannot drift on which segments join — with
- * one lane every entry carries the same key, so the single bucket comes back in
- * the order the reads produced it.
- */
-export function collectPendingArcs(
-  readsByName: Map<string, ReadEntry[]>,
-  ctx: ArcChainContext,
-) {
-  return [...collectPendingArcsByLane(readsByName, ctx).values()].flatMap(
-    lane => lane.arcs,
-  )
-}

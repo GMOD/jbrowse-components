@@ -630,7 +630,7 @@ export function applyView(
 
 /**
  * One read spanning 1000..1100. `mateBp` makes it a same-chromosome pair, which
- * is what `computeArcsFromPileupData` turns into an arc; without it the lane has
+ * is what `collectArcs` turns into an arc; without it the lane has
  * reads but no arc — the 'Not split' lane of a split-read grouping.
  */
 export function oneReadWithMate(
