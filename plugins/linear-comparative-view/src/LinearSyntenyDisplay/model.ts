@@ -154,9 +154,12 @@ function featureIndexOf(data: SyntenyGeometry | undefined, idx: number) {
 // the screen, its edges on a grid of buffers, so a pan moves it once per
 // buffer however many contigs come on screen on the way. Read where the row
 // last settled, so a pan frame costs nothing. Contigs too thin for the row to
-// draw are in it, since at whole-genome zoom that can be all of a draft
-// assembly's.
-function rowFetchRegions(row: LinearGenomeViewModel): Region[] {
+// draw are in it unless `drawnOnly`, since at whole-genome zoom that can be all
+// of a draft assembly's.
+function rowFetchRegions(
+  row: LinearGenomeViewModel,
+  drawnOnly = false,
+): Region[] {
   const {
     displayedRegions,
     minimumBlockWidth,
@@ -176,7 +179,7 @@ function rowFetchRegions(row: LinearGenomeViewModel): Region[] {
       width: rightPx - offsetPx,
     },
     false,
-    false,
+    drawnOnly,
   ).contentBlocks.map(({ refName, assemblyName, start, end }) => ({
     refName,
     assemblyName,
@@ -1050,6 +1053,17 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       get targetWindowRegions() {
         const connected = this.connectedViews
         return connected ? rowFetchRegions(connected.v1) : []
+      },
+      /**
+       * #getter
+       * What the worker queries the lower row for, when `lowerRowQueried`: the
+       * contigs of `targetWindowRegions` wide enough for the row to draw. The
+       * upper row's query already answers for a ribbon to a thinner one, which
+       * goes without its off-screen marks and saves a lookup per contig
+       */
+      get lowerRowFetchRegions() {
+        const connected = this.connectedViews
+        return connected ? rowFetchRegions(connected.v1, true) : []
       },
       /**
        * #getter

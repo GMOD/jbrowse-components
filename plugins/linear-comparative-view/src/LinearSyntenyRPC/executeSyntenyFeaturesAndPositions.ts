@@ -82,9 +82,9 @@ export interface SyntenyQueryViewSnap extends SyntenyViewSnapBase {
 // The target axis (v2). It always contributes its cumBp index and the window
 // its row can pan across before the fetch key rolls over, which is the window
 // the geometry stage emits its detail for. `fetchRegions` arrives only when the
-// view asked for the second fetch; it is the same window, and carrying it
-// unasked would be the signal to query it. No `width` either way — the two
-// stacked rows share one, and it comes off the query snap.
+// view asked for the second fetch; it is the window's contigs the row draws,
+// and carrying it unasked would be the signal to query it. No `width` either
+// way — the two stacked rows share one, and it comes off the query snap.
 export interface SyntenyTargetViewSnap extends SyntenyViewSnapBase {
   windowRegions: Region[]
   fetchRegions?: Region[]

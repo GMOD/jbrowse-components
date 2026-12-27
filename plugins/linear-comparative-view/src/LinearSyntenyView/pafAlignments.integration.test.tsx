@@ -281,3 +281,20 @@ test.each(['Hide this feature', 'a filter'])(
   },
   30000,
 )
+
+// The lower row's two thin scaffolds and one chromosome, seen a pan short of
+// the chromosome: it is queried before it is on screen, and they are not
+test('the lower row is queried for the contigs it draws, those a pan brings on included', async () => {
+  const { lower, display } = await openPaf({
+    a: { a1: 2000000 },
+    b: { b1: 2000000, s1: 1000, s2: 1000, b2: 2000000 },
+    rows: [
+      row('a1', 2000000, 0, 1000, '+', 'b1', 2000000, 0, 1000, 1000, 1000, 60),
+    ],
+  })
+  const names = (regions: { refName: string }[]) => regions.map(r => r.refName)
+  lower.setNewView(1000, 1100)
+  expect(names(lower.visibleBlocks)).toEqual(['b1'])
+  expect(names(display.targetWindowRegions)).toEqual(['b1', 's1', 's2', 'b2'])
+  expect(names(display.lowerRowFetchRegions)).toEqual(['b1', 'b2'])
+}, 30000)

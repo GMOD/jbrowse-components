@@ -75,7 +75,9 @@ export function doAfterAttach(
             offsetPx: v1.offsetPx,
             displayedRegions: v1.displayedRegions,
             windowRegions: self.targetWindowRegions,
-            queried: self.lowerRowQueried,
+            fetchRegions: self.lowerRowQueried
+              ? self.lowerRowFetchRegions
+              : undefined,
           },
         }
       }
@@ -101,13 +103,12 @@ export function doAfterAttach(
         displayedRegions: await rename(rawQuery.displayedRegions),
         fetchRegions: await rename(rawQuery.fetchRegions),
       }
-      const { queried, ...targetSnap } = rawTarget
-      const targetWindow = await rename(targetSnap.windowRegions)
       const targetView = {
-        ...targetSnap,
-        displayedRegions: await rename(targetSnap.displayedRegions),
-        windowRegions: targetWindow,
-        fetchRegions: queried ? targetWindow : undefined,
+        ...rawTarget,
+        displayedRegions: await rename(rawTarget.displayedRegions),
+        windowRegions: await rename(rawTarget.windowRegions),
+        fetchRegions:
+          rawTarget.fetchRegions && (await rename(rawTarget.fetchRegions)),
       }
       const result = await ctx.callRpc('SyntenyGetFeaturesAndPositions', {
         adapterConfig,
