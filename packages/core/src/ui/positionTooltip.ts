@@ -68,21 +68,32 @@ export function positionTooltip(
   gap: number,
 ) {
   const { width, height } = tip.getBoundingClientRect()
-  // excludes the scrollbars, unlike `window.innerWidth`
-  const { clientWidth, clientHeight } = document.documentElement
-  const { x: left, y: top } = reference
+  // What is on screen: the visual viewport where a pinch zoom has made it
+  // smaller than the layout one, and either way without the scrollbars that
+  // `window.innerWidth` counts
+  const visual = window.visualViewport
+  const originX = visual?.offsetLeft ?? 0
+  const originY = visual?.offsetTop ?? 0
+  const viewWidth = visual?.width ?? document.documentElement.clientWidth
+  const viewHeight = visual?.height ?? document.documentElement.clientHeight
+  const left = reference.x - originX
+  const top = reference.y - originY
   const right = left + (reference.width ?? 0)
   const bottom = top + (reference.height ?? 0)
   const [side, align] = placement.split('-')
   const before = side === 'top' || side === 'left'
   const vertical = side === 'top' || side === 'bottom'
 
-  const x = vertical
-    ? alongReference(align, left, right, width, clientWidth)
-    : besideReference(before, left, right, width, gap, clientWidth)
-  const y = vertical
-    ? besideReference(before, top, bottom, height, gap, clientHeight)
-    : alongReference(align, top, bottom, height, clientHeight)
+  const x =
+    originX +
+    (vertical
+      ? alongReference(align, left, right, width, viewWidth)
+      : besideReference(before, left, right, width, gap, viewWidth))
+  const y =
+    originY +
+    (vertical
+      ? besideReference(before, top, bottom, height, gap, viewHeight)
+      : alongReference(align, top, bottom, height, viewHeight))
   // whole pixels keep the text sharp
   tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
 }

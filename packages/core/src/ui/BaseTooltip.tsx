@@ -143,7 +143,7 @@ const BaseTooltip = observer(function BaseTooltip({
       return undefined
     }
     const reposition = () => {
-      placeTooltip(tip, placement, anchor)
+      placeTooltip(tipRef.current, placement, anchor)
     }
     const controller = new AbortController()
     const options = {

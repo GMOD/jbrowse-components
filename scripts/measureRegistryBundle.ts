@@ -24,7 +24,7 @@
  * figure, which is what scripts/measureChromeBundle.ts measures instead, and
  * that file's header says why the two differ.
  *
- * `uiKb` counts the whole rendering stack, not the four specifiers
+ * `uiKb` counts the whole rendering stack, not the three specifiers
  * `generateReExports.ts` classifies on: emotion and stylis arrive under
  * @mui/material/styles rather than by being named, and the question here is
  * bytes, not whether a module renders.

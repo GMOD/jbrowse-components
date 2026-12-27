@@ -12,12 +12,9 @@ import { observer } from 'mobx-react'
  * for a `SanitizedHTML` to make that safe again; the dotplot side, written
  * later, did not, and the two then disagreed about what a tooltip even was.
  *
- * Both views pass `clientPoint`, and a caller with a pointer in hand should:
- * left to itself `BaseTooltip` registers a window `mousemove` listener on mount
- * and has no position until the NEXT move, so a tooltip opened by the move that
- * landed on a feature renders `visibility: hidden` until the pointer moves
- * again — land on a narrow ribbon and stop, and nothing appears. It stays
- * optional for a caller that genuinely has no point to name.
+ * Both views pass `clientPoint`, as a caller with a pointer in hand should. It
+ * stays optional for a caller that has no point to name, where `BaseTooltip`
+ * follows the pointer itself.
  */
 const ComparativeTooltip = observer(function ComparativeTooltip({
   lines,

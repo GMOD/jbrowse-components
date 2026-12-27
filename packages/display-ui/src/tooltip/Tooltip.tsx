@@ -66,7 +66,7 @@ const Tooltip = observer(function Tooltip({
 }: {
   /** What the bubble says. Nothing renders while this is empty. */
   title: ReactNode
-  /** Preferred side. `flip()` overrides it near a viewport edge. */
+  /** Preferred side; the other is used where this one overflows more. */
   placement?: TooltipPlacement
   /** Exactly one element, cloned rather than wrapped. */
   children: ReactElement<TriggerProps>
