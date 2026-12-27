@@ -95,7 +95,7 @@ export function computeBedColumns(lines: string[], coreColumns: string[]) {
     coreColumns.length,
     numExtraColumns,
   )
-  const names = [...coreColumns.slice(0, fieldCount), ...extraNames]
+  const names = [...coreColumns.slice(0, fieldCount || undefined), ...extraNames]
   return {
     rest,
     extraNames,

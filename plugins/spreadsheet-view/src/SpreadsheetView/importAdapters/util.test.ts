@@ -68,6 +68,10 @@ test('an empty last cell in the first row keeps its column', () => {
   ])
 })
 
+test('a file of only a header keeps the core columns', () => {
+  expect(columnNames('#chrom\tstart\tend\n')).toHaveLength(6)
+})
+
 test('data lines ending in a tab keep the names their header gives', () => {
   const bed = [
     '#chrom\tstart\tend\tgene',
