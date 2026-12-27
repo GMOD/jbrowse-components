@@ -13,6 +13,7 @@ import {
   getDialogHost,
   getEnv,
   openFeatureWidget,
+  sum,
 } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { copyText } from '@jbrowse/core/util/copyText'
@@ -21,6 +22,10 @@ import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import LegendMixin, { legendMenuItems } from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
 import ParkedColorMixin from '@jbrowse/display-kit/ParkedColorMixin'
+import {
+  everyFeatureSkipped,
+  skippedFeatures,
+} from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { fetchAllRegions } from '@jbrowse/display-kit/fetchEachRegion'
@@ -44,6 +49,7 @@ import {
   showsRowTable,
 } from '@jbrowse/tree-sidebar'
 import { YFieldConfigMixin, makeScoreAxisMenuItem } from '@jbrowse/wiggle-core'
+import { isSummaryField } from '@jbrowse/wiggle-core/summaryFields'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 
@@ -91,6 +97,7 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyConfigurationModel, Plot } from '@jbrowse/core/configuration'
 import type { ContextMenuAnchor, MenuItem } from '@jbrowse/core/ui'
 import type { Feature, Region } from '@jbrowse/core/util'
+import type { SkippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -326,11 +333,44 @@ export default function stateModelFactory(
        * What the loaded sources said they could not serve, and
        * `rowNotices`.
        */
-      get liveNotices(): string[] {
+      get sharedNotices(): string[] {
         return [
           ...sourceWarnings(self.rpcDataMap),
           ...self.rowNotices,
           ...self.wiggleRowNotices,
+        ]
+      },
+      /**
+       * #getter
+       * The loaded features holding no number in `encoding.y`'s field, for
+       * the corner's chip.
+       */
+      get skippedFeatures(): SkippedFeatures {
+        const field = isSummaryField(self.yField) ? 'score' : self.yField
+        return skippedFeatures(
+          [...self.rpcDataMap.values()].map(({ sources, skipped = 0 }) => [
+            { count: sum(sources.map(s => s.numFeatures)), skipped, field },
+          ]),
+        )
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * The config's lines and `sharedNotices`. The skipped count appears in
+       * a separate chip.
+       */
+      get cornerNotices(): string[] {
+        return [...self.configNotices, ...self.sharedNotices]
+      },
+      /**
+       * #getter
+       * `sharedNotices`, and a plot whose every loaded feature was skipped.
+       */
+      get liveNotices(): string[] {
+        return [
+          ...self.sharedNotices,
+          ...everyFeatureSkipped(self.skippedFeatures),
         ]
       },
     }))

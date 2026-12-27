@@ -1,4 +1,5 @@
 import { createStatusFanOut } from '@jbrowse/core/util'
+import { isSummaryField } from '@jbrowse/wiggle-core/summaryFields'
 
 import { isMultiSource } from './multiSourceAdapter.ts'
 import { featuresToRaw, groupFeaturesBySource } from './util.ts'
@@ -17,13 +18,30 @@ import type { AugmentedRegion as Region } from '@jbrowse/core/util/types'
  */
 export function servesArrays(
   adapter: BaseFeatureDataAdapter,
-): adapter is BaseFeatureDataAdapter & {
+): adapter is ArrayAdapter {
+  return 'getFeatureArrays' in adapter
+}
+
+interface ArrayAdapter extends BaseFeatureDataAdapter {
   getFeatureArrays(
     regions: Region[],
     opts: WiggleAdapterOptions,
   ): Promise<RawFeatureArrays[]>
-} {
-  return 'getFeatureArrays' in adapter
+}
+
+// Arrays hold a score and its summary alone, whatever field was asked for.
+function fetchArrays(
+  adapter: ArrayAdapter,
+  regions: Region[],
+  opts: WiggleAdapterOptions,
+) {
+  const { yField = 'score' } = opts
+  if (!isSummaryField(yField)) {
+    opts.notices?.push(
+      `encoding.y: this source stores \`score\`, \`minScore\` and \`maxScore\` alone, so \`score\` is drawn in place of \`${yField}\``,
+    )
+  }
+  return adapter.getFeatureArrays(regions, opts)
 }
 
 // One RawFeatureArrays per region, aligned to input order. A non-array
@@ -36,7 +54,7 @@ export function fetchRegionRaws(
   jexl?: JexlInstance,
 ): Promise<RawFeatureArrays[]> {
   return servesArrays(adapter)
-    ? adapter.getFeatureArrays(regions, opts)
+    ? fetchArrays(adapter, regions, opts)
     : featuresPerRegion(adapter, regions, opts).then(perRegion =>
         perRegion.map(features => featuresToRaw(features, opts.yField, jexl)),
       )
@@ -72,7 +90,7 @@ export async function fetchSourceRaws(
     return adapter.getMultiSourceFeatureArraysMulti(regions, opts)
   }
   if (servesArrays(adapter)) {
-    return [{ source: '', raws: await adapter.getFeatureArrays(regions, opts) }]
+    return [{ source: '', raws: await fetchArrays(adapter, regions, opts) }]
   }
   const perRegion = await featuresPerRegion(adapter, regions, opts)
   const groupsPerRegion = perRegion.map(f => groupFeaturesBySource(f))

@@ -15,7 +15,6 @@ import {
   getEnv,
   getSession,
   isInSession,
-  pluralize,
 } from '@jbrowse/core/util'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
@@ -35,7 +34,10 @@ import FacetWritesMixin from '@jbrowse/display-kit/FacetWritesMixin'
 import HiddenGroupsMixin from '@jbrowse/display-kit/HiddenGroupsMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
-import { skippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
+import {
+  everyFeatureSkipped,
+  skippedFeatures,
+} from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
@@ -839,14 +841,9 @@ export function stateModelFactory(
          * the corner.
          */
         get liveNotices(): string[] {
-          const { skipped, total, fields } = this.skippedFeatures
           return [
             ...this.sharedNotices,
-            ...(total > 0 && skipped === total
-              ? [
-                  `every one of ${total.toLocaleString()} ${pluralize(total, 'feature')} was skipped: ${fields.join(', ') || 'start or end'} missing or not a number`,
-                ]
-              : []),
+            ...everyFeatureSkipped(this.skippedFeatures),
           ]
         },
         /**

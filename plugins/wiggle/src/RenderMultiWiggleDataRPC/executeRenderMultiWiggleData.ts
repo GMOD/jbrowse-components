@@ -4,7 +4,7 @@ import {
   overByteBudget,
   perRegionBytes,
 } from '@jbrowse/core/rpc/byteBudget'
-import { updateStatus } from '@jbrowse/core/util'
+import { sum, updateStatus } from '@jbrowse/core/util'
 import { rpcResult, transferableBuffers } from '@jbrowse/core/util/librpc'
 
 import { fetchSourceRaws } from '../fetchRegionRaws.ts'
@@ -104,6 +104,7 @@ async function readWiggleData(
   } = args
 
   const isMulti = isMultiSource(dataAdapter)
+  const notices: string[] = []
   const opts = {
     bpPerPx,
     resolution,
@@ -111,6 +112,7 @@ async function readWiggleData(
     yField,
     signal,
     statusCallback,
+    notices,
   }
   const [perSource, zoomRange, valueDomain] = await updateStatus(
     'Downloading wiggle data',
@@ -153,21 +155,28 @@ async function readWiggleData(
         sourcesArg ?? [],
         perSource.map(({ source }) => ({ name: source })),
       )
-  const warnings = listing?.warnings
+  const warnings = [...(listing?.warnings ?? []), ...new Set(notices)]
 
   // Every region carries the full source list — a source with no features here
   // still gets an entry, so row placement stays aligned across regions.
-  const results: WiggleDataResult[] = regions.map((_region, regionIndex) => ({
-    ...(bytes[regionIndex] === undefined ? {} : { bytes: bytes[regionIndex] }),
-    sources: orderedSources.map(source => ({
-      ...source,
-      ...processFeaturesFromArrays(
-        rawsBySource.get(source.name)?.[regionIndex] ?? EMPTY_RAW,
-      ),
-    })),
-    zoomRange,
-    ...(valueDomain ? { valueDomain } : {}),
-    ...(warnings?.length ? { warnings } : {}),
-  }))
+  const results: WiggleDataResult[] = regions.map((_region, regionIndex) => {
+    const raws = orderedSources.map(
+      ({ name }) => rawsBySource.get(name)?.[regionIndex] ?? EMPTY_RAW,
+    )
+    const skipped = sum(raws.map(raw => raw.skipped ?? 0))
+    return {
+      ...(bytes[regionIndex] === undefined
+        ? {}
+        : { bytes: bytes[regionIndex] }),
+      sources: orderedSources.map((source, i) => ({
+        ...source,
+        ...processFeaturesFromArrays(raws[i]!),
+      })),
+      zoomRange,
+      ...(valueDomain ? { valueDomain } : {}),
+      ...(warnings.length ? { warnings } : {}),
+      ...(skipped ? { skipped } : {}),
+    }
+  })
   return results
 }

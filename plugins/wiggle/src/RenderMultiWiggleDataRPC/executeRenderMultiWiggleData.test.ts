@@ -39,6 +39,7 @@ async function runGated(args: {
   origin?: number
   statusCallback?: StatusCallback
   byteLimit?: number
+  yField?: string
 }) {
   const { value } = await executeRenderMultiWiggleData({
     pluginManager: pm,
@@ -248,6 +249,35 @@ describe('plain feature adapter fallback', () => {
     ])
     expect(scoresOf(first!, 'b')).toEqual([2])
     expect(first!.warnings).toEqual(['a is not in the table'])
+  })
+
+  it('counts the features holding no number in the plotted field', async () => {
+    jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+      getFeaturesArray: jest
+        .fn()
+        .mockResolvedValueOnce([feature('a', 0, 1), feature('b', 10, 2)])
+        .mockResolvedValueOnce([]),
+      getZoomRange: async () => undefined,
+      getValueDomain: async () => undefined,
+    } as never)
+
+    const results = await run({ yField: 'covrage' })
+    expect(results.map(r => r.skipped)).toEqual([2, undefined])
+  })
+
+  it('says a source storing only scores draws them in place of another field', async () => {
+    jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+      getFeatureArrays: async () => [raw([1]), raw([2])],
+      getZoomRange: async () => undefined,
+      getValueDomain: async () => undefined,
+    } as never)
+
+    const [typo] = await run({ yField: 'maxscore' })
+    expect(typo!.warnings).toEqual([
+      expect.stringContaining('`score` is drawn in place of `maxscore`'),
+    ])
+    const [stored] = await run({ yField: 'maxScore' })
+    expect(stored).not.toHaveProperty('warnings')
   })
 
   it('discovers the sources from the features where the adapter has no table', async () => {

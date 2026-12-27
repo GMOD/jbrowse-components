@@ -4,6 +4,7 @@ import type { WigglePlotGeometry } from '../../shared/wiggleDisplayViews.ts'
 import type { WiggleHoveredFeature } from '../../util.ts'
 import type { WiggleContextInfo } from './findHit.ts'
 import type { ContextMenuAnchor, MenuItem } from '@jbrowse/core/ui'
+import type { SkippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import type {
   SvgSidebarProps,
   TreeSidebarMixinModel,
@@ -49,6 +50,7 @@ export interface WiggleDisplayModel
   configuration: { displayId: string }
   rpcDataMap: ReadonlyMap<number, WiggleDataResult>
   notices: readonly string[]
+  skippedFeatures: SkippedFeatures
   markSources: MarkSource[]
   sidebarPanel: SvgSidebarProps
   rowsField: string

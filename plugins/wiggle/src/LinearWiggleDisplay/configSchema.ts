@@ -116,8 +116,10 @@ const linearWiggleDisplayConfigSchema = ConfigurationSchema(
      * #slot rows
      * One row per value of a field, stacked down the track with a label, a
      * separator and the clustering sidebar, and the arrangement a reader gives
-     * them. `source` — one row per subtrack — is the only field this display
-     * reads; leave it unset and every source is drawn in one shared plot.
+     * them. `source` is one row per subtrack; any other attribute the
+     * subtracks carry, such as a `group` or a samples table's column, is one
+     * row per value, its subtracks overlaid there. Leave it unset and every
+     * source is drawn in one shared plot.
      * `sort` is the row order: the subtracks it names lead, the rest keep
      * the adapter's order, and a clustering run rotates its dendrogram towards
      * it rather than discarding it. `labels`, `colors`, `tree` and `kept`

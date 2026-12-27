@@ -1,4 +1,4 @@
-import { createTestEnvironment } from './testEnv.ts'
+import { createTestEnvironment, makeSource } from './testEnv.ts'
 
 test.each([
   [
@@ -71,4 +71,23 @@ test('labelled bands with no field paint the score threshold and warn nothing', 
   expect(display.plotProblems(draft)).toEqual([])
   display.applyPlot(draft)
   expect(display.notices).toEqual([])
+})
+
+test('a field no loaded feature holds is counted in a chip, and reported', () => {
+  const { display } = createTestEnvironment().createDisplay()
+  display.setY('covrage')
+  display.setRpcData(
+    0,
+    { sources: [makeSource('a')], skipped: 4 },
+    { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+  )
+  expect(display.skippedFeatures).toEqual({
+    skipped: 4,
+    total: 4,
+    fields: ['covrage'],
+  })
+  expect(display.notices).toEqual([
+    'every one of 4 features was skipped: covrage missing or not a number',
+  ])
+  expect(display.cornerNotices).toEqual([])
 })

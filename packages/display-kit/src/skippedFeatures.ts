@@ -1,3 +1,5 @@
+import { pluralize } from '@jbrowse/core/util'
+
 /** One encoded layer's share of a display's payload, as the summary reads it. */
 export interface SkippedLayer {
   count: number
@@ -60,4 +62,20 @@ export function skippedFeatures(
     }
   }
   return { skipped, total, fields }
+}
+
+/**
+ * The line for an agent's settle report where every loaded feature was
+ * skipped, which a mistyped field is; none where any draws.
+ */
+export function everyFeatureSkipped({
+  skipped,
+  total,
+  fields,
+}: SkippedFeatures) {
+  return total > 0 && skipped === total
+    ? [
+        `every one of ${total.toLocaleString()} ${pluralize(total, 'feature')} was skipped: ${fields.join(', ') || 'start or end'} missing or not a number`,
+      ]
+    : []
 }

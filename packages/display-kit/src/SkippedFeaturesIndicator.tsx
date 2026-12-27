@@ -5,7 +5,7 @@ import TrackControl from './trackControl/TrackControl.tsx'
 
 import type { SkippedFeatures } from './skippedFeatures.ts'
 
-export { skippedFeatures } from './skippedFeatures.ts'
+export { everyFeatureSkipped, skippedFeatures } from './skippedFeatures.ts'
 export type { SkippedFeatures, SkippedLayer } from './skippedFeatures.ts'
 
 /**

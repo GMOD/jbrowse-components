@@ -31,8 +31,10 @@ export interface WiggleDataResult {
   zoomRange?: ZoomRange
   /** The bounds the adapter's values lie in by definition (`getValueDomain`). */
   valueDomain?: [number, number]
-  /** What the adapter's source listing dropped or could not match. */
+  /** What the adapter's source listing or its read could not serve. */
   warnings?: string[]
+  /** Features left out for holding no number in the plotted field. */
+  skipped?: number
   /** The region's byte estimate, where the fetch carried a `byteLimit`. */
   bytes?: number
 }

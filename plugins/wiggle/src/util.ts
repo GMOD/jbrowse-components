@@ -109,6 +109,8 @@ export interface RawFeatureArrays {
   scores: Float32Array
   summary?: RawSummary
   count: number
+  /** Features left out for holding no number in the plotted field. */
+  skipped?: number
 }
 
 // The rare file: `processFeaturesFromArrays` calls this only where a NaN may be.
@@ -267,13 +269,14 @@ export function featuresToRaw(
   const encoded = encodeFeatures(features, { y: f => numericValue(read(f)) }, [
     'y',
   ])
-  const { x, x2, y, count } = encoded
+  const { x, x2, y, count, skipped } = encoded
   return {
     starts: x,
     ends: x2,
     scores: y,
     summary: summaryChannels(features, encoded, field),
     count,
+    skipped,
   }
 }
 

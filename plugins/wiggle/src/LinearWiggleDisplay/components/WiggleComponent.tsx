@@ -1,3 +1,4 @@
+import SkippedFeaturesIndicator from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import { DisplayCrosshairs } from '@jbrowse/display-ui'
 import { RowLabelsOverlay, TreeSidebar } from '@jbrowse/tree-sidebar'
 import { ScorePlotChrome } from '@jbrowse/wiggle-core/ScorePlotChrome'
@@ -87,6 +88,7 @@ const WiggleComponent = observer(function WiggleComponent({
           <WiggleTooltip model={model} mouseState={mouseState} />
         </>
       )}
+      indicators={() => <SkippedFeaturesIndicator {...model.skippedFeatures} />}
     />
   )
 })

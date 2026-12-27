@@ -41,7 +41,7 @@ export function yFieldChannelSchema(options: YScaleOptions = {}) {
         type: 'featureField',
         defaultValue: DEFAULT_SCORE_FIELD,
         description:
-          "the feature field plotted on the value axis, as a mark's encoding.y names one. `score`, `minScore` and `maxScore` are a zoom bin's stored mean, minimum and maximum, which every quantitative source serves, a raw record answering its score for all three. Any other name, a dotted path or a `jexl:` expression reads a raw column the adapter left alone (a BED extra column, a GFF attribute) and draws no min-max extent. A feature with no finite value in the field plots at 0",
+          "the feature field plotted on the value axis, as a mark's encoding.y names one. `score`, `minScore` and `maxScore` are a zoom bin's stored mean, minimum and maximum, which every quantitative source serves, a raw record answering its score for all three. Any other name, a dotted path or a `jexl:` expression reads a raw column the adapter left alone (a BED extra column, a GFF attribute) and draws no min-max extent. A feature with no finite value in the field is not drawn, and a chip counts those skipped. A source that stores a score alone (a bigWig, GC content) draws its score under any other name and says so",
       },
     },
     {
