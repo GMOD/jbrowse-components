@@ -9,15 +9,22 @@ import {
   isSessionWithAddSessionTrack,
 } from '@jbrowse/core/util'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
-import { getFileName } from '@jbrowse/core/util/tracks'
+import { svClassOfToken } from '@jbrowse/core/util/svAlt'
+import { blobFilesToReopen, getFileName } from '@jbrowse/core/util/tracks'
 import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
-import { cast, isAlive, types } from '@jbrowse/mobx-state-tree'
+import {
+  applySnapshot,
+  cast,
+  getSnapshot,
+  isAlive,
+  types,
+} from '@jbrowse/mobx-state-tree'
 import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 
-import ImportWizard from './ImportWizard.ts'
+import ImportWizard, { isReloadable } from './ImportWizard.ts'
 import Spreadsheet from './SpreadsheetModel.tsx'
 import { spreadsheetLaunchKeys } from './launchKeys.ts'
 import { omitRows, rowsExceedSnapshotBudget } from './snapshotBudget.ts'
@@ -278,15 +285,20 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           /**
            * #action
            * point the import wizard at a launch's file and load it; without a
-           * uri or an assembly, only seed the import form with what it names
+           * uri or an assembly, only seed the import form with what it names.
+           * A file that fails to load over a sheet on screen, or that a newer
+           * launch replaces, leaves the sheet and its file as they were; a
+           * failure nothing replaced throws for the launcher to report
            */
           async applyInit(
             init: LaunchInput<SpreadsheetViewCommands>,
             superseded?: () => boolean,
           ) {
             const { importWizard } = self
+            const { fileSource } = importWizard
+            const before = getSnapshot(importWizard)
             const { assembly, uri, baseUri, fileType, filterText } = init
-            const { svEventFilter } = init
+            const { svEventFilter, svTypeFilter = [] } = init
             if (assembly) {
               importWizard.setSelectedAssemblyName(assembly)
             }
@@ -305,10 +317,27 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
             }
             if (uri && assembly) {
               await self.loadSpreadsheet(assembly, superseded)
+              if (!isAlive(self)) {
+                return
+              }
+              const { error } = importWizard
+              const replaced = !!superseded?.()
+              if ((error || replaced) && self.spreadsheet?.rowSet) {
+                applySnapshot(importWizard, before)
+                importWizard.restoreFileSource(fileSource)
+                if (!replaced) {
+                  throw error instanceof Error ? error : new Error(`${error}`)
+                }
+              }
               // the filters belong to the sheet the load just built
-              if (isAlive(self) && !superseded?.()) {
+              if (!replaced) {
                 self.spreadsheet?.setFilterText(filterText)
                 self.spreadsheet?.setSvEventFilter(svEventFilter)
+                self.spreadsheet?.setGridFacet(
+                  'sv-type-filter',
+                  // a link's one type can come as a plain string
+                  [svTypeFilter].flat().map(svClassOfToken),
+                )
               }
             }
           },
@@ -322,14 +351,17 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
               materialized: () => !!self.spreadsheet,
               apply: (init, { superseded }) => self.applyInit(init, superseded),
             })
-            // a reloaded session re-reads its cached file
+            // a reloaded session re-reads its cached file, one from the
+            // reader's computer only where the snapshot had to drop its rows
             const { importWizard } = self
+            const { cachedFileLocation } = importWizard
             if (
               !hadInit &&
-              importWizard.cachedFileLocation &&
+              cachedFileLocation &&
+              (isReloadable(cachedFileLocation) || !self.spreadsheet?.rowSet) &&
               importWizard.selectedAssemblyName
             ) {
-              importWizard.restoreCachedFile()
+              importWizard.restoreFileSource(cachedFileLocation)
               // eslint-disable-next-line @typescript-eslint/no-floating-promises
               self.loadSpreadsheet(importWizard.selectedAssemblyName)
             }
@@ -359,13 +391,22 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           /**
            * #getter
            * the track the sheet's rows were read from, where it is one, with no
-           * filter, since the sheet reads every record of the file
+           * filter, since the sheet reads every record of the file. None for
+           * rows the session saved from a local file this page cannot read,
+           * whose track would open on an error
            */
           get callset() {
             const { importWizard, shownFile } = self
+            const { fileSource, cachedFileLocation } = importWizard
+            const unreadable =
+              !shownFile &&
+              !fileSource &&
+              blobFilesToReopen(cachedFileLocation).length > 0
             const trackId = shownFile
               ? importWizard.trackIdForFile(shownFile)
-              : importWizard.existingTrackId
+              : unreadable
+                ? undefined
+                : importWizard.existingTrackId
             return trackId ? { trackId, filters: [] } : undefined
           },
           /**
@@ -431,8 +472,9 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
         return rest
       }
       // rows a reload re-reads from the cached location, or too many to save
+      const { cachedFileLocation } = rest.importWizard
       const omit =
-        !!rest.importWizard.cachedFileLocation ||
+        (!!cachedFileLocation && isReloadable(cachedFileLocation)) ||
         rowsExceedSnapshotBudget(spreadsheet.rowSet)
       return {
         ...rest,

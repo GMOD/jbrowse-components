@@ -17,6 +17,8 @@ import {
 import { openLocation } from '@jbrowse/core/util/io'
 import {
   allSessionTracks,
+  blobFilesToReopen,
+  ensureFileHandleReady,
   getConfAssemblyNamesOrNone,
   getFileName,
   getTrackName,
@@ -116,8 +118,9 @@ export function fileSourceIdentity(src: FileLocation): string | undefined {
           : undefined
 }
 
-// a location a later session load can read again without the user's help
-function isReloadable(src: FileLocation) {
+// a location a later session load can read again without the user's help, and
+// so can anyone the session is shared with
+export function isReloadable(src: FileLocation) {
   return isUriLocation(src) || isLocalPathLocation(src)
 }
 
@@ -168,8 +171,9 @@ export default function stateModelFactory() {
 
       /**
        * #property
-       * the loaded file, when it is a URL or a local path a reloaded session
-       * can read again; the snapshot then omits the rows
+       * the loaded file. The snapshot omits the rows of a URL or a local path,
+       * which a reloaded session reads again; a file opened in the browser
+       * keeps its rows where they fit
        */
       cachedFileLocation: types.frozen<FileLocation | undefined>(),
     })
@@ -335,10 +339,11 @@ export default function stateModelFactory() {
       },
       /**
        * #action
-       * the cached file again, under the File Type it was saved with
+       * a file under the File Type already set, which `setFileSource` would
+       * detect again
        */
-      restoreCachedFile() {
-        self.fileSource = self.cachedFileLocation
+      restoreFileSource(source: FileLocation | undefined) {
+        self.fileSource = source
         self.error = undefined
       },
 
@@ -403,11 +408,21 @@ export default function stateModelFactory() {
         self.selectedAssemblyName = assemblyName
         self.error = undefined
         // before the fetch, so a snapshot taken mid-load can still reload it
-        self.setCachedFileLocation(isReloadable(src) ? src : undefined)
+        self.setCachedFileLocation(src)
         self.setLoading(true)
         try {
           // the user can close the view during any await, and MST only warns
           // about a write to a dead node, so check after each one
+          if (isFileHandleLocation(src)) {
+            await ensureFileHandleReady(src.handleId, false)
+          } else if (isBlobLocation(src) && blobFilesToReopen(src).length) {
+            throw new Error(
+              `${src.name} was opened from this computer, and the browser does not keep it after the page reloads. Choose the file again to load it`,
+            )
+          }
+          if (!isAlive(self)) {
+            return undefined
+          }
           const data = await fetchAndMaybeUnzip(
             openLocation(src, getEnv(self).pluginManager),
           )

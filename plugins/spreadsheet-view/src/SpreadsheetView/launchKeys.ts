@@ -11,6 +11,7 @@ export const spreadsheetLaunchKeys =
       baseUri: { kind: 'launch' },
       fileType: { kind: 'launch' },
       filterText: { kind: 'launch' },
+      svTypeFilter: { kind: 'launch' },
       svEventFilter: { kind: 'launch' },
     },
     {

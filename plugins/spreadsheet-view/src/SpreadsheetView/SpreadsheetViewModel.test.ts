@@ -1,4 +1,10 @@
-import { applySnapshot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
+import { setFileInCache } from '@jbrowse/core/util/tracks'
+import {
+  applySnapshot,
+  getSnapshot,
+  onAction,
+  types,
+} from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './SpreadsheetViewModel.ts'
 
@@ -14,6 +20,9 @@ function makeSession() {
       configuration: types.frozen(),
       view: types.maybe(SpreadsheetView),
     })
+    .volatile(() => ({
+      assemblyManager: { getCanonicalAssemblyName: (name: string) => name },
+    }))
     .actions(self => ({
       setView(view: ReturnType<typeof SpreadsheetView.create>) {
         self.view = view
@@ -167,24 +176,40 @@ test('returning to the import form drops the cached location', () => {
   expect(model.importWizard.cachedFileLocation).toBeUndefined()
 })
 
-test('a failed second launch leaves the name of the file whose rows show', async () => {
+test('a failed second launch is reported, and leaves the sheet and its file', async () => {
   const { Session, SpreadsheetView } = makeSession()
+  const reported: string[] = []
   const session = Session.create({ rpcManager: {}, configuration: {} })
   const model = session.setView(
     SpreadsheetView.create({ type: 'SpreadsheetView' }),
   )
+  onAction(session, ({ name, args }) => {
+    if (name === 'notifyError') {
+      reported.push(`${args?.[0]}`)
+    }
+  })
+  const file = { uri: 'A.bed', locationType: 'UriLocation' as const }
+  model.importWizard.setFileSource(file)
+  model.importWizard.setCachedFileLocation(file)
   model.displaySpreadsheet(
     { columns: [{ name: 'CHROM' }], rowSet: { rows: [] } },
-    { uri: 'A.vcf', locationType: 'UriLocation' },
+    file,
   )
+  model.spreadsheet!.setFilterText('kept')
 
   model.setLaunch({ assembly: 'volvox', uri: 'B.vcf' })
   expect(model.importWizard.loading).toBe(true)
-  expect(model.fileName).toBe('A.vcf')
+  expect(model.fileName).toBe('A.bed')
 
   await settled()
-  expect(model.importWizard.error).toBeDefined()
-  expect(model.fileName).toBe('A.vcf')
+  expect(reported).toHaveLength(1)
+  expect(model.pendingLaunch).toBeUndefined()
+  expect(model.fileName).toBe('A.bed')
+  expect(model.spreadsheet!.filterText).toBe('kept')
+  // what a reload reads
+  expect(model.importWizard.cachedFileLocation).toEqual(file)
+  expect(model.importWizard.fileType).toBe('BED')
+  expect(model.importWizard.error).toBeUndefined()
 })
 
 test('a reloaded session whose file is gone is not titled by it', async () => {
@@ -503,14 +528,68 @@ describe('which imports a reloaded session reads again', () => {
     expect(await importFrom(loc)).toEqual(loc)
   })
 
-  test('not a blob, which is gone once the page closes', async () => {
-    expect(
-      await importFrom({
-        locationType: 'BlobLocation',
-        name: 'calls.vcf',
-        blobId: 'b1',
-      }),
-    ).toBeUndefined()
+  // the browser keeps a handle over a reload and not a blob, which the form
+  // then names
+  const handle = {
+    locationType: 'FileHandleLocation',
+    name: 'calls.bed',
+    handleId: 'h1',
+  } as const
+  const blob = {
+    locationType: 'BlobLocation',
+    name: 'calls.bed',
+    blobId: 'gone',
+  } as const
+
+  async function reloaded(
+    cachedFileLocation: FileLocation,
+    spreadsheet: Record<string, unknown>,
+  ) {
+    const { Session } = makeSession()
+    const session = Session.create({
+      rpcManager: {},
+      configuration: {},
+      view: {
+        type: 'SpreadsheetView',
+        importWizard: {
+          fileType: 'BED',
+          selectedAssemblyName: 'volvox',
+          cachedFileLocation,
+        },
+        spreadsheet,
+      },
+    })
+    const view = session.view!
+    // the view tree attaches lazily
+    expect(view.type).toBe('SpreadsheetView')
+    await new Promise(resolve => setTimeout(resolve, 50))
+    return view
+  }
+
+  const bed = { columns: [{ name: 'refName' }], assemblyName: 'volvox' }
+  const rowSet = { rows: [{ cellData: { refName: 'saved' } }] }
+
+  test('a file handle whose rows were too many to save', async () => {
+    setFileInCache('h1', new File(['ctgA\t1\t2\n'], 'calls.bed'))
+    const view = await reloaded(handle, bed)
+    expect(view.importWizard.error).toBeUndefined()
+    expect(view.spreadsheet?.rows?.[0]?.cellData.refName).toBe('ctgA')
+  })
+
+  test("not a local file's rows that the session holds", async () => {
+    const view = await reloaded(blob, { ...bed, rowSet })
+    expect(view.importWizard.error).toBeUndefined()
+    expect(view.spreadsheet?.rows?.[0]?.cellData.refName).toBe('saved')
+    expect(JSON.stringify(getSnapshot(view))).toContain('saved')
+    // its session track could only open on an error
+    expect(view.drilldownTrackIds).toEqual([])
+  })
+
+  test('a blob the page no longer holds is asked for by name', async () => {
+    const view = await reloaded(blob, bed)
+    expect(`${view.importWizard.error}`).toContain(
+      'calls.bed was opened from this computer',
+    )
   })
 })
 

@@ -21,6 +21,10 @@ export interface SpreadsheetViewCommands {
   fileType?: string
   // search-box text, applied once the file is loaded
   filterText?: string
+  // the SV types to open the sheet narrowed to, such as `["BND", "INV"]`, as the
+  // file's SVTYPE spells them; `TRA` and `BND` are one type here. A type the
+  // file has no record of narrows nothing
+  svTypeFilter?: string[]
   // the rearrangement event to open the sheet narrowed to: a value of the
   // file's `INFO.EVENT`, matched whole. It narrows only an event the event
   // dropdown offers, one spanning more than one junction
