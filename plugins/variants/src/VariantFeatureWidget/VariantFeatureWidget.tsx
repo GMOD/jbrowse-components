@@ -61,7 +61,7 @@ const LaunchBreakendWidgetArea = observer(function LaunchBreakendWidgetArea({
       ]
     : type.includes('translocation') && traMate !== undefined
       ? [traMate]
-      : type.includes('paired_feature') && mate
+      : mate
         ? [assembleLocString(mate)]
         : []
 

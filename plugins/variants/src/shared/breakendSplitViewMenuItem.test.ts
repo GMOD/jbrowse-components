@@ -1,8 +1,11 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import { types } from '@jbrowse/mobx-state-tree'
 import { launchBreakpointSplitView } from '@jbrowse/sv-core'
 
 import { breakendSplitViewMenuItem } from './breakendSplitViewMenuItem.ts'
+
+import type { Feature } from '@jbrowse/core/util'
 
 jest.mock('@jbrowse/sv-core', () => ({
   ...jest.requireActual('@jbrowse/sv-core'),
@@ -33,15 +36,27 @@ const full = new SimpleFeature({
   INFO: { MATEID: ['bnd2'], EVENT: ['ev1'] },
 })
 
+function displayShowing(
+  record: Feature,
+  fetchFullRecord: (feature: Feature) => Promise<Feature> = () =>
+    Promise.resolve(full),
+) {
+  return types
+    .model({})
+    .volatile(() => ({
+      adapterConfig: {},
+      filters: [],
+      junctionRecords: [junctionRecordOf(record) ?? []].flat(),
+    }))
+    .actions(() => ({ fetchFullRecord }))
+    .create()
+}
+
 // the click's record is the cell payload's, with no INFO, and the junction
 // walk follows MATEID and EVENT off the record it launches from
 test('the split view launches from the full record, INFO included', async () => {
   const fetchFullRecord = jest.fn(() => Promise.resolve(full))
-  const self = types
-    .model({})
-    .volatile(() => ({ adapterConfig: {}, filters: [] }))
-    .actions(() => ({ fetchFullRecord }))
-    .create()
+  const self = displayShowing(clicked, fetchFullRecord)
   const [item] = breakendSplitViewMenuItem(self, clicked)
   if (!item || !('onClick' in item)) {
     throw new Error('no split view row')
@@ -58,11 +73,7 @@ test('the split view launches from the full record, INFO included', async () => 
 })
 
 test('repeated launches from one view name the same split view to reuse', async () => {
-  const self = types
-    .model({})
-    .volatile(() => ({ adapterConfig: {}, filters: [] }))
-    .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
-    .create()
+  const self = displayShowing(clicked)
   const [item] = breakendSplitViewMenuItem(self, clicked)
   if (!item || !('onClick' in item)) {
     throw new Error('no split view row')
@@ -79,29 +90,41 @@ test('repeated launches from one view name the same split view to reuse', async 
 test.each(['G.', '.A', 'G<DEL>'])(
   'a breakend naming no mate (%s) offers no split view',
   alt => {
-    const self = types
-      .model({})
-      .volatile(() => ({ adapterConfig: {}, filters: [] }))
-      .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
-      .create()
     const record = new SimpleFeature({ ...clicked.toJSON(), ALT: [alt] })
-    expect(breakendSplitViewMenuItem(self, record)).toEqual([])
+    expect(breakendSplitViewMenuItem(displayShowing(record), record)).toEqual(
+      [],
+    )
   },
 )
 
 // VcfFeature types a multiallelic record with its ALTs' SO terms joined, and
 // the feature widget offers this record its split view link
 test('a multiallelic record whose first ALT is a mated breakend offers the split view', () => {
-  const self = types
-    .model({})
-    .volatile(() => ({ adapterConfig: {}, filters: [] }))
-    .actions(() => ({ fetchFullRecord: () => Promise.resolve(full) }))
-    .create()
   const record = new SimpleFeature({
     ...clicked.toJSON(),
     REF: 'AT',
     ALT: ['AT[ctgB:500[', 'A'],
     type: 'breakend,deletion',
   })
-  expect(breakendSplitViewMenuItem(self, record)).toHaveLength(1)
+  expect(
+    breakendSplitViewMenuItem(displayShowing(record), record),
+  ).toHaveLength(1)
+})
+
+// the click's record holds none of what names the other end
+test.each([
+  ['translocation', { ALT: ['<TRA>'], INFO: { CHR2: ['ctgB'], END: [900] } }],
+  ['fusion', { ALT: undefined, mate: { refName: 'ctgB', start: 9, end: 10 } }],
+])('a %s offers the split view', (type, fields) => {
+  const record = new SimpleFeature({ ...clicked.toJSON(), ...fields, type })
+  const click = new SimpleFeature({
+    uniqueId: 'bnd1',
+    refName: 'ctgA',
+    start: 100,
+    end: 101,
+    type,
+  })
+  expect(
+    breakendSplitViewMenuItem(displayShowing(record), click),
+  ).toHaveLength(1)
 })

@@ -3,7 +3,6 @@ import {
   getSession,
   withFeatureDetails,
 } from '@jbrowse/core/util'
-import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
@@ -19,12 +18,13 @@ import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+import type { JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // What launching the dialog needs from the display it was invoked on.
 // `IStateTreeNode`, never `IAnyStateTreeNode` — the latter resolves to `any` and
 // silently stops checking `adapterConfig`.
-interface BreakendLaunchSelf extends IStateTreeNode {
+interface BreakendLaunchSelf extends IStateTreeNode, JunctionSource {
   // what `makeFindJunctionsNear` queries to continue a chain past this record,
   // through the record predicates the display's own fetch sends
   adapterConfig: Record<string, unknown>
@@ -38,19 +38,15 @@ interface BreakendLaunchSelf extends IStateTreeNode {
  * The "Show both breakends" row, launched from the full record the
  * clicked one names.
  *
- * Gated on the record being a breakend that names its mate: `breakend` is
- * also the type of a single breakend (`G.`, `.A`) and of the symbolic-mate form
- * (`G<DEL>`), which have no other end and would open two panels of one locus.
- * The bracket names the mate, so the click's record answers without INFO.
- * A multiallelic record's type joins its ALTs' terms (`breakend,deletion`),
- * and the row reads the mate its first ALT names.
+ * Offered on a record that names another end, whatever its type. The display's
+ * `junctionRecords` answers, since the click's own record carries no INFO, where
+ * a `<TRA>` or `<DEL>` names its other end.
  */
 export function breakendSplitViewMenuItem(
   self: BreakendLaunchSelf,
   feature: Feature,
 ): MenuItem[] {
-  return (feature.get('type') ?? '').includes('breakend') &&
-    junctionEnds(feature) !== undefined &&
+  return self.junctionRecords.some(record => record.id === feature.id()) &&
     hasBreakpointSplitView(self)
     ? [
         {

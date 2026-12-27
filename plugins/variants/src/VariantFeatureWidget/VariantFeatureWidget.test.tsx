@@ -206,6 +206,18 @@ test('clicking the next variant resets the previous one local UI state', async (
   await findByText('Show raw ALT')
 })
 
+test('a STAR-Fusion call links to its other breakpoint', async () => {
+  const { findByText } = renderWidget({
+    uniqueId: 'fusion',
+    refName: 'chr9',
+    start: 131_199_014,
+    end: 131_199_015,
+    type: 'fusion',
+    mate: { refName: 'chr22', start: 16_808_082, end: 16_808_083 },
+  } as VCFFeatureSerialized)
+  await findByText('chr22:16,808,083', { exact: false })
+})
+
 test('a breakend whose ALTs name no mate offers no navigation', async () => {
   const { container, findByText } = renderWidget({
     uniqueId: 'hello',
