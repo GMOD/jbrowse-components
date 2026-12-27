@@ -311,8 +311,8 @@ function makeSignedWiggleData(): WiggleDataResult {
       {
         name: 'default',
         ...processFeaturesFromArrays({
-          starts: new Int32Array([0, 10]),
-          ends: new Int32Array([10, 20]),
+          starts: new Uint32Array([0, 10]),
+          ends: new Uint32Array([10, 20]),
           scores: new Float32Array([5, -5]),
           summary: {
             minScores: new Float32Array([2, -8]),

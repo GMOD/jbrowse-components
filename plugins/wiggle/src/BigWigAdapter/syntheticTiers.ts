@@ -279,7 +279,7 @@ export function binAlignedExtent(start: number, end: number, binBp: number) {
 }
 
 // bbi's Int32 positions wrap past 2^31, so rows leave this file unsigned
-function unsigned({ buffer, byteOffset, length }: Int32Array) {
+export function unsigned({ buffer, byteOffset, length }: Int32Array) {
   return new Uint32Array(buffer, byteOffset, length)
 }
 

@@ -9,8 +9,8 @@ import type { WiggleDataResult } from '@jbrowse/wiggle-core'
 // min/max so it counts as a real summary feature.
 function makeData(): WiggleDataResult {
   const arrays = processFeaturesFromArrays({
-    starts: new Int32Array([0, 10]),
-    ends: new Int32Array([10, 20]),
+    starts: new Uint32Array([0, 10]),
+    ends: new Uint32Array([10, 20]),
     scores: new Float32Array([5, -5]),
     summary: {
       minScores: new Float32Array([2, -8]),
@@ -25,8 +25,8 @@ function makeData(): WiggleDataResult {
 // pivot, so a sign split has only one side to emit.
 function makePositiveData(): WiggleDataResult {
   const arrays = processFeaturesFromArrays({
-    starts: new Int32Array([0, 10]),
-    ends: new Int32Array([10, 20]),
+    starts: new Uint32Array([0, 10]),
+    ends: new Uint32Array([10, 20]),
     scores: new Float32Array([5, 7]),
     summary: {
       minScores: new Float32Array([2, 4]),
@@ -373,8 +373,8 @@ describe('buildSourceRenderData gapScore', () => {
   // 3 features 10bp wide starting every 100bp, so no two abut
   function spacedData(): WiggleDataResult {
     const arrays = processFeaturesFromArrays({
-      starts: new Int32Array([0, 100, 200]),
-      ends: new Int32Array([10, 110, 210]),
+      starts: new Uint32Array([0, 100, 200]),
+      ends: new Uint32Array([10, 110, 210]),
       scores: new Float32Array([1, 2, 3]),
       count: 3,
     })
@@ -406,8 +406,8 @@ describe('buildSourceRenderData gapScore', () => {
   // band reaches spread its gradient bands down to a value it never draws
   test("a step line's min-max band never falls to the origin", () => {
     const arrays = processFeaturesFromArrays({
-      starts: new Int32Array([0, 100, 200]),
-      ends: new Int32Array([10, 110, 210]),
+      starts: new Uint32Array([0, 100, 200]),
+      ends: new Uint32Array([10, 110, 210]),
       scores: new Float32Array([105, 105, 105]),
       summary: {
         minScores: new Float32Array([100, 100, 100]),

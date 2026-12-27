@@ -36,6 +36,7 @@ import {
   binRawRegion,
   sampledReductionLevels,
   syntheticBinBp,
+  unsigned,
 } from '../src/BigWigAdapter/syntheticTiers.ts'
 import { processFeaturesFromArrays } from '../src/util.ts'
 
@@ -78,8 +79,8 @@ async function readRaw() {
     basesPerSpan: rawSpan,
   })
   return {
-    starts: res.starts,
-    ends: res.ends,
+    starts: unsigned(res.starts),
+    ends: unsigned(res.ends),
     scores: res.scores,
     count: res.starts.length,
   }
@@ -151,8 +152,8 @@ const arms: Record<string, () => Promise<void>> = {
       basesPerSpan: rawSpan,
     })
     sink += processFeaturesFromArrays({
-      starts: r.starts,
-      ends: r.ends,
+      starts: unsigned(r.starts),
+      ends: unsigned(r.ends),
       scores: r.scores,
       count: r.starts.length,
     }).numFeatures
@@ -162,8 +163,8 @@ const arms: Record<string, () => Promise<void>> = {
       basesPerSpan: rawSpan,
     })
     sink += processFeaturesFromArrays({
-      starts: r.starts,
-      ends: r.ends,
+      starts: unsigned(r.starts),
+      ends: unsigned(r.ends),
       scores: r.scores,
       count: r.starts.length,
     }).numFeatures
