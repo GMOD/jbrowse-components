@@ -30,11 +30,11 @@ function isSimpleSequence(seq: string) {
 // position where the consensus call differs from the reference becomes a
 // variant. SNVs are single-base; deletion runs coalesce into one left-anchored
 // record; insertions anchor on the preceding reference base, and one directly
-// before a deletion joins its record, along with an SNV on their shared anchor,
-// since `bcftools consensus` skips a deletion that follows an insertion on one
-// anchor. N, IUPAC, and base/gap ambiguity calls are not variants — every base in
-// a literal VCF ALT must be definite. This is a consensus-vs-reference diff with
-// DP/AF, not genotype-likelihood variant calling.
+// before or inside a deletion joins its record, along with an SNV on the anchor,
+// since `bcftools consensus` skips a record that overlaps another. N, IUPAC, and
+// base/gap ambiguity calls are not variants — every base in a literal VCF ALT
+// must be definite. This is a consensus-vs-reference diff with DP/AF, not
+// genotype-likelihood variant calling.
 //
 // AF differs by kind on purpose. SNVs and deletions report the samtools
 // weighted winning-call fraction (callScore/tscore). A winning gap can survive
@@ -63,8 +63,8 @@ export function computeConsensusVariants(
   let delDepth = 0
   let delScore = 0
   let delTscore = 0
-  let delInsertion: ConsensusVariant | undefined
-  let delSnv: ConsensusVariant | undefined
+  let delInserted = ''
+  let delInsertedAf = 1
 
   const takeLast = (type: ConsensusVariant['type'], pos: number) => {
     const last = variants.at(-1)
@@ -73,15 +73,17 @@ export function computeConsensusVariants(
 
   const closeDel = () => {
     if (delOpen) {
-      const anchor = delSnv?.alt ?? delAnchorBase
+      const before = takeLast('ins', delAnchorPos)
+      const inserted = (before?.alt.slice(1) ?? '') + delInserted
+      const snv = inserted ? takeLast('snv', delAnchorPos) : undefined
       const af = delTscore ? delScore / delTscore : 0
       variants.push({
         pos: delAnchorPos,
         ref: delAnchorBase + delBases,
-        alt: anchor + (delInsertion?.alt.slice(1) ?? ''),
+        alt: (snv?.alt ?? delAnchorBase) + inserted,
         depth: delDepth,
-        af: Math.min(af, delInsertion?.af ?? 1, delSnv?.af ?? 1),
-        type: delInsertion ? 'delins' : 'del',
+        af: Math.min(af, before?.af ?? 1, delInsertedAf, snv?.af ?? 1),
+        type: inserted ? 'delins' : 'del',
       })
     }
     delOpen = false
@@ -107,8 +109,8 @@ export function computeConsensusVariants(
             delDepth = depth
             delScore = callScore
             delTscore = tscore
-            delInsertion = takeLast('ins', prevRefPos)
-            delSnv = delInsertion && takeLast('snv', prevRefPos)
+            delInserted = ''
+            delInsertedAf = 1
           } else {
             delUnanchorable = true
           }
@@ -129,14 +131,20 @@ export function computeConsensusVariants(
 
       if (ins && refBase && isSimpleSequence(ins)) {
         const insReads = tally.insertionAfter.get(refPos)?.length ?? 0
-        variants.push({
-          pos: refPos,
-          ref: refBase,
-          alt: refBase + ins,
-          depth,
-          af: depth ? insReads / depth : 0,
-          type: 'ins',
-        })
+        const af = depth ? insReads / depth : 0
+        if (delOpen) {
+          delInserted += ins
+          delInsertedAf = Math.min(delInsertedAf, af)
+        } else {
+          variants.push({
+            pos: refPos,
+            ref: refBase,
+            alt: refBase + ins,
+            depth,
+            af,
+            type: 'ins',
+          })
+        }
       }
 
       prevRefBase = refBase

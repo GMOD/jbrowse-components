@@ -1195,7 +1195,7 @@ test('refuses an --indexFile the adapter does not read', async () => {
       '--indexFile',
       'https://example.com/calls.vcf.tbi',
     ])
-    expect(error?.message).toContain('reads no index')
+    expect(error?.message).toContain('applies to nothing')
   })
 })
 

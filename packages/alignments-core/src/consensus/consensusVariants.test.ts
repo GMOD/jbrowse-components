@@ -124,6 +124,21 @@ describe('computeConsensusVariants', () => {
     ])
   })
 
+  test('an insertion between two deletions joins them in one record', () => {
+    const reads = times(5, {
+      start: 0,
+      end: 6,
+      dels: [
+        { pos: 1, len: 2 },
+        { pos: 3, len: 2 },
+      ],
+      ins: [{ afterPos: 2, bases: 'TT' }],
+    })
+    expect(variants('ACGCAG', reads)).toEqual([
+      { pos: 0, ref: 'ACGCA', alt: 'ATT', depth: 5, af: 1, type: 'delins' },
+    ])
+  })
+
   test('N (no-call) positions are not variants', () => {
     const reads = [
       ...times(5, { start: 0, end: 1, mismatches: [{ pos: 0, base: 'G' }] }),

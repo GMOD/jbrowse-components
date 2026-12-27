@@ -402,7 +402,7 @@ function buildFileTrack({
   validateAdapterType(adapter.type)
   if (index && !files.includes(index)) {
     throw new Error(
-      `${adapter.type} reads no index, so --indexFile ${index} applies to nothing`,
+      `jbrowse knows no index setting of ${adapter.type}, so --indexFile ${index} applies to nothing`,
     )
   }
   const fileName = fileNameOf(location)
