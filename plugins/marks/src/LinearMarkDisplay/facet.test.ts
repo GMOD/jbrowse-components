@@ -1,7 +1,12 @@
 import { categoricalField } from '@jbrowse/core/util/categoricalField'
 import { HIDDEN_ROW, RowKeys, rowSlot } from '@jbrowse/render-core/marks'
 
-import { facetLayout, knownFacetSections, unsplitRegion } from './facet.ts'
+import {
+  facetLayout,
+  knownFacetSections,
+  sectionsInWindow,
+  unsplitRegion,
+} from './facet.ts'
 import {
   drawnKeysOf,
   drawnRegion,
@@ -299,3 +304,23 @@ test('the Sections list holds every loaded section, hidden or not, and the known
     { key: 'a', label: 'a' },
   ])
 })
+
+test('no instance is read to find a row already known', () => {
+  const region = twoSections(linkLayer())
+  const keys = region.facet!.map(section => section.key)
+  const window = [{ start: 0, end: 25 }]
+  const found = (known: (key: string) => boolean, from = region) =>
+    sectionsInWindow(from, 'grp', window, known).map(section => section.key)
+  expect(found(() => false)).toEqual([keys[0]])
+  const unread = { ...region, layers: region.layers.map(unreadable) }
+  expect(found(() => true, unread)).toEqual([])
+})
+
+function unreadable(layer: StoredLayer): StoredLayer {
+  return {
+    ...layer,
+    get count(): number {
+      throw new Error('a known row was searched for')
+    },
+  }
+}

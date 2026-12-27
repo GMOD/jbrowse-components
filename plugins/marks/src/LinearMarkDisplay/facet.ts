@@ -43,14 +43,15 @@ export function sectionsOn(region: MarkRegionData, field: string) {
 }
 
 /**
- * Of the sections `sectionsOn` names, the ones with an instance in some
- * layer over one of `spans`, bp on the region's sequence: the rows on
+ * Of the sections `sectionsOn` names, the ones not `known` with an instance in
+ * some layer over one of `spans`, bp on the region's sequence: the rows on
  * screen, where the fetch reaches past it on each side.
  */
 export function sectionsInWindow(
   region: MarkRegionData,
   field: string,
   spans: readonly { start: number; end: number }[],
+  known: (key: string) => boolean,
 ) {
   const out: number[] = []
   const covers = (row: number) =>
@@ -65,7 +66,11 @@ export function sectionsInWindow(
         return out.length > 0
       })
     })
-  return (sectionsOn(region, field) ?? []).filter(({ firstRow, rowCount }) => {
+  return (sectionsOn(region, field) ?? []).filter(section => {
+    if (known(section.key)) {
+      return false
+    }
+    const { firstRow, rowCount } = section
     for (let row = firstRow; row < firstRow + rowCount; row++) {
       if (covers(row)) {
         return true

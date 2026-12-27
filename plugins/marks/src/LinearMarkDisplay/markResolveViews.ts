@@ -220,13 +220,14 @@ export function markDiscoveredRowViews(self: MarkRegionsHost) {
     )
     const leading = new Set(self.adapterSources?.map(source => source.name))
     const found = new Set<string>()
+    const known = (key: string) => leading.has(key) || found.has(key)
     const shown = self.trackVisibleRegions
     for (const [index, region] of self.featurePayloads) {
       const spans = shown.filter(b => b.displayedRegionIndex === index)
       const sections =
         shown.length === 0
           ? (sectionsOn(region, self.rowsField) ?? [])
-          : sectionsInWindow(region, self.rowsField, spans)
+          : sectionsInWindow(region, self.rowsField, spans, known)
       for (const { key } of sections) {
         if (!leading.has(key)) {
           found.add(key)
