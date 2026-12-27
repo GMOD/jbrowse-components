@@ -1,8 +1,13 @@
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import {
+  unreadFieldNotice,
+  unreadFields,
+} from '@jbrowse/core/util/fieldPredicate'
+import {
   attributeOf,
   createAttributeChannels,
   createComparativeColorFunction,
+  featureAttributeRanges,
   noStrandLevel,
   opacityFadeOf,
   opacityLevel,
@@ -30,6 +35,29 @@ const LANE_FIELDS: ReadonlySet<string> = new Set(SYNTENY_VIEW_FIELDS)
 // ribbon its own color
 function paintedField(field: string | undefined) {
   return field === 'query' || field === 'target' ? undefined : field
+}
+
+/**
+ * A notice for each `filter` field none of `records` carries, which hides every
+ * ribbon. A ribbon has a strand and a length whatever its source, and no
+ * sequence name or track to test.
+ */
+export function unreadRibbonNotices(
+  filter: readonly FieldPredicate[],
+  records: readonly Feature[],
+) {
+  if (filter.length === 0 || records.length === 0) {
+    return []
+  }
+  const carried = featureAttributeRanges(
+    records,
+    filter.map(p => attributeOf(p.field)),
+  )
+  return unreadFields(
+    filter,
+    field =>
+      field === 'strand' || field === 'length' || attributeOf(field) in carried,
+  ).map(field => unreadFieldNotice(field, 'ribbon'))
 }
 
 // a fetch cuts a record to its window, and the piece states the whole's length

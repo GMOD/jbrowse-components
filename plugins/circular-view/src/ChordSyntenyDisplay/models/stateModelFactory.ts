@@ -18,6 +18,7 @@ import {
   featureColorInputs,
   getMate,
   renameRegionsForAdapter,
+  unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
 import { axisX } from '../../CircularView/slices.ts'
@@ -43,7 +44,7 @@ import type { Feature } from '@jbrowse/core/util'
 import type { AlignmentData } from '@jbrowse/core/util/diagonalizeRegions'
 import type { Region } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
-import type { AttributeRange } from '@jbrowse/synteny-core'
+import type { AttributeRange, ComparativeWarning } from '@jbrowse/synteny-core'
 
 // what a ribbon paints under the view's default mode, at the view's `encoding.opacity`
 const DEFAULT_ABGR = cssColorToABGR('rgb(70,130,180)')
@@ -203,6 +204,50 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       },
       /**
        * #getter
+       * the held alignments as the lanes a color or a filter reads
+       */
+      get colorInputs() {
+        const ends = this.alignmentEnds
+        return featureColorInputs(
+          self.features ?? [],
+          (_, i) => {
+            const { own, mate, ownIsFirst } = ends[i]!
+            return !mate
+              ? [own.refName, own.refName]
+              : ownIsFirst
+                ? [own.refName, mate.refName]
+                : [mate.refName, own.refName]
+          },
+          this.channelNames,
+        )
+      },
+      /**
+       * #getter
+       * what a filter reads beyond `colorInputs`: this track, and each
+       * alignment's length
+       */
+      get filterExtras() {
+        const features = self.features ?? []
+        return {
+          trackId: getContainingTrack(self).configuration.trackId,
+          lengthOf: (i: number) =>
+            Math.abs(features[i]!.get('end') - features[i]!.get('start')),
+        }
+      },
+      /**
+       * #getter
+       * a filter naming a field no alignment has, which the view's controls
+       * report
+       */
+      get warnings(): ComparativeWarning[] {
+        return unreadFilterWarnings(
+          self.view.predicates,
+          self.features && this.colorInputs,
+          this.filterExtras,
+        )
+      },
+      /**
+       * #getter
        * each alignment's packed color under the view's `encoding.color`, by its place
        * in `features`. A chromosome mode paints the ideogram color of the
        * chromosome it joins, so a ribbon matches the arc it leaves; a label
@@ -210,10 +255,7 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
        */
       get ribbonColors(): Uint32Array {
         const { view } = self
-        const features = self.features ?? []
-        const ends = this.alignmentEnds
         const field = view.colorField
-        const { trackId } = getContainingTrack(self).configuration
         const [first, second = first] = self.trackAssemblyNames
         const genome =
           field === 'query' ? first : field === 'target' ? second : undefined
@@ -223,19 +265,8 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
             : getSession(self).assemblyManager.get(genome)
         const color = createComparativeColorFunction({
           field,
-          data: featureColorInputs(
-            features,
-            (_, i) => {
-              const { own, mate, ownIsFirst } = ends[i]!
-              return !mate
-                ? [own.refName, own.refName]
-                : ownIsFirst
-                  ? [own.refName, mate.refName]
-                  : [mate.refName, own.refName]
-            },
-            this.channelNames,
-          ),
-          trackColor: view.trackColorFor(trackId),
+          data: this.colorInputs,
+          trackColor: view.trackColorFor(this.filterExtras.trackId),
           defaultColor: defaultAbgr(view.colorValue),
           nameColor: assembly
             ? name => assembly.getRefNameColor(name)
@@ -244,13 +275,9 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
           paint: view.colorPaint,
           opacity: view.opacityFade,
           filter: view.predicates,
-          filterExtras: {
-            trackId,
-            lengthOf: i =>
-              Math.abs(features[i]!.get('end') - features[i]!.get('start')),
-          },
+          filterExtras: this.filterExtras,
         })
-        return Uint32Array.from(features, (_, i) => color(i))
+        return Uint32Array.from(self.features ?? [], (_, i) => color(i))
       },
       /**
        * #getter

@@ -287,7 +287,7 @@ import { openLaneGene } from './openLaneGene.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { adapterShapeViews, ribbonKeyViews } from './ribbonKeyViews.ts'
-import { RIBBON_OPACITY } from './ribbonPaint.ts'
+import { RIBBON_OPACITY, unreadRibbonNotices } from './ribbonPaint.ts'
 import { decideWithRowSpans, rowSpanViews } from './rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
 import {
@@ -2687,6 +2687,22 @@ export function stateModelFactory(
       },
     }))
     .views(self => ({
+      /**
+       * #getter
+       * an anchor span off the displayed regions, and a `ribbons.filter` field
+       * no record carries, once every lane pair that could carry it has landed
+       */
+      get liveNotices(): string[] {
+        return [
+          ...self.anchorSpanNotices,
+          ...(self.loadingGutterYs.length > 0
+            ? []
+            : unreadRibbonNotices(self.ribbonFilter, [
+                ...self.features,
+                ...[...self.pairLinks.values()].flatMap(({ links }) => links),
+              ])),
+        ]
+      },
       /**
        * #getter
        * in the stack's own px

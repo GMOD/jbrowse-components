@@ -134,7 +134,10 @@ import {
   adapterShapeViews,
   ribbonKeyViews,
 } from './MultiWaySyntenyDisplay/ribbonKeyViews.ts'
-import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
+import {
+  RIBBON_OPACITY,
+  unreadRibbonNotices,
+} from './MultiWaySyntenyDisplay/ribbonPaint.ts'
 import {
   decideWithRowSpans,
   readRowSpans,
@@ -1442,7 +1445,11 @@ export async function multiwayTables(
         host.configuration,
         lane => !unknownSpanned.includes(lane),
       ),
-      ...host.liveNotices,
+      ...host.anchorSpanNotices,
+      ...unreadRibbonNotices(ribbon.filter, [
+        ...features,
+        ...[...laneLinks.values()].flatMap(({ links }) => links),
+      ]),
       ...(host.configuration.laneTracks.length > 0
         ? ['laneTracks: no table holds a lane track, so none is here']
         : []),

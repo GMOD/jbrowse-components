@@ -105,6 +105,27 @@ test('the view reads a ribbon display through the interface it declares', async 
   expect(view.chordSyntenyDisplays).toEqual([asTheViewReadsIt])
 }, 20000)
 
+test('a filter naming a field no alignment has is in the view warnings, where every ribbon goes', async () => {
+  const { view, display } = await setup(['volvox', 'volvox2'])
+  view.setFilter([{ field: 'length', gte: 50 }])
+  expect(display.ribbonPicks).toHaveLength(1)
+  expect(view.trackWarnings).toEqual([])
+
+  view.setFilter([{ field: 'identty', gte: 0.5 }])
+  expect(display.ribbonPicks).toHaveLength(0)
+  expect(view.trackWarnings).toEqual([
+    {
+      name: 'my alignments',
+      warnings: [
+        expect.objectContaining({
+          message:
+            'The view\'s filter tests "identty", which no alignment in this track carries',
+        }),
+      ],
+    },
+  ])
+}, 20000)
+
 test('a self-alignment places both ends on the one assembly', async () => {
   const { display } = await setup(['volvox', 'volvox'])
   expect(display.type).toBe('ChordSyntenyDisplay')

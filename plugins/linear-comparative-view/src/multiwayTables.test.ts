@@ -548,6 +548,11 @@ test('the rows settings the display warns of come back as warnings, and so do la
   ).toEqual([
     "rows.spans: the anchor's span on chr9 is in no displayed region, so the spanned rows draw nothing here",
   ])
+  expect(
+    await warningsOf({
+      ribbons: { filter: [{ field: 'identty', gte: 0.5 }] },
+    }),
+  ).toEqual([expect.stringContaining('The filter tests "identty"')])
   const laneTracks: object = { laneTracks: [{ name: 'GC' }] }
   expect(await warningsOf(laneTracks)).toEqual([
     expect.stringMatching(/^laneTracks: /),

@@ -1,5 +1,6 @@
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { TrackWarningsButton } from '@jbrowse/synteny-core'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
 import RotateLeftIcon from '@mui/icons-material/RotateLeft'
 import RotateRightIcon from '@mui/icons-material/RotateRight'
@@ -83,6 +84,12 @@ const Controls = observer(function Controls({
       >
         <CenterFocusStrongIcon />
       </IconButton>
+
+      <TrackWarningsButton
+        model={model}
+        noun="circular view"
+        title="Circular view warnings"
+      />
     </div>
   )
 })

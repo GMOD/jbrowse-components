@@ -67,6 +67,7 @@ import {
   reorderChromosomesMenuItem,
   trackSubMenuItem,
   ImportFormSyntenyMixin,
+  collectTrackWarnings,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 import CalendarViewDayIcon from '@mui/icons-material/CalendarViewDay'
@@ -125,11 +126,12 @@ import type { Region } from '@jbrowse/core/util/types'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { RegionHost } from '@jbrowse/display-kit/regionHost'
-import type { IStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 import type {
   AttributeRange,
   CigarOpMask,
   ComparativeTrackModel,
+  WarningSource,
 } from '@jbrowse/synteny-core'
 
 const twoPi = 2 * Math.PI
@@ -179,7 +181,7 @@ function liftZoom(snap: {
 
 // A ribbon display as the view reads it, duck-typed since the display's model
 // names this view's type
-export interface ChordSyntenyDisplaySelf extends IStateTreeNode {
+export interface ChordSyntenyDisplaySelf extends WarningSource {
   type: string
   loaded: boolean
   fetchInert: boolean
@@ -829,6 +831,13 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       get chordSyntenyDisplays(): ChordSyntenyDisplaySelf[] {
         return this.trackDisplays.filter(isRibbonDisplay)
+      },
+      /**
+       * #getter
+       * each ribbon track's warnings, under its name
+       */
+      get trackWarnings() {
+        return collectTrackWarnings(this.chordSyntenyDisplays)
       },
       /**
        * #getter

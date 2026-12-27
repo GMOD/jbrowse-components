@@ -58,7 +58,7 @@ export function laneRowProblemViews(self: LaneRowProblemHost) {
      * where the anchor's `rows.spans` stretch is on no displayed region,
      * which leaves every spanned row undrawn
      */
-    get liveNotices(): string[] {
+    get anchorSpanNotices(): string[] {
       const span = self.anchorSpan
       const shown =
         !span ||
