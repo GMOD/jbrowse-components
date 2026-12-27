@@ -755,7 +755,8 @@ export interface SessionWithPermanentPlugins extends AbstractSessionModel {
   // set while the list is being skipped (safe mode), when adding to it would
   // take a plugin out of the session and load it nowhere
   permanentPluginsSafeMode: PermanentPluginsSafeMode | undefined
-  addPermanentPlugin: (plugin: PluginDefinition) => void
+  /** answers whether the list could be saved */
+  addPermanentPlugin: (plugin: PluginDefinition) => boolean
   removePermanentPlugin: (plugin: PluginDefinition) => void
   setPermanentPluginDisabled: (
     plugin: PluginDefinition,

@@ -93,8 +93,9 @@ export function readPermanentPlugins(): PermanentPluginEntry[] {
 }
 
 function setPermanentPlugins(entries: PermanentPluginEntry[]) {
-  localStorageSetJSON(listKey(), entries)
+  const saved = localStorageSetJSON(listKey(), entries)
   notifyPermanentPluginsChanged()
+  return saved
 }
 
 /**
@@ -104,10 +105,12 @@ function setPermanentPlugins(entries: PermanentPluginEntry[]) {
  * something already in the list is not a second copy of it under one UMD name —
  * `PluginManager.addPlugin` would refuse the duplicate on the next load and the
  * list would keep growing.
+ *
+ * Returns whether the browser stored it.
  */
 export function addPermanentPlugin(definition: PluginDefinition) {
   const list = readPermanentPlugins()
-  setPermanentPlugins([
+  return setPermanentPlugins([
     ...list.filter(p => !samePlugin(p, definition)),
     definition,
   ])

@@ -97,11 +97,15 @@ export default function sessionModelFactory({
         /**
          * #action
          * keeps a plugin for every future visit to this JBrowse, and asks for
-         * the whole-app reload every plugin change needs
+         * the whole-app reload every plugin change needs. Returns false, and
+         * asks for nothing, when the browser could not store it
          */
         addPermanentPlugin(plugin: PluginDefinition) {
-          addPermanentPlugin(plugin)
-          self.root.setPluginsUpdated()
+          const saved = addPermanentPlugin(plugin)
+          if (saved) {
+            self.root.setPluginsUpdated()
+          }
+          return saved
         },
         /**
          * #action

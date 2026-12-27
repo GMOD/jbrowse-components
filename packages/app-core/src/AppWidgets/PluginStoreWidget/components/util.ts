@@ -187,7 +187,7 @@ export function unloadedSessionPlugins(session: AbstractSessionModel) {
 /**
  * Adds a definition to one of the lists. Returns false (having said so) when
  * the session has no list of the requested kind — an embedded product whose
- * session model includes neither mixin.
+ * session model includes neither mixin — or the browser could not store it.
  */
 export function addPluginTo(
   session: AbstractSessionModel,
@@ -197,7 +197,13 @@ export function addPluginTo(
   if (home === 'config') {
     editableConfig(session).addPlugin(definition)
   } else if (home === 'permanent' && isSessionWithPermanentPlugins(session)) {
-    session.addPermanentPlugin(definition)
+    if (!session.addPermanentPlugin(definition)) {
+      session.notify(
+        'The plugin could not be kept, because this browser did not save it. Its storage for this site may be full or blocked.',
+        'warning',
+      )
+      return false
+    }
   } else if (home === 'session' && isSessionWithSessionPlugins(session)) {
     session.addSessionPlugin(definition)
   } else {

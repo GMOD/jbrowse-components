@@ -5,6 +5,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 
 import {
   installedPluginInfo,
+  setPluginPermanent,
   uninstallPlugin,
   unloadedPermanentPlugins,
   unloadedSessionPlugins,
@@ -359,4 +360,24 @@ test('a session entry naming a vendored plugin by store ref is not listed', () =
   })
 
   expect(unloadedSessionPlugins(session)).toEqual([])
+})
+
+test('keeping a plugin the browser cannot store leaves it in the session', () => {
+  const definition = { name: 'Foo', url: fooUrl('1.0.0') }
+  const { session } = sessionWithSessionPlugin(definition)
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const full = jest
+    .spyOn(Object.getPrototypeOf(localStorage), 'setItem')
+    .mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+
+  setPluginPermanent(session, definition, true)
+  full.mockRestore()
+  warn.mockRestore()
+
+  expect(session.sessionPlugins).toEqual([definition])
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    expect.stringMatching(/could not be kept/),
+  ])
 })

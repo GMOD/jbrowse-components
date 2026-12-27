@@ -128,11 +128,12 @@ export function localStorageGetStringArray(key: string) {
  * Writes `val` as JSON, except when it is null/undefined — those are skipped
  * rather than stored, so a tri-state setting whose "unset" value means "follow
  * the config" leaves whatever was there instead of pinning `null` over it.
+ * Returns whether the store took the value.
  */
 export function localStorageSetJSON(key: string, val: unknown) {
-  if (val !== undefined && val !== null) {
-    localStorageSetItem(key, JSON.stringify(val))
-  }
+  return val !== undefined && val !== null
+    ? localStorageSetItem(key, JSON.stringify(val))
+    : false
 }
 
 export function localStorageGetBoolean(key: string, defaultVal: boolean) {
