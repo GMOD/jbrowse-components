@@ -13,7 +13,8 @@ import type { RpcHandles } from './RpcRegistry.ts'
 import type { RpcConfigModel } from './configSchema.ts'
 
 export interface WorkerHandle {
-  destroy(): void
+  // `reason` is what the calls in flight reject with
+  destroy(reason?: Error): void
   // fires when the worker dies, so the pool can drop and re-boot the slot;
   // drivers with no such failure mode omit it
   onError?(callback: () => void): void
@@ -214,10 +215,12 @@ class LazyWorker {
 
   destroy() {
     // terminate the underlying worker once it resolves; a worker that never
-    // booted (rejected promise) has nothing to terminate, so swallow that
+    // booted (rejected promise) has nothing to terminate, so swallow that. Its
+    // calls in flight end as aborted, as one made after the teardown does
+    // (`getWorkerPool`): nobody is left to tell of a failure.
     this.bootP
       ?.then(worker => {
-        worker.destroy()
+        worker.destroy(makeAbortError(`${this.driver.name} was destroyed`))
       })
       .catch(() => {})
     this.bootP = undefined

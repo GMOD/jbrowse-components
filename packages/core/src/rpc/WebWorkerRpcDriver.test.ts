@@ -1,3 +1,4 @@
+import { isAbortException } from '../util/aborting.ts'
 import WebWorkerRpcDriver from './WebWorkerRpcDriver.ts'
 import rpcConfigSchema from './configSchema.ts'
 
@@ -461,6 +462,19 @@ describe('WebWorkerRpcDriver boot handshake', () => {
 
     await expect(handleP).rejects.toThrow('plugin blew up')
     expect(worker.terminated).toBe(true)
+  })
+
+  test('a call in flight when the driver is destroyed ends as aborted', async () => {
+    const { worker, driver } = makeDriver()
+    const outcome = driver
+      .call('s', 'SomeMethod', { sessionId: 's' })
+      .catch((e: unknown) => e)
+    await new Promise(resolve => {
+      setTimeout(resolve, 0)
+    })
+    worker.send('ready')
+    driver.destroy()
+    expect(isAbortException(await outcome)).toBe(true)
   })
 
   test('a worker that arrives after the driver was destroyed is terminated unbooted', async () => {
