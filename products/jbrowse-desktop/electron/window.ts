@@ -267,13 +267,19 @@ export function createAuthWindow(
   win.loadURL(params.url).catch(logError)
 
   return new Promise(resolve => {
-    win.webContents.on('will-redirect', details => {
+    const finishOnRedirect = (details: {
+      url: string
+      preventDefault: () => void
+    }) => {
       if (isOAuthRedirect(details.url, params.data.redirect_uri)) {
         details.preventDefault()
         resolve(details.url)
         win.close()
       }
-    })
+    }
+    win.webContents.on('will-redirect', finishOnRedirect)
+    // a provider that returns from a script or a link sends no redirect
+    win.webContents.on('will-navigate', finishOnRedirect)
     win.on('closed', () => {
       resolve(undefined)
     })
