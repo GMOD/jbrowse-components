@@ -184,7 +184,8 @@ test('NCDN collapsed intron', () => {
 
   const element = getByTestId('sequence_panel')
 
-  // UTR
+  expect(element.textContent).toContain('...')
+  expect(getSequenceFasta(element)).not.toContain('...')
   expect(getSequenceFasta(element)).toMatchSnapshot()
 })
 

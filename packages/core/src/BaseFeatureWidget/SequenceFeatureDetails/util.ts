@@ -214,8 +214,9 @@ function formatWithCoordinateSpacing(
  * a `>`-headed file carrying either parses nowhere — the header promises a tool
  * it can be parsed and then hands it `1201   ACGTACGTAC ACGT…`. So: drop every
  * `[data-no-fasta]` node (the legend, and those labels), then strip the spacing
- * out of each sequence line. A line opening with `>` is a header and survives
- * whole, since a FASTA description is words.
+ * out of each sequence line, and write the dots of a shortened intron as Ns. A
+ * line opening with `>` is a header and survives whole, since a FASTA
+ * description is words.
  *
  * What the panel renders is still `el.textContent`, and that is what the HTML
  * rows copy — coordinates, colors and all. Selecting the panel by hand gets it
@@ -228,7 +229,11 @@ export function getSequenceFasta(el: HTMLElement) {
   }
   return (clone.textContent || '')
     .split('\n')
-    .map(line => (line.startsWith('>') ? line : line.replaceAll(/\s/g, '')))
+    .map(line =>
+      line.startsWith('>')
+        ? line
+        : line.replaceAll(/\s/g, '').replaceAll('.', 'N'),
+    )
     .join('\n')
 }
 
