@@ -8,6 +8,8 @@ import {
   getPhasedColor,
   isNoCall,
   isPhasedOrHaploid,
+  maskSpanningDeletion,
+  spanningDeletionAllele,
   splitPhasedAlleles,
 } from './getPhasedColor.ts'
 import { makePhaseSetReader } from './phaseSetReader.ts'
@@ -89,8 +91,9 @@ function styleForAllele(
 }
 
 /**
- * One genotype's style in allele-count (dosage) mode, the same at every site,
- * so `makeSiteStyler` memoizes it per genotype code for the whole fetch.
+ * One genotype's style in allele-count (dosage) mode, the same at every site
+ * numbering its spanning deletion alike, so `makeSiteStyler` memoizes it per
+ * that number and genotype code for the whole fetch.
  * Classified from the genotype, as `getAlleleColor` is.
  */
 function buildAlleleCountStyle(
@@ -273,9 +276,10 @@ export function makeSiteStyler({
   const phaseSets = makePhaseSetReader(sampleNames)
   const phaseSetStyle = makePhaseSetStyler()
   const numCodes = genotypeDict.length + 1
-  const alleleCountStyles = new Array<VariantCellStyle | null | undefined>(
-    numCodes,
-  )
+  const alleleCountStyles = new Map<
+    number,
+    (VariantCellStyle | null | undefined)[]
+  >()
   const phasedStyles = new Array<(VariantCellStyle | null)[] | undefined>(
     numCodes,
   )
@@ -283,6 +287,8 @@ export function makeSiteStyler({
   let codes: Uint32Array = new Uint32Array(0)
   let altOrder: readonly string[] = []
   let byPhaseSet = false
+  let spanning = 0
+  let siteStyles: (VariantCellStyle | null | undefined)[] = []
 
   return {
     site(
@@ -296,6 +302,11 @@ export function makeSiteStyler({
         phasedStyles[touchedCodes[t]!] = undefined
       }
       touchedCodes.length = 0
+      if (!phased) {
+        spanning = spanningDeletionAllele(feature.get('ALT'))
+        siteStyles = alleleCountStyles.get(spanning) ?? new Array(numCodes)
+        alleleCountStyles.set(spanning, siteStyles)
+      }
       // `read` is false for a feature that cannot report FORMAT ranges, which
       // paints by allele
       byPhaseSet =
@@ -311,10 +322,13 @@ export function makeSiteStyler({
         return null
       }
       if (!phased) {
-        let style = alleleCountStyles[code]
+        let style = siteStyles[code]
         if (style === undefined) {
-          style = buildAlleleCountStyle(genotypeDict[code - 1]!, drawRef)
-          alleleCountStyles[code] = style
+          style = buildAlleleCountStyle(
+            maskSpanningDeletion(genotypeDict[code - 1]!, spanning),
+            drawRef,
+          )
+          siteStyles[code] = style
         }
         return style
       }

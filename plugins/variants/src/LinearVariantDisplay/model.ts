@@ -1356,6 +1356,7 @@ export function stateModelFactory(
               sites: sitesBySpan(cellData.simplifiedFeatures),
               genotypeCodesOf: featureId =>
                 self.featureInfoById(featureId)?.genotypeCodes,
+              altOf: featureId => self.featureInfoById(featureId)?.alt,
               anchorFeatureId: featureId,
               phased: self.rowsField === 'haplotype',
             })

@@ -1033,6 +1033,32 @@ test.each([
   },
 )
 
+// allele 2 is `*` at the first site and a real alt at the second, which the
+// style memo has to tell apart
+test('a sample row paints the spanning deletion as a missing allele', () => {
+  const genotypes = { S1: '2/2', S2: '0/2', S3: '1/2', S4: './.' }
+  const site = (id: string, ALT: string[], start: number) =>
+    makeFeature({ genotypes, ALT, REF: 'A', start, end: start + 1 }, id)
+  const features = [site('v1', ['G', '*'], 50), site('v2', ['G', 'T'], 100)]
+  const cells = computeVariantCells({
+    filteredVariants: features.map(feature => ({ feature, altOrder: ['1'] })),
+    sources: Object.keys(genotypes).map(name => ({ name, sampleName: name })),
+    rowsField: 'sample',
+    showReference: true,
+    ...genotypeArgs(features),
+  })
+  const at = (site: number, row: number) => {
+    const cell = [...cells.cellFeatureIndices].findIndex(
+      (f, i) => f === site && cells.cellRowIndices[i] === row,
+    )
+    return { color: cells.cellColors[cell], dosage: cells.cellAltDosage[cell] }
+  }
+  expect([0, 1, 2, 3].map(row => at(0, row).dosage)).toEqual([0, 0, 255, 0])
+  expect(at(0, 0)).toEqual(at(0, 3))
+  expect(at(0, 1).color).toBe(getCachedABGR(REFERENCE_COLOR))
+  expect([0, 1, 2, 3].map(row => at(1, row).dosage)).toEqual([255, 128, 255, 0])
+})
+
 describe('phase-set coloring classifies from the allele, not the color', () => {
   // The PS path is the one place left that resolves a color per cell rather
   // than through a memoized style, and it used to read `isRef`/`isAlt` back off

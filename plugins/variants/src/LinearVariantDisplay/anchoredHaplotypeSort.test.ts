@@ -168,6 +168,7 @@ function makePayload(table: Record<string, Record<string, string>>) {
     genotypeDict,
     genotypeCodesOf: (featureId: string) =>
       genotypeCodesByFeatureId.get(featureId),
+    altOf: (): string[] | undefined => undefined,
   }
 }
 
@@ -201,6 +202,26 @@ describe('sortSourcesAroundVariant', () => {
       phased: false,
     })
     expect(names(sorted)).toEqual(['e', 'b', 'd', 'a', 'c'])
+  })
+
+  // allele 2 is `*` at v1 and a real alt at v2
+  test('ranks the spanning deletion as missing, at the site that has it', () => {
+    const payload = makePayload({
+      v1: { gone: '2/2', refGone: '0/2', het: '0/1', altGone: '1/2' },
+      v2: { gone: '2/2', refGone: '0/0', het: '0/0', altGone: '0/0' },
+    })
+    const sortAt = (anchorFeatureId: string) =>
+      names(
+        sortSourcesAroundVariant({
+          ...payload,
+          altOf: id => (id === 'v1' ? ['G', '*'] : ['G', 'T']),
+          sources: makeSources(['gone', 'refGone', 'het', 'altGone'], false),
+          anchorFeatureId,
+          phased: false,
+        }),
+      )
+    expect(sortAt('v1')).toEqual(['altGone', 'het', 'refGone', 'gone'])
+    expect(sortAt('v2')![0]).toBe('gone')
   })
 
   test('breaks anchor ties by the flanking genotypes', () => {

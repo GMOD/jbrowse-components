@@ -3,6 +3,8 @@ import {
   altDosageByte,
   isNoCall,
   isPhasedOrHaploid,
+  maskSpanningDeletion,
+  spanningDeletionAllele,
   splitPhasedAlleles,
 } from '../shared/getPhasedColor.ts'
 
@@ -316,6 +318,7 @@ export function sortSourcesAroundVariant({
   genotypeDict,
   sites,
   genotypeCodesOf,
+  altOf,
   anchorFeatureId,
   phased,
   maxFlank = 1000,
@@ -326,6 +329,7 @@ export function sortSourcesAroundVariant({
   // Loaded features grouped by `sitesBySpan`
   sites: string[][]
   genotypeCodesOf: (featureId: string) => Uint32Array | undefined
+  altOf: (featureId: string) => readonly string[] | undefined
   anchorFeatureId: string
   phased: boolean
   // How far out ties may be broken, in sites each side. This is a locality
@@ -353,19 +357,32 @@ export function sortSourcesAroundVariant({
       }
     }
   }
-  const { table, stride, maxValue } = buildValueTable({
-    genotypeDict,
-    phased,
-    ploidy,
-  })
+  // a sample row reads `*` as missing, as its cell paints, so a site's values
+  // follow the number it gives that allele
+  const spanningOf = (featureId: string) =>
+    phased ? 0 : spanningDeletionAllele(altOf(featureId))
+  const tables = new Map(
+    [...new Set(featureIds.map(spanningOf))].map(spanning => [
+      spanning,
+      buildValueTable({
+        genotypeDict: genotypeDict.map(genotype =>
+          maskSpanningDeletion(genotype, spanning),
+        ),
+        phased,
+        ploidy,
+      }),
+    ]),
+  )
 
   return refineRowsBySite<ProcessedSource>({
     items: sources,
-    maxValue,
+    maxValue: Math.max(...[...tables.values()].map(t => t.maxValue)),
     sites: anchorFirstRecords(sites, anchorFeatureId, maxFlank),
     // one `genotypeCodesOf` lookup per site rather than per row
     readSite: site => {
-      const codes = genotypeCodesOf(featureIds[site]!)
+      const featureId = featureIds[site]!
+      const codes = genotypeCodesOf(featureId)
+      const { table, stride } = tables.get(spanningOf(featureId))!
       return codes
         ? sourceIdx => {
             const sampleIdx = sourceSampleIdx[sourceIdx]!

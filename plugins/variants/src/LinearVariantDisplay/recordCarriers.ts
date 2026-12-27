@@ -1,5 +1,9 @@
 import { GENOTYPE_SPLITTER } from '../shared/constants.ts'
-import { isNoCall } from '../shared/getPhasedColor.ts'
+import {
+  isNoCall,
+  maskSpanningDeletion,
+  spanningDeletionAllele,
+} from '../shared/getPhasedColor.ts'
 
 import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 import type { VariantFeatureInfo } from '../shared/types.ts'
@@ -16,15 +20,16 @@ export interface RecordCarriers {
 
 // Once per interned genotype string: the ALT indices it calls (1 is ALT1),
 // undefined for a no-call, so the per-sample walk parses nothing.
-function genotypeAltIndices(dict: readonly string[]) {
-  return dict.map(genotype =>
-    isNoCall(genotype)
+function genotypeAltIndices(dict: readonly string[], spanning: number) {
+  return dict.map(call => {
+    const genotype = maskSpanningDeletion(call, spanning)
+    return isNoCall(genotype)
       ? undefined
       : genotype
           .split(GENOTYPE_SPLITTER)
           .filter(allele => allele !== '.' && allele !== '0')
-          .map(Number),
-  )
+          .map(Number)
+  })
 }
 
 function countRecord(
@@ -60,39 +65,38 @@ type CountedRecord = Pick<
  * record: a walk of every sample, which only a drawn label or a hover reads.
  * A sample calling any ALT carries a small variant; an SV only one calling a
  * structural ALT, so a small allele beside it at an un-decomposed site does
- * not. Neither counts `*`, which carries an overlapping deletion, not this
- * record. One with no called allele is a no-call, which still counts toward the
- * samples.
+ * not. `*`, an overlapping deletion's allele, is read as missing, as a sample
+ * row paints it. One with no called allele is a no-call, which still counts
+ * toward the samples.
  */
 export function recordCarrierCounter(
   cellData: Pick<CellDataResult, 'sampleNames' | 'genotypeDict'>,
   samples: readonly string[],
 ) {
-  let walk:
-    | { columns: number[]; altIndices: (number[] | undefined)[] }
-    | undefined
+  let columns: number[] | undefined
+  const altIndices = new Map<number, (number[] | undefined)[]>()
   const counted = new Map<string, RecordCarriers>()
   return (info: CountedRecord) => {
-    if (!walk) {
+    if (!columns) {
       const columnOf = new Map(cellData.sampleNames.map((name, i) => [name, i]))
-      walk = {
-        columns: samples.flatMap(name => {
-          const column = columnOf.get(name)
-          return column === undefined ? [] : [column]
-        }),
-        altIndices: genotypeAltIndices(cellData.genotypeDict),
-      }
+      columns = samples.flatMap(name => {
+        const column = columnOf.get(name)
+        return column === undefined ? [] : [column]
+      })
     }
     let carriers = counted.get(info.featureId)
     if (!carriers) {
+      const spanning = spanningDeletionAllele(info.alt)
+      const called =
+        altIndices.get(spanning) ??
+        genotypeAltIndices(cellData.genotypeDict, spanning)
+      altIndices.set(spanning, called)
       carriers = countRecord(
         info.genotypeCodes,
-        walk.columns,
-        walk.altIndices,
+        columns,
+        called,
         info.alt.map(
-          (allele, i) =>
-            allele !== '*' &&
-            (info.svType === '' || info.svAlleles[i] === true),
+          (_, i) => info.svType === '' || info.svAlleles[i] === true,
         ),
       )
       counted.set(info.featureId, carriers)

@@ -23,7 +23,7 @@ import type { CellDataResult } from '../VariantRPC/executeVariantCellData.ts'
 
 const SAMPLES = ['S0', 'S1', 'S2', 'S3']
 // S0 carries on both haplotypes, S1 on one, S2 is reference, S3 a no-call
-const DICT = ['1|1', '0|1', '0|0', '.|.', '0/2']
+const DICT = ['1|1', '0|1', '0|0', '.|.', '0/2', '2/2']
 
 function cellData(
   codes: number[],
@@ -91,12 +91,13 @@ test('any called ALT carries a record with no SV class', () => {
   expect(counted).toEqual({ carriers: 2, nonCarriers: 1, noCall: 1 })
 })
 
-// S0 calls only `*`, an overlapping deletion's allele, not this record's
-test('a sample holding only the spanning deletion does not carry', () => {
+// `*` is an overlapping deletion's allele, not this record's: S0 at `0/*`
+// calls the reference alone, and S2 at `*/*` nothing
+test('the spanning deletion counts as a missing allele', () => {
   const counted = countOf(
-    cellData([5, 2, 3, 4], '', ['T', '*'], [false, false]),
+    cellData([5, 2, 6, 4], '', ['T', '*'], [false, false]),
   )
-  expect(counted).toEqual({ carriers: 1, nonCarriers: 2, noCall: 1 })
+  expect(counted).toEqual({ carriers: 1, nonCarriers: 1, noCall: 2 })
 })
 
 // HGSV_1823 at RHD: 538 carriers, 1 non-carrier and 2,663 no-calls of 3,202

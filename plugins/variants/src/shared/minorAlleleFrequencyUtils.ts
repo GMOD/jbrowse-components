@@ -6,6 +6,7 @@ import {
   calculateAlleleCounts,
   calculateAlleleCountsFast,
 } from './alleleCounts.ts'
+import { spanningDeletionAllele } from './getPhasedColor.ts'
 import { hasProcessGenotypes } from './hasProcessGenotypes.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -89,7 +90,7 @@ export function summarizeAlleleCounts(
   alleleCounts: Record<string, number>,
   alt?: readonly unknown[],
 ): AlleleSummary {
-  const spanningDeletion = String((alt?.indexOf('*') ?? -1) + 1)
+  const spanningDeletion = String(spanningDeletionAllele(alt))
   let firstMax = 0
   let secondMax = 0
   let called = 0

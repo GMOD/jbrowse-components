@@ -48,6 +48,24 @@ export function isNoCall(genotype: string) {
   return true
 }
 
+/** The number a site's genotypes give `*`, the spanning deletion; 0 for none. */
+export function spanningDeletionAllele(alt: unknown) {
+  return Array.isArray(alt) ? alt.indexOf('*') + 1 : 0
+}
+
+/**
+ * A sample's genotype with the spanning deletion read as missing, `0/2` as
+ * `0/.`: another record deleted that copy's base, so it carries neither this
+ * site's reference nor its variant.
+ */
+export function maskSpanningDeletion(genotype: string, spanning: number) {
+  return spanning === 0
+    ? genotype
+    : genotype.replaceAll(/\d+/g, allele =>
+        +allele === spanning ? '.' : allele,
+      )
+}
+
 // The fraction of a genotype's CALLED alleles that are non-reference, as a
 // 0-255 byte: the `dosage` of `shared/cellFill.ts`. Zero gates the insertion
 // marker and above zero shades it. A `.` allele leaves the denominator, so a

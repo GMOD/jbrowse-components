@@ -89,6 +89,11 @@ by the share of its called alleles that are alternate:
 | `1/1`, `1/2`, `./1` | darkest blue: every called allele is an alternate |
 | `./.`               | no-call color                                     |
 
+A `*` in the ALT column says a deletion called in another record removed that
+copy's base. Per-sample rows read it as a missing allele: `*/*` draws in the
+no-call color, `0/*` as `0/.` and `1/*` as `1/.`. Per-haplotype rows draw it
+with the site's other alts.
+
 **Rows → Per haplotype** (`rows.field: 'haplotype'`) draws one row per
 haplotype, each cell reference or alt with no shading, so inherited haplotype
 blocks line up as the vertical bands in the trio matrix above.
