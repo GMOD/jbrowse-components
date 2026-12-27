@@ -190,3 +190,32 @@ test('can use config from a url with nonexistent share param ', async () => {
   expect(document.body.textContent).not.toContain('"Share" button')
   error.mockRestore()
 }, 20000)
+
+// once there is work in it, a refresh has to reopen that rather than the link
+test('the session a failed link fell back to takes the address once it is edited', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const userActivation = { hasBeenActive: false }
+  Object.defineProperty(navigator, 'userActivation', {
+    configurable: true,
+    value: userActivation,
+  })
+  const { findByText } = render(
+    <App search="?config=test_data/volvox/config_main_thread.json&session=share-nonexist" />,
+  )
+  await findByText('Help', {}, delay)
+  // past the time what the app writes as it opens takes to reach the history
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  expect(window.location.search).toContain('session=share-nonexist')
+
+  const session = window.JBrowseSession as unknown as {
+    id: string
+    setName: (name: string) => void
+  }
+  userActivation.hasBeenActive = true
+  session.setName('worked on')
+  await waitFor(() => {
+    expect(window.location.search).toContain(`session=local-${session.id}`)
+  }, delay)
+  Reflect.deleteProperty(navigator, 'userActivation')
+  error.mockRestore()
+}, 30000)

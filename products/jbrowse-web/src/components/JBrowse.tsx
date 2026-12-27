@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 
 import {
   App,
@@ -23,6 +23,7 @@ import FileHandleRestoreBanner from './FileHandleRestoreBanner.tsx'
 import ShareButton from './ShareButton.tsx'
 import { adminServerErrorMessage } from './adminServerError.ts'
 
+import type { WebRootModel } from '../rootModel/rootModel.ts'
 import type { WebSessionModel } from '../sessionModel/index.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -44,9 +45,10 @@ const JBrowse = observer(function JBrowse({
   const session = s as WebSessionModel
   const { id, theme, styleTheme } = session
 
-  // the link stays in the address bar while the session it fell back to is
-  // open, so a refresh tries it again
-  const [fallbackId] = useState(linkFailed ? id : undefined)
+  // the link stays in the address bar, so a refresh tries it again, until there
+  // is work in the session it fell back to or another session opens
+  const fallbackId = useRef(linkFailed ? id : undefined)
+  const undoIdx = linkFailed ? (rootModel as WebRootModel).history.undoIdx : 0
 
   // Read once and taken out of the address bar: the session moves on as the
   // reader takes the steps, so a reload could not resume the route.
@@ -59,10 +61,19 @@ const JBrowse = observer(function JBrowse({
   }, [])
 
   useEffect(() => {
-    if (id !== fallbackId) {
+    // opening a session writes to it too, so an entry in the history is the
+    // reader's work only once they have clicked or typed
+    const edited =
+      undoIdx > 0 &&
+      (!('userActivation' in navigator) || navigator.userActivation.hasBeenActive)
+    if (edited || id !== fallbackId.current) {
+      fallbackId.current = undefined
       pointUrlAtSession(id)
     }
-    // ...and this is "far enough to be called a successful boot". React runs a
+  }, [id, undoIdx])
+
+  useEffect(() => {
+    // This is "far enough to be called a successful boot". React runs a
     // parent's effects after its children's, so reaching here means the whole
     // app tree below rendered and committed without reaching the app-level
     // ErrorBoundary — the first moment that is true.
@@ -102,7 +113,7 @@ const JBrowse = observer(function JBrowse({
       window.JBrowseSession = undefined
       window.jb = undefined
     }
-  }, [id, fallbackId, pluginManager, rootModel, session])
+  }, [id, pluginManager, rootModel, session])
 
   useEffect(() => {
     rememberBootShell(theme)
