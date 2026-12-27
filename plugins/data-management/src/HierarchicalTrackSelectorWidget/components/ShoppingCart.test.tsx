@@ -3,7 +3,7 @@ import { addMultiTrackMenuItems } from '@jbrowse/core/ui/multiTrackMenuItems'
 import { getEnv } from '@jbrowse/core/util'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import ShoppingCart from './ShoppingCart.tsx'
 
@@ -24,8 +24,8 @@ const track = (trackId: string) => ({
   adapter: { type: 'FromConfigAdapter', features: [] },
 })
 
-function openCart() {
-  const session = createTestSession()
+function openCart(adminMode = false) {
+  const session = createTestSession({ adminMode })
   session.addAssemblyConf({
     name: 'volMyt1',
     sequence: {
@@ -48,7 +48,7 @@ function openCart() {
   })
   const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
   model.addToSelection(['fooC', 'barC'])
-  return { model, pluginManager: getEnv(model).pluginManager }
+  return { session, model, pluginManager: getEnv(model).pluginManager }
 }
 
 // The model used to reach a contributed row's `onClick` as an argument, which
@@ -107,4 +107,30 @@ test('a contributed row gets the selector model, nested as well as flat', async 
     { where: 'flat', selected: ['fooC', 'barC'], args: 0 },
     { where: 'nested', selected: ['fooC', 'barC'], args: 0 },
   ])
+})
+
+test('Delete tracks is offered for an admin until a hub track is selected', async () => {
+  const { session, model } = openCart(true)
+  const connection = session.addConnectionConf({
+    type: 'JB2TrackHubConnection',
+    connectionId: 'hub',
+    name: 'Hub',
+  })
+  // given tracks, so it does not fetch
+  session.makeConnection(connection, { tracks: [track('hubC')] })
+  render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <ShoppingCart model={model} />
+    </ThemeProvider>,
+  )
+  fireEvent.click(screen.getByTestId('hts-shopping-cart'))
+  await screen.findByText('Delete tracks')
+  fireEvent.click(screen.getByText('Clear selection'))
+
+  act(() => {
+    model.addToSelection(['fooC', 'hubC'])
+  })
+  fireEvent.click(screen.getByTestId('hts-shopping-cart'))
+  await screen.findByText('Clear selection')
+  expect(screen.queryByText('Delete tracks')).toBeNull()
 })

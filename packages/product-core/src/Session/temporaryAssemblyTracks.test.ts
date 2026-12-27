@@ -21,6 +21,9 @@ function actionSession(overridden = false) {
     deleteTrackConfWithUndo: () => {},
     isTrackOverride: () => overridden,
     resetTrackConfiguration: () => {},
+    trackBasesById: new Map([[HG38.trackId, HG38]]),
+    trackBaseById: (id: string) =>
+      [HG38, HUB].find(({ trackId }) => trackId === id),
   }
 }
 
@@ -34,6 +37,8 @@ const HG38 = {
   type: 'FeatureTrack',
   assemblyNames: ['hg38'],
 }
+
+const HUB = { ...HG38, trackId: 'hub-genes' }
 
 test('the contract check names the destination and the fix', () => {
   assertTrackConfOutlivesItsAssemblies(SESSION, SEGMENTS, 'jbrowse.tracks')
@@ -135,6 +140,10 @@ describe('Delete track', () => {
       disabled: true,
       disabledHelpText: expect.stringContaining('admin'),
     })
+  })
+
+  test('is not offered on a hub track, which the hub goes on listing', () => {
+    expect(deleteRow(HUB, true)).toBeUndefined()
   })
 
   test('carries no tooltip when it is offered', () => {

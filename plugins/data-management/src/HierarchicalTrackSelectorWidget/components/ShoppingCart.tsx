@@ -18,15 +18,19 @@ const ShoppingCart = observer(function ShoppingCart({
   model: HierarchicalTrackSelectorModel
 }) {
   const session = getSession(model)
-  const { selection, sessionTrackIds } = model
+  const { selection, sessionTrackIds, configAndSessionTrackConfigurations } =
+    model
   const { pluginManager } = getEnv(model)
   const items = buildMultiTrackMenuItems(pluginManager, { session, model })
+  // a hub's tracks are not among these, since its hub would go on listing one
+  const deletable = session.adminMode
+    ? new Set(configAndSessionTrackConfigurations.map(t => t.trackId))
+    : sessionTrackIds
   const canDeleteAll =
     isSessionWithDeleteTrackConf(session) &&
     selection.every(
       elt =>
-        (session.adminMode || sessionTrackIds.has(elt.trackId)) &&
-        elt.type !== 'ReferenceSequenceTrack',
+        deletable.has(elt.trackId) && elt.type !== 'ReferenceSequenceTrack',
     )
 
   return selection.length ? (

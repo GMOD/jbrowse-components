@@ -35,7 +35,6 @@ import { assertNotReaddedDifferently } from './readdedTrackConf.ts'
 import { assertTrackConfOutlivesItsAssemblies } from './temporaryAssemblyTracks.ts'
 import { baseTracks, sessionEntries, trackSources } from './trackSources.ts'
 
-import type { ConnectionTrackConfigEntry } from './Connections.ts'
 import type { ReferringNode } from './ReferenceManagement.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseAssemblyConfigModel } from '@jbrowse/core/assemblyManager'
@@ -111,15 +110,19 @@ function assembliesNotInTheCatalog(
 
 /**
  * What a deleted track left behind, for `restoreTrackConf` to put back: its
- * entry and place in the config's tracks or the session's, or the copy kept of
- * a hub track, its edits, and its entry and place in each view that showed it.
+ * entry and place in the config's tracks or the session's, its edits, and its
+ * entry and place in each view that showed it.
  */
 export interface DeletedTrack {
   configEntry?: { index: number; conf: TrackConfigEntry }
   sessionEntry?: { index: number; conf: TrackConfigEntry }
-  connectionEntry?: ConnectionTrackConfigEntry
   delta?: PlainTrackConfig
-  shownIn: { tracks: IMSTArray<IAnyType>; index: number; snapshot: unknown }[]
+  shownIn: {
+    trackId: string
+    tracks: IMSTArray<IAnyType>
+    index: number
+    snapshot: unknown
+  }[]
 }
 
 function indexedEntry(list: TrackConfigEntry[], trackId: string) {
@@ -127,27 +130,29 @@ function indexedEntry(list: TrackConfigEntry[], trackId: string) {
   return index === -1 ? undefined : { index, conf: list[index]! }
 }
 
-function viewEntries(referring: ReferringNode[]) {
+function viewEntries(trackId: string, referring: ReferringNode[]) {
   return referring.flatMap(({ node }) => {
     const tracks = getParent<IMSTArray<IAnyType>>(node)
     return isArrayType(getType(tracks))
-      ? [{ tracks, index: tracks.indexOf(node), snapshot: getSnapshot(node) }]
+      ? [
+          {
+            trackId,
+            tracks,
+            index: tracks.indexOf(node),
+            snapshot: getSnapshot(node),
+          },
+        ]
       : []
   })
 }
 
-interface TrackSnapshot {
-  configuration: unknown
-}
-
 // A view closed since has nothing to put back
-function isShownAgain({ tracks, snapshot }: DeletedTrack['shownIn'][number]) {
-  const { configuration } = snapshot as TrackSnapshot
+function isShownAgain({ tracks, trackId }: DeletedTrack['shownIn'][number]) {
   return (
     !isAlive(tracks) ||
     tracks.some(
-      (track: IAnyStateTreeNode) =>
-        getSnapshot<TrackSnapshot>(track).configuration === configuration,
+      (track: { configuration: { trackId: string } }) =>
+        track.configuration.trackId === trackId,
     )
   )
 }
@@ -990,11 +995,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
                   ? indexedEntry(self.jbrowse.tracks, trackId)
                   : undefined,
                 sessionEntry: indexedEntry(sessionEntries(self), trackId),
-                connectionEntry: isSessionWithConnections(self)
-                  ? self.connectionTrackConfigs[trackId]
-                  : undefined,
                 delta: self.trackConfigDeltas[trackId],
-                shownIn: viewEntries(self.getReferring(trackId)),
+                shownIn: viewEntries(trackId, self.getReferring(trackId)),
               }
               this.deleteTrackConf({ trackId })
               return entry
@@ -1013,8 +1015,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           self.notify(message, 'info', {
             name: 'Undo',
             onClick: () => {
-              // a hub track keeps its base through a delete, so what it lost,
-              // its edits and its places in views, is what says it is back
+              // a track a view holds itself has no base to come back, so its
+              // places in views are what says it is back
               const isBack =
                 trackIds.some(id => self.trackBasesById.has(id)) ||
                 deleted.every(
@@ -1040,14 +1042,9 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         restoreTrackConf({
           configEntry,
           sessionEntry,
-          connectionEntry,
           delta,
           shownIn,
         }: DeletedTrack) {
-          if (connectionEntry && isSessionWithConnections(self)) {
-            const { connectionId, config } = connectionEntry
-            self.setConnectionTrackConfig(config.trackId, connectionId, config)
-          }
           if (configEntry) {
             editableConfig(self).addTrackConf(
               configEntry.conf,

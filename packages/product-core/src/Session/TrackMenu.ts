@@ -37,6 +37,8 @@ interface TrackActionSession<C> {
   deleteTrackConfWithUndo: (conf: AnyTrackConfig) => void
   isTrackOverride: (trackId: string) => boolean
   resetTrackConfiguration: (trackId: string) => void
+  trackBasesById: ReadonlyMap<string, unknown>
+  trackBaseById: (trackId: string) => unknown
   /**
    * Declared here, though only the copy guard below reads it, so a session that
    * loses the list loses the guard *loudly*. `namesTemporaryAssembly` takes an
@@ -59,7 +61,8 @@ interface TrackActionSession<C> {
  * product supplies `makeCopy` (its own session-track/category rules) and
  * `canEdit`; reference sequence tracks can't be copied or deleted. A track
  * carrying session edits over its base config is offered a Reset, which
- * replaces Delete for a user who cannot delete the base.
+ * replaces Delete for a user who cannot delete the base. A hub's track has no
+ * Delete: its hub would go on listing it.
  */
 export function trackActionItems<C extends { trackId: string; name?: string }>({
   session,
@@ -76,6 +79,9 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
 }): MenuItem[] {
   const isRefSeq = config.type === 'ReferenceSequenceTrack'
   const isSessionOverride = session.isTrackOverride(config.trackId)
+  const isHubTrack =
+    !session.trackBasesById.has(config.trackId) &&
+    session.trackBaseById(config.trackId) !== undefined
   // A copy of a track drawn on an assembly this view synthesized is dead on
   // arrival: the assembly goes back when the view closes, and the copy is left
   // naming one that never existed anywhere else. Both destinations were wrong
@@ -147,7 +153,7 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
           },
         ]
       : []),
-    ...(isSessionOverride && !canEdit
+    ...(isHubTrack || (isSessionOverride && !canEdit)
       ? []
       : [
           {
