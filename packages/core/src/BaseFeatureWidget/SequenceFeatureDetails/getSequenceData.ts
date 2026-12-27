@@ -1,8 +1,7 @@
 import { revlist } from '../../util/revlist.ts'
 import { revcom } from '../../util/seqUtils.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
-import { transcribedSpans } from '../../util/transcriptGeometry.ts'
-import { transcriptCDS } from '../../util/translateTranscript.ts'
+import { codingRows, transcribedSpans } from '../../util/transcriptGeometry.ts'
 import { isCoding } from './featureTypeUtil.ts'
 import { displayStrand } from './util.ts'
 
@@ -20,8 +19,8 @@ export function filterSuccessiveElementsWithSameStartAndEndCoord(list: Feat[]) {
 }
 
 /**
- * A feature's coding blocks and the exonic ones it transcribes, both relative
- * to its start. A feature that is itself coding and holds no rows of either is
+ * A feature's coding blocks, a GTF's stop codon included, and the exonic ones it
+ * transcribes, both relative to its start. A feature that is itself coding and holds no rows of either is
  * one block of both, whatever products it is cut into: those nest and overlap.
  */
 function codingAndExonicBlocks(feature: SimpleFeatureSerialized) {
@@ -29,7 +28,16 @@ function codingAndExonicBlocks(feature: SimpleFeatureSerialized) {
   const transcript = new SimpleFeature(feature)
   const relative = (blocks: Feat[]) =>
     blocks.map(b => ({ ...b, start: b.start - start, end: b.end - start }))
-  const rows = transcriptCDS(transcript)
+  const rows = filterSuccessiveElementsWithSameStartAndEndCoord(
+    codingRows(transcript)
+      .map(row => ({
+        start: row.get('start'),
+        end: row.get('end'),
+        phase: row.get('phase') ?? 0,
+      }))
+      .filter(row => row.start < row.end)
+      .sort((a, b) => a.start - b.start),
+  )
   const cds =
     rows.length === 0 && isCoding(feature)
       ? [{ start, end, phase: transcript.get('phase') }]

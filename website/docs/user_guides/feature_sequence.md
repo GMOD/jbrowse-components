@@ -13,7 +13,7 @@ and reverse-complements it.
 For a gene or transcript, the dropdown at the top of the panel picks what to
 show:
 
-- **CDS:** the coding sequences joined
+- **CDS:** the coding sequences joined, the stop codon included
 - **Protein:** the translation of the CDS, in the genetic code a `transl_table`
   attribute on the CDS names, such as `transl_table=2` for vertebrate
   mitochondria. Without one it is the code the

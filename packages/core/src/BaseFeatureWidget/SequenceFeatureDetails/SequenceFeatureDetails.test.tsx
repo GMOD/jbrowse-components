@@ -1324,6 +1324,42 @@ test('the protein reads the genetic code off the CDS, else the assembly', () => 
   )
 })
 
+test.each([
+  ['cds', 'ATGAAAGGATAA'],
+  ['protein', 'MKG*'],
+  ['cdna', 'ccATGAAAGGATAAcccc'],
+] as const)(
+  'the %s holds the stop codon, inside the CDS as in a GFF3 or apart as in a GTF',
+  (mode, expected) => {
+    const row = (type: string, start: number, end: number) => ({
+      refName: 'chr1',
+      type,
+      start,
+      end,
+    })
+    const read = (...coding: ReturnType<typeof row>[]) => {
+      const { getByTestId, unmount } = render(
+        <SequencePanel
+          model={SequenceFeatureDetailsF().create()}
+          mode={mode}
+          sequence={{ seq: 'CCATGAAAGGATAACCCC' }}
+          feature={{
+            ...row('transcript', 0, 18),
+            uniqueId: 't1',
+            strand: 1,
+            subfeatures: [row('exon', 0, 18), ...coding],
+          }}
+        />,
+      )
+      const fasta = getSequenceFasta(getByTestId('sequence_panel'))
+      unmount()
+      return fasta.split('\n')[1]
+    }
+    expect(read(row('CDS', 2, 14))).toBe(expected)
+    expect(read(row('CDS', 2, 11), row('stop_codon', 11, 14))).toBe(expected)
+  },
+)
+
 test('the protein reads a selenocysteine transl_except as U', () => {
   expect(
     renderedProtein(
