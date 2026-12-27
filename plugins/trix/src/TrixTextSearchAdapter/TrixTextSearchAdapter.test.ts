@@ -266,3 +266,34 @@ describe('a query whose first word is on more records than one scan reads', () =
     expect(await labels('name1599 common')).toEqual(['common name1599'])
   })
 })
+
+test('a name holding a comma is found by typing it, whole or in part', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trix-'))
+  try {
+    const ix = path.join(dir, 'x.ix')
+    const ixx = path.join(dir, 'x.ixx')
+    // the lines trixLine and ixIxx make of the name
+    const record = '["ctgA%3A1..10"|"t"|"1%2C4-glucanase"],1'
+    fs.writeFileSync(ix, `1 ${record}\n4-glucanase ${record}\n`)
+    fs.writeFileSync(ixx, '')
+    const adapter = new Adapter(
+      configSchema.create({
+        type: 'TrixTextSearchAdapter',
+        ixLocation: { localPath: ix, locationType: 'LocalPathLocation' },
+        ixxLocation: { localPath: ixx, locationType: 'LocalPathLocation' },
+      }),
+    )
+    for (const queryString of ['1,', '1,4-gluc', '1,4-glucanase']) {
+      const [hit] = await adapter.searchIndex({ queryString })
+      expect(hit?.getLabel()).toBe('1,4-glucanase')
+    }
+    expect(
+      await adapter.searchIndex({
+        queryString: '1,4-glucanase',
+        searchType: 'exact',
+      }),
+    ).toHaveLength(1)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

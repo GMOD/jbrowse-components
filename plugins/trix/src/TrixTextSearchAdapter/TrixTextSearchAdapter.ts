@@ -81,10 +81,11 @@ export default class TrixTextSearchAdapter
    */
   async searchIndex(args: BaseTextSearchArgs) {
     const query = args.queryString.toLowerCase().trim()
-    // any run of whitespace separates words; splitting on a single ' ' let a
-    // double space or a tab produce an empty word that matches everything
-    const words = query.split(/\s+/)
-    const results = await this.trixJs.search(query, { signal: args.signal })
+    // whitespace and commas separate words, as they do in the index (trixLine)
+    const words = query.split(/[\s,]+/).filter(Boolean)
+    const results = await this.trixJs.search(words.join(' '), {
+      signal: args.signal,
+    })
     // the index read has landed but nothing below it has run yet; a broad
     // prefix returns thousands of records to JSON-parse, decode and snippet,
     // and the keystroke that asked for them is 50ms stale by now
