@@ -54,8 +54,12 @@ test('a declared run does not start on the rows the features alone name', async 
 })
 
 test('a declared run on a log axis waits for its domain, or for regions holding nothing', async () => {
+  const OTHER = { ...REGION, refName: 'ctgB' }
   const listed = async (type: 'linear' | 'log') => {
-    const env = createTestEnvironment({ marks: BARS, rows: 'source' })
+    const env = createTestEnvironment({ marks: BARS, rows: 'source' }, [
+      REGION,
+      OTHER,
+    ])
     env.mockRpcCall.mockImplementation((_sessionId: string, method: string) =>
       method === 'MarkGetRowSources'
         ? Promise.resolve({ field: 'source', sources: LISTED })
@@ -79,6 +83,8 @@ test('a declared run on a log axis waits for its domain, or for regions holding 
 
   const empty = await listed('log')
   empty.setRpcData(0, workerResult(empty, []), REGION)
+  expect(empty.autoClusterReady).toBe(false)
+  empty.setRpcData(1, workerResult(empty, []), OTHER)
   expect(empty.domain).toBeUndefined()
   expect(empty.autoClusterReady).toBe(true)
 })

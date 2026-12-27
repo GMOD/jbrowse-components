@@ -73,6 +73,30 @@ export function matrixScale({
 }
 
 /**
+ * Whether a clustering run can take `matrixScale` as it stands: on a log or
+ * symlog axis once the domain resolves, which lags the data until the view
+ * settles, or once the whole viewport has loaded and holds no scores.
+ */
+export function matrixScaleSettled(
+  {
+    scaleType,
+    domain,
+    viewportWithinLoadedData,
+  }: {
+    scaleType: ScaleType
+    domain: readonly [number, number] | undefined
+    viewportWithinLoadedData: boolean
+  },
+  holdsScores: () => boolean,
+) {
+  return (
+    scaleType === 'linear' ||
+    domain !== undefined ||
+    (viewportWithinLoadedData && !holdsScores())
+  )
+}
+
+/**
  * Moves each score of a clustering matrix row to where it sits up the axis, so
  * a log or symlog track clusters on the heights it draws and a deep sample's
  * peaks do not outweigh every other row's. Linear needs no pass: an affine map

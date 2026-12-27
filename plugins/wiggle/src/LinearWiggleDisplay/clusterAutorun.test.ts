@@ -95,6 +95,26 @@ describe('MultiLinearWiggleDisplay declarative runClustering', () => {
     expect(display.autoClusterReady).toBe(false)
   })
 
+  it('on a log axis waits for every region in view before finding no scores', () => {
+    const regions = ['ctgA', 'ctgB'].map(refName => ({
+      refName,
+      start: 0,
+      end: 1000,
+      assemblyName: 'volvox',
+    }))
+    const { createDisplay } = createTestEnvironment({
+      displayConfig: { encoding: { y: { scale: { type: 'log' } } } },
+      regions,
+    })
+    const { display, view } = createDisplay()
+    view.showAllRegions()
+    const ready = regions.map((region, i) => {
+      display.setRpcData(i, makeMultiWiggleData('a', 'b')[0]!, region)
+      return display.autoClusterReady
+    })
+    expect(ready).toEqual([false, true])
+  })
+
   // The declarative path has no dialog to report into, so the RPC's status
   // lands on the display, where DisplayChrome shows it as a corner chip.
   it('reports clustering progress on the display, then clears it', async () => {

@@ -64,6 +64,7 @@ import {
   sortRowsAtColumn,
 } from '@jbrowse/tree-sidebar'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
+import { matrixScaleSettled } from '@jbrowse/wiggle-core/normalize'
 import { autorun } from 'mobx'
 
 import { drawnFeatureRows } from './drawnFeatureRows.ts'
@@ -1095,23 +1096,21 @@ export function stateModelFactory(
         /**
          * #getter
          * Two or more clusterable rows once the row listing settles, and a
-         * mark to compare them on. Values on a log or symlog axis also wait
-         * for the domain the matrix places them through, which lags the data
-         * until the view settles; loaded regions holding nothing have none to
-         * wait for.
+         * mark to compare them on. Values also wait for the scale the matrix
+         * places them through.
          */
         get autoClusterReady(): boolean {
           const compare = this.rowCompare
-          const loaded = [...self.featurePayloads.values()]
           return (
             self.rowListingSettled &&
             self.shownRows.length > 1 &&
             compare !== undefined &&
             (compare.by !== 'y' ||
-              self.scaleType === 'linear' ||
-              self.domain !== undefined ||
-              (loaded.length > 0 &&
-                loaded.every(({ layers }) => layers.every(l => l.count === 0))))
+              matrixScaleSettled(self, () =>
+                [...self.featurePayloads.values()].some(({ layers }) =>
+                  layers.some(l => l.count > 0),
+                ),
+              ))
           )
         },
       }))

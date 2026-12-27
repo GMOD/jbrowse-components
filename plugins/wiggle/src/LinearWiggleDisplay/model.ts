@@ -50,6 +50,7 @@ import {
   showsRowTable,
 } from '@jbrowse/tree-sidebar'
 import { YFieldConfigMixin, makeScoreAxisMenuItem } from '@jbrowse/wiggle-core'
+import { matrixScaleSettled } from '@jbrowse/wiggle-core/normalize'
 import { isSummaryField } from '@jbrowse/wiggle-core/summaryFields'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
@@ -486,19 +487,17 @@ export default function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * `TreeSidebarMixin`'s hook. On a log or symlog axis it also waits for
-       * the domain the matrix places scores through, which lags the data
-       * until the view settles; with no scores loaded there is none to wait
-       * for.
+       * `TreeSidebarMixin`'s hook, which also waits for the scale the matrix
+       * places scores through.
        */
       get autoClusterReady(): boolean {
         return (
           self.shownRows.length > 1 &&
-          (self.scaleType === 'linear' ||
-            self.domain !== undefined ||
-            ![...self.rpcDataMap.values()].some(d =>
+          matrixScaleSettled(self, () =>
+            [...self.rpcDataMap.values()].some(d =>
               d.sources.some(source => source.numFeatures > 0),
-            ))
+            ),
+          )
         )
       },
     }))
