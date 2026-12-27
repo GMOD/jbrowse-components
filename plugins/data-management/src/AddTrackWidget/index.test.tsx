@@ -590,3 +590,11 @@ test('a picker cannot replace the identity fields', () => {
   expect(config?.type).toBe('AlignmentsTrack')
   expect(config?.name).toBe('test.bam')
 })
+
+test('a new file drops the track type picked for the last one', () => {
+  const { widget } = standardInitializer()
+  widget.setTrackData({ uri: 'a.vcf.gz', locationType: 'UriLocation' })
+  widget.setTrackType('FeatureTrack')
+  widget.setTrackData({ uri: 'a.bam', locationType: 'UriLocation' })
+  expect(widget.trackType).toBe('AlignmentsTrack')
+})

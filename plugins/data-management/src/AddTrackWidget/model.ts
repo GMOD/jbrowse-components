@@ -208,8 +208,9 @@ export default function f(pluginManager: PluginManager) {
        */
       setTrackData(obj: FileLocation) {
         self.trackData = obj
-        // Clear adapter hint when track data changes to force re-evaluation
+        // a new file is guessed afresh, whatever was picked for the last one
         self.adapterHint = undefined
+        self.altTrackType = ''
         // a samples table and a detected index belong to the file they were
         // chosen for, so a new main file drops the table, the detection's note
         // and the index it filled in
