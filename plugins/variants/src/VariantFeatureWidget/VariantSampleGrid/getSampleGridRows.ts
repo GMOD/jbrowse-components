@@ -1,4 +1,7 @@
-import { makeSimpleAltString, resolveAllele } from '../../VcfFeature/util.ts'
+import {
+  makeAlleleLabeler,
+  makeSimpleAltString,
+} from '../../VcfFeature/util.ts'
 import { GENOTYPE_SPLITTER } from '../../shared/constants.ts'
 
 import type {
@@ -20,18 +23,6 @@ function countAlleles(gt: string, label: (allele: string) => string) {
     .join(';')
 }
 
-// Labels an allele by its GT index, adding the index where another ALT of the
-// site has the same label
-function makeAlleleLabeler(REF: string, ALT: string[]) {
-  const altLabels = ALT.map((_, i) => resolveAllele(`${i + 1}`, REF, ALT))
-  return (allele: string) => {
-    const label = resolveAllele(allele, REF, ALT)
-    return altLabels.filter(l => l === label).length > 1
-      ? `${label} (ALT ${allele})`
-      : label
-  }
-}
-
 // Build one grid row from a sample's FORMAT fields. Guarantees string `GT` and
 // `genotype` (so the frequency table and genotype filter never key on
 // undefined when a sample lacks a GT call) and flattens every other FORMAT
@@ -41,8 +32,6 @@ function makeAlleleLabeler(REF: string, ALT: string[]) {
 function makeSampleGridRow(
   sample: string,
   fields: InfoFields,
-  REF: string,
-  ALT: string[],
   label: (allele: string) => string,
   useCounts: boolean,
 ): VariantSampleGridRow {
@@ -59,7 +48,7 @@ function makeSampleGridRow(
     genotype: gtStr
       ? useCounts
         ? countAlleles(gtStr, label)
-        : makeSimpleAltString(gtStr, REF, ALT)
+        : makeSimpleAltString(gtStr, label)
       : '',
   }
   for (const key in fields) {
@@ -78,7 +67,7 @@ export function getSampleGridRows(
 ): VariantSampleGridRow[] {
   const label = makeAlleleLabeler(REF, ALT)
   return Object.entries(samples).map(([sample, fields]) =>
-    makeSampleGridRow(sample, fields, REF, ALT, label, useCounts),
+    makeSampleGridRow(sample, fields, label, useCounts),
   )
 }
 

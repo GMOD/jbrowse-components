@@ -75,6 +75,9 @@ test('two ALTs of one length are counted apart', () => {
     ['A -> 16bp (ALT 1)', 3],
     ['A -> 16bp (ALT 2)', 2],
   ])
+  expect(getSampleGridRows(calls, 'A', ALT)[1]!.genotype).toBe(
+    'A -> 16bp (ALT 1)/A -> 16bp (ALT 2)',
+  )
   expect(getSampleGridRows(calls, 'A', ALT, true)[1]!.genotype).toBe(
     'A -> 16bp (ALT 1):1;A -> 16bp (ALT 2):1',
   )

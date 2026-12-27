@@ -4,6 +4,7 @@ import VcfFeature from './index.ts'
 import {
   getMinimalDesc,
   getSOTermAndDescription,
+  makeAlleleLabeler,
   makeSimpleAltString,
 } from './util.ts'
 
@@ -416,40 +417,51 @@ test('getMinimalDesc - symbolic returns alt as-is', () => {
   expect(getMinimalDesc('A', '<DEL>')).toEqual('<DEL>')
 })
 
+const altString = (genotype: string, ref: string, alt: string[]) =>
+  makeSimpleAltString(genotype, makeAlleleLabeler(ref, alt))
+
 test('makeSimpleAltString - phased heterozygous', () => {
-  expect(makeSimpleAltString('0|1', 'A', ['T'])).toEqual('ref(A)|T')
+  expect(altString('0|1', 'A', ['T'])).toEqual('ref(A)|T')
 })
 
 test('makeSimpleAltString - a reference call with no REF bases', () => {
-  expect(makeSimpleAltString('0', '', ['<DEL>'])).toEqual('ref')
+  expect(altString('0', '', ['<DEL>'])).toEqual('ref')
 })
 
 test('makeSimpleAltString - unphased ref/ref', () => {
-  expect(makeSimpleAltString('0/0', 'A', ['T'])).toEqual('ref(A)/ref(A)')
+  expect(altString('0/0', 'A', ['T'])).toEqual('ref(A)/ref(A)')
 })
 
 test('makeSimpleAltString - missing allele', () => {
-  expect(makeSimpleAltString('./1', 'A', ['T'])).toEqual('./T')
+  expect(altString('./1', 'A', ['T'])).toEqual('./T')
 })
 
 test('makeSimpleAltString - multi-allelic', () => {
-  expect(makeSimpleAltString('1/2', 'A', ['T', 'G'])).toEqual('T/G')
+  expect(altString('1/2', 'A', ['T', 'G'])).toEqual('T/G')
 })
 
 test('makeSimpleAltString - ref/alt under threshold consistently shown as bases', () => {
-  expect(makeSimpleAltString('0/1', 'ACGTACGT', ['T'])).toEqual(
+  expect(altString('0/1', 'ACGTACGT', ['T'])).toEqual(
     'ref(ACGTACGT)/ACGTACGT -> T',
   )
 })
 
 test('makeSimpleAltString - long ref shown as bp count on both sides', () => {
-  expect(makeSimpleAltString('0/1', 'ACGTACGTACGT', ['T'])).toEqual(
+  expect(altString('0/1', 'ACGTACGTACGT', ['T'])).toEqual(
     'ref(12bp)/12bp -> T',
   )
 })
 
+test('makeSimpleAltString - two ALTs of one length are told apart', () => {
+  const alt = ['CAG', 'CAA'].map(unit => `A${unit.repeat(5)}`)
+  expect(altString('0/1', 'A', alt)).toEqual('ref(A)/A -> 16bp (ALT 1)')
+  expect(altString('1/2', 'A', alt)).toEqual(
+    'A -> 16bp (ALT 1)/A -> 16bp (ALT 2)',
+  )
+})
+
 test('makeSimpleAltString - ref 10+ chars shown as bp count', () => {
-  expect(makeSimpleAltString('0/0', 'ACGTACGTAC', [])).toEqual(
+  expect(altString('0/0', 'ACGTACGTAC', [])).toEqual(
     'ref(10bp)/ref(10bp)',
   )
 })

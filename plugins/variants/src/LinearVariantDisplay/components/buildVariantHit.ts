@@ -1,6 +1,9 @@
 import { getBpDisplayStr } from '@jbrowse/core/util'
 
-import { makeSimpleAltString } from '../../VcfFeature/util.ts'
+import {
+  makeAlleleLabeler,
+  makeSimpleAltString,
+} from '../../VcfFeature/util.ts'
 import { complexPartsText } from '../../shared/complexParts.ts'
 import { decodeGenotype } from '../../shared/genotypeCodec.ts'
 import { carrierSummary } from '../recordCarriers.ts'
@@ -74,7 +77,10 @@ export function buildVariantHit({
 }): VariantTooltipFields {
   return {
     genotype,
-    alleles: makeSimpleAltString(genotype, info.ref, info.alt),
+    alleles: makeSimpleAltString(
+      genotype,
+      makeAlleleLabeler(info.ref, info.alt),
+    ),
     featureName: info.name,
     description:
       info.alt.length >= 3 ? 'multiple ALT alleles' : info.description,

@@ -214,7 +214,7 @@ export function getMinimalDesc(ref: string, alt: string) {
   return `${abbreviateAllele(ref)} -> ${abbreviateAllele(alt)}`
 }
 
-export function resolveAllele(allele: string, ref: string, alt: string[]) {
+function resolveAllele(allele: string, ref: string, alt: string[]) {
   return allele === '.'
     ? '.'
     : +allele === 0
@@ -224,13 +224,27 @@ export function resolveAllele(allele: string, ref: string, alt: string[]) {
       : getMinimalDesc(ref, alt[+allele - 1] ?? '')
 }
 
+/**
+ * Labels an allele by its GT index, adding the index where another ALT of the
+ * site has the same label, as two long ones of one length do.
+ */
+export function makeAlleleLabeler(ref: string, alt: string[]) {
+  const altLabels = alt.map((_, i) => resolveAllele(`${i + 1}`, ref, alt))
+  return (allele: string) => {
+    const label = resolveAllele(allele, ref, alt)
+    return altLabels.filter(l => l === label).length > 1
+      ? `${label} (ALT ${allele})`
+      : label
+  }
+}
+
+/** A genotype with each allele as `label` (`makeAlleleLabeler`) spells it. */
 export function makeSimpleAltString(
   genotype: string,
-  ref: string,
-  alt: string[],
+  label: (allele: string) => string,
 ) {
   return genotype
     .split(genotypeDelimRegex)
-    .map(r => resolveAllele(r, ref, alt))
+    .map(label)
     .join(genotype.includes('|') ? '|' : '/')
 }
