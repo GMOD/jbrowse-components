@@ -5,6 +5,7 @@ import {
   getContainingView,
   getSession,
 } from '@jbrowse/core/util'
+import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -61,6 +62,7 @@ import type {
   SyntenyPickWithin,
 } from './syntenyRenderingBackendTypes.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type {
   AttributeRange,
@@ -141,6 +143,27 @@ export interface FeatPos {
 // Undefined for -1 and for an index past the geometry.
 function featureIndexOf(data: SyntenyGeometry | undefined, idx: number) {
   return idx >= 0 ? data?.instanceFeatureIdx[idx] : undefined
+}
+
+// A row's fetch window, over every contig on screen. Not the row's own
+// `visibleBlocks`, which leave out a contig too thin for the row to draw: at
+// whole-genome zoom that can be every contig of a draft assembly.
+function rowFetchRegions(row: LinearGenomeViewModel) {
+  const { displayedRegions, width, bpPerPx } = row
+  return syntenyFetchRegions({
+    visibleBlocks: calculateDynamicBlocks(row, false, false).contentBlocks.map(
+      block => ({
+        refName: block.refName,
+        start: block.start,
+        end: block.end,
+        assemblyName: block.assemblyName,
+        displayedRegionIndex: block.displayedRegionIndex!,
+      }),
+    ),
+    displayedRegions,
+    width,
+    bpPerPx,
+  })
 }
 
 function featureIdOfUniqueId(
@@ -952,16 +975,17 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       /**
        * #getter
        * The query axis's (v0) fetch window, and the regions the fetch actually
-       * sends: the visible content blocks expanded by the shared pan buffer and
-       * snapped outward to a buffer-sized grid, so a pan within the buffer
-       * neither refetches nor exposes an unfetched strip. The worker emits
-       * geometry for exactly this window, so the two cannot disagree. The
-       * target axis is not scoped — the fetch is one-dimensional (query regions
-       * in, every mate out) — so its window is `targetWindowRegions`.
+       * sends: every contig on screen (`rowFetchRegions`) expanded by the
+       * shared pan buffer and snapped outward to a buffer-sized grid, so a pan
+       * within the buffer neither refetches nor exposes an unfetched strip.
+       * The worker emits geometry for exactly this window, so the two cannot
+       * disagree. The target axis is not scoped — the fetch is one-dimensional
+       * (query regions in, every mate out) — so its window is
+       * `targetWindowRegions`.
        */
       get fetchRegions() {
         const connected = this.connectedViews
-        return connected ? syntenyFetchRegions(connected.v0) : []
+        return connected ? rowFetchRegions(connected.v0) : []
       },
       /**
        * #getter
@@ -981,7 +1005,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get targetWindowRegions() {
         const connected = this.connectedViews
-        return connected ? syntenyFetchRegions(connected.v1) : []
+        return connected ? rowFetchRegions(connected.v1) : []
       },
       /**
        * #getter
