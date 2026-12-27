@@ -31,6 +31,7 @@ export {
   readStdin,
 } from './jsonInput.ts'
 export { fetchHostedConfig } from './hostedConfig.ts'
+export { isShortFileKey, liftBareFiles } from '@jbrowse/add-track-core'
 export { type HostedConfig, hostedComparative } from './hostedGenomes.ts'
 export {
   HOSTED_LIST_URL,

@@ -1,6 +1,4 @@
-import { addRelativeUris as coreAddRelativeUris } from '@jbrowse/core/util/addRelativeUris'
-
-import { addRelativeUris, fetchHostedConfig } from './hostedConfig.ts'
+import { fetchHostedConfig } from './hostedConfig.ts'
 
 const config = {
   assemblies: [
@@ -40,18 +38,6 @@ const config = {
 }
 
 const base = new URL('https://jbrowse.org/ucsc/mm39/config.json')
-
-test('stamps a config the way core does', () => {
-  const ours = structuredClone(config)
-  const core = structuredClone(config)
-  addRelativeUris(ours, base)
-  coreAddRelativeUris(core, base)
-  expect(ours).toEqual(core)
-  expect(ours.assemblies[0]!.refNameAliases).toEqual({
-    uri: 'mm39.chromAlias.txt',
-    baseUri: base.href,
-  })
-})
 
 test('a hosted config comes back stamped with its own URL', async () => {
   jest

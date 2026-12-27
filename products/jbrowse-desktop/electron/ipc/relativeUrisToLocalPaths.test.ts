@@ -92,6 +92,43 @@ test('both assembly shorthands survive with a baseUri', () => {
   })
 })
 
+// `localPath` in place of `uri` left these with no file: the expanders that
+// give each its adapter look for `uri`
+test.each([
+  ['a bare path', (file: string) => file],
+  ['{ uri }', (file: string) => ({ uri: file })],
+])('an assembly file or search index written as %s keeps its uri', (_, w) => {
+  const cfg = {
+    assemblies: [
+      { name: 'v', refNameAliases: w('a.txt'), cytobands: w('c.txt') },
+    ],
+    aggregateTextSearchAdapters: [w('trix/v.ix')],
+    tracks: [{ trackId: 't', textSearch: { adapter: w('trix/t.ix') } }],
+  }
+  relativeUrisToLocalPaths(cfg, dir)
+  const at = (uri: string) => ({ uri, baseUri: base })
+  expect(cfg).toEqual({
+    assemblies: [
+      { name: 'v', refNameAliases: at('a.txt'), cytobands: at('c.txt') },
+    ],
+    aggregateTextSearchAdapters: [at('trix/v.ix')],
+    tracks: [{ trackId: 't', textSearch: { adapter: at('trix/t.ix') } }],
+  })
+})
+
+test('a bigWigs list of paths resolves against the config, a list of urls stays', () => {
+  const type = 'MultiWiggleAdapter'
+  const cfg = {
+    local: { type, bigWigs: ['a.bw', 'https://host/b.bw'] },
+    hosted: { type, bigWigs: ['https://host/b.bw'] },
+  }
+  relativeUrisToLocalPaths(cfg, dir)
+  expect(cfg).toEqual({
+    local: { type, bigWigs: ['a.bw', 'https://host/b.bw'], baseUri: base },
+    hosted: { type, bigWigs: ['https://host/b.bw'] },
+  })
+})
+
 test('a nested index location is resolved alongside its data file', () => {
   // regression: a shorthand `uri` on the adapter must not stop recursion into
   // the nested index location

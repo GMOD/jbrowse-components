@@ -36,6 +36,11 @@ export {
   isLooseTrackConfig,
   looseIndexUri,
 } from './looseTrackConfig.ts'
+export {
+  addRelativeUris,
+  isShortFileKey,
+  liftBareFiles,
+} from './relativeUris.ts'
 export { adapterTypesToTrackTypeMap } from './trackTypes.generated.ts'
 export {
   type IndexableFormat,
