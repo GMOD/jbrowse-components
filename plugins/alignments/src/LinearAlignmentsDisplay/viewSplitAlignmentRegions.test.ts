@@ -74,6 +74,7 @@ function makeView({ contigs, aliases } = HG38) {
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
   getSession: (node: { session: unknown }) => node.session,
+  viewAssemblyNameFor: () => 'hg38',
   getNotificationSink: (node: { session: unknown }) => node.session,
   getDialogHost: (node: { session: unknown }) => node.session,
 }))

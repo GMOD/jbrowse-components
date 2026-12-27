@@ -3,6 +3,7 @@ import {
   getSession,
   notEmpty,
   pluralize,
+  viewAssemblyNameFor,
 } from '@jbrowse/core/util'
 import { gatherOverlapsInOrder } from '@jbrowse/sv-core'
 
@@ -34,7 +35,7 @@ export function viewSplitAlignmentRegionsInCurrentView({
   segments: AlignedSegment[]
 }) {
   const session = getSession(view)
-  const assemblyName = view.assemblyNames[0]
+  const assemblyName = viewAssemblyNameFor(display)
   const assembly = assemblyName
     ? session.assemblyManager.get(assemblyName)
     : undefined

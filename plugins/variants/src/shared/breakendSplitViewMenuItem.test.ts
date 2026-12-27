@@ -9,7 +9,6 @@ import type { Feature } from '@jbrowse/core/util'
 
 jest.mock('@jbrowse/sv-core', () => ({
   ...jest.requireActual('@jbrowse/sv-core'),
-  getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
   makeFindJunctionsNear: () => () => Promise.resolve([]),
@@ -28,6 +27,7 @@ jest.mock('@jbrowse/core/util', () => ({
     },
   }),
   getContainingTrack: () => ({ configuration: { trackId: 'calls' } }),
+  viewAssemblyNameFor: () => 'volvox',
 }))
 
 const clicked = new SimpleFeature({

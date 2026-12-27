@@ -1,6 +1,7 @@
 import {
   getContainingTrack,
   getSession,
+  viewAssemblyNameFor,
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -9,7 +10,6 @@ import {
   SHOW_BOTH_BREAKENDS,
   breakendLocKey,
   breakpointSplitViewId,
-  getAssemblyName,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
   makeFindJunctionsNear,
@@ -58,7 +58,7 @@ export function breakendSplitViewMenuItem(
   feature: Feature,
 ): MenuItem[] {
   const junction = self.cellData?.junctions.find(r => r.id === feature.id())
-  const assemblyName = getAssemblyName(containingLgv(self))
+  const assemblyName = viewAssemblyNameFor(self)
   const type = feature.get('type') ?? ''
   const spansBothEnds =
     isSvLaunchType(type) &&
@@ -96,7 +96,7 @@ export function breakendSplitViewMenuItem(
  */
 function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
   const view = containingLgv(self)
-  const assemblyName = getAssemblyName(view)
+  const assemblyName = viewAssemblyNameFor(self)
   if (assemblyName && isAlive(self)) {
     launchBreakpointSplitView({
       session: getSession(self),

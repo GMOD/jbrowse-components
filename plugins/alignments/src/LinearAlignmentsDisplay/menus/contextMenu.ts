@@ -6,6 +6,7 @@ import {
   adapterRefNameText,
   assembleLocString,
   getSession,
+  viewAssemblyNameFor,
 } from '@jbrowse/core/util'
 import { copyText } from '@jbrowse/core/util/copyText'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
@@ -441,7 +442,7 @@ function openSplitViewItems(
           label,
           onClick: () => {
             const view = containingLgv(self)
-            const assemblyName = view.assemblyNames[0]
+            const assemblyName = viewAssemblyNameFor(self)
             if (assemblyName) {
               launchBreakpointSplitView({
                 session: getSession(self),

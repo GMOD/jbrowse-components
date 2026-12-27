@@ -5,6 +5,7 @@ import {
   gatherOverlaps,
   getSession,
   notEmpty,
+  viewAssemblyNameFor,
 } from '@jbrowse/core/util'
 
 import { showLinkedRegionsWithUndo } from './showLinkedRegions.ts'
@@ -51,7 +52,7 @@ export function viewMateRegionInCurrentView({
   mate: MateFields
 }) {
   const session = getSession(view)
-  const assemblyName = view.assemblyNames[0]
+  const assemblyName = viewAssemblyNameFor(display)
   const assembly = assemblyName
     ? session.assemblyManager.get(assemblyName)
     : undefined
