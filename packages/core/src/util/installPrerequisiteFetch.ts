@@ -100,7 +100,8 @@ export function readFor<T>(
  *   the primary fetch declines without this answer, so nothing else would end
  *   the spinner. No loop: this read's failure never bumps the counter, and the
  *   primary fetch, whose every end does, is still declining. A read in flight
- *   is left to finish, or each bump would restart a scan of the whole file.
+ *   is left to finish, or each bump would restart a scan of the whole file; a
+ *   Retry does restart it, since it may be hung.
  * - **minimized is the gate**, and a display with a second condition of its own
  *   passes `gate` — the sample-list read waits for the LGV to be measured as
  *   well, so a full-file scan does not start ahead of the display's own first
@@ -166,22 +167,25 @@ export function installPrerequisiteFetch<TResult>(
     setError: (error?: unknown) => void
   },
 ) {
-  let reading: Record<string, unknown> | undefined
+  let reading:
+    | { adapterConfig: Record<string, unknown>; reloadCounter: number }
+    | undefined
   installFetch(self, {
     name,
     delay,
     report,
     gate: () => !self.isMinimized && gate(),
     prepare: () => {
-      const { adapterConfig } = self
+      const { adapterConfig, reloadCounter } = self
       void self.fetchGeneration
-      return reading !== undefined && isDataCurrent(reading, adapterConfig)
+      return reading?.reloadCounter === reloadCounter &&
+        isDataCurrent(reading.adapterConfig, adapterConfig)
         ? undefined
         : { adapterConfig }
     },
     fetchKey: ({ adapterConfig }) => adapterConfig,
     run: async ({ adapterConfig }, ctx) => {
-      reading = adapterConfig
+      reading = { adapterConfig, reloadCounter: self.reloadCounter }
       // an abort rather than `undefined`, which the skeleton counts as a run
       // that failed and would read the held config again for
       const checkHeld = () => {

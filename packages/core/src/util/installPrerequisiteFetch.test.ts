@@ -37,6 +37,10 @@ function makeHost() {
         self.error = undefined
         self.fetchGeneration++
       },
+      reload() {
+        self.error = undefined
+        self.reloadCounter++
+      },
       setRead(read: AdapterRead<string>) {
         self.read = read
       },
@@ -163,4 +167,21 @@ test('a read in flight is not restarted as the display fetches around it', async
   host.runs[0]!.resolve('listing')
   await flush()
   expect(readFor(host, host.read)).toBe('listing')
+})
+
+test('Retry restarts a read in flight, once', async () => {
+  const host = makeHost()
+  await flush()
+  host.reload()
+  await flush()
+  expect(host.runs).toHaveLength(2)
+  host.runs[0]!.resolve('hung')
+  await flush()
+  expect(host.read).toBeUndefined()
+  host.runs[1]!.resolve('listing')
+  await flush()
+  host.lapse()
+  await flush()
+  expect(readFor(host, host.read)).toBe('listing')
+  expect(host.runs).toHaveLength(2)
 })
