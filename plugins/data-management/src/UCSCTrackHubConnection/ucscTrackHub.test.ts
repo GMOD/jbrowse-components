@@ -555,6 +555,28 @@ bigDataUrl bbi/GCF_000001405.40_GRCh38.p14.augustus.bb
   ])
 })
 
+// the human GenArk hub's own stanza, and the id builds before the `.html` gave it
+test('generateTracks fetches a GenArk page as .html and keeps the track id', () => {
+  const [track] = generateTracks({
+    trackDb: new TrackDbFile(`track gap
+longLabel AGP gap
+shortLabel Gap (AGP defined)
+visibility hide
+color 0,0,0
+bigDataUrl bbi/GCF_000001405.40_GRCh38.p14.gap.bb
+type bigBed 4
+group map
+html html/GCF_000001405.40_GRCh38.p14.gap
+`),
+    trackDbLoc: uri('https://x.org/hub/hub.txt'),
+    assemblyName: 'GCF_000001405.40',
+  })
+  expect(track!.metadata.ucsc.html).toContain(
+    'href="https://x.org/hub/html/GCF_000001405.40_GRCh38.p14.gap.html"',
+  )
+  expect(track!.trackId).toBe('ucsc-trackhub--546580791')
+})
+
 test('generateTracks aggregates on a label field the composite states', () => {
   const [track] = generateTracks({
     trackDb: new TrackDbFile(`track gencode

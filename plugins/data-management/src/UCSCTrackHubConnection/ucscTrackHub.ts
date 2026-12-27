@@ -5,7 +5,7 @@ import {
   generateUnknownTrackConf,
 } from '@jbrowse/core/util/tracks'
 
-import { htmlLink, hubBaseUrl, makeLoc } from './util.ts'
+import { htmlLink, htmlPage, hubBaseUrl, makeLoc } from './util.ts'
 
 import type { HubLocation } from './util.ts'
 import type { RaStanza, TrackDbFile } from '@gmod/ucsc-hub'
@@ -113,6 +113,7 @@ export function generateTracks({
             ? { html: htmlLink(track.data.html, trackDbBaseUrl) }
             : {}),
         },
+        html: track.data.html,
         subGroups: subGroupMetadata(settings),
         category,
         ...makeTrackConfig({
@@ -123,9 +124,10 @@ export function generateTracks({
         }),
       }
     })
-    .map(({ metadata, subGroups, ...r }) => {
-      // hashed with the stanza spread across metadata, as earlier builds
-      // stored it, so a hub track keeps the id saved sessions know it by
+    .map(({ metadata, html, subGroups, ...r }) => {
+      // hashed with the stanza spread across metadata and its page as the hub
+      // names it, as earlier builds stored them, so a hub track keeps the id
+      // links and saved sessions know it by
       const { textSearch: _, ...unsearched } = {
         textSearch: undefined,
         metadata,
@@ -136,7 +138,13 @@ export function generateTracks({
         // the stanza nests under `ucsc`, as genomes.jbrowse.org's configs
         // carry it, and its subgroups (cell line, antibody, view) are the
         // keys the track table groups and filters by
-        metadata: { ...subGroups, ucsc: metadata },
+        metadata: {
+          ...subGroups,
+          ucsc: {
+            ...metadata,
+            ...(html ? { html: htmlLink(htmlPage(html), trackDbBaseUrl) } : {}),
+          },
+        },
         trackId: `ucsc-trackhub-${objectHash(unsearched)}`,
         assemblyNames: [assemblyName],
       }

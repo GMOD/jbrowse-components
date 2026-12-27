@@ -1,6 +1,6 @@
 import { createElementId } from '@jbrowse/core/util/types/mst'
 
-import { htmlLink, makeLocFromUri } from './util.ts'
+import { htmlLink, htmlPage, makeLocFromUri } from './util.ts'
 
 import type { RaStanza } from '@gmod/ucsc-hub'
 
@@ -36,7 +36,7 @@ export function generateAssembly(
       metadata: {
         ...data,
         ...(data.htmlPath
-          ? { htmlPath: htmlLink(data.htmlPath, baseUri) }
+          ? { htmlPath: htmlLink(htmlPage(data.htmlPath), baseUri) }
           : {}),
       },
       trackId: `${name}-${createElementId()}`,
