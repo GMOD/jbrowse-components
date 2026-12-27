@@ -1,4 +1,5 @@
 import { isGeneRowType } from '../../../util/featureTypes.ts'
+import { isCDS } from '../../../util/transcriptGeometry.ts'
 import {
   coreFeatureFields,
   formatAttributeValue,
@@ -81,7 +82,7 @@ function formatAttributes(
 // https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md
 function computeCdsPhases(subfeatures: Feature[], strand?: number) {
   const cds = subfeatures
-    .filter(f => f.get('type') === 'CDS')
+    .filter(isCDS)
     .sort((a, b) =>
       strand === -1
         ? b.get('start') - a.get('start')
@@ -194,7 +195,7 @@ export function formatMultiLevelFeat({
 
   // fill in CDS phase when missing; feature.get('phase') still wins per-feature
   const childPhases = subfeatures?.some(
-    f => f.get('type') === 'CDS' && f.get('phase') === undefined,
+    f => isCDS(f) && f.get('phase') === undefined,
   )
     ? computeCdsPhases(subfeatures, feature.get('strand'))
     : undefined

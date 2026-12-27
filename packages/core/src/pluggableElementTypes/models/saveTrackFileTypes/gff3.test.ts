@@ -322,6 +322,27 @@ describe('GFF3 export', () => {
     expect(cdsLines[1]).toContain('\t2\tID=cds2')
   })
 
+  it('computes missing phase for a CDS spelled in lowercase', () => {
+    const f = createFeature({
+      id: 'mrna1',
+      refName: 'chr1',
+      start: 0,
+      end: 300,
+      strand: 1,
+      type: 'mRNA',
+      subfeatures: [
+        { id: 'cds1', start: 0, end: 100, type: 'cds' },
+        { id: 'cds2', start: 200, end: 300, type: 'cds' },
+      ],
+    })
+    const phases = stringifyGFF3({ ...noCircular, features: [f] })
+      .split('\n')
+      .map(line => line.split('\t'))
+      .filter(cols => cols[2] === 'cds')
+      .map(cols => cols[7])
+    expect(phases).toEqual(['0', '2'])
+  })
+
   it('computes missing CDS phase in translation order (- strand)', () => {
     const f = createFeature({
       id: 'mrna1',
