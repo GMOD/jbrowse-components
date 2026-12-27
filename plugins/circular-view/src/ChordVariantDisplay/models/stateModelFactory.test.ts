@@ -618,3 +618,27 @@ test('going back to the drawn regions after a refused fetch draws them again', a
   expect(display.features).toHaveLength(1)
   expect(estimates()).toBe(3)
 }, 20000)
+
+// Manta and DRAGEN place the two halves apart by the homology at the junction
+test('a breakend pair whose halves disagree by a few bases draws one chord', async () => {
+  const half = (
+    name: string,
+    refName: string,
+    start: number,
+    alt: string,
+    mateId: string,
+  ) => ({
+    uniqueId: name,
+    name,
+    refName,
+    start,
+    end: start + 1,
+    ALT: [alt],
+    INFO: { MATEID: [mateId] },
+  })
+  const { display } = await setup(undefined, [
+    half('b1', 'ctgA', 5000, 'G]ctgB:6004]', 'b0'),
+    half('b0', 'ctgB', 6000, 'G]ctgA:5004]', 'b1'),
+  ])
+  expect(display.chordLanes.features.map(f => f.id())).toEqual(['sv1', 'b1'])
+}, 20000)

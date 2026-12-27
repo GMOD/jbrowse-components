@@ -21,6 +21,7 @@ import {
   derivedColorScale,
   everyRowPaints,
 } from '@jbrowse/core/util/legendCandidates'
+import { mateIdOf } from '@jbrowse/core/util/svAlt'
 import ColorWritesMixin, {
   solidColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
@@ -37,6 +38,7 @@ import {
 import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { types } from '@jbrowse/mobx-state-tree'
+import { junctionKeys } from '@jbrowse/sv-core'
 
 import { axisX } from '../../CircularView/slices.ts'
 import {
@@ -60,6 +62,7 @@ import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { Feature } from '@jbrowse/core/util'
 import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { PairableRecord } from '@jbrowse/sv-core'
 
 /**
  * #stateModel ChordVariantDisplay
@@ -177,6 +180,7 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
           placed: new Uint8Array(n),
           junction: new Array<string>(n),
         }
+        const placed: (PairableRecord & { index: number })[] = []
         features.forEach((feature, i) => {
           const end = getEndpoint(feature)
           const ownEnd = self.placeEnd(undefined, feature.get('refName'))
@@ -190,16 +194,23 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
             feet.xGaps[i] = start.gaps
             feet.x2Gaps[i] = endBlock.gaps
             // by refName, not slice: an elided slice holds many contigs
-            // a <DEL> and a <DUP> at the same two loci share this key and draw
-            // as one chord, left so until real data hits it
-            feet.junction[i] = chordJunctionKey(
-              ownEnd.refName,
-              end.ownPosition,
-              farEnd.refName,
-              end.position,
-            )
+            placed.push({
+              index: i,
+              name: feature.get('name'),
+              mateId: mateIdOf(feature),
+              own: { refName: ownEnd.refName, pos: end.ownPosition },
+              mate: { refName: farEnd.refName, pos: end.position },
+            })
           }
         })
+        // a <DEL> and a <DUP> at the same two loci share this key and draw as
+        // one chord, left so until real data hits it
+        const keys = junctionKeys(placed, ({ own, mate }) =>
+          chordJunctionKey(own.refName, own.pos, mate.refName, mate.pos),
+        )
+        for (const [k, { index }] of placed.entries()) {
+          feet.junction[index] = keys[k]!
+        }
         return feet
       },
       /**

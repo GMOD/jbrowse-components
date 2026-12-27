@@ -1,4 +1,4 @@
-import { breakendLocKey } from '@jbrowse/sv-core'
+import { breakendLocKey, junctionKeys } from '@jbrowse/sv-core'
 
 import type { JunctionEnd, JunctionRecord } from '@jbrowse/core/util/svAlt'
 
@@ -20,11 +20,15 @@ function endKeys({ own, mate }: JunctionRecord) {
  * A record written once, or whose mate record its display hides, is a chunk
  * of one, and the overlay draws it to its mate position all the same.
  */
-export function getVariantJunctions(records: Iterable<JunctionRecord>) {
-  const byJunction = new Map<string, JunctionRecord[]>()
-  for (const record of records) {
+export function getVariantJunctions(junctionRecords: Iterable<JunctionRecord>) {
+  const records = [...junctionRecords]
+  const keys = junctionKeys(records, record => {
     const { own, mate } = endKeys(record)
-    const key = [own, mate].sort().join('\t')
+    return [own, mate].sort().join('\t')
+  })
+  const byJunction = new Map<string, JunctionRecord[]>()
+  for (const [i, record] of records.entries()) {
+    const key = keys[i]!
     const bucket = byJunction.get(key)
     if (bucket) {
       bucket.push(record)
@@ -33,8 +37,12 @@ export function getVariantJunctions(records: Iterable<JunctionRecord>) {
     }
   }
   return [...byJunction.values()].map(([first, ...rest]) => {
+    const { mateId } = first!
     const { mate } = endKeys(first!)
-    const atMate = rest.find(r => endKeys(r).own === mate)
+    const atMate = rest.find(
+      r =>
+        (mateId !== undefined && r.name === mateId) || endKeys(r).own === mate,
+    )
     return atMate ? [first!, atMate] : [first!]
   })
 }

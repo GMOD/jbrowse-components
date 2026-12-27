@@ -1,3 +1,4 @@
+import { junctionKeys } from './junctionKeys.ts'
 import { mergeStopsWithin } from './navToMultiLevelBreak.ts'
 
 import type { Junction } from './walkBreakendChain.ts'
@@ -11,21 +12,25 @@ export interface SvEvent {
   junctions: Junction[]
 }
 
-function junctionKey(j: Junction) {
-  const ends =
-    j.mateId === undefined
-      ? [`${j.refName}:${j.pos}`, `${j.mateRefName}:${j.matePos}`]
-      : [`${j.id}`, j.mateId]
-  return ends.sort((a, b) => a.localeCompare(b)).join('|')
-}
-
 /**
  * One junction per mate pair. A BND callset writes each junction twice, once
  * from either end, and GRIDSS gives the two records one `EVENT`: counting
  * records would make every breakpoint there a two-member event.
  */
 export function distinctJunctions(junctions: Junction[]) {
-  return [...new Map(junctions.map(j => [junctionKey(j), j])).values()]
+  const keys = junctionKeys(
+    junctions.map(j => ({
+      name: j.id,
+      mateId: j.mateId,
+      own: { refName: j.refName, pos: j.pos },
+      mate: { refName: j.mateRefName, pos: j.matePos },
+    })),
+    ({ own, mate }) =>
+      [`${own.refName}:${own.pos}`, `${mate.refName}:${mate.pos}`]
+        .sort()
+        .join('|'),
+  )
+  return [...new Map(junctions.map((j, i) => [keys[i], j])).values()]
 }
 
 /**

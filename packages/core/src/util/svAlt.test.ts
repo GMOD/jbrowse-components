@@ -390,6 +390,11 @@ describe('junctionRecordOf', () => {
       })
     }
   })
+  test('names the record at the other end by its MATEID', () => {
+    expect(
+      junctionRecordOf(vcf(['N[chr2:2000['], { MATEID: ['b2'] }))?.mateId,
+    ).toBe('b2')
+  })
   test('is undefined for a record with one end', () => {
     expect(junctionRecordOf(vcf(['T']))).toBeUndefined()
     expect(junctionRecordOf(vcf(['<INS>'], { SVLEN: [500] }))).toBeUndefined()

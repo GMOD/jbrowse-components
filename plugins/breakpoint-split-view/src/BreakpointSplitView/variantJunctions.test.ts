@@ -87,6 +87,22 @@ describe('getVariantJunctions', () => {
     expect(result[0]).toHaveLength(2)
   })
 
+  test('a pair whose halves disagree by their homology is one junction', () => {
+    const paired = (record: Feature, name: string, mateId: string) => ({
+      ...junctionRecordOf(record)!,
+      name,
+      mateId,
+    })
+    const near = fakeBnd('n', 'chr2', 82_711_538, 'chr20', 38_430_138)
+    const far = fakeBnd('f', 'chr20', 38_430_134, 'chr2', 82_711_542)
+    expect(
+      getVariantJunctions([
+        paired(near, 'b1', 'b0'),
+        paired(far, 'b0', 'b1'),
+      ]).map(junction => junction.map(r => r.id)),
+    ).toEqual([['n', 'f']])
+  })
+
   test('two BNDs sharing the same MatePosition are not merged', () => {
     // E and F both point to chr2:200, but are not mates of each other
     const E = fakeBnd('e', 'chr5', 0, 'chr2', 200)

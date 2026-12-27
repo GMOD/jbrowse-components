@@ -486,6 +486,16 @@ export function mayNameOtherEnd(mate: unknown, alts: unknown) {
 
 /**
  * #api
+ * The VCF ID of the record at a breakend's other end, its `MATEID`.
+ */
+export function mateIdOf(feature: Feature) {
+  const info = feature.get('INFO') as { MATEID?: unknown[] } | undefined
+  const mateId = info?.MATEID?.[0]
+  return typeof mateId === 'string' ? mateId : undefined
+}
+
+/**
+ * #api
  * The record's `JunctionRecord`, or undefined where it names no other end.
  * Tests the fields `junctionEnds` reads a junction from before parsing any:
  * a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
@@ -499,12 +509,14 @@ export function junctionRecordOf(feature: Feature): JunctionRecord | undefined {
     return undefined
   }
   const name = feature.get('name')
+  const mateId = mateIdOf(feature)
   return {
     id: feature.id(),
     refName: feature.get('refName'),
     start: feature.get('start'),
     end: feature.get('end'),
     ...(name === undefined ? {} : { name }),
+    ...(mateId === undefined ? {} : { mateId }),
     ...ends,
   }
 }

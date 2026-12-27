@@ -1,4 +1,5 @@
 import { unwrapFeature } from '@jbrowse/core/util/simpleFeature'
+import { mateIdOf } from '@jbrowse/core/util/svAlt'
 
 import { junctionEnds, junctionFlipsPanel, toCanonicalRefName } from './util.ts'
 
@@ -74,7 +75,7 @@ export function junctionFromFeature(
     return undefined
   }
   const info = feature.get('INFO') as Record<string, unknown> | undefined
-  const mateId = (info?.MATEID as string[] | undefined)?.[0]
+  const mateId = mateIdOf(feature)
   const assemblyIds = [
     ...((info?.BEID as string[] | undefined) ?? []),
     ...((info?.ASMID as string[] | undefined) ?? []),

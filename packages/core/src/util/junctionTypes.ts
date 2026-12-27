@@ -25,6 +25,8 @@ export interface JunctionRecord {
   start: number
   end: number
   name?: string
+  /** the VCF ID of the record at the other end (`MATEID`) */
+  mateId?: string
   own: JunctionEnd
   mate: JunctionEnd
 }
