@@ -488,7 +488,7 @@ export function aggregateGtfFeatures({
   }
 
   for (const [key, group] of groups) {
-    for (const [i, { start, end, items }] of overlappingRuns(group).entries()) {
+    for (const { start, end, items } of overlappingRuns(group)) {
       if (doesIntersect2(start, end, regionStart, regionEnd)) {
         const geneLine = items.find(f => f.type === 'gene')
         const subfeatures = items.filter(f => f.type !== 'gene')
@@ -505,8 +505,9 @@ export function aggregateGtfFeatures({
           end,
           refName,
           // off the key rather than a transcript, since the first transcript
-          // shifts with whatever the fetch window pulled in
-          uniqueId: `${refName}-gene-${key}${i > 0 ? `-${start}` : ''}`,
+          // shifts with whatever the fetch window pulled in, and off the start,
+          // since a window may hold any of the copies sharing the key
+          uniqueId: `${refName}-gene-${key}-${start}`,
         })
       }
     }

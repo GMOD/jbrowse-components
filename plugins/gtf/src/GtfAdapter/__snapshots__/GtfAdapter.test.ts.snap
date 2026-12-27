@@ -23,7 +23,7 @@ exports[`GtfAdapter on a GENCODE excerpt aggregates a gene from its transcript a
         "gene_type": "protein_coding",
         "level": "2",
         "name": "ENST00000269305.4",
-        "parentId": "chr17-gene-ENSG00000141510.11",
+        "parentId": "chr17-gene-ENSG00000141510.11-7571719",
         "phase": undefined,
         "refName": "chr17",
         "score": undefined,
@@ -308,7 +308,7 @@ exports[`GtfAdapter on a GENCODE excerpt aggregates a gene from its transcript a
       },
     ],
     "type": "gene",
-    "uniqueId": "chr17-gene-ENSG00000141510.11",
+    "uniqueId": "chr17-gene-ENSG00000141510.11-7571719",
   },
 ]
 `;
@@ -329,7 +329,7 @@ exports[`can instantiate new GtfAdapter and check for demo data 1`] = `
         "gene_source": "ensembl",
         "gene_version": "1",
         "name": "ENSVPAT00000000407",
-        "parentId": "GeneScaffold_1-gene-ENSVPAG00000000407",
+        "parentId": "GeneScaffold_1-gene-ENSVPAG00000000407-107688",
         "phase": undefined,
         "refName": "GeneScaffold_1",
         "score": undefined,
@@ -491,7 +491,7 @@ exports[`can instantiate new GtfAdapter and check for demo data 1`] = `
       },
     ],
     "type": "gene",
-    "uniqueId": "GeneScaffold_1-gene-ENSVPAG00000000407",
+    "uniqueId": "GeneScaffold_1-gene-ENSVPAG00000000407-107688",
   },
 ]
 `;

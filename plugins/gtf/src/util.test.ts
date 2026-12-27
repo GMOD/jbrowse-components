@@ -485,6 +485,17 @@ test('copies of one gene_id at separate loci are separate genes', () => {
   expect(new Set(out.map(f => f.uniqueId)).size).toBe(2)
 })
 
+test('a copy keeps its id in a window holding that copy alone', () => {
+  // clicking one refetches its own span from a tabix file and finds it by id
+  const copies = [1000, 3000].map(
+    start =>
+      `chr1\trefGene\ttranscript\t${start}\t${start + 400}\t.\t+\t.\tgene_id "MIR1"; transcript_id "NR_${start}";`,
+  )
+  expect(copies.flatMap(line => genes([line])).map(f => f.uniqueId)).toEqual(
+    genes(copies).map(f => f.uniqueId),
+  )
+})
+
 test('a gene takes the attributes of its gene line', () => {
   const [gene, ...rest] = genes([
     'chr1\tHAVANA\tgene\t100\t400\t.\t+\t.\tgene_id "G1"; gene_type "lncRNA"; gene_name "ABC";',
