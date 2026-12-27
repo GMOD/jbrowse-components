@@ -150,11 +150,15 @@ function walkLocationObjects(
 }
 
 // Whether structuredClone (and the worker postMessage boundary) can carry this
-// value. Functions and Errors cannot; ownArgs passes them through by reference
-// rather than recursing, and a genuine one leaking through surfaces at the
-// worker postMessage boundary in production.
+// value. Functions, Errors and AbortSignals cannot; ownArgs passes them through
+// by reference rather than recursing, and a genuine one leaking through surfaces
+// at the worker postMessage boundary in production.
 function isCloneable(thing: unknown) {
-  return !(typeof thing === 'function') && !(thing instanceof Error)
+  return !(
+    typeof thing === 'function' ||
+    thing instanceof Error ||
+    thing instanceof AbortSignal
+  )
 }
 
 // Values that structuredClone handles natively and that must pass through
@@ -181,15 +185,15 @@ function isStructuredClonePassthrough(thing: object): boolean {
 // in via readConfObject.
 //
 // **`structuredClone` is not the simplification it looks like, and the reason is
-// production rather than the test realm.** These args still carry the
-// `statusCallback`: `BaseRpcDriver.call` strips it from serialization's OUTPUT,
-// deliberately and with its own comment saying so, because resolving a refName
-// map downloads an index and that download has to have somewhere to report. A
-// function is not cloneable, so a real structuredClone would throw
-// DataCloneError on every call a display makes.
+// production rather than the test realm.** These args still carry the `signal`
+// and `statusCallback`: `BaseRpcDriver.call` strips them from serialization's
+// OUTPUT, deliberately and with its own comment saying so, because resolving a
+// refName map downloads an index, which the two stop and report. Neither is
+// cloneable, so a real structuredClone would throw DataCloneError on every call
+// a display makes.
 //
-// So: non-cloneable leaves (functions, Errors) and structured-clone natives
-// (typed arrays, Blobs...) pass through by reference
+// So: non-cloneable leaves (functions, Errors, AbortSignals) and
+// structured-clone natives (typed arrays, Blobs...) pass through by reference
 // unchanged. A genuinely non-cloneable value that leaked in by mistake is still
 // caught — at the worker postMessage boundary, which is a real structuredClone.
 function ownArgs(

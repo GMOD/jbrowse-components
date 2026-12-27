@@ -1,4 +1,8 @@
+import { waitFor } from '@testing-library/react'
+
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
+import { ABANDONED_SETUP_GRACE_MS } from '../util/cachedSetup.ts'
+import { Assembly } from './assembly.ts'
 import { loadRefNameMap } from './loadRefNameMap.ts'
 
 import type { RefNameMapAssembly } from './loadRefNameMap.ts'
@@ -231,4 +235,81 @@ test('compares lengths under the assembly names the aliases resolve to', async (
     { refName: 'chr1', fileLength: 1500, assemblyLength: 1000 },
     { refName: 'chr2', fileLength: 1500, assemblyLength: 1000 },
   ])
+})
+
+// #2221: one load serves every track on a file, so one of them closing must
+// not fail the others
+test('a shared load outlives a caller that aborts, reports to the ones left, and stops with the last', async () => {
+  const loads: {
+    signal: AbortSignal
+    statusCallback: (status: string) => void
+    answer: (contigs: { refNames: string[]; lengths: number[] }) => void
+  }[] = []
+  const call = (
+    _sessionId: string,
+    _method: string,
+    handles: Pick<(typeof loads)[number], 'signal' | 'statusCallback'>,
+  ) =>
+    new Promise((resolve, reject) => {
+      loads.push({ ...handles, answer: resolve })
+      handles.signal.addEventListener('abort', () => {
+        reject(new DOMException('aborted', 'AbortError'))
+      })
+    })
+  const assembly = Object.assign(
+    new Assembly({} as never, {} as never, { rpcManager: { call } } as never),
+    {
+      getConf: () => 'hg38',
+      loadingP: Promise.resolve(),
+      refNameAliases: { chr1: 'chr1' },
+      lowerCaseRefNameAliases: {},
+      hasName: (name: string) => name === 'hg38',
+    },
+  )
+  const track = (config = adapterConfig) => {
+    const controller = new AbortController()
+    const heard: unknown[] = []
+    return {
+      heard,
+      close: () => {
+        controller.abort()
+      },
+      names: assembly
+        .getRefNamesForAdapter(config, {
+          sessionId: 'sesh',
+          signal: controller.signal,
+          statusCallback: status => heard.push(status),
+        })
+        .then(
+          ({ refNameMap }) => refNameMap,
+          (e: unknown) => `${e}`,
+        ),
+    }
+  }
+  const pastGrace = () =>
+    new Promise(resolve => {
+      setTimeout(resolve, ABANDONED_SETUP_GRACE_MS + 50)
+    })
+
+  const closed = track()
+  const open = track()
+  await waitFor(() => {
+    expect(loads).toHaveLength(1)
+  })
+  closed.close()
+  await pastGrace()
+  loads[0]!.statusCallback('Downloading index')
+  loads[0]!.answer({ refNames: ['chr1'], lengths: [] })
+  expect(await closed.names).toContain('AbortError')
+  expect(await open.names).toEqual({ chr1: 'chr1' })
+  expect(open.heard).toContain('Downloading index')
+  expect(closed.heard).not.toContain('Downloading index')
+
+  const only = track({ ...adapterConfig, bamLocation: { uri: 'y.bam' } })
+  await waitFor(() => {
+    expect(loads).toHaveLength(2)
+  })
+  only.close()
+  await pastGrace()
+  expect(loads[1]!.signal.aborted).toBe(true)
 })

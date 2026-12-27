@@ -7,20 +7,22 @@ import type { RpcHandles } from './RpcRegistry.ts'
 
 // `serializeArguments` is where the refName map is resolved, and resolving one
 // downloads the adapter's index — for an in-memory adapter, the whole file. So
-// the status handle has to still be on `args` at that point, and must not be on
-// what reaches the worker, which is cloned and rejects functions.
+// both handles have to still be on `args` at that point, and must not be on what
+// reaches the worker, which is cloned and rejects functions.
 //
 // Both halves are one line in `BaseRpcDriver.call` and the tidy that breaks them
-// looks like a simplification: destructuring the callback off before the call
+// looks like a simplification: destructuring the handles off before the call
 // instead of off its result. That reads identically and silences every index
-// download in the app, with nothing failing.
+// download in the app, and leaves none stoppable, with nothing failing.
 
 class RecordingMethod extends RpcMethodType {
   name = 'RecordingMethod'
   seenDuringSerialize: unknown
+  signalDuringSerialize: unknown
 
   override async serializeArguments(args: Record<string, unknown>) {
     this.seenDuringSerialize = args.statusCallback
+    this.signalDuringSerialize = args.signal
     return super.serializeArguments(args)
   }
 
@@ -67,6 +69,14 @@ test('serializeArguments can see statusCallback', async () => {
   // The refName map resolution inside serialization reports through this. If it
   // is undefined here, every "Downloading index" goes nowhere.
   expect(method.seenDuringSerialize).toBe(statusCallback)
+})
+
+test('serializeArguments can see the signal, which stays out of the payload', async () => {
+  const { method, driver } = setup()
+  const { signal } = new AbortController()
+  await driver.call('sess', 'RecordingMethod', { adapterConfig: {}, signal })
+  expect(method.signalDuringSerialize).toBe(signal)
+  expect(driver.transported).not.toHaveProperty('signal')
 })
 
 test('statusCallback does not reach the transport payload', async () => {

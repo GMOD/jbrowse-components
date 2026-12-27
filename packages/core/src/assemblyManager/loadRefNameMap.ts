@@ -62,21 +62,17 @@ export async function loadRefNameMap(
       adapterConfig,
       assemblyName: adapterSpelling(assembly, adapterConfig),
       haplotypes: options.haplotypes,
-      // signal intentionally not passed, fixes issues like #2221.
-      // alternative fix #2540 was proposed but non-working currently
-      signal: undefined,
-      // Forwarded rather than dropped (unlike signal above), because the
-      // adapter's index download happens here during refname mapping
-      // (getContigs or getRefNames -> setup) and this is the only place its "Downloading
-      // index" progress can surface. For an in-memory adapter it is not an
-      // index but the whole file, parsed to answer `getRefNames`.
+      // The load's own, which `getRefNamesForAdapter` aborts only once every
+      // caller sharing it has: one caller's here failed the rest (#2221).
+      signal: options.signal,
+      // The adapter's index download happens here during refname mapping
+      // (getContigs or getRefNames -> setup) and this is the only place its
+      // "Downloading index" progress can surface. For an in-memory adapter it
+      // is not an index but the whole file, parsed to answer `getRefNames`.
       //
-      // This was latent for a while, and what revived it is one line elsewhere
-      // that is easy to undo by tidying: `BaseRpcDriver.call` strips
-      // `statusCallback` off the *result* of `serializeArguments` rather than
-      // off the args going in. Strip it going in and the rename pass — which
-      // runs inside serialization — is handed undefined for every RPC there is,
-      // which is what it was.
+      // Both handles arrive only because `BaseRpcDriver.call` strips them off
+      // the *result* of `serializeArguments` rather than off the args going in:
+      // the rename pass runs inside serialization.
       statusCallback: options.statusCallback,
     }),
   )

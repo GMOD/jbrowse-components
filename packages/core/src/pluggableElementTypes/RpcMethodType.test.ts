@@ -160,10 +160,10 @@ test('augmentLocationObject still walks when only file handles are present', asy
 
 // Owning the arg tree must not throw on a function, and this is the test that
 // says swapping in `structuredClone` is not available: the args reaching
-// serialization still carry the `statusCallback` (BaseRpcDriver strips it from
-// the output, not the input, so the refName-map download can report progress),
-// and a real structuredClone throws DataCloneError on a function. It passes
-// through by reference; a value that is non-cloneable by mistake is still caught
+// serialization still carry the `signal` and `statusCallback` (BaseRpcDriver
+// strips them from the output, not the input, so the refName-map download can
+// stop and report), and a real structuredClone throws DataCloneError on both.
+// They pass through by reference; a value that is non-cloneable by mistake is still caught
 // at the worker postMessage boundary.
 test('augmentLocationObject tolerates non-cloneable args (functions) while owning the tree', async () => {
   const mockFile = new File(['x'], 'a.bam')
@@ -180,6 +180,7 @@ test('augmentLocationObject tolerates non-cloneable args (functions) while ownin
         },
       },
       theme: { breakpoints: { up: themeFn } },
+      signal: new AbortController().signal,
     }
 
     const result = await mockRpc.serializeArguments(args)
@@ -197,6 +198,7 @@ test('augmentLocationObject tolerates non-cloneable args (functions) while ownin
     // worker postMessage boundary; here we just verify owning doesn't throw)
     const theme = result.theme as { breakpoints: { up: unknown } }
     expect(theme.breakpoints.up).toBe(themeFn)
+    expect(result.signal).toBe(args.signal)
     // input args untouched (config snapshots are read-only)
     expect(
       (

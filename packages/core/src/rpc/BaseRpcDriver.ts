@@ -80,13 +80,12 @@ export default abstract class BaseRpcDriver {
     // postMessage throws on anything that isn't cloneable, surfacing bad data
     // at the boundary instead of silently dropping it.
     //
-    // The callback is stripped on the way OUT rather than on the way in, so
-    // `serializeArguments` can see it. That is not cosmetic: serialization is
+    // Both are stripped on the way OUT rather than on the way in, so
+    // `serializeArguments` can see them. That is not cosmetic: serialization is
     // where the refName map is resolved, and resolving one downloads the
     // adapter's index (and for an in-memory adapter, the whole file).
-    // Destructuring the callback off first left that download with nothing to
-    // report through — `loadRefNameMap` forwards a `statusCallback` for exactly
-    // this and, for every RPC, was handed undefined.
+    // Destructured off first, that download had nothing to report through and
+    // nothing to stop it, though `loadRefNameMap` forwards both.
     //
     // Serialization is the one long await here, and it is wrapped rather than
     // fenced by hand-placed checks so the check on the FAR side comes with the
@@ -95,16 +94,19 @@ export default abstract class BaseRpcDriver {
     // serialization used to go unseen and the worker ground the fetch to
     // completion. Callers already treat an abort as the ordinary outcome of a
     // superseded fetch.
-    const { signal, ...rest } = args
+    const { signal, statusCallback } = args
     checkAbortSignal(signal)
-    const { statusCallback: _outOfBand, ...serializedArgs } =
-      await withAbortCheck(signal, () => rpcMethod.serializeArguments(rest))
+    const {
+      signal: _signal,
+      statusCallback: _statusCallback,
+      ...serializedArgs
+    } = await withAbortCheck(signal, () => rpcMethod.serializeArguments(args))
 
     const result = await this.transport(
       sessionId,
       rpcMethod,
       { ...serializedArgs, sessionId: this.claimFor(sessionId) },
-      { statusCallback: rest.statusCallback, signal },
+      { statusCallback, signal },
     )
 
     return rpcMethod.deserializeReturn(result, args)

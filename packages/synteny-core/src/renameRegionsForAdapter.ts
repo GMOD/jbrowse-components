@@ -2,6 +2,7 @@ import { renameComparativeRegions } from '@jbrowse/core/util'
 
 import { regionsInAdapterNamespace } from './regionsInAdapterNamespace.ts'
 
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { AssemblyManager, Region } from '@jbrowse/core/util'
 
 /**
@@ -16,21 +17,28 @@ import type { AssemblyManager, Region } from '@jbrowse/core/util'
  * the worker reads feature refNames straight back against the (already
  * adapter-space) index. Returns the renamed regions directly, unlike the
  * lower-level renameComparativeRegions which returns the whole args object.
+ *
+ * The first call for a file downloads its index, or a plain PAF whole, which is
+ * what the handles stop and report.
  */
 export async function renameRegionsForAdapter({
   assemblyManager,
   sessionId,
   adapterConfig,
   regions,
+  signal,
+  statusCallback,
 }: {
   assemblyManager: AssemblyManager
   sessionId: string
   adapterConfig: Record<string, unknown>
   regions: Region[]
-}): Promise<Region[]> {
+} & RpcHandles): Promise<Region[]> {
   const { regions: renamed } = await renameComparativeRegions(assemblyManager, {
     sessionId,
     adapterConfig,
+    signal,
+    statusCallback,
     regions: regionsInAdapterNamespace(regions, {
       adapterConfig,
       assemblyManager,

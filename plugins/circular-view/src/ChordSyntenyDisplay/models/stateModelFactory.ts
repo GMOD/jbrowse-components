@@ -653,6 +653,8 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
               sessionId,
               adapterConfig,
               regions: anchorRegions(regions),
+              signal: ctx.signal,
+              statusCallback: ctx.statusCallback,
             })
             // One fetch per assembly, since a CoreGetFeatures request is
             // about one genome; dedupeRibbons folds an alignment a file writes

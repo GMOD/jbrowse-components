@@ -140,6 +140,8 @@ export function installComparativeFetchAutorun<TArgs, TResult>(
             sessionId,
             adapterConfig,
             regions,
+            signal: ctx.signal,
+            statusCallback: ctx.statusCallback,
           }),
       })
     },

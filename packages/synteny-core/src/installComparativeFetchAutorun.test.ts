@@ -22,6 +22,7 @@ import { comparativeDisplayPhase } from './comparativeReadiness.ts'
 import { installComparativeFetchAutorun } from './installComparativeFetchAutorun.ts'
 
 import type { ComparativeFetchContext } from './installComparativeFetchAutorun.ts'
+import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 const DELAY = 10
@@ -686,4 +687,29 @@ test('going back to the committed key after a failure refetches it', async () =>
   expect(display.error).toBeUndefined()
   expect(display.dataCurrent).toBe(true)
   spy.mockRestore()
+})
+
+// the rename ahead of the first request downloads a plain PAF whole
+test('Cancel stops the refName load the rename waits on', async () => {
+  let loadSignal: AbortSignal | undefined
+  const { display } = await setup({
+    run: async (_args, ctx) => {
+      Object.assign(ctx.assemblyManager, {
+        requireAssembly: async () => ({
+          getRefNamesForAdapter: (_conf: unknown, opts: RpcHandles) => {
+            loadSignal = opts.signal
+            return new Promise(() => {})
+          },
+        }),
+      })
+      await ctx.rename([
+        { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 100 },
+      ])
+      return 'r1'
+    },
+  })
+  await settle()
+  expect(loadSignal?.aborted).toBe(false)
+  display.cancelFetchByUser()
+  expect(loadSignal?.aborted).toBe(true)
 })

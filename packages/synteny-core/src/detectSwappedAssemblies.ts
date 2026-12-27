@@ -92,6 +92,7 @@ export function detectDisplayAssembliesSwapped(
   self: SwapCheckHost,
   topAssembly: string | undefined,
   bottomAssembly: string | undefined,
+  signal?: AbortSignal,
 ) {
   const { assemblyManager, rpcManager } = getSession(self)
   const sessionId = getRpcSessionId(self)
@@ -101,16 +102,16 @@ export function detectDisplayAssembliesSwapped(
     bottomAssembly,
     getAdapterRefNames: name => {
       const assembly = assemblyManager.get(name)
-      // No handles. On a whole-file PAF, `getRefNames` awaits the same
+      // No status: on a whole-file PAF, `getRefNames` awaits the same
       // `cachedSetup` parse the band fetch is already narrating, so a report
-      // here would be a second label for one download. Having no signal, this
-      // call pins that parse until it lands, even if every band fetch aborts.
+      // here would be a second label for one download.
       // eslint-disable-next-line no-restricted-syntax
       return rpcManager.call(sessionId, 'CoreGetRefNames', {
         adapterConfig,
         assemblyName: assembly
           ? adapterSpelling(assembly, adapterConfig)
           : name,
+        signal,
       })
     },
     getAssemblyRefNames: name => assemblyManager.get(name)?.refNames,
@@ -137,12 +138,16 @@ export function detectDisplayAssembliesSwapped(
  * throws out of an unawaited promise. Both are invisible until a user closes a
  * view mid-load.
  *
- * The epoch is currency, which `isAlive` is not: the body re-runs on its own
+ * The signal is currency, which `isAlive` is not: the body re-runs on its own
  * tracked reads, so two checks can be in flight and the slower one would win.
- * Nothing clears a wrong verdict — this check reads no `reloadCounter`.
+ * Closing the display or canceling its load aborts it too, or it would hold
+ * open the file's download. Nothing clears a wrong verdict — this check reads no `reloadCounter`.
  */
 export function installAssemblySwapCheck(
-  self: SwapCheckHost & { setAssembliesSwapped: (arg: boolean) => void },
+  self: SwapCheckHost & {
+    fetchCanceled: boolean
+    setAssembliesSwapped: (arg: boolean) => void
+  },
   {
     name,
     axisAssemblies,
@@ -152,7 +157,10 @@ export function installAssemblySwapCheck(
     axisAssemblies: () => [string | undefined, string | undefined] | undefined
   },
 ) {
-  let issued = 0
+  let current: AbortController | undefined
+  addDisposer(self, () => {
+    current?.abort()
+  })
   addDisposer(
     self,
     autorun(
@@ -161,12 +169,18 @@ export function installAssemblySwapCheck(
           return
         }
         const axes = axisAssemblies()
-        if (!axes) {
+        current?.abort()
+        if (!axes || self.fetchCanceled) {
           return
         }
-        const mine = ++issued
-        const swapped = await detectDisplayAssembliesSwapped(self, ...axes)
-        if (mine === issued && isAlive(self)) {
+        current = new AbortController()
+        const { signal } = current
+        const swapped = await detectDisplayAssembliesSwapped(
+          self,
+          ...axes,
+          signal,
+        )
+        if (!signal.aborted && isAlive(self)) {
           self.setAssembliesSwapped(swapped)
         }
       },

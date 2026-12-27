@@ -10,6 +10,7 @@ import {
 
 import { readConfObject } from '../configuration/index.ts'
 import { withLogin } from '../rpc/withLogin.ts'
+import { cachedSetup } from '../util/cachedSetup.ts'
 import {
   createStatusFanOut,
   createStatusWindow,
@@ -101,10 +102,11 @@ export interface BasicRegion {
   assemblyName: string
 }
 
-export interface PromiseCache<T> {
-  get(key: string): Promise<T> | undefined
-  set(key: string, value: Promise<T>): unknown
-  delete(key: string): unknown
+type RefNameLoad = (options: BaseOptions) => Promise<LoadedRefNames>
+
+interface RefNameLoads {
+  get(key: string): RefNameLoad | undefined
+  set(key: string, value: RefNameLoad): unknown
 }
 
 /**
@@ -133,13 +135,12 @@ export class Assembly {
    * #volatile
    */
   loadingP: Promise<void> | undefined = undefined
-  // promise cache for refName maps, one per assembly because each map resolves
-  // an adapter's contigs against THIS assembly's aliases: a cache shared by
-  // all assemblies would return the wrong map when the same adapter
-  // config is queried under two assemblies (e.g. comparative views).
-  // Loads are never aborted, so memoizing the promise (keyed by adapter
-  // config) is enough to dedupe concurrent calls.
-  adapterLoads: PromiseCache<LoadedRefNames> = new QuickLRU({ maxSize: 1000 })
+  // shared loads of refName maps, keyed by adapter config, one cache per
+  // assembly because each map resolves an adapter's contigs against THIS
+  // assembly's aliases: a cache shared by all assemblies would return the wrong
+  // map when the same adapter config is queried under two assemblies (e.g.
+  // comparative views).
+  adapterLoads: RefNameLoads = new QuickLRU({ maxSize: 1000 })
 
   /**
    * #volatile
@@ -825,19 +826,9 @@ export class Assembly {
    * get Map of `canonical-name -> adapter-specific-name`, memoized per
    * adapter config so concurrent callers share one load
    *
-   * The load reports progress (the adapter's index download, or for an
-   * in-memory adapter the whole file) through the `statusCallback` of
-   * whichever caller started it. The other callers get no progress
-   * updates. The callers sharing an entry are almost always the N
-   * displayed regions of one display, so their callbacks all write into
-   * that display's aggregated status bar, where the first caller already
-   * reports for the rest. A listener set per key, with registration and
-   * deregistration on settle, would add progress only for a second display
-   * on the same file and for a first caller torn down mid-load. The latter
-   * is a no-op because the display guards its callbacks with `isAlive`.
-   *
-   * If per-caller progress is ever needed, the assembly should hold the
-   * in-flight status as observable state that consumers read.
+   * The load (the adapter's index download, or for an in-memory adapter the
+   * whole file) is a `cachedSetup`: it reports to every caller waiting on it,
+   * stops once they have all aborted, and is dropped where it fails.
    */
   getRefNameMapForAdapter = async (
     adapterConf: AdapterConf,
@@ -864,19 +855,15 @@ export class Assembly {
       throw new Error('sessionId is required')
     }
     const key = refNameMapKey(adapterConf, options)
-    let entry = this.adapterLoads.get(key)
-    if (!entry) {
-      // evict on failure so a later call can retry
-      entry = loadRefNameMap(this, adapterConf, {
-        ...options,
-        sessionId,
-      }).catch((e: unknown) => {
-        this.adapterLoads.delete(key)
-        throw e
+    let load = this.adapterLoads.get(key)
+    if (!load) {
+      load = cachedSetup({
+        setup: opts =>
+          loadRefNameMap(this, adapterConf, { sessionId, ...opts }),
       })
-      this.adapterLoads.set(key, entry)
+      this.adapterLoads.set(key, load)
     }
-    return entry
+    return load(options)
   }
 
   /**
