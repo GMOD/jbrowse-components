@@ -28,6 +28,12 @@ function groupLabelBoxWidth(text: string, fontFamily: string | undefined) {
   )
 }
 
+// A name stands at the content's left edge, where the y axis ends: past the
+// view's own edge when it is scrolled before the genome's start.
+function groupLabelLeft(view: { offsetPx: number }) {
+  return Math.max(-view.offsetPx, 0) + GROUP_LABEL_INSET_X
+}
+
 type LabelledSection = Pick<
   GroupChipSection,
   'key' | 'label' | 'top' | 'height'
@@ -39,7 +45,7 @@ type LabelledSection = Pick<
  */
 export function groupLabelBoxExtents(
   sections: readonly LabelledSection[],
-  left: number,
+  view: { offsetPx: number },
   canvasHeight: number,
   fontFamily: string | undefined,
 ) {
@@ -51,8 +57,7 @@ export function groupLabelBoxExtents(
       : [
           {
             right:
-              left +
-              GROUP_LABEL_INSET_X +
+              groupLabelLeft(view) +
               groupLabelBoxWidth(groupSectionLabel(section.label), fontFamily),
             top: chipTop + 1,
             bottom: chipTop + 1 + GROUP_LABEL_HEIGHT,
@@ -121,12 +126,12 @@ export default function GroupLabelBox({
 // eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
 export function GroupLabelBoxes({
   sections,
-  left,
+  view,
   width,
   canvasHeight,
 }: {
   sections: readonly LabelledSection[]
-  left: number
+  view: { offsetPx: number }
   width: number
   canvasHeight: number
 }) {
@@ -153,7 +158,7 @@ export function GroupLabelBoxes({
         return chipTop === undefined ? null : (
           <GroupLabelBox
             key={sectionKey(section.key)}
-            x={left + GROUP_LABEL_INSET_X}
+            x={groupLabelLeft(view)}
             y={chipTop + 1}
             text={groupSectionLabel(section.label)}
           />

@@ -82,9 +82,6 @@ function AlignmentsSvgBody({
   const palette = usePalette()
   const fontFamily = useExportFontFamily()
   const { renderSections } = model
-  // anchors the left-edge scale bars / group labels to the content; non-zero
-  // only when scrolled before the genome start
-  const contentLeft = Math.max(-view.offsetPx, 0)
 
   // The export honors the display's Y scroll, exactly as the canvas and MAF
   // exports do. The pileup scrolls virtually — the surface is only ever the
@@ -130,7 +127,7 @@ function AlignmentsSvgBody({
         sections.map(sec => sec.junctionFeeds),
         groupLabelBoxExtents(
           groupLabelSections,
-          contentLeft,
+          view,
           scroll.canvasHeight,
           fontFamily,
         ),
@@ -172,7 +169,7 @@ function AlignmentsSvgBody({
       {groupLabelSections.length > 0 ? (
         <GroupLabelBoxes
           sections={groupLabelSections}
-          left={contentLeft}
+          view={view}
           width={canvasWidth}
           canvasHeight={scroll.canvasHeight}
         />
@@ -190,7 +187,7 @@ function AlignmentsSvgBody({
       </SvgClipRect>
       <text
         data-testid="pileup-cut-caption"
-        x={contentLeft + 4}
+        x={Math.max(-view.offsetPx, 0) + 4}
         y={height - (CUT_CAPTION_LINE_PX - CUT_CAPTION_FONT_SIZE)}
         fontSize={CUT_CAPTION_FONT_SIZE}
         {...getFillProps(palette.text.secondary)}

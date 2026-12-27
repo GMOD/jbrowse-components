@@ -82,7 +82,7 @@ export async function renderSvg(
 }
 
 function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
-  const { model, canvasWidth, overlays, opts, renderBlocks } = props
+  const { model, view, canvasWidth, overlays, opts, renderBlocks } = props
   const { plotBox } = model
   const plotGeometry = { ...plotBox, yTop: exportedY(model, plotBox.yTop) }
   const { yTop, plotHeight } = plotGeometry
@@ -115,7 +115,7 @@ function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
                 top: section.firstRow * rowHeight,
                 height: section.rowCount * rowHeight,
               }))}
-              left={0}
+              view={view}
               width={canvasWidth}
               canvasHeight={plotHeight}
             />

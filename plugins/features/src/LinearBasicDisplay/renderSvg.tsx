@@ -63,9 +63,6 @@ function FeaturesSvgBody({
   const palette = usePalette()
   const fontFamily = useExportFontFamily()
   const visibleBlocks = view.visibleBlocks
-  // Anchors the chips to the content edge; non-zero only when scrolled
-  // before the genome start.
-  const contentLeft = Math.max(-view.offsetPx, 0)
   const renderPeptidesFlag = shouldRenderPeptideText(view.bpPerPx)
   // The screen's render state, scroll included, so a scrolled track exports
   // what is on screen.
@@ -150,7 +147,7 @@ function FeaturesSvgBody({
             ...section,
             top: section.top - scrollY,
           }))}
-          left={contentLeft}
+          view={view}
           width={canvasWidth}
           canvasHeight={height}
         />

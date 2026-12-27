@@ -84,7 +84,7 @@ function VariantSvgBody({
             {model.recordsGroupSections.length > 0 ? (
               <GroupLabelBoxes
                 sections={recordsSectionsInBand(model)}
-                left={0}
+                view={view}
                 width={canvasWidth}
                 canvasHeight={recordsHeight}
               />

@@ -4,6 +4,7 @@ import { render } from '@testing-library/react'
 import GroupLabelBox, { GroupLabelBoxes } from './GroupLabelBox.tsx'
 import {
   GROUP_LABEL_FONT_SIZE,
+  GROUP_LABEL_INSET_X,
   GROUP_LABEL_PADDING_X,
 } from './groupLabelStyle.ts'
 
@@ -34,7 +35,7 @@ test('every name box draws over every rule, a too-short section keeping its rule
           top: i * 5,
           height: 5,
         }))}
-        left={0}
+        view={{ offsetPx: 0 }}
         width={100}
         canvasHeight={100}
       />
@@ -43,4 +44,24 @@ test('every name box draws over every rule, a too-short section keeping its rule
   expect(
     [...container.querySelector('svg')!.children].map(el => el.tagName),
   ).toEqual(['line', 'line', 'g'])
+})
+
+// The exported axis ends at the genome's start, so a name at the view's own
+// edge landed on its numbers.
+test('a view scrolled before the genome start names its sections at the start', () => {
+  const nameLeft = (offsetPx: number) => {
+    const { container } = render(
+      <svg>
+        <GroupLabelBoxes
+          sections={[{ key: 'a', label: 'a', top: 0, height: 50 }]}
+          view={{ offsetPx }}
+          width={500}
+          canvasHeight={50}
+        />
+      </svg>,
+    )
+    return Number(container.querySelector('rect')!.getAttribute('x'))
+  }
+  expect(nameLeft(-120)).toBe(120 + GROUP_LABEL_INSET_X)
+  expect(nameLeft(300)).toBe(GROUP_LABEL_INSET_X)
 })
