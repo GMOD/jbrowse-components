@@ -67,10 +67,9 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | <span id="volatile-hoveredtreenode">**hoveredTreeNode**</span><br><code>HoveredTreeNode &#124; undefined</code> |  |
 | <span id="volatile-treecanvas">**treeCanvas**</span><br><code>HTMLCanvasElement &#124; null</code> |  |
 | <span id="volatile-mouseovercanvas">**mouseoverCanvas**</span><br><code>HTMLCanvasElement &#124; null</code> |  |
-| <span id="volatile-detailsrotation">**detailsRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> | the feature fetch a click on a lane track mark starts, which a second click supersedes |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>24 inherited volatiles from 8 models</summary>
+<summary>25 inherited volatiles from 8 models</summary>
 
 From [ContextMenuMixin](../contextmenumixin): <span id="volatile-contextmenuinfo">[`contextMenuInfo`](../contextmenumixin#volatile-contextmenuinfo)</span>
 
@@ -80,7 +79,7 @@ From [LegendMixin](../legendmixin): <span id="volatile-dismissedlegendsections">
 
 From [KeyedFetchMixin](../keyedfetchmixin): <span id="volatile-loadedfetchkey">[`loadedFetchKey`](../keyedfetchmixin#volatile-loadedfetchkey)</span>
 
-From [FetchMixin](../fetchmixin): <span id="volatile-activesignal">[`activeSignal`](../fetchmixin#volatile-activesignal)</span>, <span id="volatile-fetchgeneration">[`fetchGeneration`](../fetchmixin#volatile-fetchgeneration)</span>, <span id="volatile-reloadcounter">[`reloadCounter`](../fetchmixin#volatile-reloadcounter)</span>, <span id="volatile-statuswindow">[`statusWindow`](../fetchmixin#volatile-statuswindow)</span>, <span id="volatile-error">[`error`](../fetchmixin#volatile-error)</span>, <span id="volatile-statusmessage">[`statusMessage`](../fetchmixin#volatile-statusmessage)</span>, <span id="volatile-statusprogress">[`statusProgress`](../fetchmixin#volatile-statusprogress)</span>, <span id="volatile-fetchcanceled">[`fetchCanceled`](../fetchmixin#volatile-fetchcanceled)</span>, <span id="volatile-fetchrotation">[`fetchRotation`](../fetchmixin#volatile-fetchrotation)</span>
+From [FetchMixin](../fetchmixin): <span id="volatile-activesignal">[`activeSignal`](../fetchmixin#volatile-activesignal)</span>, <span id="volatile-fetchgeneration">[`fetchGeneration`](../fetchmixin#volatile-fetchgeneration)</span>, <span id="volatile-reloadcounter">[`reloadCounter`](../fetchmixin#volatile-reloadcounter)</span>, <span id="volatile-statuswindow">[`statusWindow`](../fetchmixin#volatile-statuswindow)</span>, <span id="volatile-error">[`error`](../fetchmixin#volatile-error)</span>, <span id="volatile-statusmessage">[`statusMessage`](../fetchmixin#volatile-statusmessage)</span>, <span id="volatile-statusprogress">[`statusProgress`](../fetchmixin#volatile-statusprogress)</span>, <span id="volatile-fetchcanceled">[`fetchCanceled`](../fetchmixin#volatile-fetchcanceled)</span>, <span id="volatile-fetchrotation">[`fetchRotation`](../fetchmixin#volatile-fetchrotation)</span>, <span id="volatile-clickrotation">[`clickRotation`](../fetchmixin#volatile-clickrotation)</span>
 
 From [RenderLifecycleMixin](../renderlifecyclemixin): <span id="volatile-canvasdrawn">[`canvasDrawn`](../renderlifecyclemixin#volatile-canvasdrawn)</span>, <span id="volatile-paintcount">[`paintCount`](../renderlifecyclemixin#volatile-paintcount)</span>, <span id="volatile-currentrenderingbackend">[`currentRenderingBackend`](../renderlifecyclemixin#volatile-currentrenderingbackend)</span>, <span id="volatile-rendertick">[`renderTick`](../renderlifecyclemixin#volatile-rendertick)</span>, <span id="volatile-rendererror">[`renderError`](../renderlifecyclemixin#volatile-rendererror)</span>, <span id="volatile-offscreen">[`offScreen`](../renderlifecyclemixin#volatile-offscreen)</span>
 
@@ -210,7 +209,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanespastcapacity">**lanesPastCapacity**</span><br><code>number</code> | the lanes an empty `rows.kept` leaves out past `laneCapacity` |
 | <span id="getter-lanescrowded">**lanesCrowded**</span><br><code>boolean</code> | whether an empty `rows.kept` leaves lanes out, where a mate lane fetches no gene track its config does not name and draws no gene names |
 | <span id="getter-laneuniverse">**laneUniverse**</span><br><code>LaneChoice[]</code> | the anchor is never a lane, and a lane past `laneCapacity` is offered unticked |
-| <span id="getter-livenotices">**liveNotices**</span><br><code>string[]</code> | where the anchor's `rows.spans` stretch is on no displayed region, which leaves every spanned row undrawn |
+| <span id="getter-anchorspannotices">**anchorSpanNotices**</span><br><code>string[]</code> | where the anchor's `rows.spans` stretch is on no displayed region, which leaves every spanned row undrawn |
 | <span id="getter-anchorrow">**anchorRow**</span><br><code>number</code> | the anchor's row in the stack: first, or among copy lanes after the lanes `placedLanes` lists before its assembly (`anchorRowOf`) |
 | <span id="getter-laneorder">**laneOrder**</span><br><code>string[]</code> | every lane in the order it stacks, the anchor's included |
 | <span id="getter-sortablelanes">**sortableLanes**</span><br><code>string[]</code> | the lanes `rows.sort` places, in stack order, the anchor's among copy lanes. A lane the window places nothing of stacks at the foot whatever the sort says |
@@ -291,6 +290,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanefetcherrors">**laneFetchErrors**</span><br><code>ReadonlyMap&lt;string, unknown&gt;</code> | the error each lane's gene, group or lane track fetch failed with, by lane |
 | <span id="getter-failedgutters">**failedGutters**</span><br><code>{ y: number; error: unknown; }[]</code> | the centre, in stack px, of each gutter whose lane pair failed to load, with the error |
 | <span id="getter-unheldgutters">**unheldGutters**</span><br><code>{ y: number; labels: string[]; }[]</code> | the centre, in stack px, of each gutter left empty because a lane's genome is not in the session and no plugin described it, with those lanes' labels |
+| <span id="getter-livenotices">**liveNotices**</span><br><code>string[]</code> | an anchor span off the displayed regions, and a `ribbons.filter` field no record carries, once every lane pair that could carry it has landed |
 | <span id="getter-ribbongeometry">**ribbonGeometry**</span><br><code>RibbonGeometry</code> | in the stack's own px |
 | <span id="getter-ribbonink">**ribbonInk**</span><br><code>{ colors: Set&lt;number&gt;; mismatches: boolean; }</code> | the ribbon colors the settled window shows, which the key lists |
 | <span id="getter-tickgeometry">**tickGeometry**</span><br><code>TickGeometry</code> |  |

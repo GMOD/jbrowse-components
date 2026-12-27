@@ -42,7 +42,7 @@ Adds `sessionAssemblies` (admin-aware, persisted-with-session assemblies) and
 | --- | --- |
 | <span id="action-addsessionassembly">**addSessionAssembly**</span><br><code>(conf: AnyConfiguration) =&gt; <a href="../../config/baseassembly">BaseAssemblyConfig</a></code> |  |
 | <span id="action-addassembly">**addAssembly**</span><br><code>(conf: AnyConfiguration) =&gt; void</code> |  |
-| <span id="action-removeassembly">**removeAssembly**</span><br><code>(name: string) =&gt; void</code> |  |
+| <span id="action-removeassembly">**removeAssembly**</span><br><code>(name: string) =&gt; void</code> | Its sequence track is hidden first: the track's config is the assembly's, so one left open would throw wherever it is read. One from the config goes as an undoable step, since the history snapshots the session alone. |
 | <span id="action-removesessionassembly">**removeSessionAssembly**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-addtemporaryassembly">**addTemporaryAssembly**</span><br><code>(conf: AnyConfiguration) =&gt; <a href="../../config/baseassembly">BaseAssemblyConfig</a></code> | used for read vs ref type assemblies. |
 | <span id="action-removetemporaryassembly">**removeTemporaryAssembly**</span><br><code>(name: string) =&gt; void</code> |  |

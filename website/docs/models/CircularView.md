@@ -157,6 +157,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-ringdisplays">**ringDisplays**</span><br><code>RingDisplay[]</code> | the displays drawn as rings, in track order |
 | <span id="getter-chorddisplays">**chordDisplays**</span><br><code>ChordLayerDisplay[]</code> | the displays drawing across the circle, in track order |
 | <span id="getter-chordsyntenydisplays">**chordSyntenyDisplays**</span><br><code>ChordSyntenyDisplaySelf[]</code> | the ribbon displays of `syntenyTracks()`; a chromosome reorder reads its alignments from these |
+| <span id="getter-trackwarnings">**trackWarnings**</span><br><code>TrackWarning[]</code> | each ribbon track's warnings, under its name |
 | <span id="getter-candiagonalize">**canDiagonalize**</span><br><code>boolean</code> | whether a reorder applies: a ribbon track, and exactly two genomes (ADR-121) |
 | <span id="getter-paintingdisplay">**paintingDisplay**</span><br><code>ChordSyntenyDisplaySelf &#124; undefined</code> | the first ribbon display that paints an ideogram, if any |
 | <span id="getter-paintedassemblyname">**paintedAssemblyName**</span><br><code>string &#124; undefined</code> | the genome whose ideogram a ribbon track paints by what aligns to it from the first, rather than in the colors of its chromosomes |

@@ -328,6 +328,7 @@ export default [
   '@jbrowse/core/util/fetchContext',
   '@jbrowse/core/util/fetchHub',
   '@jbrowse/core/util/fetchPhases',
+  '@jbrowse/core/util/fetchSeq',
   '@jbrowse/core/util/fieldCensus',
   '@jbrowse/core/util/fieldPredicate',
   '@jbrowse/core/util/fieldPredicateType',

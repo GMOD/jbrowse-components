@@ -38,7 +38,7 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="volatile-coarsetier">**coarseTier**</span><br><code>ObservableMap&lt;number, P&gt;</code> | The coarse payload by `displayedRegionIndex`, over the regions the last read was issued for. Cleared on chromosome navigation. |
 | <span id="volatile-coarsetierread">**coarseTierRead**</span><br><code>CoarseTierRead &#124; undefined</code> | What the held payloads were read over — the buffered regions and the read key — so a pan or a zoom inside them re-reads nothing. Undefined until a read lands. |
 | <span id="volatile-coarsetierloading">**coarseTierLoading**</span><br><code>boolean</code> |  |
-| <span id="volatile-coarsetierrotation">**coarseTierRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> | The latest-wins machine the coarse read runs on, with a slot on the display's status window beside the detail fetch's. |
+| <span id="volatile-coarsetierrotation">**coarseTierRotation**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ begin: () =&gt; ActiveFetch; … }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ begin: () =&gt; ActiveFetch; run&lt;T&gt;(read: (handles: Pick&lt;ActiveFetch, "signal" &#124; "statusCallback"&gt;) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt;; cancel: () =&gt; void; dispose(): void; }</code></pre></dialog></span> | The latest-wins machine the coarse read runs on, with a slot on the display's status window beside the detail fetch's. |
 
 ## Getters
 

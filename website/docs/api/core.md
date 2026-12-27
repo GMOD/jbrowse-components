@@ -1076,7 +1076,7 @@ The record with `featureId` as its display's adapter holds it over
 `region`, every field included, picked in the worker; `undefined` when the
 adapter holds no record with that id there. Only the locus crosses to the
 worker, not whatever else a loaded region carries. `adapterConfig` reads
-another track's file.
+another track's file, and `lodTier` is the tier the id was fetched at.
 
 ```ts
 import { fetchAdapterRecordById } from '@jbrowse/core/util'
@@ -1085,7 +1085,10 @@ function fetchAdapterRecordById(
   self: AdapterRecordHost,
   featureId: string,
   args: RegionLike,
-  opts?: RpcHandles & { adapterConfig?: Record<string, unknown> },
+  opts?: RpcHandles & {
+    adapterConfig?: Record<string, unknown>
+    lodTier?: LodTier
+  },
 ): Promise<SimpleFeature | undefined>
 ```
 
@@ -2475,7 +2478,16 @@ import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 
 function selectEncodedFeature(
   self: IStateTreeNode & { featureWidgetType: FeatureWidgetTypeRef },
-  rotation: { begin(): ActiveFetch; cancel: () => void; dispose(): void },
+  rotation: {
+    begin: () => ActiveFetch
+    run<T>(
+      read: (
+        handles: Pick<ActiveFetch, 'signal' | 'statusCallback'>,
+      ) => Promise<T>,
+    ): Promise<T>
+    cancel: () => void
+    dispose(): void
+  },
   args: Omit<CoreGetEncodedLayersArgs, 'byteLimit'> & {
     layer: number
     featureIndex: number

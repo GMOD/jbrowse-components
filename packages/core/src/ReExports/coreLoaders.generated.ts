@@ -329,6 +329,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/util/fetchContext': () => import('../util/fetchContext.ts'),
   '@jbrowse/core/util/fetchHub': () => import('../util/fetchHub.ts'),
   '@jbrowse/core/util/fetchPhases': () => import('../util/fetchPhases.ts'),
+  '@jbrowse/core/util/fetchSeq': () => import('../util/fetchSeq.ts'),
   '@jbrowse/core/util/fieldCensus': () => import('../util/fieldCensus.ts'),
   '@jbrowse/core/util/fieldPredicate': () => import('../util/fieldPredicate.ts'),
   '@jbrowse/core/util/fieldPredicateType': () => import('../util/fieldPredicateType.ts'),

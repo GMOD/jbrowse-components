@@ -19,7 +19,9 @@ ref https://mobx-state-tree.js.org/concepts/volatiles on volatile state used her
 | Member | Description |
 | --- | --- |
 | <span id="getter-dynamicblocks">**dynamicBlocks**</span><br><code>BlockSet</code> | this uses padding=false and elision=false |
-| <span id="getter-visibleblocks">**visibleBlocks**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ refName: string; start: number; end: number; … }[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ refName: string; start: number; end: number; assemblyName: string; reversed: boolean &#124; undefined; displayedRegionIndex: number; }[]</code></pre></dialog></span> | The on-screen content blocks under the field names `LinearGenomeView.visibleBlocks` uses, which is what the comparative fetch window (`syntenyFetchRegions`) takes. Holds only what that window reads; the screen-px pair an LGV also exposes has no reader here, and deriving it would make this recompute with `offsetPx`. |
+| <span id="getter-fetchleftpx">**fetchLeftPx**</span><br><code>number</code> | Left edge, in px, of what a fetch along this axis asks for. This and `fetchRightPx` are numbers so that `fetchRegions`, a list of every contig in the window, is rebuilt once per buffer panned and not per frame. |
+| <span id="getter-fetchrightpx">**fetchRightPx**</span><br><code>number</code> | Right edge, in px, of what a fetch along this axis asks for |
+| <span id="getter-fetchregions">**fetchRegions**</span><br><code>Region[]</code> | What a fetch along this axis asks for, one list for every track on the plot |
 | <span id="getter-fitbpperpx">**fitBpPerPx**</span><br><code>number</code> | The zoom that fits this axis' whole genome, with a tenth of the axis to spare. Its own getter, separate from `maxBpPerPx`, because on a locked plot the two differ — see `DotplotHView`. |
 | <span id="getter-maxbpperpx">**maxBpPerPx**</span><br><code>number</code> |  |
 | <span id="getter-minbpperpx">**minBpPerPx**</span><br><code>number</code> |  |
@@ -37,3 +39,4 @@ ref https://mobx-state-tree.js.org/concepts/volatiles on volatile state used her
 | Member | Description |
 | --- | --- |
 | <span id="action-center">**center**</span><br><code>() =&gt; void</code> |  |
+| <span id="action-editdisplayedregions">**editDisplayedRegions**</span><br><code>(edit: RegionEdit) =&gt; void</code> | Replace the regions, leaving the locus at the axis' center where it was. No blank opens up past either end, which the axis' own scroll limits allow, and an axis showing everything it has does not move. |

@@ -21,6 +21,7 @@ A matrix drawn as a triangle over the view's axis (Hi-C, LD): the fetched payloa
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="getter-viewportempty">**viewportEmpty**</span><br><code>boolean</code> | `GlobalFetchMixin`'s, over the track's own genomes: with none on screen there is no matrix to fetch, so nothing to wait for. |
 | <span id="getter-heightmode">**heightMode**</span><br><code>"fit" &#124; "fixed"</code> |  |
 | <span id="getter-matrixtop">**matrixTop**</span><br><code>number</code> | Overridable hook (default 0): px reserved above the matrix. |
 | <span id="getter-depthfraction">**depthFraction**</span><br><code>number</code> | Overridable hook (default 1): the share of the full triangle's depth the payload reaches, which a banded matrix sets below 1 so fit mode stretches its strip over the display. |
@@ -38,6 +39,7 @@ A matrix drawn as a triangle over the view's axis (Hi-C, LD): the fetched payloa
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="method-trackblocks">**trackBlocks**</span><br><code>(blocks: ContentBlock[]) =&gt; ContentBlock[]</code> | The blocks of `blocks` on the first of them the track is on, which the matrix is fetched over: a request is about one genome, and a view can show more. |
 | <span id="method-celltoscreen">**cellToScreen**</span><br><code>(x: number, y: number) =&gt; { x: number; y: number; }</code> | Pre-rotation cell coordinates to display px. |
 | <span id="method-screentocell">**screenToCell**</span><br><code>(x: number, y: number) =&gt; { x: number; y: number; }</code> | The exact inverse of `cellToScreen`. |
 

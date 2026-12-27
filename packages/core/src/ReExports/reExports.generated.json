@@ -2846,6 +2846,7 @@
         "useLocalStorage",
         "useWidthSetter",
         "verifyPermission",
+        "viewAssemblyNameFor",
         "wheelFrameElapsedMs",
         "wheelZoomAccum",
         "withAbortCheck",
@@ -3007,8 +3008,10 @@
         "offsetBpToPx",
         "pxToBp",
         "regionBlocksPxExtent",
+        "setDisplayedRegionsKeepingCenter",
         "transformPxSpan",
-        "trapezoidPoints"
+        "trapezoidPoints",
+        "withRegionsRearranged"
       ],
       "worker": "real"
     },
@@ -3382,6 +3385,13 @@
     "@jbrowse/core/util/fetchPhases": {
       "package": "@jbrowse/core",
       "names": [],
+      "worker": "real"
+    },
+    "@jbrowse/core/util/fetchSeq": {
+      "package": "@jbrowse/core",
+      "names": [
+        "fetchSeq"
+      ],
       "worker": "real"
     },
     "@jbrowse/core/util/fieldCensus": {
@@ -3924,7 +3934,8 @@
         "hashCode",
         "launchOrReplaceView",
         "objectHash",
-        "persistTrackConfigNow"
+        "persistTrackConfigNow",
+        "viewAssemblyNameFor"
       ],
       "worker": "real"
     },
@@ -4399,6 +4410,7 @@
         "makeIndexType",
         "normalizeTrackInit",
         "offeredTracks",
+        "onAssemblies",
         "openAssemblyInLinearView",
         "openMateLabel",
         "pickDisplayForView",

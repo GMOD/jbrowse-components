@@ -372,8 +372,9 @@ Resolve user-authored refName text against the assembly of the view containing
 `node`, resolving aliases and casing together. Falls back to the input when the
 assembly is absent or its aliases have not loaded.
 
-Uses the view's assembly, not the track's, because displayed regions, loaded
-regions and blocks all use the refNames the view laid out.
+Uses the view's assembly the track is on (`viewAssemblyNameFor`), because
+displayed regions, loaded regions and blocks all use the refNames the view laid
+out.
 
 Call it wherever a refName a _person_ wrote is about to be compared against
 regions, features or blocks, which use the assembly's canonical name. A refName
@@ -1488,7 +1489,8 @@ function fetchAdapterRecord(
 The record with `featureId` as its display's adapter holds it over `region`,
 every field included, picked in the worker; `undefined` when the adapter holds
 no record with that id there. Only the locus crosses to the worker, not whatever
-else a loaded region carries. `adapterConfig` reads another track's file.
+else a loaded region carries. `adapterConfig` reads another track's file, and
+`lodTier` is the tier the id was fetched at.
 
 ```ts
 import { fetchAdapterRecordById } from '@jbrowse/core/util'
@@ -1497,7 +1499,10 @@ function fetchAdapterRecordById(
   self: AdapterRecordHost,
   featureId: string,
   args: RegionLike,
-  opts?: RpcHandles & { adapterConfig?: Record<string, unknown> },
+  opts?: RpcHandles & {
+    adapterConfig?: Record<string, unknown>
+    lodTier?: LodTier
+  },
 ): Promise<SimpleFeature | undefined>
 ```
 
@@ -3515,7 +3520,16 @@ import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 
 function selectEncodedFeature(
   self: IStateTreeNode & { featureWidgetType: FeatureWidgetTypeRef },
-  rotation: { begin(): ActiveFetch; cancel: () => void; dispose(): void },
+  rotation: {
+    begin: () => ActiveFetch
+    run<T>(
+      read: (
+        handles: Pick<ActiveFetch, 'signal' | 'statusCallback'>,
+      ) => Promise<T>,
+    ): Promise<T>
+    cancel: () => void
+    dispose(): void
+  },
   args: Omit<CoreGetEncodedLayersArgs, 'byteLimit'> & {
     layer: number
     featureIndex: number
@@ -4143,6 +4157,20 @@ function valueAt(column: Column, i: number): unknown
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/featureTable.ts)
+
+### viewAssemblyNameFor
+
+The assembly of the containing view that `node`'s track is on, as the view
+spells it: the genome a refName written for the track means where a view shows
+two. The view's first for a node outside a track.
+
+```ts
+import { viewAssemblyNameFor } from '@jbrowse/core/util'
+
+function viewAssemblyNameFor(node: IAnyStateTreeNode): string | undefined
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/mstUtils.ts)
 
 ### VIRIDIS_STOPS
 

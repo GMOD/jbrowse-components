@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1207)
+# model members with no description (1204)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -83,7 +83,6 @@ AddTrackModel.view
 AddTrackModel.warningMessage
 AddTrackModel.workflowForms
 AddTrackModel.wrongProtocol
-AppCoreJBrowseModel.addAssemblyConf
 AppCoreJBrowseModel.addInternetAccountConf
 AppCoreJBrowseModel.addPlugin
 AppCoreJBrowseModel.assemblyNames
@@ -101,7 +100,6 @@ AppSessionMixin.root
 AppSessionMixin.version
 AssembliesMixin.addAssembly
 AssembliesMixin.addSessionAssembly
-AssembliesMixin.removeAssembly
 AssembliesMixin.removeSessionAssembly
 AssembliesMixin.removeTemporaryAssembly
 AssembliesMixin.sessionAssemblies
@@ -774,7 +772,6 @@ LinearManhattanDisplay.setIndexSnp
 LinearManhattanDisplay.trackMenuItems
 LinearMarkDisplay.applyPlot
 LinearMarkDisplay.contextMenuItems
-LinearMarkDisplay.detailsRotation
 LinearMarkDisplay.domain
 LinearMarkDisplay.origin
 LinearMarkDisplay.plotFields

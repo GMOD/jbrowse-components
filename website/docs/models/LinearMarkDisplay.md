@@ -45,11 +45,10 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 | <span id="volatile-plotfieldserror">**plotFieldsError**</span><br><code>unknown</code> |  |
 | <span id="volatile-plotfieldspromise">**plotFieldsPromise**</span><br><code>Promise&lt;PlotFields&gt; &#124; undefined</code> |  |
 | <span id="volatile-plotscanned">**plotScanned**</span><br><code>Region[]</code> |  |
-| <span id="volatile-detailsrotation">**detailsRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> |  |
-| <span id="volatile-plotscanrotation">**plotScanRotation**</span><br><code>{ begin(): ActiveFetch; cancel: () =&gt; void; dispose(): void; }</code> |  |
+| <span id="volatile-plotscanrotation">**plotScanRotation**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ begin: () =&gt; ActiveFetch; … }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ begin: () =&gt; ActiveFetch; run&lt;T&gt;(read: (handles: Pick&lt;ActiveFetch, "signal" &#124; "statusCallback"&gt;) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt;; cancel: () =&gt; void; dispose(): void; }</code></pre></dialog></span> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>29 inherited volatiles from 10 models</summary>
+<summary>30 inherited volatiles from 10 models</summary>
 
 From [StoredHoverMixin](../storedhovermixin): <span id="volatile-storedhoveredfeature">[`storedHoveredFeature`](../storedhovermixin#volatile-storedhoveredfeature)</span>
 
@@ -63,7 +62,7 @@ From [TreeSidebarMixin](../treesidebarmixin): <span id="volatile-rownarrowingres
 
 From [MultiRegionDisplayMixin](../multiregiondisplaymixin): <span id="volatile-loadedregions">[`loadedRegions`](../multiregiondisplaymixin#volatile-loadedregions)</span>
 
-From [FetchMixin](../fetchmixin): <span id="volatile-activesignal">[`activeSignal`](../fetchmixin#volatile-activesignal)</span>, <span id="volatile-fetchgeneration">[`fetchGeneration`](../fetchmixin#volatile-fetchgeneration)</span>, <span id="volatile-reloadcounter">[`reloadCounter`](../fetchmixin#volatile-reloadcounter)</span>, <span id="volatile-statuswindow">[`statusWindow`](../fetchmixin#volatile-statuswindow)</span>, <span id="volatile-error">[`error`](../fetchmixin#volatile-error)</span>, <span id="volatile-statusmessage">[`statusMessage`](../fetchmixin#volatile-statusmessage)</span>, <span id="volatile-statusprogress">[`statusProgress`](../fetchmixin#volatile-statusprogress)</span>, <span id="volatile-fetchcanceled">[`fetchCanceled`](../fetchmixin#volatile-fetchcanceled)</span>, <span id="volatile-fetchrotation">[`fetchRotation`](../fetchmixin#volatile-fetchrotation)</span>
+From [FetchMixin](../fetchmixin): <span id="volatile-activesignal">[`activeSignal`](../fetchmixin#volatile-activesignal)</span>, <span id="volatile-fetchgeneration">[`fetchGeneration`](../fetchmixin#volatile-fetchgeneration)</span>, <span id="volatile-reloadcounter">[`reloadCounter`](../fetchmixin#volatile-reloadcounter)</span>, <span id="volatile-statuswindow">[`statusWindow`](../fetchmixin#volatile-statuswindow)</span>, <span id="volatile-error">[`error`](../fetchmixin#volatile-error)</span>, <span id="volatile-statusmessage">[`statusMessage`](../fetchmixin#volatile-statusmessage)</span>, <span id="volatile-statusprogress">[`statusProgress`](../fetchmixin#volatile-statusprogress)</span>, <span id="volatile-fetchcanceled">[`fetchCanceled`](../fetchmixin#volatile-fetchcanceled)</span>, <span id="volatile-fetchrotation">[`fetchRotation`](../fetchmixin#volatile-fetchrotation)</span>, <span id="volatile-clickrotation">[`clickRotation`](../fetchmixin#volatile-clickrotation)</span>
 
 From [RenderLifecycleMixin](../renderlifecyclemixin): <span id="volatile-canvasdrawn">[`canvasDrawn`](../renderlifecyclemixin#volatile-canvasdrawn)</span>, <span id="volatile-paintcount">[`paintCount`](../renderlifecyclemixin#volatile-paintcount)</span>, <span id="volatile-currentrenderingbackend">[`currentRenderingBackend`](../renderlifecyclemixin#volatile-currentrenderingbackend)</span>, <span id="volatile-rendertick">[`renderTick`](../renderlifecyclemixin#volatile-rendertick)</span>, <span id="volatile-rendererror">[`renderError`](../renderlifecyclemixin#volatile-rendererror)</span>, <span id="volatile-offscreen">[`offScreen`](../renderlifecyclemixin#volatile-offscreen)</span>
 
@@ -92,6 +91,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-marksizes">**markSizes**</span><br><code>number[]</code> | Each mark's px, a point's `encoding.size` or a stroked mark's `encoding.strokeWidth` number, its type's default where none is written, and 0 for a bar, span or text, which draw none. |
 | <span id="getter-markrowproportions">**markRowProportions**</span><br><code>number[]</code> | Each mark's `mark.height.band`, which a span alone reads. |
 | <span id="getter-rowproportion">**rowProportion**</span><br><code>number &#124; undefined</code> | The display's row proportion, which the Row height presets set and its dialog shows: the tallest sized span's band, or undefined where no span has a height, so the dialog asks for none. |
+| <span id="getter-baserowproportion">**baseRowProportion**</span><br><code>number</code> | `rowProportion` as the config states it, before any Row height preset: the menu's Fit returns to it. |
 | <span id="getter-haslinkmark">**hasLinkMark**</span><br><code>boolean</code> | Whether any mark is a link, whose feet place through the view's regions rather than the block's own range. |
 | <span id="getter-pointsize">**pointSize**</span><br><code>number</code> | The size the Point size menu shows: the first point mark's, or the default where no mark is a point. |
 | <span id="getter-sharedsteps">**sharedSteps**</span><br><code><a href="../../config/marktransform">MarkTransformConfig</a>[]</code> | The steps every mark runs before its own `transform`: the display's, then the facet's. |
@@ -192,7 +192,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-rowcomparelabel">**rowCompareLabel**</span><br><code>string</code> | What a sort or a cluster caption names the compared thing. |
 | <span id="getter-emptycolumniszero">**emptyColumnIsZero**</span><br><code>boolean</code> | Overridable hook: whether a stretch where a row draws nothing clusters as 0 rather than as missing. True where the compared field is a count of features. |
 | <span id="getter-activehiddencategories">**activeHiddenCategories**</span><br><code>readonly HiddenCategory[]</code> | The hidden categories a color drawn now reads, so a hide kept across a field change counts only once its field is back. |
-| <span id="getter-autoclusterready">**autoClusterReady**</span><br><code>boolean</code> | Two or more clusterable rows once the row listing settles, and a mark to compare them on. Values on a log or symlog axis also wait for the domain the matrix places them through, which lags the data until the view settles; loaded regions holding nothing have none to wait for. |
+| <span id="getter-autoclusterready">**autoClusterReady**</span><br><code>boolean</code> | Two or more clusterable rows once the row listing settles, and a mark to compare them on. Values also wait for the scale the matrix places them through. |
 | <span id="getter-plotscanwindow">**plotScanWindow**</span><br><code>Region[]</code> | The window a field scan reads now (`plotScanRegions`), the same array while a pan stays inside its grid step |
 | <span id="getter-plotscanlocus">**plotScanLocus**</span><br><code>string &#124; undefined</code> | The windows the held field scan read, for the dialog to name: one window's locus, or how many sampled the span they lie across. |
 
