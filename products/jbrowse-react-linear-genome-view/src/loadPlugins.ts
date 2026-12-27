@@ -18,6 +18,7 @@ export default function loadPlugins(
   args?: LoadPluginsArgs,
 ) {
   return loadRuntimePlugins(pluginDefinitions, {
+    fetchESM: url => import(/* webpackIgnore:true */ url),
     ...args,
     dropVendored: true,
     jbrowseVersion: version,
