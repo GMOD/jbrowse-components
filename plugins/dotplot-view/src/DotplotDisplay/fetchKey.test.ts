@@ -39,9 +39,9 @@ test('flipping a region orientation changes the key (diagonalize reversal)', () 
 })
 
 // The zoom enters as a log2 bucket. A wheel notch inside one leaves the key
-// alone — on a whole-genome plot, where `syntenyFetchRegions` has clamped its
-// window to the displayed region, that key was the only thing moving, so every
-// notch refetched every alignment in the file. See `bucketBpPerPx`.
+// alone — on a whole-genome plot, where the window is every displayed region
+// whole, the zoom is the only thing moving, and as a raw number it had every
+// notch refetch every alignment in the file. See `bucketBpPerPx`.
 test('a zoom within one bucket leaves the key alone', () => {
   expect(dotplotFetchKey('fine', { ...h, bpPerPx: 1100 }, v, win)).toBe(
     dotplotFetchKey('fine', { ...h, bpPerPx: 1900 }, v, win),

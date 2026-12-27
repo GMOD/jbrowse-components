@@ -3,7 +3,11 @@ import { setDisplayedRegionsKeepingCenter } from '@jbrowse/core/util/Base1DUtils
 import Base1DView from '@jbrowse/core/util/Base1DViewModel'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { getParent } from '@jbrowse/mobx-state-tree'
-import { regionSignature } from '@jbrowse/synteny-core'
+import {
+  fetchWindowPx,
+  regionSignature,
+  regionsBetweenPx,
+} from '@jbrowse/synteny-core'
 
 import {
   axisBorderPx,
@@ -41,25 +45,28 @@ const Dotplot1DView = Base1DView.extend(self => {
 
       /**
        * #getter
-       * The on-screen content blocks under the field names
-       * `LinearGenomeView.visibleBlocks` uses, which is what the comparative
-       * fetch window (`syntenyFetchRegions`) takes.
-       * Holds only what that window reads; the screen-px pair an LGV also
-       * exposes has no reader here, and deriving it would make this recompute
-       * with `offsetPx`.
+       * Left edge, in px, of what a fetch along this axis asks for. This and
+       * `fetchRightPx` are numbers so that `fetchRegions`, a list of every
+       * contig in the window, is rebuilt once per buffer panned and not per
+       * frame.
        */
-      get visibleBlocks() {
-        return this.dynamicBlocks.contentBlocks.map(block => ({
-          refName: block.refName,
-          start: block.start,
-          end: block.end,
-          assemblyName: block.assemblyName,
-          reversed: block.reversed,
-          // set by calculateDynamicBlocks on every content block; optional only
-          // on the base block type, which also covers the elided/inter-region
-          // blocks this list has neither of
-          displayedRegionIndex: block.displayedRegionIndex!,
-        }))
+      get fetchLeftPx() {
+        return fetchWindowPx(self.offsetPx, self.width).leftPx
+      },
+      /**
+       * #getter
+       * Right edge, in px, of what a fetch along this axis asks for
+       */
+      get fetchRightPx() {
+        return fetchWindowPx(self.offsetPx, self.width).rightPx
+      },
+      /**
+       * #getter
+       * What a fetch along this axis asks for, one list for every track on the
+       * plot
+       */
+      get fetchRegions() {
+        return regionsBetweenPx(self, this.fetchLeftPx, this.fetchRightPx)
       },
 
       /**

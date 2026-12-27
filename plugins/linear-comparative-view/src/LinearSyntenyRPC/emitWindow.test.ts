@@ -1,10 +1,7 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { unwrapRpcResult } from '@jbrowse/core/util/librpc'
-import {
-  fetchWindowSignature,
-  syntenyFetchRegions,
-} from '@jbrowse/synteny-core'
+import { fetchWindowSignature, rowFetchRegions } from '@jbrowse/synteny-core'
 
 import { executeSyntenyFeaturesAndPositions } from './executeSyntenyFeaturesAndPositions.ts'
 import { KIND_BASE, KIND_CIGAR_D } from './syntenyKinds.ts'
@@ -60,18 +57,12 @@ const FEATURES = [
 ]
 
 function windowAt(startBp: number, displayedRegions = queryRegions) {
-  return syntenyFetchRegions({
-    visibleBlocks: [
-      {
-        ...displayedRegions[0]!,
-        start: startBp,
-        end: startBp + WIDTH * BP_PER_PX,
-        displayedRegionIndex: 0,
-      },
-    ],
+  return rowFetchRegions({
     displayedRegions,
+    minimumBlockWidth: 0,
     width: WIDTH,
     bpPerPx: BP_PER_PX,
+    offsetPx: (startBp - REGION_START) / BP_PER_PX,
   })
 }
 

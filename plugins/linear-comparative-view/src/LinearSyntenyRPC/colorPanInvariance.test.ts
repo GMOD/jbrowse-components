@@ -1,10 +1,7 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { unwrapRpcResult } from '@jbrowse/core/util/librpc'
-import {
-  syntenyFetchRegions,
-  widenAttributeRanges,
-} from '@jbrowse/synteny-core'
+import { rowFetchRegions, widenAttributeRanges } from '@jbrowse/synteny-core'
 
 import { computeSyntenyColors } from '../LinearSyntenyDisplay/syntenyColors.ts'
 import { executeSyntenyFeaturesAndPositions } from './executeSyntenyFeaturesAndPositions.ts'
@@ -106,23 +103,13 @@ function featuresIn(regions: Region[]) {
   )
 }
 
-function visibleRegionsFor(offsetPx: number) {
-  const left = offsetPx * BP_PER_PX
-  const right = left + WIDTH * BP_PER_PX
-  return queryRegions.flatMap((r, displayedRegionIndex) => {
-    const base = displayedRegionIndex * CONTIG_LEN
-    const start = Math.max(0, left - base)
-    const end = Math.min(CONTIG_LEN, right - base)
-    return start < end ? [{ ...r, start, end, displayedRegionIndex }] : []
-  })
-}
-
 async function fetchAt(offsetPx: number) {
-  const fetchRegions = syntenyFetchRegions({
-    visibleBlocks: visibleRegionsFor(offsetPx),
+  const fetchRegions = rowFetchRegions({
     displayedRegions: queryRegions,
+    minimumBlockWidth: 0,
     width: WIDTH,
     bpPerPx: BP_PER_PX,
+    offsetPx,
   })
   jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
     getFeaturesInMultipleRegionsArray: async (regions: Region[]) =>

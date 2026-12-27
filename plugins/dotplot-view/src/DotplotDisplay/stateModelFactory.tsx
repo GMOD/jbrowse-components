@@ -13,7 +13,6 @@ import {
   lodTierAt,
   refNamePositionFor,
   swappedAssembliesWarning,
-  syntenyFetchRegions,
   unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
@@ -450,8 +449,8 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
       },
       /**
        * #getter
-       * The h-axis fetch window: the visible content blocks expanded by the
-       * shared pan buffer and snapped outward to a buffer-sized grid, so a pan
+       * The h-axis fetch window: the axis widened by the pan buffer and
+       * snapped outward to a grid of buffers (`Dotplot1DView.fetchRegions`), so a pan
        * within the buffer neither refetches nor exposes an unfetched strip, and
        * zoomed out it becomes the whole displayed region. The v axis is
        * deliberately not scoped: the fetch is one-dimensional (h regions in,
@@ -463,7 +462,7 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
        * the window's only job is to be a superset of what's on screen.
        */
       get fetchRegions(): Region[] {
-        return syntenyFetchRegions(this.view.hview)
+        return this.view.hview.fetchRegions
       },
       /**
        * #getter

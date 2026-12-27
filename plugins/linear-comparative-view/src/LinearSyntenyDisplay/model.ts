@@ -5,8 +5,6 @@ import {
   getContainingView,
   getSession,
 } from '@jbrowse/core/util'
-import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
-import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { types } from '@jbrowse/mobx-state-tree'
@@ -27,8 +25,8 @@ import {
   lodTierAt,
   refNamePositionFor,
   regionSignature,
+  rowFetchRegions,
   swappedAssembliesWarning,
-  syntenyPanBufferPx,
   unreadFilterWarnings,
 } from '@jbrowse/synteny-core'
 
@@ -62,7 +60,6 @@ import type {
   SyntenyCell,
   SyntenyPickWithin,
 } from './syntenyRenderingBackendTypes.ts'
-import type { Region } from '@jbrowse/core/util'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
@@ -150,40 +147,19 @@ function featureIndexOf(data: SyntenyGeometry | undefined, idx: number) {
   return idx >= 0 ? data?.instanceFeatureIdx[idx] : undefined
 }
 
-// A row's fetch window: the part of the row a pan buffer or more either side of
-// the screen, its edges on a grid of buffers, so a pan moves it once per
-// buffer however many contigs come on screen on the way. Read where the row
-// last settled, so a pan frame costs nothing. Contigs too thin for the row to
-// draw are in it unless `drawnOnly`, since at whole-genome zoom that can be all
-// of a draft assembly's.
-function rowFetchRegions(
-  row: LinearGenomeViewModel,
-  drawnOnly = false,
-): Region[] {
-  const {
-    displayedRegions,
-    minimumBlockWidth,
-    width,
-    coarseBpPerPx: bpPerPx,
-    coarseOffsetPx,
-  } = row
-  const buffer = syntenyPanBufferPx(width)
-  const offsetPx = (Math.floor(coarseOffsetPx / buffer) - 1) * buffer
-  const rightPx = (Math.ceil((coarseOffsetPx + width) / buffer) + 1) * buffer
-  const { contentBlocks } = calculateDynamicBlocks(
+// Read where the row last settled, so a pan frame costs nothing
+function settledFetchRegions(row: LinearGenomeViewModel, drawnOnly = false) {
+  const { displayedRegions, minimumBlockWidth, width } = row
+  return rowFetchRegions(
     {
       displayedRegions,
       minimumBlockWidth,
-      bpPerPx,
-      offsetPx,
-      width: rightPx - offsetPx,
+      width,
+      bpPerPx: row.coarseBpPerPx,
+      offsetPx: row.coarseOffsetPx,
     },
-    false,
     drawnOnly,
   )
-  // a block's edge has been through px and back, which leaves a whole
-  // chromosome's end a rounding error short, by another amount at each zoom
-  return wholeBaseRegions(contentBlocks)
 }
 
 function featureIdOfUniqueId(
@@ -1027,7 +1003,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get fetchRegions() {
         const connected = this.connectedViews
-        return connected ? rowFetchRegions(connected.v0) : []
+        return connected ? settledFetchRegions(connected.v0) : []
       },
       /**
        * #getter
@@ -1047,7 +1023,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get targetWindowRegions() {
         const connected = this.connectedViews
-        return connected ? rowFetchRegions(connected.v1) : []
+        return connected ? settledFetchRegions(connected.v1) : []
       },
       /**
        * #getter
@@ -1058,7 +1034,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get lowerRowFetchRegions() {
         const connected = this.connectedViews
-        return connected ? rowFetchRegions(connected.v1, true) : []
+        return connected ? settledFetchRegions(connected.v1, true) : []
       },
       /**
        * #getter

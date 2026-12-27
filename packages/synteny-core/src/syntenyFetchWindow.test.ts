@@ -1,7 +1,7 @@
 import { fetchWindowSignature } from './regionSignature.ts'
 import {
   PAN_BUFFER_PX,
-  syntenyFetchRegions,
+  rowFetchRegions,
   syntenyPanBufferPx,
 } from './syntenyFetchWindow.ts'
 
@@ -16,14 +16,18 @@ const wholeChr = {
   end: 200_000_000,
 }
 
-function vis(start: number, end: number) {
-  return {
-    refName: 'chr1',
-    assemblyName: ASM,
-    start,
-    end,
-    displayedRegionIndex: 0,
-  }
+// the window of a row showing `region`, scrolled so `start` is at its left edge
+function windowAt(
+  start: number,
+  { region = wholeChr, width = 800, bpPerPx = 1000 } = {},
+) {
+  return rowFetchRegions({
+    displayedRegions: [region],
+    minimumBlockWidth: 0,
+    width,
+    bpPerPx,
+    offsetPx: (start - region.start) / bpPerPx,
+  })
 }
 
 describe('syntenyPanBufferPx', () => {
@@ -35,99 +39,60 @@ describe('syntenyPanBufferPx', () => {
   })
 })
 
-describe('syntenyFetchRegions', () => {
+describe('rowFetchRegions', () => {
   it('is a superset of the [start - buffer, end + buffer] cull window', () => {
-    const width = 800
-    const bpPerPx = 1000
-    const bufferBp = syntenyPanBufferPx(width) * bpPerPx
-    const [r] = syntenyFetchRegions({
-      visibleBlocks: [vis(50_000_000, 51_000_000)],
-      displayedRegions: [wholeChr],
-      width,
-      bpPerPx,
-    })
+    const bufferBp = syntenyPanBufferPx(800) * 1000
+    const [r] = windowAt(50_000_000)
     expect(r!.start).toBeLessThanOrEqual(50_000_000 - bufferBp)
-    expect(r!.end).toBeGreaterThanOrEqual(51_000_000 + bufferBp)
+    expect(r!.end).toBeGreaterThanOrEqual(50_800_000 + bufferBp)
   })
 
   it('snaps to a buffer-sized grid so sub-buffer pans reuse the same window', () => {
-    const width = 800
-    const bpPerPx = 1000
-    const call = (start: number, end: number) =>
-      syntenyFetchRegions({
-        visibleBlocks: [vis(start, end)],
-        displayedRegions: [wholeChr],
-        width,
-        bpPerPx,
-      })[0]!
-    const base = call(50_000_000, 51_000_000)
+    const base = windowAt(50_000_000)
     // pans smaller than one buffer (2_000_000 bp) stay in the same grid cell
     for (const shift of [100_000, 500_000, 1_000_000]) {
-      const panned = call(50_000_000 + shift, 51_000_000 + shift)
-      expect(panned).toEqual(base)
+      expect(windowAt(50_000_000 + shift)).toEqual(base)
     }
     // a pan past the buffer moves the snapped window
-    const moved = call(53_000_000, 54_000_000)
-    expect(moved).not.toEqual(base)
+    expect(windowAt(53_000_000)).not.toEqual(base)
   })
 
-  it('clamps the window to the enclosing displayed region', () => {
+  it('is the whole displayed region, and stays it on a pan, where the buffer covers it', () => {
     const region = {
       refName: 'chr1',
       assemblyName: ASM,
       start: 1000,
-      end: 9000,
+      end: 1_001_000,
     }
-    const [r] = syntenyFetchRegions({
-      visibleBlocks: [
-        {
-          refName: 'chr1',
-          assemblyName: ASM,
-          start: 4000,
-          end: 5000,
-          displayedRegionIndex: 0,
-        },
-      ],
-      displayedRegions: [region],
-      width: 800,
-      bpPerPx: 1,
-    })
-    expect(r!.start).toBeGreaterThanOrEqual(region.start)
-    expect(r!.end).toBeLessThanOrEqual(region.end)
+    for (const start of [1000, 201_000, 601_000]) {
+      expect(windowAt(start, { region, bpPerPx: 250 })).toEqual([region])
+    }
   })
 
-  it('collapses to the whole displayed region when the buffered window covers it', () => {
-    // small region fully inside one buffer -> fetch the whole region, and stay
-    // stable (no pan-refetch) as the visible sub-window moves within it
-    const region = {
-      refName: 'chr1',
+  // 2px contigs: each one that came on screen used to change the window
+  it('moves once per buffer over contigs thinner than the buffer', () => {
+    const displayedRegions = Array.from({ length: 6000 }, (_, i) => ({
+      refName: `c${i}`,
       assemblyName: ASM,
       start: 0,
-      end: 1_000_000,
+      end: 1000,
+    }))
+    const keyAt = (offsetPx: number) =>
+      fetchWindowSignature(
+        rowFetchRegions({
+          displayedRegions,
+          minimumBlockWidth: 3,
+          width: 800,
+          bpPerPx: 500,
+          offsetPx,
+        }),
+      )
+    const keys = new Set<string>()
+    for (let offsetPx = 4100; offsetPx <= 4400; offsetPx += 10) {
+      keys.add(keyAt(offsetPx))
     }
-    const call = (start: number, end: number) =>
-      syntenyFetchRegions({
-        visibleBlocks: [
-          {
-            refName: 'chr1',
-            assemblyName: ASM,
-            start,
-            end,
-            displayedRegionIndex: 0,
-          },
-        ],
-        displayedRegions: [region],
-        width: 800,
-        bpPerPx: 250,
-      })[0]!
-    expect(call(400_000, 600_000)).toEqual({
-      refName: 'chr1',
-      assemblyName: ASM,
-      start: 0,
-      end: 1_000_000,
-    })
-    // panning within the region does not change the (whole-region) window
-    expect(call(200_000, 400_000)).toEqual(call(600_000, 800_000))
+    expect(keys.size).toBe(1)
+    expect(keyAt(7000)).not.toBe(keyAt(4400))
   })
 })
 
@@ -164,12 +129,7 @@ describe('every viewport sharing a fetch key sits inside its window', () => {
     const step = Math.max(1, Math.floor((37 * bpPerPx) / 3))
     for (let start = 0; start < regionEnd; start += step) {
       const end = Math.min(regionEnd, start + width * bpPerPx)
-      const regions = syntenyFetchRegions({
-        visibleBlocks: [vis(start, end)],
-        displayedRegions: [region],
-        width,
-        bpPerPx,
-      })
+      const regions = windowAt(start, { region, width, bpPerPx })
       const key = fetchWindowSignature(regions)
       const window = held.get(key) ?? regions[0]!
       held.set(key, window)
@@ -177,7 +137,8 @@ describe('every viewport sharing a fetch key sits inside its window', () => {
         Math.max(0, start - overdrawBp),
         Math.min(regionEnd, end + overdrawBp),
       ]
-      if (reach[0]! < window.start || reach[1]! > window.end) {
+      // px through bp and back is a rounding error out where the two are equal
+      if (reach[0]! < window.start - 1e-3 || reach[1]! > window.end + 1e-3) {
         out.push({ start, reach, window: [window.start, window.end] })
       }
     }

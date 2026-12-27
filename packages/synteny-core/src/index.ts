@@ -50,7 +50,9 @@ export { UNNAMED, makeStringDict, unnamedNameId } from './stringDict.ts'
 export type { StringDict } from './stringDict.ts'
 export {
   PAN_BUFFER_PX,
-  syntenyFetchRegions,
+  fetchWindowPx,
+  regionsBetweenPx,
+  rowFetchRegions,
   syntenyPanBufferPx,
 } from './syntenyFetchWindow.ts'
 export { fetchWindowSignature, regionSignature } from './regionSignature.ts'

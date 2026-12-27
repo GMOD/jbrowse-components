@@ -13,8 +13,8 @@
 // the debounce window it was actually sized for.
 //
 // Where this does and does not pay, measured on a 250Mb chromosome at 800px:
-// zoomed out far enough that `syntenyFetchRegions` clamps its window to the
-// whole displayed region, the window term is constant and this is the only
+// zoomed out far enough that the fetch window is every displayed region whole
+// (`regionsBetweenPx`), the window term is constant and this is the only
 // thing left moving — a 40-notch wheel fling over that range went from 26 keys
 // to 4. Zoomed in past the clamp, the snap grid is `panBufferPx * bpPerPx` and
 // so moves with every zoom on its own; there this changes nothing, and neither

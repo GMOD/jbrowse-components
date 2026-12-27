@@ -32,7 +32,7 @@ export interface TileMerge extends SyntenyBandShape {
   room1: PanRoom
 }
 
-// `syntenyFetchRegions` snaps each window edge to a pan-buffer grid, so an
+// `rowFetchRegions` snaps each window edge to a pan-buffer grid, so an
 // edge the snap placed moves once the view comes within a buffer of it. An
 // edge clamped to a displayed region's boundary does not move however far the
 // view pans toward it, so that side has no bound here.

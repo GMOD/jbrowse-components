@@ -1,5 +1,5 @@
 import { withRegionsRearranged } from '@jbrowse/core/util/Base1DUtils'
-import { syntenyFetchRegions } from '@jbrowse/synteny-core'
+import { autorun } from 'mobx'
 
 import { Dotplot1DView } from './1dview.ts'
 
@@ -67,30 +67,30 @@ function setupTwoRegions() {
   return view
 }
 
-test('visibleBlocks names each block its own displayed region', () => {
+test('an axis fetches the window round what it shows', () => {
   const view = setupTwoRegions()
-  // the index is what the shared fetch window clamps against, so a block
-  // carrying the wrong one silently truncates the other region's fetch
-  expect(
-    view.visibleBlocks.map(r => [r.refName, r.displayedRegionIndex]),
-  ).toEqual([
-    ['ctgA', 0],
-    ['ctgB', 1],
-  ])
-  expect(view.visibleBlocks.every(r => r.assemblyName === 'volvox')).toBe(true)
-})
-
-test('a dotplot axis feeds the shared comparative fetch window directly', () => {
-  const view = setupTwoRegions()
-  // the display passes the axis itself (as a synteny row does) rather than
-  // rebuilding this shape, so the fields have to line up here: each visible
-  // block widened by the 2000bp pan buffer, snapped out to that grid, and
-  // clamped to its OWN displayed region — ctgB's floor is its 50000 start, not
-  // the 48000 the grid snapped to
-  expect(syntenyFetchRegions(view)).toEqual([
+  // the 500px on screen widened by the 2000px pan buffer, snapped out to that
+  // grid, and clamped to each region's own bounds
+  expect(view.fetchRegions).toEqual([
     { refName: 'ctgA', assemblyName: 'volvox', start: 96000, end: 100000 },
     { refName: 'ctgB', assemblyName: 'volvox', start: 50000, end: 54000 },
   ])
+})
+
+test('a pan inside the buffer does not rebuild the regions to fetch', () => {
+  const view = setupTwoRegions()
+  view.scrollTo(96500)
+  const built: unknown[] = []
+  const dispose = autorun(() => {
+    built.push(view.fetchRegions)
+  })
+  for (let i = 0; i < 30; i++) {
+    view.scroll(10)
+  }
+  expect(built).toHaveLength(1)
+  view.scroll(2000)
+  expect(built).toHaveLength(2)
+  dispose()
 })
 
 test('anchored zoom stays stable across repeated steps', () => {

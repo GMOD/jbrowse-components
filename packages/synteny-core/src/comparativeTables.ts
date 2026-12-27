@@ -27,7 +27,7 @@ import { liftSyntenyViewSettings } from './liftSyntenyViewSettings.ts'
 import { opacityFadeOf, opacityLevel } from './opacityChannel.ts'
 import { paintedField } from './syntenyColorBy.ts'
 import { syntenyEncodingConfigSchema } from './syntenyEncodingConfigSchema.ts'
-import { syntenyFetchRegions } from './syntenyFetchWindow.ts'
+import { rowFetchRegions } from './syntenyFetchWindow.ts'
 import { syntenyIndelsConfigSchema } from './syntenyIndelsConfigSchema.ts'
 import {
   opacitySnapshotOf,
@@ -116,7 +116,7 @@ export function comparativeAxis(
  * for at the zoom their width sets, and `frame`, the displayed regions they
  * are windows into at that zoom, scrolled `offsetPx` to the window, with
  * `fetchRegions`, the window and the view's pan buffer, snapped and clamped
- * to the frame (`syntenyFetchRegions`). A window no displayed region holds
+ * to the frame (`rowFetchRegions`). A window no displayed region holds
  * frames itself.
  */
 export function comparativeFrame(
@@ -147,18 +147,17 @@ export function comparativeFrame(
       ? frame.before[at]! +
         (held.reversed ? held.end - first.end : first.start - held.start)
       : 0
+  const offsetPx = offsetBp / window.bpPerPx
   return {
     window,
     frame,
-    offsetPx: offsetBp / window.bpPerPx,
-    fetchRegions: syntenyFetchRegions({
-      visibleBlocks: window.regions.map((w, i) => ({
-        ...w,
-        displayedRegionIndex: holding.includes(-1) ? i : holding[i]!,
-      })),
+    offsetPx,
+    fetchRegions: rowFetchRegions({
       displayedRegions: frame.regions,
+      minimumBlockWidth: 0,
       width: axis.width,
       bpPerPx: window.bpPerPx,
+      offsetPx,
     }),
   }
 }
