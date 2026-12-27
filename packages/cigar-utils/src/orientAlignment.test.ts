@@ -1,14 +1,11 @@
 import { orientAlignment } from './orientAlignment.ts'
 
-test('a reverse-strand row seen from its query keeps the mismatches its cs states', () => {
+test('a row states the mismatches of its cs on either strand, from either side', () => {
   // `minimap2 -c --cs` writes both tags, and its cg says M over a mismatch
-  const row = { cg: '100M', cs: ':40*ag:59', strand: -1 }
-  expect(orientAlignment({ ...row, flip: true })).toEqual({
-    CIGAR: '59=1X40=',
-    cs: undefined,
-  })
-  expect(orientAlignment({ ...row, flip: false })).toEqual({
-    CIGAR: '100M',
-    cs: ':40*ag:59',
-  })
+  const cigar = (strand: number, flip: boolean) =>
+    orientAlignment({ cg: '100M', cs: ':40*ag:59', strand, flip }).CIGAR
+  expect(cigar(1, false)).toBe('40=1X59=')
+  expect(cigar(1, true)).toBe('40=1X59=')
+  expect(cigar(-1, false)).toBe('40=1X59=')
+  expect(cigar(-1, true)).toBe('59=1X40=')
 })
