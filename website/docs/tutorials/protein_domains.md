@@ -111,8 +111,9 @@ with its exons, CDS and domains as children:
 ```bash
 # domains2genome matches each protein to its transcript by transcript ID, CDS protein_id or
 # CDS ID, so gffread, NCBI and Ensembl protein names all work. Where HMMER hits
-# on one protein overlap by more than half, the lowest E-value is kept.
-npx -y 'domains2genome@>=2.4.0' genes.gff3 pfam.domtblout --gff3 | bgzip >pfam.gff3.gz
+# on one protein overlap by more than half, the lowest E-value is kept, or both
+# where Pfam lists one family as nested in the other.
+npx -y 'domains2genome@>=2.7.0' genes.gff3 pfam.domtblout --gff3 | bgzip >pfam.gff3.gz
 ```
 
 Index it, so JBrowse reads only the region on screen:
@@ -250,8 +251,9 @@ In the figure at the top of the page:
   and then encode different proteins.
 - NM_001040277.1 has the Chromo, Pre-SET and SET domains.
 - NM_001171169.1 has the domains of eIF2γ, which helps start translation.
-- Two predicted transcripts, XM_006561307.3 and XM_006561308.3, carry domains of
-  both.
+- Two predicted transcripts, XM_006561307.3 and XM_006561308.3, join the two:
+  Chromo, Pre-SET and the first part of SET, then the eIF2γ domains. The SET and
+  GTP_EFTU matches overlap where the proteins meet, and SET is drawn on top.
 - XM_006561309.3 keeps Chromo and Pre-SET but ends before SET.
 - XM_001121123.5, at the left, belongs to the neighboring gene.
 

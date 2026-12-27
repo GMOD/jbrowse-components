@@ -117,7 +117,7 @@ for pid in "${pids[@]}"; do wait "$pid"; done
 cat chunk.*.domtblout >pfam.domtblout
 rm -f chunk.*.fa chunk.*.domtblout
 
-npx -y 'domains2genome@>=2.4.0' genes.gff3 pfam.domtblout --gff3 | bgzip >pfam.gff3.gz
+npx -y 'domains2genome@>=2.7.0' genes.gff3 pfam.domtblout --gff3 | bgzip >pfam.gff3.gz
 tabix -f -C -p gff pfam.gff3.gz
 
 # ── JBrowse ──────────────────────────────────────────────────────────────────

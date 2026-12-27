@@ -601,8 +601,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   protein_domains: {
-    // the one exon, ending in SET on the top row and running into the eIF2 gamma
-    // domains on the rows below, left of the callout
+    // the one exon with SET, whole on the top row and cut short on the predicted
+    // rows below, left of the callout
     src: 'protein_domains/suvar39.png',
     caption: 'Pfam protein domains on honey bee Su(var)3-9 transcripts.',
     band: [0.459, 0.941],

@@ -7,19 +7,18 @@ The Pfam domain track the
 genome and genes come from the honey bee GenArk hub, `GCF_003254395.2`, so there
 is no config here.
 
-`pfam.gff3.gz` is domains2genome 2.4.0 `--gff3` run on NCBI's
+`pfam.gff3.gz` is domains2genome 2.7.0 `--gff3` run on NCBI's
 `GCF_003254395.2_Amel_HAv3.1_genomic.gff.gz`, the annotation the hub's `ncbiGff`
-track serves, and the hmmscan `--cut_ga` calls
-`scripts/build_protein_domains.sh` made on its proteins (on ada,
-`~/protein_domains/`: `pfam.domtblout`, whose last line is truncated, and the
-nine `chunk*.domtblout` that finished it).
+track serves, and hmmscan 3.4 `--cut_ga` calls against Pfam 39.0 on its
+proteins, as `scripts/build_protein_domains.sh` makes them. Each distinct
+protein was searched once and its hits copied to the transcripts that share it.
 
 - A fresh run of the script writes the same layout. Its domain calls can differ,
   since the script downloads Pfam's current release.
-- `pfam.bed.gz`, the earlier domains-only BED12 from the same calls, stays
-  hosted for the deployed site's copy of the tutorial until the site redeploys;
-  delete it after that.
+- `pfam.bed.gz` (and `.tbi`) is the same calls as BED12, domains2genome's
+  default output. The domains2genome README's live link reads it, so keep it.
+- A whole rebuild takes about an hour and a half on a 16-thread laptop, with 8
+  GB free for the pressed Pfam library.
 
-Deploy it with
-`DEPLOY_DEMO_ALLOW_UNTRACKED=1 scripts/deploy-demo.sh pfam.gff3.gz protein_domains/pfam.gff3.gz`,
-then the `.csi` the same way.
+Deploy each of the four files with
+`DEPLOY_DEMO_ALLOW_UNTRACKED=1 scripts/deploy-demo.sh pfam.gff3.gz protein_domains/pfam.gff3.gz`.
