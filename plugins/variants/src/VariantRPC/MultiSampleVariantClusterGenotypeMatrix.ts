@@ -3,6 +3,8 @@ import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/
 import type { ClusterGenotypeMatrixArgs } from './types.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 
+export type { ClusterGenotypeMatrixArgs } from './types.ts'
+
 declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     MultiSampleVariantClusterGenotypeMatrix: {

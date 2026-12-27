@@ -10,6 +10,8 @@ import type {
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Region } from '@jbrowse/core/util'
 
+export type { MultiSampleVariantGetSourcesArgs } from './types.ts'
+
 declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     MultiSampleVariantGetSources: {

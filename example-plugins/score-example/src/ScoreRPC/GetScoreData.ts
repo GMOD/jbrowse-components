@@ -11,8 +11,8 @@ import type { GetScoreDataArgs, ScoreRegionData } from './rpcTypes.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 
 // Registering the name here is what types `rpcManager.call(…, 'GetScoreData', …)`
-// at every call site: the args are checked and the return type is inferred,
-// instead of both being `any`.
+// at every call site: the args are checked and the return type is inferred. A
+// name with no entry is a compile error.
 declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     GetScoreData: {

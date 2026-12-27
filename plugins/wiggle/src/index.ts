@@ -63,3 +63,6 @@ export { wiggleMarkWithoutExtent } from './shared/wiggleMarkWithoutExtent.ts'
 // names this plugin published them as.
 export type { ScorePlotSvgModel as WiggleFamilySvgModel } from '@jbrowse/wiggle-core/ScorePlotSvgFrame'
 export type { WiggleDisplayModel } from './LinearWiggleDisplay/components/wiggleDisplayTypes.ts'
+// A plugin calling this method by name is typed only where this entry's
+// built types reach the module registering it, which a named export does
+export type { RenderMultiWiggleDataArgs } from './RenderMultiWiggleDataRPC/RenderMultiWiggleData.ts'

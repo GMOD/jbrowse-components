@@ -41,8 +41,8 @@ import type { GetScoreDataArgs, ScoreRegionData } from './rpcTypes.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 
 // Registering the name here is what types `rpcManager.call(…, 'GetScoreData', …)`
-// at every call site: the args are checked and the return type is inferred,
-// instead of both being `any`.
+// at every call site: the args are checked and the return type is inferred. A
+// name with no entry is a compile error.
 declare module '@jbrowse/core/rpc/RpcRegistry' {
   interface RpcRegistry {
     GetScoreData: {
@@ -268,8 +268,18 @@ download.
 
 The `declare module '@jbrowse/core/rpc/RpcRegistry'` block in `GetScoreData`
 types every call to the method, through `rpcManager.call` and `ctx.callRpc`.
-Without it the arguments and return are `any`, and a misspelled argument
-compiles.
+Without it the call is a compile error saying there is no `RpcRegistry` entry
+for that name.
+
+A method another plugin registers is typed where that plugin exports the
+method's argument type and your code imports it:
+
+```ts
+import type { MultiSampleVariantGetSourcesArgs } from '@jbrowse/plugin-variants'
+```
+
+For one that exports none, write the name as `'MarkGetRowSources' as string`,
+which leaves its arguments unchecked and its return `unknown`.
 
 ## Worker count and configuration
 

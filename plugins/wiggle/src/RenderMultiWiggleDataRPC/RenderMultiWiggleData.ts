@@ -8,7 +8,7 @@ import type {
 import type { Region } from '@jbrowse/core/util'
 import type { SourceInfo, WiggleDataResult } from '@jbrowse/wiggle-core'
 
-interface RenderMultiWiggleDataArgs extends GatedFetchArgs {
+export interface RenderMultiWiggleDataArgs extends GatedFetchArgs {
   adapterConfig: Record<string, unknown>
   // All visible regions in one call so each subtrack's adapter can coalesce
   // reads across them (BigWig). Returns one WiggleDataResult per region, in

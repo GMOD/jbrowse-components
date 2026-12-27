@@ -135,3 +135,8 @@ export type { LinearVariantDisplayModel } from './LinearVariantDisplay/model.ts'
  * @deprecated the v5 betas' name for `LinearVariantDisplayModel`
  */
 export type { LinearVariantDisplayModel as LinearMultiSampleVariantDisplayModel } from './LinearVariantDisplay/model.ts'
+// A plugin calling one of these methods by name is typed only where this entry's
+// built types reach the module registering it, which a named export does
+export type { ClusterGenotypeMatrixArgs } from './VariantRPC/MultiSampleVariantClusterGenotypeMatrix.ts'
+export type { GetCellDataArgs } from './VariantRPC/MultiSampleVariantGetCellData.ts'
+export type { MultiSampleVariantGetSourcesArgs } from './VariantRPC/MultiSampleVariantGetSources.ts'
