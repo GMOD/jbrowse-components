@@ -175,7 +175,7 @@ class Registry {
   private groups?: Map<IAnyType, Group>
   private discriminants = new Map<IAnyType, string | undefined>()
 
-  constructor(private pluginManager: PluginManager) {}
+  constructor(readonly pluginManager: PluginManager) {}
 
   /**
    * The group a container holds, or undefined for a container of anything else.
@@ -453,9 +453,12 @@ function pruneNode(
   if (group === 'track' && isTrackRecipe(node)) {
     return node
   }
+  const { configuration } = node
   const missing =
-    group === 'track' && typeof node.configuration === 'string'
-      ? walk.missingTracks.get(node.configuration)
+    group === 'track'
+      ? typeof configuration === 'string'
+        ? walk.missingTracks.get(configuration)
+        : missingType(configuration, walk.registry.pluginManager, 'track')
       : undefined
   if (missing) {
     walk.drop(missing)

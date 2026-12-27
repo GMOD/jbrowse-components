@@ -29,6 +29,7 @@ function fakeBuild(
   groups: Record<string, string[]>,
   renames: Record<string, string> = {},
   aliases: Record<string, string[]> = {},
+  adapters: string[] = [],
 ) {
   const elements: Record<
     string,
@@ -88,6 +89,7 @@ function fakeBuild(
   const pluginManager = {
     getElementTypesInGroup: (group: string) => elements[group] ?? [],
     pluggableMstType: (group: string) => pluggable(group),
+    hasAdapterType: (name: string) => adapters.includes(name),
   } as unknown as PluginManager
   const sessionType = types.model('FakeSession', {
     name: types.maybe(types.string),
@@ -870,4 +872,37 @@ test('holds a display when no display state model has loaded yet', () => {
     { group: 'track', type: 'FeatureTrack', cascade: true },
   ])
   expect(unloaded.sessionType.is(snapshot)).toBe(true)
+})
+
+test('holds an open track that carries its own config on a missing adapter', () => {
+  const groups = { view: ['LinearGenomeView'], track: ['FeatureTrack'] }
+  const snapshot = {
+    views: [
+      {
+        id: 'v',
+        type: 'LinearGenomeView',
+        tracks: [
+          {
+            id: 't',
+            type: 'FeatureTrack',
+            displays: [],
+            configuration: {
+              trackId: 'own',
+              type: 'FeatureTrack',
+              adapter: { type: 'ZarrAdapter' },
+            },
+          },
+        ],
+      },
+    ],
+  }
+  const without = prune(snapshot, fakeBuild(groups))
+  expect(without.snapshot.views).toEqual([
+    { id: 'v', type: 'LinearGenomeView', tracks: [] },
+  ])
+  expect(without.dropped).toEqual([{ group: 'adapter', type: 'ZarrAdapter' }])
+
+  expect(
+    prune(without.snapshot, fakeBuild(groups, {}, {}, ['ZarrAdapter'])).snapshot,
+  ).toEqual(snapshot)
 })
