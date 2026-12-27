@@ -40,7 +40,8 @@ function levelStatusCallback(
 
 // Runs the DiagonalizeSynteny RPC (one call per level — the worker fetches the
 // alignments and runs the algorithm off the main thread, mirroring the dotplot
-// path) and applies the resulting region reorderings/reversals.
+// path) and applies the resulting region reorderings/reversals, each row
+// keeping the locus at its center.
 // Shared by the menu dialog (UI wrapper) and the init autorun (autoDiagonalize
 // flag).
 //
@@ -101,7 +102,18 @@ export async function runDiagonalize(
         ),
       })
       if (result) {
-        model.views[currentIndex]!.setDisplayedRegions(result.newRegions)
+        const { newRegions } = result
+        const row = model.views[currentIndex]!
+        const shown = row.displayedRegions
+        row.editDisplayedRegions({
+          regions: newRegions,
+          newIndexOf: index => {
+            const { refName, start, end } = shown[index]!
+            return newRegions.findIndex(
+              r => r.refName === refName && r.start === start && r.end === end,
+            )
+          },
+        })
         totalReversed += result.stats.regionsReversed
         totalReordered += result.stats.regionsReordered
         // committed, not merely computed: the next level diagonalizes against

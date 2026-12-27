@@ -36,8 +36,8 @@ function region(refName: string, assemblyName = 'asm'): Region {
 function makeView(regions: Region[]) {
   return {
     displayedRegions: regions,
-    setDisplayedRegions(r: Region[]) {
-      this.displayedRegions = r
+    editDisplayedRegions({ regions }: { regions: Region[] }) {
+      this.displayedRegions = regions
     },
   }
 }

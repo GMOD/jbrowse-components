@@ -3,8 +3,10 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
+import { runDiagonalize } from './util/runDiagonalize.ts'
 
 import type { LinearSyntenyViewModel } from './model.ts'
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -89,4 +91,44 @@ test('two draft assemblies whose every contig is too thin for a row to draw stil
   })
   expect(upper.visibleBlocks).toHaveLength(0)
   expect(display.numFeats).toBe(400)
+}, 30000)
+
+const shownLoci = (view: LinearGenomeViewModel) =>
+  view.dynamicBlocks.contentBlocks.map(
+    b => `${b.refName}:${Math.round(b.start)}-${Math.round(b.end)}`,
+  )
+
+test('a launch that names a locus and re-orders keeps the locus on a row it flips', async () => {
+  const { view, lower } = await openPaf({
+    a: { a1: 100000 },
+    b: { b1: 100000 },
+    rows: [
+      row('a1', 100000, 0, 100000, '-', 'b1', 100000, 0, 100000, 1e5, 1e5, 60),
+    ],
+    views: [
+      { assembly: 'A', loc: 'a1:10,001-12,000' },
+      { assembly: 'B', loc: 'b1:88,001-90,000' },
+    ],
+    autoDiagonalize: true,
+  })
+  await when(() => !view.pendingAutoDiagonalize)
+  expect(lower.displayedRegions.map(r => r.reversed)).toEqual([true])
+  expect(shownLoci(lower)).toEqual(['b1:88000-90000'])
+}, 30000)
+
+test('Re-order chromosomes on zoomed-in rows leaves each row on its locus', async () => {
+  const { view, upper, lower } = await openPaf({
+    a: { a1: 100000, a2: 100000 },
+    b: { b1: 100000, b2: 100000 },
+    rows: [
+      row('a1', 100000, 0, 100000, '+', 'b2', 100000, 0, 100000, 1e5, 1e5, 60),
+      row('a2', 100000, 0, 100000, '+', 'b1', 100000, 0, 100000, 1e5, 1e5, 60),
+    ],
+  })
+  upper.navTo({ refName: 'a2', start: 50000, end: 52000 })
+  lower.navTo({ refName: 'b1', start: 50000, end: 52000 })
+  await runDiagonalize(view)
+  expect(lower.displayedRegions.map(r => r.refName)).toEqual(['b2', 'b1'])
+  expect(shownLoci(upper)).toEqual(['a2:50000-52000'])
+  expect(shownLoci(lower)).toEqual(['b1:50000-52000'])
 }, 30000)
