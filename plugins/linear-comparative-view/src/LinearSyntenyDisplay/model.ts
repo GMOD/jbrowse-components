@@ -5,6 +5,7 @@ import {
   getContainingView,
   getSession,
 } from '@jbrowse/core/util'
+import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -169,7 +170,7 @@ function rowFetchRegions(
   const buffer = syntenyPanBufferPx(width)
   const offsetPx = (Math.floor(coarseOffsetPx / buffer) - 1) * buffer
   const rightPx = (Math.ceil((coarseOffsetPx + width) / buffer) + 1) * buffer
-  return calculateDynamicBlocks(
+  const { contentBlocks } = calculateDynamicBlocks(
     {
       displayedRegions,
       minimumBlockWidth,
@@ -179,12 +180,10 @@ function rowFetchRegions(
     },
     false,
     drawnOnly,
-  ).contentBlocks.map(({ refName, assemblyName, start, end }) => ({
-    refName,
-    assemblyName,
-    start,
-    end,
-  }))
+  )
+  // a block's edge has been through px and back, which leaves a whole
+  // chromosome's end a rounding error short, by another amount at each zoom
+  return wholeBaseRegions(contentBlocks)
 }
 
 function featureIdOfUniqueId(

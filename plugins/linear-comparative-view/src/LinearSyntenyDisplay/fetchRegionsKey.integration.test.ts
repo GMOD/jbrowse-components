@@ -156,3 +156,24 @@ test('reversing two rows whose regions share names and lengths moves the key', a
   expect(view.views.map(v => v.assemblyNames[0])).toEqual(['volvox2', 'volvox'])
   expect(display.viewSignature).not.toBe(before)
 }, 20000)
+
+test('whole chromosomes are asked for to the base at every zoom, so a zoom that shows them all keeps the window', async () => {
+  const { view, display } = await openSynteny()
+  const upper = view.views[0]!
+  const chromosomes = [
+    248956422, 242193529, 198295559, 190214555, 181538259,
+  ].map((end, i) => ({
+    refName: `chr${i + 1}`,
+    assemblyName: 'volvox',
+    start: 0,
+    end,
+  }))
+  upper.setDisplayedRegions(
+    chromosomes.map((r, i) => ({ ...r, reversed: i % 2 === 1 })),
+  )
+  for (const bpPerPx of [1_300_000, 1_050_000, 700_000, 333_333]) {
+    upper.setNewView(bpPerPx, 0)
+    expect(upper.coarseBpPerPx).toBe(bpPerPx)
+    expect(display.fetchRegions).toEqual(chromosomes)
+  }
+}, 20000)
