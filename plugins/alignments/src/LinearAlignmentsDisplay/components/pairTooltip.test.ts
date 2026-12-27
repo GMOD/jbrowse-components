@@ -143,27 +143,17 @@ describe('read tooltip location', () => {
     expect(readTip(makeRpcData(), 0, 'chr1')).toContain('chr1:1,001-1,100')
   })
 
-  // `hitTestChain` answers with the chain's FIRST read, so reading the location
-  // off that read described mate 1 under a heading naming the whole template.
-  // The connecting line between mates is a deliberate hover target — more so
-  // now that chain mode draws one across displayed regions.
-  it('spans the whole chain, not the read the hit test happened to name', () => {
-    const tip = readTip(
-      makeRpcData({
-        readChainIndices: new Uint32Array([0]),
-        chainAbsMinStarts: new Uint32Array([1000]),
-        chainAbsMaxEnds: new Uint32Array([4200]),
-      }),
-      0,
-      'chr1',
-    )
-    expect(tip).toContain('chr1:1,001-4,200')
-  })
-
-  // A hover on an ordinary read carries no chain arrays; the read's own span is
-  // the right answer there and must still be what it reports.
-  it('falls back to the read span with no chain metadata', () => {
-    expect(readTip(makeRpcData(), 0, 'chr1')).toContain('chr1:1,001-1,100')
+  // `hitTestChain` answers the line between mates with the chain's FIRST read,
+  // so that hover alone reports the chain's span. A read of a chain reports its
+  // own, beside its own strand and MAPQ.
+  it('spans the chain on the line joining its reads, and the read on a read', () => {
+    const data = makeRpcData({
+      readChainIndices: new Uint32Array([0]),
+      chainAbsMinStarts: new Uint32Array([1000]),
+      chainAbsMaxEnds: new Uint32Array([4200]),
+    })
+    expect(readTip(data, 0, 'chr1', undefined, 0)).toContain('chr1:1,001-4,200')
+    expect(readTip(data, 0, 'chr1')).toContain('chr1:1,001-1,100')
   })
 
   // The strand used to be the plain-pileup hover's alone, from a separate

@@ -282,31 +282,32 @@ function getPairTypeDescriptions({
   return out
 }
 
-// The span the chain covers in THIS region, from the chain arrays rather than
-// from the read at `idx`. `hitTestChain` answers a hover with the chain's FIRST
-// read, so a cursor on the connecting line between two mates was told mate 1's
-// coordinates under a heading naming the whole template — and the connecting
-// line is a thing users hover on purpose now that chain mode draws one across
-// displayed regions too. Falls back to the read's own span for a hover that
-// resolved no chain (an ordinary read, or data with no chain metadata).
-function chainSpan(rpcData: PileupDataResult, idx: number) {
-  const chainIdx = rpcData.readChainIndices?.[idx]
+// The span under the cursor: the read's own, or, on the line joining a chain's
+// reads (`chain`, from `hitTestChain`), what the chain covers in this region,
+// since the read that hit names is only the chain's first.
+function hoveredSpan(
+  rpcData: PileupDataResult,
+  idx: number,
+  chain: number | undefined,
+) {
   const start =
-    chainIdx === undefined ? undefined : rpcData.chainAbsMinStarts?.[chainIdx]
-  const end =
-    chainIdx === undefined ? undefined : rpcData.chainAbsMaxEnds?.[chainIdx]
-  return start !== undefined && end !== undefined
-    ? { start, end }
-    : {
-        start: rpcData.readPositions[idx * 2] ?? 0,
-        end: rpcData.readPositions[idx * 2 + 1] ?? 0,
-      }
+    chain === undefined ? undefined : rpcData.chainAbsMinStarts?.[chain]
+  const end = chain === undefined ? undefined : rpcData.chainAbsMaxEnds?.[chain]
+  return {
+    start: start ?? rpcData.readPositions[idx * 2] ?? 0,
+    end: end ?? rpcData.readPositions[idx * 2 + 1] ?? 0,
+  }
 }
 
 // A read's own lines: where it sits, its MAPQ and its pair. A synteny block
 // shows its description instead (`readBlockLines`).
-function readLines(rpcData: PileupDataResult, idx: number, refName: string) {
-  const { start, end } = chainSpan(rpcData, idx)
+function readLines(
+  rpcData: PileupDataResult,
+  idx: number,
+  refName: string,
+  chain: number | undefined,
+) {
+  const { start, end } = hoveredSpan(rpcData, idx, chain)
   const flags = rpcData.readFlags[idx] ?? 0
   const insertSize = rpcData.readInsertSizes[idx] ?? 0
   const pairOrientation = rpcData.readPairOrientations[idx] ?? 0
@@ -370,9 +371,10 @@ export function otherAlignmentLines(sa: string | undefined) {
 /**
  * The pileup hover, in every mode, and the one place that names a read's COLOR.
  *
- * One formatter for both modes: `chainSpan` is the chain's extent where there is
- * a chain and the read's own where there isn't, every other row reads a field
- * the worker fills either way, and a row with nothing to say appends nothing.
+ * One formatter for both modes: the location is the read's own, or the chain's
+ * extent for a hover on the line joining its reads (`chain`), every other row
+ * reads a field the worker fills either way, and a row with nothing to say
+ * appends nothing.
  *
  * A synteny block shows its description (`readBlockLines`: each side's
  * assembly, name and span, whether it is inverted, its identity and the like)
@@ -394,6 +396,7 @@ export function formatReadTooltip(
   idx: number,
   refName: string,
   categoryLabel?: (c: ReadColorCategory) => string | undefined,
+  chain?: number,
 ): TextTooltipPayload {
   const name = readNameAt(rpcData, idx)
   const title = rpcData.readTooltipValues?.[idx] || name
@@ -414,7 +417,7 @@ export function formatReadTooltip(
     title,
     lines: [
       ...(title === name || name === '' ? [] : [`Name: ${name}`]),
-      ...(block ? block.split('\n') : readLines(rpcData, idx, refName)),
+      ...(block ? block.split('\n') : readLines(rpcData, idx, refName, chain)),
       ...(namesColor ? [`Color: ${category}`] : []),
     ],
   }

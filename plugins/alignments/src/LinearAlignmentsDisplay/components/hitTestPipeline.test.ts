@@ -803,7 +803,7 @@ describe('chain mode resolves the read under the cursor, not the chain first rea
     const result = performHitTest(100, 60, chainBlock(), CHAIN_OPTS)
     expect(result.type).toBe('feature')
     if (result.type === 'feature') {
-      expect(result.hit).toStrictEqual({ id: 'mate1', index: 0 })
+      expect(result.hit).toStrictEqual({ id: 'mate1', index: 0, chain: 0 })
     }
   })
 
@@ -835,7 +835,7 @@ describe('chain mode resolves the read under the cursor, not the chain first rea
     const result = performHitTest(100, 80, resolved, CHAIN_OPTS)
     expect(result.type).toBe('feature')
     if (result.type === 'feature') {
-      expect(result.hit).toStrictEqual({ id: 'c1mate1', index: 2 })
+      expect(result.hit).toStrictEqual({ id: 'c1mate1', index: 2, chain: 1 })
     }
   })
 })

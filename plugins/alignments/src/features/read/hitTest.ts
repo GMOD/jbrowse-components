@@ -86,6 +86,9 @@ function chevronContainsCursor(
 export interface FeatureHit {
   id: string
   index: number
+  // The chain the cursor is on where it is on none of the chain's reads, i.e.
+  // over the line joining them; `index` is then the chain's first read.
+  chain?: number
 }
 
 export function hitTestFeature(

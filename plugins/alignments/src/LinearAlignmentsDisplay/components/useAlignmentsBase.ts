@@ -471,6 +471,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
             hit.index,
             resolved.refName,
             model.readCategoryLabel,
+            hit.chain,
           ),
         }
       }

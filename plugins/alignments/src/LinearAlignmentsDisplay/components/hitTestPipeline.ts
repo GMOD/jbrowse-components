@@ -185,7 +185,7 @@ function hitTestChain(
   coords: CigarCoords,
   rpcData: PileupDataResult,
   featureHeight: number,
-) {
+): FeatureHit | undefined {
   if (!rpcData.chainFlatbush || !rpcData.chainFirstReadIndices) {
     return undefined
   }
@@ -215,7 +215,7 @@ function hitTestChain(
     }
   }
   const readIdx = rpcData.chainFirstReadIndices[best]!
-  return { id: readIdAt(rpcData, readIdx)!, index: readIdx }
+  return { id: readIdAt(rpcData, readIdx)!, index: readIdx, chain: best }
 }
 
 export interface HitTestOptions {
