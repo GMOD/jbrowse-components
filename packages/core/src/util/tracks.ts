@@ -1802,6 +1802,7 @@ function warmTrackAdapter(
           assemblyName: assembly
             ? adapterSpelling(assembly, adapterConfig)
             : assemblyName,
+          prewarm: true,
           signal: undefined,
         })
         .catch(() => {})

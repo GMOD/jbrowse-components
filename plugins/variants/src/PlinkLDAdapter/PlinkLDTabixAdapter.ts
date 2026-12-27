@@ -35,7 +35,7 @@ export default class PlinkLDTabixAdapter extends PlinkLDAdapterBase<
     return 'Downloading index'
   }
 
-  protected async loadConfig(): Promise<Config> {
+  protected async loadConfig(opts?: BaseOptions): Promise<Config> {
     const ldLocation = this.getConf('ldLocation')
     const location = this.getConf(['index', 'location'])
     const indexType = this.getConf(['index', 'indexType'])
@@ -59,7 +59,7 @@ export default class PlinkLDTabixAdapter extends PlinkLDAdapterBase<
     // naming the position columns is the layout, and throws where it names
     // no r² or D′, as `plink --r`'s signed `R` does; any other comment
     // leaves the default layout.
-    const defline = (await ld.getHeaderLines()).at(-1)
+    const defline = (await ld.getHeaderLines({ signal: opts?.signal })).at(-1)
     const header = defline
       ? resolvePlinkLDHeader(defline).header
       : DEFAULT_PLINK_LD_HEADER

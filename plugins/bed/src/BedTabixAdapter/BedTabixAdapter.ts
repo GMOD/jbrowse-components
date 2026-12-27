@@ -54,7 +54,8 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   // re-entry (every getFeatures awaits it) doesn't re-flash "Downloading index"
   getMetadata = cachedSetup({
     label: 'Downloading index',
-    setup: opts => this.bed.getMetadata({ signal: opts.signal }),
+    setup: (opts, onProgress) =>
+      this.bed.getMetadata({ signal: opts.signal, onProgress }),
   })
 
   // Memoized: getFeatures needs the names on every query, and reading them goes
@@ -106,12 +107,8 @@ export default class BedTabixAdapter extends BaseFeatureDataAdapter<BedTabixAdap
   }
 
   public async getRefNames(opts: BaseOptions = {}) {
-    return downloadStatus(
-      'Downloading index',
-      opts.statusCallback,
-      onProgress => this.bed.getReferenceSequenceNames({ ...opts, onProgress }),
-      opts.signal,
-    )
+    await this.getMetadata(opts)
+    return this.bed.getReferenceSequenceNames(opts)
   }
 
   async getHeader(opts?: BaseOptions) {

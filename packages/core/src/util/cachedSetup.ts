@@ -36,7 +36,8 @@ export const ABANDONED_SETUP_GRACE_MS = 100
  *   parse its replacement is waiting on, yet a download nobody awaits stops.
  *   Each caller's own await rejects the moment its own signal aborts. An
  *   abandoned setup leaves the memo first, so the next call starts afresh and
- *   an abandoned run's late statuses reach no one.
+ *   an abandoned run's late statuses reach no one. A `prewarm` caller is not a
+ *   waiter: it starts the setup and holds nothing open.
  * - **`label` is shown only while the *first* attempt is in flight.** Re-entry
  *   on pan/zoom (every getFeatures and byte estimate awaits the loader) would
  *   otherwise re-flash "Downloading index" over an index that is already
@@ -65,6 +66,8 @@ export function cachedSetup<T>({
     setup(
       {
         ...opts,
+        // the starter's alone: a nested setup is waited on by whoever joins here
+        prewarm: undefined,
         signal: started.controller.signal,
         statusCallback: status => {
           for (const cb of started.waiting.keys()) {
@@ -104,15 +107,17 @@ export function cachedSetup<T>({
   }
 
   const join = (opts: BaseOptions, onProgress?: OnProgress) => {
-    const { signal, statusCallback } = opts
+    const { signal, statusCallback, prewarm } = opts
     const started: Flight<T> = (flight ??= {
       controller: new AbortController(),
       waiting: new Map(),
       reporters: new Map(),
       live: 0,
     })
-    clearTimeout(started.grace)
-    started.live++
+    if (!prewarm) {
+      clearTimeout(started.grace)
+      started.live++
+    }
     count(started.waiting, statusCallback)
     count(started.reporters, onProgress)
     const promise = (started.promise ??= launch(started, opts))
@@ -122,7 +127,9 @@ export function cachedSetup<T>({
         if (joined) {
           joined = false
           signal?.removeEventListener('abort', onAbort)
-          started.live--
+          if (!prewarm) {
+            started.live--
+          }
           uncount(started.waiting, statusCallback)
           uncount(started.reporters, onProgress)
         }
@@ -131,6 +138,7 @@ export function cachedSetup<T>({
         leave()
         reject(makeAbortError())
         if (started.live === 0) {
+          clearTimeout(started.grace)
           started.grace = setTimeout(() => {
             abandon(started)
           }, ABANDONED_SETUP_GRACE_MS)

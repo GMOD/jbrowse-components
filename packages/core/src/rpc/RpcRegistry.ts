@@ -25,6 +25,7 @@ export interface RpcRegistry {
       adapterConfig: Record<string, unknown>
       assemblyName?: string
       haplotypes?: string[]
+      prewarm?: boolean
     }
     return: string[]
   }

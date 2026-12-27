@@ -171,6 +171,63 @@ describe('cachedSetup', () => {
       expect(await second).toBe('records')
     })
 
+    it('stops for a prewarm that started it, or joined in the window', async () => {
+      const { runs, setup } = pendingSetup()
+      const early = setup({ prewarm: true })
+      const a = new AbortController()
+      const waiter = setup({ signal: a.signal })
+      a.abort()
+      await expect(waiter).rejects.toMatchObject({ name: 'AbortError' })
+      const late = setup({ prewarm: true })
+      jest.advanceTimersByTime(ABANDONED_SETUP_GRACE_MS)
+      expect(runs).toHaveLength(1)
+      expect(runs[0]!.signal.aborted).toBe(true)
+      await expect(early).rejects.toThrow('aborted')
+      await expect(late).rejects.toThrow('aborted')
+    })
+
+    it('lets a caller join after a prewarm aborts inside the window', async () => {
+      const { runs, setup } = pendingSetup()
+      const a = new AbortController()
+      const p = new AbortController()
+      const waiter = setup({ signal: a.signal })
+      const early = setup({ prewarm: true, signal: p.signal })
+      a.abort()
+      p.abort()
+      await expect(waiter).rejects.toMatchObject({ name: 'AbortError' })
+      await expect(early).rejects.toMatchObject({ name: 'AbortError' })
+      const joined = setup()
+      jest.advanceTimersByTime(ABANDONED_SETUP_GRACE_MS)
+      expect(runs[0]!.signal.aborted).toBe(false)
+      runs[0]!.land('records')
+      expect(await joined).toBe('records')
+    })
+
+    it('runs a prewarm nobody joins to the end, for the next caller', async () => {
+      const { runs, setup } = pendingSetup()
+      const early = setup({ prewarm: true })
+      jest.advanceTimersByTime(ABANDONED_SETUP_GRACE_MS)
+      expect(runs[0]!.signal.aborted).toBe(false)
+      runs[0]!.land('records')
+      await early
+      expect(await setup()).toBe('records')
+      expect(runs).toHaveLength(1)
+    })
+
+    it('hands a nested setup a waiter where a prewarm started the outer one', async () => {
+      const { runs, setup: inner } = pendingSetup()
+      const outer = cachedSetup({ setup: opts => inner(opts) })
+      const early = outer({ prewarm: true })
+      const other = new AbortController()
+      const direct = inner({ signal: other.signal })
+      other.abort()
+      await expect(direct).rejects.toMatchObject({ name: 'AbortError' })
+      jest.advanceTimersByTime(ABANDONED_SETUP_GRACE_MS)
+      expect(runs[0]!.signal.aborted).toBe(false)
+      runs[0]!.land('records')
+      expect(await early).toBe('records')
+    })
+
     it('keeps an abandoned run from reporting to the next run', async () => {
       const emits: ((s: RpcStatus) => void)[] = []
       const setup = sharedSetup(

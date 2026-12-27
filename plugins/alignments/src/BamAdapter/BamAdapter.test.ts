@@ -321,4 +321,34 @@ describe('an abandoned setup', () => {
     expect(reads).not.toHaveLength(0)
     expect(reads.every(signal => signal?.aborted)).toBe(true)
   })
+
+  it('aborts an index read a prewarm started', async () => {
+    const reads = hangReadsOf('.bai')
+    const adapter = new Adapter(
+      configSchema.create({
+        bamLocation: {
+          localPath: require.resolve('../../test_data/volvox-sorted.bam'),
+          locationType: 'LocalPathLocation',
+        },
+        index: {
+          location: {
+            localPath: require.resolve('../../test_data/volvox-sorted.bam.bai'),
+            locationType: 'LocalPathLocation',
+          },
+        },
+      }),
+      getVolvoxSequenceSubAdapter,
+      undefined,
+      volvoxReference,
+    )
+    const early = adapter.getRefNames({ prewarm: true })
+    await until(() => reads.length > 0)
+    const caller = new AbortController()
+    const pending = adapter.getContigs({ signal: caller.signal })
+    caller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(early).rejects.toMatchObject({ name: 'AbortError' })
+    expect(reads).toHaveLength(1)
+    expect(reads[0]!.aborted).toBe(true)
+  })
 })

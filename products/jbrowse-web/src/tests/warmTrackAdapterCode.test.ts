@@ -57,7 +57,7 @@ test('a pending track loads its adapter code and reads its index under the id it
   expect(call.mock.calls[1]).toEqual([
     idOf('RenderFeatureData'),
     'CoreGetRefNames',
-    expect.objectContaining({ assemblyName: 'volvox' }),
+    expect.objectContaining({ assemblyName: 'volvox', prewarm: true }),
   ])
 })
 

@@ -239,6 +239,20 @@ describe('an abandoned setup', () => {
     expect(reads).not.toHaveLength(0)
     expect(reads.every(signal => signal?.aborted)).toBe(true)
   })
+
+  it('aborts an index read a prewarm of the refNames started', async () => {
+    const reads = hangReadsOf('.tbi')
+    const adapter = makeAdapter('./test_data/volvox-bed12.bed.gz')
+    const early = adapter.getRefNames({ prewarm: true })
+    await until(() => reads.length > 0)
+    const caller = new AbortController()
+    const pending = adapter.getRefNames({ signal: caller.signal })
+    caller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(early).rejects.toMatchObject({ name: 'AbortError' })
+    expect(reads).toHaveLength(1)
+    expect(reads[0]!.aborted).toBe(true)
+  })
 })
 
 test('a samples table lists its rows under no field, each with its other columns', async () => {
