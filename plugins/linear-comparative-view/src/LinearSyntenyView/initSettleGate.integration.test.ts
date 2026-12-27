@@ -162,8 +162,11 @@ test('returning to the import form while the rows are placed drops the rest of t
   expect(session.highlights).toHaveLength(0)
 })
 
-test('a band whose track carries its config offers no circle', async () => {
+// the read's assembly goes when the view closes, so a circle of it would lose
+// its genome
+test('a band on a temporary assembly offers no circle', async () => {
   const session = setup()
+  session.addTemporaryAssembly(assembly('read'))
   const view = (await session.launchView('LinearSyntenyView', {
     views,
   })) as LinearSyntenyViewModel
@@ -178,7 +181,7 @@ test('a band whose track carries its config offers no circle', async () => {
       type: 'SyntenyTrack',
       trackId: 'inline',
       name: 'read vs ref',
-      assemblyNames: ['volvox', 'volvox2'],
+      assemblyNames: ['volvox', 'read'],
       adapter: { type: 'FromConfigAdapter', features: [] },
     },
   })

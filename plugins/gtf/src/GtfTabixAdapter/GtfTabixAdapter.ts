@@ -94,11 +94,12 @@ export default class GtfTabixAdapter extends BaseFeatureDataAdapter<GtfTabixAdap
       // at 19 kb, against GFF3's chromosome-long `match`).
       const expands = (line: TabixLine) => !dontRedispatchSet.has(line.type)
       let genes: SimpleFeatureSerialized[] = []
-      let region: Region | undefined = query
+      let next: Region | undefined = query
       // With no gene line, a gene's transcripts can overlap in a chain running
       // past what was read, so this reads on until each gene is whole. Every
       // pass reads a wider range than the last, up to the gene's own ends.
-      while (region) {
+      while (next) {
+        const region: Region = next
         const { start, end } = region
         const lines = await readTabixLinesRedispatched(
           gtf,
@@ -124,7 +125,7 @@ export default class GtfTabixAdapter extends BaseFeatureDataAdapter<GtfTabixAdap
           read.start,
           read.end,
         )
-        region = wider && { ...query, ...wider }
+        next = wider && { ...query, ...wider }
       }
       for (const feat of genes) {
         observer.next(new SimpleFeature({ id: feat.uniqueId, data: feat }))

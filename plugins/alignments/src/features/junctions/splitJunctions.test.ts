@@ -8,7 +8,7 @@ import {
 
 import { basePileupDataResult } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
 import { nextRefsToTable } from '../../shared/readNextRefs.ts'
-import { computeArcsFromPileupData } from '../arcs/compute.ts'
+import { computeArcsFromPileupData } from '../arcs/arcs.fixture.ts'
 import { SPLIT_INTERCHROM_CODE, splitClassCode } from './junctionClass.ts'
 import {
   computeSplitJunctions,

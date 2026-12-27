@@ -201,7 +201,7 @@ export default function HeightModeMixin() {
       setHeightMode(mode: HeightMode) {
         // `grownHeight` read bare, exactly as `resizeHeight` below reads it: a
         // mode switch is a user gesture, so the view is measured by the time it
-        // can fire (the reaction's exits are the ones that need the init guard).
+        // can fire.
         if (self.autoHeight && mode !== 'grow') {
           self.setHeight(self.grownHeight)
         }

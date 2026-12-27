@@ -11,7 +11,7 @@ import {
 // Boots a real LinearAlignmentsDisplay with an assemblyManager mock so the
 // containing LGV can actually initialize (measured width + ready assembly) —
 // grow mode's `height` getter routes to `grownHeight` only once the view is
-// initialized, and the bake-on-exit is likewise gated on init.
+// initialized.
 //
 // The view is left UNMEASURED here on purpose: a case asserts that the slot
 // reads back pre-init instead of throwing. `createEnvWithPileup` measures it.

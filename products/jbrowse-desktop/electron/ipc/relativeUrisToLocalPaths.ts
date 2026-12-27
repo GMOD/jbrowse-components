@@ -17,11 +17,11 @@ const PLUGIN_LOCATION_KEYS = new Set(['umdLoc', 'esmLoc'])
 // `sequence: { adapter: { uri } }` is the one adapter shorthand with no `type`,
 // so it too is told apart from a location node only by the key it hangs off, as
 // `refNameAliases: { uri }`, `cytobands: { uri }` and a search index's `{ uri }`
-// are
+// are. A `bedLocation` takes the short form too, but its `{ uri }` is a location
 function isLocationNode(record: Record<string, unknown>, parentKey = '') {
   return (
     parentKey !== 'adapter' &&
-    !isShortFileKey(parentKey) &&
+    (parentKey === 'bedLocation' || !isShortFileKey(parentKey)) &&
     !PLUGIN_LOCATION_KEYS.has(parentKey) &&
     Object.keys(record).every(key => LOCATION_KEYS.has(key))
   )
@@ -31,6 +31,12 @@ function isLocationNode(record: Record<string, unknown>, parentKey = '') {
 // is resolved as a local path, not mistaken for a scheme like http:/file:/data:
 function isRelative(uri: unknown): uri is string {
   return typeof uri === 'string' && !/^[a-z][a-z0-9+.-]+:/i.test(uri)
+}
+
+// An absolute path opens as written. Given a base it would be read as url syntax,
+// and a `#`, a `%` or a drive letter in it would name another file
+function isRelativePath(uri: unknown): uri is string {
+  return isRelative(uri) && !path.isAbsolute(uri)
 }
 
 // A hand-written config.json opened from disk may point at sibling data files
@@ -79,10 +85,10 @@ export function relativeUrisToLocalPaths(
         // a file: url built from the path, so a drive letter or a `#` in it is
         // not read as url syntax
         obj.uri = pathToFileURL(path.resolve(configDir, uri)).href
-      } else {
+      } else if (isRelativePath(uri)) {
         obj.baseUri = baseUri
       }
-    } else if (Array.isArray(bigWigs) && bigWigs.some(isRelative)) {
+    } else if (Array.isArray(bigWigs) && bigWigs.some(isRelativePath)) {
       obj.baseUri = baseUri
     }
   }

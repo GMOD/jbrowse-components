@@ -129,6 +129,31 @@ test('a bigWigs list of paths resolves against the config, a list of urls stays'
   })
 })
 
+test("a BED adapter's own location becomes a localPath, so a # stays in its name", () => {
+  const cfg: { adapter: { type: string; bedLocation: Loc } } = {
+    adapter: { type: 'BedAdapter', bedLocation: { uri: 'genes#1.bed' } },
+  }
+  relativeUrisToLocalPaths(cfg, dir)
+  expect(cfg.adapter.bedLocation).toEqual({
+    localPath: abs('genes#1.bed'),
+    locationType: 'LocalPathLocation',
+  })
+})
+
+test('an absolute path in a short form gains no baseUri', () => {
+  const cfg = {
+    multi: { type: 'MultiWiggleAdapter', bigWigs: ['/data/run#1.bw'] },
+    aggregateTextSearchAdapters: ['/data/run#1.ix'],
+    adapter: { type: 'BamAdapter', uri: '/data/run#1.bam' },
+  }
+  relativeUrisToLocalPaths(cfg, dir)
+  expect(cfg).toEqual({
+    multi: { type: 'MultiWiggleAdapter', bigWigs: ['/data/run#1.bw'] },
+    aggregateTextSearchAdapters: [{ uri: '/data/run#1.ix' }],
+    adapter: { type: 'BamAdapter', uri: '/data/run#1.bam' },
+  })
+})
+
 test('a nested index location is resolved alongside its data file', () => {
   // regression: a shorthand `uri` on the adapter must not stop recursion into
   // the nested index location

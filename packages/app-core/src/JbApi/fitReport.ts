@@ -208,7 +208,8 @@ function probe(d: Display, track: string | undefined): Probe {
                   contentPx: Math.round(shownPx + hiddenPx),
                   ...(track
                     ? {
-                        do: `${track}.applyDisplaySettings({ heightMode: 'fit' })`,
+                        // leaving grow takes the stored height, not the shown one
+                        do: `${track}.applyDisplaySettings({ heightMode: 'fit'${d.heightMode === 'grow' ? `, height: ${Math.round(shownPx)}` : ''} })`,
                       }
                     : {}),
                 },

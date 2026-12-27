@@ -558,11 +558,9 @@ test('the synteny view a dragged rect opens paints and filters as the plot does'
 })
 
 // a read-vs-ref plot's track carries its config itself (ADR-084)
-test('a track with an inline config goes along to the synteny view, and offers no circle', async () => {
+test('a track with an inline config goes along to the synteny view', async () => {
   const model = await setup()
   model.setWidth(800)
-  const circle = 'Open in circular synteny view'
-  expect(findMenuItem(model.menuItems(), circle)).toBeDefined()
   await model.launchTrack('inline', {
     inlineConf: {
       type: 'SyntenyTrack',
@@ -572,8 +570,6 @@ test('a track with an inline config goes along to the synteny view, and offers n
       adapter: { type: 'FromConfigAdapter', features: [] },
     },
   })
-  expect(findMenuItem(model.menuItems(), circle)).toBeUndefined()
-
   const session = getSession(model) as any
   model.launchLinearSyntenyView([100, 100], [300, 300])
   await when(() => session.views.length === 2)

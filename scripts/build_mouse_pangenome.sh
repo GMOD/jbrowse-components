@@ -329,7 +329,7 @@ export -f walk_one
 for c in "${CHROMS[@]}"; do
   mkdir -p "walks/$c"
   for s in "${ORDER[@]:1}"; do
-    [ -s "chrom/$c/$s.$c.fa" ] && echo "$c $s"
+    if [ -s "chrom/$c/$s.$c.fa" ]; then echo "$c $s"; fi
   done
 done | xargs -P "$((JOBS * 4))" -L1 bash -c 'walk_one "$@"' _
 GAFS=()
