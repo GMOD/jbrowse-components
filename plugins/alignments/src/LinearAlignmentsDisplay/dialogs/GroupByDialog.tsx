@@ -57,6 +57,7 @@ const GroupByDialog = observer(function GroupByDialog({
     error,
     isLoading,
     status,
+    mutate,
   } = useFetch(
     debouncedTag ? (['getUniqueTags', model.id, debouncedTag] as const) : null,
     (_name, _id, _tag, signal, statusCallback) =>
@@ -109,7 +110,7 @@ const GroupByDialog = observer(function GroupByDialog({
           }
         />
       ) : error ? (
-        <ErrorBanner error={error} />
+        <ErrorBanner error={error} onReset={mutate} />
       ) : verdict ? (
         <Typography variant="caption" color={verdict.color}>
           {verdict.text}

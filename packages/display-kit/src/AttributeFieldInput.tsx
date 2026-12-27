@@ -52,6 +52,7 @@ const AttributeFieldInput = observer(function AttributeFieldInput({
     error,
     isLoading,
     status,
+    mutate,
   } = useFetch(
     ['featureGroupByCandidates', model.id] as const,
     (_name, _id, signal, statusCallback) =>
@@ -103,7 +104,7 @@ const AttributeFieldInput = observer(function AttributeFieldInput({
           }
         />
       ) : error ? (
-        <ErrorBanner error={error} />
+        <ErrorBanner error={error} onReset={mutate} />
       ) : verdict ? (
         <Typography variant="caption" color={verdict.color}>
           {verdict.text}

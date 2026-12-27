@@ -31,6 +31,7 @@ const FileInfoPanel = observer(function FileInfoPanel({
     error,
     isLoading,
     status,
+    mutate,
   } = useFetch(
     ['CoreGetInfo', sessionId] as const,
     // reading a header can mean walking a v8 .hic's norm-vector index or a
@@ -73,7 +74,7 @@ const FileInfoPanel = observer(function FileInfoPanel({
   return (
     <BaseCard title="File info">
       {error ? (
-        <ErrorBanner error={error} />
+        <ErrorBanner error={error} onReset={mutate} />
       ) : isLoading ? (
         <LoadingEllipses
           message={statusProgressLabel(status) || 'Loading file data'}

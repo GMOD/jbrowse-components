@@ -63,6 +63,7 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
     error,
     isLoading: loading,
     status,
+    mutate,
   } = useFetch(
     tooLargeToFetch
       ? false
@@ -125,7 +126,7 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
     >
       <DialogContent style={{ width: '80em' }}>
         {error ? (
-          <ErrorBanner error={error} />
+          <ErrorBanner error={error} onReset={mutate} />
         ) : loading ? (
           <LoadingEllipses
             message={statusProgressLabel(status) || 'Retrieving sequences'}

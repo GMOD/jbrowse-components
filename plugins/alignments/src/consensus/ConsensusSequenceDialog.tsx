@@ -109,7 +109,7 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
   // A consensus can be half a megabase of reads, so the fetch forwards
   // useFetch's signal: dismissing the dialog, or nudging a slider, stops
   // the worker rather than leaving it grinding on a superseded answer.
-  const { data, error, status } = useFetch(
+  const { data, error, status, mutate } = useFetch(
     canFetch
       ? ([
           'getConsensus',
@@ -259,7 +259,7 @@ const ConsensusSequenceDialog = observer(function ConsensusSequenceDialog({
         {tooLargeToFetch ? (
           <ErrorBanner error={new Error(consensusTooLargeMessage(totalBp))} />
         ) : error ? (
-          <ErrorBanner error={error} />
+          <ErrorBanner error={error} onReset={mutate} />
         ) : loading ? (
           <LoadingEllipses
             message={statusProgressLabel(status) || 'Computing consensus'}

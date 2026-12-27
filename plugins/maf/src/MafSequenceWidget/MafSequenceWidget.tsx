@@ -49,7 +49,7 @@ const MafSequenceWidget = observer(function MafSequenceWidget({
   // Keyed on the RPC inputs, so it refetches when they change and a null key
   // skips the call until the inputs are present. useFetch drops stale
   // resolutions for us, so no manual cancellation flag is needed.
-  const { data, error, status } = useFetch(
+  const { data, error, status, mutate } = useFetch(
     adapterConfig && samples && regions
       ? ([
           'MafGetSequences',
@@ -133,7 +133,7 @@ const MafSequenceWidget = observer(function MafSequenceWidget({
       </div>
 
       {error ? (
-        <ErrorMessage error={error} />
+        <ErrorMessage error={error} onReset={mutate} />
       ) : loading ? (
         <LoadingEllipses message={statusProgressLabel(status)} />
       ) : refused ? (

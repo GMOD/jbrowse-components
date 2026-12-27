@@ -93,7 +93,7 @@ const RefNameInfoDialog = observer(function RefNameInfoDialog({
   const adapterConfig = readConfObject(config, 'adapter')
   const sessionId = getConfRpcSessionId(config)
 
-  const { data, error, isLoading, status } = useFetch(
+  const { data, error, isLoading, status, mutate } = useFetch(
     ['CoreGetContigs', sessionId] as const,
     (_name, _sessionId, signal, statusCallback) => {
       // one status slot per assembly, so N concurrent reads aggregate into one
@@ -146,7 +146,7 @@ const RefNameInfoDialog = observer(function RefNameInfoDialog({
     >
       <DialogContent className={classes.container}>
         {error ? (
-          <ErrorBanner error={error} />
+          <ErrorBanner error={error} onReset={mutate} />
         ) : isLoading ? (
           <LoadingEllipses
             message={statusProgressLabel(status) || 'Loading refNames'}

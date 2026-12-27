@@ -83,7 +83,7 @@ function useTrackDataExport({
   options: Record<string, FileTypeExporter>
 }) {
   const [force, setForce] = useState(false)
-  const { data, error, isLoading, status } = useFetch(
+  const { data, error, isLoading, status, mutate } = useFetch(
     regions.length
       ? ([
           'fetchTrackData',
@@ -112,7 +112,14 @@ function useTrackDataExport({
         statusCallback,
       }),
   )
-  return { result: data, error, loading: isLoading, status, setForce }
+  return {
+    result: data,
+    error,
+    loading: isLoading,
+    status,
+    setForce,
+    retry: mutate,
+  }
 }
 
 /**
@@ -258,13 +265,14 @@ const SaveTrackDataDialog = observer(function SaveTrackDataDialog({
   )
   const regionStr = assembleLocStrings(regions)
 
-  const { result, error, loading, status, setForce } = useTrackDataExport({
-    model,
-    regions,
-    regionStr,
-    type,
-    options,
-  })
+  const { result, error, loading, status, setForce, retry } =
+    useTrackDataExport({
+      model,
+      regions,
+      regionStr,
+      type,
+      options,
+    })
   const tooLarge = result?.tooLarge
   const str = result?.str ?? ''
   const hidden = filteredOutText(
@@ -325,7 +333,7 @@ const SaveTrackDataDialog = observer(function SaveTrackDataDialog({
       }
     >
       <div className={classes.root}>
-        {error ? <ErrorBanner error={error} /> : null}
+        {error ? <ErrorBanner error={error} onReset={retry} /> : null}
         <div>
           <TextField
             label="Region"
