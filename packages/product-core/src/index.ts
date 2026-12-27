@@ -101,7 +101,11 @@ export type {
 export { initializeWorker } from './rpcWorker.ts'
 export { embeddedRpcOptions, toPluginLoadRecord } from './pluginInput.ts'
 export type { PluginInput } from './pluginInput.ts'
-export { loadRuntimePlugins, notifyPluginLoadFailures } from './loadPlugins.ts'
+export {
+  createNamingFailedPlugins,
+  loadRuntimePlugins,
+  notifyPluginLoadFailures,
+} from './loadPlugins.ts'
 export type { LoadPluginsArgs } from './loadPlugins.ts'
 export {
   decodeSessionFromUrl,

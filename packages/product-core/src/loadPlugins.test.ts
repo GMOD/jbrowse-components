@@ -1,7 +1,7 @@
 import PluginLoader from '@jbrowse/core/PluginLoader'
 import { isUMDPluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
-import { loadRuntimePlugins } from './loadPlugins.ts'
+import { createNamingFailedPlugins, loadRuntimePlugins } from './loadPlugins.ts'
 
 import type { UMDLocPluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
@@ -167,4 +167,18 @@ describe('store refs', () => {
       }),
     ).rejects.toThrow(/not in the plugin store/)
   })
+})
+
+it('names the plugin that failed when the config is then refused', () => {
+  const refuse = () => {
+    throw new Error('no matching type for "ApolloInternetAccount"')
+  }
+  const definition = { name: 'Apollo', umdUrl: 'https://x.org/apollo.js' }
+
+  expect(() =>
+    createNamingFailedPlugins(refuse, [{ definition, error: 'HTTP 404' }]),
+  ).toThrow(/Apollo \(https:\/\/x\.org\/apollo\.js\).*ApolloInternetAccount/)
+  expect(() => createNamingFailedPlugins(refuse, [])).toThrow(
+    /^no matching type/,
+  )
 })

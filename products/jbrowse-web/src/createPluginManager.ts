@@ -11,6 +11,7 @@ import PluginManager, {
 } from '@jbrowse/core/PluginManager'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
 import {
+  createNamingFailedPlugins,
   notifyPluginLoadFailures,
   scheduleDetachedDestroy,
 } from '@jbrowse/product-core'
@@ -77,16 +78,20 @@ export async function createPluginManager(
     ...runtimePluginRecords(model.sessionPlugins ?? []),
   ]).createPluggableElements()
 
-  const rootModel = JBrowseRootModelFactory({
-    pluginManager,
-    sessionModelFactory,
-    adminMode: !!model.adminKey,
-  }).create(
-    {
-      jbrowse: model.configSnapshot,
-      configPath: model.configPath,
-    },
-    { pluginManager },
+  const rootModel = createNamingFailedPlugins(
+    () =>
+      JBrowseRootModelFactory({
+        pluginManager,
+        sessionModelFactory,
+        adminMode: !!model.adminKey,
+      }).create(
+        {
+          jbrowse: model.configSnapshot,
+          configPath: model.configPath,
+        },
+        { pluginManager },
+      ),
+    [...(model.pluginLoadFailures ?? []), ...pluginManager.installFailures],
   )
   rootModel.setReloadPluginManagerCallback(reloadPluginManagerCallback)
   // Detach now, destroy on a later task: this can run from a React effect

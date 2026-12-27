@@ -100,3 +100,24 @@ export function notifyPluginLoadFailures(
     )
   }
 }
+
+/**
+ * Builds a root model, naming the plugins that failed if the config is refused:
+ * a connection, login or search index of a type only a plugin registers stops
+ * the whole config, with an error that lists types and no plugin.
+ */
+export function createNamingFailedPlugins<T>(
+  create: () => T,
+  failures: readonly PluginLoadFailure[],
+) {
+  try {
+    return create()
+  } catch (error) {
+    throw failures.length > 0
+      ? new Error(
+          `This config could not be opened, and it may need a plugin that failed to load: ${failures.map(f => pluginLabel(f.definition)).join(', ')}. ${error}`,
+          { cause: error },
+        )
+      : error
+  }
+}

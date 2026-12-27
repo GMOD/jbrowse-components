@@ -10,7 +10,10 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { resolveStorePluginRefs } from '@jbrowse/core/util'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
-import { notifyPluginLoadFailures } from '@jbrowse/product-core'
+import {
+  createNamingFailedPlugins,
+  notifyPluginLoadFailures,
+} from '@jbrowse/product-core'
 
 import packageJSON from '../../../package.json' with { type: 'json' }
 import corePlugins from '../../corePlugins.ts'
@@ -301,7 +304,10 @@ async function buildSession(
 
   const jbrowse = completeConfig(configSnapshot)
 
-  const rootModel = JBrowseRootModel.create({ jbrowse }, { pluginManager })
+  const rootModel = createNamingFailedPlugins(
+    () => JBrowseRootModel.create({ jbrowse }, { pluginManager }),
+    [...loadFailures, ...pluginManager.installFailures],
+  )
 
   pluginManager.setRootModel(rootModel)
   pluginManager.configure()
