@@ -6,6 +6,7 @@ import {
 } from './geneticCodes.ts'
 import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
+import { tagValues } from './tagValues.ts'
 import { getSubfeatures, isCDS, isExon } from './transcriptGeometry.ts'
 
 import type { TranslExcept } from './geneticCodes.ts'
@@ -150,7 +151,7 @@ export function lacksStartCodon(transcript: Feature) {
     isOpenAt5Prime(first) ||
     cutAt5Prime(transcript) ||
     [transcript, first].some(f =>
-      String(f.get('tag')).split(',').includes('cds_start_NF'),
+      tagValues(f.get('tag')).includes('cds_start_NF'),
     )
   )
 }

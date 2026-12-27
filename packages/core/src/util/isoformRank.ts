@@ -1,3 +1,5 @@
+import { tagValues } from './tagValues.ts'
+
 import type { Feature, SimpleFeatureSerializedNoId } from './simpleFeature.ts'
 
 /**
@@ -111,22 +113,12 @@ function codingLength<T>(read: IsoformReader<T>, feature: T) {
 
 // A position in the tag list rather than a boolean, because the default list
 // holds two tags one gene can carry at once and flattening them to "tagged"
-// leaves the coding-length tiebreak to pick between them. A GFF3 attribute
-// holding a comma list arrives as an array, hence both shapes.
+// leaves the coding-length tiebreak to pick between them.
 function canonicalRank(value: unknown, wanted: string[]) {
-  const values = Array.isArray(value)
-    ? value.map(v => String(v).toLowerCase())
-    : typeof value === 'string'
-      ? [value.toLowerCase()]
-      : []
-  let best = Infinity
-  for (const v of values) {
-    const rank = wanted.indexOf(v)
-    if (rank !== -1 && rank < best) {
-      best = rank
-    }
-  }
-  return best
+  const ranks = tagValues(value)
+    .map(v => wanted.indexOf(v.toLowerCase()))
+    .filter(rank => rank !== -1)
+  return Math.min(Infinity, ...ranks)
 }
 
 export function isoformScorer<T>(

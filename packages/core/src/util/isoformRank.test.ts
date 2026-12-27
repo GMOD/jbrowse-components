@@ -87,4 +87,23 @@ describe('rankIsoforms', () => {
     ).map(f => isoforms.indexOf(f))
     expect(ranked).toEqual([0, 1, 2, 3])
   })
+
+  // TP53 in UCSC's gencodeV48.bb, whose `tag` column is one string
+  test('a tag inside a comma-joined string counts', () => {
+    const tp53 = [
+      feat('mRNA', 7668420, 7675244, [feat('CDS', 0, 1182)], {
+        name: 'ENST00000269305.9',
+        tag: 'CAGE_supported_TSS,CCDS,Ensembl_canonical,GENCODE_Primary,MANE_Select,appris_principal_1,basic,overlapping_locus',
+      }),
+      feat('mRNA', 7668420, 7675244, [feat('CDS', 0, 1200)], {
+        name: 'ENST00000714408.1',
+        tag: 'basic,overlapping_locus',
+      }),
+    ]
+    const [best] = rankIsoforms(
+      tp53,
+      isoformScorer(serializedIsoformReader, DEFAULT_CANONICAL_TRANSCRIPTS),
+    )
+    expect(best?.name).toBe('ENST00000269305.9')
+  })
 })
