@@ -38,8 +38,7 @@
     "@jbrowse/launch-args": "workspace:^",
     "@jbrowse/text-indexing-core": "workspace:^",
     "ajv": "^8.20.0",
-    "cli-progress": "^3.12.0",
-    "serve-handler": "^6.1.8"
+    "cli-progress": "^3.12.0"
   },
   "publishConfig": {
     "access": "public"

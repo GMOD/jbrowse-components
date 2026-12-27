@@ -2,12 +2,11 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-import handler from 'serve-handler'
-
 import { withConfigLock } from '../../configLock.ts'
 import { isRecord } from '../../isRecord.ts'
 import { debug, resolveConfigPath, writeJsonFile } from '../../utils.ts'
 import { createDefaultConfig } from '../add-assembly/utils.ts'
+import { sendText, serveStatic } from './staticFiles.ts'
 
 import type http from 'node:http'
 
@@ -187,17 +186,29 @@ function validateAndExtractParams({
       : { ok: true, configPath }
 }
 
-function sendText(res: http.ServerResponse, status: number, body: string) {
-  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' })
-  res.end(body)
-}
+const LOOPBACK_ORIGIN = /^https?:\/\/(localhost|127(\.\d+){3}|\[::1\])(:\d+)?$/
 
-// What `cors()` sent. The admin key is what authorizes a write; the origin
-// never was.
-function applyCorsHeaders(res: http.ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+// A write is authorized by the admin key, never by the origin, so any page may
+// send one. The files are not behind the key, so another origin may read them
+// only when this machine serves it, as a dev server reading its config from
+// here is.
+function applyCorsHeaders(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  isWrite: boolean,
+) {
+  const { origin } = req.headers
+  const allowed = isWrite
+    ? '*'
+    : origin && LOOPBACK_ORIGIN.test(origin)
+      ? origin
+      : undefined
+  if (allowed) {
+    res.setHeader('Access-Control-Allow-Origin', allowed)
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  }
+  res.setHeader('Vary', 'Origin')
 }
 
 async function updateConfig({
@@ -247,37 +258,6 @@ async function updateConfig({
   }
 }
 
-/**
- * The static half, and why it runs for `/` before the greeting below does: an
- * admin server is pointed at a JBrowse install, so `/` has to load the app the
- * user came for. `serve-handler` owns the parts worth not writing — content
- * types, byte ranges (the same directory holds the BAM and CRAM files the app
- * fetches by range), directory handling and the traversal guard.
- *
- * `stat` for `lstat` serves the links `--load symlink` makes, to a file or a
- * directory, as what they point to, and `cleanUrls` off for a
- * path naming an .html file because its redirect drops the query, and with it
- * the `adminKey` of `/index.html?adminKey=…`. Off everywhere, `/` would list the
- * directory rather than serve its index.html.
- */
-async function serveStatic({
-  req,
-  res,
-  baseDir,
-}: {
-  req: http.IncomingMessage
-  res: http.ServerResponse
-  baseDir: string
-}) {
-  await handler(
-    req,
-    res,
-    { public: baseDir, cleanUrls: ['!**/*.html'] },
-    // the handler awaits it, where its types ask for the callback form
-    { lstat: fs.promises.stat as unknown as typeof fs.lstat },
-  )
-}
-
 async function hasIndexHtml(baseDir: string) {
   return fs.promises
     .stat(path.join(baseDir, 'index.html'))
@@ -307,9 +287,17 @@ export function createRequestHandler({
 }) {
   return async (req: http.IncomingMessage, res: http.ServerResponse) => {
     try {
-      applyCorsHeaders(res)
-      const url = new URL(req.url ?? '/', 'http://localhost')
+      // a path of `//` is no URL on its own, and names the root
+      const url = new URL(
+        (req.url ?? '/').replace(/^[/\\]+/, '/'),
+        'http://localhost',
+      )
       const route = `${req.method} ${url.pathname}`
+      applyCorsHeaders(
+        req,
+        res,
+        url.pathname === '/updateConfig' || url.pathname === '/shutdown',
+      )
 
       if (req.method === 'OPTIONS') {
         res.writeHead(204)
@@ -336,7 +324,7 @@ export function createRequestHandler({
       } else if (url.pathname === '/' && !(await hasIndexHtml(baseDir))) {
         sendText(res, 200, 'JBrowse Admin Server')
       } else {
-        await serveStatic({ req, res, baseDir })
+        await serveStatic({ req, res, url, baseDir })
       }
     } catch (error) {
       // the express error middleware this replaces, and registered after the

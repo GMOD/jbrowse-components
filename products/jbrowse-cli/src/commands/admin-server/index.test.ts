@@ -278,9 +278,8 @@ test('rejects an updateConfig with a valid key but no config', async () => {
   })
 })
 
-// The static half is why serve-handler is here rather than a hand-rolled file
-// server: `jbrowse add-track` puts BAM/CRAM/BigWig next to config.json, and the
-// app fetches those by byte range. A 200 with the whole file, or a 206 with the
+// `jbrowse add-track` puts BAM/CRAM/BigWig next to config.json, and the app
+// fetches those by byte range. A 200 with the whole file, or a 206 with the
 // wrong slice, is a corrupt read rather than a visible failure.
 test('serves a byte range out of a file in the served directory', async () => {
   await runInTmpDir(async ctx => {
@@ -390,10 +389,13 @@ test('serves symlinked data files, and index.html without dropping its query', a
     const linked = await get('/linked.json')
     expect(await linked.text()).toBe(fs.readFileSync(testConfig, 'utf8'))
     await fs.promises.mkdir(path.join(ctx.dir, 'real'))
+    fs.writeFileSync(path.join(ctx.dir, 'real', 'a.txt'), 'a')
     fs.symlinkSync('real', path.join(ctx.dir, 'linkdir'))
-    for (const dir of ['/linkdir', '/linkdir/']) {
-      expect((await get(dir)).status).toBe(200)
-    }
+    expect(await (await get('/linkdir/a.txt')).text()).toBe('a')
+    const toDir = await get('/linkdir?adminKey=x')
+    expect(toDir.status).toBe(301)
+    expect(toDir.headers.get('location')).toBe('/linkdir/?adminKey=x')
+    expect((await get('/linkdir/')).status).toBe(404)
     for (const page of ['/?adminKey=x', '/index.html?adminKey=x']) {
       const response = await get(page)
       expect(response.status).toBe(200)
@@ -431,5 +433,42 @@ test('the startup URL names a config other than config.json, and saves land in i
     expect(configPath).toBe('my staging.json')
     expect(response.status).toBe(200)
     expect(JSON.parse(fs.readFileSync(staging, 'utf8'))).toEqual(config)
+  })
+})
+
+test('refuses an unreadable file, a range past the end, a path out of the directory and a foreign origin', async () => {
+  await runInTmpDir(async ctx => {
+    fs.writeFileSync(path.join(ctx.dir, 'data.txt'), '0123456789')
+    fs.writeFileSync(path.join(ctx.dir, 'secret.txt'), 'x', { mode: 0o000 })
+    const { stdout } = await runCommand(['admin-server', '--port', '9113'])
+    const get = (p: string, headers: Record<string, string> = {}) =>
+      fetch(`http://localhost:9113${p}`, { headers })
+
+    expect((await get('/secret.txt')).status).toBe(403)
+    const past = await get('/data.txt', { Range: 'bytes=10-' })
+    expect(past.status).toBe(416)
+    expect(past.headers.get('content-range')).toBe('bytes */10')
+    expect(await (await get('/data.txt', { Range: 'bytes=-3' })).text()).toBe(
+      '789',
+    )
+    const head = await fetch('http://localhost:9113/data.txt', {
+      method: 'HEAD',
+    })
+    expect(head.headers.get('content-length')).toBe('10')
+    expect((await get('/..%2f..%2fetc%2fpasswd')).status).toBe(400)
+    expect((await get('//')).status).toBe(200)
+    const preflight = await fetch('http://localhost:9113/updateConfig', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://example.com' },
+    })
+    expect(preflight.headers.get('access-control-allow-origin')).toBe('*')
+
+    const foreign = await get('/data.txt', { Origin: 'https://example.com' })
+    expect(foreign.headers.get('access-control-allow-origin')).toBeNull()
+    const local = await get('/data.txt', { Origin: 'http://localhost:3000' })
+    expect(local.headers.get('access-control-allow-origin')).toBe(
+      'http://localhost:3000',
+    )
+    await killServer({ stdout })
   })
 })
