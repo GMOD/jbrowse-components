@@ -218,6 +218,9 @@ export interface TranscriptCoords {
   // genomic [start, end) of the coding extent; absent for a non-coding
   // transcript, which is numbered `n.` from its first transcribed base
   coding?: [number, number]
+  // an mRNA with no CDS of its own, which codes all the same: its exons are
+  // numbered and its bases are not
+  codesElsewhere?: true
 }
 
 export interface HitItemBase {

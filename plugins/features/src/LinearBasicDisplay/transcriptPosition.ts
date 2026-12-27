@@ -107,9 +107,9 @@ function hgvsCoordinate(
   { index, offset }: ExonicPosition,
 ) {
   const suffix = offsetSuffix(offset)
-  const { coding } = coords
+  const { coding, codesElsewhere } = coords
   if (!coding) {
-    return `n.${index + 1}${suffix}`
+    return codesElsewhere ? undefined : `n.${index + 1}${suffix}`
   }
   const range = codingIndexRange(coords, axis, coding)
   if (!range) {

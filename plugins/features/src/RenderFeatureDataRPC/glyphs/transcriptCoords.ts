@@ -1,6 +1,7 @@
 import { mergeSpans } from '@jbrowse/core/util/mergeSpans'
 import {
   codingBounds,
+  featureType,
   getSubfeatures,
   isExon,
   transcribedSpans,
@@ -51,5 +52,15 @@ export function transcriptCoords(
   if (strand === -1) {
     merged.reverse()
   }
-  return { exons: merged.flat(), strand, coding: codingBounds(feature) }
+  const coding = codingBounds(feature)
+  return {
+    exons: merged.flat(),
+    strand,
+    coding,
+    // the GFF3 adapter lifts the CDS rows of an mRNA read as several proteins,
+    // RSV's M2 say, out beside it
+    ...(!coding && featureType(feature).toLowerCase() === 'mrna'
+      ? { codesElsewhere: true as const }
+      : {}),
+  }
 }

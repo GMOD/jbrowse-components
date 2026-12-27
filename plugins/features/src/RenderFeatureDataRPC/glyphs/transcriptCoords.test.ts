@@ -193,6 +193,22 @@ describe('transcriptCoords', () => {
     expect(exonsOf(lncRNA)).toEqual([0, 100, 200, 300])
   })
 
+  it('gives an mRNA with no CDS of its own exon numbers and no n. position', () => {
+    const rna = (type: string) =>
+      mockFeature({
+        type,
+        start: 0,
+        end: 300,
+        subfeatures: [
+          mockFeature({ type: 'exon', start: 0, end: 100 }),
+          mockFeature({ type: 'exon', start: 200, end: 300 }),
+        ],
+      })
+    const at = (type: string) => transcriptPosition(coordsOf(rna(type))!, 200)
+    expect(at('mRNA')).toMatchObject({ exonNumber: 2, hgvs: undefined })
+    expect(at('lnc_RNA')).toMatchObject({ exonNumber: 2, hgvs: 'n.101' })
+  })
+
   describe('stop_codon rows, which a GTF writes outside its CDS rows', () => {
     const stop = (strand: number, ...spans: [number, number][]) =>
       spans.map(([start, end]) =>
