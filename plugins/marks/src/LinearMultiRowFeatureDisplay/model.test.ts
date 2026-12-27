@@ -614,6 +614,14 @@ test("Row height keeps the transcript plot's UTR thinner than its coding exons, 
   expect(model.markRowProportions).toEqual(stated)
 })
 
+test('Fit to track height puts back the row proportion a preset wrote', () => {
+  const model = display({ rows: 'sample' })
+  clickRowHeight(model, 'Compact')
+  expect(model.rowProportion).toBe(0.9)
+  clickRowHeight(model, 'Fit to track height')
+  expect(model.rowProportion).toBe(1)
+})
+
 test("the Custom row height dialog offers the transcript plot's tallest span, and submitting it unchanged writes no band", async () => {
   const model = display(TRANSCRIPT_PROTEIN_PLOT)
   const stated = model.markRowProportions

@@ -49,6 +49,20 @@ function checkedLabel(items: MenuItem[]) {
     .map(i => ('label' in i ? i.label : undefined))
 }
 
+test.each([
+  ["a preset's proportion", 0.8, [[1]]],
+  ['one the user chose', 0.5, []],
+])('Fit to track height over %s', (_, rowProportion, writes) => {
+  const setRowProportion = jest.fn()
+  const model = makeModel(15, {
+    rowProportion,
+    setRowProportion,
+    baseRowProportion: 1,
+  })
+  row(subMenu(model), 'Fit to track height').onClick()
+  expect(setRowProportion.mock.calls).toEqual(writes)
+})
+
 // The one coupled axis: 'fit' is fit, a preset value is that preset, anything
 // else is the leftover "Custom..." row. Exactly one is ever checked.
 test.each<[RowStep, string]>([

@@ -26,6 +26,8 @@ export interface RowHeightModel extends IStateTreeNode {
   setFitToHeight: () => void
   rowProportion?: number
   setRowProportion?: (n: number) => void
+  /** The proportion the config states, which Fit puts back over a preset's. */
+  baseRowProportion?: number
 }
 
 /**
@@ -98,7 +100,16 @@ export function rowHeightMenuItem(
         type: 'radio',
         checked: isFit,
         onClick: () => {
+          // read first: any other proportion is one the user chose
+          const isPresets = presets.some(
+            p =>
+              p.rowHeight === model.rowStep &&
+              p.rowProportion === model.rowProportion,
+          )
           model.setFitToHeight()
+          if (isPresets && model.baseRowProportion !== undefined) {
+            model.setRowProportion?.(model.baseRowProportion)
+          }
         },
       },
     ],
