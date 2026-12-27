@@ -54,10 +54,14 @@ export async function buildLinux({ phase }: { phase: Phase }) {
     fs.renameSync(execPath, path.join(appDir, `${APP_NAME}.bin`))
   }
 
-  // Create AppRun with --no-sandbox fix
+  // Create AppRun with --no-sandbox fix. electron-updater runs the new
+  // AppImage with APPIMAGE_EXIT_AFTER_INSTALL when the app quits with an update
+  // pending and waits for it to exit; starting the app there reopened JBrowse
+  // after the user had quit it
   fs.writeFileSync(
     path.join(appDir, 'AppRun'),
     `#!/bin/bash
+[ -n "$APPIMAGE_EXIT_AFTER_INSTALL" ] && exit 0
 HERE="$(dirname "$(readlink -f "\${0}")")"
 exec "\${HERE}/${APP_NAME}.bin" --no-sandbox "$@"
 `,
