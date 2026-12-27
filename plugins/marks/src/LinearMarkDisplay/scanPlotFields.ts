@@ -1,6 +1,7 @@
 import { MAX_LEGEND_ITEMS } from '@jbrowse/core/ui/legendSpec'
+import { isPlainObject } from '@jbrowse/core/util'
 import { matedBy } from '@jbrowse/core/util/featureTransforms'
-import { censusFields, isRecord } from '@jbrowse/core/util/fieldCensus'
+import { censusFields } from '@jbrowse/core/util/fieldCensus'
 
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldSummary } from '@jbrowse/core/util/fieldCensus'
@@ -105,7 +106,7 @@ export function scanPlotFields(
     }
     reads &&= typeof feature.get('flags') === 'number'
     const mate: unknown = feature.get('mate')
-    if (isRecord(mate) && typeof mate.assemblyName === 'string') {
+    if (isPlainObject(mate) && typeof mate.assemblyName === 'string') {
       genomes.add(mate.assemblyName)
     }
   }

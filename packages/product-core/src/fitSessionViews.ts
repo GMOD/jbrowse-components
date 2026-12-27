@@ -1,10 +1,9 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import {
   asModelType,
   getPropertyMembers,
   unwrapType,
 } from '@jbrowse/mobx-state-tree'
-
-import { isRecord } from './snapshotUtils.ts'
 
 import type { IAnyType } from '@jbrowse/mobx-state-tree'
 
@@ -15,16 +14,16 @@ function propertiesOf(type: IAnyType | undefined): Record<string, IAnyType> {
 
 function typeNames(views: unknown[]) {
   return views
-    .map(v => (isRecord(v) && typeof v.type === 'string' ? v.type : 'unknown'))
+    .map(v => (isPlainObject(v) && typeof v.type === 'string' ? v.type : 'unknown'))
     .join(', ')
 }
 
 function widgetsOn(viewId: unknown, widgets: unknown) {
-  return isRecord(widgets)
+  return isPlainObject(widgets)
     ? Object.fromEntries(
         Object.entries(widgets).filter(
           ([, w]) =>
-            !isRecord(w) || typeof w.view !== 'string' || w.view === viewId,
+            !isPlainObject(w) || typeof w.view !== 'string' || w.view === viewId,
         ),
       )
     : widgets
@@ -42,14 +41,14 @@ export function fitSessionViews(
 ): { snapshot: Record<string, unknown>; message?: string } {
   const properties = propertiesOf(sessionModelType)
   const { view, views, ...rest } = snapshot
-  if (properties.views && isRecord(view) && !Array.isArray(views)) {
+  if (properties.views && isPlainObject(view) && !Array.isArray(views)) {
     return { snapshot: { ...rest, views: [view] } }
   }
-  if (properties.view && Array.isArray(views) && !isRecord(view)) {
+  if (properties.view && Array.isArray(views) && !isPlainObject(view)) {
     const { value: shownType } = propertiesOf(properties.view)
       .type as unknown as { value: string }
     const shown = (views as unknown[])
-      .filter(isRecord)
+      .filter(isPlainObject)
       .find(v => v.type === shownType)
     const others = (views as unknown[]).filter(v => v !== shown)
     if (!shown) {

@@ -1,4 +1,4 @@
-import { isRecord } from '../snapshotUtils.ts'
+import { isPlainObject } from '@jbrowse/core/util'
 
 function isHttpUrl(value: string) {
   return /^https?:\/\//i.test(value)
@@ -51,14 +51,14 @@ function parseDescription(value: string, inline: boolean) {
  * `path` names the key read, which the metadata card leaves out.
  */
 export function findTrackDescription(metadata: unknown) {
-  const ucsc = isRecord(metadata) ? metadata.ucsc : undefined
+  const ucsc = isPlainObject(metadata) ? metadata.ucsc : undefined
   const places = [
     { record: metadata, prefix: [] as string[], inline: false },
     { record: ucsc, prefix: ['ucsc'], inline: true },
   ]
   for (const { record, prefix, inline } of places) {
     for (const key of ['html', 'htmlPath']) {
-      const value = isRecord(record) ? record[key] : undefined
+      const value = isPlainObject(record) ? record[key] : undefined
       const description =
         typeof value === 'string' ? parseDescription(value, inline) : undefined
       if (description) {
@@ -86,7 +86,7 @@ export function omitTrackDescription(metadata: Record<string, unknown>) {
   }
   const [key = '', nestedKey] = path
   const nested = metadata[key]
-  return nestedKey !== undefined && isRecord(nested)
+  return nestedKey !== undefined && isPlainObject(nested)
     ? { ...metadata, [key]: without(nested, nestedKey) }
     : without(metadata, key)
 }

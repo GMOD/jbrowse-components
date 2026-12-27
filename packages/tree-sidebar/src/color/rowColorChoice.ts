@@ -1,5 +1,5 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { capitalizeFirst } from '@jbrowse/core/util'
+import { capitalizeFirst, isPlainObject } from '@jbrowse/core/util'
 import { compareStructural } from 'mobx'
 
 import type { RowAnnotationSetting } from './rowAnnotations.ts'
@@ -79,13 +79,10 @@ export function rowAnnotationSettingOf(
   }
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
-
 /** A `colors` map as written, `rows.colors` or `rows.color.colors`, read. */
 export function pinnedColorsOf(colors: unknown): ReadonlyMap<string, string> {
   return new Map(
-    isRecord(colors)
+    isPlainObject(colors)
       ? Object.entries(colors).flatMap(([name, color]) =>
           typeof color === 'string' ? [[name, color] as const] : [],
         )

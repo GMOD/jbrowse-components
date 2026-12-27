@@ -1,4 +1,4 @@
-import { isSessionWithAddAssembly } from '@jbrowse/core/util'
+import { isObject, isSessionWithAddAssembly } from '@jbrowse/core/util'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 import { openLocation, resolveUriLocation } from '@jbrowse/core/util/io'
 import {
@@ -33,17 +33,13 @@ export function navigationLocString({
   return `${refName}:${start + 1}-${end}`
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
 /** The `assemblies` entry named `assemblyName` in a fetched config.json. */
 export function findAssemblyConf(configJson: unknown, assemblyName: string) {
-  const assemblies = isRecord(configJson) ? configJson.assemblies : undefined
+  const assemblies = isObject(configJson) ? configJson.assemblies : undefined
   return Array.isArray(assemblies)
     ? assemblies.find(
         (a: unknown): a is Record<string, unknown> =>
-          isRecord(a) && a.name === assemblyName,
+          isObject(a) && a.name === assemblyName,
       )
     : undefined
 }

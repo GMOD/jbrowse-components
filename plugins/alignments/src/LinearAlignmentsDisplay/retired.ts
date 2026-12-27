@@ -1,6 +1,6 @@
 import { COVERAGE_Y_PATHS } from '@jbrowse/alignments-core/coverageBandConfigSchema'
 import { applyRetiredSpellings } from '@jbrowse/core/configuration'
-import { isValidTag } from '@jbrowse/core/util'
+import { isPlainObject, isValidTag } from '@jbrowse/core/util'
 import {
   retiredAxisSpellings,
   retiredScaleSpellings,
@@ -21,10 +21,6 @@ import type {
 } from '@jbrowse/core/pluggableElementTypes'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
-function isObject(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === 'object' && !Array.isArray(v)
-}
-
 // The bands a retired type implies, under whatever the entry spells itself:
 // an entry writing `pileup: { mark: { height: 3 } }` keeps the implied
 // `pileup.show`, as a band member the entry names wins over the implied one.
@@ -32,7 +28,7 @@ function underEntry(bands: DisplayEntry, entry: DisplayEntry): DisplayEntry {
   const out: DisplayEntry = { ...bands, ...entry }
   for (const [key, implied] of Object.entries(bands)) {
     const own = entry[key]
-    if (isObject(implied) && isObject(own)) {
+    if (isPlainObject(implied) && isPlainObject(own)) {
       out[key] = { ...implied, ...own }
     }
   }
@@ -114,7 +110,7 @@ function v4BasesFilterOf(modifications: Record<string, unknown>) {
 }
 
 export function colorSlotsOf(value: unknown): DisplayEntry {
-  if (!isObject(value)) {
+  if (!isPlainObject(value)) {
     return {}
   }
   const { type, tag, modifications } = value
@@ -126,7 +122,7 @@ export function colorSlotsOf(value: unknown): DisplayEntry {
         : undefined
   const baseField =
     typeof type === 'string' ? V4_BASE_COLOR_FIELDS[type] : undefined
-  const given = isObject(modifications) ? modifications : {}
+  const given = isPlainObject(modifications) ? modifications : {}
   const filter = v4BasesFilterOf(given)
   return {
     ...(field ? { encoding: { color: { field } } } : {}),
@@ -163,8 +159,8 @@ function mismatchFadeOf(on: unknown) {
 // v4's `renderers` block held the pileup renderer's own settings. Its color
 // was a callback into the plugin's jexl functions, which went (ADR-163).
 function rendererSlotsOf(renderers: unknown): DisplayEntry {
-  const pileup = isObject(renderers) ? renderers.PileupRenderer : undefined
-  if (!isObject(pileup)) {
+  const pileup = isPlainObject(renderers) ? renderers.PileupRenderer : undefined
+  if (!isPlainObject(pileup)) {
     return {}
   }
   const { height, maxHeight, mismatchAlpha, hideMismatches } = pileup
@@ -185,7 +181,7 @@ function rendererSlotsOf(renderers: unknown): DisplayEntry {
 // height as the band's. The coverage display's `mouseover` named a bin's hover,
 // which no read hover reads.
 function subDisplaySlotsOf(block: unknown, band: 'pileup' | 'coverage') {
-  if (!isObject(block)) {
+  if (!isPlainObject(block)) {
     return {}
   }
   const { type: _type, displayId: _displayId, height, ...rest } = block
@@ -256,7 +252,7 @@ export function liftV4Filter(snapshot: Record<string, unknown>) {
     return snapshot
   }
   const lifted = predicatesOfFilterObject({
-    ...(isObject(filterBy) ? filterBy : {}),
+    ...(isPlainObject(filterBy) ? filterBy : {}),
     connections: {
       ...(drawInter === false ? { interchrom: 'exclude' } : {}),
       ...(drawLongRange === false ? { offscreenMates: 'exclude' } : {}),
@@ -292,7 +288,7 @@ const V4_SORT_FIELDS: Record<string, string> = {
 }
 
 function sortSlot(value: unknown): DisplayEntry {
-  if (!isObject(value)) {
+  if (!isPlainObject(value)) {
     return {}
   }
   const { type, pos, refName, tag } = value
@@ -326,7 +322,7 @@ const V4_READ_MEMBERS = [
 // replaces those members rather than inheriting a tag filter. It never spoke
 // for the junctions or connections, which keep what they were.
 function wholeFilterOf(value: unknown): DisplayEntry {
-  const { tagFilter, ...members } = isObject(value) ? value : {}
+  const { tagFilter, ...members } = isPlainObject(value) ? value : {}
   return {
     filter: {
       ...Object.fromEntries(V4_READ_MEMBERS.map(member => [member, null])),
@@ -417,7 +413,7 @@ function mergedTrees(a: DisplayEntry, b: DisplayEntry): DisplayEntry {
   const out: DisplayEntry = { ...a, ...b }
   for (const [key, value] of Object.entries(a)) {
     const other = b[key]
-    if (isObject(value) && isObject(other)) {
+    if (isPlainObject(value) && isPlainObject(other)) {
       out[key] = mergedTrees(value, other)
     }
   }
@@ -465,18 +461,18 @@ function heightsOf(
   { pileup, readConnections }: DisplayEntry,
 ): DisplayEntry {
   const own = typeof height === 'number' ? { height } : {}
-  const panel = isObject(PileupDisplay)
+  const panel = isPlainObject(PileupDisplay)
     ? PileupDisplay.heightPreConfig
     : undefined
   if (
     typeof panel !== 'number' ||
-    !isObject(pileup) ||
+    !isPlainObject(pileup) ||
     pileup.show !== false ||
-    !isObject(readConnections)
+    !isPlainObject(readConnections)
   ) {
     return own
   }
-  const coverage = isObject(SNPCoverageDisplay)
+  const coverage = isPlainObject(SNPCoverageDisplay)
     ? SNPCoverageDisplay.heightPreConfig
     : undefined
   return {
@@ -497,14 +493,14 @@ export const retiredState: RetiredDisplayState = {
     'height',
   ],
   lift: instance => {
-    const subNode = NESTED_SUBNODES.map(k => instance[k]).find(isObject)
+    const subNode = NESTED_SUBNODES.map(k => instance[k]).find(isPlainObject)
     const { SNPCoverageDisplay } = instance
     const { filter, ...slots } = underEntry(
       underEntry(
         [
           READ_PANELS[String(instance.lowerPanelType)] ?? {},
           coverageStateOf(
-            isObject(SNPCoverageDisplay) ? SNPCoverageDisplay : {},
+            isPlainObject(SNPCoverageDisplay) ? SNPCoverageDisplay : {},
           ),
           coverageStateOf(instance),
         ].reduce(mergedTrees),
@@ -515,7 +511,7 @@ export const retiredState: RetiredDisplayState = {
     return {
       ...slots,
       ...heightsOf(instance, slots),
-      ...(isObject(filter) ? { filter: predicatesOfFilterObject(filter) } : {}),
+      ...(isPlainObject(filter) ? { filter: predicatesOfFilterObject(filter) } : {}),
     }
   },
 }

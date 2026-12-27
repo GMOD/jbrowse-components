@@ -1,4 +1,5 @@
 import { applyRetiredSpellings } from '../configuration/snapshotPreprocess.ts'
+import { isObject } from './objectUtils.ts'
 import {
   reportLegacyInit,
   reportMalformedRows,
@@ -241,10 +242,6 @@ export function snapshotSettings(
       ([key]) => !(key in keys) && !IDENTITY.has(key) && key !== LAUNCH,
     ),
   )
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object'
 }
 
 function nested(path: string, value: unknown) {

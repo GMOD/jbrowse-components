@@ -1,5 +1,9 @@
 import { maybePluginUrl } from '@jbrowse/core/pluginDefinitions'
-import { diffTrackConfig, flattenTrackConfigDelta } from '@jbrowse/core/util'
+import {
+  diffTrackConfig,
+  flattenTrackConfigDelta,
+  isPlainObject,
+} from '@jbrowse/core/util'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 import type {
@@ -7,10 +11,6 @@ import type {
   AssemblySnapshot,
   TrackSnapshot,
 } from '@jbrowse/product-core'
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
 
 function asArray(v: unknown): unknown[] {
   return Array.isArray(v) ? v : []
@@ -191,7 +191,7 @@ function distinctNames(locations: NonPortableLocation[]): string[] {
 
 // A string-valued field off a loosely-typed snapshot entry, or undefined
 function readString(entry: unknown, key: string): string | undefined {
-  const value = isRecord(entry) ? entry[key] : undefined
+  const value = isPlainObject(entry) ? entry[key] : undefined
   return typeof value === 'string' ? value : undefined
 }
 
@@ -302,14 +302,14 @@ function droppableTrackIds(
 // box over it. Shedding the index costs the recipient that box and nothing
 // else.
 function withoutLocalTextSearch<T>(track: T): T {
-  return isRecord(track) &&
+  return isPlainObject(track) &&
     (isLocalIndex(track.textSearch) || isLocalIndex(track.textSearching))
     ? (withoutTextSearch(track) as T)
     : track
 }
 
 function isLocalIndex(index: unknown) {
-  return isRecord(index) && !analyzeWebPortability(index).portable
+  return isPlainObject(index) && !analyzeWebPortability(index).portable
 }
 
 function withoutTextSearch({
@@ -325,7 +325,7 @@ function strippedTextIndexNames(before: unknown[], after: unknown[]) {
   return [
     ...new Set(
       before.flatMap((track, i) =>
-        track !== after[i] && isRecord(track)
+        track !== after[i] && isPlainObject(track)
           ? [
               typeof track.name === 'string'
                 ? track.name
@@ -345,7 +345,7 @@ function withoutEditsOf(
   session: Record<string, unknown>,
 ) {
   const { trackConfigDeltas } = session
-  return trackIds.size > 0 && isRecord(trackConfigDeltas)
+  return trackIds.size > 0 && isPlainObject(trackConfigDeltas)
     ? {
         ...session,
         trackConfigDeltas: Object.fromEntries(
@@ -437,7 +437,7 @@ function referencedAccountIds(node: unknown, out: Set<string>) {
     for (const item of node) {
       referencedAccountIds(item, out)
     }
-  } else if (isRecord(node)) {
+  } else if (isPlainObject(node)) {
     if (typeof node.internetAccountId === 'string') {
       out.add(node.internetAccountId)
     }

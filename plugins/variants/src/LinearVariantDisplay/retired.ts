@@ -1,3 +1,4 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import {
   RETIRED_ROW_STATE_KEYS,
@@ -14,17 +15,13 @@ import type {
   RetiredDisplayType,
 } from '@jbrowse/core/pluggableElementTypes'
 
-function isRecord(x: unknown): x is Record<string, unknown> {
-  return typeof x === 'object' && x !== null && !Array.isArray(x)
-}
-
 // What a v4 feature-display spelling lifts to on LinearBasicDisplay, re-rooted
 // here: the record settings under `records`, `encoding` where it is, and the
 // gene glyph's slots (UTRs, transcripts, containers) dropped, since a VCF
 // record draws none.
 function underRecords(lifted: Record<string, unknown>) {
   const { compactness, collapsed, mark, labels, tooltip, encoding } = lifted
-  const labelParts = isRecord(labels)
+  const labelParts = isPlainObject(labels)
     ? { name: labels.name, description: labels.description }
     : undefined
   const records = {
@@ -38,7 +35,7 @@ function underRecords(lifted: Record<string, unknown>) {
             Object.entries(labelParts).filter(([, v]) => v !== undefined),
           ),
         }),
-    ...(isRecord(tooltip) && tooltip.field !== undefined
+    ...(isPlainObject(tooltip) && tooltip.field !== undefined
       ? { tooltip: { field: tooltip.field } }
       : {}),
   }
@@ -114,7 +111,7 @@ function v4HaplotypeNames(layout: unknown) {
   const renamed = new Map<string, string>()
   for (const row of listOf(layout)) {
     if (
-      isRecord(row) &&
+      isPlainObject(row) &&
       typeof row.name === 'string' &&
       typeof row.baseName === 'string' &&
       typeof row.HP === 'number'
@@ -137,7 +134,7 @@ function withHaplotypesFromOne(instance: Record<string, unknown>) {
     ? {
         ...instance,
         layout: listOf(layout).map(row =>
-          isRecord(row)
+          isPlainObject(row)
             ? {
                 ...row,
                 name: renameValue(row.name),
@@ -220,7 +217,7 @@ export const retiredState: RetiredDisplayState = {
       typeof instance.rowHeightMode === 'number'
         ? { step: instance.rowHeightMode }
         : {}
-    const rowsSetting = { ...(isRecord(rows) ? rows : {}), ...step }
+    const rowsSetting = { ...(isPlainObject(rows) ? rows : {}), ...step }
     return {
       ...lifted,
       ...(Object.keys(rowsSetting).length > 0 ? { rows: rowsSetting } : {}),

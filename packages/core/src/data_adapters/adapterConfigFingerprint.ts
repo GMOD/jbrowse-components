@@ -1,4 +1,5 @@
 import { fileHandleBlobId } from '../util/fileHandleFiles.ts'
+import { isObject } from '../util/objectUtils.ts'
 
 const PRE_AUTHORIZATION = 'internetAccountPreAuthorization'
 
@@ -32,10 +33,6 @@ class Hasher {
       (a >>> 0).toString(16).padStart(8, '0')
     )
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /**
@@ -75,7 +72,7 @@ export function fingerprintAdapterConfig(conf: Record<string, unknown>) {
         walk(item, into)
       }
       into.feed(']')
-    } else if (isRecord(value)) {
+    } else if (isObject(value)) {
       const record = asSentToWorker(value)
       into.feed('{')
       for (const key in record) {

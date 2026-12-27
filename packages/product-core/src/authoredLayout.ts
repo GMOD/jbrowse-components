@@ -1,6 +1,5 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import { createElementId } from '@jbrowse/core/util/types/mst'
-
-import { isRecord } from './snapshotUtils.ts'
 
 /** A `layout` in a session spec's shape, and the ids of the views it counts */
 export interface AuthoredLayout {
@@ -26,18 +25,18 @@ export function takeAuthoredLayout(snapshot: Record<string, unknown>): {
   authoredLayout?: AuthoredLayout
 } {
   const { layout, ...rest } = snapshot
-  if (!isRecord(layout) || 'id' in layout) {
+  if (!isPlainObject(layout) || 'id' in layout) {
     return { snapshot }
   }
   const views = (
     Array.isArray(rest.views) ? (rest.views as unknown[]) : []
-  ).map(view => (isRecord(view) ? { id: createElementId(), ...view } : view))
+  ).map(view => (isPlainObject(view) ? { id: createElementId(), ...view } : view))
   return {
     snapshot: { ...rest, views },
     authoredLayout: {
       layout,
       viewIds: views.map(view =>
-        isRecord(view) && typeof view.id === 'string' ? [view.id] : [],
+        isPlainObject(view) && typeof view.id === 'string' ? [view.id] : [],
       ),
     },
   }

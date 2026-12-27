@@ -5,6 +5,7 @@ import {
   keyedBase,
   readConfObject,
 } from '@jbrowse/core/configuration'
+import { isPlainObject } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
@@ -40,9 +41,6 @@ export function present(value: unknown) {
   return value
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
-
 /**
  * The one read of the base's `rows`: in the spelling the live one is stored
  * in, so a `rows.tree` written as its newick compares equal to the object it
@@ -61,7 +59,7 @@ export function baseRows(self: BaseRowsHost): RowsMembers {
   const live: AnyConfigurationModel = self.configuration.rows
   const meta = getConfigurationSchemaMetadata(live)!
   const { writes } = meta.options
-  const base = isRecord(rows) ? canonicalSpelling(meta, rows) : {}
+  const base = isPlainObject(rows) ? canonicalSpelling(meta, rows) : {}
   return isKeyedWrites(writes)
     ? keyedBase(writes, base, keyedFieldOf(live, writes))
     : base

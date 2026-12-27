@@ -1,3 +1,4 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import { aggregateFieldName } from '@jbrowse/core/util/aggregateFieldName'
 import { expressionKind } from '@jbrowse/core/util/jexlDiagnostics'
 import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
@@ -37,14 +38,11 @@ import type { YMember, YScalePaths } from '@jbrowse/wiggle-core'
 
 type Snapshot = Record<string, unknown>
 
-const isRecord = (v: unknown): v is Snapshot =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
-
 // A `facet` or `rows` as written: the string shorthand, or the object.
 function channelObject(setting: unknown): Snapshot | undefined {
   return typeof setting === 'string'
     ? { field: setting }
-    : isRecord(setting)
+    : isPlainObject(setting)
       ? setting
       : undefined
 }
@@ -118,7 +116,7 @@ export function withSplitOrder(
 
 function withoutRunTree(rows: Snapshot) {
   const { tree, ...rest } = rows
-  return isRecord(tree) && tree.provenance ? rest : rows
+  return isPlainObject(tree) && tree.provenance ? rest : rows
 }
 
 /** The axis members the form edits, at the mark display's y paths. */
@@ -135,7 +133,7 @@ const Y_PATHS: YScalePaths = MARK_Y_PATHS
 
 function valueAt(plot: Snapshot, path: readonly string[]) {
   return path.reduce<unknown>(
-    (node, key) => (isRecord(node) ? node[key] : undefined),
+    (node, key) => (isPlainObject(node) ? node[key] : undefined),
     plot,
   )
 }
@@ -149,7 +147,7 @@ function withValueAt(
 ): Snapshot {
   const { [head]: held, ...others } = node
   const next = rest.length
-    ? withValueAt(isRecord(held) ? held : {}, rest, value)
+    ? withValueAt(isPlainObject(held) ? held : {}, rest, value)
     : value
   return next === undefined ? others : { ...others, [head]: next }
 }
@@ -222,7 +220,7 @@ export const STEP_PRESETS: readonly StepPreset[] = [
 ]
 
 export function stepsOfMark(mark: DraftMark): StepSnapshot[] {
-  return Array.isArray(mark.transform) ? mark.transform.filter(isRecord) : []
+  return Array.isArray(mark.transform) ? mark.transform.filter(isPlainObject) : []
 }
 
 export function withSteps(mark: DraftMark, steps: StepSnapshot[]): DraftMark {

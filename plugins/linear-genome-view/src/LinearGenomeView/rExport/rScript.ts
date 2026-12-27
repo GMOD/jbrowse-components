@@ -3,7 +3,7 @@ import {
   expandSidecarShorthand,
   refNameAliasAdapterType,
 } from '@jbrowse/core/assemblyManager/expandAssemblyConfigShorthand'
-import { resolveUri } from '@jbrowse/core/util'
+import { isPlainObject, resolveUri } from '@jbrowse/core/util'
 
 /** A view's region, 0-based half-open, on the assembly's canonical contig. */
 export interface Region {
@@ -424,10 +424,6 @@ const SHARED_SETTINGS = [
   'growMaxHeight',
 ] as const
 
-function isRecord(x: unknown): x is Record<string, unknown> {
-  return typeof x === 'object' && x !== null && !Array.isArray(x)
-}
-
 function setEntries(
   source: Record<string, unknown>,
   keys: readonly string[],
@@ -441,10 +437,10 @@ function setEntries(
 function recordsAsFeatureDisplay(
   display: Record<string, unknown>,
 ): Record<string, unknown> {
-  const records = isRecord(display.records) ? display.records : {}
+  const records = isPlainObject(display.records) ? display.records : {}
   const tooltip = {
-    ...(isRecord(display.tooltip) ? display.tooltip : {}),
-    ...(isRecord(records.tooltip) ? records.tooltip : {}),
+    ...(isPlainObject(display.tooltip) ? display.tooltip : {}),
+    ...(isPlainObject(records.tooltip) ? records.tooltip : {}),
   }
   return Object.fromEntries([
     ...setEntries(display, SHARED_SETTINGS),

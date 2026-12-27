@@ -70,6 +70,7 @@ import {
   getSession,
   objectHash,
 } from './mstUtils.ts'
+import { isPlainObject } from './objectUtils.ts'
 import { getNotificationSink } from './sessionServices.ts'
 import { isBlobLocation, isFileHandleLocation } from './types/data.ts'
 import { isViewModel } from './types/index.ts'
@@ -1819,8 +1820,7 @@ export function assertLaunchTrackForm(
   keys: readonly string[] = launchTrackOptionKeys,
 ) {
   const form = `launchTrack takes (trackId, { ${keys.join(', ')} }); display settings go under settings.`
-  const isRecord =
-    typeof options === 'object' && options !== null && !Array.isArray(options)
+  const isRecord = isPlainObject(options)
   const strayKeys = isRecord
     ? Object.keys(options).filter(key => !keys.includes(key))
     : []

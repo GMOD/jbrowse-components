@@ -1,4 +1,5 @@
 import { valueText } from './groupKeys.ts'
+import { isPlainObject } from './objectUtils.ts'
 
 import type { Feature } from './simpleFeature.ts'
 
@@ -76,16 +77,12 @@ export interface FieldCensus {
   fields: FieldSummary[]
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 // A record's own fields, and one level into a structured one.
 function leafEntries(record: Record<string, unknown>): [string, unknown][] {
   return Object.entries(record).flatMap(([field, value]) =>
     STRUCTURE_FIELDS.has(field)
       ? []
-      : isRecord(value)
+      : isPlainObject(value)
         ? Object.entries(value).map(([key, member]): [string, unknown] => [
             `${field}.${key}`,
             member,
@@ -95,7 +92,7 @@ function leafEntries(record: Record<string, unknown>): [string, unknown][] {
 }
 
 function holdsRecord(value: unknown) {
-  return Array.isArray(value) ? value.some(isRecord) : isRecord(value)
+  return Array.isArray(value) ? value.some(isPlainObject) : isPlainObject(value)
 }
 
 // One datum: a one-element list is its element, as a VCF INFO value is.

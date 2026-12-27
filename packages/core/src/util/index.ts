@@ -327,7 +327,7 @@ export {
   sessionStorageRemoveItem,
   sessionStorageSetItem,
 } from './sessionStorage.ts'
-export { isObject } from './objectUtils.ts'
+export { isObject, isPlainObject } from './objectUtils.ts'
 export {
   type ReorderDirection,
   applyOrderWithin,

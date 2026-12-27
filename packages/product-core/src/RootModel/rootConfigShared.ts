@@ -1,8 +1,7 @@
 import { migrateRetiredDisplays } from '@jbrowse/core/pluggableElementTypes/models'
+import { isPlainObject } from '@jbrowse/core/util'
 import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
-
-import { isRecord } from '../snapshotUtils.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type {
@@ -30,7 +29,7 @@ export function expandLooseCatalog(
       ? {
           tracks: tracks.map((t: unknown) => {
             const track = expandLooseTrackConfig(t, pluginManager, assemblyName)
-            return isRecord(track)
+            return isPlainObject(track)
               ? migrateRetiredDisplays(pluginManager, track)
               : track
           }),

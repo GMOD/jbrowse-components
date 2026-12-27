@@ -1,11 +1,9 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import { DEFAULT_CLIP_QUANTILE } from '@jbrowse/core/util/quantileExtent'
 
 import type { YMember, YScalePaths } from './yScalePaths.ts'
 
 type YMembers = YScalePaths['members']
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === 'object' && !Array.isArray(v)
 
 function nestedAt(entries: (readonly [readonly string[], unknown])[]) {
   const out: Record<string, unknown> = {}
@@ -49,10 +47,10 @@ export function valueScaleOf(members: YMembers) {
             ] as const,
           ]
         : []),
-      ...(isRecord(constraints) && typeof constraints.min === 'number'
+      ...(isPlainObject(constraints) && typeof constraints.min === 'number'
         ? [[members.domainMin, constraints.min] as const]
         : []),
-      ...(isRecord(constraints) && typeof constraints.max === 'number'
+      ...(isPlainObject(constraints) && typeof constraints.max === 'number'
         ? [[members.domainMax, constraints.max] as const]
         : []),
     ])

@@ -1,6 +1,5 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
-
-import { isRecord } from '../snapshotUtils.ts'
 
 import type { JBrowseConfigModel } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -14,7 +13,7 @@ interface SequenceTrack {
 
 // The ids of `copy`'s sequence track and its displays, mapped to `conf`'s
 function sequenceIdMap(copy: Entry, conf: Entry): [string, string][] {
-  if (!isRecord(copy.sequence) || !isRecord(conf.sequence)) {
+  if (!isPlainObject(copy.sequence) || !isPlainObject(conf.sequence)) {
     return []
   }
   const from = copy.sequence as unknown as SequenceTrack
@@ -35,7 +34,7 @@ function withIdsRenamed(value: unknown, ids: Map<string, string>): unknown {
   if (Array.isArray(value)) {
     return value.map(v => withIdsRenamed(v, ids))
   }
-  return isRecord(value)
+  return isPlainObject(value)
     ? Object.fromEntries(
         Object.entries(value).map(([key, v]) => [
           ids.get(key) ?? key,

@@ -2,6 +2,7 @@ import {
   pluggableElementTypeGroups,
   pluggableStateModelGroup,
 } from '@jbrowse/core/PluginManager'
+import { isPlainObject } from '@jbrowse/core/util'
 import { isTrackRecipe } from '@jbrowse/core/util/withLaunchInput'
 import {
   asArrayType,
@@ -16,8 +17,6 @@ import {
   isUnionType,
   unwrapType,
 } from '@jbrowse/mobx-state-tree'
-
-import { isRecord } from './snapshotUtils.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { PluggableElementTypeGroup } from '@jbrowse/core/PluginManager'
@@ -268,12 +267,12 @@ class Registry {
 }
 
 function describe(node: unknown, group: Group): UnbuildableNode {
-  const type = isRecord(node) ? node.type : undefined
+  const type = isPlainObject(node) ? node.type : undefined
   return { group, type: typeof type === 'string' ? type : 'unknown' }
 }
 
 function readId(node: unknown) {
-  const id = isRecord(node) ? node.id : undefined
+  const id = isPlainObject(node) ? node.id : undefined
   return typeof id === 'string' ? id : undefined
 }
 
@@ -291,7 +290,7 @@ function collectIds(value: unknown, into: Set<string>) {
     for (const item of value) {
       collectIds(item, into)
     }
-  } else if (isRecord(value)) {
+  } else if (isPlainObject(value)) {
     if (typeof value.id === 'string') {
       into.add(value.id)
     }
@@ -387,7 +386,7 @@ function pruneNode(
   parent: string | undefined,
   walk: Walk,
 ): unknown {
-  if (!isRecord(node)) {
+  if (!isPlainObject(node)) {
     // MST reports a node with no readable type precisely; guessing at a repair
     // here would hide it
     return node
@@ -472,7 +471,7 @@ function pruneArray(
     const pruned = walk.quietly(restored, () =>
       pruneNode(node, group, elementType, parent, walk),
     )
-    if (pruned !== undefined || !isRecord(node)) {
+    if (pruned !== undefined || !isPlainObject(node)) {
       changed ||= pruned !== node
       out.push(pruned)
       continue
@@ -503,7 +502,7 @@ function pruneMap(
   parent: string | undefined,
   walk: Walk,
 ) {
-  const map = isRecord(value) ? value : undefined
+  const map = isPlainObject(value) ? value : undefined
   const restoring = walk.take(group, parent)
   if (!map && restoring.length === 0) {
     return undefined
@@ -513,7 +512,7 @@ function pruneMap(
   for (const [key, node] of Object.entries(map ?? {})) {
     const mark = walk.held.length
     const pruned = pruneNode(node, group, elementType, parent, walk)
-    if (pruned !== undefined || !isRecord(node)) {
+    if (pruned !== undefined || !isPlainObject(node)) {
       changed ||= pruned !== node
       out[key] = pruned
       continue
@@ -605,7 +604,7 @@ function walkValue(
       const out = value.map(item => walkValue(elementType, item, parent, walk))
       return out.some((item, i) => item !== value[i]) ? out : value
     }
-    if (isRecord(value)) {
+    if (isPlainObject(value)) {
       const entries = Object.entries(value).map(
         ([key, item]) =>
           [key, walkValue(elementType, item, parent, walk)] as const,
@@ -616,7 +615,7 @@ function walkValue(
     }
     return value
   }
-  if (isRecord(value)) {
+  if (isPlainObject(value)) {
     const model = concreteModel(type, value)
     if (model) {
       return walkModel(model, value, readId(value) ?? parent, walk)
@@ -689,7 +688,7 @@ function walkModel(
   // that comes back missing costs the work in it.
   for (const key of references) {
     const value = out[key]
-    if (!isRecord(value) || walk.removed.size === 0) {
+    if (!isPlainObject(value) || walk.removed.size === 0) {
       continue
     }
     const entries = Object.entries(value).filter(
@@ -726,7 +725,7 @@ export function pruneUnbuildableNodes(
   for (const entry of incoming) {
     // canonicalized on the way back in, so a held node whose type has since
     // been renamed comes back under the name this build registers
-    const type = isRecord(entry.snapshot) ? entry.snapshot.type : undefined
+    const type = isPlainObject(entry.snapshot) ? entry.snapshot.type : undefined
     if (typeof type !== 'string') {
       continue
     }

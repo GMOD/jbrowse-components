@@ -1,11 +1,10 @@
+import { isPlainObject } from '@jbrowse/core/util'
 import {
   asArrayType,
   asModelType,
   getPropertyMembers,
   unwrapType,
 } from '@jbrowse/mobx-state-tree'
-
-import { isRecord } from './snapshotUtils.ts'
 
 import type { IAnyType } from '@jbrowse/mobx-state-tree'
 
@@ -72,7 +71,7 @@ export function dropMalformedViews(
     if (reason === undefined) {
       kept.push(view)
     } else {
-      const type = isRecord(view) ? view.type : undefined
+      const type = isPlainObject(view) ? view.type : undefined
       removed.push(`${typeof type === 'string' ? type : 'unknown'} (${reason})`)
     }
   }

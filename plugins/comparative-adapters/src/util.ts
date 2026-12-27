@@ -1,7 +1,10 @@
 import { csToCigar, pafIdentity } from '@jbrowse/cigar-utils'
 import { readConfObject } from '@jbrowse/core/configuration'
-import { createStatusFanOut, fetchAndMaybeUnzipText } from '@jbrowse/core/util'
-import { isRecord } from '@jbrowse/core/util/fieldCensus'
+import {
+  createStatusFanOut,
+  fetchAndMaybeUnzipText,
+  isPlainObject,
+} from '@jbrowse/core/util'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
@@ -35,7 +38,7 @@ export function getAssemblyNamesFromConf(conf: PairwiseAssemblyConfigModel) {
 // it names none.
 export function assemblyNameToPanSN(conf: PairwiseAssemblyConfigModel) {
   const map: unknown = readConfObject(conf, 'assemblyNameToPanSN')
-  return isRecord(map) ? map : {}
+  return isPlainObject(map) ? map : {}
 }
 
 // JBrowse assembly name -> its PanSN sample prefix in the PAF (identity when

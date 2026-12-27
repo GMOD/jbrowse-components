@@ -3,8 +3,7 @@ import {
   liftRetiredSpellings,
   mergeConfSettings,
 } from '@jbrowse/core/configuration'
-
-import { isRecord } from '../snapshotUtils.ts'
+import { isPlainObject } from '@jbrowse/core/util'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type {
@@ -126,14 +125,14 @@ function migrateTrack(
   resolve: Resolve,
   collected: ExtractedDisplaySettings[],
 ): unknown {
-  if (!isRecord(track) || !Array.isArray(track.displays)) {
+  if (!isPlainObject(track) || !Array.isArray(track.displays)) {
     return track
   }
   const trackConfigId =
     typeof track.configuration === 'string' ? track.configuration : undefined
   const displays = track.displays as unknown[]
   const next = displays.map(d =>
-    isRecord(d) ? migrateDisplay(d, trackConfigId, resolve, collected) : d,
+    isPlainObject(d) ? migrateDisplay(d, trackConfigId, resolve, collected) : d,
   )
   return next.some((d, i) => d !== displays[i])
     ? { ...track, displays: next }
@@ -156,7 +155,7 @@ function migrateView(
   // a synteny view's panels are views of their own
   if (Array.isArray(views)) {
     const next = views.map(v =>
-      isRecord(v) ? migrateView(v, resolve, collected) : v,
+      isPlainObject(v) ? migrateView(v, resolve, collected) : v,
     )
     if (next.some((v, i) => v !== views[i])) {
       result = { ...result, views: next }
@@ -177,9 +176,9 @@ function mergeSettingsIntoTrackConfig(
     ? (track.displays as unknown[])
     : []
   const index = [
-    (d: unknown) => isRecord(d) && d.displayId === displayId,
+    (d: unknown) => isPlainObject(d) && d.displayId === displayId,
     (d: unknown) =>
-      isRecord(d) && resolve(d.type)?.display.name === displayType,
+      isPlainObject(d) && resolve(d.type)?.display.name === displayType,
   ]
     .map(matches => list.findIndex(matches))
     .find(i => i !== -1)
@@ -187,7 +186,7 @@ function mergeSettingsIntoTrackConfig(
     index === undefined
       ? [...list, { type: displayType, displayId, ...settings }]
       : list.map((d, i) =>
-          i === index && isRecord(d)
+          i === index && isPlainObject(d)
             ? mergeConfSettings(
                 resolve(displayType)?.display.configSchema,
                 d,
@@ -210,9 +209,9 @@ function applyExtractedSettings(
     ? [...(snapshot.sessionTracks as unknown[])]
     : []
   const sessionTrackIndex = new Map(
-    sessionTracks.map((t, i) => [isRecord(t) ? t.trackId : undefined, i]),
+    sessionTracks.map((t, i) => [isPlainObject(t) ? t.trackId : undefined, i]),
   )
-  const deltas: Record<string, unknown> = isRecord(snapshot.trackConfigDeltas)
+  const deltas: Record<string, unknown> = isPlainObject(snapshot.trackConfigDeltas)
     ? { ...snapshot.trackConfigDeltas }
     : {}
   let sessionTracksChanged = false
@@ -221,7 +220,7 @@ function applyExtractedSettings(
     const { trackConfigId } = extracted
     const index = sessionTrackIndex.get(trackConfigId)
     const sessionTrack = index === undefined ? undefined : sessionTracks[index]
-    if (index !== undefined && isRecord(sessionTrack)) {
+    if (index !== undefined && isPlainObject(sessionTrack)) {
       sessionTracks[index] = mergeSettingsIntoTrackConfig(
         sessionTrack,
         extracted,
@@ -231,7 +230,7 @@ function applyExtractedSettings(
     } else {
       const existing = deltas[trackConfigId]
       deltas[trackConfigId] = mergeSettingsIntoTrackConfig(
-        isRecord(existing) ? existing : { trackId: trackConfigId },
+        isPlainObject(existing) ? existing : { trackId: trackConfigId },
         extracted,
         resolve,
       )
@@ -258,7 +257,7 @@ export function migrateSessionSnapshot(
 ): Record<string, unknown> {
   const { views, view } = snapshot
   const many = Array.isArray(views)
-  if (!many && !isRecord(view)) {
+  if (!many && !isPlainObject(view)) {
     return snapshot
   }
   const resolve = resolverFor(pluginManager)
@@ -266,13 +265,13 @@ export function migrateSessionSnapshot(
   let result = snapshot
   if (many) {
     const next = views.map(v =>
-      isRecord(v) ? migrateView(v, resolve, collected) : v,
+      isPlainObject(v) ? migrateView(v, resolve, collected) : v,
     )
     if (next.some((v, i) => v !== views[i])) {
       result = { ...result, views: next }
     }
   }
-  if (isRecord(view)) {
+  if (isPlainObject(view)) {
     const next = migrateView(view, resolve, collected)
     if (next !== view) {
       result = { ...result, view: next }

@@ -1,4 +1,5 @@
 import { applyRetiredSpellings } from '@jbrowse/core/configuration'
+import { isObject } from '@jbrowse/core/util'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 
@@ -11,10 +12,6 @@ import { legacyTranscriptMode } from './transcriptMode.ts'
 
 import type { ShowLabelsMode } from './showLabelsMode.ts'
 import type { RetiredDisplayState } from '@jbrowse/core/pluggableElementTypes'
-
-function isRecord(x: unknown): x is Record<string, unknown> {
-  return typeof x === 'object' && x !== null
-}
 
 // v4's label text size and colors, which no label slot holds now
 const RETIRED_LABEL_KEYS = new Set([
@@ -29,7 +26,7 @@ const RETIRED_LABEL_KEYS = new Set([
 // schema; a v4 `renderer` block, lifted by name, does not.
 function withLabelFields(props: Record<string, unknown>) {
   const { labels } = props
-  if (!isRecord(labels)) {
+  if (!isObject(labels)) {
     return props
   }
   const asPart = (value: unknown) =>
@@ -53,7 +50,7 @@ function withLabelFields(props: Record<string, unknown>) {
 // (`renderer: { color1 }`) takes the same retired map; and a prop the display
 // has no slot for is dropped by the lift's own rule.
 function liftRenderer(renderer: unknown): Record<string, unknown> {
-  if (!isRecord(renderer)) {
+  if (!isObject(renderer)) {
     return {}
   }
   const {
