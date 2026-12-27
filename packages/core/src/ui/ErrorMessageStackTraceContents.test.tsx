@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
 import ErrorMessageStackTraceContents from './ErrorMessageStackTraceContents.tsx'
-import { withoutShareKey } from './errorReportEmail.ts'
+import { withoutKeys } from './errorReportEmail.ts'
 
 afterEach(() => {
   cleanup()
@@ -67,13 +67,13 @@ test('a failed send points at the email address', async () => {
 
 test('the page address in a report hides a share link password', () => {
   expect(
-    withoutShareKey(
+    withoutKeys(
       'https://jbrowse.org/code/jb2/main/?session=share-abc&password=secret',
     ),
   ).toBe(
     'https://jbrowse.org/code/jb2/main/?session=share-redacted&password=redacted',
   )
-  expect(withoutShareKey('https://example.org/?config=a.json')).toBe(
+  expect(withoutKeys('https://example.org/?config=a.json')).toBe(
     'https://example.org/?config=a.json',
   )
 })
@@ -88,7 +88,7 @@ test.each([
     'https://example.org/?session=share-redacted',
   ],
 ])('an error report leaves the share key out of %s', (href, expected) => {
-  expect(withoutShareKey(href)).toBe(expected)
+  expect(withoutKeys(href)).toBe(expected)
 })
 
 describe('the GitHub and email links', () => {
@@ -140,4 +140,13 @@ describe('the GitHub and email links', () => {
       expect(body).toContain('cut to fit')
     }
   })
+})
+
+test('a report leaves the adminKey out of the page address', () => {
+  expect(withoutKeys('http://localhost:9090/?adminKey=abc&config=a.json')).toBe(
+    'http://localhost:9090/?adminKey=redacted&config=a.json',
+  )
+  expect(withoutKeys('http://localhost:9090/#config=a.json&adminKey=abc')).toBe(
+    'http://localhost:9090/#config=a.json&adminKey=redacted',
+  )
 })

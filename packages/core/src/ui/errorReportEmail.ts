@@ -23,22 +23,26 @@ export async function sendErrorReport(fields: {
   }
 }
 
+// a link's `&password=` is how an older one carried its share key
+const KEY_PARAMS = ['password', 'adminKey']
+
 /**
- * The page url without what decrypts a shared session: the key at the end of a
- * `share-` value, and an older link's `&password=`
+ * The page url without the keys in it: the one at the end of a `share-` value,
+ * and any of `KEY_PARAMS`
  */
-export function withoutShareKey(href: string) {
+export function withoutKeys(href: string) {
   const url = new URL(href)
   const params = pageUrlParams(url)
   const isShare = params.get('session')?.startsWith(SHARE_PREFIX)
-  if (!isShare && !params.has('password')) {
+  const keys = KEY_PARAMS.filter(key => params.has(key))
+  if (!isShare && !keys.length) {
     return href
   }
   if (isShare) {
     params.set('session', `${SHARE_PREFIX}redacted`)
   }
-  if (params.has('password')) {
-    params.set('password', 'redacted')
+  for (const key of keys) {
+    params.set(key, 'redacted')
   }
   url[paramsInHash(url) ? 'hash' : 'search'] = params.toString()
   return url.href
