@@ -47,10 +47,8 @@ export function parseStrand(strand?: string) {
 }
 
 export function textToLines(text: string) {
-  return text
-    .split(/\n|\r\n|\r/)
-    .map(f => f.trim())
-    .filter(f => f !== '')
+  // untrimmed, since a tab at the end of a line is an empty last cell
+  return text.split(/\n|\r\n|\r/).filter(f => f.trim() !== '')
 }
 
 export function bufferToLines(buffer: Uint8Array) {

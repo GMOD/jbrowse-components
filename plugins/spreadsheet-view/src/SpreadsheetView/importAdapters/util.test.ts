@@ -55,6 +55,19 @@ test('a contig whose name merely starts with a directive keyword', () => {
   ).toEqual(['track1', 'chr1'])
 })
 
+test('an empty last cell in the first row keeps its column', () => {
+  const bed = [
+    'chr1\t100\t250\tf1\t0\t+\t',
+    'chr1\t300\t450\tf2\t0\t-\tdriver',
+  ].join('\r\n')
+  const { columns, rowSet } = parseBedBuffer(enc(bed))
+  expect(columns.at(-1)).toEqual({ name: 'field_0' })
+  expect(rowSet.rows.map(r => r.cellData)).toMatchObject([
+    { strand: '+', field_0: '' },
+    { strand: '-', field_0: 'driver' },
+  ])
+})
+
 test('real directive lines are still dropped', () => {
   const bed = [
     'browser position chr1:100-500',
