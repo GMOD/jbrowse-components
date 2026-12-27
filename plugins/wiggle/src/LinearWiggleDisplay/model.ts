@@ -17,6 +17,7 @@ import {
 } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { copyText } from '@jbrowse/core/util/copyText'
+import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { persistTrackConfigNow } from '@jbrowse/core/util/mstUtils'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import LegendMixin, { legendMenuItems } from '@jbrowse/display-kit/LegendMixin'
@@ -84,7 +85,7 @@ import { WIGGLE_PLOTS } from '../util.ts'
 import { exportedWiggleFeatures } from './exportedFeatures.ts'
 import { basePlotColor, plotColorOf } from './plotColorLine.ts'
 import { sortSourcesByScoreAt } from './sortSourcesByScoreAt.ts'
-import { sourceWarnings } from './sourcesLogic.ts'
+import { sourceWarnings, sourcesFromRegionData } from './sourcesLogic.ts'
 
 import type { LineInterpolation, WiggleMark } from '../renderingTypes.ts'
 import type { SatisfiesComponentContract } from '../shared/componentContract.ts'
@@ -111,6 +112,11 @@ import type {
 const WiggleClusterDialog = lazy(
   () => import('./components/WiggleClusterDialog.tsx'),
 )
+
+/** The adapter config in a region's `settings` stamp, or in one made now. */
+function stampedAdapterConfig(settings: unknown) {
+  return (settings as { adapterConfig?: unknown } | undefined)?.adapterConfig
+}
 
 /**
  * #stateModel LinearWiggleDisplay
@@ -216,6 +222,27 @@ export default function stateModelFactory(
        */
       get rpcDataMap(): ReadonlyMap<number, WiggleDataResult> {
         return self.regionPayloads as ReadonlyMap<number, WiggleDataResult>
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * The scores fetched under the adapter config the track has now. An edit
+       * of its subtracks leaves the others on screen until they are refetched,
+       * and an off-screen region for as long as it stays there.
+       */
+      get currentAdapterData(): ReadonlyMap<number, WiggleDataResult> {
+        const adapterConfig = stampedAdapterConfig(self.settingsFetchInputs)
+        return new Map(
+          [...self.rpcDataMap].filter(([index]) =>
+            isDataCurrent(
+              stampedAdapterConfig(
+                self.loadedRegions.get(index)?.fetchInputs.settings,
+              ),
+              adapterConfig,
+            ),
+          ),
+        )
       },
     }))
     .views(self => wiggleConfigViews(self))
@@ -601,7 +628,12 @@ export default function stateModelFactory(
         // fetched — so every region's payload stays complete and consistent.
         // Filtering here instead would leave regions fetched under a stale
         // filter missing sources when the filter is later widened.
-        const { discoveredRows } = self
+        //
+        // The list goes along so a one-file adapter, which names only the
+        // sources in the window, keeps the rows a pan leaves behind. The
+        // worker takes it over the adapter's own listing, so it is never one
+        // another adapter config gave.
+        const sources = sourcesFromRegionData(self.currentAdapterData)
         const { bpPerPx } = view
         // Batched, not per-region: every subtrack adapter gets all the
         // visible regions in one call, so a whole-genome or
@@ -613,7 +645,7 @@ export default function stateModelFactory(
             ctx.callRpc('RenderMultiWiggleData', {
               ...rpcArgs(self),
               regions,
-              sources: discoveredRows,
+              sources,
               bpPerPx,
             }),
           onResult: (_idx, result) => result,

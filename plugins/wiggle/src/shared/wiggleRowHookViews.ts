@@ -9,6 +9,8 @@ import type { WiggleDataResult } from '@jbrowse/wiggle-core'
 /** What {@link wiggleRowHookViews} reads: the fetched scores and the layout. */
 export interface WiggleRowHookHost {
   rpcDataMap: ReadonlyMap<number, WiggleDataResult>
+  /** Those of the adapter config held now; a static host has no others. */
+  currentAdapterData?: ReadonlyMap<number, WiggleDataResult>
   rowsField: string
   discoveredRows: Source[]
 }
@@ -23,14 +25,16 @@ export function wiggleRowHookViews(self: WiggleRowHookHost) {
   // arrival — `stableIdentityComputed` keeps the previous one while the row
   // metadata is unchanged, which is what a refetch of the same track
   // produces.
-  const sources = stableIdentityComputed(() =>
-    sourcesFromRegionData(self.rpcDataMap),
-  )
+  const sources = stableIdentityComputed(() => {
+    const current = self.currentAdapterData
+    return sourcesFromRegionData(current?.size ? current : self.rpcDataMap)
+  })
   return {
     /**
      * #getter
      * `TreeSidebarMixin`'s hook: the adapter's sources, discovered from
-     * the loaded regions in adapter order.
+     * the loaded regions in adapter order. An edited adapter's take over as
+     * the first region fetched from it lands.
      */
     get discoveredRows(): Source[] {
       return sources.get()
