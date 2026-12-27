@@ -4,6 +4,7 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 
+import { parseBedBuffer } from '../importAdapters/BedImport.ts'
 import SpreadsheetTable from './SpreadsheetTable.tsx'
 
 import type { SpreadsheetViewModel } from '../SpreadsheetViewModel.ts'
@@ -112,6 +113,43 @@ test('a row click opens both ends, and the arrow keys step on in table order', a
   await shows('a', 'ctgA:500-1500', 'ctgB:1500-2500')
   await user.keyboard('{Control>}{ArrowDown}{/Control}')
   await shows('a', 'ctgA:500-1500', 'ctgB:1500-2500')
+})
+
+test('a number column groups real numbers, sorts by value, and shows an identifier as the file spells it', async () => {
+  const { session } = await setup()
+  const view = (await session.launchView(
+    'SpreadsheetView',
+    {},
+  )) as SpreadsheetViewModel
+  view.displaySpreadsheet({
+    assemblyName: 'volvox',
+    ...parseBedBuffer(
+      new TextEncoder().encode(
+        [
+          '#chrom\tstart\tend\tname\tscore\tstrand\tid',
+          'ctgA\t1\t2\tblank\t0\t+\t\tx',
+          'ctgA\t1\t2\tcount\t0\t+\t1234567\tx',
+          'ctgA\t1\t2\tpvalue\t0\t+\t1.50e-8\tx',
+          'ctgA\t1\t2\tbarcode\t0\t+\t0012\tx',
+          'ctgA\t1\t2\tclone\t0\t+\t2310009E13\tx',
+        ].join('\n'),
+      ),
+    ),
+  })
+  const sheet = view.spreadsheet!
+  sheet.setSort('id', true)
+  expect(sheet.sortedRows.map(r => r.cellData.id)).toEqual([
+    '1.50e-8',
+    '0012',
+    '1234567',
+    '2310009E13',
+    '',
+  ])
+  expect(sheet.csvText()).toContain('0012')
+  render(<SpreadsheetTable model={sheet} />)
+  for (const text of ['1,234,567', '1.50e-8', '0012', '2310009E13']) {
+    expect(await screen.findByText(text)).toBeInTheDocument()
+  }
 })
 
 test('steps taken while the view opens leave it on the selected row', async () => {

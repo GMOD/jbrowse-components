@@ -95,17 +95,17 @@ test("columns 4 to 6 take the header's names, and the feature keeps BED's", () =
     start: 100,
     end: 250,
     gene: 'BRCA1',
-    pvalue: 0.5,
+    pvalue: '0.5',
     strand: '-',
     tissue: 'breast',
   })
   expect(feature).toMatchObject({ name: 'BRCA1', score: 0.5, strand: -1 })
 })
 
-test('a fourth column headed score is that number', () => {
+test('a fourth column headed score keeps its name', () => {
   const bed = '#chrom\tstart\tend\tscore\nchr1\t100\t250\t7\n'
   expect(columnNames(bed)).toEqual(['refName', 'start', 'end', 'score'])
-  expect(firstRow(bed).cellData).toMatchObject({ score: 7 })
+  expect(firstRow(bed).cellData).toMatchObject({ score: '7' })
 })
 
 test('a header naming two columns alike leaves columns 4 to 6 as BED names them', () => {

@@ -51,13 +51,7 @@ export function parseBedBuffer(buffer: Uint8Array) {
             start,
             end,
             ...Object.fromEntries(
-              namedColumns.map((name, i) => {
-                const value = cols[i + 3]
-                return [
-                  name,
-                  name !== 'name' && isNumber(value) ? +value : value,
-                ]
-              }),
+              namedColumns.map((name, i) => [name, cols[i + 3]]),
             ),
             ...extra,
           },

@@ -29,6 +29,14 @@ const useStyles = makeStyles()({
   },
 })
 
+// grouped only where the number is spelled as the file spells it, which an
+// identifier such as 0012 or 2310009E13 is not
+function numberText(value: unknown) {
+  const text = cellText(value)
+  const number = Number(text)
+  return `${number}` === text ? toLocale(number) : text
+}
+
 function tableColumn(model: SpreadsheetModel, col: SheetColumn, fill: boolean) {
   const text = (row: GridRow) => cellText(col.value(row))
   return {
@@ -44,10 +52,7 @@ function tableColumn(model: SpreadsheetModel, col: SheetColumn, fill: boolean) {
         : col.kind === 'mate'
           ? row => <MateCell model={model} row={row} />
           : col.kind === 'number'
-            ? row => {
-                const value = col.value(row)
-                return typeof value === 'number' ? toLocale(value) : text(row)
-              }
+            ? row => numberText(col.value(row))
             : text,
   } satisfies VirtualTableColumn<GridRow>
 }

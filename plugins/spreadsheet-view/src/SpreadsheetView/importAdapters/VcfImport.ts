@@ -2,7 +2,6 @@ import { bcfToVcf, isBcf } from '@gmod/bcf'
 import VCF from '@gmod/vcf'
 import { VcfFeature } from '@jbrowse/plugin-variants'
 
-import { isNumber } from './isNumber.ts'
 import { bufferToLines, textToLines } from './util.ts'
 
 function splitInfo(info: string | undefined) {
@@ -44,8 +43,7 @@ export function parseVcfBuffer(buffer: Uint8Array) {
         const val = eq === -1 ? 'true' : e.slice(eq + 1)
         const k = `INFO.${key.trim()}`
         keys.add(k)
-        const v = val.trim()
-        return [k, isNumber(v) ? +v : v]
+        return [k, val.trim()]
       }),
     )
     rows.push({
@@ -56,7 +54,7 @@ export function parseVcfBuffer(buffer: Uint8Array) {
         ID,
         REF,
         ALT,
-        QUAL: isNumber(QUAL) ? +QUAL : QUAL,
+        QUAL,
         FILTER,
         FORMAT,
         ...ret,

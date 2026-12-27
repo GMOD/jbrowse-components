@@ -1,6 +1,5 @@
 import { starFusionColumns, starFusionFeature } from '@jbrowse/plugin-variants'
 
-import { isNumber } from './isNumber.ts'
 import { bufferToLines } from './util.ts'
 
 export function parseSTARFusionBuffer(buffer: Uint8Array) {
@@ -15,9 +14,7 @@ export function parseSTARFusionBuffer(buffer: Uint8Array) {
       rows: lines.slice(1).map((line, rowNumber) => {
         const cols = line.split('\t')
         return {
-          cellData: Object.fromEntries(
-            columns.map((h, i) => [h, isNumber(cols[i]) ? +cols[i] : cols[i]!]),
-          ),
+          cellData: Object.fromEntries(columns.map((h, i) => [h, cols[i]!])),
           feature: starFusionFeature(
             columns,
             cols,

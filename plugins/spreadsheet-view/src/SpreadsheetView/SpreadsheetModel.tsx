@@ -21,6 +21,7 @@ import {
   junctionFromFeature,
 } from '@jbrowse/sv-core'
 
+import { isNumber } from './importAdapters/isNumber.ts'
 import { rowsOmittedFrom } from './snapshotBudget.ts'
 import { svSize } from './svSize.ts'
 import { rowSvType, tallySvTypes } from './svTypeTally.ts'
@@ -433,12 +434,13 @@ export default function stateModelFactory() {
             header: f.name,
             // typed by the first populated cell, off every row: a sample
             // could miss the only values of a sparse column
-            kind:
-              typeof rows.find(r => r.cellData[f.name] != null)?.cellData[
+            kind: isNumber(
+              rows.find(r => cellText(r.cellData[f.name]) !== '')?.cellData[
                 f.name
-              ] === 'number'
-                ? ('number' as const)
-                : ('text' as const),
+              ],
+            )
+              ? ('number' as const)
+              : ('text' as const),
             // capped, so one multi-kb REF/ALT cannot push every later column
             // off screen
             width: measureGridWidth(

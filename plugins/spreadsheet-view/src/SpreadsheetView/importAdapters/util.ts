@@ -3,8 +3,6 @@ import {
   isUcscDirective,
 } from '@jbrowse/core/util/parseLineByLine'
 
-import { isNumber } from './isNumber.ts'
-
 // a row is placed by its cells of these names, so no later column takes one
 const LOCUS_COLUMNS = new Set([
   'refName',
@@ -38,10 +36,7 @@ export function parseExtraCols(
   coreColCount: number,
 ) {
   return Object.fromEntries(
-    extraNames.map((n, i) => {
-      const r = cols[i + coreColCount]
-      return [n, isNumber(r) ? +r : r]
-    }),
+    extraNames.map((n, i) => [n, cols[i + coreColCount]]),
   )
 }
 

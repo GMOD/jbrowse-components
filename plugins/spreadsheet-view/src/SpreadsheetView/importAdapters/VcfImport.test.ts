@@ -53,7 +53,7 @@ test('a sites-only VCF gets neither a phantom INFO column nor a FORMAT one', () 
   expect(rowSet.rows[0]!.cellData).not.toHaveProperty('INFO..')
   // the trailing `;` on the second row is the same nameless key by another
   // spelling, and its real field still parses
-  expect(rowSet.rows[1]!.cellData).toMatchObject({ 'INFO.DP': 14 })
+  expect(rowSet.rows[1]!.cellData).toMatchObject({ 'INFO.DP': '14' })
 })
 
 test('structural-variant VCF hoists SVTYPE ahead of REF/ALT', () => {
