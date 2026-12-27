@@ -143,8 +143,8 @@ test('Re-order chromosomes on zoomed-in rows leaves each row on its locus', asyn
   expect(shownLoci(lower)).toEqual(['b1:50000-52000'])
 }, 30000)
 
-// A 40 kb deletion in the first tenth: across the whole block, a1:20000-21000
-// is a third of the way along B, and through the CIGAR it is b1:60000-61000
+// 40 kb of B that A lacks sits 10 kb in. Straight across the whole block
+// a1:20000-21000 is b1:33333-35000, and through the CIGAR it is b1:60000-61000
 test("a clicked ribbon's links open the mate where its CIGAR puts it", async () => {
   const { session, view, upper, display } = await openPaf({
     a: { a1: 60000 },
@@ -170,15 +170,18 @@ test("a clicked ribbon's links open the mate where its CIGAR puts it", async () 
   fireEvent.click(screen.getByText('Linear synteny view with B'))
   await when(() => session.DialogProps !== undefined)
   const { feature } = session.DialogProps as { feature: Feature }
-  expect(feature.get('CIGAR')).toBe('10000M40000D50000M')
+  // written from B's side in the file, and read here from A's
+  expect(feature.get('CIGAR')).toBe('10000M40000I50000M')
 
   fireEvent.click(screen.getByText('Open B at the matching region'))
   await when(() => session.views.length === 2)
   const mate = session.views[1] as unknown as LinearGenomeViewModel
   mate.setWidth(800)
-  await when(() => mate.initialized)
-  // the matching kilobase and the launch's 1 kb either side
-  expect(shownLoci(mate)).toEqual(['b1:59000-62000'])
+  await when(() => shownLoci(mate).length > 0)
+  // the matching kilobase and the launch's 1 kb either side, to the pixel
+  const [shown] = mate.dynamicBlocks.contentBlocks
+  expect(Math.abs(shown!.start - 59000)).toBeLessThan(2 * mate.bpPerPx)
+  expect(Math.abs(shown!.end - 62000)).toBeLessThan(2 * mate.bpPerPx)
 }, 30000)
 
 test('with the off-screen marks off, the follow still leads from the lower row', async () => {

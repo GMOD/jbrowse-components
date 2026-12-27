@@ -1779,9 +1779,9 @@ describe('diagonalizeRegions', () => {
       queryRegions,
     )
 
-    // both chrA regions survive (neither dropped) and both get reversed
+    // both chrA regions survive (neither dropped) and turn round together
     expect(result.newRegions).toHaveLength(2)
-    expect(result.newRegions.map(r => r.start)).toEqual([0, 50000])
+    expect(result.newRegions.map(r => r.start)).toEqual([50000, 0])
     for (const region of result.newRegions) {
       expect(region.refName).toBe('chrA')
       expect(region.reversed).toBe(true)
