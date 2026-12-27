@@ -71,8 +71,9 @@ gffread -S -y proteins.fa -g genome.fa genes.gff3
 
 gffread reads every gene with the standard genetic code, so an animal's or
 yeast's mitochondrial proteins get false stop codons and their domains can come
-out short or go missing. For those genes, search the proteins your annotation
-comes with, such as NCBI's `_protein.faa.gz`.
+out short or go missing. If your annotation comes with its proteins, as NCBI's
+`_protein.faa.gz` and Ensembl's `.pep.all.fa.gz` do, unzip that file to
+`proteins.fa` and skip this step.
 
 Download
 [Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz),
@@ -267,7 +268,7 @@ In the figure at the top of the page:
 [`build_protein_domains.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_protein_domains.sh)
 runs every step above on your own genome FASTA and GFF3. The script:
 
-- Translates each transcript's CDS with gffread.
+- Translates each transcript's CDS with gffread, or reads your protein file.
 - Downloads and presses the Pfam library once, then runs hmmscan on chunks of
   the proteins at once.
 - Places the domains on the exons with domains2genome.
@@ -279,9 +280,12 @@ bash build_protein_domains.sh genome.fa genes.gff3   # builds ./protein_domains_
 npx --yes serve protein_domains_build/jbrowse2       # then open the printed URL
 ```
 
-Both inputs can be plain or gzipped. A whole insect proteome takes a quarter
-hour or more on 18 cores; `THREADS=32 bash build_protein_domains.sh ...` scans
-more chunks at once.
+To search the proteins your annotation comes with, put `PROTEINS=protein.faa.gz`
+before `bash`.
+
+The inputs can be plain or gzipped. A whole insect proteome takes a quarter hour
+or more on 18 cores; `THREADS=32 bash build_protein_domains.sh ...` scans more
+chunks at once.
 
 ## See also
 

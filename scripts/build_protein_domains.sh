@@ -4,16 +4,19 @@
 # as website/docs/tutorials/protein_domains.md does on the honey bee RefSeq
 # annotation.
 #
-# gffread translates each transcript's CDS, hmmscan calls Pfam domains on the
-# proteins with Pfam's own gathering thresholds, and domains2genome places each
-# domain back on the exons that encode it.
+# gffread translates each transcript's CDS, or PROTEINS names a protein FASTA to
+# search instead, such as NCBI's _protein.faa.gz or Ensembl's .pep.all.fa.gz.
+# hmmscan calls Pfam domains on the proteins with Pfam's own gathering
+# thresholds, and domains2genome places each domain back on the exons that
+# encode it.
 # The script then builds a JBrowse with the genes and a domain track that draws
 # each transcript, and its domains over its exons, on a row of its own.
 #
-# Requires: samtools, gffread, hmmscan + hmmpress (HMMER 3), bgzip + tabix
-#           (htslib), and node 20 or later; npx fetches domains2genome and the JBrowse
-#           CLI.
+# Requires: samtools, gffread (unless PROTEINS is set), hmmscan + hmmpress
+#           (HMMER 3), bgzip + tabix (htslib), and node 20 or later; npx fetches
+#           domains2genome and the JBrowse CLI.
 # Usage:    bash scripts/build_protein_domains.sh genome.fa genes.gff3 [outdir]
+#           PROTEINS=protein.faa.gz bash scripts/build_protein_domains.sh genome.fa genes.gff3
 #
 # Pfam-A.hmm.gz (about 660 MB in release 39.0, 7.3 GB unpacked and pressed)
 # downloads into the output directory once.
@@ -35,12 +38,17 @@ case "$2" in
     ;;
 esac
 
-for tool in samtools gffread hmmscan hmmpress bgzip tabix node; do
+PROTEINS="${PROTEINS:-}"
+for tool in samtools hmmscan hmmpress bgzip tabix node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
   }
 done
+if [ -z "$PROTEINS" ] && ! command -v gffread >/dev/null 2>&1; then
+  echo "error: 'gffread' not found on PATH; install it, or set PROTEINS to a protein FASTA" >&2
+  exit 1
+fi
 
 # checked here, since domains2genome runs only after the long hmmscan
 if [ "$(node -p 'process.versions.node.split(".")[0]' || echo 0)" -lt 20 ]; then
@@ -51,6 +59,7 @@ fi
 abspath() { case "$1" in /*) printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
 GENOME=$(abspath "$1")
 GENES=$(abspath "$2")
+[ -z "$PROTEINS" ] || PROTEINS=$(abspath "$PROTEINS")
 OUTDIR="${3:-protein_domains_build}"
 THREADS="${THREADS:-16}"
 
@@ -94,7 +103,11 @@ tabix -f -C -p gff genes.gff3.gz
 # -S spells a stop codon `*`, which HMMER reads and gffread's own `.` is not.
 # gffread knows only the standard genetic code, so mitochondrial proteins can
 # carry false stops and lose part of a domain
-gffread -S -y proteins.fa -g "$FA" genes.gff3
+case "$PROTEINS" in
+  '') gffread -S -y proteins.fa -g "$FA" genes.gff3 ;;
+  *.gz) gzip -dc "$PROTEINS" >proteins.fa ;;
+  *) cat "$PROTEINS" >proteins.fa ;;
+esac
 
 if [ ! -f Pfam-A.hmm.h3m ]; then
   curl -fL -o Pfam-A.hmm.gz https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz
