@@ -16,6 +16,18 @@ export function generateAssembly(
   baseUri: string,
 ) {
   const { data, name } = genome
+  const { chromAlias, chromAliasBb } = data
+  const aliases = chromAliasBb
+    ? {
+        type: 'BigBedAdapter',
+        bigBedLocation: makeLocFromUri(chromAliasBb, baseUri),
+      }
+    : chromAlias
+      ? {
+          type: 'RefNameAliasAdapter',
+          location: makeLocFromUri(chromAlias, baseUri),
+        }
+      : undefined
   return {
     name: name!,
     displayName: data.description,
@@ -36,15 +48,6 @@ export function generateAssembly(
           : {}),
       },
     },
-    ...(data.chromAliasBb
-      ? {
-          refNameAliases: {
-            adapter: {
-              type: 'BigBedAdapter',
-              bigBedLocation: makeLocFromUri(data.chromAliasBb, baseUri),
-            },
-          },
-        }
-      : {}),
+    ...(aliases ? { refNameAliases: { adapter: aliases } } : {}),
   }
 }

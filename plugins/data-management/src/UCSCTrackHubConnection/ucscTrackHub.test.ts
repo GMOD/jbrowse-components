@@ -500,6 +500,29 @@ test('generateAssembly resolves twoBit against a local genomes.txt', () => {
   })
 })
 
+test('generateAssembly reads a hub whose aliases are a text file', () => {
+  const { data } = new GenomesFile(`genome ricCom1
+trackDb ricCom1/trackDb.txt
+twoBitPath ricCom1/ricCom1.2bit
+chromAlias ricCom1/ricCom1.chromAlias.txt
+`)
+  expect(
+    generateAssembly(
+      data.ricCom1!,
+      'ricCom1/ricCom1.2bit',
+      'https://x.org/hub/genomes.txt',
+    ).refNameAliases,
+  ).toEqual({
+    adapter: {
+      type: 'RefNameAliasAdapter',
+      location: {
+        uri: 'https://x.org/hub/ricCom1/ricCom1.chromAlias.txt',
+        locationType: 'UriLocation',
+      },
+    },
+  })
+})
+
 // each child states its own type: @gmod/ucsc-hub 2.2.0 inherits nothing through
 // a tab-separated parent
 test('generateTracks reads parent and type settings that hold tabs', () => {

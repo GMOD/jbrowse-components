@@ -97,35 +97,28 @@ export default class BigBedAdapter extends BaseFeatureDataAdapter<BigBedAdapterC
     return bigbed.getRegionByteSizeMulti(regions, opts)
   }
 
-  // allow using BigBedAdapter for aliases with chromAlias.bb file from UCSC
+  /**
+   * The aliases of a UCSC chromAlias.bb: a row per sequence of the 2bit, whose
+   * columns after chrom, start and end are its other names under headings each
+   * hub chooses. A name the row lacks is blank.
+   */
   public async getRefNameAliases(opts?: BaseOptions) {
-    const { header } = await this.configure(opts)
-    const ret = await Promise.all(
-      Object.keys(header.refsByName).map(
-        async refName =>
-          (
-            await firstValueFrom(
-              this.getFeatures({
-                assemblyName: '',
-                refName,
-                start: 0,
-                end: 1,
-              }).pipe(toArray()),
-            )
-          )[0]!,
-      ),
+    const { bigbed, header, parser } = await this.configure(opts)
+    const chroms = Object.keys(header.refsByName)
+    const ucscColumn = parser.autoSql.fields.findIndex(f => f.name === 'ucsc')
+    const rows = await bigbed.getFeaturesMulti(
+      chroms.map(refName => ({ refName, start: 0, end: 1 })),
+      { signal: opts?.signal },
     )
-    return ret
-      .map(r => r.toJSON())
-      .map(r => ({
-        refName: r.ucsc,
-        // chromAlias.bb columns are sparse: a chrom may lack an ncbi/refseq/
-        // genbank name, returned as empty strings that are not valid refNames
-        aliases: [r.ncbi, r.refseq, r.genbank].filter(
-          (alias): alias is string => !!alias,
-        ),
+    return chroms.map((chrom, i) => {
+      const names = rows[i]?.[0]?.rest?.split('\t') ?? []
+      return {
+        // `rest` starts at the fourth column
+        refName: names[ucscColumn - 3] || chrom,
+        aliases: [chrom, ...names].filter(name => !!name),
         override: true,
-      }))
+      }
+    })
   }
 
   public async getData() {

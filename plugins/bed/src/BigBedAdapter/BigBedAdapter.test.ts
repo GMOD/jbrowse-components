@@ -106,3 +106,47 @@ test('adapter can fetch features from volvox.bb', async () => {
   const featuresJsonArray = featuresArray.map(f => f.toJSON())
   expect(featuresJsonArray).toMatchSnapshot()
 })
+
+// three rows of maize's GenArk chromAlias.bb, whose columns are refseq,
+// assembly, genbank, ncbi and ucsc
+test('every column of a chromAlias.bb is an alias', async () => {
+  const adapter = new BigBedAdapter(
+    configSchema.create({
+      bigBedLocation: {
+        localPath: require.resolve('./test_data/chromAlias.bb'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  const aliases = await adapter.getRefNameAliases()
+  expect(aliases.map(a => [a.refName, [...new Set(a.aliases)]])).toEqual([
+    ['chrPltd', ['NC_001666.2', 'Pltd', 'chrPltd']],
+    ['chr1', ['NC_050096.1', 'chr1', 'LR618874.1', '1']],
+    [
+      'chrUn_NW_023366773v1',
+      ['NW_023366773.1', 'scaffold_156', 'LR618334.1', 'chrUn_NW_023366773v1'],
+    ],
+  ])
+})
+
+// a hand-made file with columns assembly, genbank and ucsc, the second row's
+// ucsc blank, as UCSC's format allows
+test('a chromAlias.bb row with no ucsc name keeps the name its sequence has', async () => {
+  const adapter = new BigBedAdapter(
+    configSchema.create({
+      bigBedLocation: {
+        localPath: require.resolve('./test_data/chromAliasBlank.bb'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  expect(
+    (await adapter.getRefNameAliases()).map(a => [
+      a.refName,
+      [...new Set(a.aliases)],
+    ]),
+  ).toEqual([
+    ['chr1', ['scaf1', 'CM1.1', 'chr1']],
+    ['scaf2', ['scaf2', 'CM2.1']],
+  ])
+})
