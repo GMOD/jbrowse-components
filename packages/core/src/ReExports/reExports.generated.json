@@ -4194,8 +4194,8 @@
         "isFeature",
         "jexlFeatureProxy",
         "jexlFieldValue",
-        "jexlResultUnwrapper",
-        "unwrapFeature"
+        "unwrapFeature",
+        "unwrapJexlResult"
       ],
       "worker": "real"
     },
