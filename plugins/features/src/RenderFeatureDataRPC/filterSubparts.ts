@@ -6,6 +6,7 @@ import {
   impliedUTRs,
   isCDS,
   isExon,
+  isIntron,
   isUTR,
   spanOf,
 } from '@jbrowse/core/util/transcriptGeometry'
@@ -80,11 +81,6 @@ function splitExon(exon: Feature, coding: Span[]) {
         ...subtractSpans([span], untranslated).map(piece('exon')),
         ...untranslated.map(piece('UTR')),
       ]
-}
-
-// FlyBase and WormBase write a row per intron
-function isIntron(feature: Feature) {
-  return featureType(feature).toLowerCase().endsWith('intron')
 }
 
 /**

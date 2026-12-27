@@ -327,6 +327,9 @@ describe('getAvailableModes', () => {
 
   test('a noncoding transcript offers the transcript types', () => {
     expect(getAvailableModes(withSubs('exon'))).toEqual(transcriptModes)
+    expect(getAvailableModes(withSubs('noncoding_exon'))).toEqual(
+      transcriptModes,
+    )
   })
 
   test('a plain feature offers the genomic types', () => {

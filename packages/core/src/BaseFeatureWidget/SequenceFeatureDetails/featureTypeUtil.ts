@@ -5,6 +5,7 @@ import {
   serializedIsoformReader,
 } from '../../util/isoformRank.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
+import { isExonType } from '../../util/transcriptGeometry.ts'
 import { isTransSpliced } from '../../util/translateTranscript.ts'
 import { sequenceModeNames, sequenceModes } from './sequenceModes.ts'
 
@@ -32,10 +33,7 @@ export function featureHasCDS(feature: SimpleFeatureSerializedNoId) {
 }
 
 export function featureHasExon(feature: SimpleFeatureSerializedNoId) {
-  return (
-    feature.subfeatures?.some(sub => sub.type?.toLowerCase() === 'exon') ??
-    false
-  )
+  return feature.subfeatures?.some(sub => isExonType(sub.type)) ?? false
 }
 
 export function featureHasExonOrCDS(feature: SimpleFeatureSerializedNoId) {

@@ -27,9 +27,31 @@ export function isCDS(feature: Feature) {
 }
 
 // Case-insensitive like isCDS: matching exons case-sensitively would derive
-// UTRs from only some exons.
+// UTRs from only some exons. SO's kinds of exon count, as SGD writes a tRNA's
+// `noncoding_exon`.
+export function isExonType(type: string | undefined) {
+  return type !== undefined && /(^|_)exon$/i.test(type)
+}
+
 export function isExon(feature: Feature) {
-  return featureType(feature).toLowerCase() === 'exon'
+  return isExonType(featureType(feature))
+}
+
+/**
+ * The rows that say what a transcript's exons are: those typed plain `exon`
+ * where it has any, since a `coding_exon` or `noncoding_exon` beside one covers
+ * bases it already does.
+ */
+export function exonRows(subs: Feature[]) {
+  const exons = subs.filter(isExon)
+  const plain = exons.filter(f => featureType(f).toLowerCase() === 'exon')
+  return plain.length > 0 ? plain : exons
+}
+
+// FlyBase and WormBase write a row per intron, and SGD a
+// `five_prime_UTR_intron` too
+export function isIntron(feature: Feature) {
+  return featureType(feature).toLowerCase().endsWith('intron')
 }
 
 export function isStopCodon(feature: Feature) {
@@ -40,10 +62,12 @@ export function isStopCodon(feature: Feature) {
 // match_part on a sequence alignment, and block on a BED12 the gene heuristic
 // declined to promote — an unstranded one, or a track with
 // `disableGeneHeuristic` set.
-const SPLICED_PART_TYPES = new Set(['exon', 'cds', 'match_part', 'block'])
+const SPLICED_PART_TYPES = new Set(['cds', 'match_part', 'block'])
 
 export function isSplicedPart(feature: Feature) {
-  return SPLICED_PART_TYPES.has(featureType(feature).toLowerCase())
+  return (
+    isExon(feature) || SPLICED_PART_TYPES.has(featureType(feature).toLowerCase())
+  )
 }
 
 export function spanOf(feature: Feature): Span {
@@ -72,7 +96,8 @@ function utrType(strand: number, left: boolean): ImpliedUTR['type'] {
 
 // Where a transcript with no exon rows is known to be transcribed past its
 // CDS: under its stop_codon rows, and out to its own bounds on a side no UTR
-// row touches, since a gap beside a UTR or CDS piece may be an intron.
+// row touches, since a gap beside a UTR or CDS piece may be an intron. An intron
+// the file names there is left out.
 function transcribedPastCDS(
   transcript: Feature,
   subs: Feature[],
@@ -85,13 +110,16 @@ function transcribedPastCDS(
     named.some(([utrStart, utrEnd]) => utrStart < to && utrEnd > from)
   const left = Math.min(codeStart, ...stopCodon.map(([s]) => s))
   const right = Math.max(codeEnd, ...stopCodon.map(([, e]) => e))
-  return mergeSpans([
-    ...stopCodon,
-    ...(start < left && !touched(start, codeStart)
-      ? [[start, left] as const]
-      : []),
-    ...(right < end && !touched(codeEnd, end) ? [[right, end] as const] : []),
-  ])
+  return subtractSpans(
+    [
+      ...stopCodon,
+      ...(start < left && !touched(start, codeStart)
+        ? [[start, left] as const]
+        : []),
+      ...(right < end && !touched(codeEnd, end) ? [[right, end] as const] : []),
+    ],
+    subs.filter(isIntron).map(spanOf),
+  )
 }
 
 /**
@@ -131,7 +159,7 @@ export function impliedUTRs(
       out.push({ start, end, side, type, source })
     }
   }
-  const exons = subs.filter(isExon)
+  const exons = exonRows(subs)
   const pieces: { source: Feature; span: Span }[] =
     exons.length > 0
       ? exons.map(source => ({ source, span: spanOf(source) }))
@@ -161,7 +189,7 @@ const FRAMESHIFT_GAP = 2
  */
 export function transcribedSpans(transcript: Feature): Span[] {
   const subs = getSubfeatures(transcript)
-  const exons = subs.filter(isExon)
+  const exons = exonRows(subs)
   if (exons.length > 0) {
     return exons.map(spanOf)
   }

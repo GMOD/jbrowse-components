@@ -246,6 +246,56 @@ describe('stop_codon rows with no exons imply what the exons would', () => {
   })
 })
 
+// SGD's rows for BMH2, YDR099W_id001, and for the tRNA YNCA0002W
+describe('yeast rows as SGD writes them', () => {
+  test('an intron named in the 5′ UTR is out of the UTR and the transcript', () => {
+    const bmh2 = transcript(
+      [
+        { type: 'five_prime_UTR_intron', start: 652780, end: 653523 },
+        { type: 'CDS', start: 653606, end: 654428 },
+      ],
+      { start: 652660, end: 654775 },
+    )
+    expect(spans(bmh2).map(([start, end]) => [start, end])).toEqual([
+      [652660, 652780],
+      [653523, 653606],
+      [654428, 654775],
+    ])
+    expect(transcribedSpans(bmh2)).toEqual([
+      [652660, 652780],
+      [653523, 654775],
+    ])
+  })
+
+  test('noncoding_exon rows are exons', () => {
+    const tRNA = [
+      { type: 'noncoding_exon', start: 139151, end: 139187 },
+      { type: 'intron', start: 139187, end: 139218 },
+      { type: 'noncoding_exon', start: 139218, end: 139254 },
+    ]
+    expect(
+      transcribedSpans(
+        transcript(tRNA, { type: 'tRNA', start: 139151, end: 139254 }),
+      ),
+    ).toEqual([
+      [139151, 139187],
+      [139218, 139254],
+    ])
+  })
+})
+
+test('a kind of exon beside plain exon rows repeats no bases', () => {
+  expect(
+    transcribedSpans(
+      transcript([
+        { type: 'exon', start: 100, end: 200 },
+        { type: 'noncoding_exon', start: 100, end: 150 },
+        { type: 'coding_exon', start: 150, end: 200 },
+      ]),
+    ),
+  ).toEqual([[100, 200]])
+})
+
 // its last row ends in the intron the origin falls in
 test('a CDS over rows of its own implies none, though it is cut past its last row', () => {
   expect(

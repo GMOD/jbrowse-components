@@ -8,6 +8,7 @@ import {
 } from '../../../util/index.ts'
 import {
   codingRows,
+  exonRows,
   getSubfeatures,
   isCDS,
   isExon,
@@ -544,8 +545,8 @@ export function formatFeatWithSubfeatures({
   const strand = feature.get('strand') ?? 0
   const type = feature.get('type')
   const key = insdcFeatureKey(`${type}`)
-  const exonRows = subfeatures.filter(isExon)
-  const exons = exonRows.length > 0 ? exonRows : impliedExons(feature)
+  const ownExons = exonRows(subfeatures)
+  const exons = ownExons.length > 0 ? ownExons : impliedExons(feature)
   const pieces = subfeatures.filter(
     f => f.get('type') === type && !f.get('subfeatures')?.length,
   )

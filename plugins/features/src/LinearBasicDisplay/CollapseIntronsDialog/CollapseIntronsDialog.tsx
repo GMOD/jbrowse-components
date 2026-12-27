@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { Dialog, LabeledCheckbox, NumberTextField } from '@jbrowse/core/ui'
 import { getSession, pluralize, sum, toLocale } from '@jbrowse/core/util'
-import { isCDS, isExon } from '@jbrowse/core/util/transcriptGeometry'
+import { exonRows, isCDS } from '@jbrowse/core/util/transcriptGeometry'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { isSessionWithMultipleViews } from '@jbrowse/core/util/types'
 import {
@@ -62,7 +62,7 @@ function transcriptLabel(
   noun: string,
 ) {
   const parts = getSplicedParts([transcript])
-  const exons = parts.filter(isExon).length
+  const exons = exonRows(parts).length
   const cds = parts.filter(isCDS).length
   const counted =
     exons > 0
