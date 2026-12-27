@@ -660,17 +660,16 @@ describe('a UCSC hub', () => {
   const htmlPage =
     '<!DOCTYPE html>\n<html>\n\n<body class="x">\nNot found\n</body>\n</html>'
 
-  it('leaves out an include that stops its genome parsing and loads the rest', async () => {
+  it('leaves out an include that holds no tracks, and a track an include repeats', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
     serveUcscHub(
       'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
     )
     files[`${HUB}good/trackDb.txt`] =
-      `include page.txt\ninclude first.txt\ninclude repeat.txt\ninclude last.txt\n\n${trackDb('own')}`
+      `include page.txt\ninclude first.txt\ninclude repeat.txt\n\n${trackDb('own')}`
     files[`${HUB}good/page.txt`] = htmlPage
     files[`${HUB}good/first.txt`] = trackDb('first')
-    files[`${HUB}good/repeat.txt`] = trackDb('own')
-    files[`${HUB}good/last.txt`] = trackDb('last')
+    files[`${HUB}good/repeat.txt`] = `${trackDb('first')}\n\n${trackDb('last')}`
     const session = setup()
 
     session.makeConnection(addUcscHub(session))
@@ -682,7 +681,7 @@ describe('a UCSC hub', () => {
       `${HUB}good/own.bb`,
     ])
     expect(messages(session)).toEqual([
-      'Loaded data from these assemblies: good (3 tracks). Could not read these included files: page.txt, repeat.txt',
+      'Loaded data from these assemblies: good (3 tracks). Could not read these included files: page.txt. Left out 1 track because: Got duplicate stanza name: first',
     ])
     expect(mockReads).toHaveLength(new Set(mockReads).size)
   })

@@ -129,6 +129,12 @@ async function expandLines(
   )
 }
 
+// throws on a file that holds something other than tracks, such as a server's
+// "not found" page: among a trackDb's own tracks it would only read as bad ones
+function checkHoldsTracks(text: string) {
+  return new TrackDbFile(text, { skipValidation: true })
+}
+
 async function readInclude(
   path: string,
   parentUrl: string,
@@ -148,8 +154,10 @@ async function readInclude(
       pluginManager,
       seen,
     )
+    const text = joinLines(lines)
+    checkHoldsTracks(text)
     return {
-      include: { path, text: `\n${joinLines(lines)}\n` },
+      include: { path, text: `\n${text}\n` },
       unreadIncludes: lines.flatMap(l => l.unreadIncludes),
     }
   } catch (error) {
