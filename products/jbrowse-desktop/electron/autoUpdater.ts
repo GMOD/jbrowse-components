@@ -30,7 +30,10 @@ export interface Updater {
     event: 'download-progress',
     listener: (progress: { percent: number }) => void,
   ): unknown
-  checkForUpdates(): Promise<{ isUpdateAvailable: boolean } | null>
+  checkForUpdates(): Promise<{
+    isUpdateAvailable: boolean
+    updateInfo: { version: string }
+  } | null>
   downloadUpdate(): Promise<string[]>
   quitAndInstall(isSilent: boolean, isForceRunAfter: boolean): void
 }
@@ -224,13 +227,31 @@ async function offerRestart(autoUpdater: Updater, version: string) {
 }
 
 /**
+ * GitHubProvider answers an rc install either the newest rc or the newest
+ * stable release, by `allowPrerelease`, where a beta install gets both from one
+ * check. So an rc install asks for the stable release, then for a later rc.
+ */
+export async function checkForUpdates(autoUpdater: Updater) {
+  if (autoUpdater.currentVersion.prerelease[0] !== 'rc') {
+    return autoUpdater.checkForUpdates()
+  }
+  autoUpdater.allowPrerelease = false
+  const stable = await autoUpdater.checkForUpdates()
+  if (!stable || stable.isUpdateAvailable) {
+    return stable
+  }
+  autoUpdater.allowPrerelease = true
+  return autoUpdater.checkForUpdates()
+}
+
+/**
  * The startup check. Silent whatever happens: an offline launch must not open a
  * dialog nobody asked for, and an update it does find announces itself through
  * the update-available handler. electron-updater logs the failure itself.
  */
 export function checkForUpdatesInBackground(autoUpdater: Updater) {
   if (interactive()) {
-    autoUpdater.checkForUpdates().catch(logError)
+    checkForUpdates(autoUpdater).catch(logError)
   }
 }
 
@@ -243,7 +264,7 @@ export function checkForUpdatesInBackground(autoUpdater: Updater) {
  */
 export async function checkForUpdatesManually(autoUpdater: Updater) {
   try {
-    const result = await autoUpdater.checkForUpdates()
+    const result = await checkForUpdates(autoUpdater)
     if (!result) {
       await say(
         'Cannot check for updates',
@@ -282,12 +303,6 @@ export function setupAutoUpdater({
   autoUpdater.forceDevUpdateConfig = Boolean(
     process.env.JBROWSE_DEV_UPDATE_CONFIG,
   )
-
-  // GitHubProvider offers an rc install other rcs and never the stable release,
-  // where an alpha or beta install is offered both
-  if (autoUpdater.currentVersion.prerelease[0] === 'rc') {
-    autoUpdater.allowPrerelease = false
-  }
 
   // ask before fetching any bytes
   autoUpdater.autoDownload = false

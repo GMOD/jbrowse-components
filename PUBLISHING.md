@@ -357,10 +357,14 @@ push `update docs` afterwards to put the candidate on the site.
 The draft release body is a stub pointing at the coming stable release, since
 there is no blog post for `releasenotes.ts` to read.
 
-**Who is offered it.** JBrowse Desktop asks electron-updater, which offers a
-`-beta.N` install the next beta and the stable release, but never an `-rc.N`. An
-`-rc.N` install is offered the stable release alone, from v5.0.0-rc.3 on, so
-testers move from one rc to the next by hand.
+**Who is offered it.** JBrowse Desktop asks electron-updater, whose answer
+depends on the version asking:
+
+- An `-rc.N` install is offered the stable release once it is out, and the next
+  `-rc.N` until then. v5.0.0-rc.1 and rc.2 are offered a later `-rc.N` alone, so
+  they reach v5.0.0 only through one.
+- A `-beta.N` install is offered the next beta and the stable release, but never
+  an `-rc.N`.
 
 **It is not free.** `publish.yml` really does publish every package to npm under
 `next`, and npm only allows unpublishing for 72 hours. Pick a version number

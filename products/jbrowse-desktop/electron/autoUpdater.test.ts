@@ -7,6 +7,7 @@ import { NsisUpdater } from 'electron-updater'
 
 import {
   askAboutVersion,
+  checkForUpdates,
   checkForUpdatesInBackground,
   checkForUpdatesManually,
   setupAutoUpdater,
@@ -61,7 +62,7 @@ type Subscribe =
 type FakeUpdater = Updater & {
   fire: (event: UpdateEvent, version: string) => void
   report: (percent: number) => void
-  checkForUpdates: jest.Mock<Promise<{ isUpdateAvailable: boolean } | null>, []>
+  checkForUpdates: jest.Mock<ReturnType<Updater['checkForUpdates']>, []>
   downloadUpdate: jest.Mock<Promise<string[]>, []>
   quitAndInstall: jest.Mock<void, [boolean, boolean]>
 }
@@ -155,12 +156,15 @@ async function offered(version: string, tags: string[]) {
   setup(updater)
   updater.logger = null
   click(1)
-  const result = await updater.checkForUpdates()
+  const result = await checkForUpdates(updater)
   await flush()
   return result?.isUpdateAvailable ? result.updateInfo.version : undefined
 }
 
-const available = (isUpdateAvailable: boolean) => ({ isUpdateAvailable })
+const available = (isUpdateAvailable: boolean) => ({
+  isUpdateAvailable,
+  updateInfo: { version: '4.3.1' },
+})
 
 let logDir: string
 let logPath: string
@@ -518,6 +522,23 @@ test('a second update-available while the first offer is open asks once', async 
 test('a release candidate is offered the stable release', async () => {
   expect(
     await offered('5.0.0-rc.3', ['v5.0.0', 'v5.0.0-rc.3', 'v5.0.0-rc.2']),
+  ).toBe('5.0.0')
+})
+
+test('a release candidate is offered the next one', async () => {
+  expect(
+    await offered('5.0.0-rc.3', [
+      'v5.0.0-rc.10',
+      'v5.0.0-rc.9',
+      'v4.3.1',
+      'v5.0.0-rc.3',
+    ]),
+  ).toBe('5.0.0-rc.10')
+})
+
+test('a release candidate is offered the stable release over a newer candidate', async () => {
+  expect(
+    await offered('5.0.0-rc.3', ['v5.1.0-rc.1', 'v5.0.0', 'v5.0.0-rc.3']),
   ).toBe('5.0.0')
 })
 
