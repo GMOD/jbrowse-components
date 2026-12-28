@@ -239,6 +239,13 @@ export function markConfigViews(self: MarkConfHost) {
     },
     /**
      * #getter
+     * Whether every second band of rows is tinted, `rows.axis.shade`.
+     */
+    get showRowShade(): boolean {
+      return getConf(self, ['rows', 'axis', 'shade'])
+    },
+    /**
+     * #getter
      * `tooltip.show`: whether hovering a mark opens its box.
      */
     get showTooltip(): boolean {

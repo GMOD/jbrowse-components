@@ -17,6 +17,7 @@ import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 import type {
   ClusterProvenance,
   Row,
+  RowBand,
   SvgSidebarProps,
   TreeSidebarModel,
 } from '@jbrowse/tree-sidebar'
@@ -63,6 +64,8 @@ export interface MarkDisplayModel
   setRowHeight: (n: number) => void
   rowSidebarProps: SvgSidebarProps
   showRowSeparators: boolean
+  showRowShade: boolean
+  rowBands: readonly RowBand[]
   rowTreeProvenance?: ClusterProvenance
   showLegend: boolean
   setHoveredFeature: (hit: MarkHitInfo | undefined) => void

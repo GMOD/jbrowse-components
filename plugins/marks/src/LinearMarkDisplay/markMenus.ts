@@ -22,6 +22,7 @@ import {
   rowHeightMenuItem,
   showRowLabelsMenuItem,
   showRowSeparatorsMenuItem,
+  showRowShadeMenuItems,
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
@@ -182,6 +183,7 @@ export function markTrackMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
             ...treeSidebarShowMenuItems(self),
             showRowLabelsMenuItem(self),
             showRowSeparatorsMenuItem(self),
+            ...showRowShadeMenuItems(self),
           ]
         : []),
       ...hiddenGroupsItems(self),

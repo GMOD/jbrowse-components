@@ -13205,6 +13205,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "type": "boolean"
           }
+        },
+        "shade": {
+          "description": "tint every second band of rows.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
         }
       },
       "patternProperties": {

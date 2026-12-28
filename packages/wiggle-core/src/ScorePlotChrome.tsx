@@ -83,6 +83,7 @@ export const ScorePlotChrome = observer(function ScorePlotChrome<
   findHit,
   findContextHit,
   tooltip,
+  underlay,
   overlay,
   indicators,
 }: {
@@ -93,6 +94,8 @@ export const ScorePlotChrome = observer(function ScorePlotChrome<
   findHit: (x: number, y: number) => Hit | undefined
   findContextHit?: (x: number, y: number) => ContextHit | undefined
   tooltip: (mouseState: MouseState | undefined) => ReactNode
+  // under the transparent canvas, so the marks paint over it
+  underlay?: (plotGeometry: PlotBox) => ReactNode
   overlay?: (plotGeometry: PlotBox) => ReactNode
   indicators?: () => ReactNode
 }) {
@@ -153,6 +156,7 @@ export const ScorePlotChrome = observer(function ScorePlotChrome<
           width={width}
           plotGeometry={box}
           tooltip={tooltip}
+          underlay={underlay}
           overlay={overlay}
           indicators={indicators}
         />
@@ -169,6 +173,7 @@ const ScorePlotBody = observer(function ScorePlotBody({
   width,
   plotGeometry,
   tooltip,
+  underlay,
   overlay,
   indicators,
 }: {
@@ -179,11 +184,13 @@ const ScorePlotBody = observer(function ScorePlotBody({
   width: number
   plotGeometry: PlotBox
   tooltip: (mouseState: MouseState | undefined) => ReactNode
+  underlay?: (plotGeometry: PlotBox) => ReactNode
   overlay?: (plotGeometry: PlotBox) => ReactNode
   indicators?: () => ReactNode
 }) {
   return (
     <>
+      {underlay?.(plotGeometry)}
       <canvas
         key={canvasKey}
         ref={canvasRef}

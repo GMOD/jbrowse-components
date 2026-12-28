@@ -2648,6 +2648,7 @@ branchLength: boolean = true
 labels: boolean = true
 width: number = 80
 grid: boolean = false
+shade: boolean = false
 ```
 
 ### RowColor

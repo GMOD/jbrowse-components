@@ -37,6 +37,7 @@ import {
   rowHeightMenuItem,
   showRowLabelsMenuItem,
   showRowSeparatorsMenuItem,
+  showRowShadeMenuItems,
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
@@ -106,6 +107,7 @@ function genotypeRowShowItems(self: LinearVariantDisplayModel): MenuItem[] {
     // columns always draw reference cells, so the toggle is genomic-only
     ...(self.atGenomicPositions
       ? [
+          ...showRowShadeMenuItems(self),
           {
             label: 'Show reference alleles',
             helpText:

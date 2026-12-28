@@ -10,6 +10,7 @@ import { SvgHaloText } from '@jbrowse/display-ui'
 import {
   FILLED_ROW_SEPARATOR_OPACITY,
   RowSeparatorLines,
+  RowShadeRects,
   SvgTreeSidebar,
 } from '@jbrowse/tree-sidebar'
 import { ScorePlotSvgFrame } from '@jbrowse/wiggle-core/ScorePlotSvgFrame'
@@ -95,6 +96,19 @@ function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
       marks={model.markList}
       regions={model.rpcDataMap}
       renderState={model.renderState}
+      underlay={
+        overlays && model.showRowShade ? (
+          <g transform={`translate(0,${yTop})`}>
+            <RowShadeRects
+              bands={model.rowBands}
+              rowHeight={rowHeight}
+              width={canvasWidth}
+              scrollTop={model.scrollTop}
+              viewportHeight={plotHeight}
+            />
+          </g>
+        ) : null
+      }
     >
       {overlays ? (
         <g transform={`translate(0,${yTop})`}>

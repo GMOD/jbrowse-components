@@ -292,6 +292,10 @@ point a BED adapter's
 it. **Group by** in the track menu then offers the other columns, and `facet`
 takes one of them in config ([](/docs/tutorials/scrna_pseudobulk) has one).
 
+[`rows.axis.shade`](/docs/config/rowaxiswithgrid/#slot-shade), or **Show → Shade
+every other group** in the track menu, tints alternate bands so the edge between
+two shows across the whole track.
+
 With many groups, use bands first and colors second, since many colors are hard
 to tell apart. A colored row has a bar of its color at the left of its label. A
 row in no group gets no color, unless `rows.color` gives `""` one.

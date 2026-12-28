@@ -27,6 +27,7 @@ export function ScorePlotSvgFrame<TRegion, TState extends MarkFrame>({
   marks,
   regions,
   renderState,
+  underlay,
   children,
 }: Pick<
   LgvSvgBodyProps<unknown>,
@@ -36,11 +37,14 @@ export function ScorePlotSvgFrame<TRegion, TState extends MarkFrame>({
   marks: readonly Mark<TRegion, TState>[]
   regions: ReadonlyMap<number, TRegion>
   renderState: TState
+  // drawn under the marks, in the same untranslated space as `children`
+  underlay?: React.ReactNode
   children?: React.ReactNode
 }) {
   const { yTop, plotHeight } = plotGeometry
   return (
     <>
+      {underlay}
       <g transform={`translate(0,${yTop})`}>
         <MarkSvgLayer
           marks={marks}

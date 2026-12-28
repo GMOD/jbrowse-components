@@ -1199,6 +1199,12 @@ export function stateModelFactory(
         },
         /**
          * #action
+         */
+        setShowRowShade(show: boolean) {
+          setConf(self, ['rows', 'axis', 'shade'], show)
+        },
+        /**
+         * #action
          * Write a default plot: its marks, its axis, and a row per value of
          * its `rows` field where nothing splits the features yet.
          */

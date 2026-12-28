@@ -728,6 +728,13 @@ export function stateModelFactory(
         },
         /**
          * #getter
+         * Whether every second band of rows is tinted, `rows.axis.shade`.
+         */
+        get showRowShade(): boolean {
+          return getConf(self, ['rows', 'axis', 'shade'])
+        },
+        /**
+         * #getter
          * Whether a hover draws the tooltip table. The crosshairs, the
          * hovered-cell highlight and `hoveredFeature` keep working with it off.
          */
@@ -988,6 +995,12 @@ export function stateModelFactory(
            */
           setShowRowSeparators(arg: boolean) {
             setConf(self, ['rows', 'axis', 'grid'], arg)
+          },
+          /**
+           * #action
+           */
+          setShowRowShade(arg: boolean) {
+            setConf(self, ['rows', 'axis', 'shade'], arg)
           },
           /**
            * #action

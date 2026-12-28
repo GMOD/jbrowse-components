@@ -8071,6 +8071,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "grid",
                   "type": "boolean"
+                },
+                {
+                  "name": "shade",
+                  "type": "boolean"
                 }
               ],
               "schema": "RowAxisWithGrid",
@@ -9078,6 +9082,10 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
+                  "type": "boolean"
+                },
+                {
+                  "name": "shade",
                   "type": "boolean"
                 }
               ],
@@ -11230,6 +11238,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "grid",
                   "type": "boolean"
+                },
+                {
+                  "name": "shade",
+                  "type": "boolean"
                 }
               ],
               "schema": "RowAxisWithGrid",
@@ -12339,6 +12351,10 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
+                  "type": "boolean"
+                },
+                {
+                  "name": "shade",
                   "type": "boolean"
                 }
               ],
@@ -13461,6 +13477,10 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
+                  "type": "boolean"
+                },
+                {
+                  "name": "shade",
                   "type": "boolean"
                 }
               ],

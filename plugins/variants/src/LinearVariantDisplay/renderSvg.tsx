@@ -5,6 +5,7 @@ import { PaintLayer } from '@jbrowse/core/util/paintLayer'
 import { GroupLabelBoxes } from '@jbrowse/display-kit/GroupLabelBox'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
+import { RowShadeRects } from '@jbrowse/tree-sidebar'
 
 import SvgVariantOverlay from './components/SvgVariantOverlay.tsx'
 import { VARIANT_MARKS } from './components/variantMarks.ts'
@@ -96,6 +97,16 @@ function VariantSvgBody({
       {/* the screen's canvas background, under the cells */}
       {rowBackground ? (
         <rect width={canvasWidth} height={canvasHeight} fill={rowBackground} />
+      ) : null}
+      {overlays && model.showRowShade && model.atGenomicPositions ? (
+        <RowShadeRects
+          bands={model.rowBands}
+          rowHeight={model.effectiveRowHeight}
+          width={canvasWidth}
+          scrollTop={model.scrollTop}
+          viewportHeight={model.availableHeight}
+          dpr={1}
+        />
       ) : null}
       <MarkSvgLayer
         marks={VARIANT_MARKS}
