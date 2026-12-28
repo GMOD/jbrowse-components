@@ -91,7 +91,6 @@ Use "jbrowse <command> --help" for more information about a command.
 ## jbrowse create
 
 ```text
-
 Downloads and installs the newest JBrowse 2 release of this CLI's major version
 
 Usage: jbrowse create [localPath] [options]

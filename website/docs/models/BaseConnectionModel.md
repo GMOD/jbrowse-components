@@ -39,7 +39,7 @@ Holds the tracks a connection has loaded. Each connection type overrides
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-connect">**connect**</span><br><code>() =&gt; Promise&lt;void&gt;</code> | no-op hook; concrete connections (UCSC/JB2 track hubs, etc.) override this to fetch and populate their `tracks`. Returns a promise so `afterAttach` can clear the loading flag once the fetch settles. |
+| <span id="action-connect">**connect**</span><br><code>() =&gt; Promise&lt;void&gt;</code> | no-op hook; concrete connections (UCSC/JB2 track hubs, etc.) override this to fetch and populate their `tracks`. A connect that throws is reported by the connection's name and drops the connection, so an override handles no errors of its own. |
 | <span id="action-setloading">**setLoading**</span><br><code>(loading: boolean) =&gt; void</code> |  |
 | <span id="action-addtrackconf">**addTrackConf**</span><br><code>(trackConf: Record&lt;string, unknown&gt;) =&gt; TrackConfigEntry</code> |  |
 | <span id="action-addtrackconfs">**addTrackConfs**</span><br><code>(trackConfs: Record&lt;string, unknown&gt;[]) =&gt; void</code> | Appends the tracks, expanding a loose `{ trackId, uri }` one as `jbrowse.tracks` does. One whose type comes from a plugin this JBrowse does not have is left out, and a warning names those types once `connect` settles. |
