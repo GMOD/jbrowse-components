@@ -20,6 +20,7 @@ import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
+import { inJunctionReadingView } from '@jbrowse/display-kit/foundationView'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   containingLgv,
@@ -252,10 +253,17 @@ export function modelFactory(
       },
       /**
        * #getter
-       * a manual resize if set, else `computedHeight`
+       * a manual resize if set, else `computedHeight`. A breakpoint split
+       * view's panel keeps to the configured height only where the rows shown
+       * fit it, since the refit a row toggle writes is not its to read
        */
       get height() {
-        return self.requestedHeight ?? this.computedHeight
+        const { requestedHeight, heldPanelHeight } = self
+        return requestedHeight === undefined
+          ? this.computedHeight
+          : heldPanelHeight === undefined && inJunctionReadingView(self)
+            ? Math.max(requestedHeight, this.computedHeight)
+            : requestedHeight
       },
       /**
        * #getter

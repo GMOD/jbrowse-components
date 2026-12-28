@@ -270,12 +270,12 @@ describe('a split view opens a pileup at the height its reads on screen need', (
 
   test('a place reached with the pileup hidden is sized when it shows', () => {
     const { view, display } = createEnvWithPileup(200, true)
-    display.setShowPileup(false)
+    setConf(display, ['pileup', 'show'], false)
     expect(display.height).toBe(100)
     const next = { ...REGION, start: 0, end: 9000 }
     view.setDisplayedRegions([next])
     display.setRpcData(0, pileupOf(12), next)
-    display.setShowPileup(true)
+    setConf(display, ['pileup', 'show'], true)
     expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
   })
 

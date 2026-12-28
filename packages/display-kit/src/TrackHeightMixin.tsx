@@ -78,8 +78,9 @@ export default function TrackHeightMixin() {
       /**
        * #property
        * The height set on this panel of a breakpoint split view, by a drag, a
-       * launch or `applyDisplaySettings`. Unset, and in every other view, the
-       * `height` slot's, which all views of the track share.
+       * launch or `applyDisplaySettings`. Unset, the panel takes the height the
+       * track was configured with. Every other view takes the `height` slot,
+       * which they share.
        */
       panelHeight: types.maybe(types.number),
     })

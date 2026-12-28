@@ -6,7 +6,6 @@ import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
 import { statedHeight } from '@jbrowse/display-kit/TrackHeightMixin'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
-import { inJunctionReadingView } from '@jbrowse/display-kit/foundationView'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
 import {
@@ -621,21 +620,18 @@ export function configSlotActions(self: ConfigSlotSelf) {
      * #action
      * Writes the height the track has before the switch, so an unset `height`
      * resolving off `pileup.show` does not resize the track now or on reload.
-     * The panels of a breakpoint split view share the slot and each opened at
-     * its own height, so there nothing is written, and hiding gives the room
-     * back.
+     * A breakpoint split view's panels do not read what this writes, so there
+     * hiding gives the room back.
      */
     setShowPileup(show: boolean) {
-      if (!inJunctionReadingView(self)) {
-        setConf(
-          self,
-          'height',
-          resolvedTrackHeight(
-            getConf(self, 'height'),
-            getConf(self, ['pileup', 'show']),
-          ),
-        )
-      }
+      setConf(
+        self,
+        'height',
+        resolvedTrackHeight(
+          getConf(self, 'height'),
+          getConf(self, ['pileup', 'show']),
+        ),
+      )
       setConf(self, ['pileup', 'show'], show)
     },
 

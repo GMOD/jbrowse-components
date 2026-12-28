@@ -129,12 +129,17 @@ test('the R export of a dragged panel states its height', async () => {
   expect(lower!.display).not.toHaveProperty('height')
 })
 
-test('hiding the pileup gives its room back in every panel nobody sized', async () => {
-  const { panels } = await openPanels(sessionWithReads())
+test('hiding the pileup gives its room back in every panel nobody sized, and in no linear view', async () => {
+  const session = sessionWithReads()
+  const lgv = await session.launchView('LinearGenomeView', ROW)
+  await lgv.launchTrack('reads')
+  const plain = lgv.tracks[0]!.displays[0] as unknown as PileupDisplay
+  const { panels } = await openPanels(session)
   const [upper] = panels
   upper!.setHeight(180)
   upper!.setShowPileup(false)
   expect(panels.map(p => p.height)).toEqual([180, 100])
+  expect(plain.height).toBe(250)
   upper!.setShowPileup(true)
   expect(panels.map(p => p.height)).toEqual([180, 250])
 })
@@ -171,6 +176,33 @@ test('Reset track settings is offered on a dragged panel and returns it', async 
     ;(item.onClick as () => void)()
   }
   expect(panels.map(p => p.height)).toEqual([250, 250])
+})
+
+test('a configured sequence track grows in each panel to the rows turned on', async () => {
+  const session = createTestSession()
+  const conf = sequenceAssembly('volvox', { ctgA: 10_000 })
+  session.addAssemblyConf({
+    ...conf,
+    sequence: {
+      ...conf.sequence,
+      displays: [
+        {
+          type: 'LinearReferenceSequenceDisplay',
+          displayId: `${conf.sequence.trackId}-LinearReferenceSequenceDisplay`,
+          height: 40,
+          translation: { show: false },
+        },
+      ],
+    },
+  })
+  const { panels } = await openPanels(session, [{}, {}], conf.sequence.trackId)
+  expect(panels.map(p => p.height)).toEqual([40, 40])
+  ;(
+    panels[0] as unknown as { toggleShowTranslation: () => void }
+  ).toggleShowTranslation()
+  const [upper, lower] = panels.map(p => p.height)
+  expect(upper).toBeGreaterThan(100)
+  expect(lower).toBe(upper)
 })
 
 test('a sequence track is dragged by the panel too', async () => {
