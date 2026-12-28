@@ -114,8 +114,11 @@ const ReturnToImportFormDialog = lazy(
  *   ],
  * }
  * ```
- * Each `tracks` entry can also be a `{ trackId, displaySnapshot }` object to
- * set per-panel display options (e.g. a shorter alignments height).
+ * Each `tracks` entry can also be an object with display settings beside its
+ * `trackId`. `{ trackId: 'alignments', height: 140 }` sets the height in that
+ * panel alone. Any other setting, such as a color or a filter, belongs to the
+ * track, so the panels showing it share one value and the last one written
+ * holds.
  */
 export default function stateModelFactory(pluginManager: PluginManager) {
   const model = types

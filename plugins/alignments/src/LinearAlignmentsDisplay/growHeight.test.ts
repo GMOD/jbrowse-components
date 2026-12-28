@@ -266,6 +266,17 @@ describe('a split view opens a pileup at the height its reads on screen need', (
     expect(display.height).toBe(250)
   })
 
+  test('a place reached with the pileup hidden is sized when it shows', () => {
+    const { view, display } = createEnvWithPileup(200, true)
+    display.setShowPileup(false)
+    expect(display.height).toBe(100)
+    const next = { ...REGION, start: 0, end: 9000 }
+    view.setDisplayedRegions([next])
+    display.setRpcData(0, pileupOf(12), next)
+    display.setShowPileup(true)
+    expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
+  })
+
   test('grouping gives the lanes the default to share, and ungrouping returns', () => {
     const { display } = createEnvWithPileup(12, true)
     const opened = display.height
@@ -280,7 +291,9 @@ describe('a split view opens a pileup at the height its reads on screen need', (
     const opened = display.height
     display.setHeight(180)
     expect(display.height).toBe(180)
-    setConf(display, 'height', undefined)
+    display.setPanelHeight(undefined)
     expect(display.height).toBe(opened)
+    setConf(display, 'height', 190)
+    expect(display.height).toBe(190)
   })
 })

@@ -1265,7 +1265,6 @@ interface RecordsLayoutActionsHost extends RecordsLayout {
   recordsOnly: boolean
   drawsGenotypeRows: boolean
   rowsHidden: boolean
-  configuredHeight: number
   fitTargetHeight: number
   setHeight: (height: number) => number
 }
@@ -1285,7 +1284,7 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
       const overRows = self.recordsBandOverRows
       setConf(self, ['records', 'height'], written)
       if (movesTrack) {
-        self.setHeight(self.configuredHeight + written - overRows)
+        self.setHeight(self.fitTargetHeight + written - overRows)
       }
     }
     return self.topBands.reserved.records - before

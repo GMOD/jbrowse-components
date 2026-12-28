@@ -5,6 +5,7 @@ import { withPreset } from '@jbrowse/core/util/colorScale'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
+import { inJunctionReadingView } from '@jbrowse/display-kit/foundationView'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
 import {
@@ -197,12 +198,6 @@ const MISMATCH_OPACITY = [
   'opacity',
 ] as const
 
-// Grouped reads split the track between lanes, so they take the default rather
-// than the height one ungrouped pileup needed.
-function openingHeightOf(self: ConfigSlotSelf) {
-  return getConf(self, ['facet', 'field']) ? undefined : self.openingHeight
-}
-
 export function configSlotViews(
   self: ConfigSlotSelf & { showCoverage: boolean },
 ) {
@@ -245,7 +240,9 @@ export function configSlotViews(
       return resolvedTrackHeight(
         getConf(self, 'height'),
         this.showPileup,
-        openingHeightOf(self),
+        // grouped reads split the track between lanes, so they take the
+        // default rather than the height one ungrouped pileup needed
+        getConf(self, ['facet', 'field']) ? undefined : self.openingHeight,
       )
     },
     /**
@@ -623,17 +620,21 @@ export function configSlotActions(self: ConfigSlotSelf) {
      * #action
      * Writes the height the track has before the switch, so an unset `height`
      * resolving off `pileup.show` does not resize the track now or on reload.
+     * The panels of a breakpoint split view share the slot and each opened at
+     * its own height, so there nothing is written, and hiding gives the room
+     * back.
      */
     setShowPileup(show: boolean) {
-      setConf(
-        self,
-        'height',
-        resolvedTrackHeight(
-          getConf(self, 'height'),
-          getConf(self, ['pileup', 'show']),
-          openingHeightOf(self),
-        ),
-      )
+      if (!inJunctionReadingView(self)) {
+        setConf(
+          self,
+          'height',
+          resolvedTrackHeight(
+            getConf(self, 'height'),
+            getConf(self, ['pileup', 'show']),
+          ),
+        )
+      }
       setConf(self, ['pileup', 'show'], show)
     },
 

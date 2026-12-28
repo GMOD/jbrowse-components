@@ -888,7 +888,7 @@ interface MinimalTrack extends IAnyType {
   configuration: { trackId: string }
 }
 
-interface SettingsReport {
+export interface SettingsReport {
   applied: string[]
   unapplied: UnappliedSetting[]
   failed: { key: string; error: string }[]
@@ -1663,11 +1663,12 @@ export interface TrackSnapshot {
 
 // Strip a track's identifier and its nested display identifiers (both are
 // types.identifier) so a duplicated/copied snapshot doesn't collide with the
-// source's ids when added back into the same session tree.
+// source's ids when added back into the same session tree. The height a split
+// view panel was dragged to (`panelHeight`) stays with that panel.
 export function stripTrackIds(tracks: TrackSnapshot[]) {
   return tracks.map(({ id, displays, ...rest }) => ({
     ...rest,
-    displays: displays.map(({ id, ...d }) => d),
+    displays: displays.map(({ id, panelHeight, ...d }) => d),
   }))
 }
 

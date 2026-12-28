@@ -1912,7 +1912,6 @@ function stateModelFactory(
             if (
               section &&
               self.heightMode === 'fixed' &&
-              self.showPileup &&
               self.facet === undefined &&
               getConf(self, 'height') === undefined
             ) {
@@ -2319,6 +2318,8 @@ function stateModelFactory(
               if (
                 inJunctionReadingView(self) &&
                 !self.openingHeightSettled &&
+                self.panelHeight === undefined &&
+                self.showPileup &&
                 self.layoutReady &&
                 self.dataCurrent
               ) {

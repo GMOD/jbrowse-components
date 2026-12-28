@@ -4,8 +4,10 @@ import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import { MIN_DISPLAY_HEIGHT } from './const.ts'
+import { inJunctionReadingView } from './foundationView.ts'
 
 import type { TrackHeightConfigModel } from './trackHeightConfigSchemaFields.ts'
+import type { SettingsReport } from '@jbrowse/core/util/tracks'
 
 // What this mixin needs a composing display to be: the one slot it reads and
 // writes, from the table that declares it. Not a
@@ -18,6 +20,15 @@ export interface TrackHeightHost {
 
 const confNode = (self: object) => self as TrackHeightHost
 
+// `BaseDisplay`'s, which every display composes ahead of this mixin and a
+// static host leaves out.
+interface SettingsHost {
+  applyDisplaySettings: (
+    settings: Record<string, unknown>,
+    options?: { allowSetters?: boolean },
+  ) => SettingsReport
+}
+
 const SUBPIXEL_OVERFLOW = 0.5
 
 /**
@@ -27,7 +38,9 @@ const SUBPIXEL_OVERFLOW = 0.5
  *
  * The `height` config slot stores the display height, so it survives a track
  * being unticked and reticked. Displays with an auto-fit mode override the
- * `height` getter.
+ * `height` getter. The panels of a breakpoint split view show one track at
+ * several places, so a height set on one is held there, as `panelHeight`, and
+ * goes when the panel closes the track.
  *
  * The mixin also owns the **internal vertical scroll** of every display that paints a
  * fixed canvas at `-scrollTop`: a display overrides the two height hooks, and
@@ -35,7 +48,15 @@ const SUBPIXEL_OVERFLOW = 0.5
  */
 export default function TrackHeightMixin() {
   return types
-    .model({})
+    .model({
+      /**
+       * #property
+       * The height set on this panel of a breakpoint split view, by a drag, a
+       * launch or `applyDisplaySettings`. Unset, and in every other view, the
+       * `height` slot's, which all views of the track share.
+       */
+      panelHeight: types.maybe(types.number),
+    })
     .volatile((): { scrollTop: number; hostHeight: number | undefined } => ({
       /**
        * #volatile
@@ -61,10 +82,10 @@ export default function TrackHeightMixin() {
       /**
        * #getter
        * The height the display lays itself out in: its host's where one sets
-       * it, else the slot's.
+       * it, else its panel's, else the slot's.
        */
       get allottedHeight(): number {
-        return self.hostHeight ?? self.configuredHeight
+        return self.hostHeight ?? self.panelHeight ?? self.configuredHeight
       },
     }))
     .views(self => ({
@@ -133,22 +154,60 @@ export default function TrackHeightMixin() {
       },
       /**
        * #action
+       * Undefined returns the panel to the `height` slot.
+       */
+      setPanelHeight(height: number | undefined) {
+        self.panelHeight = height
+      },
+    }))
+    .actions(self => ({
+      /**
+       * #action
        */
       setHeight(displayHeight: number) {
         const height = Math.max(displayHeight, MIN_DISPLAY_HEIGHT)
-        setConf(confNode(self), 'height', height)
+        if (inJunctionReadingView(self)) {
+          self.setPanelHeight(height)
+        } else {
+          setConf(confNode(self), 'height', height)
+        }
         return height
       },
+    }))
+    .actions(self => ({
       /**
        * #action
        */
       resizeHeight(distance: number) {
         const oldHeight = self.height
-        const newHeight = Math.max(oldHeight + distance, MIN_DISPLAY_HEIGHT)
-        setConf(confNode(self), 'height', newHeight)
-        return newHeight - oldHeight
+        return self.setHeight(oldHeight + distance) - oldHeight
       },
     }))
+    .actions(self => {
+      const superApply = (self as unknown as SettingsHost).applyDisplaySettings
+      return {
+        /**
+         * #action
+         * `BaseDisplay`'s, with `height` going to the panel in a breakpoint
+         * split view, and `null` clearing it.
+         */
+        applyDisplaySettings(
+          settings: Record<string, unknown>,
+          options?: { allowSetters?: boolean },
+        ): SettingsReport {
+          const { height, ...rest } = settings
+          if (typeof height === 'number' && inJunctionReadingView(self)) {
+            self.setHeight(height)
+            const report = superApply(rest, options)
+            return { ...report, applied: ['height', ...report.applied] }
+          }
+          if (height === null) {
+            self.setPanelHeight(undefined)
+          }
+          return superApply(settings, options)
+        },
+      }
+    })
     .actions(self => ({
       /**
        * #action

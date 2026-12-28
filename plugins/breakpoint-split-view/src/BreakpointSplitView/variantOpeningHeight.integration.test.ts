@@ -12,6 +12,7 @@ interface VariantDisplay {
   samplesUnread: boolean
   colorScales: unknown[]
   setShowGenotypes: (show: boolean) => void
+  resizeHeight: (distance: number) => number
   setSources: (sources: { name: string }[], adapterConfig: unknown) => void
   setError: (error?: unknown) => void
   adapterConfig: unknown
@@ -89,4 +90,17 @@ test('a failed read in a split view leaves its banner the default height', async
   const display = await openedIn('BreakpointSplitView')
   display.setError(new Error('no such file'))
   expect(display.height).toBe(200)
+})
+
+test('a cohort dragged with its rows hidden in a split view adds each drag to the last', async () => {
+  const display = await openedIn('BreakpointSplitView')
+  display.setSources([{ name: 'S1' }, { name: 'S2' }], display.adapterConfig)
+  display.setShowGenotypes(false)
+  display.resizeHeight(80)
+  display.setShowGenotypes(true)
+  const { height } = display
+  display.setShowGenotypes(false)
+  display.resizeHeight(30)
+  display.setShowGenotypes(true)
+  expect(display.height).toBe(height + 30)
 })

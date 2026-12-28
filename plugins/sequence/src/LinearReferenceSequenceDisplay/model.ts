@@ -255,7 +255,9 @@ export function modelFactory(
        * a manual resize if set, else `computedHeight`
        */
       get height() {
-        return getConf(self, 'height') ?? this.computedHeight
+        return (
+          self.panelHeight ?? getConf(self, 'height') ?? this.computedHeight
+        )
       },
       /**
        * #getter
@@ -285,6 +287,7 @@ export function modelFactory(
       function toggleRow(key: keyof RowVisibility) {
         setConf(self, [ROW_PART[key], 'show'], !self[key])
         const { height } = baseDisplayConfig(self) as { height?: number }
+        self.setPanelHeight(undefined)
         setConf(
           self,
           'height',

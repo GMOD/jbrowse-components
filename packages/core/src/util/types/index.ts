@@ -139,6 +139,7 @@ export interface TrackActionView {
   showTrack: (id: string) => void
   launchTrack: (id: string) => Promise<unknown>
   getActiveDisplayId?: (trackId: string) => string | undefined
+  getTrack?: (trackId: string) => { activeDisplay: object } | undefined
 }
 
 /**
