@@ -10,6 +10,7 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { resolveStorePluginRefs } from '@jbrowse/core/util'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
+import { holdCrashReports } from '@jbrowse/core/util/crashReports'
 import {
   createNamingFailedPlugins,
   notifyPluginLoadFailures,
@@ -281,6 +282,7 @@ async function buildSession(
   readError: unknown,
   initialTimestamp: number,
 ) {
+  holdCrashReports()
   const merged = dedupePlugins([
     ...(configSnapshot.plugins ?? []),
     ...globalPlugins,

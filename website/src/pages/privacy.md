@@ -35,8 +35,10 @@ happened, the JBrowse version and whether it is jbrowse-desktop to the JBrowse
 team. Web addresses, file paths, common data file names, positions and quoted
 text are removed from the message first, though a message can still hold a word
 from your data that this misses. A track that fails to load is not reported.
-Each page load sends at most five of these, and we delete the counts we keep of
-them after a year.
+Each page load sends at most five of these. They reach the JBrowse team as a
+daily email to jbrowse2@berkeley.edu. The stored copy of a message is deleted
+after 90 days, and the record of when that crash was first seen, which holds no
+message, a year after it was last seen.
 
 When JBrowse shows an error, its dialog also offers a **Send report** button,
 which sends more, and only when you click it: it sends the report shown in the

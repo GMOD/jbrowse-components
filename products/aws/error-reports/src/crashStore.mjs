@@ -10,6 +10,7 @@ const TableName = process.env.TABLE_NAME
 const db = new DynamoDBClient({ maxAttempts: 3 })
 const daySeconds = 24 * 60 * 60
 const maxRead = 1000
+const maxVersions = 20
 
 const expiry = days => ({
   N: String(Math.floor(Date.now() / 1000) + days * daySeconds),
@@ -19,37 +20,57 @@ const expiry = days => ({
 const names = (...attributes) =>
   Object.fromEntries(attributes.map(name => [`#${name}`, name]))
 
-export async function countCrash(day, crash) {
+function countUpdate(day, crash, withVersion) {
   const { source, message, stack, version, electron } = crash
-  await db.send(
-    new UpdateItemCommand({
-      TableName,
-      Key: { day: { S: day }, signature: { S: signature(crash) } },
-      UpdateExpression:
-        'ADD #hits :one, #desktop :desktop, #versions :version ' +
-        'SET #message = if_not_exists(#message, :message), ' +
-        '#stack = if_not_exists(#stack, :stack), ' +
-        '#origin = if_not_exists(#origin, :origin), #expires = :expires',
-      ExpressionAttributeNames: names(
-        'hits',
-        'desktop',
-        'versions',
-        'message',
-        'stack',
-        'origin',
-        'expires',
-      ),
-      ExpressionAttributeValues: {
-        ':one': { N: '1' },
-        ':desktop': { N: electron ? '1' : '0' },
-        ':version': { SS: [version] },
-        ':message': { S: message },
-        ':stack': { S: stack },
-        ':origin': { S: source },
-        ':expires': expiry(90),
-      },
-    }),
-  )
+  return new UpdateItemCommand({
+    TableName,
+    Key: { day: { S: day }, signature: { S: signature(crash) } },
+    UpdateExpression:
+      `ADD #hits :one, #desktop :desktop${withVersion ? ', #versions :versions' : ''} ` +
+      'SET #message = if_not_exists(#message, :message), ' +
+      '#stack = if_not_exists(#stack, :stack), ' +
+      '#origin = if_not_exists(#origin, :origin), #expires = :expires',
+    ConditionExpression: withVersion
+      ? 'attribute_not_exists(#versions) OR contains(#versions, :version) OR size(#versions) < :max'
+      : undefined,
+    ExpressionAttributeNames: names(
+      'hits',
+      'desktop',
+      'message',
+      'stack',
+      'origin',
+      'expires',
+      ...(withVersion ? ['versions'] : []),
+    ),
+    ExpressionAttributeValues: {
+      ':one': { N: '1' },
+      ':desktop': { N: electron ? '1' : '0' },
+      ':message': { S: message },
+      ':stack': { S: stack },
+      ':origin': { S: source },
+      ':expires': expiry(90),
+      ...(withVersion
+        ? {
+            ':versions': { SS: [version] },
+            ':version': { S: version },
+            ':max': { N: String(maxVersions) },
+          }
+        : {}),
+    },
+  })
+}
+
+// A row names at most `maxVersions` versions, since a write is billed by the
+// size of its row and anyone can post one
+export async function countCrash(day, crash) {
+  try {
+    await db.send(countUpdate(day, crash, true))
+  } catch (error) {
+    if (error.name !== 'ConditionalCheckFailedException') {
+      throw error
+    }
+    await db.send(countUpdate(day, crash, false))
+  }
 }
 
 export async function crashesOn(day) {

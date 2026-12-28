@@ -23,17 +23,23 @@ test('a body that is not a crash is refused', () => {
     JSON.stringify({ ...crash, source: 'other' }),
     JSON.stringify({ ...crash, message: ' ' }),
     JSON.stringify({ ...crash, version: 'latest' }),
+    JSON.stringify({ ...crash, version: '5.0.0-1' }),
   ]) {
     assert.equal(parseCrash(body), undefined)
   }
 })
 
-test('a message stays one line and a stack drops control characters', () => {
+test('text a stranger posts cannot carry a link or a free stack', () => {
   const parsed = parseCrash(
-    JSON.stringify({ ...crash, message: 'a\r\nb', stack: 'f\u0007\ng' }),
+    JSON.stringify({
+      ...crash,
+      message: 'visit\r\nhttps://evil.example/login or www.evil.example now',
+      stack:
+        'Dear admin\nf@static/js/a.js:1:2\nCaused by: go to evil.example/x',
+    }),
   )
-  assert.equal(parsed.message, 'a b')
-  assert.equal(parsed.stack, 'f\ng')
+  assert.equal(parsed.message, 'visit <path> or <path> now')
+  assert.equal(parsed.stack, 'f@static/js/a.js:1:2\nCaused by: go to <path>')
 })
 
 test('a signature ignores numbers and lower frames, not the top frame', () => {

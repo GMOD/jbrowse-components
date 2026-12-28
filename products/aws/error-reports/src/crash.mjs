@@ -1,15 +1,37 @@
 import { createHash } from 'node:crypto'
 
 const sources = ['boundary', 'uncaught', 'unhandledRejection', 'reaction']
-const versionPattern = /^\d+\.\d+\.\d+[\w.+-]{0,32}$/
+const versionPattern =
+  /^\d{1,3}\.\d{1,3}\.\d{1,3}(?:-(?:alpha|beta|rc)\.\d{1,3})?$/
+const framePattern =
+  /^[\w$.<>/* [\]]{0,80}@(?:static\/js\/[\w.-]{1,80}|jbrowse-plugin-[\w-]{1,60}|<other script>):\d{1,9}:\d{1,9}$/
+const causePattern = /^(?:Caused by|Aggregated error): .{1,200}$/
 
 function clip(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-// Control characters other than newline and tab, which a mail would carry
-function printable(text) {
-  return text.replaceAll(/[^\P{Cc}\n\t]/gu, '')
+// The app has already taken addresses out of a message. Anyone can post here, so
+// this takes out what a mail reader would make a link of.
+function plainLine(text) {
+  return text
+    .replaceAll(/[\p{Cc}\s]+/gu, ' ')
+    .replaceAll(/\S*[\\/]\S*/g, '<path>')
+    .replaceAll(/\bwww\.\S*/gi, '<path>')
+}
+
+function stackLines(stack) {
+  return stack
+    .split('\n')
+    .flatMap(line =>
+      framePattern.test(line)
+        ? [line]
+        : causePattern.test(line)
+          ? [plainLine(line)]
+          : [],
+    )
+    .slice(0, 30)
+    .join('\n')
 }
 
 export function parseCrash(body) {
@@ -17,8 +39,8 @@ export function parseCrash(body) {
     const { source, message, stack, version, electron } = JSON.parse(body ?? '')
     const fields = {
       source,
-      message: printable(clip(message, 500)).replaceAll(/\s+/g, ' '),
-      stack: printable(clip(stack, 4000)),
+      message: plainLine(clip(message, 500)),
+      stack: stackLines(clip(stack, 6000)),
       version: clip(version, 48),
       electron: electron === true,
     }

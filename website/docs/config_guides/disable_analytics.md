@@ -31,6 +31,8 @@ Before v5 the setting was `"disableAnalytics": true`, which v5 still reads.
   `analytics.jbrowse.org` together.
 - **The usage reports hold no file URLs, track names or data.** The browser
   reads your data files directly, and they never pass through a JBrowse server.
+- What is removed from a crash's message can miss a word from your data that the
+  message quotes in some other way.
 - Embedded components collect nothing.
 
 ## JBrowse Desktop on Windows

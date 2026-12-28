@@ -17,12 +17,18 @@ const crashReportUrl = 'https://api.jbrowse.org/errors/v1/crash'
 
 const MAX_PER_PAGE = 5
 const MAX_MESSAGE = 500
-const MAX_FRAMES = 15
+const MAX_CAUSE_MESSAGE = 200
+// How much of a message is read at all: the patterns below backtrack, and an
+// error can quote a whole file
+const MAX_READ = 1500
+// Per error in a cause chain, so a deep wrapper leaves room for its cause
+const MAX_FRAMES = 8
+const MAX_LINES = 30
 
 // Not faults in JBrowse: a script on another origin, a browser warning, and a
-// server that did not answer
+// server that did not answer or no longer holds this release's chunks
 const noise =
-  /Script error\.|ResizeObserver loop|Failed to fetch|NetworkError when|Load failed|HTTP \d{3}/
+  /Script error\.|ResizeObserver loop|Failed to fetch|NetworkError when|Network error fetching|Load failed|Loading (?:CSS )?chunk|dynamically imported module|Importing a module script|HTTP \d{3}/
 
 export type CrashSource =
   | 'boundary'
@@ -37,29 +43,39 @@ export interface CrashReport {
 }
 
 const dataFile =
-  /[^\s/\\]+\.(?:2bit|bai|bam|bcf|bed|bedpe|bigbed|bigwig|bb|bw|chain|cram|crai|csi|csv|fa|fai|fasta|fastq|fq|gff3?|gtf|gz|gzi|hic|json|maf|paf|tbi|tsv|txt|vcf|zarr|zip)\b/gi
+  /[^\s/\\]+\.(?:2bit|bai|bam|bcf|bed|bedpe|bigbed|bigwig|bb|bw|chain|cram|crai|csi|csv|fa|fai|fasta|fastq|fq|gff3?|gtf|gz|gzi|hic|jbrowse|json|maf|paf|sizes|tbi|tsv|txt|vcf|zarr|zip)\b/gi
 
 /**
  * The message without what may be the user's: addresses, paths, file names,
- * positions, and anything quoted or in braces. The property name an engine
- * quotes in "reading 'x'" is JBrowse's own and is what tells two such errors
- * apart, so it stays.
+ * positions, and anything quoted or in braces, a quote left open included. The
+ * identifiers that engines, the DOM and mobx-state-tree quote are JBrowse's own
+ * and tell two such errors apart, so they stay, except one that has the run of
+ * digits a sample name does.
  */
 export function redactMessage(message: string) {
-  return message
-    .replaceAll(/\b(reading|setting) '([\w$]+)'/g, '$1 $2')
-    .replaceAll(/\b(access property) "([\w$]+)"/g, '$1 $2')
-    .replaceAll(/`[^]*`/g, '<text>')
-    .replaceAll(/\{[^]*\}/g, '<data>')
-    .replaceAll(/"[^]*"/g, '<text>')
-    .replaceAll(/(^|[^\w])'[^]*'(?!\w)/g, '$1<text>')
-    .replaceAll(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
-    .replaceAll(
-      /(^|[\s(=:])(?:[a-z]:\\|~?\/|\.{1,2}\/|\\\\)[^\s):]+/gi,
-      '$1<path>',
-    )
-    .replaceAll(dataFile, '<file>')
-    .replaceAll(/[^\s:]+:\d[\d,]*(?:-|\.\.)\d[\d,]*/g, '<region>')
+  return (
+    message
+      .slice(0, MAX_READ)
+      .replaceAll(
+        /\b(reading|setting|evaluating|access property|Object type:) (['"])(?![^'"]*\d{3})([\w$.]+)\2/g,
+        '$1 $3',
+      )
+      .replaceAll(/\bexecute '(\w+)' on '(\w+)'/g, 'execute $1 on $2')
+      .replaceAll(/`(?:[^]*`|[^]*$)/g, '<text>')
+      .replaceAll(/\{(?:[^]*\}|[^]*$)/g, '<data>')
+      .replaceAll(/"(?:[^]*"|[^]*$)/g, '<text>')
+      .replaceAll(/(^|[^\w])'(?:[^]*'(?!\w)|[^]*$)/g, '$1<text>')
+      .replaceAll(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
+      .replaceAll(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '<email>')
+      // a folder can have a space in it, so to the last separator on the line
+      .replaceAll(
+        /(^|[\s(=:])(?:[a-z]:\\|~?\/|\.{1,2}\/|\\\\)(?:[^\n]*[\\/])?[^\s):]*/gi,
+        '$1<path>',
+      )
+      .replaceAll(/[^\s:(]+[\\/][^\s):]*/g, '<path>')
+      .replaceAll(dataFile, '<file>')
+      .replaceAll(/[^\s:]+:\d[\d,]*(?:(?:-|\.\.)\d[\d,]*)?/g, '<region>')
+  )
 }
 
 // JBrowse's own bundles, and a plugin's, whose name the usage report already
@@ -73,34 +89,43 @@ function scriptName(uri: string) {
   )
 }
 
-function redactStack(error: unknown) {
-  return formatErrorStack(error)
-    .split('\n')
-    .map(line => {
-      const cause = /^(Caused by|Aggregated error): (.*)/.exec(line)
-      const frame = cause ? undefined : parseStackLine(line)
-      return cause
-        ? `${cause[1]}: ${redactMessage(cause[2]!)}`
-        : frame
-          ? `${/^[\w$.<> [\]]*$/.test(frame.name) ? frame.name : ''}@${scriptName(frame.uri)}:${frame.line}:${frame.column}`
-          : undefined
-    })
-    .filter(line => line !== undefined)
-    .slice(0, MAX_FRAMES)
-    .join('\n')
+const causeLine = /^(Caused by|Aggregated error): (.*)/
+
+function redactStack(lines: string[]) {
+  const kept: string[] = []
+  let frames = 0
+  for (const line of lines) {
+    const cause = causeLine.exec(line)
+    const frame = cause ? undefined : parseStackLine(line)
+    if (cause) {
+      frames = 0
+      kept.push(
+        `${cause[1]}: ${redactMessage(cause[2]!).slice(0, MAX_CAUSE_MESSAGE)}`,
+      )
+    } else if (frame && frames < MAX_FRAMES) {
+      frames += 1
+      const name = /^[\w$.<>/* [\]]{0,80}$/.test(frame.name) ? frame.name : ''
+      kept.push(
+        `${name}@${scriptName(frame.uri)}:${frame.line}:${frame.column}`,
+      )
+    }
+  }
+  return kept.slice(0, MAX_LINES).join('\n')
 }
 
 function describeCrash(source: CrashSource, error: unknown) {
   const text = `${error}`
-  const stack = error instanceof Error ? (error.stack ?? '') : ''
+  const lines = formatErrorStack(error).split('\n')
   return isAbortException(error) ||
-    noise.test(text) ||
-    stack.includes('-extension://')
+    [text, ...lines.filter(line => causeLine.test(line))].some(t =>
+      noise.test(t.slice(0, MAX_READ)),
+    ) ||
+    lines.some(line => line.includes('-extension://'))
     ? undefined
     : {
         source,
         message: redactMessage(text).slice(0, MAX_MESSAGE),
-        stack: redactStack(error),
+        stack: redactStack(lines),
       }
 }
 
@@ -130,7 +155,9 @@ export function recordCrash(source: CrashSource, error: unknown) {
     if (
       allowed !== false &&
       seen.size < MAX_PER_PAGE &&
-      process.env.NODE_ENV !== 'development'
+      process.env.NODE_ENV !== 'development' &&
+      // our own browser tests and screenshots
+      !navigator.webdriver
     ) {
       const report = describeCrash(source, error)
       // not keyed by source: a boundary's error can also arrive as uncaught
@@ -147,6 +174,14 @@ export function recordCrash(source: CrashSource, error: unknown) {
   } catch (e) {
     console.error(e)
   }
+}
+
+/**
+ * A product calls this as it starts to load a config, so what the last one
+ * allowed does not carry over to a crash in loading the next.
+ */
+export function holdCrashReports() {
+  allowed = undefined
 }
 
 export function allowCrashReports(enabled: boolean, version: string) {
