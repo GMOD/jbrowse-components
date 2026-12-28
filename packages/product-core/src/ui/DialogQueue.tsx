@@ -14,6 +14,19 @@ interface DialogQueueSession extends Pick<
   removeActiveDialog: () => void
 }
 
+const entryKeys = new WeakMap<object, number>()
+let lastEntryKey = 0
+
+/** A React key per queue entry, whose props object is its own. */
+function entryKey(props: object | undefined) {
+  if (!props) {
+    return undefined
+  }
+  const key = entryKeys.get(props) ?? ++lastEntryKey
+  entryKeys.set(props, key)
+  return key
+}
+
 /**
  * The session's dialog, and the boundary that keeps a dialog that throws from
  * being an application-wide failure.
@@ -28,8 +41,9 @@ interface DialogQueueSession extends Pick<
  * user had open, or for an embedded view the host page's own tree. ADR-069,
  * and `cancer_sv/multihop_split_view` is the figure it took.
  *
- * Reset on the queue entry, so the queue advancing clears a banner belonging to
- * the dialog before it, including one of the same component.
+ * Keyed on the queue entry, so the next one starts fresh: without its banner,
+ * and without what was typed into the dialog before it, when both are the same
+ * component.
  */
 const DialogQueue = observer(function DialogQueue({
   session,
@@ -39,7 +53,7 @@ const DialogQueue = observer(function DialogQueue({
   const { DialogComponent, DialogProps } = session
   return DialogComponent ? (
     <ErrorBoundary
-      resetKeys={[DialogComponent, DialogProps]}
+      key={entryKey(DialogProps)}
       FallbackComponent={({ error }) => (
         <Suspense fallback={null}>
           <DialogErrorFallback
