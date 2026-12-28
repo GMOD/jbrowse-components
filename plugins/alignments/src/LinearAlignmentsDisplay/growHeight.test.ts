@@ -1,5 +1,5 @@
 import { namesToBlock } from '@jbrowse/alignments-core'
-import { readConfObject } from '@jbrowse/core/configuration'
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import { GROW_MAX_HEIGHT } from '@jbrowse/display-kit/heightMode'
 
 import {
@@ -48,43 +48,48 @@ function createEnv(splitView = false) {
 
 // A measured view with `depth` reads all covering the same interval, so the
 // pileup packs to exactly `depth` rows and the content height is predictable.
-function createEnvWithPileup(depth: number, splitView = false) {
+// `offScreen` of them start past the 800 px window, still inside the fetch.
+function pileupOf(depth: number, offScreen = 0) {
+  const readPositions = new Uint32Array(depth * 2)
+  for (let i = 0; i < depth; i++) {
+    const start = i < depth - offScreen ? 100 : 2000
+    readPositions[i * 2] = start
+    readPositions[i * 2 + 1] = 5000
+  }
+  const names = Array.from({ length: depth }, (_, i) => `r${i}`)
+  return {
+    groups: [
+      {
+        key: '',
+        label: '',
+        data: {
+          ...makeEmptyPileupData(),
+          readKeys: names,
+          ...namesToBlock(names),
+          readPositions,
+          readFlags: new Uint16Array(depth),
+          readMapqs: new Uint8Array(depth),
+          readStrands: new Int8Array(depth),
+        },
+      },
+    ],
+  }
+}
+
+const REGION = {
+  refName: 'ctgA',
+  start: 0,
+  end: 10_000,
+  assemblyName: 'volvox',
+}
+
+function createEnvWithPileup(depth: number, splitView = false, offScreen = 0) {
   const { view, display } = createEnv(splitView)
   view.setWidth(800)
   view.setDisplayedRegions([
     { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
   ])
-  const readPositions = new Uint32Array(depth * 2)
-  for (let i = 0; i < depth; i++) {
-    readPositions[i * 2] = 1000
-    readPositions[i * 2 + 1] = 5000
-  }
-  display.setRpcData(
-    0,
-    {
-      groups: [
-        {
-          key: '',
-          label: '',
-          data: {
-            ...makeEmptyPileupData(),
-            readKeys: Array.from({ length: depth }, (_, i) => `r${i}`),
-            ...namesToBlock(Array.from({ length: depth }, (_, i) => `r${i}`)),
-            readPositions,
-            readFlags: new Uint16Array(depth),
-            readMapqs: new Uint8Array(depth),
-            readStrands: new Int8Array(depth),
-          },
-        },
-      ],
-    },
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 10_000,
-      assemblyName: 'volvox',
-    },
-  )
+  display.setRpcData(0, pileupOf(depth, offScreen), REGION)
   return { view, display }
 }
 
@@ -225,22 +230,40 @@ describe('a band drag in grow mode', () => {
   })
 })
 
-describe('a split view opens a pileup at the height its reads need', () => {
-  test('a shallow one takes its content and leaves no blank', () => {
+describe('a split view opens a pileup at the height its reads on screen need', () => {
+  test('a shallow one leaves no blank', () => {
     const { display } = createEnvWithPileup(12, true)
     expect(display.height).toBe(Math.ceil(display.sections.contentHeight))
     expect(display.height).toBeLessThan(250)
     expect(readConfObject(display.configuration, 'height')).toBeUndefined()
   })
 
-  test('one read still leaves the coverage and arc bands their room', () => {
-    expect(createEnvWithPileup(1, true).display.height).toBe(100)
+  test('reads fetched past the window add nothing', () => {
+    const { display } = createEnvWithPileup(16, true, 4)
+    expect(display.sections.contentHeight).toBeGreaterThan(display.height)
+    expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
   })
 
-  test('a deep one, a window with no reads, and a plain view keep the default', () => {
+  test('a deep one, and a plain view, keep the default', () => {
     expect(createEnvWithPileup(200, true).display.height).toBe(250)
-    expect(createEnvWithPileup(0, true).display.height).toBe(250)
     expect(createEnvWithPileup(12).display.height).toBe(250)
+  })
+
+  test('an empty window opens at the least, and deeper reads later do not move it', () => {
+    const { display } = createEnvWithPileup(0, true)
+    expect(display.height).toBe(100)
+    display.setRpcData(0, pileupOf(200), REGION)
+    expect(display.height).toBe(100)
+  })
+
+  test('a new place decides again, holding the height until its reads land', () => {
+    const { view, display } = createEnvWithPileup(1, true)
+    expect(display.height).toBe(100)
+    const next = { ...REGION, start: 0, end: 9000 }
+    view.setDisplayedRegions([next])
+    expect(display.height).toBe(100)
+    display.setRpcData(0, pileupOf(200), next)
+    expect(display.height).toBe(250)
   })
 
   test('grouping gives the lanes the default to share, and ungrouping returns', () => {
@@ -252,9 +275,12 @@ describe('a split view opens a pileup at the height its reads need', () => {
     expect(display.height).toBe(opened)
   })
 
-  test('a height somebody wrote wins', () => {
+  test('a height somebody wrote wins, and clearing it returns', () => {
     const { display } = createEnvWithPileup(12, true)
+    const opened = display.height
     display.setHeight(180)
     expect(display.height).toBe(180)
+    setConf(display, 'height', undefined)
+    expect(display.height).toBe(opened)
   })
 })

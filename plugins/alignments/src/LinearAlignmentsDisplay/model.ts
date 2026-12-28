@@ -32,6 +32,7 @@ import {
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
+import { MIN_BAND_HEIGHT } from '@jbrowse/core/util/bandHeight'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import {
   predicatesOf,
@@ -143,7 +144,7 @@ import { highlightViews } from './highlightViews.ts'
 import { nextHover } from './hoverState.ts'
 import { computeInsertSizeTicks } from './insertSizeTicks.ts'
 import { junctionViews } from './junctionViews.ts'
-import { widenedExonsInWindows } from './keyWindows.ts'
+import { readRowsInWindows, widenedExonsInWindows } from './keyWindows.ts'
 import { laneChipsWidth } from './laneChips.ts'
 import {
   drawnLaneViews,
@@ -369,11 +370,19 @@ function stateModelFactory(
       .volatile(() => ({
         /**
          * #volatile
-         * The height the reads needed at their first full layout in a view
-         * that draws junctions across stacked panels, held while no `height`
-         * is written, so shallow reads leave no blank between the panels.
+         * The height the reads on screen needed when a view that draws
+         * junctions across stacked panels opened on this place, held while no
+         * `height` is written, so shallow reads leave no blank between the
+         * panels. Undefined opens at the default.
          */
         openingHeight: undefined as number | undefined,
+        /**
+         * #volatile
+         * Whether `openingHeight` was decided for the regions displayed: once,
+         * at their first full load, so no later pan or setting resizes the
+         * track.
+         */
+        openingHeightSettled: false,
       }))
       .views(coverageBandSlotViews)
       .actions(coverageBandSlotActions)
@@ -1892,15 +1901,45 @@ function stateModelFactory(
 
           /**
            * #action
-           * Hold the height the reads on screen need, up to the default, and
-           * never under what the coverage and arc bands take at theirs.
+           * Decide the opening height from the bands and the reads on screen,
+           * not the fetched ones, which reach half a screen past each side.
            */
           settleOpeningHeight() {
-            self.openingHeight = clamp(
-              Math.ceil(self.sections.contentHeight),
-              PILEUP_HIDDEN_HEIGHT,
-              PILEUP_SHOWN_HEIGHT,
-            )
+            // the last place's height bounds the bands, so it goes first
+            self.openingHeight = undefined
+            self.openingHeightSettled = true
+            const [section] = self.sections.sections
+            if (
+              section &&
+              self.heightMode === 'fixed' &&
+              self.showPileup &&
+              self.facet === undefined &&
+              getConf(self, 'height') === undefined
+            ) {
+              const rows = readRowsInWindows(
+                self.laidOutByGroup,
+                keyWindowsOf(self.trackVisibleRegions),
+              )
+              const rowsHeight = Math.min(
+                rows * (self.featureHeight + self.featureSpacing),
+                section.rowsHeight,
+              )
+              self.openingHeight = clamp(
+                Math.ceil(
+                  section.pileupTop + Math.max(MIN_BAND_HEIGHT, rowsHeight),
+                ),
+                PILEUP_HIDDEN_HEIGHT,
+                PILEUP_SHOWN_HEIGHT,
+              )
+            }
+          },
+          /**
+           * #action
+           * Decide the opening height again once the regions now displayed
+           * load, holding the current one until then.
+           */
+          reopenHeight() {
+            self.openingHeightSettled = false
           },
           /**
            * #action
@@ -2265,21 +2304,23 @@ function stateModelFactory(
             ),
           )
 
-          // Once, so a pan into deeper reads scrolls them rather than moving
-          // the panels below.
+          // Once per place, so a pan into deeper reads scrolls them rather
+          // than moving the panels below.
+          onDisplayedRegionsChange(
+            self,
+            () => {
+              self.reopenHeight()
+            },
+            'AlignmentsReopenHeightOnDisplayedRegions',
+          )
           autorunOnReadyView(
             self,
             () => {
               if (
                 inJunctionReadingView(self) &&
-                self.openingHeight === undefined &&
-                self.heightMode === 'fixed' &&
-                self.showPileup &&
-                self.facet === undefined &&
-                getConf(self, 'height') === undefined &&
+                !self.openingHeightSettled &&
                 self.layoutReady &&
-                self.dataCurrent &&
-                self.sections.sections.some(s => s.rowsHeight > 0)
+                self.dataCurrent
               ) {
                 self.settleOpeningHeight()
               }

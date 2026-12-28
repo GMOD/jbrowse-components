@@ -42,6 +42,11 @@ existed only where plugin-features was installed.
   opens at the least height instead (`opensCompact`, 2026-12-27): its callsets
   are mostly one sample, and the taller guess moved the lower panel 340 px. A
   cohort there grows once.
+- **An alignments track does the same in the breakpoint split view**
+  (`openingHeight`, 2026-12-28), from its bands and the reads on screen, 100 to
+  250 px, once per set of displayed regions. `grow` capped at 250 was declined:
+  it moves the panels on every pan. One step sizing every row together was
+  declined until slow remote files show a need for it.
 
 `variantLayout: genomic | columns` stays a house word in v5; if
 `ideas/waiting-on-a-call/a-site-index-x-axis-for-per-site-tracks.md` lands,

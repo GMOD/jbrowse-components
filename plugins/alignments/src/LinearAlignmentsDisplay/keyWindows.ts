@@ -147,6 +147,35 @@ export function widenedExonsInWindows(
   return found
 }
 
+/** How many pileup rows down the deepest read touching a window sits. */
+export function readRowsInWindows(
+  byGroup: ByGroup<
+    Pick<WorkerPileupData, 'readPositions'> & Pick<PileupLayoutArrays, 'readYs'>
+  >,
+  windows: readonly KeyWindow[],
+) {
+  const regions = windowsByRegion(windows)
+  let rows = 0
+  for (const map of byGroup.values()) {
+    for (const [regionIndex, d] of map) {
+      const ranges = regions.get(regionIndex)
+      if (ranges) {
+        const pos = d.readPositions
+        const ys = d.readYs
+        for (let i = 0; i < ys.length; i++) {
+          if (
+            ys[i]! >= rows &&
+            touchesAny(ranges, pos[i * 2]!, pos[i * 2 + 1]!)
+          ) {
+            rows = ys[i]! + 1
+          }
+        }
+      }
+    }
+  }
+  return rows
+}
+
 /** The MAPQs of the reads that touch a window, as a categorical key lists them. */
 export function readMapqsInWindows(
   byGroup: Reads<'readMapqs'>,

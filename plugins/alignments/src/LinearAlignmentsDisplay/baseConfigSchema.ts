@@ -42,7 +42,7 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
       type: 'maybeNumber',
       defaultValue: undefined,
       description:
-        'Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track',
+        'Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on',
     },
     // `growMaxHeight` rides along, so both of `HeightModeMixin`'s slots are
     // declared here at once.
