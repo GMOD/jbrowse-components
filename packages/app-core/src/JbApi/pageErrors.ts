@@ -1,3 +1,4 @@
+import { recordCrash } from '@jbrowse/core/util/crashReports'
 import { onReactionError } from 'mobx'
 
 /**
@@ -36,6 +37,7 @@ function messageOf(value: unknown) {
 }
 
 function record(source: PageErrorSource, value: unknown) {
+  recordCrash(source, value)
   const message = messageOf(value)
   const now = performance.now()
   const repeat = buffered.find(

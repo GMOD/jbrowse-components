@@ -1,6 +1,7 @@
 import { SourceMapGenerator } from 'source-map-js'
 
-import { mapStackTrace, parseStackLine } from './mapStackTrace.ts'
+import { mapStackTrace } from './mapStackTrace.ts'
+import { parseStackLine } from './parseStackLine.ts'
 
 describe('parseStackLine', () => {
   test.each([

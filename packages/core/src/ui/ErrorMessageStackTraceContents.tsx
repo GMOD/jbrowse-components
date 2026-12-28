@@ -51,6 +51,14 @@ function cutMiddleForLink(text: string, encodedLength: number) {
   return `${head.join('')}\n[... cut to fit in this link ...]\n${tail.join('')}`
 }
 
+function supportingData(extra: unknown) {
+  return extra ? `supporting data: ${JSON.stringify(extra, null, 2)}` : ''
+}
+
+export function withSupportingData(text: string, extra: unknown) {
+  return [text, supportingData(extra)].filter(Boolean).join('\n')
+}
+
 type SendState = 'idle' | 'sending' | 'sent' | 'failed'
 
 const ErrorMessageStackTraceContents = observer(
@@ -65,10 +73,8 @@ const ErrorMessageStackTraceContents = observer(
     const [comment, setComment] = useState('')
     const [email, setEmail] = useState('')
     const [sendState, setSendState] = useState<SendState>('idle')
-    const extraStr = extra
-      ? `supporting data: ${JSON.stringify(extra, null, 2)}`
-      : ''
-    const displayText = [text, extraStr].filter(Boolean).join('\n')
+    const extraStr = supportingData(extra)
+    const displayText = withSupportingData(text, extra)
     const linkText = cutMiddleForLink(
       text.replace(/^(URL: .{300}).+$/m, '$1...'),
       MAX_LINK_TEXT,

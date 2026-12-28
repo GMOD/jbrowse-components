@@ -1,7 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description:
-  JBrowse error reports — mails a report sent from the app's error dialog
+  JBrowse error reports — mails a report sent from the app's error dialog, and a
+  daily digest of the crashes the app reports by itself
 
 Parameters:
   ToAddress:
@@ -51,7 +52,84 @@ Resources:
             Method: POST
             ApiId: !Ref ReportApi
 
-  # Every accepted request becomes an email to ToAddress, so the stage sheds a
+  CrashFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: jbrowse-crash-count
+      CodeUri: src/
+      Handler: crashes.count
+      Runtime: nodejs24.x
+      Timeout: 10
+      MemorySize: 128
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref CrashTable
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt CrashTable.Arn
+      Events:
+        Crash:
+          Type: HttpApi
+          Properties:
+            Path: /crash
+            Method: POST
+            ApiId: !Ref ReportApi
+
+  CrashDigestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: jbrowse-crash-digest
+      CodeUri: src/
+      Handler: crashes.mailDigest
+      Runtime: nodejs24.x
+      Timeout: 120
+      MemorySize: 256
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref CrashTable
+          TO_ADDRESS: !Ref ToAddress
+          FROM_ADDRESS: !Ref FromAddress
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+                - dynamodb:UpdateItem
+              Resource: !GetAtt CrashTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 13 * * ? *)
+
+  # One row per distinct crash per UTC day, and one per crash under the day
+  # `first-seen`
+  CrashTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: jbrowse-crashes
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: day
+          AttributeType: S
+        - AttributeName: signature
+          AttributeType: S
+      KeySchema:
+        - AttributeName: day
+          KeyType: HASH
+        - AttributeName: signature
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  # Every accepted report becomes an email to ToAddress, so the stage sheds a
   # flood before it reaches the inbox
   ReportApi:
     Type: AWS::Serverless::HttpApi
@@ -67,6 +145,11 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: 1
         ThrottlingBurstLimit: 5
+      # a crash is counted, not mailed, so it can take more
+      RouteSettings:
+        'POST /crash':
+          ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 50
 
   ReportApiMapping:
     Type: AWS::ApiGatewayV2::ApiMapping

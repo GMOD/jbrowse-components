@@ -25,16 +25,25 @@ panel were opened while you used it. A random ID made fresh on every page load
 ties that report to the first one. The ID is never stored, so it does not link
 one visit to the next.
 
-JBrowse never sends file URLs, track names or your data on its own. The browser
+The usage reports never hold file URLs, track names or your data. The browser
 reads your data files directly, and they never pass through a JBrowse server.
 Embedded JBrowse components collect nothing.
 
-When JBrowse shows an error, its dialog offers a **Send report** button. Nothing
-is sent until you click it. It then sends the report shown in the dialog (the
-error, its stack trace, the JBrowse version, your browser and graphics details
-and the page address, which can name a config file), with any note and email
-address you add, to the JBrowse team at jbrowse2@berkeley.edu. A password in the
-page address is replaced before the report is shown.
+When JBrowse crashes, meaning a part of the page fails or its code raises an
+error that nothing handles, it sends the error message, where in the code it
+happened, the JBrowse version and whether it is jbrowse-desktop to the JBrowse
+team. Web addresses, file paths, common data file names, positions and quoted
+text are removed from the message first, though a message can still hold a word
+from your data that this misses. A track that fails to load is not reported.
+Each page load sends at most five of these, and we delete the counts we keep of
+them after a year.
+
+When JBrowse shows an error, its dialog also offers a **Send report** button,
+which sends more, and only when you click it: it sends the report shown in the
+dialog (the error, its stack trace, the JBrowse version, your browser and
+graphics details and the page address, which can name a config file), with any
+note and email address you add, to the JBrowse team at jbrowse2@berkeley.edu. A
+password in the page address is replaced before the report is shown.
 
 jbrowse-desktop also asks GitHub for the newest release so it can offer an
 update. That request reaches GitHub, which handles it under the

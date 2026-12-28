@@ -11,6 +11,26 @@ Reply-To, so answering the mail answers the user. Each report is also logged to
 `src/index.mjs` sends it through SES. The runtime provides the AWS SDK, so there
 is nothing to install or build.
 
+## Crashes
+
+The apps also post each crash to `/errors/v1/crash` without a click, unless the
+config turns analytics off. `packages/core/src/util/crashReports.ts` decides
+what counts as a crash and removes addresses, paths, file names and quoted text
+from it.
+
+`src/crashes.mjs` counts them in the `jbrowse-crashes` DynamoDB table, one row
+per distinct crash per day, kept for 90 days. At 13:00 UTC it mails the day
+before to the same address, crashes not seen in the past year first. A day with
+none sends no mail.
+
+A stack names built files. To resolve one to source lines:
+
+```bash
+node decode.mjs 5.0.0 < stack.txt
+```
+
+`crash.test.mjs` tests the parsing and the digest.
+
 ## Deploy
 
 Needs the SAM CLI and credentials for the JBrowse account.

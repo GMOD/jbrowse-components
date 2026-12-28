@@ -4,6 +4,7 @@ import {
 } from '@jbrowse/render-core/graphicsCapabilities'
 
 import { readConfObject } from '../configuration/index.ts'
+import { allowCrashReports } from './crashReports.ts'
 import { isElectron, rIC } from './environment.ts'
 import {
   createSessionActivity,
@@ -351,11 +352,14 @@ export function doAnalytics(
   if (!rootModel) {
     return
   }
+  const enabled = readConfObject(rootModel.jbrowse.configuration, [
+    'analytics',
+    'enabled',
+  ])
+  allowCrashReports(enabled, rootModel.version)
   // a config that opts out stops the end reports too, whichever config or
   // session started them
-  if (
-    !readConfObject(rootModel.jbrowse.configuration, ['analytics', 'enabled'])
-  ) {
+  if (!enabled) {
     activity.stop()
     return
   }

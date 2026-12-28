@@ -1,7 +1,9 @@
 import { observer } from 'mobx-react'
 
 import CopyToClipboardButton from './CopyToClipboardButton.tsx'
-import ErrorMessageStackTraceContents from './ErrorMessageStackTraceContents.tsx'
+import ErrorMessageStackTraceContents, {
+  withSupportingData,
+} from './ErrorMessageStackTraceContents.tsx'
 import InfoDialog from './InfoDialog.tsx'
 import LoadingEllipses from './LoadingEllipses.tsx'
 import { useErrorReportText } from './useErrorReportText.ts'
@@ -29,7 +31,7 @@ const ErrorMessageStackTraceDialog = observer(
           <CopyToClipboardButton
             variant="contained"
             color="secondary"
-            value={text}
+            value={withSupportingData(text, extra)}
             copiedLabel="Copied!"
           >
             Copy stack trace to clipboard

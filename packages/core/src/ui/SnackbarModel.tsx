@@ -112,7 +112,7 @@ export default function SnackbarModel() {
           const reportAction: SnackAction = {
             name: 'report',
             onClick: () => {
-              this.setErrorDialog({ error, extra })
+              this.setErrorDialog({ error: error ?? errorMessage, extra })
             },
           }
           const actions = action ? [reportAction, action] : [reportAction]

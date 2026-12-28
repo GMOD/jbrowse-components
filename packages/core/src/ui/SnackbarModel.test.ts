@@ -58,6 +58,13 @@ test('a repeated error replaces its snackbar and reports the latest error', () =
   expect(model.errorDialog?.error).toBe(second)
 })
 
+test('an error notified as a message alone is what its report shows', () => {
+  const model = SnackbarModel().create()
+  model.notifyError('Unknown view type "Foo"')
+  model.snackbarMessages[0]?.actions?.[0]?.onClick()
+  expect(model.errorDialog?.error).toBe('Unknown view type "Foo"')
+})
+
 test('two same-text Undo toasts each keep their own Undo', () => {
   const model = SnackbarModel().create()
   const firstUndo = jest.fn()

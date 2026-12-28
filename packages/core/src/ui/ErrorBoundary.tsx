@@ -1,5 +1,7 @@
 import { Component } from 'react'
 
+import { recordCrash } from '../util/crashReports.ts'
+
 import type { ErrorInfo } from 'react'
 
 export interface FallbackProps {
@@ -56,6 +58,7 @@ class ErrorBoundary extends Component<Props, State> {
   // onError, whose marker has to exist first (66f9eb513e).
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo)
+    recordCrash('boundary', error)
     // guarded: this is the last boundary in some trees, and a throw from the
     // handler would escape React's error handling itself — replacing the error
     // the user was about to be shown with one from the code reporting it
