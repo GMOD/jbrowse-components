@@ -30561,6 +30561,9 @@
         "filterText": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
+        "svTypeFilter": {
+          "description": "Launch key, resolved by the SpreadsheetView launcher on open."
+        },
         "svEventFilter": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
@@ -30659,6 +30662,9 @@
           "description": "Launch key, resolved by the SvInspectorView launcher on open."
         },
         "filterText": {
+          "description": "Launch key, resolved by the SvInspectorView launcher on open."
+        },
+        "svTypeFilter": {
           "description": "Launch key, resolved by the SvInspectorView launcher on open."
         },
         "svEventFilter": {

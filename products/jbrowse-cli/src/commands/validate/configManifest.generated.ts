@@ -14465,6 +14465,7 @@ export const configManifest: ConfigManifest = {
         "fileType",
         "filterText",
         "svEventFilter",
+        "svTypeFilter",
         "uri"
       ],
       "respelled": {
@@ -14494,6 +14495,7 @@ export const configManifest: ConfigManifest = {
         "fileType",
         "filterText",
         "svEventFilter",
+        "svTypeFilter",
         "uri"
       ]
     },

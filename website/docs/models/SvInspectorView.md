@@ -76,7 +76,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-width">[`width`](../b
 | <span id="getter-allfeatures">**allFeatures**</span><br><code>SimpleFeatureSerialized[]</code> | every record of the sheet, which the chord track holds; filters narrow it through visibleChordIds rather than rebuilding the track |
 | <span id="getter-visiblechordids">**visibleChordIds**</span><br><code>string[] &#124; undefined</code> | undefined while no filter narrows the sheet |
 | <span id="getter-canonicalfeaturerefnameset">**canonicalFeatureRefNameSet**</span><br><code>Set&lt;string&gt;</code> | every canonical refName the visible features' chords end on, both ends included |
-| <span id="getter-circulardisplayedregions">**circularDisplayedRegions**</span><br><code>BasicRegion[] &#124; undefined</code> | the assembly's whole genome (`Assembly.wholeGenomeRegions`), or the regions any feature names when narrowed to those, which may include a contig the whole genome leaves out. Never narrowed to nothing, which would draw an empty circle |
+| <span id="getter-circulardisplayedregions">**circularDisplayedRegions**</span><br><code>BasicRegion[] &#124; undefined</code> | the assembly's whole genome (`Assembly.wholeGenomeRegions`), or the regions any feature names when narrowed to those, which may include a contig the whole genome leaves out. With no visible feature to name any, a circle already narrowed to contigs of this sheet keeps them, so a search that matches nothing on the way to one that does leaves it alone |
 | <span id="getter-effectivespreadsheetwidthfraction">**effectiveSpreadsheetWidthFraction**</span><br><code>number</code> |  |
 | <span id="getter-legendheight">**legendHeight**</span><br><code>number</code> | the strip the key takes under the circle: two rows, past which it scrolls. Fixed rather than measured, since the circle's height is undoable and a remeasure would write it |
 | <span id="getter-subviewwidths">**subviewWidths**</span><br><code>{ spreadsheet: number; circular: number; }</code> |  |
@@ -100,6 +100,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="method-canonicalrefnamesof">**canonicalRefNamesOf**</span><br><code>(features: SimpleFeatureSerialized[]) =&gt; Set&lt;string&gt;</code> |  |
 | <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | the sheet's own items |
 | <span id="method-circularviewmenuitems">**circularViewMenuItems**</span><br><code>() =&gt; MenuItem[]</code> | the circular pane's own menu: the inspector's setting for it, then the circular view's items, without Show legend while the inspector's own legend names every color the circle paints |
 

@@ -1040,6 +1040,7 @@ holds:
 | `fileType` | the file's format. Otherwise detected from the extension, falling back to VCF, so name it for a file the extension does not identify |
 | `filterText` | search-box text, applied once the file is loaded |
 | `svEventFilter` | the rearrangement event to open the sheet narrowed to: a value of the file's `INFO.EVENT`, matched whole. It narrows only an event the event dropdown offers, one spanning more than one junction |
+| `svTypeFilter` | the SV types to open the sheet narrowed to, such as `["BND", "INV"]`, as the file's SVTYPE spells them; `TRA` and `BND` are one type here. A type the file has no record of narrows nothing |
 | `uri` | the file to load into the sheet. A spec view is untyped user input, so this can be absent, and the view then opens on the import form |
 
 **Properties**, which are whatever the state model declares and the view
@@ -1091,6 +1092,7 @@ holds:
 | `fileType` | the file's format. Otherwise detected from the extension, falling back to VCF, so name it for a file the extension does not identify |
 | `filterText` | search-box text for the spreadsheet half, applied once the file is loaded. The circular half draws the rows it leaves, so this makes a chord subset reachable from a link |
 | `svEventFilter` | the rearrangement event to open the sheet narrowed to: a value of the file's `INFO.EVENT`, matched whole. It narrows only an event the event dropdown offers, one spanning more than one junction |
+| `svTypeFilter` | the SV types to open the sheet narrowed to, such as `["BND", "INV"]`, as the file's SVTYPE spells them; `TRA` and `BND` are one type here. A type the file has no record of narrows nothing |
 | `uri` | the file to load into the sheet. A spec view is untyped user input, so this can be absent, and the view then opens on the import form |
 
 **Properties**, which are whatever the state model declares and the view

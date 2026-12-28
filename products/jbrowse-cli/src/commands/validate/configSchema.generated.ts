@@ -31733,6 +31733,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "filterText": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
+        "svTypeFilter": {
+          "description": "Launch key, resolved by the SpreadsheetView launcher on open."
+        },
         "svEventFilter": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
@@ -31833,6 +31836,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Launch key, resolved by the SvInspectorView launcher on open."
         },
         "filterText": {
+          "description": "Launch key, resolved by the SvInspectorView launcher on open."
+        },
+        "svTypeFilter": {
           "description": "Launch key, resolved by the SvInspectorView launcher on open."
         },
         "svEventFilter": {

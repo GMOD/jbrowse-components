@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1204)
+# model members with no description (1206)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -300,6 +300,7 @@ CircularView.setBpPerPx
 CircularView.setDisplayedRegions
 CircularView.setError
 CircularView.setHeight
+CircularView.setHostLinearTrackIds
 CircularView.setLaunch
 CircularView.setShowLegend
 CircularView.setWidth
@@ -1161,6 +1162,7 @@ StoredHoverMixin.storedHoveredFeature
 SvInspectorView.CircularViewReactComponent
 SvInspectorView.SpreadsheetViewReactComponent
 SvInspectorView.assemblyName
+SvInspectorView.canonicalRefNamesOf
 SvInspectorView.circularView
 SvInspectorView.currentAssembly
 SvInspectorView.effectiveSpreadsheetWidthFraction

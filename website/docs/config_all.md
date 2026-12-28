@@ -1186,6 +1186,7 @@ uri: any
 baseUri: any
 fileType: any
 filterText: any
+svTypeFilter: any
 svEventFilter: any
 retired hideVerticalResizeHandle: now resizeHandle.show (inverted)
 ```
@@ -1207,6 +1208,7 @@ uri: any
 baseUri: any
 fileType: any
 filterText: any
+svTypeFilter: any
 svEventFilter: any
 drilldownTracks: any
 ```
