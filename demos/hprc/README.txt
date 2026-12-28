@@ -242,6 +242,19 @@ Haplotype walks
   file held a 3.6 Mb deletion in NA18879#1 at chr16:30.31-33.91 Mb, which is a
   gap in that assembly; this one has no row for it.
 
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.paths.events.gz
+                                                     22,700,652 bytes
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.paths.events.gz.idx
+                                                         15,474
+
+  The same confirmed events, 645 marks and 4,785 event rows, and with them the
+  path of every haplotype without its changes under 1,000 bp. A viewer draws
+  the haplotypes over a whole chromosome from it. The VCF confirms the event
+  rows only: the paths are as the walk file has them. Made on 2026-12-28 from
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz with gfa-to-tabix 6.9.0's
+  `events` and the steps of confirm.sh. GMOD/gfa-to-tabix
+  docs/events-format.md describes the format.
+
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.moved-copies.v1.bed.gz
                                                         199,806 bytes
 
