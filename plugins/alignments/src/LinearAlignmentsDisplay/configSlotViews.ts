@@ -150,6 +150,7 @@ export function pinnedInsertSizeBandOfConf(
 export interface ConfigSlotSelf extends IStateTreeNode {
   type: string
   configuration: BaseLinearAlignmentsDisplayConfigModel
+  openingHeight?: number
 }
 
 /**
@@ -196,6 +197,12 @@ const MISMATCH_OPACITY = [
   'opacity',
 ] as const
 
+// Grouped reads split the track between lanes, so they take the default rather
+// than the height one ungrouped pileup needed.
+function openingHeightOf(self: ConfigSlotSelf) {
+  return getConf(self, ['facet', 'field']) ? undefined : self.openingHeight
+}
+
 export function configSlotViews(
   self: ConfigSlotSelf & { showCoverage: boolean },
 ) {
@@ -235,7 +242,11 @@ export function configSlotViews(
      * it.
      */
     get configuredHeight(): number {
-      return resolvedTrackHeight(getConf(self, 'height'), this.showPileup)
+      return resolvedTrackHeight(
+        getConf(self, 'height'),
+        this.showPileup,
+        openingHeightOf(self),
+      )
     },
     /**
      * #getter
@@ -620,6 +631,7 @@ export function configSlotActions(self: ConfigSlotSelf) {
         resolvedTrackHeight(
           getConf(self, 'height'),
           getConf(self, ['pileup', 'show']),
+          openingHeightOf(self),
         ),
       )
       setConf(self, ['pileup', 'show'], show)

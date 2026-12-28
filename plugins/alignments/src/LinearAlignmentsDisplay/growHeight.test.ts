@@ -15,7 +15,7 @@ import {
 //
 // The view is left UNMEASURED here on purpose: a case asserts that the slot
 // reads back pre-init instead of throwing. `createEnvWithPileup` measures it.
-function createEnv() {
+function createEnv(splitView = false) {
   console.warn = jest.fn()
   const { baseSession, mount } = bootAlignmentsDisplay()
   const asm = {
@@ -26,23 +26,30 @@ function createEnv() {
     getCanonicalRefName: (refName: string) => refName,
     getCanonicalRefName2: (refName: string) => refName,
   }
-  const Session = baseSession.volatile(() => ({
-    rpcManager: {
-      call: jest.fn(() => Promise.resolve(makeEmptyAlignmentsResult())),
-    },
-    assemblyManager: {
-      get: (name: string) => (name === 'volvox' ? asm : undefined),
-      isValidRefName: () => true,
-    },
-  }))
+  const Session = baseSession
+    .volatile(() => ({
+      rpcManager: {
+        call: jest.fn(() => Promise.resolve(makeEmptyAlignmentsResult())),
+      },
+      assemblyManager: {
+        get: (name: string) => (name === 'volvox' ? asm : undefined),
+        isValidRefName: () => true,
+      },
+    }))
+    .views(() => ({
+      // what the breakpoint split view declares over its rows
+      get readsJunctionRecords() {
+        return splitView
+      },
+    }))
   const { view, display } = mount(Session)
   return { view, display }
 }
 
 // A measured view with `depth` reads all covering the same interval, so the
 // pileup packs to exactly `depth` rows and the content height is predictable.
-function createEnvWithPileup(depth: number) {
-  const { view, display } = createEnv()
+function createEnvWithPileup(depth: number, splitView = false) {
+  const { view, display } = createEnv(splitView)
   view.setWidth(800)
   view.setDisplayedRegions([
     { assemblyName: 'volvox', start: 0, end: 10_000, refName: 'ctgA' },
@@ -215,5 +222,39 @@ describe('a band drag in grow mode', () => {
     const drawn = display.bandHeights.coverageHeight
     display.setCoverageHeight(display.coverageHeight - 10)
     expect(display.bandHeights.coverageHeight).toBe(drawn - 10)
+  })
+})
+
+describe('a split view opens a pileup at the height its reads need', () => {
+  test('a shallow one takes its content and leaves no blank', () => {
+    const { display } = createEnvWithPileup(12, true)
+    expect(display.height).toBe(Math.ceil(display.sections.contentHeight))
+    expect(display.height).toBeLessThan(250)
+    expect(readConfObject(display.configuration, 'height')).toBeUndefined()
+  })
+
+  test('one read still leaves the coverage and arc bands their room', () => {
+    expect(createEnvWithPileup(1, true).display.height).toBe(100)
+  })
+
+  test('a deep one, a window with no reads, and a plain view keep the default', () => {
+    expect(createEnvWithPileup(200, true).display.height).toBe(250)
+    expect(createEnvWithPileup(0, true).display.height).toBe(250)
+    expect(createEnvWithPileup(12).display.height).toBe(250)
+  })
+
+  test('grouping gives the lanes the default to share, and ungrouping returns', () => {
+    const { display } = createEnvWithPileup(12, true)
+    const opened = display.height
+    display.facetByField('strand')
+    expect(display.height).toBe(250)
+    display.facetByField('')
+    expect(display.height).toBe(opened)
+  })
+
+  test('a height somebody wrote wins', () => {
+    const { display } = createEnvWithPileup(12, true)
+    display.setHeight(180)
+    expect(display.height).toBe(180)
   })
 })

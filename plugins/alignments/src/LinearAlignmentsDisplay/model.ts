@@ -15,12 +15,14 @@ import { getCoverageMenuItems } from '@jbrowse/alignments-core/coverageMenuItems
 import {
   ConfigurationReference,
   readConfObject,
+  getConf,
   setConf,
 } from '@jbrowse/core/configuration'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import {
   canonicalAdapterRefName,
   canonicalizeViewRefName,
+  clamp,
   getNotificationSink,
   getSession,
   isFeature,
@@ -53,9 +55,15 @@ import {
   colorForField,
   definedColor,
 } from '@jbrowse/display-kit/colorConfigSchema'
-import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
+import {
+  autorunOnReadyView,
+  onDisplayedRegionsChange,
+} from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
+import {
+  inJunctionReadingView,
+  onTrackAssembly,
+} from '@jbrowse/display-kit/foundationView'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
 import {
   GROUP_LABEL_HEIGHT,
@@ -184,6 +192,7 @@ import {
   sectionDipFloor,
 } from './sectionLayout.ts'
 import { themedViews } from './themedViews.ts'
+import { PILEUP_HIDDEN_HEIGHT, PILEUP_SHOWN_HEIGHT } from './trackHeight.ts'
 
 import type {
   GroupedAlignmentsResult,
@@ -357,6 +366,15 @@ function stateModelFactory(
         }),
       )
       // Config-slot reads and plain writes live in `configSlotViews`.
+      .volatile(() => ({
+        /**
+         * #volatile
+         * The height the reads needed at their first full layout in a view
+         * that draws junctions across stacked panels, held while no `height`
+         * is written, so shallow reads leave no blank between the panels.
+         */
+        openingHeight: undefined as number | undefined,
+      }))
       .views(coverageBandSlotViews)
       .actions(coverageBandSlotActions)
       .views(configSlotViews)
@@ -1874,6 +1892,18 @@ function stateModelFactory(
 
           /**
            * #action
+           * Hold the height the reads on screen need, up to the default, and
+           * never under what the coverage and arc bands take at theirs.
+           */
+          settleOpeningHeight() {
+            self.openingHeight = clamp(
+              Math.ceil(self.sections.contentHeight),
+              PILEUP_HIDDEN_HEIGHT,
+              PILEUP_SHOWN_HEIGHT,
+            )
+          },
+          /**
+           * #action
            * Caches the fitted read height; `featureHeight`/`featureSpacing`
            * split it into a body and a derived gap. Written only by the driving
            * autorun.
@@ -2233,6 +2263,28 @@ function stateModelFactory(
               },
               { name: 'AlignmentsFitHeight' },
             ),
+          )
+
+          // Once, so a pan into deeper reads scrolls them rather than moving
+          // the panels below.
+          autorunOnReadyView(
+            self,
+            () => {
+              if (
+                inJunctionReadingView(self) &&
+                self.openingHeight === undefined &&
+                self.heightMode === 'fixed' &&
+                self.showPileup &&
+                self.facet === undefined &&
+                getConf(self, 'height') === undefined &&
+                self.layoutReady &&
+                self.dataCurrent &&
+                self.sections.sections.some(s => s.rowsHeight > 0)
+              ) {
+                self.settleOpeningHeight()
+              }
+            },
+            { name: 'AlignmentsOpeningHeight' },
           )
 
           // Scroll to the top on a real region-list change (chromosome
