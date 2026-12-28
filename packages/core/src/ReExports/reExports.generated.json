@@ -2150,6 +2150,7 @@
         "augmentColor",
         "colorFwdStrand",
         "colorInterchrom",
+        "colorInterchromDark",
         "colorLongInsert",
         "colorLongreadInv",
         "colorPairLL",
@@ -3244,6 +3245,15 @@
       "package": "@jbrowse/core",
       "names": [
         "default"
+      ],
+      "worker": "real"
+    },
+    "@jbrowse/core/util/crashReports": {
+      "package": "@jbrowse/core",
+      "names": [
+        "allowCrashReports",
+        "holdCrashReports",
+        "recordCrash"
       ],
       "worker": "real"
     },
@@ -4435,6 +4445,7 @@
         "trackDisplayType",
         "viewCanDisplayTrack",
         "viewDisplayNames",
+        "warmOpenTracksGeneric",
         "warmTrackDisplayGeneric"
       ],
       "worker": "real"
@@ -5199,6 +5210,7 @@
       "names": [
         "containingHost",
         "foundationCanRender",
+        "inJunctionReadingView",
         "onTrackAssembly",
         "scanFetchedRegions",
         "trackCanvasWidthPx"

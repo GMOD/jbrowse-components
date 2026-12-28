@@ -92,9 +92,11 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-configuration">**configuration**</span><br><code><a href="../../config/baselinearalignmentsdisplay">BaseLinearAlignmentsDisplayConfig</a></code> | The config node this model reads its settings from, through `getConf`. Its slots are documented on its [config schema page](../../config/linearalignmentsdisplay). |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>2 inherited properties from 2 models</summary>
+<summary>3 inherited properties from 3 models</summary>
 
 From [ParkedColorMixin](../parkedcolormixin): <span id="property-parkedcolors">[`parkedColors`](../parkedcolormixin#property-parkedcolors)</span>
+
+From [TrackHeightMixin](../trackheightmixin): <span id="property-panelheight">[`panelHeight`](../trackheightmixin#property-panelheight)</span>
 
 From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay#property-id)</span>
 
@@ -105,6 +107,8 @@ From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="volatile-openingheight">**openingHeight**</span><br><code>number &#124; undefined</code> | The height the reads on screen needed when a view that draws junctions across stacked panels opened on this place, held while no `height` is written, so shallow reads leave no blank between the panels. Undefined opens at the default. |
+| <span id="volatile-openingheightsettled">**openingHeightSettled**</span><br><code>boolean</code> | Whether `openingHeight` was decided for the regions displayed: once, at their first full load, so no later pan or setting resizes the track. |
 | <span id="volatile-contextmenufeature">**contextMenuFeature**</span><br><code>Feature &#124; undefined</code> |  |
 | <span id="volatile-groupsizes">**groupSizes**</span><br><code>ObservableMap&lt;string, GroupSize&gt;</code> | Per-group pileup sizes a user set (`GroupSize`), keyed by group key and dropped when `groupKeySpace` moves (`dropGroupState`): a drag's px height, which caps the lane's rows and pads its band, or 'all', the chip's "show all", which lifts the cap and pads nothing. |
 | <span id="volatile-fittedheightpx">**fittedHeightPx**</span><br><code>number</code> | Fitted read pitch in px, written by the afterAttach autorun while `fitHeightToDisplay` is on; 0 until computed. A volatile rather than a getter because it breaks the cycle between `featureHeight` and the layout. |
@@ -448,7 +452,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setcoverageminallelefraction">**setCoverageMinAlleleFraction**</span><br><code>(fraction: number) =&gt; void</code> |  |
 | <span id="action-setshowinterbase">**setShowInterbase**</span><br><code>(show: boolean) =&gt; void</code> |  |
 | <span id="action-setfilterfields">**setFilterFields**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(patch: Readonly&lt;Record&lt;…&gt;&gt;) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(patch: Readonly&lt;Record&lt;string, readonly FieldPredicate[] &#124; undefined&gt;&gt;) =&gt; void</code></pre></dialog></span> | Replaces the entries on each field the patch names, `undefined` returning a field to its defaults; every other field keeps what was written. |
-| <span id="action-setshowpileup">**setShowPileup**</span><br><code>(show: boolean) =&gt; void</code> | Writes the height the track has before the switch, so an unset `height` resolving off `pileup.show` does not resize the track now or on reload. |
+| <span id="action-setshowpileup">**setShowPileup**</span><br><code>(show: boolean) =&gt; void</code> | Writes the height the track has before the switch, so an unset `height` resolving off `pileup.show` does not resize the track now or on reload. The panels of a breakpoint split view share the slot and each opened at its own height, so there nothing is written, and hiding gives the room back. |
 | <span id="action-setshowmismatches">**setShowMismatches**</span><br><code>(show: boolean) =&gt; void</code> |  |
 | <span id="action-setshowsoftclips">**setShowSoftClips**</span><br><code>(value: boolean) =&gt; void</code> |  |
 | <span id="action-setshowconnectors">**setShowConnectors**</span><br><code>(flag: boolean) =&gt; void</code> | A main-thread tier-2/4 setting, not in `rpcProps`: toggling never refetches. |
@@ -481,6 +485,8 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setmarkheight">**setMarkHeight**</span><br><code>(height?: number) =&gt; void</code> | Set the per-read pixel size. Grow keeps growing at the new size. Fit derives the size, so a chosen size would be dormant: picking one drops back to fixed. |
 | <span id="action-setpileupmaxlayoutheight">**setPileupMaxLayoutHeight**</span><br><code>(height?: number) =&gt; void</code> |  |
 | <span id="action-setheightmode">**setHeightMode**</span><br><code>(mode: "fit" &#124; "fixed" &#124; "grow") =&gt; void</code> | The two pieces of transient state a uniform fit/grow contradicts that HeightModeMixin can't know about. The slot write and the scroll reset are its `setHeightMode`, captured as super above. |
+| <span id="action-settleopeningheight">**settleOpeningHeight**</span><br><code>() =&gt; void</code> | Decide the opening height from the bands and the reads on screen, not the fetched ones, which reach half a screen past each side. |
+| <span id="action-reopenheight">**reopenHeight**</span><br><code>() =&gt; void</code> | Decide the opening height again once the regions now displayed load, holding the current one until then. |
 | <span id="action-setfittedheightpx">**setFittedHeightPx**</span><br><code>(px: number) =&gt; void</code> | Caches the fitted read height; `featureHeight`/`featureSpacing` split it into a body and a derived gap. Written only by the driving autorun. |
 | <span id="action-setcoverageheight">**setCoverageHeight**</span><br><code>(height: number) =&gt; void</code> |  |
 | <span id="action-setreadconnectionsheight">**setReadConnectionsHeight**</span><br><code>(height: number) =&gt; void</code> | With the pileup hidden, clamped to the room that leaves each lane's coverage its floor (`dragPileupHiddenStrip`). |
@@ -499,7 +505,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-clearhoveredfeature">**clearHoveredFeature**</span><br><code>() =&gt; void</code> | Fills `BaseDisplay`'s hover-clear hook, which the fetch foundation's reaction calls on every viewport change. A pan, zoom or internal scroll under a stationary cursor fires no mousemove or mouseleave, so the highlight and tooltip would keep naming the read that was there. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>65 inherited actions from 13 models</summary>
+<summary>66 inherited actions from 13 models</summary>
 
 From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="action-sethiddengroups">[`setHiddenGroups`](../hiddengroupsmixin#action-sethiddengroups)</span>, <span id="action-hidegroup">[`hideGroup`](../hiddengroupsmixin#action-hidegroup)</span>, <span id="action-showallgroups">[`showAllGroups`](../hiddengroupsmixin#action-showallgroups)</span>
 
@@ -523,8 +529,8 @@ From [RegionTooLargeMixin](../regiontoolargemixin): <span id="action-clearbytees
 
 From [HeightModeMixin](../heightmodemixin): <span id="action-resizeheight">[`resizeHeight`](../heightmodemixin#action-resizeheight)</span>
 
-From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
+From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setpanelheight">[`setPanelHeight`](../trackheightmixin#action-setpanelheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-applydisplaysettings">[`applyDisplaySettings`](../trackheightmixin#action-applydisplaysettings)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
 
-From [BaseDisplay](../basedisplay): <span id="action-applydisplaysettings">[`applyDisplaySettings`](../basedisplay#action-applydisplaysettings)</span>, <span id="action-applyplot">[`applyPlot`](../basedisplay#action-applyplot)</span>
+From [BaseDisplay](../basedisplay): <span id="action-applyplot">[`applyPlot`](../basedisplay#action-applyplot)</span>
 
 </details>

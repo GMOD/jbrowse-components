@@ -36,6 +36,15 @@ written in one `types.compose` and reports what it costs.
 
 Each section ends with the members a composed model contributes, linked to the page that documents them.
 
+## Properties
+
+<details class="inherited-members" data-pagefind-ignore open>
+<summary>1 inherited property from one model</summary>
+
+From [TrackHeightMixin](../trackheightmixin): <span id="property-panelheight">[`panelHeight`](../trackheightmixin#property-panelheight)</span>
+
+</details>
+
 ## Volatiles
 
 <details class="inherited-members" data-pagefind-ignore open>
@@ -76,8 +85,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="getter-configuredheight"
 | <span id="action-resizeheight">**resizeHeight**</span><br><code>(distance: number) =&gt; number</code> | Drag-resize. A manual drag means the user wants a fixed height, so leave grow first — otherwise the reactive `height` getter re-derives `grownHeight` on the next relayout and the drag appears to do nothing. The displayed (grown) height is read *before* the flip and written as `displayed + distance`. Overrides `TrackHeightMixin.resizeHeight`. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>4 inherited actions from one model</summary>
+<summary>6 inherited actions from one model</summary>
 
-From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
+From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setpanelheight">[`setPanelHeight`](../trackheightmixin#action-setpanelheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-applydisplaysettings">[`applyDisplaySettings`](../trackheightmixin#action-applydisplaysettings)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
 
 </details>

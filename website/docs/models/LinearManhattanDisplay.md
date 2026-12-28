@@ -24,11 +24,13 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-indexsnp">**indexSnp**</span><br><code>string &#124; undefined</code> | The index SNP the LD join reads r² to, as a 1-based `chr:bp`. The display picks the top hit on screen once, when a plot first joins LD or LD coloring is turned on; after that only the user moves it. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>5 inherited properties from 3 models</summary>
+<summary>6 inherited properties from 4 models</summary>
 
 From [LinearMarkDisplay](../linearmarkdisplay): <span id="property-hiddencategories">[`hiddenCategories`](../linearmarkdisplay#property-hiddencategories)</span>
 
 From [TreeSidebarMixin](../treesidebarmixin): <span id="property-runclustering">[`runClustering`](../treesidebarmixin#property-runclustering)</span>, <span id="property-clusterregion">[`clusterRegion`](../treesidebarmixin#property-clusterregion)</span>, <span id="property-sortrowsby">[`sortRowsBy`](../treesidebarmixin#property-sortrowsby)</span>
+
+From [TrackHeightMixin](../trackheightmixin): <span id="property-panelheight">[`panelHeight`](../trackheightmixin#property-panelheight)</span>
 
 From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay#property-id)</span>
 
@@ -152,7 +154,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setindexsnptotophit">**setIndexSnpToTopHit**</span><br><code>() =&gt; void</code> | Make the top hit on screen the index. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>114 inherited actions from 15 models</summary>
+<summary>115 inherited actions from 14 models</summary>
 
 From [LinearMarkDisplay](../linearmarkdisplay): <span id="action-setsourcelisting">[`setSourceListing`](../linearmarkdisplay#action-setsourcelisting)</span>, <span id="action-setrowproportion">[`setRowProportion`](../linearmarkdisplay#action-setrowproportion)</span>, <span id="action-togglecategory">[`toggleCategory`](../linearmarkdisplay#action-togglecategory)</span>, <span id="action-showallcategories">[`showAllCategories`](../linearmarkdisplay#action-showallcategories)</span>, <span id="action-selectfeature">[`selectFeature`](../linearmarkdisplay#action-selectfeature)</span>, <span id="action-setrpcdata">[`setRpcData`](../linearmarkdisplay#action-setrpcdata)</span>, <span id="action-setshowrowseparators">[`setShowRowSeparators`](../linearmarkdisplay#action-setshowrowseparators)</span>, <span id="action-setshowfacetshade">[`setShowFacetShade`](../linearmarkdisplay#action-setshowfacetshade)</span>, <span id="action-applydefaultplot">[`applyDefaultPlot`](../linearmarkdisplay#action-applydefaultplot)</span>, <span id="action-sortrowsbyvalueat">[`sortRowsByValueAt`](../linearmarkdisplay#action-sortrowsbyvalueat)</span>, <span id="action-setfilter">[`setFilter`](../linearmarkdisplay#action-setfilter)</span>, <span id="action-setplotfields">[`setPlotFields`](../linearmarkdisplay#action-setplotfields)</span>, <span id="action-setplotdefaultchecked">[`setPlotDefaultChecked`](../linearmarkdisplay#action-setplotdefaultchecked)</span>, <span id="action-setplotfieldspromise">[`setPlotFieldsPromise`](../linearmarkdisplay#action-setplotfieldspromise)</span>, <span id="action-applyplot">[`applyPlot`](../linearmarkdisplay#action-applyplot)</span>, <span id="action-ensureplotfields">[`ensurePlotFields`](../linearmarkdisplay#action-ensureplotfields)</span>, <span id="action-openplotdialog">[`openPlotDialog`](../linearmarkdisplay#action-openplotdialog)</span>, <span id="action-setpointsize">[`setPointSize`](../linearmarkdisplay#action-setpointsize)</span>, <span id="action-pindistinctshapes">[`pinDistinctShapes`](../linearmarkdisplay#action-pindistinctshapes)</span>, <span id="action-openmarkplotdialog">[`openMarkPlotDialog`](../linearmarkdisplay#action-openmarkplotdialog)</span>, <span id="action-openplotform">[`openPlotForm`](../linearmarkdisplay#action-openplotform)</span>, <span id="action-fetchneeded">[`fetchNeeded`](../linearmarkdisplay#action-fetchneeded)</span>, <span id="action-startrenderingbackend">[`startRenderingBackend`](../linearmarkdisplay#action-startrenderingbackend)</span>, <span id="action-decidedefaultplot">[`decideDefaultPlot`](../linearmarkdisplay#action-decidedefaultplot)</span>, <span id="action-rendersvg">[`renderSvg`](../linearmarkdisplay#action-rendersvg)</span>
 
@@ -180,8 +182,6 @@ From [RenderLifecycleMixin](../renderlifecyclemixin): <span id="action-markcanva
 
 From [RegionTooLargeMixin](../regiontoolargemixin): <span id="action-clearbyteestimate">[`clearByteEstimate`](../regiontoolargemixin#action-clearbyteestimate)</span>, <span id="action-cleargatemeasurements">[`clearGateMeasurements`](../regiontoolargemixin#action-cleargatemeasurements)</span>, <span id="action-setforceloadtrack">[`setForceLoadTrack`](../regiontoolargemixin#action-setforceloadtrack)</span>, <span id="action-commitfetchbytes">[`commitFetchBytes`](../regiontoolargemixin#action-commitfetchbytes)</span>, <span id="action-forceload">[`forceLoad`](../regiontoolargemixin#action-forceload)</span>
 
-From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-resizeheight">[`resizeHeight`](../trackheightmixin#action-resizeheight)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
-
-From [BaseDisplay](../basedisplay): <span id="action-applydisplaysettings">[`applyDisplaySettings`](../basedisplay#action-applydisplaysettings)</span>
+From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setpanelheight">[`setPanelHeight`](../trackheightmixin#action-setpanelheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-resizeheight">[`resizeHeight`](../trackheightmixin#action-resizeheight)</span>, <span id="action-applydisplaysettings">[`applyDisplaySettings`](../trackheightmixin#action-applydisplaysettings)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
 
 </details>

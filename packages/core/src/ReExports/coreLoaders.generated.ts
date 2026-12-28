@@ -314,6 +314,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/core/util/convertCodingSequenceToPeptides': () => import('../util/convertCodingSequenceToPeptides.ts'),
   '@jbrowse/core/util/copyText': () => import('../util/copyText.ts'),
   '@jbrowse/core/util/copyToClipboard': () => import('../util/copyToClipboard.ts').then(ns => ns.default),
+  '@jbrowse/core/util/crashReports': () => import('../util/crashReports.ts'),
   '@jbrowse/core/util/createAbortRotation': () => import('../util/createAbortRotation.ts'),
   '@jbrowse/core/util/createSvgRasterCanvas': () => import('../util/createSvgRasterCanvas.ts'),
   '@jbrowse/core/util/cssColorParse': () => import('../util/cssColorParse.ts'),

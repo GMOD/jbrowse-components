@@ -1,22 +1,22 @@
 {
   "mui": {
-    "bytes": 632507,
-    "gzipBytes": 210933
+    "bytes": 636057,
+    "gzipBytes": 212473
   },
   "plain": {
-    "bytes": 610540,
-    "gzipBytes": 204771
+    "bytes": 614078,
+    "gzipBytes": 206261
   },
   "seam": {
     "bytes": 42944,
-    "gzipBytes": 15852
+    "gzipBytes": 15851
   },
-  "savedBytes": 21967,
-  "savedGzipBytes": 6162,
-  "muiKb": 618,
-  "plainKb": 596,
+  "savedBytes": 21979,
+  "savedGzipBytes": 6212,
+  "muiKb": 621,
+  "plainKb": 600,
   "seamKb": 42,
-  "muiGzipKb": 206,
-  "plainGzipKb": 200,
+  "muiGzipKb": 207,
+  "plainGzipKb": 201,
   "seamGzipKb": 15
 }

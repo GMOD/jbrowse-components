@@ -313,6 +313,7 @@ export default [
   '@jbrowse/core/util/convertCodingSequenceToPeptides',
   '@jbrowse/core/util/copyText',
   '@jbrowse/core/util/copyToClipboard',
+  '@jbrowse/core/util/crashReports',
   '@jbrowse/core/util/createAbortRotation',
   '@jbrowse/core/util/createSvgRasterCanvas',
   '@jbrowse/core/util/cssColorParse',

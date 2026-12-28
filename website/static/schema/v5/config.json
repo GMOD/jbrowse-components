@@ -7832,7 +7832,7 @@
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
           "if": {
             "type": "null"
           },
@@ -8997,7 +8997,7 @@
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
           "if": {
             "type": "null"
           },
@@ -25413,6 +25413,9 @@
     "LinearBasicDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "pinnedFeatureIds": {
           "type": "array",
@@ -25542,6 +25545,9 @@
     "LinearAlignmentsDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -25904,6 +25910,9 @@
     "LGVSyntenyDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -26059,6 +26068,9 @@
     "MultiWaySyntenyDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "hiddenLaneNames": {},
         "frozenLanes": {},
@@ -26107,6 +26119,9 @@
     "LinearReferenceSequenceDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "heightPreConfig": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -26161,6 +26176,9 @@
     "LinearVariantDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -26300,6 +26318,9 @@
     "LDTrackDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "indexSnp": {
           "type": "string"
@@ -26349,6 +26370,9 @@
     "LinearWiggleDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -26468,6 +26492,9 @@
     "LinearMafDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -26526,6 +26553,9 @@
     "LinearHicDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -26593,6 +26623,9 @@
     "LinearManhattanDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },
@@ -26646,6 +26679,9 @@
     "LinearMarkDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },
@@ -26700,6 +26736,9 @@
     "LinearMultiRowFeatureDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },

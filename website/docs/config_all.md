@@ -145,6 +145,7 @@ transcripts.types: list of string = ["mRNA","transcript","primary_transcript","V
 transcripts.field: string = "tag"
 transcripts.sort: list of (string or number) or string = ["MANE Select","MANE_Select","RefSeq Select","Ensembl_canonical","MANE Plus Clinical","MANE_Plus_Clinical"]
 containers.types: list of string = ["proteoform_orf"]
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 pinnedFeatureIds: list of string (track entry only)
 soloFeatureIds: list of string (track entry only)
@@ -266,6 +267,7 @@ junctions.placement: overlay|above|below|auto = "above"
 junctions.labels.show: boolean = false
 normalInsertSize.min: number
 normalInsertSize.max: number
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 retired mouseover: now tooltip.field
 retired colorBy: now encoding.color.field, pileup.bases.encoding.color.field, pileup.bases.show
@@ -419,6 +421,7 @@ readConnections.ordinaryPairs.show: boolean
 tooltip: field or object
 tooltip.field: field
 data: SyntenyData
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 retired mouseover: now tooltip.field
 retired colorBy: now encoding.color.field
@@ -518,6 +521,7 @@ laneTracks[].encoding.y.scale.constant: number = 0
 laneTracks[].origin: number = 0
 laneTracks[].marks: list of Mark
 height: number = 240
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 hiddenLaneNames: any (track entry only)
 frozenLanes: any (track entry only)
@@ -537,6 +541,7 @@ reverse.show: boolean = true
 translation.show: boolean = true
 fetchSizeLimit: number = 1000000
 forceLoad: boolean = false
+panelHeight: number (track entry only)
 retired and ignored: renderer
 ```
 
@@ -613,6 +618,7 @@ genotypes.show: boolean
 genotypes.reference.show: boolean = false
 heightMode: fixed|grow|fit = "fit"
 growMaxHeight: number = 800
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
@@ -667,6 +673,7 @@ encoding.color.legend.descending: boolean
 legend.show: boolean
 labels.name.show: boolean = false
 variantLayout: genomic|columns = "columns"
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 indexSnp: string (track entry only)
 indexSnpId: string (track entry only)
@@ -733,6 +740,7 @@ encoding.strokeWidth.value: number
 data.resolution: number = 1
 origin: number = 0
 legend: Legend
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
@@ -813,6 +821,7 @@ conservation.height: number = 40
 conservation.unit: base|codon = "base"
 conservation.encoding.y.scale.domainMin: number
 conservation.encoding.y.scale.domainMax: number
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
@@ -841,6 +850,7 @@ legend.show: boolean
 data.resolution: number = 0
 data.normalization: string = "KR"
 filter: list of FieldPredicate
+panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 retired jexlFilters: now filter
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, mouseover, renderer
@@ -881,6 +891,7 @@ tooltip: field or object
 tooltip.show: boolean = true
 tooltip.field: field
 filter: list of FieldPredicate
+panelHeight: number (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
 sortRowsBy: any (track entry only)
@@ -925,6 +936,7 @@ tooltip: field or object
 tooltip.show: boolean = true
 tooltip.field: field
 filter: list of FieldPredicate
+panelHeight: number (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
 sortRowsBy: any (track entry only)
@@ -968,6 +980,7 @@ tooltip: field or object
 tooltip.show: boolean = true
 tooltip.field: field = "name"
 filter: list of FieldPredicate
+panelHeight: number (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
 sortRowsBy: any (track entry only)

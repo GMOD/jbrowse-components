@@ -192,10 +192,15 @@ get inRing(): boolean {
  * #getter
  * Whether the VCF has genotype rows to draw or hide, whatever hosts the
  * display: it lists samples, more than one or one whose row somebody
- * asked for. True until the sample listing lands.
+ * asked for. While the listing is reread, the samples it last held
+ * answer. Until the first lands, true, but in a view the display opens
+ * compact in only if somebody asked for the rows.
  */
 get hasSampleRows(): boolean {
-  const sampleCount = self.adapterSamples?.length
+  const sampleCount =
+    self.adapterSamples?.length ??
+    self.sampleListing?.value.length ??
+    (self.opensCompact ? 1 : undefined)
   return !(
     sampleCount === 0 ||
     (sampleCount === 1 && !self.genotypesShowWritten)

@@ -27,9 +27,11 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-featurehighlights">**featureHighlights**</span><br><code>types.stripDefault( types.array(FeatureHighlightModel), [], )</code> | Declarative feature highlights, typically seeded by a text search (highlight the gene you searched for). |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>3 inherited properties from 2 models</summary>
+<summary>4 inherited properties from 3 models</summary>
 
 From [ParkedColorMixin](../parkedcolormixin): <span id="property-parkedcolors">[`parkedColors`](../parkedcolormixin#property-parkedcolors)</span>
+
+From [TrackHeightMixin](../trackheightmixin): <span id="property-panelheight">[`panelHeight`](../trackheightmixin#property-panelheight)</span>
 
 From [BaseDisplay](../basedisplay): <span id="property-id">[`id`](../basedisplay#property-id)</span>, <span id="property-type">[`type`](../basedisplay#property-type)</span>
 
@@ -350,7 +352,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-opengroupbydialog">**openGroupByDialog**</span><br><code>() =&gt; void</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>59 inherited actions from 14 models</summary>
+<summary>60 inherited actions from 14 models</summary>
 
 From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="action-sethiddengroups">[`setHiddenGroups`](../hiddengroupsmixin#action-sethiddengroups)</span>, <span id="action-hidegroup">[`hideGroup`](../hiddengroupsmixin#action-hidegroup)</span>, <span id="action-showallgroups">[`showAllGroups`](../hiddengroupsmixin#action-showallgroups)</span>
 
@@ -376,8 +378,8 @@ From [RegionTooLargeMixin](../regiontoolargemixin): <span id="action-clearbytees
 
 From [HeightModeMixin](../heightmodemixin): <span id="action-setheightmode">[`setHeightMode`](../heightmodemixin#action-setheightmode)</span>, <span id="action-resizeheight">[`resizeHeight`](../heightmodemixin#action-resizeheight)</span>
 
-From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
+From [TrackHeightMixin](../trackheightmixin): <span id="action-setscrolltop">[`setScrollTop`](../trackheightmixin#action-setscrolltop)</span>, <span id="action-sethostheight">[`setHostHeight`](../trackheightmixin#action-sethostheight)</span>, <span id="action-setpanelheight">[`setPanelHeight`](../trackheightmixin#action-setpanelheight)</span>, <span id="action-setheight">[`setHeight`](../trackheightmixin#action-setheight)</span>, <span id="action-applydisplaysettings">[`applyDisplaySettings`](../trackheightmixin#action-applydisplaysettings)</span>, <span id="action-expandtocontentheight">[`expandToContentHeight`](../trackheightmixin#action-expandtocontentheight)</span>
 
-From [BaseDisplay](../basedisplay): <span id="action-applydisplaysettings">[`applyDisplaySettings`](../basedisplay#action-applydisplaysettings)</span>, <span id="action-applyplot">[`applyPlot`](../basedisplay#action-applyplot)</span>
+From [BaseDisplay](../basedisplay): <span id="action-applyplot">[`applyPlot`](../basedisplay#action-applyplot)</span>
 
 </details>

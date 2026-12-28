@@ -4315,6 +4315,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration",
         "pinnedFeatureIds",
@@ -5368,6 +5369,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration"
       ],
@@ -6520,6 +6522,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration"
       ],
@@ -7740,6 +7743,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration",
         "hiddenLaneNames",
@@ -7817,6 +7821,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "configuration"
       ]
     },
@@ -8580,6 +8585,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "runClustering",
         "clusterRegion",
@@ -8862,6 +8868,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration",
         "indexSnp",
@@ -9467,6 +9474,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "runClustering",
         "clusterRegion",
@@ -10320,6 +10328,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "runClustering",
         "clusterRegion",
@@ -10551,6 +10560,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "parkedColors",
         "configuration"
       ],
@@ -11669,6 +11679,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "runClustering",
         "clusterRegion",
         "sortRowsBy",
@@ -12791,6 +12802,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "runClustering",
         "clusterRegion",
         "sortRowsBy",
@@ -13910,6 +13922,7 @@ export const configManifest: ConfigManifest = {
       "stateModelProps": [
         "id",
         "type",
+        "panelHeight",
         "runClustering",
         "clusterRegion",
         "sortRowsBy",

@@ -8045,7 +8045,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
           "if": {
             "type": "null"
           },
@@ -9234,7 +9234,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
           "if": {
             "type": "null"
           },
@@ -26354,6 +26354,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearBasicDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "pinnedFeatureIds": {
           "type": "array",
@@ -26488,6 +26491,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearAlignmentsDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -26860,6 +26866,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LGVSyntenyDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -27017,6 +27026,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "MultiWaySyntenyDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "hiddenLaneNames": {},
         "frozenLanes": {},
@@ -27067,6 +27079,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearReferenceSequenceDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "heightPreConfig": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -27123,6 +27138,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearVariantDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -27264,6 +27282,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LDTrackDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "indexSnp": {
           "type": "string"
@@ -27315,6 +27336,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearWiggleDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -27436,6 +27460,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearMafDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "runClustering": {
           "type": "boolean"
@@ -27496,6 +27523,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearHicDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "parkedColors": {},
         "heightPreConfig": {
           "deprecated": true,
@@ -27565,6 +27595,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearManhattanDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },
@@ -27620,6 +27653,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearMarkDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },
@@ -27676,6 +27712,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearMultiRowFeatureDisplayState": {
       "type": "object",
       "properties": {
+        "panelHeight": {
+          "type": "number"
+        },
         "runClustering": {
           "type": "boolean"
         },
