@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react'
+import { fireEvent, waitFor } from '@testing-library/react'
 
 import config from '../../test_data/volvox/config_auth.json' with { type: 'json' }
 import {
@@ -53,9 +53,11 @@ test('opens a bigwig track that needs httpbasic authentication', async () => {
   expect(await findByText(/^Sent to /)).toBeTruthy()
   fireEvent.click(await findByText('Submit'))
 
-  expect(Object.keys(sessionStorage)).toContain(
-    'HTTPBasicInternetAccount-HTTPBasicTest-token',
-  )
+  await waitFor(() => {
+    expect(Object.keys(sessionStorage)).toContain(
+      'HTTPBasicInternetAccount-HTTPBasicTest-token',
+    )
+  })
   expect(
     rootModel.internetAccounts
       .find(

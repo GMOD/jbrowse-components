@@ -100,7 +100,9 @@ test('opens a bigwig track that needs external token authentication', async () =
   expect(await findByText('Sent to this site')).toBeTruthy()
   fireEvent.click(await f0.findByText('Add'))
 
-  expect(Object.keys(sessionStorage)).toContain('ExternalTokenTest-token')
+  await waitFor(() => {
+    expect(Object.keys(sessionStorage)).toContain('ExternalTokenTest-token')
+  })
   expect(
     rootModel.internetAccounts
       .find(account => account.internetAccountId === 'ExternalTokenTest')
