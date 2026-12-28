@@ -468,6 +468,13 @@ export function stateModelFactory(
          * written.
          */
         openingRecordsHeight: undefined as number | undefined,
+        /**
+         * #volatile
+         * Whether a records-only track still holds the height genotype rows
+         * open at, from before its samples were listed: until its records
+         * land or a banner says why they will not, so it shrinks once.
+         */
+        holdsRowsHeight: true,
       }))
       .volatile(self => ({
         /**
@@ -825,6 +832,14 @@ export function stateModelFactory(
          */
         get opensCompact(): boolean {
           return inJunctionReadingView(self)
+        },
+        /**
+         * #getter
+         * Whether nothing read yet says the file has samples, so no genotype
+         * grid, chip or key draws in the room held for them.
+         */
+        get samplesUnread(): boolean {
+          return self.sampleListing === undefined && self.cellData === undefined
         },
       }))
       .views(self => variantGenotypeRowViews(self))

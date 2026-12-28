@@ -9,6 +9,8 @@ interface VariantDisplay {
   adapterSamples: unknown
   drawsGenotypeRows: boolean
   height: number
+  samplesUnread: boolean
+  colorScales: unknown[]
   setShowGenotypes: (show: boolean) => void
   setSources: (sources: { name: string }[], adapterConfig: unknown) => void
   setError: (error?: unknown) => void
@@ -60,6 +62,14 @@ test('a linear genome view holds the height genotype rows open at', async () => 
   expect(display.adapterSamples).toBeUndefined()
   expect(display.drawsGenotypeRows).toBe(true)
   expect(display.height).toBeGreaterThan(200)
+  // the room is held, and nothing in it claims to be genotypes
+  expect(display.samplesUnread).toBe(true)
+  expect(display.colorScales).toEqual([])
+  // a one-sample callset shrinks once, when its records land
+  const { height } = display
+  display.setSources([{ name: 'S1' }], display.adapterConfig)
+  expect(display.drawsGenotypeRows).toBe(false)
+  expect(display.height).toBe(height)
 })
 
 test('a cohort in a split view shows its rows once listed, and keeps them through a reread', async () => {

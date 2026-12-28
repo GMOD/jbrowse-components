@@ -118,7 +118,7 @@ export interface RecordsSettingsHost {
 }
 
 /** What {@link recordsKeyViews} reads: the layout, the rows and the coloring. */
-export type RecordsKeyHost = Pick<
+export type RecordsKeyHost = { samplesUnread?: boolean } & Pick<
   RecordsSettingsHost,
   | 'configuration'
   | 'atGenomicPositions'
@@ -162,15 +162,16 @@ export function recordsKeyViews(self: RecordsKeyHost) {
     },
     /**
      * #getter
-     * Whether the cells' coloring is keyed: always while rows draw; with
-     * none only under a picked `encoding.color` field whose values the
+     * Whether the cells' coloring is keyed: always while rows draw, once
+     * the file is known to have samples; with none only under a picked `encoding.color` field whose values the
      * records paint. A constant paints every record alike, and `phaseSet`
      * paints them by SV class, so neither keys a cell nothing draws.
      */
     get cellColorKeyed() {
       const field = self.colorField
       return (
-        self.drawsGenotypeRows || (field !== '' && field !== PHASE_SET_FIELD)
+        (self.drawsGenotypeRows && !self.samplesUnread) ||
+        (field !== '' && field !== PHASE_SET_FIELD)
       )
     },
   }
@@ -1260,6 +1261,7 @@ interface RecordsLayoutActionsHost extends RecordsLayout {
   configuration: RecordsSettingsHost['configuration']
   openingHeight: number | undefined
   openingRecordsHeight: number | undefined
+  holdsRowsHeight: boolean
   recordsOnly: boolean
   drawsGenotypeRows: boolean
   rowsHidden: boolean
@@ -1363,6 +1365,13 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
     },
     /**
      * #action
+     * Drop the genotype rows' height a records-only track opened at.
+     */
+    releaseRowsHeight() {
+      self.holdsRowsHeight = false
+    },
+    /**
+     * #action
      * Hold a records-only track's height from its first layout with a
      * record on screen: its `full` stack up to the default, so a sparse
      * window opens compact. Once for this display, so a pan into a denser
@@ -1381,6 +1390,9 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
 
 interface RecordsOpeningHeightHost
   extends RecordsLayoutHost, RecordsLayoutActionsHost {
+  error: unknown
+  fetchCanceled: boolean
+  regionTooLarge: boolean
   heightWritten: boolean
   inRing: boolean
 }
@@ -1406,6 +1418,15 @@ export function installRecordsOpeningHeight(
         self.recordsStackHeight > 0
       ) {
         self.settleRecordsOpeningHeight()
+      }
+      if (
+        self.holdsRowsHeight &&
+        (self.cellData !== undefined ||
+          self.error !== undefined ||
+          self.fetchCanceled ||
+          self.regionTooLarge)
+      ) {
+        self.releaseRowsHeight()
       }
     },
     { name: 'RecordsOpeningHeight' },

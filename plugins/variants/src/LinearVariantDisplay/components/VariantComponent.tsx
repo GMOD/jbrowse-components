@@ -152,7 +152,9 @@ const VariantBody = observer(function VariantBody({
         position: 'absolute',
         left: 0,
         top: 0,
-        backgroundColor: model.rowBackground || undefined,
+        backgroundColor: model.samplesUnread
+          ? undefined
+          : model.rowBackground || undefined,
       }}
       {...variantSurfaceHandlers(model, variantRowsSurface(model))}
     />

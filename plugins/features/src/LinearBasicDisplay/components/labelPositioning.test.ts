@@ -133,6 +133,26 @@ test('drops the isoform badge with a name that would start left of the view', ()
   expect(emitted!.labels).toEqual([])
 })
 
+test.each([
+  ['at a second region, clear of the divider', 400, 100, 404],
+  ['past the divider, on its feature', 400, 110, 410],
+  ['at the view edge, which has no divider', 0, 100, 0],
+])('a name wider than its feature starts %s', (_, screenStartPx, minX, x) => {
+  const data = makeData({
+    bnd: makeLabelData('bnd', {
+      minX,
+      maxX: minX + 1,
+      nameLabel: makeLabel({ textWidth: 95 }),
+    }),
+  })
+  const [emitted] = collect(
+    data,
+    { start: 100, end: 700, screenStartPx, screenEndPx: screenStartPx + 600 },
+    { showLabels: true, showDescriptions: false },
+  )
+  expect(emitted!.labels.map(l => l.labelX)).toEqual([x])
+})
+
 // The slow path and the fast path both emit nothing, so a container that throws
 // when iterated is the only way to tell them apart — and the walk itself is what
 // costs 20% of a dense frame.

@@ -63,7 +63,7 @@ const BandChips = observer(function BandChips({
     recordsSectionChipsDrawn,
   } = model
   const bothShown = drawsGenotypeRows && showRecords
-  return topBands.reserved.chips > 0 ? (
+  return topBands.reserved.chips > 0 && !model.samplesUnread ? (
     <>
       {recordsChipsHeadBand && !recordsSectionChipsDrawn ? (
         <BandChipRow top={1} testid="records_band_chips">

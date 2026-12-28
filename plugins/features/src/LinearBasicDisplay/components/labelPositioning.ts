@@ -126,7 +126,8 @@ export interface LabelMetrics {
 }
 
 // A label wider than its feature pins to the feature's left edge and overhangs
-// rightward, the overhang the packer reserved. One that fits sits between two
+// rightward, the overhang the packer reserved, stepping clear of the divider
+// drawn where a region starts past the view's left edge. One that fits sits between two
 // clamps: `visibleStart` keeps it from starting off-screen, `rightEdgeLimit`
 // stops its end passing the feature's right edge, and the right-edge limit wins.
 // Either way a label can start left of the view, and `placeFeatureLabels`
@@ -143,7 +144,14 @@ export function computeLabelLeftPx(
     LABEL_EDGE_GUTTER_PX,
   )
   const rightEdgeLimit = featureRightPx - textWidth
-  return fitsInFeature ? Math.min(visibleStart, rightEdgeLimit) : featureLeftPx
+  if (fitsInFeature) {
+    return Math.min(visibleStart, rightEdgeLimit)
+  }
+  const startsAtDivider =
+    screenStartPx > 0 && featureLeftPx > screenStartPx - 0.5
+  return startsAtDivider
+    ? Math.max(featureLeftPx, screenStartPx + LABEL_EDGE_GUTTER_PX)
+    : featureLeftPx
 }
 
 export function computeLabelPosition(

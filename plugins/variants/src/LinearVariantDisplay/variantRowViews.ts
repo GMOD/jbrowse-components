@@ -500,6 +500,7 @@ export interface VariantHeightHost extends VariantRowConfigHost {
   adapterSamples: Source[] | undefined
   openingHeight?: number
   opensCompact?: boolean
+  holdsRowsHeight?: boolean
   regionTooLarge?: boolean
   error?: unknown
 }
@@ -522,11 +523,11 @@ export function variantHeightViews(self: VariantHeightHost) {
      * `height` as written. Unset, a VCF with genotype rows takes the
      * track its rows, chips and records band open at by default, in either
      * layout, rows hidden or in a ring included, so no toggle moves the
-     * slot; one without, or one that failed before its samples were
-     * listed, takes the height its records opened at, else the least a
-     * track grows from where it opens compact with no banner up, else the records' default.
-     * Overrides `TrackHeightMixin.configuredHeight`, so a
-     * drag, `fit` and the exit from grow start from the height on screen.
+     * slot. One without takes the height its records opened at. Before they
+     * land it keeps the rows' height, or where it opens compact the least a
+     * track grows from; with none to land, or a banner up, the records'
+     * default. Overrides `TrackHeightMixin.configuredHeight`, so a drag,
+     * `fit` and the exit from grow start from the height on screen.
      */
     get configuredHeight(): number {
       return (
@@ -539,7 +540,9 @@ export function variantHeightViews(self: VariantHeightHost) {
             self.error === undefined &&
             !self.regionTooLarge
               ? MIN_GROW_HEIGHT
-              : DEFAULT_VARIANT_DISPLAY_HEIGHT)))
+              : self.holdsRowsHeight && !self.opensCompact
+                ? DEFAULT_ROWS_TRACK_HEIGHT
+                : DEFAULT_VARIANT_DISPLAY_HEIGHT)))
       )
     },
   }
