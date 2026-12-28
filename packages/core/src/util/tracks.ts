@@ -1720,6 +1720,58 @@ export function warmTrackDisplayGeneric(
   }
 }
 
+/**
+ * Boot the workers of the tracks a view already holds, as a restored session's
+ * does, and load the code their first requests run there, before the view has
+ * a width to fetch at. Reads no track data, so a view that is never shown
+ * downloads none and asks for no login.
+ *
+ * Not to be called while the view attaches: a track that cannot load throws
+ * when first read, and the session load that drops such a track would drop
+ * the view instead.
+ */
+export function warmOpenTracksGeneric(self: {
+  tracks: readonly {
+    configuration: TrackConfigModel
+    minimized: boolean
+    displays: { type: string }[]
+  }[]
+}) {
+  const { pluginManager } = getEnv(self)
+  try {
+    for (const { configuration, minimized, displays } of self.tracks) {
+      const type = displays[0]?.type
+      if (type && !minimized) {
+        loadTrackCode(
+          self,
+          configuration,
+          pluginManager.resolveDisplayTypeRecord(type)?.rpcMethods ?? [],
+        )
+      }
+    }
+  } catch {
+    // a track that cannot load reports what is wrong with it
+  }
+}
+
+function loadTrackCode(
+  self: object,
+  conf: TrackConfigModel,
+  rpcMethods: readonly string[],
+) {
+  const { pluginManager } = getEnv(self)
+  const { rpcManager } = getSession(self)
+  rpcManager
+    // eslint-disable-next-line no-restricted-syntax -- a code download the track's first request would make anyway: nothing to show, and nothing a user can move on from
+    .call(getConfRpcSessionId(conf), 'CoreLoadTrackCode', {
+      adapterTypes: [
+        ...adapterTypesIn(readConfObject(conf, 'adapter'), pluginManager),
+      ],
+      rpcMethods: [...rpcMethods],
+    })
+    .catch(() => {})
+}
+
 function adapterTypesIn(
   value: unknown,
   pluginManager: PluginManager,
@@ -1784,13 +1836,7 @@ function warmTrackAdapter(
   if (conf) {
     const adapterConfig = readConfObject(conf, 'adapter')
     const sessionId = getConfRpcSessionId(conf)
-    session.rpcManager
-      // eslint-disable-next-line no-restricted-syntax -- a code download the track's first request would make anyway: nothing to show, and nothing a user can move on from
-      .call(sessionId, 'CoreLoadTrackCode', {
-        adapterTypes: [...adapterTypesIn(adapterConfig, pluginManager)],
-        rpcMethods: [...rpcMethods],
-      })
-      .catch(() => {})
+    loadTrackCode(self, conf, rpcMethods)
     // a source that declares its lanes reads an index per lane asked about,
     // and only its display knows which; asked about none it would read all
     if (assemblyName && !declaresLanes(adapterConfig, pluginManager)) {

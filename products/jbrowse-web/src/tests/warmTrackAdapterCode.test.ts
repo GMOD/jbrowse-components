@@ -6,6 +6,8 @@ import { waitFor } from '@testing-library/react'
 
 import { createTestSessionAsync } from '../rootModel/test_util.ts'
 
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
+
 jest.mock('../makeWorkerInstance', () => () => {})
 
 const gff = path.join(__dirname, '../../test_data/volvox/volvox.sort.gff3.gz')
@@ -118,4 +120,66 @@ test('a pending track whose source declares its lanes loads its code and reads n
   // renames later, naming its lanes
   const next = call.mock.calls[call.mock.calls.findIndex(c => isWarmUp(c)) + 1]
   expect(next?.[1]).not.toBe('CoreGetRefNames')
+})
+
+// A saved session or share link holds its tracks already open, with no launch
+// pending; their workers boot before the view has a width to fetch at.
+test('a restored open track loads its adapter code before the view has a width', async () => {
+  const call = jest.spyOn(RpcManager.prototype, 'call')
+  call.mockClear()
+  const session = await createTestSessionAsync({
+    jbrowseConfig: {
+      assemblies: [sequenceAssembly('volvox', { ctgA: 'A'.repeat(100) })],
+      tracks: ['open', 'minimized'].map(trackId => ({
+        type: 'FeatureTrack',
+        trackId,
+        assemblyNames: ['volvox'],
+        adapter: {
+          type: 'Gff3TabixAdapter',
+          gffGzLocation: { localPath: gff },
+          index: { location: { localPath: `${gff}.tbi` } },
+          ...(trackId === 'minimized' ? { dontRedispatch: ['x'] } : {}),
+        },
+      })),
+    },
+    sessionSnapshot: {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          bpPerPx: 1,
+          offsetPx: 0,
+          displayedRegions: [
+            { refName: 'ctgA', start: 0, end: 100, assemblyName: 'volvox' },
+          ],
+          tracks: ['open', 'minimized'].map(trackId => ({
+            type: 'FeatureTrack',
+            configuration: trackId,
+            minimized: trackId === 'minimized',
+            displays: [
+              {
+                type: 'LinearBasicDisplay',
+                configuration: `${trackId}-LinearBasicDisplay`,
+              },
+            ],
+          })),
+        },
+      ],
+    },
+  })
+  expect(session.views).toHaveLength(1)
+  await waitFor(() => {
+    expect(call.mock.calls.some(([, m]) => m === 'CoreLoadTrackCode')).toBe(
+      true,
+    )
+  })
+  await Promise.allSettled(call.mock.results.map(r => r.value))
+  expect(call.mock.calls.some(([, m]) => m === 'CoreGetRefNames')).toBe(false)
+  const warmed = call.mock.calls.filter(([, m]) => m === 'CoreLoadTrackCode')
+  expect(warmed).toHaveLength(1)
+  const [open] = (session.views[0] as unknown as LinearGenomeViewModel).tracks
+  expect(warmed[0]![0]).toBe(open!.rpcSessionId)
+  expect(warmed[0]![2]).toEqual({
+    adapterTypes: ['Gff3TabixAdapter'],
+    rpcMethods: ['RenderFeatureData'],
+  })
 })

@@ -42,18 +42,16 @@ import {
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
+import {
+  inJunctionReadingView,
+  onTrackAssembly,
+} from '@jbrowse/display-kit/foundationView'
 import { openPlotDialog as queuePlotDialog } from '@jbrowse/display-kit/plotMenu'
 import { payloadServesZoom } from '@jbrowse/display-kit/regionCommit'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import {
-  addDisposer,
-  findParent,
-  isAlive,
-  types,
-} from '@jbrowse/mobx-state-tree'
+import { addDisposer, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk, keySlot } from '@jbrowse/render-core/marks'
 import {
@@ -511,12 +509,7 @@ export function stateModelFactory(
          * then does the worker send the features `junctionRecords` reads.
          */
         get junctionsRead(): boolean {
-          return !!findParent(
-            self,
-            node =>
-              (node as { readsJunctionRecords?: unknown })
-                .readsJunctionRecords === true,
-          )
+          return inJunctionReadingView(self)
         },
         /**
          * #method

@@ -37,6 +37,11 @@ existed only where plugin-features was installed.
   undid Reset 600 ms later and sized the track for every other view. A written
   slot wins over the volatile, which is never cleared. The cost is that a track
   nobody resized sizes itself again on each opening.
+- **A track opens at the default rows height until its samples are listed**,
+  so a cohort never moves the tracks below it. In the breakpoint split view it
+  opens at the least height instead (`opensCompact`, 2026-12-27): its callsets
+  are mostly one sample, and the taller guess moved the lower panel 340 px. A
+  cohort there grows once.
 
 `variantLayout: genomic | columns` stays a house word in v5; if
 `ideas/waiting-on-a-call/a-site-index-x-axis-for-per-site-tracks.md` lands,

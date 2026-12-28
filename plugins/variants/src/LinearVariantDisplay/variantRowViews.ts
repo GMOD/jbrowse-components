@@ -5,6 +5,7 @@ import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { MIN_GROW_HEIGHT } from '@jbrowse/plugin-features/band'
 import { narrowRows } from '@jbrowse/tree-sidebar/narrowRows'
 
 import { cellColorEncodingOf, cellHueField } from '../shared/cellHue.ts'
@@ -158,6 +159,8 @@ export interface VariantGenotypeRowHost extends VariantGenotypesShowHost {
   hostHeight: number | undefined
   genotypesShowWritten: boolean
   showGenotypes: boolean
+  opensCompact?: boolean
+  sampleListing?: { value: readonly Source[] }
 }
 
 /**
@@ -179,10 +182,15 @@ export function variantGenotypeRowViews(self: VariantGenotypeRowHost) {
      * #getter
      * Whether the VCF has genotype rows to draw or hide, whatever hosts the
      * display: it lists samples, more than one or one whose row somebody
-     * asked for. True until the sample listing lands.
+     * asked for. While the listing is reread, the samples it last held
+     * answer. Until the first lands, true, but in a view the display opens
+     * compact in only if somebody asked for the rows.
      */
     get hasSampleRows(): boolean {
-      const sampleCount = self.adapterSamples?.length
+      const sampleCount =
+        self.adapterSamples?.length ??
+        self.sampleListing?.value.length ??
+        (self.opensCompact ? 1 : undefined)
       return !(
         sampleCount === 0 ||
         (sampleCount === 1 && !self.genotypesShowWritten)
@@ -491,6 +499,8 @@ export interface VariantHeightHost extends VariantRowConfigHost {
   hasSampleRows: boolean
   adapterSamples: Source[] | undefined
   openingHeight?: number
+  opensCompact?: boolean
+  regionTooLarge?: boolean
   error?: unknown
 }
 
@@ -513,8 +523,9 @@ export function variantHeightViews(self: VariantHeightHost) {
      * track its rows, chips and records band open at by default, in either
      * layout, rows hidden or in a ring included, so no toggle moves the
      * slot; one without, or one that failed before its samples were
-     * listed, takes the height its records opened at, else the records'
-     * default. Overrides `TrackHeightMixin.configuredHeight`, so a
+     * listed, takes the height its records opened at, else the least a
+     * track grows from where it opens compact with no banner up, else the records' default.
+     * Overrides `TrackHeightMixin.configuredHeight`, so a
      * drag, `fit` and the exit from grow start from the height on screen.
      */
     get configuredHeight(): number {
@@ -523,7 +534,12 @@ export function variantHeightViews(self: VariantHeightHost) {
         (self.hasSampleRows &&
         (self.adapterSamples !== undefined || self.error === undefined)
           ? DEFAULT_ROWS_TRACK_HEIGHT
-          : (self.openingHeight ?? DEFAULT_VARIANT_DISPLAY_HEIGHT))
+          : (self.openingHeight ??
+            (self.opensCompact &&
+            self.error === undefined &&
+            !self.regionTooLarge
+              ? MIN_GROW_HEIGHT
+              : DEFAULT_VARIANT_DISPLAY_HEIGHT)))
       )
     },
   }

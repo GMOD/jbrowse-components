@@ -8,11 +8,12 @@ import {
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
   normalizeTrackInit,
+  warmOpenTracksGeneric,
   warmTrackDisplayGeneric,
 } from '@jbrowse/core/util/tracks'
 import { installCoarseBlocks } from '@jbrowse/display-kit/coarseBlocks'
 import { requestedDisplayType } from '@jbrowse/launch-args/displayAlias'
-import { addDisposer } from '@jbrowse/mobx-state-tree'
+import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { autorun, untracked, when } from 'mobx'
 
 import { readHighlight } from './util.ts'
@@ -267,6 +268,12 @@ export function setupInitAutorun(self: LinearGenomeViewModel) {
 }
 
 export function doAfterAttach(self: LinearGenomeViewModel) {
+  // past the synchronous session load, which drops the tracks it cannot build
+  queueMicrotask(() => {
+    if (isAlive(self) && !self.minimized) {
+      warmOpenTracksGeneric(self)
+    }
+  })
   setupInitWarmup(self)
   setupInitAutorun(self)
   installCoarseBlocks(self, 'LGVCoarseDynamicBlocks')

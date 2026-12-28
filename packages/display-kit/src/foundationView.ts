@@ -8,6 +8,7 @@ import {
   getConfAssemblyNamesOrNone,
   onAssemblies,
 } from '@jbrowse/core/util/tracks'
+import { findParent } from '@jbrowse/mobx-state-tree'
 
 import type { RegionHost } from './regionHost.ts'
 import type { RegionTooLargeResult } from '@jbrowse/core/rpc/byteBudget'
@@ -84,4 +85,17 @@ export async function scanFetchedRegions<T, M>(
  */
 export function foundationCanRender(self: { host: { initialized: boolean } }) {
   return self.host.initialized
+}
+
+/**
+ * Whether a view this display sits in declares `readsJunctionRecords`, as the
+ * breakpoint split view does.
+ */
+export function inJunctionReadingView(self: IStateTreeNode) {
+  return !!findParent(
+    self,
+    node =>
+      (node as { readsJunctionRecords?: unknown }).readsJunctionRecords ===
+      true,
+  )
 }

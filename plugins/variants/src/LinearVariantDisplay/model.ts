@@ -38,7 +38,10 @@ import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixi
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import { autorunOnReadyView } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchRegionsBatched } from '@jbrowse/display-kit/fetchEachRegion'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
+import {
+  inJunctionReadingView,
+  onTrackAssembly,
+} from '@jbrowse/display-kit/foundationView'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
@@ -811,6 +814,17 @@ export function stateModelFactory(
                 },
                 displayedRegionIndex,
               }
+        },
+      }))
+      .views(self => ({
+        /**
+         * #getter
+         * Whether the track opens at the least height and grows to its
+         * records: in a view that draws junctions across stacked panels, where
+         * a taller guess moves every panel under it once the records land.
+         */
+        get opensCompact(): boolean {
+          return inJunctionReadingView(self)
         },
       }))
       .views(self => variantGenotypeRowViews(self))
