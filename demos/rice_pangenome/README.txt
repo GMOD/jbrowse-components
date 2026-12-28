@@ -119,6 +119,15 @@ Files
                                                ALEN lists each allele's length,
                                                the reference's first
 
+  rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz
+      (+ .idx) 1,764,099 and 878 bytes. Each assembly's path in
+      rice-agis1-minigraph.parted.Nipponbare.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   rice-agis1-minigraph.parted.Nipponbare.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
       rice-agis1-minigraph.parted.Nipponbare as walksUri. It is made as the

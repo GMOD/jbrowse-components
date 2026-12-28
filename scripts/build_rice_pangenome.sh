@@ -34,7 +34,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (6.8.1 or later), seqtk, k8, bcftools,
+#           gfatools, gfa-to-tabix (6.9.0 or later), seqtk, k8, bcftools,
 #           minimap2, liftoff, miniprot, and the jbrowse CLI (or npx, which
 #           fetches it)
 # Usage:    bash scripts/build_rice_pangenome.sh [outdir]
@@ -395,6 +395,7 @@ if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
   done <panel.tsv >walks/gaps.bed
   gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" --gaps walks/gaps.bed -o walks/walks.gfa.gz
   gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" --gaps walks/gaps.bed -o "$GRAPH"
+  gfa-to-tabix events "$GRAPH.$REF.walks.gz"
 fi
 
 echo "== lanes: each assembly aligned to AGIS-1.0 and to the one above it"

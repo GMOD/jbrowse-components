@@ -76,7 +76,7 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - for the fw3.2 build scripts, also `liftOver`, sra-tools, `vcftools`,
   `bedtools`, `hisat2` and matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.1+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ```bash
 # Debian/Ubuntu
@@ -94,11 +94,11 @@ wget -P ~/.local/bin \
   https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
-# gfa-to-tabix 6.8.1 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.1+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ## The data
 
@@ -208,6 +208,10 @@ the graph:
   `"walksLocation": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz" }`
   and
   `"walksIndex": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz.idx" }`
+- `eventsLocation` names a file made [from the walk file](#make-the-walk-file):
+  each assembly's route without its changes under 1,000 bp. The track draws a
+  view wider than 5 Mb from it, up to a whole chromosome. Yours is
+  `tomato-microtom-minigraph.MicroTom.walks.gz.events.gz`
 - `assemblyNameToPanSN` maps the assembly to its name in the graph, as in
   `MicroTom#1#chr11`
 
@@ -220,6 +224,9 @@ the graph:
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom",
+    "eventsLocation": {
+      "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz.paths.events.gz"
+    },
     "assemblyNameToPanSN": { "GCF_036512215.1": "MicroTom#1" }
   }
 }
@@ -687,6 +694,9 @@ gfa-to-tabix from-gaf tomato-microtom-minigraph.rgfa.gz M82.gaf VF36.gaf --gaps 
 # --walks: write tomato-microtom-minigraph.MicroTom.walks.gz and its index, in
 #   Micro-Tom's coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs MicroTom --gaps gaps.bed -o tomato-microtom-minigraph
+# events: write tomato-microtom-minigraph.MicroTom.walks.gz.events.gz and its index, each
+#   assembly's route without its changes under 1,000 bp, for wide views
+gfa-to-tabix events tomato-microtom-minigraph.MicroTom.walks.gz
 ```
 
 For loci of your own, edit `LOCI` at the top of the second script. Each line has

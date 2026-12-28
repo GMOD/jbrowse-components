@@ -102,6 +102,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz"
+        },
         "coarse": {
           "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.joined.fold10000",
           "format": 2,
@@ -486,6 +489,9 @@
       "adapter": {
         "type": "GfaWalksSyntenyAdapter",
         "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz"
+        },
         "assemblyNames": ["ce11"],
         "assemblyNameToPanSN": {
           "ce11": "ce11#1",

@@ -159,6 +159,15 @@ Files
                                             per strain, symbolic alleles, ALEN
                                             each allele's length, ce11's first
 
+  celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz
+      (+ .idx) 430,241 and 466 bytes. Each strain's path in
+      celegans-ce11-minigraph.parted.ce11.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   celegans-ce11-minigraph.parted.ce11.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
       celegans-ce11-minigraph.parted.ce11 as walksUri. It is made as the

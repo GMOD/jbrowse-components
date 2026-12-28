@@ -182,6 +182,15 @@ How the graph was built
                                         6.2.0, marks no gap, and states no
                                         break between two that touch
 
+  arabidopsis-tair10-minigraph.parted.TAIR10.walks.gz.paths.events.gz
+      (+ .idx) 487,981 and 377 bytes. Each accession's path in
+      arabidopsis-tair10-minigraph.parted.TAIR10.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   arabidopsis-tair10-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
       the coarse tier the configs read since 2026-12-22, folded by
       gfa-to-tabix 6.4.1. It keeps a change of 10 kb or more that runs

@@ -85,6 +85,7 @@ check_walks() {
   run_fence 'minigraph -cxasm --vc' 's/IR64/Kasalath/g; /gfa-to-tabix/d'
   run_fence 'minigraph -cxasm --vc'
   haplotypes rice.Nipponbare.walks.gz IR64,Kasalath
+  routes rice.Nipponbare.walks.gz.events.gz IR64,Kasalath
   # the gap is marked, and IR64's walk is in two lines, one on each side of it
   zcat rice.Nipponbare.walks.gz | grep -P '\tIR64#1#chr5\t.*\tnBp:i:100'
   walk_lengths walks.gfa.gz | tee lengths

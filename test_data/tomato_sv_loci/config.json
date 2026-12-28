@@ -112,6 +112,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz.paths.events.gz"
+        },
         "assemblyNameToPanSN": {
           "GCF_036512215.1": "MicroTom#1"
         }

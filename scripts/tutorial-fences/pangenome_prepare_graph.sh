@@ -64,6 +64,13 @@ check_walks_grch38() {
   grep -P '\tHG01109#1#c1\t.*\tnBp:i:100' walks
 }
 
+check_events() {
+  walks GRCh38
+  gfa-to-tabix graph.gfa.gz --walks --refs GRCh38 -o my_graph
+  run_fence 'gfa-to-tabix events my_graph'
+  routes my_graph.GRCh38.walks.gz.events.gz HG00099,HG01109
+}
+
 check_walks_chm13() {
   walks CHM13 gap
   mv whole.gfa.gz hprc-v2.1-mc-chm13.full.gfa.gz

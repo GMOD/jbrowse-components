@@ -61,6 +61,7 @@ check_graph() {
 
   run_fence 'gfa-to-tabix build mc/ecoli.gfa.gz'
   haplotypes ecoli_cactus.K12.walks.gz CFT073,IAI39,NCTC86,Sakai
+  routes ecoli_cactus.K12.walks.gz.events.gz CFT073,IAI39,NCTC86,Sakai
   tabix ecoli_cactus.fold1000.graph.bed.gz 'K12#0#chr:1-160000' | grep -c .
   # every REF allele is K12's own sequence
   for vcf in mc/ecoli.vcf.gz mc/ecoli.wave.vcf.gz; do

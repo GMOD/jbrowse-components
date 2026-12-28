@@ -81,6 +81,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz"
+        },
         "coarse": {
           "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.joined.fold10000",
           "format": 2,

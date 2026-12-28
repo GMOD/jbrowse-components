@@ -40,7 +40,7 @@
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, curl, bgzip and tabix (htslib), minimap2,
 #           fasterq-dump (sra-tools), purge_dups, minigraph, gfatools,
-#           gfa-to-tabix (6.8.1 or later), seqtk, k8, bcftools, liftoff
+#           gfa-to-tabix (6.9.0 or later), seqtk, k8, bcftools, liftoff
 # Usage:    bash scripts/build_celegans_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_celegans_pangenome.sh /mnt/sdb/worm
 #           FETCH_ONLY=1 ... downloads, purges, runs the QC and writes
@@ -478,6 +478,7 @@ if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
   done <panel.tsv >walks/gaps.bed
   gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" --gaps walks/gaps.bed -o walks/walks.gfa.gz
   gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" --gaps walks/gaps.bed -o "$GRAPH"
+  gfa-to-tabix events "$GRAPH.$REF.walks.gz"
 fi
 
 # THE LANES: the QC stage's alignment of each assembly to ce11, minimap2 rather

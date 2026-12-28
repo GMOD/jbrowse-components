@@ -42,7 +42,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   gfatools, [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA
   toolkit
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.9.0+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -57,12 +57,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.8.1 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.9.0+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ## The data
 
@@ -240,6 +240,9 @@ seqtk gap -l 10 DL238.pansn.fa >> gaps.bed
 gfa-to-tabix from-gaf worm.rgfa.gz CB4856.gaf DL238.gaf --gaps gaps.bed -o walks.gfa.gz
 # --walks: write worm.ce11.walks.gz and its index, in ce11's coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs ce11 --gaps gaps.bed -o worm
+# events: write worm.ce11.walks.gz.events.gz and its index, each
+#   assembly's route without its changes under 1,000 bp, for wide views
+gfa-to-tabix events worm.ce11.walks.gz
 ```
 
 A run of N is a gap in an assembly, and an insertion or deletion beside one says
@@ -310,6 +313,10 @@ In the graph track:
   beside `config.json`, replace it with
   `"walksLocation": { "uri": "worm.ce11.walks.gz" }` and
   `"walksIndex": { "uri": "worm.ce11.walks.gz.idx" }`.
+- `eventsLocation` names a file made [from the walk file](#make-the-walk-file):
+  each assembly's route without its changes under 1,000 bp. The track draws a
+  view wider than 5 Mb from it, up to a whole chromosome. Yours is
+  `worm.ce11.walks.gz.events.gz`.
 - `assemblyNameToPanSN` gives the reference's name in the graph.
 
 ```json addtrack
@@ -321,6 +328,9 @@ In the graph track:
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
+    "eventsLocation": {
+      "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz"
+    },
     "assemblyNameToPanSN": { "ce11": "ce11#1" }
   }
 }

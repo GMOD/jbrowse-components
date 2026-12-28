@@ -230,6 +230,20 @@ Haplotype walks
                                                      # 1:52:01, 8.8 GiB peak,
                                                      #   beside another job
 
+  hprc-v2.1-mc-chm13.gapmarks.CHM13.walks.gz.confirmed.paths.events.gz
+                                                     32,767,542 bytes
+  hprc-v2.1-mc-chm13.gapmarks.CHM13.walks.gz.confirmed.paths.events.gz.idx
+                                                          1,531
+
+  The path of every haplotype in the file above without its changes under
+  1,000 bp, from which a viewer draws the haplotypes over a whole chromosome,
+  and with them the largest changes that the raw VCF of the same graph
+  (hprc-v2.1-mc-chm13.raw.vcf.gz) confirms by size: 924 of 5,462 candidate
+  marks, 5,803 event rows. The VCF confirms the event rows only: the paths are
+  as the walk file has them. Made on 2026-12-28 with gfa-to-tabix 6.9.0's
+  `events` and the steps of GMOD/gfa-to-tabix
+  docs/walks-container/checks/events-marks/confirm.sh.
+
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz
                                                         189,871 bytes
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz.idx

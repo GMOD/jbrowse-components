@@ -182,13 +182,14 @@ if command -v bedGraphToBigWig >/dev/null 2>&1; then
 fi
 
 # ── The graph itself, browsable by locus ─────────────────────────────────────
-# `build` (gfa-to-tabix 6.5.0 or later) writes the walk file, every strain's path
+# `build` (gfa-to-tabix 6.9.0 or later) writes the walk file, every strain's path
 # filed by its place on $REF, and the coarse tier, which the track draws zoomed
 # out. --tier 1000 has the tier take over at 100 bp per pixel, not at the default
 # 10000's 1,000: these strains differ so much that a megabase of their walks takes
 # about ten seconds to draw. Host-side, no container.
 GRAPH_GFA=mc/ecoli.gfa.gz
 gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF" --tier 1000
+gfa-to-tabix events "ecoli_cactus.$REF.walks.gz"
 
 # ── Map a new isolate's short reads through the graph ────────────
 # --giraffe made vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes).

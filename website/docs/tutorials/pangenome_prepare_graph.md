@@ -51,7 +51,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the walks as PAF](#walks-as-paf): `python3` and the
   [JBrowse CLI](/docs/cli) for `make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.8.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -60,12 +60,12 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 6.8.0 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.8.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ## Download the data
 
@@ -218,6 +218,24 @@ display:
 
 The lanes are aligned at the nodes a walk shares with the reference walk, so the
 track needs no sequence beyond the walk file.
+
+### Add the walks for whole-chromosome views {#walks-for-wide-views}
+
+A track that reads the walk file alone asks you to zoom in past a few Mb.
+`gfa-to-tabix events` writes a second, much smaller file from it, with each
+haplotype's walk less its changes under 1,000 bp:
+
+```bash
+# writes my_graph.GRCh38.walks.gz.events.gz and its index
+gfa-to-tabix events my_graph.GRCh38.walks.gz
+```
+
+Name it in the adapter, beside `walksUri`, as
+`"eventsLocation": { "uri": "my_graph.GRCh38.walks.gz.events.gz" }`. The lanes
+and the graph then draw over a whole chromosome. For HPRC's 464 haplotypes the
+file is 23 MB, where the walk file is 1.6 GB, and chromosome 1 takes a few
+seconds. A pggb graph can't have one, since its reference passes some segments
+twice.
 
 ### Open HPRC's graph and the rows read from it {#hprc-graph-and-rows}
 
@@ -511,6 +529,10 @@ GRCh38#0#chr1	103668404	103713477	N	s663586	205	HG02723#2#JAHEOT020000031.1	1039
   duplications.
 
 ### Add the coarse tier for whole-chromosome views {#a-whole-chromosome-the-bubble-tier}
+
+A track with [an events file](#walks-for-wide-views) draws the haplotypes' walks
+when zoomed out. The coarse tier is for a graph that has none, and for a drawing
+without walks in it, such as a tube map.
 
 The coarse tier is a copy of the graph with every variant under a threshold
 folded into the reference. An allele stays where its length, or the reference it

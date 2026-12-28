@@ -255,6 +255,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.parted.K12",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.parted.K12.walks.gz.paths.events.gz"
+        },
         "assemblyNameToPanSN": {
           "K12": "K12#1"
         }
@@ -394,6 +397,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12.walks.gz.paths.events.gz"
+        },
         "coarse": {
           "uri": "cactus/ecoli_cactus.fold1000",
           "format": 2,

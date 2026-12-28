@@ -228,6 +228,14 @@ haplotypes() {
   [ "$(zcat "$1" | grep '^#haplotype' | cut -f2 | sed 's/#.*//' | sort | paste -sd,)" = "$2" ]
 }
 
+# `routes <events.gz> <samples>`: the file has a line of the walk file for each of
+# these samples, and an index
+routes() {
+  [ -s "$1.idx" ]
+  [ "$(zcat "$1" | awk '/^#unit/ { kind = $5 } !/^#/ && kind == "lines" { sub(/#.*/, "", $1); print $1 }' |
+    sort -u | paste -sd,)" = "$2" ]
+}
+
 # `walk_lengths <gfa.gz>` prints each W line's sample, contig, start and end, and
 # the summed length of the segments it steps through
 walk_lengths() {

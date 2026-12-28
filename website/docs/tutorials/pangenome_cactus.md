@@ -54,7 +54,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the reads](#map-a-new-isolate-through-the-graph): `fasterq-dump`
   (sra-tools)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.5.0+ -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.9.0+ -->
 
 ```bash
 # Debian/Ubuntu
@@ -68,12 +68,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.5.0 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.5.0+ -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.9.0+ -->
 
 ## The data
 
@@ -338,12 +338,17 @@ draws the part in view from an index by position on K12:
 # each strain's route through the graph, for zoomed-in views, and the same graph
 # without variants under 1,000 bp, for zoomed-out views
 gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 1000
+# each strain's route without its changes under 1,000 bp, for a view of the whole genome
+gfa-to-tabix events ecoli_cactus.K12.walks.gz
 ```
 
 - `walksUri` and `coarse` take the two files without their endings. `walksUri`
   must be a full address. For files beside `config.json`, replace it with
   `"walksLocation": { "uri": "ecoli_cactus.K12.walks.gz" }` and
   `"walksIndex": { "uri": "ecoli_cactus.K12.walks.gz.idx" }`.
+- `eventsLocation` names the file `events` writes,
+  `ecoli_cactus.K12.walks.gz.events.gz` for your own. The track draws the
+  strains' routes from it when zoomed out.
 - `assemblyNameToPanSN` gives K12's name in the graph, where Cactus numbers its
   haplotype 0.
 - `nodes` paints K12's sequence light and the rest dark, and `genes` colors the
@@ -358,6 +363,9 @@ gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 1000
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12",
+    "eventsLocation": {
+      "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12.walks.gz.paths.events.gz"
+    },
     "coarse": {
       "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.fold1000",
       "format": 2,

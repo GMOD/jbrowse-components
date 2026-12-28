@@ -76,6 +76,7 @@ check_walks() {
   run_fence 'minigraph -cxasm --vc' 's/CB4856.pansn.fa > CB4856.gaf/DL238.pansn.fa > DL238.gaf/; /gfa-to-tabix/d'
   run_fence 'minigraph -cxasm --vc'
   haplotypes worm.ce11.walks.gz CB4856,DL238
+  routes worm.ce11.walks.gz.events.gz CB4856,DL238
   # the gap is marked, and CB4856's walk is in two lines, one on each side of it,
   # as DL238's is at a gap of its own
   zcat worm.ce11.walks.gz | grep -P '\tCB4856#1#chrI\t.*\tnBp:i:100'

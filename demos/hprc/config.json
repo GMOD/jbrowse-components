@@ -254,6 +254,9 @@
       "adapter": {
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.paths.events.gz"
+        },
         "assemblyRepeatsLocation": {
           "uri": "https://jbrowse.org/demos/hprc/repeatmasker/assembly-repeats.json",
           "locationType": "UriLocation"
@@ -347,6 +350,9 @@
       "adapter": {
         "type": "GfaWalksSyntenyAdapter",
         "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38",
+        "eventsLocation": {
+          "uri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.paths.events.gz"
+        },
         "samplesTsvLocation": {
           "uri": "https://jbrowse.org/demos/hprc/hprc_samples.tsv"
         },

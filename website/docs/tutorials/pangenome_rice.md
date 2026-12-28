@@ -76,7 +76,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`miniprot`](https://github.com/lh3/miniprot) and the `jbrowse` CLI
 - to load a scan or a panel of your own: htslib (`bgzip`, `tabix`)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.9.0+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -90,12 +90,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.8.1 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.9.0+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ## The data
 
@@ -671,10 +671,14 @@ assembly's route through the graph:
   `"walksLocation": { "uri": "rice-agis1-minigraph.parted.Nipponbare.walks.gz" }`
   and
   `"walksIndex": { "uri": "rice-agis1-minigraph.parted.Nipponbare.walks.gz.idx" }`
+- `eventsLocation` names a file made [from the walk file](#make-the-walk-file):
+  each assembly's route without its changes under 1,000 bp. The track draws a
+  view wider than 5 Mb from it, up to a whole chromosome. Yours is
+  `rice.Nipponbare.walks.gz.events.gz`
 - `assemblyNameToPanSN` maps the assembly to `Nipponbare#1`, the prefix of the
   reference's sequences in the graph (`Nipponbare#1#chr1`)
 
-Swap both for your own build's:
+Swap them for your own build's:
 
 ```json addtrack
 {
@@ -685,6 +689,9 @@ Swap both for your own build's:
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare",
+    "eventsLocation": {
+      "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz"
+    },
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare#1" }
   }
 }
@@ -861,6 +868,9 @@ gfa-to-tabix from-gaf rice.rgfa.gz IR64.gaf Kasalath.gaf --gaps gaps.bed -o walk
 # --walks: write rice.Nipponbare.walks.gz and its index, in AGIS-1.0's
 #   coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare --gaps gaps.bed -o rice
+# events: write rice.Nipponbare.walks.gz.events.gz and its index, each
+#   assembly's route without its changes under 1,000 bp, for wide views
+gfa-to-tabix events rice.Nipponbare.walks.gz
 ```
 
 A run of N is a gap in an assembly, and an insertion or deletion beside one says

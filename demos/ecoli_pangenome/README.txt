@@ -24,6 +24,15 @@ starts. ecoli_minigraph.K12.walks.gz is the same by 6.2.0, where two that touch
 have no break between them. ecoli_minigraph.graph.bed.gz (+ .tbi) lists that
 graph's nodes and links by their place on K12.
 
+  ecoli_minigraph.parted.K12.walks.gz.paths.events.gz
+      (+ .idx) 6,171 and 128 bytes. Each strain's path in
+      ecoli_minigraph.parted.K12.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
 The pggb graph's tracks
 -----------------------
 
@@ -48,6 +57,14 @@ in config.json opens; they stay for saved sessions that name them.
   ecoli_cactus_ava.pif.gz (+ .csi)          halSynteny blocks of every pair
   ecoli_cactus.wave.vcf.gz (+ .csi)         variants on K12
   ecoli_cactus.K12.walks.gz (+ .idx)        each strain's route through the graph
+  ecoli_cactus.K12.walks.gz.paths.events.gz
+      (+ .idx) 21,151 and 130 bytes. Each strain's path in
+      ecoli_cactus.K12.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
   ecoli_cactus.fold1000.graph.bed.gz (+ .tbi)
                                             the graph with variants under 1,000 bp
                                             folded, for zoomed-out views
