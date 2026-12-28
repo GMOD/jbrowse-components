@@ -42,13 +42,13 @@ To see these colors, set **Color by → Insert size and orientation** on
 paired-end reads, and **Read connections → View as pairs/link supplementary
 alignments** on long reads.
 
-| SV type            | Read pairs                       | Split reads                  | Coverage                              |
-| ------------------ | -------------------------------- | ---------------------------- | ------------------------------------- |
-| Deletion           | red: mates too far apart         | gold arc                     | drops between the breakpoints         |
-| Insertion          | pink: mates too close            | purple mark inside each read | unchanged                             |
-| Inversion          | green LL and navy RR at the ends | one green arc, one navy arc  | unchanged                             |
-| Tandem duplication | teal RL: mates point outward     | pale teal arc, looping back  | rises over the duplicated segment     |
-| Translocation      | rust: mate on another chromosome | rust arc                     | unchanged, or a step where unbalanced |
+| SV type            | Read pairs                        | Split reads                  | Coverage                              |
+| ------------------ | --------------------------------- | ---------------------------- | ------------------------------------- |
+| Deletion           | red: mates too far apart          | gold arc                     | drops between the breakpoints         |
+| Insertion          | pink: mates too close             | purple mark inside each read | unchanged                             |
+| Inversion          | green LL and navy RR at the ends  | one green arc, one navy arc  | unchanged                             |
+| Tandem duplication | teal RL: mates point outward      | pale teal arc, looping back  | rises over the duplicated segment     |
+| Translocation      | brown: mate on another chromosome | brown arc                    | unchanged, or a step where unbalanced |
 
 Each of these has artifacts that mimic it, and segmental duplications and
 repeats produce all of them, so look for several together before calling.
@@ -159,12 +159,12 @@ ends either way.
 
 ### Translocation
 
-- **Short reads:** a cluster of rust reads at one position. While the other
-  chromosome is off screen, each arc is a vertical rust line.
+- **Short reads:** a cluster of brown reads at one position. While the other
+  chromosome is off screen, each arc is a vertical brown line.
 - **Long reads:** split reads that end at the breakpoint and continue on the
-  other chromosome, joined by a rust arc.
+  other chromosome, joined by a brown arc.
 
-<Figure caption="Both ends of a chr7-chr15 junction side by side in COLO829. Rust arcs join the tumor's split reads; the matched normal's reads run straight through." src="/img/sv_callset_review/call_reads.png" />
+<Figure caption="Both ends of a chr7-chr15 junction side by side in COLO829. Brown arcs join the tumor's split reads; the matched normal's reads run straight through." src="/img/sv_callset_review/call_reads.png" />
 
 **Watch for:** in short reads, some mates map to another chromosome at every
 locus. Look for many reads whose partners land in one place, by opening
@@ -201,7 +201,7 @@ try, gives each abnormal orientation its own color, whatever the insert.
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#0099bb;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#0099bb"></span> | RL (← →) | `#0099bb` | Mates point away from each other |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#4d9a4d;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#4d9a4d"></span> | LL (→ →) | `#4d9a4d` | Both mates on the forward strand |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#5555bb;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#5555bb"></span> | RR (← ←) | `#5555bb` | Both mates on the reverse strand |
-| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#af4d19;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#af4d19"></span> | Inter-chromosomal | `#af4d19` | Mate on another chromosome |
+| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#8f3a0e;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#8f3a0e"></span> | Inter-chromosomal | `#8f3a0e` | Mate on another chromosome |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#000000;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#000000"></span> | Mate unmapped | `#000000` | Mate aligned nowhere |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#9b30b0;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#9b30b0"></span> | Split read (inverted) | `#9b30b0` | Supplementary segment on the opposite strand to its primary |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#2e2e2e;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#2e2e2e"></span> | Split read (skips parts out of view) | `#2e2e2e` | A connector joining two parts of a split read whose other parts, between them, align outside the view, so it is no junction of the read; its hover names the skipped parts and states how its two ends relate |
@@ -209,7 +209,7 @@ try, gives each abnormal orientation its own color, whatever the insert.
 <!-- END GENERATED COLOR_TABLE alignments-pair-orientation -->
 
 With **View as pairs/link supplementary alignments** on, a split read of a pair
-takes a paler tint of its junction's color: green, navy, teal or rust. At a
+takes a paler tint of its junction's color: green, navy, teal or brown. At a
 deletion it is gold, as its arc is.
 
 ### Insert size
@@ -224,7 +224,7 @@ median.[^mad]
 <!-- prettier-ignore -->
 | Color | Name | Value | Description |
 | --- | --- | --- | --- |
-| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#af4d19;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#af4d19"></span> | Inter-chromosomal | `#af4d19` | Mate on another chromosome |
+| <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#8f3a0e;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#8f3a0e"></span> | Inter-chromosomal | `#8f3a0e` | Mate on another chromosome |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#ff0000;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#ff0000"></span> | Insert larger than expected | `#ff0000` | Deletion between the mates |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#f582c0;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#f582c0"></span> | Insert smaller than expected | `#f582c0` | Insertion between the mates |
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#000000;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#000000"></span> | Mate unmapped | `#000000` | Mate aligned nowhere |

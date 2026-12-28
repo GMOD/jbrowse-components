@@ -2,6 +2,7 @@ import { indicatorColor } from '@jbrowse/alignments-core'
 import {
   colorFwdStrand,
   colorInterchrom,
+  colorInterchromDark,
   colorLongInsert,
   colorRevStrand,
   colorShortInsert,
@@ -103,7 +104,9 @@ export function buildColorPaletteFromPalette(
     // pairLR does, so reading the light value here would leave a dark-mode
     // pileup with a black fill on a #121212 ground
     colorUnmappedMate: toRgb(palette.alignmentFill.mateUnmapped),
-    colorInterchrom: toRgb(colorInterchrom),
+    colorInterchrom: toRgb(
+      palette.mode === 'dark' ? colorInterchromDark : colorInterchrom,
+    ),
     colorOverlap: toRgb(palette.readOverlap),
     colorMateOverlap: toRgb(palette.readMateOverlap),
     // The neutral overlays, on the foreground token. Two slots rather than one

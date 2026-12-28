@@ -1,6 +1,4 @@
-import { alpha } from '@jbrowse/core/ui/palette'
-
-import { CONNECTION_ALPHA, connectionKeyRows } from './connectionStyle.ts'
+import { connectionKeyRows } from './connectionStyle.ts'
 
 test('the key has one row per color, its labels joined once each', () => {
   const rows = connectionKeyRows([
@@ -13,7 +11,7 @@ test('the key has one row per color, its labels joined once each', () => {
     'RR pair / RR split',
     'Inter-chromosomal',
   ])
-  expect(rows[0]!.color).toBe(alpha('#008080', CONNECTION_ALPHA))
+  expect(rows[0]!.color).toBe('#008080')
 })
 
 test('rows follow the connection kinds order, by the first kind of each', () => {

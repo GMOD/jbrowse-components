@@ -1,12 +1,10 @@
 import { isAbnormalConnection } from '@jbrowse/alignments-core'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
-import { alpha } from '@jbrowse/core/ui/palette'
 import { assembleLocString, bezierConnectorPath } from '@jbrowse/core/util'
 import { discordantDipPx, throughHiddenLines } from '@jbrowse/sv-core'
 import { observer } from 'mobx-react'
 
 import { readIdOf, readNameOf, readSpanOf } from '../readChains.ts'
-import { CONNECTION_ALPHA } from './connectionStyle.ts'
 import {
   OverlayPaths,
   alignmentWidgetOpener,
@@ -93,7 +91,7 @@ const AlignmentConnections = observer(function AlignmentConnections(
               // hovering any junction of a read chain emphasizes all of them
               // and boxes every segment, across every panel it visits
               emphasisGroup: `chain-${chainIndex}`,
-              stroke: alpha(color, CONNECTION_ALPHA),
+              stroke: color,
               tooltip: () =>
                 buildPairTooltip(
                   entryLabel(e1),

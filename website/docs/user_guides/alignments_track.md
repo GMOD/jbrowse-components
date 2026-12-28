@@ -415,7 +415,7 @@ plot, and it draws with no setup.
 | Split read, deletion-type                                       | Gold, its feet pointing away from each other                            |
 | Split read, duplication-type (a circular RNA's back-splice too) | Pale teal, its feet pointing toward each other                          |
 | Split read, inversion                                           | Green or navy, its feet pointing the same way                           |
-| Split read between two chromosomes in view                      | Rust, once both breakends have loaded                                   |
+| Split read between two chromosomes in view                      | Brown, once both breakends have loaded                                  |
 
 The **feet** are the short lines at a split read's breakends. Each runs along
 the stretch of genome the read keeps.

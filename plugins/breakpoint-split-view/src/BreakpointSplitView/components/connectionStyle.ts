@@ -1,11 +1,7 @@
 import { CONNECTION_LABELS } from '@jbrowse/alignments-core'
-import { alpha } from '@jbrowse/core/ui/palette'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
 
 import type { ConnectionKind } from '@jbrowse/alignments-core'
-
-/** The opacity a connector curve and its key swatch draw at. */
-export const CONNECTION_ALPHA = 0.8
 
 const KIND_ORDER = Object.keys(CONNECTION_LABELS) as ConnectionKind[]
 
@@ -47,7 +43,7 @@ export function connectionKeyRows(styled: Iterable<StyledConnection>) {
       )
       .map(([color, { labels }]) => ({
         key: color,
-        color: alpha(color, CONNECTION_ALPHA),
+        color,
         label: labels.join(' / '),
       })),
     ...(throughHiddenColor === undefined
@@ -55,7 +51,7 @@ export function connectionKeyRows(styled: Iterable<StyledConnection>) {
       : [
           {
             key: THROUGH_HIDDEN_LABEL,
-            color: alpha(throughHiddenColor, CONNECTION_ALPHA),
+            color: throughHiddenColor,
             label: THROUGH_HIDDEN_LABEL,
           },
         ]),

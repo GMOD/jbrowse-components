@@ -444,10 +444,10 @@ const suite: TestSuite = {
             localStorage.removeItem('svg-rasterize')
           }),
         )
-        // `colorInterchrom` (#af4d19), the one color an interchromosomal
+        // `colorInterchrom` (#8f3a0e), the one color an interchromosomal
         // connection takes, so no other stroke in the export is counted.
         const arcCount = (
-          svg.match(/<path [^>]*stroke="rgb\(175,77,25\)"/g) ?? []
+          svg.match(/<path [^>]*stroke="rgb\(143,58,14\)"/g) ?? []
         ).length
         console.log(`    ${arcCount} interchromosomal arc paths`)
         if (arcCount < 9) {

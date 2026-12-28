@@ -396,7 +396,9 @@ export const colorPairRR = '#5555bb'
  * #color alignments-insert-size | Inter-chromosomal | Mate on another chromosome
  */
 // Clear of colorLongInsert's red and colorSupplementary's tan
-export const colorInterchrom = '#af4d19'
+export const colorInterchrom = '#8f3a0e'
+// the light value is 2.5:1 on #121212
+export const colorInterchromDark = '#af4d19'
 /** #color alignments-insert-size | Insert larger than expected | Deletion between the mates */
 export const colorLongInsert = '#ff0000'
 /** #color alignments-insert-size | Insert smaller than expected | Insertion between the mates */
@@ -412,7 +414,8 @@ export const colorUnmappedMateDark = '#4a4a4a'
 export const colorLongreadInv = '#7755bb'
 /** #color alignments-pair-orientation | Split read (inverted) | Supplementary segment on the opposite strand to its primary */
 export const colorSplitReadInversion = '#9b30b0'
-// The pair or mate color of a split's junction class, 40% of the way to white:
+// The pair or mate color of a split's junction class, 40% of the way to white
+// (inter-chromosomal from its dark theme's, the light one's going muddy):
 // the class its connector paints, told apart from an unsplit pair's own color
 export const colorSplitReadInversionLL = '#94c294'
 export const colorSplitReadInversionRR = '#9999d6'
