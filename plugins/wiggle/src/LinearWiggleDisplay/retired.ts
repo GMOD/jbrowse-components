@@ -136,10 +136,8 @@ const V4_RENDERERS = ['XYPlotRenderer', 'LinePlotRenderer', 'DensityRenderer']
  * v4's `renderers` block, as the display's `retired` reads it: its colors
  * become `encoding.color` and its `summaryScoreMode` `encoding.y.field` and
  * `mark.extent`, and everything else in it is let go. The scale slots beside it are
- * `retiredScaleSpellings`. A display-level `color`, `posColor` and `negColor`
- * get no lift: v4 read them only from a renderer block and from session
- * state, which both lift the pair together, and ignored them on a display
- * entry.
+ * `retiredScaleSpellings`, and a display-level `color`, `posColor` or
+ * `negColor` lifts as the display state it was, through `retiredState`.
  */
 export const retiredConfigSpellings = {
   renderers: (renderers: unknown) => {

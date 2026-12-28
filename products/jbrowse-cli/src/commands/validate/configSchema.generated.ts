@@ -6306,6 +6306,38 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "renderer": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "jexlFiltersSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackMaxHeight": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "trackDisplayMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackGeneGlyphMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackShowLabels": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackShowDescriptions": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackSubfeatureLabels": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackDisplayDirectionalChevrons": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -8304,6 +8336,102 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "renderers": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showLegend": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "colorBySetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "filterBy": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "filterBySetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "sortedBy": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackMaxHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "snpCovHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "hideMismatchesSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showSoftClipping": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawInter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawLongRange": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawCloud": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawSingletons": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawProperPairs": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "scale": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "constraints": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "displayCrossHatches": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showArcs": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "minArcScore": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showInterbaseCounts": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showInterbaseIndicators": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "PileupDisplay": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "SNPCoverageDisplay": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "lowerPanelType": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -9467,6 +9595,98 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "renderers": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showLegend": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "colorBySetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "filterBy": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "filterBySetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "sortedBy": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackMaxHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "snpCovHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "hideMismatchesSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showSoftClipping": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawInter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawLongRange": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawCloud": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawSingletons": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "drawProperPairs": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "scale": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "constraints": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "displayCrossHatches": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "minArcScore": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showInterbaseCounts": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showInterbaseIndicators": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "PileupDisplay": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "SNPCoverageDisplay": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "lowerPanelType": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
@@ -12709,6 +12929,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "renderer": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "showForward": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showReverse": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showTranslation": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -14490,6 +14722,58 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "minorAlleleFrequencyFilter": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "layout": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "clusterTree": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "subtreeFilter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "treeAreaWidth": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showTreeSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showSidebarLabelsSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "jexlFiltersSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "renderingModeSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "lineZoneHeight": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "minorAlleleFrequencyFilterSetting": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "referenceDrawingModeSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "rowHeightMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackDisplayMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -15938,6 +16222,62 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "defaultRendering": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "rendererTypeNameState": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "scale": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "constraints": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "color": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "posColor": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "negColor": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "summaryScoreMode": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "resolution": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "layout": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "clusterTree": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "subtreeFilter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "treeAreaWidth": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showTreeSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showSidebarLabelsSetting": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -16957,6 +17297,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "jexlFilters": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "treeAreaWidth": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "subtreeFilter": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -17317,6 +17665,30 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "renderer": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "resolution": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "useLogScale": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "colorScheme": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "activeNormalization": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "mode": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "showLegend": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -19532,6 +19904,38 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               ],
               "deprecated": true
             },
+            "jexlFiltersSetting": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/jexlFiltersSetting",
+              "deprecated": true
+            },
+            "trackMaxHeight": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackMaxHeight",
+              "deprecated": true
+            },
+            "trackDisplayMode": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackDisplayMode",
+              "deprecated": true
+            },
+            "trackGeneGlyphMode": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackGeneGlyphMode",
+              "deprecated": true
+            },
+            "trackShowLabels": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackShowLabels",
+              "deprecated": true
+            },
+            "trackShowDescriptions": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackShowDescriptions",
+              "deprecated": true
+            },
+            "trackSubfeatureLabels": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackSubfeatureLabels",
+              "deprecated": true
+            },
+            "trackDisplayDirectionalChevrons": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/trackDisplayDirectionalChevrons",
+              "deprecated": true
+            },
             "rows": {
               "anyOf": [
                 {
@@ -19607,6 +20011,69 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/defaultRendering",
               "deprecated": true
             },
+            "rendererTypeNameState": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/rendererTypeNameState",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/color"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color"
+                }
+              ],
+              "deprecated": true
+            },
+            "posColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/posColor",
+              "deprecated": true
+            },
+            "negColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/negColor",
+              "deprecated": true
+            },
+            "summaryScoreMode": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/summaryScoreMode",
+              "deprecated": true
+            },
+            "resolution": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "layout": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
+              "deprecated": true
+            },
+            "clusterTree": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/clusterTree",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "showTreeSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showTreeSetting",
+              "deprecated": true
+            },
+            "showSidebarLabelsSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebarLabelsSetting",
+              "deprecated": true
+            },
             "marks": {
               "anyOf": [
                 {
@@ -19632,10 +20099,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "$ref": "#/$defs/LinearMultiRowFeatureDisplaySlots/properties/transform"
                 }
               ]
-            },
-            "color": {
-              "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color",
-              "deprecated": true
             }
           },
           "patternProperties": {
@@ -20077,6 +20540,102 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/renderers",
               "deprecated": true
             },
+            "showLegend": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showLegend",
+              "deprecated": true
+            },
+            "colorBySetting": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/colorBySetting",
+              "deprecated": true
+            },
+            "filterBy": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/filterBy",
+              "deprecated": true
+            },
+            "filterBySetting": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/filterBySetting",
+              "deprecated": true
+            },
+            "sortedBy": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/sortedBy",
+              "deprecated": true
+            },
+            "trackMaxHeight": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/trackMaxHeight",
+              "deprecated": true
+            },
+            "snpCovHeight": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/snpCovHeight",
+              "deprecated": true
+            },
+            "hideMismatchesSetting": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/hideMismatchesSetting",
+              "deprecated": true
+            },
+            "showSoftClipping": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showSoftClipping",
+              "deprecated": true
+            },
+            "drawInter": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawInter",
+              "deprecated": true
+            },
+            "drawLongRange": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawLongRange",
+              "deprecated": true
+            },
+            "drawCloud": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawCloud",
+              "deprecated": true
+            },
+            "drawSingletons": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawSingletons",
+              "deprecated": true
+            },
+            "drawProperPairs": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawProperPairs",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "displayCrossHatches": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/displayCrossHatches",
+              "deprecated": true
+            },
+            "showArcs": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showArcs",
+              "deprecated": true
+            },
+            "minArcScore": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/minArcScore",
+              "deprecated": true
+            },
+            "showInterbaseCounts": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showInterbaseCounts",
+              "deprecated": true
+            },
+            "showInterbaseIndicators": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showInterbaseIndicators",
+              "deprecated": true
+            },
+            "PileupDisplay": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/PileupDisplay",
+              "deprecated": true
+            },
+            "SNPCoverageDisplay": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/SNPCoverageDisplay",
+              "deprecated": true
+            },
+            "lowerPanelType": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/lowerPanelType",
+              "deprecated": true
+            },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
             },
@@ -20290,6 +20849,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "renderer": {
               "$ref": "#/$defs/LinearReferenceSequenceDisplaySlots/properties/renderer",
+              "deprecated": true
+            },
+            "showForward": {
+              "$ref": "#/$defs/LinearReferenceSequenceDisplaySlots/properties/showForward",
+              "deprecated": true
+            },
+            "showReverse": {
+              "$ref": "#/$defs/LinearReferenceSequenceDisplaySlots/properties/showReverse",
+              "deprecated": true
+            },
+            "showTranslation": {
+              "$ref": "#/$defs/LinearReferenceSequenceDisplaySlots/properties/showTranslation",
               "deprecated": true
             }
           },
@@ -20761,6 +21332,58 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "minorAlleleFrequencyFilter": {
               "$ref": "#/$defs/LinearVariantDisplaySlots/properties/minorAlleleFrequencyFilter",
+              "deprecated": true
+            },
+            "layout": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/layout",
+              "deprecated": true
+            },
+            "clusterTree": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/clusterTree",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "showTreeSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/showTreeSetting",
+              "deprecated": true
+            },
+            "showSidebarLabelsSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/showSidebarLabelsSetting",
+              "deprecated": true
+            },
+            "jexlFiltersSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/jexlFiltersSetting",
+              "deprecated": true
+            },
+            "renderingModeSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/renderingModeSetting",
+              "deprecated": true
+            },
+            "lineZoneHeight": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/lineZoneHeight",
+              "deprecated": true
+            },
+            "minorAlleleFrequencyFilterSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/minorAlleleFrequencyFilterSetting",
+              "deprecated": true
+            },
+            "referenceDrawingModeSetting": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/referenceDrawingModeSetting",
+              "deprecated": true
+            },
+            "rowHeightMode": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/rowHeightMode",
+              "deprecated": true
+            },
+            "trackDisplayMode": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/trackDisplayMode",
               "deprecated": true
             },
             "marks": {
@@ -21452,6 +22075,69 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/defaultRendering",
               "deprecated": true
             },
+            "rendererTypeNameState": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/rendererTypeNameState",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/color"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color"
+                }
+              ],
+              "deprecated": true
+            },
+            "posColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/posColor",
+              "deprecated": true
+            },
+            "negColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/negColor",
+              "deprecated": true
+            },
+            "summaryScoreMode": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/summaryScoreMode",
+              "deprecated": true
+            },
+            "resolution": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "layout": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
+              "deprecated": true
+            },
+            "clusterTree": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/clusterTree",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "showTreeSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showTreeSetting",
+              "deprecated": true
+            },
+            "showSidebarLabelsSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebarLabelsSetting",
+              "deprecated": true
+            },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
             },
@@ -21469,10 +22155,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "renderer": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/renderer",
-              "deprecated": true
-            },
-            "color": {
-              "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color",
               "deprecated": true
             }
           },
@@ -21836,6 +22518,69 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/defaultRendering",
               "deprecated": true
             },
+            "rendererTypeNameState": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/rendererTypeNameState",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/color"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color"
+                }
+              ],
+              "deprecated": true
+            },
+            "posColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/posColor",
+              "deprecated": true
+            },
+            "negColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/negColor",
+              "deprecated": true
+            },
+            "summaryScoreMode": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/summaryScoreMode",
+              "deprecated": true
+            },
+            "resolution": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "layout": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
+              "deprecated": true
+            },
+            "clusterTree": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/clusterTree",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "showTreeSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showTreeSetting",
+              "deprecated": true
+            },
+            "showSidebarLabelsSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebarLabelsSetting",
+              "deprecated": true
+            },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
             },
@@ -21853,10 +22598,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "renderer": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/renderer",
-              "deprecated": true
-            },
-            "color": {
-              "$ref": "#/$defs/LinearMarkDisplaySlots/properties/color",
               "deprecated": true
             }
           },
@@ -22140,6 +22881,62 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "defaultRendering": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/defaultRendering",
+              "deprecated": true
+            },
+            "rendererTypeNameState": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/rendererTypeNameState",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "color": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/color",
+              "deprecated": true
+            },
+            "posColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/posColor",
+              "deprecated": true
+            },
+            "negColor": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/negColor",
+              "deprecated": true
+            },
+            "summaryScoreMode": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/summaryScoreMode",
+              "deprecated": true
+            },
+            "resolution": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "layout": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
+              "deprecated": true
+            },
+            "clusterTree": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/clusterTree",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "showTreeSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showTreeSetting",
+              "deprecated": true
+            },
+            "showSidebarLabelsSetting": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebarLabelsSetting",
               "deprecated": true
             }
           },
@@ -22456,6 +23253,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               ],
               "deprecated": true
             },
+            "treeAreaWidth": {
+              "$ref": "#/$defs/LinearMafDisplaySlots/properties/treeAreaWidth",
+              "deprecated": true
+            },
+            "subtreeFilter": {
+              "$ref": "#/$defs/LinearMafDisplaySlots/properties/subtreeFilter",
+              "deprecated": true
+            },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
             },
@@ -22722,6 +23527,30 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "renderer": {
               "$ref": "#/$defs/LinearHicDisplaySlots/properties/renderer",
+              "deprecated": true
+            },
+            "resolution": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "useLogScale": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/useLogScale",
+              "deprecated": true
+            },
+            "colorScheme": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/colorScheme",
+              "deprecated": true
+            },
+            "activeNormalization": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/activeNormalization",
+              "deprecated": true
+            },
+            "mode": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/mode",
+              "deprecated": true
+            },
+            "showLegend": {
+              "$ref": "#/$defs/LinearHicDisplaySlots/properties/showLegend",
               "deprecated": true
             }
           },
@@ -23198,6 +24027,98 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "renderers": {
               "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/renderers",
+              "deprecated": true
+            },
+            "showLegend": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/showLegend",
+              "deprecated": true
+            },
+            "colorBySetting": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/colorBySetting",
+              "deprecated": true
+            },
+            "filterBy": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/filterBy",
+              "deprecated": true
+            },
+            "filterBySetting": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/filterBySetting",
+              "deprecated": true
+            },
+            "sortedBy": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/sortedBy",
+              "deprecated": true
+            },
+            "trackMaxHeight": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/trackMaxHeight",
+              "deprecated": true
+            },
+            "snpCovHeight": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/snpCovHeight",
+              "deprecated": true
+            },
+            "hideMismatchesSetting": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/hideMismatchesSetting",
+              "deprecated": true
+            },
+            "showSoftClipping": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/showSoftClipping",
+              "deprecated": true
+            },
+            "drawInter": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/drawInter",
+              "deprecated": true
+            },
+            "drawLongRange": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/drawLongRange",
+              "deprecated": true
+            },
+            "drawCloud": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/drawCloud",
+              "deprecated": true
+            },
+            "drawSingletons": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/drawSingletons",
+              "deprecated": true
+            },
+            "drawProperPairs": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/drawProperPairs",
+              "deprecated": true
+            },
+            "scale": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/scale",
+              "deprecated": true
+            },
+            "constraints": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/constraints",
+              "deprecated": true
+            },
+            "displayCrossHatches": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/displayCrossHatches",
+              "deprecated": true
+            },
+            "minArcScore": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/minArcScore",
+              "deprecated": true
+            },
+            "showInterbaseCounts": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/showInterbaseCounts",
+              "deprecated": true
+            },
+            "showInterbaseIndicators": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/showInterbaseIndicators",
+              "deprecated": true
+            },
+            "PileupDisplay": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/PileupDisplay",
+              "deprecated": true
+            },
+            "SNPCoverageDisplay": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/SNPCoverageDisplay",
+              "deprecated": true
+            },
+            "lowerPanelType": {
+              "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/lowerPanelType",
               "deprecated": true
             },
             "utrs": {

@@ -17,7 +17,9 @@ running each rewrite.
 a file, and fails on a key it does not know.
 
 - **(session)** marks a key a saved session wrote on a display or view. The
-  session migration writes it into the track's config, or onto the view.
+  session migration writes it into the track's config, or onto the view. v4 also
+  read a display's keys from its `displays` entry in `config.json`, and so does
+  v5.
 - A `type` row is a v4 display type. It loads as the display named, with the
   settings listed.
 - A dotted path is a nested slot: `pileup.mark.height` is

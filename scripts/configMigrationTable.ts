@@ -70,7 +70,7 @@ export interface MigrationRow {
   /** the v4 key, or for `kind: 'type'` the v4 display type */
   key: string
   kind: 'key' | 'type' | 'value'
-  /** written on a display or view in a saved session, not in config.json */
+  /** state of a display or view, which a saved session wrote */
   session: boolean
   /** slot paths, or `path: value` pairs a type or value sets; empty drops */
   lands: string[]
@@ -347,7 +347,13 @@ function preProcessedKeyRows(
     ),
   )
   for (const key of deps.manifest[group]?.[element.name]?.legacyKeys ?? []) {
-    if (pre && !(key in retired) && !readByMigrate.has(key)) {
+    if (
+      pre &&
+      !(key in retired) &&
+      !readByMigrate.has(key) &&
+      // `sessionStateRows` has these
+      !element.retiredState?.keys.includes(key)
+    ) {
       const lift: Lift = value => {
         const { [key]: _gone, ...rest } = pre({ [key]: value }) as Snap
         return rest

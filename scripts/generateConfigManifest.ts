@@ -940,6 +940,11 @@ function collect(group, getType) {
       ...new Set([
         ...unwarned(() => legacyKeysOf(entry.configSchema, slots)),
         ...retiredKeys.legacy,
+        // display state v4 also read off a config entry, which
+        // migrateRetiredDisplays lifts
+        ...(group === 'display' ? (entry.retiredState?.keys ?? []) : []).filter(
+          key => !slots.some(slot => slot.name === key),
+        ),
       ]),
     ]
     // a retired type dropping a key its successor lifts (LinearSNPCoverageDisplay's
@@ -1092,13 +1097,18 @@ const migration = migrationRows({
 for (const [group, types] of Object.entries(manifest)) {
   for (const [name, entry] of Object.entries(types)) {
     const moved = {}
+    // a key of the display's old state lands where a session's does
+    const stateKeys =
+      group === 'displays'
+        ? (pm.getDisplayType(name).retiredState?.keys ?? [])
+        : []
     for (const key of entry.legacyKeys ?? []) {
       const rows = migration.rows.filter(
         r =>
           r.group === group &&
           r.key === key &&
           r.kind === 'key' &&
-          !r.session &&
+          (!r.session || stateKeys.includes(key)) &&
           (r.on ? r.on === name : r.owners.includes(name)),
       )
       const lands = [...new Set(rows.flatMap(r => r.lands))].sort()

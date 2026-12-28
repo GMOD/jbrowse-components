@@ -4298,7 +4298,15 @@ export const configManifest: ConfigManifest = {
         "outline",
         "maxHeight",
         "impliedUTRs",
-        "renderer"
+        "renderer",
+        "jexlFiltersSetting",
+        "trackMaxHeight",
+        "trackDisplayMode",
+        "trackGeneGlyphMode",
+        "trackShowLabels",
+        "trackShowDescriptions",
+        "trackSubfeatureLabels",
+        "trackDisplayDirectionalChevrons"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
@@ -4307,7 +4315,8 @@ export const configManifest: ConfigManifest = {
         "color2",
         "outline",
         "maxHeight",
-        "impliedUTRs"
+        "impliedUTRs",
+        "trackMaxHeight"
       ],
       "aliases": [
         "LinearFeatureDisplay"
@@ -4370,6 +4379,29 @@ export const configManifest: ConfigManifest = {
         "renderer": [
           "encoding.color.value",
           "utrs.encoding.color.value"
+        ],
+        "jexlFiltersSetting": [
+          "filter"
+        ],
+        "trackDisplayMode": [
+          "collapsed",
+          "compactness"
+        ],
+        "trackGeneGlyphMode": [
+          "transcripts.mode"
+        ],
+        "trackShowLabels": [
+          "labels.name.show"
+        ],
+        "trackShowDescriptions": [
+          "labels.description.show"
+        ],
+        "trackSubfeatureLabels": [
+          "labels.subfeatures.placement",
+          "labels.subfeatures.show"
+        ],
+        "trackDisplayDirectionalChevrons": [
+          "chevrons.show"
         ]
       }
     },
@@ -5343,7 +5375,31 @@ export const configManifest: ConfigManifest = {
         "mismatchAlpha",
         "hideLargeIndels",
         "minSubfeatureWidth",
-        "renderers"
+        "renderers",
+        "showLegend",
+        "colorBySetting",
+        "filterBy",
+        "filterBySetting",
+        "sortedBy",
+        "trackMaxHeight",
+        "snpCovHeight",
+        "hideMismatchesSetting",
+        "showSoftClipping",
+        "drawInter",
+        "drawLongRange",
+        "drawCloud",
+        "drawSingletons",
+        "drawProperPairs",
+        "scale",
+        "constraints",
+        "displayCrossHatches",
+        "showArcs",
+        "minArcScore",
+        "showInterbaseCounts",
+        "showInterbaseIndicators",
+        "PileupDisplay",
+        "SNPCoverageDisplay",
+        "lowerPanelType"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
@@ -5421,6 +5477,90 @@ export const configManifest: ConfigManifest = {
           "pileup.mismatches.encoding.opacity.field",
           "pileup.mismatches.encoding.opacity.value",
           "pileup.mismatches.show"
+        ],
+        "showLegend": [
+          "legend.show"
+        ],
+        "colorBySetting": [
+          "encoding.color.field",
+          "pileup.bases.encoding.color.field",
+          "pileup.bases.show"
+        ],
+        "filterBy": [
+          "filter"
+        ],
+        "filterBySetting": [
+          "filter"
+        ],
+        "sortedBy": [
+          "sort.field",
+          "sort.pos",
+          "sort.refName"
+        ],
+        "trackMaxHeight": [
+          "pileup.maxLayoutHeight"
+        ],
+        "snpCovHeight": [
+          "coverage.height"
+        ],
+        "hideMismatchesSetting": [
+          "pileup.mismatches.show"
+        ],
+        "showSoftClipping": [
+          "pileup.softclips.show"
+        ],
+        "drawInter": [
+          "filter"
+        ],
+        "drawLongRange": [
+          "filter"
+        ],
+        "drawCloud": [
+          "pileup.show",
+          "readConnections.mark",
+          "readConnections.show",
+          "unit"
+        ],
+        "drawSingletons": [
+          "filter"
+        ],
+        "drawProperPairs": [
+          "readConnections.ordinaryPairs.show"
+        ],
+        "scale": [
+          "coverage.encoding.y.scale.type"
+        ],
+        "constraints": [
+          "coverage.encoding.y.scale.domainMax",
+          "coverage.encoding.y.scale.domainMin"
+        ],
+        "displayCrossHatches": [
+          "coverage.encoding.y.axis.grid"
+        ],
+        "showArcs": [
+          "junctions.show"
+        ],
+        "minArcScore": [
+          "filter"
+        ],
+        "showInterbaseCounts": [
+          "coverage.interbase.show"
+        ],
+        "showInterbaseIndicators": [
+          "coverage.interbase.show"
+        ],
+        "PileupDisplay": [
+          "encoding.color.field",
+          "pileup.maxLayoutHeight"
+        ],
+        "SNPCoverageDisplay": [
+          "coverage.encoding.y.axis.grid",
+          "coverage.encoding.y.scale.type"
+        ],
+        "lowerPanelType": [
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ]
       }
     },
@@ -6502,7 +6642,30 @@ export const configManifest: ConfigManifest = {
         "mismatchAlpha",
         "hideLargeIndels",
         "minSubfeatureWidth",
-        "renderers"
+        "renderers",
+        "showLegend",
+        "colorBySetting",
+        "filterBy",
+        "filterBySetting",
+        "sortedBy",
+        "trackMaxHeight",
+        "snpCovHeight",
+        "hideMismatchesSetting",
+        "showSoftClipping",
+        "drawInter",
+        "drawLongRange",
+        "drawCloud",
+        "drawSingletons",
+        "drawProperPairs",
+        "scale",
+        "constraints",
+        "displayCrossHatches",
+        "minArcScore",
+        "showInterbaseCounts",
+        "showInterbaseIndicators",
+        "PileupDisplay",
+        "SNPCoverageDisplay",
+        "lowerPanelType"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
@@ -6572,6 +6735,85 @@ export const configManifest: ConfigManifest = {
           "pileup.mismatches.encoding.opacity.field",
           "pileup.mismatches.encoding.opacity.value",
           "pileup.mismatches.show"
+        ],
+        "showLegend": [
+          "legend.show"
+        ],
+        "colorBySetting": [
+          "encoding.color.field"
+        ],
+        "filterBy": [
+          "filter"
+        ],
+        "filterBySetting": [
+          "filter"
+        ],
+        "sortedBy": [
+          "sort.field",
+          "sort.pos",
+          "sort.refName"
+        ],
+        "trackMaxHeight": [
+          "pileup.maxLayoutHeight"
+        ],
+        "snpCovHeight": [
+          "coverage.height"
+        ],
+        "hideMismatchesSetting": [
+          "pileup.mismatches.show"
+        ],
+        "showSoftClipping": [
+          "pileup.softclips.show"
+        ],
+        "drawInter": [
+          "filter"
+        ],
+        "drawLongRange": [
+          "filter"
+        ],
+        "drawCloud": [
+          "pileup.show",
+          "readConnections.mark",
+          "readConnections.show",
+          "unit"
+        ],
+        "drawSingletons": [
+          "filter"
+        ],
+        "drawProperPairs": [
+          "readConnections.ordinaryPairs.show"
+        ],
+        "scale": [
+          "coverage.encoding.y.scale.type"
+        ],
+        "constraints": [
+          "coverage.encoding.y.scale.domainMax",
+          "coverage.encoding.y.scale.domainMin"
+        ],
+        "displayCrossHatches": [
+          "coverage.encoding.y.axis.grid"
+        ],
+        "minArcScore": [
+          "filter"
+        ],
+        "showInterbaseCounts": [
+          "coverage.interbase.show"
+        ],
+        "showInterbaseIndicators": [
+          "coverage.interbase.show"
+        ],
+        "PileupDisplay": [
+          "encoding.color.field",
+          "pileup.maxLayoutHeight"
+        ],
+        "SNPCoverageDisplay": [
+          "coverage.encoding.y.axis.grid",
+          "coverage.encoding.y.scale.type"
+        ],
+        "lowerPanelType": [
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ]
       }
     },
@@ -7813,7 +8055,10 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "renderer"
+        "renderer",
+        "showForward",
+        "showReverse",
+        "showTranslation"
       ],
       "droppedKeys": [
         "renderer"
@@ -7823,7 +8068,18 @@ export const configManifest: ConfigManifest = {
         "type",
         "panelHeight",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "showForward": [
+          "forward.show"
+        ],
+        "showReverse": [
+          "reverse.show"
+        ],
+        "showTranslation": [
+          "translation.show"
+        ]
+      }
     },
     "LinearVariantDisplay": {
       "slots": [
@@ -8553,7 +8809,20 @@ export const configManifest: ConfigManifest = {
         "inverted",
         "numStdDev",
         "minimalTicks",
-        "minorAlleleFrequencyFilter"
+        "minorAlleleFrequencyFilter",
+        "layout",
+        "clusterTree",
+        "subtreeFilter",
+        "treeAreaWidth",
+        "showTreeSetting",
+        "showSidebarLabelsSetting",
+        "jexlFiltersSetting",
+        "renderingModeSetting",
+        "lineZoneHeight",
+        "minorAlleleFrequencyFilterSetting",
+        "referenceDrawingModeSetting",
+        "rowHeightMode",
+        "trackDisplayMode"
       ],
       "droppedKeys": [
         "maxDisplayedBpPerPx",
@@ -8565,7 +8834,8 @@ export const configManifest: ConfigManifest = {
         "scaleType",
         "inverted",
         "numStdDev",
-        "minimalTicks"
+        "minimalTicks",
+        "minorAlleleFrequencyFilterSetting"
       ],
       "misnamed": {
         "rowHeight": "rows.step",
@@ -8639,6 +8909,43 @@ export const configManifest: ConfigManifest = {
         ],
         "minorAlleleFrequencyFilter": [
           "filter"
+        ],
+        "layout": [
+          "rows.sort"
+        ],
+        "clusterTree": [
+          "rows.tree"
+        ],
+        "subtreeFilter": [
+          "rows.kept"
+        ],
+        "treeAreaWidth": [
+          "rows.axis.width"
+        ],
+        "showTreeSetting": [
+          "rows.axis.tree"
+        ],
+        "showSidebarLabelsSetting": [
+          "rows.axis.labels"
+        ],
+        "jexlFiltersSetting": [
+          "filter"
+        ],
+        "renderingModeSetting": [
+          "rows.field"
+        ],
+        "lineZoneHeight": [
+          "connectors.height"
+        ],
+        "referenceDrawingModeSetting": [
+          "genotypes.reference.show"
+        ],
+        "rowHeightMode": [
+          "rows.step"
+        ],
+        "trackDisplayMode": [
+          "records.collapsed",
+          "records.compactness"
         ]
       }
     },
@@ -9447,7 +9754,21 @@ export const configManifest: ConfigManifest = {
         "numStdDev",
         "inverted",
         "renderers",
-        "defaultRendering"
+        "defaultRendering",
+        "rendererTypeNameState",
+        "scale",
+        "constraints",
+        "color",
+        "posColor",
+        "negColor",
+        "summaryScoreMode",
+        "resolution",
+        "layout",
+        "clusterTree",
+        "subtreeFilter",
+        "treeAreaWidth",
+        "showTreeSetting",
+        "showSidebarLabelsSetting"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
@@ -9506,6 +9827,51 @@ export const configManifest: ConfigManifest = {
           "mark.interpolate",
           "mark.type",
           "rows.field"
+        ],
+        "rendererTypeNameState": [
+          "mark.type"
+        ],
+        "scale": [
+          "encoding.y.scale.type"
+        ],
+        "constraints": [
+          "encoding.y.scale.domainMax",
+          "encoding.y.scale.domainMin"
+        ],
+        "color": [
+          "encoding.color.value"
+        ],
+        "posColor": [
+          "encoding.color.scale.range"
+        ],
+        "negColor": [
+          "encoding.color.scale.range"
+        ],
+        "summaryScoreMode": [
+          "encoding.y.field",
+          "mark.extent"
+        ],
+        "resolution": [
+          "data.resolution"
+        ],
+        "layout": [
+          "rows.colors",
+          "rows.sort"
+        ],
+        "clusterTree": [
+          "rows.tree"
+        ],
+        "subtreeFilter": [
+          "rows.kept"
+        ],
+        "treeAreaWidth": [
+          "rows.axis.width"
+        ],
+        "showTreeSetting": [
+          "rows.axis.tree"
+        ],
+        "showSidebarLabelsSetting": [
+          "rows.axis.labels"
         ]
       }
     },
@@ -10309,7 +10675,9 @@ export const configManifest: ConfigManifest = {
         "maxFeatureScreenDensity",
         "maxDisplayedBpPerPx",
         "mouseover",
-        "jexlFilters"
+        "jexlFilters",
+        "treeAreaWidth",
+        "subtreeFilter"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
@@ -10334,7 +10702,15 @@ export const configManifest: ConfigManifest = {
         "clusterRegion",
         "sortRowsBy",
         "configuration"
-      ]
+      ],
+      "movedKeys": {
+        "treeAreaWidth": [
+          "rows.axis.width"
+        ],
+        "subtreeFilter": [
+          "rows.kept"
+        ]
+      }
     },
     "LinearHicDisplay": {
       "slots": [
@@ -10548,14 +10924,21 @@ export const configManifest: ConfigManifest = {
         "fetchSizeLimit",
         "mouseover",
         "jexlFilters",
-        "renderer"
+        "renderer",
+        "resolution",
+        "useLogScale",
+        "colorScheme",
+        "activeNormalization",
+        "mode",
+        "showLegend"
       ],
       "droppedKeys": [
         "maxFeatureScreenDensity",
         "maxDisplayedBpPerPx",
         "fetchSizeLimit",
         "mouseover",
-        "renderer"
+        "renderer",
+        "mode"
       ],
       "stateModelProps": [
         "id",
@@ -10567,6 +10950,22 @@ export const configManifest: ConfigManifest = {
       "movedKeys": {
         "jexlFilters": [
           "filter"
+        ],
+        "resolution": [
+          "data.resolution"
+        ],
+        "useLogScale": [
+          "encoding.color.scale.type"
+        ],
+        "colorScheme": [
+          "encoding.color.scale.reverse",
+          "encoding.color.scale.scheme"
+        ],
+        "activeNormalization": [
+          "data.normalization"
+        ],
+        "showLegend": [
+          "legend.show"
         ]
       }
     },

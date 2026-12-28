@@ -2,10 +2,12 @@
 // baseTrackConfig.ts so the schema definition stays free of legacy-format
 // handling.
 
+import { mergeConfSettings } from '../../configuration/getConf.ts'
 import { getConfigurationSchemaMetadata } from '../../configuration/schemaRegistry.ts'
 import { liftRetiredSpellings } from '../../configuration/snapshotPreprocess.ts'
 
 import type PluginManager from '../../PluginManager.ts'
+import type DisplayType from '../DisplayType.ts'
 
 // #region registry
 interface DisplayConfigSnapshot {
@@ -34,6 +36,36 @@ declare module '../../PluginManager.ts' {
 const isBareEntry = (entry: DisplayConfigSnapshot) =>
   Object.keys(entry).every(k => k === 'type' || k === 'displayId')
 
+/**
+ * v4's `showTrack` copied a config entry's keys onto the display it opened, so
+ * a display-state prop written in a config, a `posColor` say, drew as one in a
+ * session did. The schema declares none of these, and what the entry spells in
+ * a slot wins over them.
+ */
+function liftDisplayState(display: DisplayType, entry: DisplayConfigSnapshot) {
+  const { retiredState, configSchema } = display
+  const meta = getConfigurationSchemaMetadata(configSchema)
+  const keys = (retiredState?.keys ?? []).filter(
+    key =>
+      key in entry &&
+      !(key in (meta?.definition ?? {})) &&
+      !(key in (meta?.retired ?? {})),
+  )
+  if (!retiredState || keys.length === 0) {
+    return entry
+  }
+  const state = new Set(keys)
+  const pick = (wanted: boolean) =>
+    Object.fromEntries(
+      Object.entries(entry).filter(([key]) => state.has(key) === wanted),
+    )
+  return mergeConfSettings(
+    configSchema,
+    retiredState.lift(pick(true)),
+    pick(false),
+  )
+}
+
 interface Migrated {
   entry: DisplayConfigSnapshot
   type?: string
@@ -43,7 +75,7 @@ interface Migrated {
 /**
  * Loads each display entry a retired type names as the display it retired
  * into, and rewrites every entry's retired spellings, as each DisplayType's
- * `retiredTypes` and its config schema's `retired` declare. Runs on the track
+ * `retiredTypes` and `retiredState` and its config schema's `retired` declare. Runs on the track
  * config before the `Core-preProcessTrackConfig` handlers, which read the
  * current names, and before the display union, which refuses a retired value
  * where a schema's own `preProcessSnapshot` never runs.
@@ -90,6 +122,7 @@ export function migrateRetiredDisplays(
             }),
       }
     }
+    next = liftDisplayState(display, next)
     const meta = getConfigurationSchemaMetadata(display.configSchema)
     next = meta ? liftRetiredSpellings(meta, next) : next
     return {
