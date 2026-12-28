@@ -1,6 +1,7 @@
 import path from 'node:path'
 
 import RpcManager from '@jbrowse/core/rpc/RpcManager'
+import { getEnv } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
@@ -142,31 +143,33 @@ test('a restored open track loads its adapter code before the view has a width',
         },
       })),
     },
-    sessionSnapshot: {
-      views: [
+  })
+  // `createTestSessionAsync` measures the views it restores, which a page does
+  // only once React has laid them out
+  const snapshot = {
+    bpPerPx: 1,
+    offsetPx: 0,
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: 100, assemblyName: 'volvox' },
+    ],
+    tracks: ['open', 'minimized'].map(trackId => ({
+      type: 'FeatureTrack',
+      configuration: trackId,
+      minimized: trackId === 'minimized',
+      displays: [
         {
-          type: 'LinearGenomeView',
-          bpPerPx: 1,
-          offsetPx: 0,
-          displayedRegions: [
-            { refName: 'ctgA', start: 0, end: 100, assemblyName: 'volvox' },
-          ],
-          tracks: ['open', 'minimized'].map(trackId => ({
-            type: 'FeatureTrack',
-            configuration: trackId,
-            minimized: trackId === 'minimized',
-            displays: [
-              {
-                type: 'LinearBasicDisplay',
-                configuration: `${trackId}-LinearBasicDisplay`,
-              },
-            ],
-          })),
+          type: 'LinearBasicDisplay',
+          configuration: `${trackId}-LinearBasicDisplay`,
         },
       ],
-    },
+    })),
+  }
+  await getEnv(session).pluginManager.preloadSessionTypes({
+    views: [{ ...snapshot, type: 'LinearGenomeView' }],
   })
-  expect(session.views).toHaveLength(1)
+  const openView = () =>
+    session.addView('LinearGenomeView', snapshot) as LinearGenomeViewModel
+  const view = openView()
   await waitFor(() => {
     expect(call.mock.calls.some(([, m]) => m === 'CoreLoadTrackCode')).toBe(
       true,
@@ -176,10 +179,15 @@ test('a restored open track loads its adapter code before the view has a width',
   expect(call.mock.calls.some(([, m]) => m === 'CoreGetRefNames')).toBe(false)
   const warmed = call.mock.calls.filter(([, m]) => m === 'CoreLoadTrackCode')
   expect(warmed).toHaveLength(1)
-  const [open] = (session.views[0] as unknown as LinearGenomeViewModel).tracks
+  const [open] = view.tracks
   expect(warmed[0]![0]).toBe(open!.rpcSessionId)
   expect(warmed[0]![2]).toEqual({
     adapterTypes: ['Gff3TabixAdapter'],
     rpcMethods: ['RenderFeatureData'],
   })
+  // a view measured as it opens is about to fetch, which boots the workers
+  call.mockClear()
+  openView().setWidth(800)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(call).not.toHaveBeenCalled()
 })

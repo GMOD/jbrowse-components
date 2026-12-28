@@ -268,9 +268,10 @@ export function setupInitAutorun(self: LinearGenomeViewModel) {
 }
 
 export function doAfterAttach(self: LinearGenomeViewModel) {
-  // past the synchronous session load, which drops the tracks it cannot build
+  // past the synchronous session load, which drops the tracks it cannot build;
+  // a view measured by then is already fetching, which boots the workers
   queueMicrotask(() => {
-    if (isAlive(self) && !self.minimized) {
+    if (isAlive(self) && !self.minimized && self.volatileWidth === undefined) {
       warmOpenTracksGeneric(self)
     }
   })

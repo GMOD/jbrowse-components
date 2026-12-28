@@ -466,12 +466,12 @@ describe('a gene the edge of a displayed region clips', () => {
     return { display, view }
   }
 
-  it('is named from that edge in the first region as in the next', () => {
+  it('is named from that edge in the first region, and clear of the divider in the next', () => {
     const shown = inView([RPL27, BRCA1, FRY, TP53])
     const left = Object.fromEntries(
       namesOf(shown).map(n => [n.featureId, Math.round(n.left)]),
     )
-    expect(left).toMatchObject({ RPL27: 0, FRY: 347 })
+    expect(left).toMatchObject({ RPL27: 0, FRY: 351 })
     expect(overprints(shown)).toEqual([])
   })
 

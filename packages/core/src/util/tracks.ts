@@ -1725,23 +1725,23 @@ export function warmTrackDisplayGeneric(
  * Boot the workers of the tracks a view already holds, as a restored session's
  * does, and load the code their first requests run there, before the view has
  * a width to fetch at. Reads no track data, so a view that is never shown
- * downloads none and asks for no login.
+ * downloads none and asks for no login. The display types come off the
+ * snapshot, since reading a display builds it, and one built before the view
+ * has a width runs its autoruns against a view that throws.
  *
  * Not to be called while the view attaches: a track that cannot load throws
  * when first read, and the session load that drops such a track would drop
  * the view instead.
  */
 export function warmOpenTracksGeneric(self: {
-  tracks: readonly {
-    configuration: TrackConfigModel
-    minimized: boolean
-    displays: { type: string }[]
-  }[]
+  tracks: IStateTreeNode &
+    readonly { configuration: TrackConfigModel; minimized: boolean }[]
 }) {
   const { pluginManager } = getEnv(self)
   try {
-    for (const { configuration, minimized, displays } of self.tracks) {
-      const type = displays[0]?.type
+    const snapshots = getSnapshot<TrackSnapshot[]>(self.tracks)
+    for (const [i, { configuration, minimized }] of self.tracks.entries()) {
+      const type = snapshots[i]?.displays[0]?.type as string | undefined
       if (type && !minimized) {
         loadTrackCode(
           self,
