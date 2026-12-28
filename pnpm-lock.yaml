@@ -1916,8 +1916,8 @@ importers:
   plugins/spreadsheet-view:
     dependencies:
       '@gmod/bcf':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.1.1
+        version: 2.1.1
       '@gmod/vcf':
         specifier: ^7.5.0
         version: 7.5.0
@@ -2030,8 +2030,8 @@ importers:
   plugins/variants:
     dependencies:
       '@gmod/bcf':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.1.1
+        version: 2.1.1
       '@gmod/tabix':
         specifier: ^3.13.4
         version: 3.13.4
@@ -2433,8 +2433,8 @@ importers:
   products/jbrowse-img:
     dependencies:
       '@gmod/bcf':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.1.1
+        version: 2.1.1
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -4630,17 +4630,14 @@ packages:
   '@fontsource/roboto@5.3.1':
     resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
 
-  '@gmod/bam@10.3.4':
-    resolution: {integrity: sha512-A/zqWSsNdtt17LC5CY8Zs5OGD8XOOp0kXiESBygTZ1rftO9bKpoVcV7gYF3/ycwzngDVFJ0g6NJbUG/1M0zbvQ==}
-
   '@gmod/bam@11.0.0':
     resolution: {integrity: sha512-JSEPJyVaph0iEzPGNs4KpcDY/8WoZYGWmgYUYUJ0jTQrlpw+sIyCVKgKuXJh/xmPJCyU36RZ9lqQ7f4f2dlMmw==}
 
   '@gmod/bbi@12.4.0':
     resolution: {integrity: sha512-5JHVrg9wM8oyze8OJhHiC45aIv1wj2514aIJPn6Xo7/z1SKsrNFHbE/sR1c9Qk/KlcsBVNTd6gHpwPVxp8vF6A==}
 
-  '@gmod/bcf@2.1.0':
-    resolution: {integrity: sha512-WVgGVGa+/nCsJUv50eRHcFnJt9Dmkd3QEjdlHahCspiJ6rIHuolrkdZKggOEheFECSX4qYorVYhYhRk/Gq0rPg==}
+  '@gmod/bcf@2.1.1':
+    resolution: {integrity: sha512-GjxVMmQFLikTCDPwYZHflkOsmOQ/A621Hhsovv4muqJLXhLVoSdZFvjF4Gyr5lp2bR21zkbiUEc/hkAHgHSSUQ==}
 
   '@gmod/bed@3.0.0':
     resolution: {integrity: sha512-yo/w4tdCVpCPxW8IIyUqjpjKp2qUdH115ClEV0D8dbm1abUf+UDAnf72znLLBvU5GFNQnWKp28/cld9ioOaGzw==}
@@ -12736,13 +12733,6 @@ snapshots:
 
   '@fontsource/roboto@5.3.1': {}
 
-  '@gmod/bam@10.3.4':
-    dependencies:
-      '@gmod/bgzf-filehandle': 6.8.6
-      '@gmod/shared-read-cache': 2.1.1
-      '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.7.4
-
   '@gmod/bam@11.0.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.7
@@ -12755,10 +12745,10 @@ snapshots:
       '@gmod/shared-read-cache': 2.1.1
       generic-filehandle2: 2.7.4
 
-  '@gmod/bcf@2.1.0':
+  '@gmod/bcf@2.1.1':
     dependencies:
-      '@gmod/bam': 10.3.4
-      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/bam': 11.0.0
+      '@gmod/bgzf-filehandle': 6.8.7
       '@gmod/shared-read-cache': 2.1.1
       '@gmod/vcf': 7.5.0
       generic-filehandle2: 2.7.4
