@@ -37,7 +37,7 @@
   },
   "pangenome/bovine_whole_chromosome": {
     "loaded": "latest",
-    "version": "14.2.0"
+    "version": "16.3.0"
   },
   "pangenome/graph_context_hop1": {
     "loaded": "latest",

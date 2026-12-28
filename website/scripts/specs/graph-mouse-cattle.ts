@@ -178,6 +178,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
       ),
     ],
   },
+  // The curve finds BoLA on the whole chromosome, where no assembly has a change
+  // large enough for the graph to draw; the graph is of the curve's peak.
   {
     mode: 'url',
     name: 'pangenome/bovine_whole_chromosome',
@@ -188,20 +190,24 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           id: 'bovine-chr23-lgv',
           assembly: 'bosTau9',
           loc: 'chr23',
-          tracks: [
-            'bosTau9_ncbiRefSeq_ucsc',
-            'bovine_bubble_score',
-            // Past the adapter's aboveBpPerPx, the graph display cuts the
-            // coarse tier; the feature display reads only the fine pair.
-            graphTrack('bovine_minigraph_walks', { height: 380 }),
-          ],
+          tracks: [{ trackId: 'bovine_bubble_score', height: 130 }],
+        },
+        {
+          type: 'LinearGenomeView',
+          id: 'bovine-chr23-bola-lgv',
+          assembly: 'bosTau9',
+          loc: 'chr23:25,500,000-27,000,000',
+          // Drawn from the events file: this wide, the graph display goes to
+          // the coarse tier only where it can't fold the assemblies' paths,
+          // which `graphCutDrawn('fine')` waits past.
+          tracks: [graphTrack('bovine_minigraph_walks', { height: 420 })],
         },
       ],
     }),
-    readySelector: graphCutDrawn('coarse'),
+    readySelector: graphCutDrawn('fine'),
     readyTimeout: 300000,
     viewportWidth: 1400,
-    viewportHeight: 880,
+    viewportHeight: 930,
     annotations: [
       {
         type: 'text',
@@ -209,12 +215,13 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         anchor: {
+          view: 0,
           trackId: 'bovine_bubble_score',
           loc: 'chr23:25,900,000',
           score: 203,
         },
         dx: -100,
-        dy: -10,
+        dy: 20,
       },
     ],
   },

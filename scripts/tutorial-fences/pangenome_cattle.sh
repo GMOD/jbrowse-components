@@ -133,6 +133,7 @@ check_graph() {
   paths | gzip >walks.gfa.gz
   run_fence 'gfa-to-tabix walks.gfa.gz --walks'
   haplotypes bovine-arsucd12-minigraph.bosTau9.walks.gz ANG,SIM
+  routes bovine-arsucd12-minigraph.bosTau9.walks.gz.events.gz ANG,SIM
   run_fence 'gfatools bubble -'
   [ "$(tabix bovine-arsucd12-minigraph.bubbles.bed.gz 'bosTau9#0#chr6' | wc -l)" = "$(gfatools bubble graph.rgfa | wc -l)" ]
   run_fence 'gfa-to-tabix fold bovine-arsucd12-minigraph.rgfa.gz'

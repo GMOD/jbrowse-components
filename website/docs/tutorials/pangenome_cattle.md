@@ -63,7 +63,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html), to
   [phase the panel](#phase-the-panels-haplotypes-around-polled)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.4.1+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ```bash
 # Debian/Ubuntu
@@ -72,11 +72,11 @@ sudo apt install tabix minimap2 samtools bcftools pigz
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
   samtools liftoff agc bcftools beagle pigz
 # any platform
-# gfa-to-tabix 6.4.1 or later
+# gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.4.1+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ## The data
 
@@ -96,36 +96,40 @@ The build scripts start from:
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                   | File                                                                                                                                                          |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Each assembly's walk through the graph, filed by its place on bosTau9                        | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)                           |
-| The bubble index, where assemblies' paths split and rejoin                                   | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                               |
-| The overview used for whole chromosomes, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz) |
-| The deconstructed callset, a genotype column for each assembly but the reference             | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                               |
-| The callset's sample table, each assembly's breed and lineage                                | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                                     |
-| Each locus's assemblies, each aligned to the next                                            | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                                     |
-| Each assembly's genes at the three loci, placed by Liftoff                                   | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                                  |
-| OMIA's causal variants, with both POLLED alleles                                             | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                                        |
-| The POLLED panel's phased haplotypes at the chip's markers                                   | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz)                                               |
-| The same haplotypes at every SNP                                                             | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz)                                                   |
-| The haplotypes' samples table: allele, animal, breed and horns                               | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv)                                                 |
-| The Holstein-Friesian trio's reads at POLLED                                                 | [HF964.bam](https://jbrowse.org/demos/cattle/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                                                            |
+| What it is                                                                                        | File                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Each assembly's walk through the graph, filed by its place on bosTau9                             | [bovine-arsucd12-minigraph.bosTau9.walks.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz)                                 |
+| Each assembly's walk without its changes under 1,000 bp, for wide views                           | [bovine-arsucd12-minigraph.bosTau9.walks.gz.paths.events.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz.paths.events.gz) |
+| The bubble index, where assemblies' paths split and rejoin                                        | [bovine-arsucd12-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bubbles.bed.gz)                                     |
+| The overview a tube map uses when zoomed out, with variants under 10 kb folded into the reference | [bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000.graph.bed.gz)       |
+| The deconstructed callset, a genotype column for each assembly but the reference                  | [bovine-arsucd12-minigraph.vcf.gz](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.vcf.gz)                                                     |
+| The callset's sample table, each assembly's breed and lineage                                     | [bovine-arsucd12-minigraph.samples.tsv](https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.samples.tsv)                                           |
+| Each locus's assemblies, each aligned to the next                                                 | [bovine_lanes.kit.paf](https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf), and `hspa1a` and `tas2r46` beside it                                           |
+| Each assembly's genes at the three loci, placed by Liftoff                                        | [ANG.gff3.gz](https://jbrowse.org/demos/bovine_lanes/genes/ANG.gff3.gz), and the other assemblies' beside it                                                        |
+| OMIA's causal variants, with both POLLED alleles                                                  | [omia-variants.gff3](https://jbrowse.org/pangenome/bovine-arsucd12/omia-variants.gff3)                                                                              |
+| The POLLED panel's phased haplotypes at the chip's markers                                        | [bovine_polled_haplotypes.snp50.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.snp50.vcf.gz)                                                     |
+| The same haplotypes at every SNP                                                                  | [bovine_polled_haplotypes.wgs.vcf.gz](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.wgs.vcf.gz)                                                         |
+| The haplotypes' samples table: allele, animal, breed and horns                                    | [bovine_polled_haplotypes.samples.tsv](https://jbrowse.org/demos/cattle/bovine_polled_haplotypes.samples.tsv)                                                       |
+| The Holstein-Friesian trio's reads at POLLED                                                      | [HF964.bam](https://jbrowse.org/demos/cattle/HF964.bam), and `HF963.bam` and `HF962.bam` beside it                                                                  |
 
 </details>
 
-## Open chr23 with small variants folded {#overview-of-chr23-with-one-node-per-variant-region}
+## Find where the assemblies differ most on chr23 {#overview-of-chr23-with-one-node-per-variant-region}
 
-Zoomed out to a whole chromosome, the graph track folds every variant under 10
-kb into the reference. It draws some of the larger ones, bigger than scale so
-that they can be seen.
+Zoomed out, the graph track draws each assembly's route without its smaller
+changes, and the key says how small. Over a whole chromosome that hides changes
+under about 500 kb. No assembly has a larger one on chr23, so the graph is a
+plain bar there, and a curve shows where to zoom in.
 
 - Open
   [chr23 on the portal page](https://genomes.jbrowse.org/pangenomes/bovine/?region=chr23)
   and press **Open in JBrowse**. It opens at `chr23:1-52,498,615`.
 - Turn on **Bovine super-pangenome: variability (segments per bubble)** in the
   track selector, a curve of where the assemblies differ most.
+- Enter `chr23:25,500,000-27,000,000` in the location box, at the curve's
+  highest peak. The graph now draws changes of about 16 kb or more.
 
-<Figure caption="Chromosome 23 in the graph, below its RefSeq genes. An arch skips sequence the reference has, and a dark bar is sequence it lacks. The segments-per-bubble curve is highest at BoLA, the cattle MHC." src="/img/pangenome/bovine_whole_chromosome.png" />
+<Figure caption="Top: segments per bubble along chromosome 23, highest at BoLA, the cattle MHC. Bottom: 1.5 Mb of BoLA in the graph. An arch over the bar skips sequence the reference has, and a dark line under it is sequence the reference lacks." src="/img/pangenome/bovine_whole_chromosome.png" />
 
 ## Open HSPA1A with the assemblies as lanes
 
@@ -477,13 +481,17 @@ then the graph track. In its adapter:
   the graph. For a file beside `config.json`, replace it with
   `"walksLocation": { "uri": "bovine-arsucd12-minigraph.bosTau9.walks.gz" }` and
   `"walksIndex": { "uri": "bovine-arsucd12-minigraph.bosTau9.walks.gz.idx" }`
+- `eventsLocation` names a file made [from the walk file](#make-the-walk-file):
+  each assembly's route without its changes under 1,000 bp. The track draws a
+  view wider than 5 Mb from it, up to a whole chromosome. Yours is
+  `bovine-arsucd12-minigraph.bosTau9.walks.gz.events.gz`
 - `coarse` is the prefix of the
-  [overview folded at 10 kb](#make-the-bubbles-and-the-coarse-tier), drawn when
-  zoomed out to a whole chromosome
+  [overview folded at 10 kb](#make-the-bubbles-and-the-coarse-tier), which a
+  drawing with no routes in it, such as a tube map, takes when zoomed out
 - `assemblyNameToPanSN` maps the assembly to the walk file's reference names,
   such as `bosTau9#0#chr23`
 
-The URLs are our hosted copy. For your own build, swap both prefixes.
+The URLs are our hosted copy. For your own build, swap all three.
 
 ```json addassembly genome=bosTau9
 {
@@ -505,6 +513,9 @@ The URLs are our hosted copy. For your own build, swap both prefixes.
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9",
+    "eventsLocation": {
+      "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.bosTau9.walks.gz.paths.events.gz"
+    },
     "coarse": {
       "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000",
       "format": 2,
@@ -775,6 +786,9 @@ Then:
 # --walks: write bovine-arsucd12-minigraph.bosTau9.walks.gz and its index, in
 #   bosTau9's coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs bosTau9 -o bovine-arsucd12-minigraph
+# events: write bovine-arsucd12-minigraph.bosTau9.walks.gz.events.gz and its index, each
+#   assembly's route without its changes under 1,000 bp, for wide views
+gfa-to-tabix events bovine-arsucd12-minigraph.bosTau9.walks.gz
 ```
 
 ### Make the bubbles and the coarse tier

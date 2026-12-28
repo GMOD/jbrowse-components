@@ -121,16 +121,17 @@ Each step reads hosted files or files in the JBrowse repository:
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                 | File                                                                                                                                                |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                           |
-| The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                                   |
-| Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.parted.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz) |
-| Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)                     |
-| One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                                 |
-| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                                          |
-| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_100000.bw](https://jbrowse.org/demos/tomato/pi_ratio_100000.bw)                                                                           |
-| Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                                             |
+| What it is                                                                 | File                                                                                                                                                                                |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                                                           |
+| The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                                                                   |
+| Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.parted.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz)                                 |
+| Each assembly's walk without its changes under 1,000 bp, for wide views    | [tomato-microtom-minigraph.parted.MicroTom.walks.gz.paths.events.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz.paths.events.gz) |
+| Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)                                                     |
+| One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                                                                 |
+| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                                                                          |
+| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_100000.bw](https://jbrowse.org/demos/tomato/pi_ratio_100000.bw)                                                                                                           |
+| Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                                                                             |
 
 </details>
 

@@ -81,15 +81,16 @@ files by URL.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                         | File                                                                                                                                      |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                           | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                                    |
-| Each strain's allele at every variant              | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                             |
-| Each strain's route through the graph              | [celegans-ce11-minigraph.parted.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz) |
-| ce11 and three strains, each aligned to the others | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                                            |
-| ce11's genes on each strain, such as DL238's       | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                       |
-| MY2693's Illumina reads around _plg-1_             | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                              |
-| MY2693's PacBio HiFi reads around _plg-1_          | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                      |
+| What it is                                                             | File                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                                               | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                                                                    |
+| Each strain's allele at every variant                                  | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                                             |
+| Each strain's route through the graph                                  | [celegans-ce11-minigraph.parted.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz)                                 |
+| Each strain's route without its changes under 1,000 bp, for wide views | [celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz) |
+| ce11 and three strains, each aligned to the others                     | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                                                                            |
+| ce11's genes on each strain, such as DL238's                           | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                                                       |
+| MY2693's Illumina reads around _plg-1_                                 | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                                              |
+| MY2693's PacBio HiFi reads around _plg-1_                              | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                                                      |
 
 </details>
 
