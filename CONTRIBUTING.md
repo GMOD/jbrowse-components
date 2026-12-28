@@ -3,6 +3,13 @@
 Welcome, we are happy to receive contributions to JBrowse 2. This short guide
 will help you get started.
 
+Ideally you use JBrowse yourself and are fixing or adding something you ran
+into, rather than opening a drive-by pull request, but we are open to
+contributions even if you don't use it.
+
+AI-assisted contributions are welcome too. Please describe clearly in the pull
+request how AI was used, what model was used, and how you tested the result.
+
 ## Quick Start
 
 ```bash
