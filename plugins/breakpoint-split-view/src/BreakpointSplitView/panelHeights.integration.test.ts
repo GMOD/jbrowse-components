@@ -3,6 +3,8 @@ import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
+import { tracksOf } from '../../../linear-genome-view/src/LinearGenomeView/rExport/exportLinearView.ts'
+
 import type { BreakpointViewModel } from './model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
@@ -20,7 +22,7 @@ interface PileupDisplay {
 
 const ROW = { assembly: 'volvox', loc: 'ctgA:1-1000' }
 
-function sessionWithReads() {
+function sessionWithReads(height?: number) {
   const session = createTestSession()
   session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 10_000 }))
   session.addTrackConf({
@@ -29,6 +31,15 @@ function sessionWithReads() {
     name: 'reads',
     assemblyNames: ['volvox'],
     adapter: { type: 'BamAdapter', uri: 'https://example.com/reads.bam' },
+    ...(height && {
+      displays: [
+        {
+          type: 'LinearAlignmentsDisplay',
+          displayId: 'reads-LinearAlignmentsDisplay',
+          height,
+        },
+      ],
+    }),
   })
   return session
 }
@@ -88,6 +99,33 @@ test('a height applied to a panel is its own, and null returns it to its default
   expect(upper!.height).toBe(140)
   upper!.applyDisplaySettings({ height: null })
   expect(panels.map(p => p.height)).toEqual([250, 250])
+})
+
+test('null on a panel holding a height leaves the height the track states', async () => {
+  const { panels } = await openPanels(sessionWithReads(300))
+  panels[0]!.setHeight(140)
+  expect(panels.map(p => p.height)).toEqual([140, 300])
+  panels[0]!.applyDisplaySettings({ height: null })
+  expect(panels.map(p => p.height)).toEqual([300, 300])
+})
+
+test('a panel height is ignored outside a split view, where a drag goes to the track', async () => {
+  const session = sessionWithReads()
+  const lgv = await session.launchView('LinearGenomeView', ROW)
+  await lgv.launchTrack('reads', { settings: { panelHeight: 140 } })
+  const display = lgv.tracks[0]!.displays[0] as unknown as PileupDisplay
+  expect(display.height).toBe(250)
+  display.resizeHeight(50)
+  expect(display.height).toBe(300)
+})
+
+test('the R export of a dragged panel states its height', async () => {
+  const { view, panels } = await openPanels(sessionWithReads())
+  panels[0]!.setHeight(140)
+  const [upper, lower] = view.views.map(row => tracksOf(row)[0]!)
+  expect(upper).toMatchObject({ height: 140, display: { height: 140 } })
+  expect(lower!.height).toBeUndefined()
+  expect(lower!.display).not.toHaveProperty('height')
 })
 
 test('hiding the pileup gives its room back in every panel nobody sized', async () => {

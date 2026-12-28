@@ -256,7 +256,7 @@ export function modelFactory(
        */
       get height() {
         return (
-          self.panelHeight ?? getConf(self, 'height') ?? this.computedHeight
+          self.heldPanelHeight ?? getConf(self, 'height') ?? this.computedHeight
         )
       },
       /**

@@ -59,7 +59,13 @@ export function recordsDrawnAlone(display: object) {
     : undefined
 }
 
-function tracksOf(view: LinearGenomeViewModel) {
+// `TrackHeightMixin.heldPanelHeight`, which a split view panel's config lacks
+function panelHeightOf(display: object) {
+  const held = 'heldPanelHeight' in display && display.heldPanelHeight
+  return typeof held === 'number' ? held : undefined
+}
+
+export function tracksOf(view: LinearGenomeViewModel) {
   const session = getSession(view)
   const tracks: RExportTrack[] = []
   for (const track of [...view.pinnedTracks, ...view.unpinnedTracks]) {
@@ -70,14 +76,18 @@ function tracksOf(view: LinearGenomeViewModel) {
       ) as Record<string, unknown>
       const { heightMode, height } = fullConfSnapshot(display.configuration)
       const records = recordsDrawnAlone(display)
+      const panelHeight = panelHeightOf(display)
       tracks.push({
         trackId: track.configuration.trackId,
         trackName: svgTrackName(track, session),
         displayType: display.type,
         adapter: readConfObject(track.configuration, 'adapter'),
-        display: written,
+        display:
+          panelHeight === undefined
+            ? written
+            : { ...written, height: panelHeight },
         heightMode: records?.fits ? 'fit' : heightMode,
-        height: records ? records.height : height,
+        height: records ? records.height : (panelHeight ?? height),
         recordsOnly: records !== undefined,
       })
     }

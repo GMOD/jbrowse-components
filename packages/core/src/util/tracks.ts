@@ -1734,24 +1734,25 @@ export function warmTrackDisplayGeneric(
  * the view instead.
  */
 export function warmOpenTracksGeneric(self: {
-  tracks: IStateTreeNode &
-    readonly { configuration: TrackConfigModel; minimized: boolean }[]
+  tracks: readonly (IStateTreeNode & {
+    configuration: TrackConfigModel
+    minimized: boolean
+  })[]
 }) {
   const { pluginManager } = getEnv(self)
-  try {
-    const snapshots = getSnapshot<TrackSnapshot[]>(self.tracks)
-    for (const [i, { configuration, minimized }] of self.tracks.entries()) {
-      const type = snapshots[i]?.displays[0]?.type as string | undefined
-      if (type && !minimized) {
+  for (const track of self.tracks) {
+    try {
+      const type = getSnapshot<TrackSnapshot>(track).displays[0]?.type
+      if (typeof type === 'string' && !track.minimized) {
         loadTrackCode(
           self,
-          configuration,
+          track.configuration,
           pluginManager.resolveDisplayTypeRecord(type)?.rpcMethods ?? [],
         )
       }
+    } catch {
+      // a track that cannot load reports what is wrong with it
     }
-  } catch {
-    // a track that cannot load reports what is wrong with it
   }
 }
 

@@ -72,6 +72,16 @@ export default function TrackHeightMixin() {
     .views(self => ({
       /**
        * #getter
+       * The `panelHeight` in force: none outside a breakpoint split view, where
+       * a height written goes to the slot.
+       */
+      get heldPanelHeight(): number | undefined {
+        return self.panelHeight !== undefined && inJunctionReadingView(self)
+          ? self.panelHeight
+          : undefined
+      },
+      /**
+       * #getter
        * The height the `height` slot asks for, which a drag or a session sets.
        */
       get configuredHeight(): number {
@@ -85,7 +95,7 @@ export default function TrackHeightMixin() {
        * it, else its panel's, else the slot's.
        */
       get allottedHeight(): number {
-        return self.hostHeight ?? self.panelHeight ?? self.configuredHeight
+        return self.hostHeight ?? self.heldPanelHeight ?? self.configuredHeight
       },
     }))
     .views(self => ({
@@ -189,7 +199,8 @@ export default function TrackHeightMixin() {
         /**
          * #action
          * `BaseDisplay`'s, with `height` going to the panel in a breakpoint
-         * split view, and `null` clearing it.
+         * split view. `null` clears the panel's where it holds one, else the
+         * slot.
          */
         applyDisplaySettings(
           settings: Record<string, unknown>,
@@ -198,13 +209,13 @@ export default function TrackHeightMixin() {
           const { height, ...rest } = settings
           if (typeof height === 'number' && inJunctionReadingView(self)) {
             self.setHeight(height)
-            const report = superApply(rest, options)
-            return { ...report, applied: ['height', ...report.applied] }
-          }
-          if (height === null) {
+          } else if (height === null && self.heldPanelHeight !== undefined) {
             self.setPanelHeight(undefined)
+          } else {
+            return superApply(settings, options)
           }
-          return superApply(settings, options)
+          const report = superApply(rest, options)
+          return { ...report, applied: ['height', ...report.applied] }
         },
       }
     })
