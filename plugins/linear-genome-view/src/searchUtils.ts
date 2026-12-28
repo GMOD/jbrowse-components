@@ -290,7 +290,7 @@ export function notifySearchFailure(session: NotificationSink, e: unknown) {
 const latestRequest = new WeakMap<object, number>()
 
 export async function handleSelectedRegion({
-  input,
+  input: typed,
   model,
   assemblyName,
   grow,
@@ -302,6 +302,7 @@ export async function handleSelectedRegion({
   grow?: number
   showHitTrack?: boolean
 }) {
+  const input = typed.trim()
   const { assemblyManager, textSearchManager } = getSession(model)
   model.closeSearchPicker()
   const request = (latestRequest.get(model) ?? 0) + 1

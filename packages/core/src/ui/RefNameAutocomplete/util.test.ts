@@ -296,10 +296,11 @@ describe('getOptions', () => {
   })
 
   // `HLA-A*` is also an alias here, of a sequence the assembly lacks
-  it('keeps the refNames a glob matches, which are what Enter opens', () => {
-    expect(labels('HLA-A*')).toEqual([
+  it('lists the refNames a glob matches, which Enter opens, before the hits', () => {
+    expect(labels('HLA-A*', [opt('HLA-A*01'), opt('hit')])).toEqual([
       'Show all 2 regions matching HLA-A*',
       ...names,
+      'hit',
     ])
   })
 

@@ -83,6 +83,12 @@ test('a name holding a * that matches no refName is searched', async () => {
   expect(view.displayedRegions[0]!.refName).toBe('ctgB')
 })
 
+test('a padded glob opens the regions it matches', async () => {
+  const { view, go } = await setup()
+  expect(await go(' ctg* ')).toBe(true)
+  expect(view.displayedRegions.map(r => r.refName)).toEqual(['ctgA', 'ctgB'])
+})
+
 test('a glob matching nothing is a name miss', async () => {
   const { go } = await setup()
   await expect(go('nope*')).rejects.toThrow(/No results found for "nope\*"/)

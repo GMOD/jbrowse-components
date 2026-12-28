@@ -1,5 +1,10 @@
 import BaseResult, { RefSequenceResult } from '../../TextSearch/BaseResults.ts'
-import { getBpDisplayStr, measureText, toLocale } from '../../util/index.ts'
+import {
+  dedupe,
+  getBpDisplayStr,
+  measureText,
+  toLocale,
+} from '../../util/index.ts'
 import {
   MAX_GLOB_REGIONS,
   literalRefName,
@@ -74,9 +79,7 @@ function selectAllOption(matches: string[], pattern: string): Option {
 }
 
 /**
- * The browse/pre-fetch fallback list, shown while a typed query is in flight and
- * when it comes back empty (typed queries otherwise resolve through
- * fetchResults).
+ * The refNames a query lists, every one of them for an empty query.
  *
  * A plain query ranks through `rankRefNames`, the reading the search results
  * use too, so the list shown while a search is in flight is the refName part of
@@ -112,7 +115,7 @@ export function getRefNameOptions(
     const others = matchRefNames(assembly, inputValue, MAX_OPTIONS).filter(
       refName => refName !== literal,
     )
-    return [literal, ...others].slice(0, MAX_OPTIONS + 1).map(toOption)
+    return [literal, ...others].map(toOption)
   }
   const matches = matchRefNames(assembly, inputValue, MAX_GLOB_REGIONS)
   const options = matches.slice(0, MAX_OPTIONS + 1).map(toOption)
@@ -123,18 +126,16 @@ export function getRefNameOptions(
 
 /**
  * The dropdown's rows. Search hits replace the refName list, except for text
- * holding a `*` that matches refNames, since those are what Enter opens.
+ * holding a `*`, where they follow the refNames that Enter opens.
  */
 export function getOptions(
   assembly: RefNameMatchSource | undefined,
   query: string,
   hits: Option[] = [],
 ) {
-  if (hits.length && !query.includes('*')) {
-    return hits
-  }
-  const refNames = getRefNameOptions(assembly, query)
-  return refNames.length ? refNames : hits
+  return hits.length && !query.includes('*')
+    ? hits
+    : dedupe([...getRefNameOptions(assembly, query), ...hits], getOptionLabel)
 }
 
 // group hits naming one thing into a single multi-result option (the picker

@@ -708,21 +708,6 @@ describe('RefNameAutocomplete', () => {
     expect(screen.queryByText('gene1')).toBeNull()
   })
 
-  it("keeps a glob's rows when the search also has hits", async () => {
-    const user = userEvent.setup()
-    const { session } = setupHaplotypes()
-    render(
-      <RefNameAutocomplete
-        session={session}
-        assemblyName="volvox"
-        fetchResults={async () => [new BaseResult({ label: 'gene1' })]}
-      />,
-    )
-    await user.type(getInput(), '*_hap1')
-    await new Promise(resolve => setTimeout(resolve, 200))
-    expect(screen.getByText('Show all 2 regions matching *_hap1')).toBeTruthy()
-  })
-
   it('bounds the browse list for a huge assembly instead of rendering every refname', async () => {
     const user = userEvent.setup()
     const { session } = setupManyChromosomes(500)
