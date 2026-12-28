@@ -79,7 +79,7 @@ const SearchBox = observer(function SearchBox({
 
   return (
     <RefNameAutocomplete
-      blurOnSelect
+      valueIsLocation
       onSelect={option => {
         void navigate(option)
       }}

@@ -89,6 +89,11 @@ test('a padded glob opens the regions it matches', async () => {
   expect(view.displayedRegions.map(r => r.refName)).toEqual(['ctgA', 'ctgB'])
 })
 
+test('only spaces go nowhere', async () => {
+  const { go } = await setup()
+  expect(await go('  ')).toBe(false)
+})
+
 test('a glob matching nothing is a name miss', async () => {
   const { go } = await setup()
   await expect(go('nope*')).rejects.toThrow(/No results found for "nope\*"/)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Autocomplete, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -33,7 +33,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   endAdornment,
   helperText,
   inputStyle,
-  blurOnSelect,
+  valueIsLocation = false,
 }: {
   session: AbstractSessionModel
   assemblyName?: string
@@ -55,15 +55,23 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   endAdornment?: ReactNode
   helperText?: string
   inputStyle?: CSSProperties
-  // for a box whose pick navigates: keeping focus would append the next thing
-  // typed to the new location
-  blurOnSelect?: boolean
+  // `value` is where a view is, not text to add to: it stays selected while the
+  // box has focus, so the next thing typed replaces it
+  valueIsLocation?: boolean
 }) {
   const { assemblyManager } = session
   const externalValue = value ?? ''
   // what the user has typed, undefined while the box shows `value`
   const [typed, setTyped] = useState<string>()
   const searchQuery = typed?.trim() ?? ''
+  const inputRef = useRef<HTMLInputElement>(null)
+  // `:focus` rather than document.activeElement, which stops at a shadow root
+  const isFocused = () => !!inputRef.current?.matches(':focus')
+  useEffect(() => {
+    if (valueIsLocation && typed === undefined && isFocused()) {
+      inputRef.current?.select()
+    }
+  }, [valueIsLocation, typed, externalValue])
   const debouncedSearch = useDebounce(searchQuery, 50)
   const assembly = assemblyName ? assemblyManager.get(assemblyName) : undefined
 
@@ -99,13 +107,13 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
       style={{ ...style, width }}
       value={externalValue}
       loading={isLoading}
-      blurOnSelect={blurOnSelect}
       inputValue={typed ?? externalValue}
       onInputChange={(_event, newInputValue, reason) => {
         if (reason === 'input') {
           setTyped(newInputValue)
           onChange?.(newInputValue)
-        } else {
+        } else if (reason !== 'reset' || !isFocused()) {
+          // a reset is `value` changing, which must not take text being typed
           setTyped(undefined)
         }
       }}
@@ -125,6 +133,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
       renderInput={({ slotProps: paramSlotProps, ...restParams }) => (
         <TextField
           {...restParams}
+          inputRef={inputRef}
           variant="outlined"
           size="small"
           // override global theme default (margin="dense") whose asymmetric

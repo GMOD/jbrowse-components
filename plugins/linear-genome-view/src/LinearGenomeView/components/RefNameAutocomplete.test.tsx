@@ -554,38 +554,6 @@ describe('RefNameAutocomplete', () => {
     expect(getInput().value).toBe('ctgB:1-200')
   })
 
-  it('clobbers typed text when external value changes (location bar behaviour)', async () => {
-    const user = userEvent.setup()
-    const { session } = setup()
-
-    const { rerender } = render(
-      <RefNameAutocomplete
-        session={session}
-        assemblyName="volvox"
-        value="ctgA:1-100"
-        fetchResults={async () => []}
-      />,
-    )
-
-    await user.click(getInput())
-    await user.clear(getInput())
-    await user.type(getInput(), 'gene1')
-    expect(getInput().value).toBe('gene1')
-
-    // The view navigated under the user (bookmark click, programmatic nav,
-    // …). The address bar should reflect where we actually are, not stale
-    // typed text.
-    rerender(
-      <RefNameAutocomplete
-        session={session}
-        assemblyName="volvox"
-        value="ctgB:1-200"
-        fetchResults={async () => []}
-      />,
-    )
-    expect(getInput().value).toBe('ctgB:1-200')
-  })
-
   it('lets the user fully empty the input mid-type without snapping back', async () => {
     const user = userEvent.setup()
     const { session } = setup()
@@ -677,7 +645,7 @@ describe('RefNameAutocomplete', () => {
     expect(screen.queryByText('gene1')).toBeNull()
   })
 
-  it('forgets the query when the view moves under it', async () => {
+  it('keeps text being typed when the view moves, and shows the location on blur', async () => {
     const user = userEvent.setup()
     const { session } = setupWithChromosome()
     let move = (_value: string) => {}
@@ -690,22 +658,20 @@ describe('RefNameAutocomplete', () => {
           session={session}
           assemblyName="volvox"
           value={value}
-          fetchResults={async () => [new BaseResult({ label: 'gene1' })]}
+          fetchResults={async () => []}
         />
       )
     }
     render(<Box />)
-    await user.click(getInput())
     await user.clear(getInput())
-    await user.type(getInput(), 'gene')
-    await waitFor(() => screen.getByText('gene1'), patience)
-
+    await user.type(getInput(), 'gen')
     act(() => {
       move('ctgA:1-50')
     })
+    await user.keyboard('e1')
+    expect(getInput().value).toBe('gene1')
+    await user.tab()
     expect(getInput().value).toBe('ctgA:1-50')
-    await waitFor(() => screen.getByText('ctgA'), patience)
-    expect(screen.queryByText('gene1')).toBeNull()
   })
 
   it('bounds the browse list for a huge assembly instead of rendering every refname', async () => {
@@ -789,12 +755,13 @@ describe('SearchBox adornment width', () => {
   })
 })
 
-it('SearchBox gives up focus once a search is entered', async () => {
+it('SearchBox replaces its location with what is typed after a search', async () => {
   const user = userEvent.setup()
   const { model } = setupWithChromosome()
   render(<SearchBox model={model} />)
   const input = screen.getByRole('combobox')
   await user.clear(input)
   await user.type(input, 'ctgA:1-50{Enter}')
-  expect(input).not.toHaveFocus()
+  await user.keyboard('gene')
+  expect(input).toHaveValue('gene')
 })

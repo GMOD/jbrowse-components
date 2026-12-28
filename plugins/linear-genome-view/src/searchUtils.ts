@@ -303,6 +303,9 @@ export async function handleSelectedRegion({
   showHitTrack?: boolean
 }) {
   const input = typed.trim()
+  if (!input) {
+    return false
+  }
   const { assemblyManager, textSearchManager } = getSession(model)
   model.closeSearchPicker()
   const request = (latestRequest.get(model) ?? 0) + 1
