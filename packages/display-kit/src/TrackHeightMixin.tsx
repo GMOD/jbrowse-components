@@ -11,8 +11,10 @@ import { autorun } from 'mobx'
 import { MIN_DISPLAY_HEIGHT } from './const.ts'
 import { inJunctionReadingView } from './foundationView.ts'
 
-import type { TrackHeightConfigModel } from './trackHeightConfigSchemaFields.ts'
-import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type {
+  TrackHeightConfigModel,
+  UnsetTrackHeightConfigModel,
+} from './trackHeightConfigSchemaFields.ts'
 import type { SettingsReport } from '@jbrowse/core/util/tracks'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -43,7 +45,9 @@ interface SettingsHost {
  * Undefined where the slot has no default and nothing states one.
  */
 export function statedHeight(
-  self: IStateTreeNode & { configuration: AnyConfigurationModel },
+  self: IStateTreeNode & {
+    configuration: TrackHeightConfigModel | UnsetTrackHeightConfigModel
+  },
 ): number | undefined {
   const base = inJunctionReadingView(self) ? baseDisplayConfig(self) : {}
   // a track holding its config inline has no base

@@ -50,3 +50,8 @@ export function trackHeightConfigSchemaFields({
 export type TrackHeightConfigModel = ConfigModelForFields<
   ReturnType<typeof trackHeightConfigSchemaFields>
 >
+
+/** The same of a display whose `height` has no default, so it sizes itself. */
+export type UnsetTrackHeightConfigModel = ConfigModelForFields<{
+  height: { type: 'maybeNumber'; defaultValue: undefined; description: string }
+}>
