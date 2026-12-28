@@ -23820,16 +23820,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
-        "needsPKCE": {
-          "description": "boolean to indicate if the endpoint needs a PKCE code.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "clientId": {
           "description": "id for the OAuth application.",
           "default": "",
@@ -23861,6 +23851,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "state": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "needsPKCE": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
@@ -31734,6 +31728,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "uri": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
+        "track": {
+          "description": "Launch key, resolved by the SpreadsheetView launcher on open."
+        },
         "baseUri": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
         },
@@ -31837,6 +31834,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           ]
         },
         "uri": {
+          "description": "Launch key, resolved by the SvInspectorView launcher on open."
+        },
+        "track": {
           "description": "Launch key, resolved by the SvInspectorView launcher on open."
         },
         "baseUri": {

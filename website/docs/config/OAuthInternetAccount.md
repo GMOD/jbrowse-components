@@ -13,8 +13,8 @@ the access token through the provider's authorization flow.
 ## Example usage
 
 Any OAuth 2.0 provider, with its endpoints supplied. Register the JBrowse
-page's URL as a redirect URI with the provider, and use `needsPKCE`, since a
-static app has nowhere to keep a client secret.
+page's URL as a redirect URI with the provider, as a public client: a static
+app has nowhere to keep a client secret, so JBrowse sends PKCE instead.
 
 ```js
 {
@@ -25,7 +25,6 @@ static app has nowhere to keep a client secret.
   clientId: 'your-client-id',
   authEndpoint: 'https://auth.myinstitution.org/oauth/authorize',
   tokenEndpoint: 'https://auth.myinstitution.org/oauth/token',
-  needsPKCE: true,
 }
 ```
 
@@ -44,7 +43,6 @@ Account slots are top-level fields of the account's entry in `internetAccounts`.
 | <span id="slot-tokentype">**tokenType**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>'Bearer'</code> | a custom name for a token to include in the header |
 | <span id="slot-authendpoint">**authEndpoint**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the authorization code endpoint of the internet account |
 | <span id="slot-tokenendpoint">**tokenEndpoint**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | the token endpoint of the internet account |
-| <span id="slot-needspkce">**needsPKCE**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | boolean to indicate if the endpoint needs a PKCE code |
 | <span id="slot-clientid">**clientId**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | id for the OAuth application |
 | <span id="slot-scopes">**scopes**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | optional scopes for the authorization call |
 | <span id="slot-responsetype">**responseType**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>'code'</code> | the type of response from the authorization endpoint. can be 'token' or 'code' |
@@ -62,3 +60,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `state` | ignored |
+| `needsPKCE` | ignored |

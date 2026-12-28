@@ -31,6 +31,7 @@ export default class SpreadsheetViewPlugin extends Plugin {
   install(pluginManager: PluginManager) {
     SpreadsheetViewF(pluginManager)
     LaunchSpreadsheetViewF(pluginManager)
+    SpreadsheetTrackMenuItemsF(pluginManager)
   }
 
   configure(pluginManager: PluginManager) {

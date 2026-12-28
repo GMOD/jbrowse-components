@@ -1183,6 +1183,7 @@ spreadsheet.sortAscending: boolean
 launch: any
 assembly: string or list of string
 uri: any
+track: any
 baseUri: any
 fileType: any
 filterText: any
@@ -1205,6 +1206,7 @@ circularView: CircularView
 launch: any
 assembly: string or list of string
 uri: any
+track: any
 baseUri: any
 fileType: any
 filterText: any
@@ -2327,11 +2329,10 @@ tokenType: string = "Bearer"
 domains: list of string
 authEndpoint: string
 tokenEndpoint: string
-needsPKCE: boolean = false
 clientId: string
 scopes: string
 responseType: string = "code"
-retired and ignored: state
+retired and ignored: state, needsPKCE
 ```
 
 ### ExternalTokenInternetAccount

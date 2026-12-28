@@ -229,7 +229,7 @@ a file, and fails on a key it does not know.
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
 | `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `validateWithHEAD` | dropped |
-| `OAuthInternetAccount` | `state` | dropped |
+| `OAuthInternetAccount` | `needsPKCE`, `state` | dropped |
 | `BreakpointSplitView` | `showHeader` (session) | `header.show` |
 | `CircularView` | `disableImportForm: true` (session) | `importForm.show: false` |
 |  | `hideTrackSelectorButton: true` (session) | `trackSelectorButton.show: false` |

@@ -14152,10 +14152,6 @@ export const configManifest: ConfigManifest = {
           "type": "string"
         },
         {
-          "name": "needsPKCE",
-          "type": "boolean"
-        },
-        {
           "name": "clientId",
           "type": "string"
         },
@@ -14169,10 +14165,12 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "state"
+        "state",
+        "needsPKCE"
       ],
       "droppedKeys": [
-        "state"
+        "state",
+        "needsPKCE"
       ]
     },
     "ExternalTokenInternetAccount": {
@@ -14486,6 +14484,7 @@ export const configManifest: ConfigManifest = {
         "filterText",
         "svEventFilter",
         "svTypeFilter",
+        "track",
         "uri"
       ],
       "respelled": {
@@ -14516,6 +14515,7 @@ export const configManifest: ConfigManifest = {
         "filterText",
         "svEventFilter",
         "svTypeFilter",
+        "track",
         "uri"
       ]
     },
