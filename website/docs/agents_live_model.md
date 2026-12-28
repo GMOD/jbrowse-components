@@ -273,8 +273,8 @@ The draft patches the plot: a setting left out stays, and `null` resets one.
   (`encoding`, `encoding.y`, a band), and a `null` member resets that member.
 - A string is the one-value form, the facet's field or the color's field, and an
   object spells the rest out: `facet: { field, sort }` orders the sections, and
-  `encoding.color: { field, scale: { domain, range } }` assigns the
-  `scale.range` colors to the `scale.domain` values in order.
+  `encoding.color: { field, scale: { domain, range } }` assigns the `range`
+  colors to the `domain` values in order.
 - A field is a feature attribute, a dotted path such as `INFO.SVTYPE`, or
   `strand`; an alignments track's facet field is a read dimension
   (`pairOrientation`, `mapq`, ...) or a tag (`tags.HP`).
