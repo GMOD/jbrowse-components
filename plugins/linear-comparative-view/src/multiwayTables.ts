@@ -108,6 +108,7 @@ import {
   laneBpAt,
   laneBpOfOpened,
   laneWindowRegion,
+  rowFramesOf,
   mergeContiguousRegions,
   rowAssembliesOf,
   tickIntervalFor,
@@ -143,7 +144,10 @@ import {
   readRowSpans,
   rowSpanViews,
 } from './MultiWaySyntenyDisplay/rowSpans.ts'
-import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
+import {
+  headerDeclaresHaplotypeLanes,
+  headerDrawsEveryContig,
+} from './MultiWaySyntenyDisplay/sourceShape.ts'
 import { getMate, getRecordName } from './syntenyMate.ts'
 
 import type {
@@ -655,17 +659,24 @@ function laneTables(
         segment(i, r.refName, r.start, r.end, span)
       })
     } else if (frame && l.sequence) {
-      const openings = frameOpenings(frame)
-      const lo = Math.max(
-        l.sequence.start,
-        Math.ceil(laneBpOfOpened(openings, frame.min)),
-      )
-      const hi = Math.min(
-        l.sequence.end,
-        Math.floor(laneBpOfOpened(openings, frame.max)),
-      )
-      for (const s of lineSegments(frame, lo, hi, width)) {
-        segment(i, frame.refName, s.start, s.end, s.px)
+      for (const { frame: f, sequence } of [
+        { frame, sequence: l.sequence },
+        ...(l.beside ?? []),
+      ]) {
+        const openings = frameOpenings(f)
+        const lo = Math.max(
+          sequence.start,
+          Math.ceil(laneBpOfOpened(openings, f.min)),
+        )
+        const hi = Math.min(
+          sequence.end,
+          Math.floor(laneBpOfOpened(openings, f.max)),
+        )
+        if (f === frame || hi > lo) {
+          for (const s of lineSegments(f, lo, hi, width)) {
+            segment(i, f.refName, s.start, s.end, s.px)
+          }
+        }
       }
     }
   })
@@ -1153,6 +1164,7 @@ export async function multiwayTables(
         assemblyNames: rows,
         anchorRow,
         vsAnchor: readsCopies(field),
+        everyContig: headerDrawsEveryContig(host.adapterHeader),
         previous: new Map(),
         frozen,
         pins: pinsInForce,
@@ -1165,10 +1177,8 @@ export async function multiwayTables(
       return [
         name,
         decision &&
-          laneFrameOn(
-            stage,
-            decision,
-            openingsOf(name, decision.refName, decision.flipped),
+          laneFrameOn(stage, decision, d =>
+            openingsOf(name, d.refName, d.flipped),
           ),
       ]
     }),
@@ -1180,7 +1190,12 @@ export async function multiwayTables(
     const region = frame && laneWindowRegion(frame)
     if (region) {
       windows.set(name, {
-        regions: [{ assemblyName: laneGenome(name), ...region }],
+        regions: [
+          region,
+          ...rowFramesOf(frame)
+            .slice(1)
+            .flatMap(f => laneWindowRegion(f) ?? []),
+        ].map(r => ({ assemblyName: laneGenome(name), ...r })),
       })
     }
   }

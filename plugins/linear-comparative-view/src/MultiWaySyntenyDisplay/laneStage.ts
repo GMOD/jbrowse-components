@@ -23,6 +23,7 @@ import type {
   LaneOpening,
   MultiWayGroup,
   PlacedGroup,
+  RowFrame,
   Span,
 } from './layoutMultiWay.ts'
 
@@ -200,7 +201,13 @@ export function decideLanesOn(
     ...opts
   }: Pick<
     DecideLaneFramesOpts,
-    'assemblyNames' | 'previous' | 'frozen' | 'pins' | 'openingsOf' | 'vsAnchor'
+    | 'assemblyNames'
+    | 'previous'
+    | 'frozen'
+    | 'pins'
+    | 'openingsOf'
+    | 'vsAnchor'
+    | 'everyContig'
   > & { groups: MultiWayGroup[]; anchorRow?: number },
 ) {
   const { layout, originPx, width, anchorReversed } = stage
@@ -230,19 +237,25 @@ export function decideLanesOn(
 export function laneFrameOn(
   stage: AnchorStage,
   decision: LaneDecision,
-  openings: readonly LaneOpening[],
-) {
+  openingsOf: (decision: LaneDecision) => readonly LaneOpening[],
+): RowFrame | undefined {
   const pivot = stagePx(stage, decision.pivotAnchor)
+  const beside = decision.beside?.flatMap(
+    d => laneFrameOn(stage, d, openingsOf) ?? [],
+  )
   return pivot === undefined
     ? undefined
-    : frameFromDecision(
-        decision,
-        pivot,
-        stage.width * stage.layout.bpPerPx,
-        stage.width,
-        stage.anchorReversed,
-        openings,
-      )
+    : {
+        ...frameFromDecision(
+          decision,
+          pivot,
+          stage.width * stage.layout.bpPerPx,
+          stage.width,
+          stage.anchorReversed,
+          openingsOf(decision),
+        ),
+        ...(beside?.length ? { beside } : {}),
+      }
 }
 
 /**

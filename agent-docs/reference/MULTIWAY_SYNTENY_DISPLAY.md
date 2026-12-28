@@ -19,11 +19,25 @@ alignment empties one lane.
   every lane against the anchor, and copy lanes always are (`rowsVsAnchor`).
 - Composing a lane pair through the anchor was built and removed. It draws what
   no source states, and through GRCh38 it loses 32,767 of 182,945 bp at C4 and
-  74,291 of 231,857 at KIR.
+  74,291 of 231,857 at KIR. The graph plugin's walk lanes do join two lanes so,
+  in their own coarse tier alone (2,000 bp per pixel and up), where that lost 0.1
+  to 2.9% of the ribbon in six windows.
 - Two lanes join a group's placements only where one source row states the pair
   (`statedTogether`), or a table folded by anchor gene joins every placement.
 - Code that treats a lane as an assembly reads `laneGenome`. A lane may be a
   contig or a piece of a genome (`rows.field`).
+- A source whose lanes are haplotypes can set `lanesDrawEveryContig` in its
+  header. A genome lane then draws, beside the contig it chooses, each other one
+  its row has room for (`withContigsBeside`): past the end of those drawn, or in
+  a hole of one. Each has a frame of its own at the lane's rung
+  (`LaneDecision.beside`, `RowFrame.beside`), lined up as a lane is, and draws no
+  further than its pieces on a side where another lies (`within`). A contig that
+  would share over a tenth of its px with one drawn is tried the other way round,
+  and else named after `also on`: it repeats what the lane has. HPRC's HG01109#1
+  has chr1 in three contigs, and four of the eight haplotypes on the hosted track
+  were blank past the centromere. A lane per piece (`rows.field` `piece`) took 16
+  rows for those eight, holds every gutter against the anchor, and drew HG02055#1
+  at half the scale to hold its two far pieces.
 - A hole opens where two pieces of a lane lie closer together than the anchor
   they align to, so each draws under its own. Two records meeting where the
   stretch went elsewhere in the lane are a breakpoint and open nothing. Gene and

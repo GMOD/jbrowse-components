@@ -4,6 +4,7 @@ import { computeLabelLeftPx, keepFeatureLabel } from '@jbrowse/plugin-features'
 import { readSpansOf } from './laneRead.ts'
 
 import type { LaneGene } from './geneGlyph.ts'
+import type { LaneRead } from './laneRead.ts'
 import type { Lane } from './laneStack.ts'
 import type { Span } from './layoutMultiWay.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -36,7 +37,8 @@ interface Candidate extends PlacedLaneLabel {
   maxLeft: number
 }
 
-type LabelledLane = Pick<Lane, 'assemblyName' | 'glyphTop' | 'spansOf' | 'read'>
+type LabelledLane = LaneRead &
+  Pick<Lane, 'assemblyName' | 'glyphTop' | 'spansOf'>
 
 export interface NamedSpan {
   id: string

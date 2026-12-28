@@ -31,6 +31,20 @@ export function headerDeclaresHaplotypeLanes(header: unknown) {
 }
 
 /**
+ * A header's `lanesDrawEveryContig`: a source whose lanes are haplotypes in
+ * contigs that are pieces of one sequence, so a lane draws each of them its row
+ * has room for, and not only the one holding most of the window
+ */
+export function headerDrawsEveryContig(header: unknown) {
+  return (
+    typeof header === 'object' &&
+    header !== null &&
+    'lanesDrawEveryContig' in header &&
+    header.lanesDrawEveryContig === true
+  )
+}
+
+/**
  * Whether each gutter reads its far lane against the anchor: a source that
  * names an anchor and answers no lane pairs states each lane against it
  * alone, as does one whose header sets `lanesReadAgainstAnchor`, and so does

@@ -42,11 +42,12 @@ import {
   isGeneRow,
 } from './geneGlyph.ts'
 import { readSpansOf, withinRead } from './laneRead.ts'
-import { STRAND_GAP_PX, laneClip } from './laneStack.ts'
+import { STRAND_GAP_PX, laneReachPx } from './laneStack.ts'
 import {
   frameOpenings,
   frameTickXs,
   groupSpansLanes,
+  rowFramesOf,
 } from './layoutMultiWay.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
 import { isWithoutRibbonRecord } from './repeatNotice.ts'
@@ -118,9 +119,11 @@ function lines(...parts: (string | undefined)[]) {
 }
 
 function holesOn(lane: Lane, refName: string) {
-  return lane.frame && lane.canon(lane.frame.refName) === lane.canon(refName)
-    ? frameOpenings(lane.frame).map(o => o.at)
-    : []
+  const name = lane.canon(refName)
+  const frame = rowFramesOf(lane.frame).find(
+    f => lane.canon(f.refName) === name,
+  )
+  return frame ? frameOpenings(frame).map(o => o.at) : []
 }
 
 /**
@@ -1148,7 +1151,9 @@ export function buildTickGeometry({
     const ticks = new RibbonBuilder()
     for (const x of onBaseline(
       lane,
-      frameTickXs(lane.frame, tickIntervalBp, width),
+      rowFramesOf(lane.frame).flatMap(frame =>
+        frameTickXs(frame, tickIntervalBp, width),
+      ),
     )) {
       ticks.add([x, x], [x, x], ink)
     }
@@ -1590,12 +1595,13 @@ export function drawnGenesOf(
   glyphHeight: number,
   width: number,
 ) {
-  const reach = laneClip(lane.frame, width)
+  const reach = laneReachPx(lane.frame, width)
   const placed: DrawnGene[] = []
   for (const gene of genes) {
     const transcript = gene.drawn
     const read = withinRead(
       lane,
+      gene.feature.get('refName'),
       transcript.get('start'),
       transcript.get('end'),
     )

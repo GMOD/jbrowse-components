@@ -49,6 +49,10 @@ when the view comes to rest.
   of whole genomes names inversions alone. Lanes read from a graph have no chip.
 - **SyRI calls:** an inversion with a SyRI tag reads `inverted translocation`
   (`INVTR`) or `inverted duplication` (`INVDP`).
+- **Several contigs:** where a track's lanes are haplotypes read from a graph, a
+  haplotype whose chromosome is in pieces has them side by side on its row, and
+  the header lists them. One that lies in a hole of another holds what that one
+  skips there.
 - **`also on`** names other chromosomes the window aligns to. Click it to draw a
   lane for each. **`also at`** names a second stretch of the same chromosome, a
   window or more away.

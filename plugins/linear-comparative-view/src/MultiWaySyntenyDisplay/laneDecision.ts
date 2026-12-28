@@ -1,3 +1,4 @@
+import { mergeIntervals } from '@jbrowse/core/util'
 import { compareStructural } from 'mobx'
 
 import {
@@ -13,10 +14,11 @@ import {
   voteEvidence,
 } from '../syntenyHysteresis.ts'
 import { isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
-import { isPieceLane } from './copyLane.ts'
+import { isPieceLane, laneOf } from './copyLane.ts'
 import { flipPinOf, placePinOf } from './lanePins.ts'
 import {
   frameOpenings,
+  frameSpan,
   groupRunsOnRow,
   groupsByLane,
   laneIndelsOf,
@@ -72,6 +74,13 @@ export interface LaneDecision {
   orientationPinned: boolean
   /** the lane bp a `rows.spans` row draws, which nothing moves */
   span?: LaneSpan
+  /**
+   * where the lane's row draws others of its contigs too, the ends of the
+   * stretch this one draws on a side where another lies past it
+   */
+  within?: Partial<LaneSpan>
+  /** those others, heaviest first, at this one's rung */
+  beside?: readonly LaneDecision[]
 }
 
 /** decisions in `anchor`'s coordinates; `window` is what the view showed */
@@ -87,15 +96,27 @@ export function nudgeDecision(
   dxPx: number,
   bpPerPx: number,
   anchorReversed: boolean,
-  openings: readonly LaneOpening[] = [],
+  openingsOf: (d: LaneDecision) => readonly LaneOpening[] = () => [],
 ): LaneDecision {
   const mirrored = d.flipped !== anchorReversed
+  const openings = openingsOf(d)
   const { bp, inHole } = lanePointOfOpened(
     openings,
     openedOfLanePoint(openings, pivotOf(d)) +
       (mirrored ? 1 : -1) * dxPx * bpPerPx,
   )
-  return { ...d, pivotLaneBp: bp, pivotInHoleBp: inHole }
+  return {
+    ...d,
+    pivotLaneBp: bp,
+    pivotInHoleBp: inHole,
+    ...(d.beside
+      ? {
+          beside: d.beside.map(b =>
+            nudgeDecision(b, dxPx, bpPerPx, anchorReversed, openingsOf),
+          ),
+        }
+      : {}),
+  }
 }
 
 function pivotOf(d: LaneDecision) {
@@ -189,11 +210,16 @@ function pickContig(
     chosen && {
       refName: chosen.refName,
       placements: byRef.get(chosen.refName)!,
-      alsoOn: named.slice(0, ALSO_ON_MAX),
-      alsoOnMore: Math.max(named.length - ALSO_ON_MAX, 0),
+      ...alsoOnOf(named),
+      named,
     }
   )
 }
+
+const alsoOnOf = (named: string[]) => ({
+  alsoOn: named.slice(0, ALSO_ON_MAX),
+  alsoOnMore: Math.max(named.length - ALSO_ON_MAX, 0),
+})
 
 type WeighedPlacement = Weighed<MultiWayPlacement>
 
@@ -309,6 +335,7 @@ function fitLane(
   pinned: LanePlacePin | undefined,
   openingsOf: OpeningsOf,
   reversed?: boolean,
+  fixedRung?: number,
 ) {
   const contig = pickContig(
     groups,
@@ -336,18 +363,20 @@ function fitLane(
   const openedLo = openedBp(openings, fit.lo, true)
   const openedHi = Math.max(openedLo + 1, openedBp(openings, fit.hi))
   const rung =
-    unitBp > 0
+    fixedRung ??
+    (unitBp > 0
       ? pickRung(
           Math.max(openedHi - openedLo, unitBp) / unitBp,
           held?.rung,
           isPieceLane(assemblyName),
         )
-      : 0
+      : 0)
   const span = unitBp > 0 ? rung * unitBp : openedHi - openedLo
   const min = (openedLo + openedHi) / 2 - span / 2
   return {
     rung,
     pinned: onPin,
+    named: contig.named,
     frame: withOpenings(
       {
         refName: contig.refName,
@@ -406,23 +435,30 @@ interface LaneReference {
 }
 
 function laneReference(
-  placements: LanePlacement[],
-  frame: RowFrame,
+  groups: MultiWayGroup[],
+  assemblyName: string,
+  frames: readonly RowFrame[],
   width: number,
 ): LaneReference {
-  const heaviest = new Map<string, LanePlacement>()
-  for (const p of placements) {
-    const held = heaviest.get(p.group.key)
-    if (!held || p.bp > held.bp) {
-      heaviest.set(p.group.key, p)
+  const heaviest = new Map<string, { p: LanePlacement; frame: RowFrame }>()
+  for (const frame of frames) {
+    for (const p of lanePlacements(groups, assemblyName, frame)) {
+      const held = heaviest.get(p.group.key)
+      if (!held || p.bp > held.p.bp) {
+        heaviest.set(p.group.key, { p, frame })
+      }
     }
   }
   return {
     x: new Map(
-      [...heaviest].map(([key, p]) => [key, rowFrameX(frame, p.center, width)]),
+      [...heaviest].map(([key, { p, frame }]) => [
+        key,
+        rowFrameX(frame, p.center, width),
+      ]),
     ),
     turned: key => {
-      const reversed = heaviest.get(key)!.orientation < 0
+      const { p, frame } = heaviest.get(key)!
+      const reversed = p.orientation < 0
       return frame.flipped !== reversed
     },
   }
@@ -652,6 +688,14 @@ export function frameFromDecision(
       alsoOnMore: d.alsoOnMore,
       alsoAt: d.alsoAt,
       ...(d.span ? { span: d.span } : {}),
+      ...(d.within
+        ? {
+            within: {
+              start: d.within.start ?? Number.NEGATIVE_INFINITY,
+              end: d.within.end ?? Number.POSITIVE_INFINITY,
+            },
+          }
+        : {}),
     },
     openings,
   )
@@ -678,6 +722,71 @@ export interface DecideLaneFramesOpts {
   openingsOf: OpeningsOf
   /** each lane votes and aligns against the anchor alone, not the lane before it */
   vsAnchor?: boolean
+  /**
+   * a genome lane also draws, on its row, each other contig that lies clear of
+   * those it draws already: past them, or in a hole of one
+   */
+  everyContig?: boolean
+}
+
+// of its drawn px, what a contig may share with those drawn before it, and what
+// one drawn already may before it leaves the row
+const BESIDE_OVERLAP = 0.1
+const BESIDE_OVERLAP_HELD = 0.2
+// a contig drawn narrower is not seen
+const BESIDE_MIN_PX = 1
+// each is fitted and fetched for on its own
+const MAX_BESIDE = 8
+
+const isWholeGenomeLane = (lane: string) => laneOf(lane).refName === undefined
+
+/** the groups as a lane drawing only `refName` has them */
+function onContig(
+  groups: MultiWayGroup[],
+  assemblyName: string,
+  refName: string,
+) {
+  return groups.flatMap(group => {
+    const placed = (group.mates.get(assemblyName) ?? []).filter(
+      p => p.refName === refName,
+    )
+    return placed.length > 0
+      ? [{ ...group, mates: new Map([[assemblyName, placed]]) }]
+      : []
+  })
+}
+
+/** the px of the screen a lane's contig has pieces on, ascending */
+function drawnPx(
+  groups: MultiWayGroup[],
+  assemblyName: string,
+  frame: RowFrame,
+  width: number,
+) {
+  return mergeIntervals(
+    groups.flatMap(group =>
+      groupRunsOnRow(group, assemblyName, frame).flatMap(run => {
+        const [a, b] = frameSpan(frame, run.min, run.max, width) ?? [0, 0]
+        const start = Math.max(0, Math.min(a, b))
+        const end = Math.min(width, Math.max(a, b))
+        return end > start ? [{ start, end }] : []
+      }),
+    ),
+    0,
+  )
+}
+
+const totalPx = (spans: LaneSpan[]) =>
+  spans.reduce((sum, { start, end }) => sum + end - start, 0)
+
+function sharedPx(a: LaneSpan[], b: LaneSpan[]) {
+  let shared = 0
+  for (const p of a) {
+    for (const q of b) {
+      shared += Math.max(0, Math.min(p.end, q.end) - Math.max(p.start, q.start))
+    }
+  }
+  return shared
 }
 
 /**
@@ -699,6 +808,7 @@ export function decideLaneFrames({
   frozen,
   openingsOf,
   vsAnchor = false,
+  everyContig = false,
 }: DecideLaneFramesOpts) {
   const out = new Map<string, LaneDecision | undefined>()
   if (unitBp <= 0 || width <= 0) {
@@ -710,44 +820,55 @@ export function decideLaneFrames({
   const anchor: LaneReference = { x: anchorX, turned: anchorTurned }
   let upper = anchor
   const byLane = groupsByLane(allGroups)
-  for (const [i, assemblyName] of assemblyNames.entries()) {
-    const groups = byLane.get(assemblyName) ?? []
-    const kept = frozen?.get(assemblyName)
-    const keptPx = kept && pxOfAnchor(kept.pivotAnchor)
-    if (kept && keptPx !== undefined) {
-      out.set(assemblyName, kept)
-      if (!vsAnchor && i + 1 < assemblyNames.length) {
-        const frame = frameFromDecision(
-          kept,
-          keptPx,
-          unitBp,
-          width,
-          anchorReversed,
-          openingsOf(assemblyName, kept.refName, kept.flipped),
-        )
-        upper = laneReference(
-          lanePlacements(groups, assemblyName, frame),
-          frame,
-          width,
-        )
-      }
-      continue
-    }
-    const placePin = placePinOf(pins, assemblyName)
-    const prev = unlessReleased(previous.get(assemblyName), placePin)
-    const fit = fitLane(
-      groups,
-      assemblyName,
+
+  const frameAt = (assemblyName: string, d: LaneDecision, px: number) =>
+    frameFromDecision(
+      d,
+      px,
       unitBp,
-      prev,
-      placePin,
-      openingsOf,
+      width,
+      anchorReversed,
+      openingsOf(assemblyName, d.refName, d.flipped),
     )
+  const framesOn = (assemblyName: string, d: LaneDecision) =>
+    [d, ...(d.beside ?? [])].flatMap(part => {
+      const px = pxOfAnchor(part.pivotAnchor)
+      return px === undefined ? [] : [frameAt(assemblyName, part, px)]
+    })
+
+  /**
+   * One contig's frame, held where it was where that still serves: the lane's
+   * choice of contig, or with `fixedRung` the one contig its groups place, at
+   * that rung
+   */
+  const decideContig = (
+    groups: MultiWayGroup[],
+    assemblyName: string,
+    prev: LaneDecision | undefined,
+    prevOn: (refName: string) => LaneDecision | undefined,
+    placePin: LanePlacePin | undefined,
+    fixedRung?: number,
+    turned = false,
+  ) => {
+    const fitOn = (incumbent: LaneDecision | undefined, reversed?: boolean) =>
+      fitLane(
+        groups,
+        assemblyName,
+        unitBp,
+        incumbent,
+        placePin,
+        openingsOf,
+        reversed,
+        fixedRung,
+      )
+    const fit = fitOn(prev)
     if (fit === undefined) {
-      out.set(assemblyName, undefined)
-      continue
+      return undefined
     }
     const fitted = fit.frame
+    const own = prevOn(fitted.refName)
+    // a lane that changes contig keeps its orientation
+    const before = own ?? prev
     const placements = lanePlacements(groups, assemblyName, fitted)
     // the vote reads screen px; the decision is against the anchor's order
     const upperVote = orientationVote(
@@ -775,23 +896,17 @@ export function decideLaneFrames({
             ? undefined
             : vote.backwards !== anchorReversed,
       },
-      prev?.orientationPinned ? undefined : prev?.flipped,
+      before?.orientationPinned ? undefined : before?.flipped,
     )
     const flipPin = flipPinOf(pins, assemblyName)
     const orientationPinned = flipPin?.refName === fitted.refName
-    const relativeFlipped = orientationPinned ? flipPin.flipped : voted
+    const relativeFlipped = orientationPinned
+      ? flipPin.flipped
+      : voted !== turned
     const drawn =
       relativeFlipped === fitted.flipped
         ? fit
-        : (fitLane(
-            groups,
-            assemblyName,
-            unitBp,
-            prev,
-            placePin,
-            openingsOf,
-            relativeFlipped,
-          ) ?? fit)
+        : (fitOn(prev, relativeFlipped) ?? fit)
     const { rung, pinned: onPin } = drawn
     const drawnPlacements =
       drawn === fit
@@ -806,12 +921,7 @@ export function decideLaneFrames({
 
     let decision: LaneDecision | undefined
     let decisionPx: number | undefined
-    const held =
-      prev &&
-      prev.refName === aligned.refName &&
-      prev.flipped === relativeFlipped
-        ? prev
-        : undefined
+    const held = own && own.flipped === relativeFlipped ? alone(own) : undefined
     const heldPx = held && pxOfAnchor(held.pivotAnchor)
     if (held && heldPx !== undefined) {
       const carried = {
@@ -840,7 +950,7 @@ export function decideLaneFrames({
           HOLD_DRIFT * width &&
         (!isPieceLane(assemblyName) || holdsFit(heldFrame, rung))
       ) {
-        decision = compareStructural(held, carried) ? held : carried
+        decision = carried
         decisionPx = heldPx
       }
     }
@@ -878,33 +988,160 @@ export function decideLaneFrames({
           pinned: onPin,
           orientationPinned,
         }
-        if (prev && compareStructural(prev, decision)) {
-          decision = prev
-        }
         decisionPx = pivot.px
       }
     }
+    return { decision, decisionPx, aligned, named: drawn.named }
+  }
+
+  /**
+   * The lane's other contigs that its row has room for, heaviest first, and the
+   * ends of what each of them and the lane's own draws, so that none runs on
+   * under the next
+   */
+  const withContigsBeside = (
+    groups: MultiWayGroup[],
+    assemblyName: string,
+    main: LaneDecision,
+    mainPx: number,
+    named: string[],
+    prevOn: (refName: string) => LaneDecision | undefined,
+    wasDrawn: (refName: string) => boolean,
+  ): LaneDecision => {
+    const weights = new Map<string, number>()
+    for (const group of groups) {
+      for (const p of group.mates.get(assemblyName) ?? []) {
+        weights.set(p.refName, (weights.get(p.refName) ?? 0) + group.weight)
+      }
+    }
+    weights.delete(main.refName)
+    const spansOf = (d: LaneDecision, px: number) =>
+      drawnPx(groups, assemblyName, frameAt(assemblyName, d, px), width)
+    const row = [{ d: main, px: mainPx, spans: spansOf(main, mainPx) }]
+    // where it lies the way its own pieces run, or turned round where that puts
+    // an end of it under a contig drawn already
+    const place = (refName: string) => {
+      const own = onContig(groups, assemblyName, refName)
+      const allowed = wasDrawn(refName) ? BESIDE_OVERLAP_HELD : BESIDE_OVERLAP
+      for (const turned of [false, true]) {
+        const { decision, decisionPx } =
+          decideContig(
+            own,
+            assemblyName,
+            undefined,
+            prevOn,
+            undefined,
+            main.rung,
+            turned,
+          ) ?? {}
+        if (decision && decisionPx !== undefined) {
+          const spans = spansOf(decision, decisionPx)
+          const px = totalPx(spans)
+          const shared = row.reduce(
+            (sum, r) => sum + sharedPx(spans, r.spans),
+            0,
+          )
+          if (px >= BESIDE_MIN_PX && shared <= allowed * px) {
+            return {
+              d: { ...decision, alsoOn: [], alsoOnMore: 0, alsoAt: [] },
+              px: decisionPx,
+              spans,
+            }
+          }
+        }
+      }
+      return undefined
+    }
+    for (const [refName] of [...weights].sort((a, b) => b[1] - a[1])) {
+      const placed = row.length <= MAX_BESIDE ? place(refName) : undefined
+      if (placed) {
+        row.push(placed)
+      }
+    }
+    if (row.length === 1) {
+      return main
+    }
+    const [own, ...beside] = row.map(({ d, spans }, i) => {
+      const lo = spans[0]?.start ?? 0
+      const hi = spans.at(-1)?.end ?? width
+      const others = row.flatMap((r, k) => (k === i ? [] : r.spans))
+      const onLeft = others.some(s => s.start < lo)
+      const onRight = others.some(s => s.end > hi)
+      const mirrored = d.flipped !== anchorReversed
+      const within = {
+        ...((mirrored ? onRight : onLeft) ? { start: d.fitMin } : {}),
+        ...((mirrored ? onLeft : onRight) ? { end: d.fitMax } : {}),
+      }
+      return Object.keys(within).length > 0 ? { ...d, within } : d
+    })
+    const drawn = new Set(beside.map(d => d.refName))
+    return {
+      ...own!,
+      ...alsoOnOf(named.filter(refName => !drawn.has(refName))),
+      beside,
+    }
+  }
+
+  for (const [i, assemblyName] of assemblyNames.entries()) {
+    const groups = byLane.get(assemblyName) ?? []
+    const isRead = !vsAnchor && i + 1 < assemblyNames.length
+    const kept = frozen?.get(assemblyName)
+    if (kept && pxOfAnchor(kept.pivotAnchor) !== undefined) {
+      out.set(assemblyName, kept)
+      if (isRead) {
+        upper = laneReference(
+          groups,
+          assemblyName,
+          framesOn(assemblyName, kept),
+          width,
+        )
+      }
+      continue
+    }
+    const placePin = placePinOf(pins, assemblyName)
+    const last = previous.get(assemblyName)
+    const prev = unlessReleased(last, placePin)
+    const prevOn = (refName: string) =>
+      [prev, ...(prev?.beside ?? [])].find(d => d?.refName === refName)
+    const decided = decideContig(groups, assemblyName, prev, prevOn, placePin)
+    if (decided === undefined) {
+      out.set(assemblyName, undefined)
+      continue
+    }
+    const { decision: main, decisionPx, aligned, named } = decided
+    const found =
+      everyContig &&
+      main &&
+      decisionPx !== undefined &&
+      isWholeGenomeLane(assemblyName)
+        ? withContigsBeside(
+            groups,
+            assemblyName,
+            main,
+            decisionPx,
+            named,
+            prevOn,
+            refName => prevOn(refName) !== undefined,
+          )
+        : main
+    const decision =
+      prev && found && compareStructural(prev, found) ? prev : found
     out.set(assemblyName, decision)
-    if (!vsAnchor && i + 1 < assemblyNames.length) {
-      const frame =
-        decision && decisionPx !== undefined
-          ? frameFromDecision(
-              decision,
-              decisionPx,
-              unitBp,
-              width,
-              anchorReversed,
-              frameOpenings(aligned),
-            )
-          : aligned
+    if (isRead) {
       upper = laneReference(
-        lanePlacements(groups, assemblyName, frame),
-        frame,
+        groups,
+        assemblyName,
+        decision ? framesOn(assemblyName, decision) : [aligned],
         width,
       )
     }
   }
   return out
+}
+
+/** a contig's decision without what its row had beside it */
+function alone({ beside, within, ...d }: LaneDecision): LaneDecision {
+  return d
 }
 
 export function sameDecisions(

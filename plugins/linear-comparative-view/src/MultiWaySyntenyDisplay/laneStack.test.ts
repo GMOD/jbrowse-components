@@ -242,8 +242,11 @@ describe('the baseline', () => {
     expect(lane.read).toEqual([{ start: 1100, end: 1250 }])
     expect(lane.baseline).toEqual([[80, 200]])
     expect(readSpansOf(lane, 'Pp1', 1200, 1600)).toEqual([[160, 200]])
-    expect(withinRead(lane, 1200, 1600)).toEqual({ start: 1200, end: 1250 })
-    expect(withinRead(lane, 1300, 1400)).toBeUndefined()
+    expect(withinRead(lane, 'Pp1', 1200, 1600)).toEqual({
+      start: 1200,
+      end: 1250,
+    })
+    expect(withinRead(lane, 'Pp1', 1300, 1400)).toBeUndefined()
   })
 
   test('a lane with no contig to measure keeps the divider', () => {

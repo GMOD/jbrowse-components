@@ -82,6 +82,8 @@ export interface LaneHeaderRow {
 }
 
 const LISTED_CHANGES = 2
+// of the contigs beside the lane's first; the header names the rest by number
+const LISTED_BESIDE = 2
 
 const MIN_CHANGE_PAD_BP = 1000
 
@@ -382,11 +384,33 @@ export function laneHeaderRows({
       !labelWrittenOf(lane.assemblyName)
         ? loc?.slice(region.refName.length + 1)
         : loc
+    const beside = (lane.beside ?? []).map(
+      ({ frame: { refName }, sequence }) => {
+        const start = Math.round(sequence.start)
+        const end = Math.round(sequence.end)
+        const name = lane.canon(refName)
+        const range = getBpRangeDisplayStr(start, end)
+        const exact = assembleLocString({ refName: name, start, end })
+        return {
+          exact,
+          short: range.endsWith('Mbp') ? `${name}:${range}` : exact,
+        }
+      },
+    )
+    const unlisted = beside.length - LISTED_BESIDE
     const where = lane.span
       ? shownRegion
       : lane.isAnchor
         ? anchorWhere
-        : lane.frame && shownRegion
+        : lane.frame &&
+          shownRegion &&
+          [
+            shownRegion,
+            ...beside.slice(0, LISTED_BESIDE).map(b => b.short),
+            ...(unlisted > 0
+              ? [`${unlisted} more contig${unlisted > 1 ? 's' : ''}`]
+              : []),
+          ].join(', ')
     const more = lane.frame?.alsoOnMore
       ? ` and ${lane.frame.alsoOnMore} more`
       : ''
@@ -414,7 +438,9 @@ export function laneHeaderRows({
         ? lane.label
         : [lane.label, where, alsoAt].filter(part => !!part).join('  '),
       ...(strand ? { strand } : {}),
-      ...(loc !== exact && where ? { where: exact } : {}),
+      ...((loc !== exact || beside.length > 0) && where
+        ? { where: [exact, ...beside.map(b => b.exact)].join(', ') }
+        : {}),
       alsoOn: inline ? undefined : alsoOn,
       scale: scale.text,
       scaleTitle: scale.title,

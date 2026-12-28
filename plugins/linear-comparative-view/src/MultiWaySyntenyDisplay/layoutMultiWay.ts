@@ -459,7 +459,18 @@ export interface RowFrame {
   morphFrom?: readonly { frame: RowFrame; weight: number }[]
   /** a `rows.spans` row's stretch, which all it draws is cut to */
   span?: LaneSpan
+  /** the stretch of its contig drawn where the row draws others, cut to as `span` is */
+  within?: LaneSpan
+  /** the lane's other contigs on its row, each at the lane's scale */
+  beside?: readonly RowFrame[]
 }
+
+/** a lane's frame and those of the contigs drawn beside it */
+export function rowFramesOf(frame: RowFrame | undefined): readonly RowFrame[] {
+  return frame ? [frame, ...(frame.beside ?? [])] : []
+}
+
+const cutOf = (frame: RowFrame) => frame.span ?? frame.within
 
 /** An interval's start at an opening sits after the hole, all else before. */
 export function openedBp(
@@ -1461,7 +1472,7 @@ function frameExtent(frame: RowFrame) {
 export function frameReach(frame: RowFrame) {
   const { min, max } = frameExtent(frame)
   const margin = max - min
-  const { span } = frame
+  const span = cutOf(frame)
   return span
     ? {
         min: Math.max(min - margin, span.start),
@@ -1623,7 +1634,7 @@ export function frameSegments(
   width: number,
 ): LaneSegment[] {
   const openings = frameOpenings(frame)
-  const { span } = frame
+  const span = cutOf(frame)
   const lo = span ? Math.max(start, span.start) : start
   const hi = span ? Math.min(end, span.end) : end
   if (hi <= lo && span) {
@@ -1657,8 +1668,9 @@ export function groupRunsOnRow(
   const extent = frameExtent(frame)
   const refName = canon(frame.refName)
   // a spanned row places nothing outside its span
-  const min = Math.max(extent.min, frame.span?.start ?? extent.min)
-  const max = Math.min(extent.max, frame.span?.end ?? extent.max)
+  const cut = cutOf(frame)
+  const min = Math.max(extent.min, cut?.start ?? extent.min)
+  const max = Math.min(extent.max, cut?.end ?? extent.max)
   const openings = frameOpenings(frame)
   const placements = (group.mates.get(assemblyName) ?? [])
     .filter(

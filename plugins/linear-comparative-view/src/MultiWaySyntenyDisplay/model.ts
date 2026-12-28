@@ -235,6 +235,7 @@ import {
   laneFetchRegionMaxBp,
   laneMatchedInterval,
   laneWindowTemplateRegion,
+  rowFramesOf,
   mergeContiguousRegions,
   tickIntervalFor,
 } from './layoutMultiWay.ts'
@@ -288,7 +289,10 @@ import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { adapterShapeViews, ribbonKeyViews } from './ribbonKeyViews.ts'
 import { RIBBON_OPACITY, unreadRibbonNotices } from './ribbonPaint.ts'
 import { decideWithRowSpans, rowSpanViews } from './rowSpans.ts'
-import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
+import {
+  headerDeclaresHaplotypeLanes,
+  headerDrawsEveryContig,
+} from './sourceShape.ts'
 import {
   ticksUnelectedMatches,
   unelectedLanesOf,
@@ -1731,10 +1735,8 @@ export function stateModelFactory(
         decision: LaneDecision,
         assemblyName: string,
       ): RowFrame | undefined {
-        return laneFrameOn(
-          this.anchorStage,
-          decision,
-          self.laneOpenings(assemblyName, decision.refName, decision.flipped),
+        return laneFrameOn(this.anchorStage, decision, d =>
+          self.laneOpenings(assemblyName, d.refName, d.flipped),
         )
       },
     }))
@@ -1818,6 +1820,7 @@ export function stateModelFactory(
               assemblyNames: self.rowAssemblies,
               anchorRow: self.anchorRow,
               vsAnchor: readsCopies(self.laneField),
+              everyContig: headerDrawsEveryContig(self.adapterHeader),
               previous,
               frozen: held,
               pins: self.pinsInForce,
@@ -1882,7 +1885,7 @@ export function stateModelFactory(
             dxPx,
             (base.rung * self.visibleBpSpan) / self.canvasWidthPx,
             self.anchorReversed,
-            self.laneOpenings(assemblyName, base.refName, base.flipped),
+            d => self.laneOpenings(assemblyName, d.refName, d.flipped),
           )
           setFrozenDecision(assemblyName, nudged)
           self.laneDecisions = new Map(self.laneDecisions).set(
@@ -2100,20 +2103,37 @@ export function stateModelFactory(
         }
         for (const [assemblyName, frame] of self.rowFrames) {
           const region = frame && laneWindowRegion(frame)
+          const [, ...beside] = rowFramesOf(frame)
           if (frame && region && self.holdsAssembly(assemblyName)) {
             const template = laneWindowTemplateRegion(
               frame,
               LANE_TEMPLATE_MAX_BP,
             )
+            const genome = laneGenome(assemblyName)
+            const besideRegions = (
+              regionOf: (f: RowFrame) => ReturnType<typeof laneWindowRegion>,
+            ) =>
+              beside.flatMap(f => {
+                const own = regionOf(f)
+                return own ? [{ ...own, assemblyName: genome }] : []
+              })
             const named = {
-              assemblyName: laneGenome(assemblyName),
+              assemblyName: genome,
               refName:
                 self.rowSpans.get(self.laneKey(assemblyName))?.refName ??
                 region.refName,
             }
             out.set(assemblyName, {
-              regions: [{ ...region, ...named }],
-              templateRegions: template && [{ ...template, ...named }],
+              regions: [
+                { ...region, ...named },
+                ...besideRegions(laneWindowRegion),
+              ],
+              templateRegions: template && [
+                { ...template, ...named },
+                ...besideRegions(f =>
+                  laneWindowTemplateRegion(f, LANE_TEMPLATE_MAX_BP),
+                ),
+              ],
               bpPerPx: self.laneBpPerPx.get(assemblyName)!,
             })
           }

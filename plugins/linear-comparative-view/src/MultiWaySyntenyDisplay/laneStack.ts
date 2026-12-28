@@ -13,6 +13,7 @@ import {
   frameSpans,
   groupRunSpansOnRow,
   groupsByLane,
+  rowFramesOf,
 } from './layoutMultiWay.ts'
 
 import type {
@@ -218,6 +219,12 @@ export interface Lane {
   baseline: Span[]
   /** the stretch of a mate lane's contig its baseline draws, in lane bp */
   sequence?: { start: number; end: number }
+  /** the lane's other contigs on its row, each with what of it was placed */
+  beside?: readonly {
+    frame: RowFrame
+    sequence: Stretch
+    read: readonly Stretch[] | undefined
+  }[]
   glyphTop: number
   bandTop: number
   layerTop: number
@@ -369,6 +376,17 @@ export function laneClip(frame: RowFrame | undefined, width: number): Span {
   return frame ? frameReachPx(frame, width) : stackReach(width)
 }
 
+/** the px a lane's contigs draw in, end to end */
+export function laneReachPx(frame: RowFrame | undefined, width: number): Span {
+  return rowFramesOf(frame).reduce<Span>(
+    ([lo, hi], f) => {
+      const [a, b] = laneClip(f, width)
+      return [Math.min(lo, a), Math.max(hi, b)]
+    },
+    laneClip(frame, width),
+  )
+}
+
 // blank between the pieces either side of a gap in a lane's assembly, at least
 const ASSEMBLY_GAP_PX = 4
 
@@ -439,7 +457,13 @@ export function buildLanes({
         return name
       }
       const frameRefName = frame && canon(frame.refName)
-      const clip = laneClip(frame, width)
+      const frames = rowFramesOf(frame)
+      const frameOn = (refName: string) => {
+        const name = canon(refName)
+        return name === frameRefName
+          ? frame
+          : frames.find(f => canon(f.refName) === name)
+      }
       const contig =
         frameRefName === undefined
           ? undefined
@@ -459,9 +483,9 @@ export function buildLanes({
                 },
               ]
             : []
-          : frame
-            ? groupRunSpansOnRow(group, assemblyName, frame, width, canon)
-            : []
+          : frames.flatMap(f =>
+              groupRunSpansOnRow(group, assemblyName, f, width, canon),
+            )
         if (runs.length) {
           placements.set(group.key, {
             group,
@@ -485,20 +509,38 @@ export function buildLanes({
         frame && !isAnchor && !frame.span
           ? readStretches(own, assemblyName, frame.refName)
           : undefined
+      const beside = frames.slice(1).flatMap(f => {
+        const extent = sequenceExtent(undefined, own, assemblyName, f.refName)
+        return extent
+          ? [
+              {
+                frame: f,
+                sequence: extent,
+                read: readStretches(own, assemblyName, f.refName),
+              },
+            ]
+          : []
+      })
+      const lineOf = (f: RowFrame, stretches: readonly Stretch[]) =>
+        stretches.flatMap(({ start, end }) =>
+          lineSegments(f, start, end, width).flatMap(({ px }) =>
+            clipSpan(px, laneClip(f, width)),
+          ),
+        )
       const segmentsOf = isAnchor
         ? (refName: string, start: number, end: number) =>
             axisSegmentsOf(canon(refName), start, end)
-        : (refName: string, start: number, end: number) =>
-            frame && canon(refName) === frameRefName
-              ? frameSegments(frame, start, end, width)
-              : []
+        : (refName: string, start: number, end: number) => {
+            const f = frameOn(refName)
+            return f ? frameSegments(f, start, end, width) : []
+          }
       const spansOf = isAnchor
         ? (refName: string, start: number, end: number) =>
             segmentsOf(refName, start, end).map(({ px }) => px)
-        : (refName: string, start: number, end: number) =>
-            frame && canon(refName) === frameRefName
-              ? frameSpans(frame, start, end, width)
-              : []
+        : (refName: string, start: number, end: number) => {
+            const f = frameOn(refName)
+            return f ? frameSpans(f, start, end, width) : []
+          }
       const span = isAnchor
         ? anchorSpan
         : frame?.span && frameRefName !== undefined
@@ -515,10 +557,10 @@ export function buildLanes({
         spanOf: isAnchor
           ? (refName: string, start: number, end: number) =>
               axisSpanOf(canon(refName), start, end)
-          : (refName: string, start: number, end: number) =>
-              frame && canon(refName) === frameRefName
-                ? frameSpan(frame, start, end, width)
-                : undefined,
+          : (refName: string, start: number, end: number) => {
+              const f = frameOn(refName)
+              return f && frameSpan(f, start, end, width)
+            },
         spansOf,
         segmentsOf,
         ...(read ? { read } : {}),
@@ -531,13 +573,13 @@ export function buildLanes({
         baseline: isAnchor
           ? anchorRegionSpans.flatMap(span => clipSpan(span, reach))
           : frame
-            ? (read ?? (sequence ? [sequence] : [])).flatMap(stretch =>
-                lineSegments(frame, stretch.start, stretch.end, width).flatMap(
-                  ({ px }) => clipSpan(px, clip),
-                ),
-              )
-            : [clip],
+            ? [
+                ...lineOf(frame, read ?? (sequence ? [sequence] : [])),
+                ...beside.flatMap(b => lineOf(b.frame, b.read ?? [b.sequence])),
+              ]
+            : [laneClip(frame, width)],
         ...(sequence ? { sequence } : {}),
+        ...(beside.length > 0 ? { beside } : {}),
         strandRows: !strandRows
           ? undefined
           : frame &&
