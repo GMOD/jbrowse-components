@@ -166,7 +166,7 @@ inspector's chords included:
 
 - deletion red, duplication blue, insertion purple, inversion orange
 - copy-number variable dark brown, tandem repeat pink
-- breakend or translocation cyan, complex green
+- breakend or translocation green, complex cyan
 - other / mixed black, for any other type token or a record whose alleles
   disagree
 

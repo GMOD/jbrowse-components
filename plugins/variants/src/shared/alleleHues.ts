@@ -17,7 +17,7 @@ import { ALT_HUE } from './cellFill.ts'
 export const ALLELE_HUES: readonly string[] = [
   ALT_HUE,
   '#e41a1c',
-  '#235c36',
+  '#003c2d',
   '#b089e6',
   '#fb9a99',
   '#47e0b0',

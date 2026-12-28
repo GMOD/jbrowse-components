@@ -166,7 +166,8 @@ const ORDINAL_PRESET: FieldPreset<'ordinal'> = { scale: { type: 'ordinal' } }
  * every display, beneath each display's own presets. The synteny ribbons
  * paint strand from this range too. The SV classes are
  * `svClassOf`'s, deletion red and duplication blue as dbVar and gnomAD-SV
- * paint them, insertion the pileup's purple, and the rest kept apart under
+ * paint them, insertion the pileup's purple, a breakend the
+ * green of the breakpoint split view's call line, and the rest kept apart under
  * deuteranopia and protanopia. A record with no class files under `''`, so
  * each display keeps its own no-value color for it. The impact tiers are a
  * variant's most severe SnpEff (ANN) or VEP (CSQ) consequence, and a record
@@ -197,8 +198,8 @@ export const UNIVERSAL_FIELD_PRESETS = {
         '#ff7f00',
         '#7e6148',
         '#e7298a',
+        '#2e7d32',
         '#17becf',
-        '#66a61e',
         '#000000',
       ],
       names: [
