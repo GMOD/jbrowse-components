@@ -197,9 +197,9 @@ export const RULINGS: Record<string, Ruling> = {
     shapes: [
       'branchLength tree width',
       'branchLength labels tree width',
-      'branchLength grid labels tree width',
+      'branchLength grid labels shade tree width',
     ],
-    why: 'MAF draws no row separators, so no `grid` (ADR-238); a lane prints its name on itself, by `labels.lanes`, so its axis holds the tree alone (laneRowAxisConfigSchema.ts)',
+    why: 'MAF draws no row separators, so no `grid` (ADR-238), and its species rows form no bands for `shade` to tint; a lane prints its name on itself, by `labels.lanes`, so its axis holds the tree alone (laneRowAxisConfigSchema.ts)',
   },
   tooltip: {
     shapes: ['field', 'field show', 'show'],
