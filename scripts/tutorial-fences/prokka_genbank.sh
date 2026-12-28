@@ -19,6 +19,7 @@ check_sakai() {
   cd annotation || exit
   # the page's assembly and track. 5.0.0-rc.2's text-index skips the track in the
   # page's own form, a uri with no adapter
+  # (fixed in b139378cde: load the page's track once a release has it)
   jbrowse add-assembly sakai.gbk --name sakai --load inPlace \
     --config '{"circularRefNames":["NC_002695.2","NC_002127.1","NC_002128.1"]}'
   jbrowse add-track sakai.gbk --trackId sakai_prokka --assemblyNames sakai --load inPlace

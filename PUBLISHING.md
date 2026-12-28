@@ -228,7 +228,11 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    `@next` installs (the CLI quickstarts, unpkg script tags) with it: move it
    with `npm dist-tag add <pkg>@<version> next` for each published package
    (trusted publishing covers `publish` only, so this needs an npm login), and
-   drop `@next` from the docs.
+   drop `@next` from the docs (`git grep '@jbrowse/[a-z0-9-]*@next'`). Reword
+   the "release candidate" sentences in `quickstart_web.md`,
+   `embedded_components.md` and `plotting_features.md`, and move
+   `lastStableVersion` in `website/src/config.ts`, which the download page shows
+   beside any later release candidate.
 
 6. **Re-point the ABI fixture** at what you just shipped, so
    `scripts/check-published-plugins.ts` reports plugin breakage against this

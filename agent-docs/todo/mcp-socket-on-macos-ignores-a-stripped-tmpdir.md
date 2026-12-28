@@ -4,8 +4,8 @@ description: Desktop's MCP socket on macOS now lives under ~/Library/Caches so a
 metadata:
   area: desktop-mcp
   category: ready
-  order: 1
-  first_move: "on a Mac, configure Claude Desktop as `products/jbrowse-desktop/electron/mcp/README.md` says, launch JBrowse Desktop from Finder, and make a tool call"
+  order: 3
+  first_move: "on a Mac with the release candidate installed, configure Claude Desktop as `products/jbrowse-desktop/electron/mcp/README.md` says, launch JBrowse Desktop from Finder, and make a tool call"
 ---
 
 # The MCP socket on macOS ignores a stripped TMPDIR

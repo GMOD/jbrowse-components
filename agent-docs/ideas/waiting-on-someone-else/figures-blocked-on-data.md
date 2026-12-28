@@ -25,6 +25,12 @@ decision. Graph figures are in
   disagree, adjudicate them against the reads."
 - **COLO320-DM ecDNA** (MYC, CN ~100): raw ONT fastq in `PRJNA1110283`, 33-53 GB
   a run, needs a genome-wide minimap2 run. Blocked by disk.
+- **bedMethyl with 5mC and 5hmC side by side**, for the bedMethyl section of
+  `quantitative_track.md`, whose figure has one 5mC subtrack. HG002 has no 5hmC
+  to show: over the SNRPN HP1 window it averages 1.1% against 73% for 5mC, and no
+  20 kb window with coverage averages above 7%. Brain or neuron ONT data with
+  `modkit pileup` output is the candidate, cut to a region under
+  `jbrowse.org/demos/methylation/`.
 
 Dead ends: **SK-BR-3** (every Schatz-lab file 404s; raw CLR in `PRJNA476239`
 only); **C-GIAB / HG008** has no RNA; COLO829 has no RNA and K562 no usable hg38

@@ -1,12 +1,14 @@
 ---
 name: session-track-format
-description: A saved session's display finds its config by type since 1e41f12e2f, and five follow-ups are unbuilt, first dropping the id lookup, a bad value that removes a whole view for good, and validate passing tracks that will not open.
+description: A saved session's display finds its config by type since 1e41f12e2f, and three follow-ups are unbuilt, first `jbrowse validate` passing tracks that will not open. Two that the release turns on are in todo/.
 ---
 
 # Finish the short session track format
 
-State as of 2026-12-25. Nothing below is built. Two Opus reviews and a read of
-the code produced the list, and the order is by value.
+State as of 2026-12-27. Nothing below is built, and the order is by value. The
+two follow-ups to fix before v5.0.0 are in `todo/`:
+`a-display-id-outranks-its-type.md` and
+`a-malformed-view-takes-its-good-tracks.md`.
 
 Since `1e41f12e2f` a saved track can be:
 
@@ -24,46 +26,7 @@ after them.
 
 ## Next
 
-### 1. Look a display's config up by type alone
-
-`resolveDisplayConf` (`packages/core/src/util/displayChoice.ts`) tries the
-displayId first, whatever type it belongs to. With this config display and this
-saved display, the track stays on "Loading…" with no notice:
-
-```json
-{ "type": "LinearMarkDisplay", "displayId": "d1" }
-{ "type": "LinearBasicDisplay", "configuration": "d1" }
-```
-
-- An admin who changes a display's type and keeps its custom id gets this, and
-  so does an agent that edits only `type` in an exported session.
-- A track config keeps one display per type (`preprocessTrackConfigSnapshot`),
-  so the id can only agree with the type or be wrong. Drop the `id` argument
-  there and in its callers, `DisplayConfigurationReference` and
-  `assertDisplaysResolve`. `DisplayConfigByType.test.ts` and
-  `configurationSchema.test.ts` passed with that change.
-- `migrateDisplay` (`packages/product-core/src/sessionMigrations/index.ts`)
-  returns early when `configuration` is not a string, so a retired type written
-  with no id loses what its migration supplies:
-  `{ "type": "LinearSNPCoverageDisplay" }` opens with the pileup on. The
-  settings it collects are keyed by displayId, so a display with none needs one
-  derived. Keep the id there otherwise: it chooses between two retired entries.
-
-### 2. One bad value costs its track, not its view
-
-`dropMalformedViews` (`packages/product-core/src/dropMalformedViews.ts`, from
-`d182e8d823`, in no release yet) removes a whole view when any value in it is
-refused.
-
-- Two linear views, the first holding a good track and one with
-  `"minimized": "yes"`: the first view goes, good track included.
-- Nothing holds the removed view, and `saveSessionSnapshot` writes the reduced
-  session over the stored one, so it is gone for good. That half is from reading
-  the code; Desktop was not checked.
-- Either drop the refused track first and the view only if it is still refused,
-  or hold the view as `heldForMissingPlugins` does. The first is simpler.
-
-### 3. `jbrowse validate` checks every open track
+### 1. `jbrowse validate` checks every open track
 
 All of these print "looks good" today:
 
@@ -80,7 +43,7 @@ than error where the config declares plugins. A prototype of the trackId and
 display type checks flagged nothing in 167 committed configs; the assembly check
 was not prototyped.
 
-### 4. A linear genome view takes a whole track config in `tracks`
+### 2. A linear genome view takes a whole track config in `tracks`
 
 `{ "trackId", "uri", "assemblyNames" }` opens in the circular, dotplot and
 synteny views and is refused in a linear one, which needs a `sessionTracks` entry
@@ -101,7 +64,7 @@ once, in a linear view or row.
   ADR-084 says no, and closing it discards it. The recommendation is to keep
   that, so `sessionTracks` is how a spec lists a track.
 
-### 5. Docs that teach the old form or are wrong
+### 3. Docs that teach the old form or are wrong
 
 - `website/docs/urlparams.md`, `website/docs/config_guides/gwas_track.md` and
   the `jbrowse-authoring` skill's `references/session-spec.md` teach a nested

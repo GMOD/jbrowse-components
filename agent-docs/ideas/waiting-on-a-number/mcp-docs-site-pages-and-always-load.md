@@ -16,4 +16,4 @@ main on the Desktop eval
 
 **The number**: pass rate, turns and dollars on sonnet and opus, one run per arm
 on a Desktop build of each, as the 2026-12-09 `jb` cut comparison ran
-(`~/agent-evals/2026-12-09-desktop-*`); size the opus arm to the weekly limit.
+(`~/projects/agents/agent-evals/2026-12-09-desktop-*`); size the opus arm to the weekly limit.
