@@ -61,7 +61,7 @@ Resources:
       Runtime: nodejs24.x
       Timeout: 10
       MemorySize: 128
-      ReservedConcurrentExecutions: 2
+      ReservedConcurrentExecutions: 10
       Environment:
         Variables:
           TABLE_NAME: !Ref CrashTable
