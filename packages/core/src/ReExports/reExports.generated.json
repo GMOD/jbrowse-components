@@ -4423,6 +4423,7 @@
         "onAssemblies",
         "openAssemblyInLinearView",
         "openMateLabel",
+        "panelHeightOf",
         "pickDisplayForView",
         "resolveDisplayConf",
         "restoreFileHandles",
