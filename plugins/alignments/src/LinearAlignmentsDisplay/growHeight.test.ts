@@ -76,6 +76,8 @@ function pileupOf(depth: number, offScreen = 0) {
   }
 }
 
+type Display = ReturnType<typeof createEnv>['display']
+
 const REGION = {
   refName: 'ctgA',
   start: 0,
@@ -274,6 +276,65 @@ describe('a split view opens a pileup at the height its reads on screen need', (
     view.setDisplayedRegions([next])
     display.setRpcData(0, pileupOf(12), next)
     display.setShowPileup(true)
+    expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
+  })
+
+  // A reload opens the track in whatever state the session saved.
+  test.each<[string, (d: Display) => void, (d: Display) => void]>([
+    [
+      'fit',
+      d => {
+        d.setHeightMode('fit')
+      },
+      d => {
+        d.setHeightMode('fixed')
+      },
+    ],
+    [
+      'grow, which another panel then leaves',
+      d => {
+        d.setHeightMode('grow')
+      },
+      d => {
+        setConf(d, 'heightMode', 'fixed')
+      },
+    ],
+    [
+      'groups',
+      d => {
+        d.facetByField('strand')
+      },
+      d => {
+        d.facetByField('')
+      },
+    ],
+    [
+      'a written height',
+      d => {
+        setConf(d, 'height', 300)
+      },
+      d => {
+        setConf(d, 'height', undefined)
+      },
+    ],
+  ])('a place opened in %s is sized once that is gone', (_, enter, leave) => {
+    const { view, display } = createEnvWithPileup(200, true)
+    enter(display)
+    const next = { ...REGION, start: 0, end: 9000 }
+    view.setDisplayedRegions([next])
+    display.setRpcData(0, pileupOf(12), next)
+    leave(display)
+    // ungrouping refetches
+    display.setRpcData(0, pileupOf(12), next)
+    expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
+  })
+
+  test('a shallow place opened in fit takes the height its reads need unsqueezed', () => {
+    const { view, display } = createEnvWithPileup(200, true)
+    display.setHeightMode('fit')
+    const next = { ...REGION, start: 0, end: 9000 }
+    view.setDisplayedRegions([next])
+    display.setRpcData(0, pileupOf(12), next)
     expect(display.height).toBe(createEnvWithPileup(12, true).display.height)
   })
 

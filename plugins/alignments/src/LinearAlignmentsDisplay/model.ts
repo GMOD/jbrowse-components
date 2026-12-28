@@ -1902,30 +1902,28 @@ function stateModelFactory(
           /**
            * #action
            * Decide the opening height from the bands and the reads on screen,
-           * not the fetched ones, which reach half a screen past each side.
+           * not the fetched ones, which reach half a screen past each side, at
+           * the size the reads have unsqueezed by `fit`.
            */
           settleOpeningHeight() {
             // the last place's height bounds the bands, so it goes first
             self.openingHeight = undefined
             self.openingHeightSettled = true
             const [section] = self.sections.sections
-            if (
-              section &&
-              self.heightMode === 'fixed' &&
-              self.facet === undefined &&
-              getConf(self, 'height') === undefined
-            ) {
-              const rows = readRowsInWindows(
-                self.laidOutByGroup,
-                keyWindowsOf(self.trackVisibleRegions),
+            if (section) {
+              const rows = Math.min(
+                readRowsInWindows(
+                  self.laidOutByGroup,
+                  keyWindowsOf(self.trackVisibleRegions),
+                ),
+                section.maxY,
               )
-              const rowsHeight = Math.min(
-                rows * (self.featureHeight + self.featureSpacing),
-                section.rowsHeight,
-              )
+              const rowHeight =
+                self.markHeight + featureSpacingForHeight(self.markHeight)
               self.openingHeight = clamp(
                 Math.ceil(
-                  section.pileupTop + Math.max(MIN_BAND_HEIGHT, rowsHeight),
+                  section.pileupTop +
+                    Math.max(MIN_BAND_HEIGHT, rows * rowHeight),
                 ),
                 PILEUP_HIDDEN_HEIGHT,
                 PILEUP_SHOWN_HEIGHT,
@@ -2304,7 +2302,8 @@ function stateModelFactory(
           )
 
           // Once per place, so a pan into deeper reads scrolls them rather
-          // than moving the panels below.
+          // than moving the panels below. A track sized some other way, or
+          // showing no single pileup, is measured when that ends.
           onDisplayedRegionsChange(
             self,
             () => {
@@ -2319,7 +2318,9 @@ function stateModelFactory(
                 inJunctionReadingView(self) &&
                 !self.openingHeightSettled &&
                 self.panelHeight === undefined &&
+                getConf(self, 'height') === undefined &&
                 self.showPileup &&
+                self.facet === undefined &&
                 self.layoutReady &&
                 self.dataCurrent
               ) {
