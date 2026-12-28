@@ -129,3 +129,11 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `maxHeight` | ignored |
 | `impliedUTRs` | ignored |
 | `renderer` | moved to `encoding.color.value`, `utrs.encoding.color.value` |
+| `jexlFiltersSetting` | moved to `filter` |
+| `trackMaxHeight` | ignored |
+| `trackDisplayMode` | moved to `collapsed`, `compactness` |
+| `trackGeneGlyphMode` | moved to `transcripts.mode` |
+| `trackShowLabels` | moved to `labels.name.show` |
+| `trackShowDescriptions` | moved to `labels.description.show` |
+| `trackSubfeatureLabels` | moved to `labels.subfeatures.placement`, `labels.subfeatures.show` |
+| `trackDisplayDirectionalChevrons` | moved to `chevrons.show` |

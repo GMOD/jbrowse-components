@@ -75,3 +75,9 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `mouseover` | ignored |
 | `jexlFilters` | moved to `filter` |
 | `renderer` | ignored |
+| `resolution` | moved to `data.resolution` |
+| `useLogScale` | moved to `encoding.color.scale.type` |
+| `colorScheme` | moved to `encoding.color.scale.reverse`, `encoding.color.scale.scheme` |
+| `activeNormalization` | moved to `data.normalization` |
+| `mode` | ignored |
+| `showLegend` | moved to `legend.show` |

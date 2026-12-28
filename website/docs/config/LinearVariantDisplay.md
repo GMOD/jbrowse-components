@@ -171,3 +171,16 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `numStdDev` | ignored |
 | `minimalTicks` | ignored |
 | `minorAlleleFrequencyFilter` | moved to `filter` |
+| `layout` | moved to `rows.sort` |
+| `clusterTree` | moved to `rows.tree` |
+| `subtreeFilter` | moved to `rows.kept` |
+| `treeAreaWidth` | moved to `rows.axis.width` |
+| `showTreeSetting` | moved to `rows.axis.tree` |
+| `showSidebarLabelsSetting` | moved to `rows.axis.labels` |
+| `jexlFiltersSetting` | moved to `filter` |
+| `renderingModeSetting` | moved to `rows.field` |
+| `lineZoneHeight` | moved to `connectors.height` |
+| `minorAlleleFrequencyFilterSetting` | ignored |
+| `referenceDrawingModeSetting` | moved to `genotypes.reference.show` |
+| `rowHeightMode` | moved to `rows.step` |
+| `trackDisplayMode` | moved to `records.collapsed`, `records.compactness` |

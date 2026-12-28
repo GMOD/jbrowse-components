@@ -129,3 +129,17 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `inverted` | ignored |
 | `renderers` | moved to `encoding.color.value`, `encoding.y.field`, `mark.extent` |
 | `defaultRendering` | moved to `mark.interpolate`, `mark.type`, `rows.field` |
+| `rendererTypeNameState` | moved to `mark.type` |
+| `scale` | moved to `encoding.y.scale.type` |
+| `constraints` | moved to `encoding.y.scale.domainMax`, `encoding.y.scale.domainMin` |
+| `color` | moved to `encoding.color.value` |
+| `posColor` | moved to `encoding.color.scale.range` |
+| `negColor` | moved to `encoding.color.scale.range` |
+| `summaryScoreMode` | moved to `encoding.y.field`, `mark.extent` |
+| `resolution` | moved to `data.resolution` |
+| `layout` | moved to `rows.colors`, `rows.sort` |
+| `clusterTree` | moved to `rows.tree` |
+| `subtreeFilter` | moved to `rows.kept` |
+| `treeAreaWidth` | moved to `rows.axis.width` |
+| `showTreeSetting` | moved to `rows.axis.tree` |
+| `showSidebarLabelsSetting` | moved to `rows.axis.labels` |

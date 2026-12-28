@@ -172,7 +172,14 @@ retired showDescriptions: now labels.description.show
 retired displayDirectionalChevrons: now chevrons.show
 retired subfeatureLabels: now labels.subfeatures.placement, labels.subfeatures.show
 retired renderer: now encoding.color.value, utrs.encoding.color.value
-retired and ignored: maxDisplayedBpPerPx, color2, outline, maxHeight, impliedUTRs
+retired jexlFiltersSetting: now filter
+retired trackDisplayMode: now collapsed, compactness
+retired trackGeneGlyphMode: now transcripts.mode
+retired trackShowLabels: now labels.name.show
+retired trackShowDescriptions: now labels.description.show
+retired trackSubfeatureLabels: now labels.subfeatures.placement, labels.subfeatures.show
+retired trackDisplayDirectionalChevrons: now chevrons.show
+retired and ignored: maxDisplayedBpPerPx, color2, outline, maxHeight, impliedUTRs, trackMaxHeight
 ```
 
 ### LinearAlignmentsDisplay
@@ -283,6 +290,30 @@ retired maxHeight: now pileup.maxLayoutHeight
 retired hideMismatches: now a current setting
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
+retired showLegend: now legend.show
+retired colorBySetting: now encoding.color.field, pileup.bases.encoding.color.field, pileup.bases.show
+retired filterBy: now filter
+retired filterBySetting: now filter
+retired sortedBy: now sort.field, sort.pos, sort.refName
+retired trackMaxHeight: now pileup.maxLayoutHeight
+retired snpCovHeight: now coverage.height
+retired hideMismatchesSetting: now pileup.mismatches.show (inverted)
+retired showSoftClipping: now pileup.softclips.show
+retired drawInter: now filter
+retired drawLongRange: now filter
+retired drawCloud: now pileup.show, readConnections.mark, readConnections.show, unit
+retired drawSingletons: now filter
+retired drawProperPairs: now readConnections.ordinaryPairs.show
+retired scale: now coverage.encoding.y.scale.type
+retired constraints: now coverage.encoding.y.scale.domainMax, coverage.encoding.y.scale.domainMin
+retired displayCrossHatches: now coverage.encoding.y.axis.grid
+retired showArcs: now junctions.show
+retired minArcScore: now filter
+retired showInterbaseCounts: now coverage.interbase.show
+retired showInterbaseIndicators: now coverage.interbase.show
+retired PileupDisplay: now encoding.color.field, pileup.maxLayoutHeight
+retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type
+retired lowerPanelType: now pileup.show, readConnections.show, unit
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
 ```
 
@@ -437,6 +468,29 @@ retired maxHeight: now pileup.maxLayoutHeight
 retired hideMismatches: now a current setting
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
+retired showLegend: now legend.show
+retired colorBySetting: now encoding.color.field
+retired filterBy: now filter
+retired filterBySetting: now filter
+retired sortedBy: now sort.field, sort.pos, sort.refName
+retired trackMaxHeight: now pileup.maxLayoutHeight
+retired snpCovHeight: now coverage.height
+retired hideMismatchesSetting: now pileup.mismatches.show (inverted)
+retired showSoftClipping: now pileup.softclips.show
+retired drawInter: now filter
+retired drawLongRange: now filter
+retired drawCloud: now pileup.show, readConnections.mark, readConnections.show, unit
+retired drawSingletons: now filter
+retired drawProperPairs: now readConnections.ordinaryPairs.show
+retired scale: now coverage.encoding.y.scale.type
+retired constraints: now coverage.encoding.y.scale.domainMax, coverage.encoding.y.scale.domainMin
+retired displayCrossHatches: now coverage.encoding.y.axis.grid
+retired minArcScore: now filter
+retired showInterbaseCounts: now coverage.interbase.show
+retired showInterbaseIndicators: now coverage.interbase.show
+retired PileupDisplay: now encoding.color.field, pileup.maxLayoutHeight
+retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type
+retired lowerPanelType: now pileup.show, readConnections.show, unit
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
 ```
 
@@ -542,6 +596,9 @@ translation.show: boolean = true
 fetchSizeLimit: number = 1000000
 forceLoad: boolean = false
 panelHeight: number (track entry only)
+retired showForward: now forward.show
+retired showReverse: now reverse.show
+retired showTranslation: now translation.show
 retired and ignored: renderer
 ```
 
@@ -644,7 +701,19 @@ retired showTree: now rows.axis.tree
 retired showReferenceAlleles: now genotypes.reference.show
 retired colorBy: now rows.color
 retired minorAlleleFrequencyFilter: now filter
-retired and ignored: maxDisplayedBpPerPx, maxHeight, autoscale, minScore, maxScore, scaleType, inverted, numStdDev, minimalTicks
+retired layout: now rows.sort
+retired clusterTree: now rows.tree
+retired subtreeFilter: now rows.kept
+retired treeAreaWidth: now rows.axis.width
+retired showTreeSetting: now rows.axis.tree
+retired showSidebarLabelsSetting: now rows.axis.labels
+retired jexlFiltersSetting: now filter
+retired renderingModeSetting: now rows.field
+retired lineZoneHeight: now connectors.height
+retired referenceDrawingModeSetting: now genotypes.reference.show
+retired rowHeightMode: now rows.step
+retired trackDisplayMode: now records.collapsed, records.compactness
+retired and ignored: maxDisplayedBpPerPx, maxHeight, autoscale, minScore, maxScore, scaleType, inverted, numStdDev, minimalTicks, minorAlleleFrequencyFilterSetting
 ```
 
 ### LDTrackDisplay
@@ -752,6 +821,20 @@ retired minScore: now encoding.y.scale.domainMin
 retired maxScore: now encoding.y.scale.domainMax
 retired renderers: now encoding.color.value, encoding.y.field, mark.extent
 retired defaultRendering: now mark.interpolate, mark.type, rows.field
+retired rendererTypeNameState: now mark.type
+retired scale: now encoding.y.scale.type
+retired constraints: now encoding.y.scale.domainMax, encoding.y.scale.domainMin
+retired color: now encoding.color.value
+retired posColor: now encoding.color.scale.range
+retired negColor: now encoding.color.scale.range
+retired summaryScoreMode: now encoding.y.field, mark.extent
+retired resolution: now data.resolution
+retired layout: now rows.colors, rows.sort
+retired clusterTree: now rows.tree
+retired subtreeFilter: now rows.kept
+retired treeAreaWidth: now rows.axis.width
+retired showTreeSetting: now rows.axis.tree
+retired showSidebarLabelsSetting: now rows.axis.labels
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, mouseover, jexlFilters, minimalTicks, numStdDev, inverted
 ```
 
@@ -826,6 +909,8 @@ parkedColors: any (track entry only)
 runClustering: boolean (track entry only)
 clusterRegion: string (track entry only)
 sortRowsBy: any (track entry only)
+retired treeAreaWidth: now rows.axis.width
+retired subtreeFilter: now rows.kept
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, mouseover, jexlFilters
 ```
 
@@ -853,7 +938,12 @@ filter: list of FieldPredicate
 panelHeight: number (track entry only)
 parkedColors: any (track entry only)
 retired jexlFilters: now filter
-retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, mouseover, renderer
+retired resolution: now data.resolution
+retired useLogScale: now encoding.color.scale.type
+retired colorScheme: now encoding.color.scale.reverse, encoding.color.scale.scheme
+retired activeNormalization: now data.normalization
+retired showLegend: now legend.show
+retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, mouseover, renderer, mode
 ```
 
 ### LinearManhattanDisplay

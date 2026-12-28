@@ -72,3 +72,6 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `renderer` | ignored |
+| `showForward` | moved to `forward.show` |
+| `showReverse` | moved to `reverse.show` |
+| `showTranslation` | moved to `translation.show` |
