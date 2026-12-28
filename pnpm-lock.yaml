@@ -449,8 +449,8 @@ importers:
         specifier: ^1.4.2
         version: 1.4.2
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.6
-        version: 6.8.6
+        specifier: ^6.8.7
+        version: 6.8.7
       '@gmod/range-cache-filehandle':
         specifier: ^2.1.3
         version: 2.1.3
@@ -917,11 +917,11 @@ importers:
   plugins/alignments:
     dependencies:
       '@gmod/bam':
-        specifier: ^10.3.4
-        version: 10.3.4
+        specifier: ^11.0.0
+        version: 11.0.0
       '@gmod/cram':
-        specifier: ^15.0.1
-        version: 15.0.1
+        specifier: ^16.0.0
+        version: 16.0.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -1020,8 +1020,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
       '@gmod/tabix':
-        specifier: ^3.13.3
-        version: 3.13.3
+        specifier: ^3.13.4
+        version: 3.13.4
       '@gmod/trix':
         specifier: ^3.2.4
         version: 3.2.4
@@ -1149,8 +1149,8 @@ importers:
   plugins/comparative-adapters:
     dependencies:
       '@gmod/tabix':
-        specifier: ^3.13.3
-        version: 3.13.3
+        specifier: ^3.13.4
+        version: 3.13.4
       '@jbrowse/cigar-utils':
         specifier: workspace:^
         version: link:../../packages/cigar-utils
@@ -1405,8 +1405,8 @@ importers:
         specifier: ^5.7.0
         version: 5.7.0
       '@gmod/tabix':
-        specifier: ^3.13.3
-        version: 3.13.3
+        specifier: ^3.13.4
+        version: 3.13.4
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -1433,8 +1433,8 @@ importers:
   plugins/gtf:
     dependencies:
       '@gmod/tabix':
-        specifier: ^3.13.3
-        version: 3.13.3
+        specifier: ^3.13.4
+        version: 3.13.4
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -1727,8 +1727,8 @@ importers:
   plugins/maf:
     dependencies:
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.6
-        version: 6.8.6
+        specifier: ^6.8.7
+        version: 6.8.7
       '@gmod/newick':
         specifier: ^1.2.0
         version: 1.2.0
@@ -2033,8 +2033,8 @@ importers:
         specifier: ^2.1.0
         version: 2.1.0
       '@gmod/tabix':
-        specifier: ^3.13.3
-        version: 3.13.3
+        specifier: ^3.13.4
+        version: 3.13.4
       '@gmod/vcf':
         specifier: ^7.5.0
         version: 7.5.0
@@ -4633,6 +4633,9 @@ packages:
   '@gmod/bam@10.3.4':
     resolution: {integrity: sha512-A/zqWSsNdtt17LC5CY8Zs5OGD8XOOp0kXiESBygTZ1rftO9bKpoVcV7gYF3/ycwzngDVFJ0g6NJbUG/1M0zbvQ==}
 
+  '@gmod/bam@11.0.0':
+    resolution: {integrity: sha512-JSEPJyVaph0iEzPGNs4KpcDY/8WoZYGWmgYUYUJ0jTQrlpw+sIyCVKgKuXJh/xmPJCyU36RZ9lqQ7f4f2dlMmw==}
+
   '@gmod/bbi@12.4.0':
     resolution: {integrity: sha512-5JHVrg9wM8oyze8OJhHiC45aIv1wj2514aIJPn6Xo7/z1SKsrNFHbE/sR1c9Qk/KlcsBVNTd6gHpwPVxp8vF6A==}
 
@@ -4645,8 +4648,11 @@ packages:
   '@gmod/bgzf-filehandle@6.8.6':
     resolution: {integrity: sha512-/J1+ScgMOaPr3U/pYiS0Z5o48hvaIMJLnojT3AOBQNxkOj2IILece4n3wuRxqB7CmuX2AT2pBCCROKC8KuLHQQ==}
 
-  '@gmod/cram@15.0.1':
-    resolution: {integrity: sha512-y/KfT0zFZcjim2eskn3aztfbM+E3Y5Owk3U3AQTUZ7KUSmEPMYUi/9BLDUU1bpg57VmsAX9NKGlwC8Gd4KK73A==}
+  '@gmod/bgzf-filehandle@6.8.7':
+    resolution: {integrity: sha512-qcBRHr/YYBD/5YTIef80dxI98e8S9V7OrnRHcLxUrB0owPoL7nUakNmUsOhMXm+TmPg3WcTmjP1+D2qTCM9kbQ==}
+
+  '@gmod/cram@16.0.0':
+    resolution: {integrity: sha512-Ah62sdRnUaShUklWOoyHD5t9QrSMzD1dTDw8pZooosewftvXl0ZVaYpPXPcV2tPDxY1aTtWY3uQCSB2Y1aeo8g==}
 
   '@gmod/faidx@3.1.1':
     resolution: {integrity: sha512-fhzO2l7EdNKd/KXt3+sSb3ItrwGvULkIfVvOn5fmPWZ+UWgrn8/fSjM9ZrVjJdcH4DVjxCXUElz9eQJWV+T1KQ==}
@@ -4681,8 +4687,8 @@ packages:
   '@gmod/shared-read-cache@2.1.1':
     resolution: {integrity: sha512-NYsSzTzbMCYTviY1NymzwkZFWxGojqwXTNOcPiiUuOLEJ0lojupRGpiaAsFelbZYhs7Ir/Afs6kgbw9nG32njg==}
 
-  '@gmod/tabix@3.13.3':
-    resolution: {integrity: sha512-2Ba2w5LCucp6T03MGg3Inx8cmlQAL33XFD4RCfD0DcPKe0vVO29haGVi/ZtaoKwzd8gFLNQ4kwNcvII5ApTe5g==}
+  '@gmod/tabix@3.13.4':
+    resolution: {integrity: sha512-obo5XW8EAn09WGM2RVZphF1D1lI5ao5Sd35sfrCjsfQccQt5+SUtz0R3LzJfVXW/nMrF6ARrYADLtFOn/1CgXA==}
 
   '@gmod/trix@3.2.4':
     resolution: {integrity: sha512-HuEE4hkm7zQl7VbYQ2z8ct+sR4jbXbqb/d4qinbEah/7FURk4t+z5aECR+RTQpQ4DekCXj/CY4XkUMSGCUJjFQ==}
@@ -7115,9 +7121,6 @@ packages:
   character-reference-invalid@2.0.1:
     resolution: {integrity: sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==}
 
-  charenc@0.0.2:
-    resolution: {integrity: sha512-yrLQ/yVUFXkzg7EDQsPieE/53+0RlaWTs+wBrvW36cyilJ2SaDWfl4Yj7MtLTXleV9uEKefbAGUPv2/iWSooRA==}
-
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
@@ -7282,15 +7285,6 @@ packages:
     resolution: {integrity: sha512-AdmX6xUzdNASswsFtmwSt7Vj8po9IuqXm0UXz7QKPuEUmPB4XyjGfaAr2PSuELMwkRMVH1EpIkX5bTZGRB3eCA==}
     engines: {node: '>=10'}
 
-  crc@4.3.2:
-    resolution: {integrity: sha512-uGDHf4KLLh2zsHa8D8hIQ1H/HtFQhyHrc0uhHBcoKGol/Xnb+MPYfUMw7cvON6ze/GUESTudKayDcJC5HnJv1A==}
-    engines: {node: '>=12'}
-    peerDependencies:
-      buffer: '>=6.0.3'
-    peerDependenciesMeta:
-      buffer:
-        optional: true
-
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
@@ -7301,9 +7295,6 @@ packages:
 
   crossws@0.3.5:
     resolution: {integrity: sha512-ojKiDvcmByhwa8YYqbQI/hg7MEU0NC03+pSdEq4ZUnZR9xXpwk7E43SMNGkn+JxJGPFtNvQ48+vV2p+P1ml5PA==}
-
-  crypt@0.0.2:
-    resolution: {integrity: sha512-mCxBlsHFYh9C+HVpiEacem8FEBnMXgU9gy4zmNC+SXAZNB/1idgp/aulFJ4FgCi7GPEVbfyng092GqL2k2rmow==}
 
   css-loader@7.1.5:
     resolution: {integrity: sha512-Q7iAfQkU2twNBryKX/vGAlE+GAmkF7quhSzAGNK8fBimxk3+tqg245rH52UPb9dioBolBc8rP0ihmHBaDTJQBA==}
@@ -8384,9 +8375,6 @@ packages:
   is-arrayish@0.2.1:
     resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
 
-  is-buffer@1.1.6:
-    resolution: {integrity: sha512-NcdALwpXkTm5Zvvbk7owOUSvVvBKDgKP5/ewfXEznmQFfs4ZRmanOeKBTjRVjka3QFoN6XJ+9F3USqfHqTaU5w==}
-
   is-builtin-module@5.0.0:
     resolution: {integrity: sha512-f4RqJKBUe5rQkJ2eJEJBXSticB3hGbN9j0yxxMQFqIW89Jp9WYFtzfTcRlstDKVUTRzSOTLKRfO9vIztenwtxA==}
     engines: {node: '>=18.20'}
@@ -8890,9 +8878,6 @@ packages:
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
-
-  md5@2.3.0:
-    resolution: {integrity: sha512-T1GITYmFaKuO91vxyoQMFETst+O71VUPEU3ze5GNzDm0OWdP8v1ziTaAEPUr/3kLsY3Sftgz242A1SetQiDL7g==}
 
   mdast-util-definitions@6.0.0:
     resolution: {integrity: sha512-scTllyX6pnYNZH/AIp/0ePz6s4cZtARxImwoPJ7kS42n+MnVsI4XbnG6d4ibehRIldYMWM2LD7ImQblVhUejVQ==}
@@ -12758,6 +12743,13 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.4
 
+  '@gmod/bam@11.0.0':
+    dependencies:
+      '@gmod/bgzf-filehandle': 6.8.7
+      '@gmod/shared-read-cache': 2.1.1
+      '@jbrowse/quick-lru': 8.0.0
+      generic-filehandle2: 2.7.4
+
   '@gmod/bbi@12.4.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.1
@@ -12778,14 +12770,15 @@ snapshots:
       generic-filehandle2: 2.7.4
       pako-esm2: 2.0.2
 
-  '@gmod/cram@15.0.1':
+  '@gmod/bgzf-filehandle@6.8.7':
+    dependencies:
+      generic-filehandle2: 2.7.4
+      pako-esm2: 2.0.2
+
+  '@gmod/cram@16.0.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.1
-      crc: 4.3.2
       generic-filehandle2: 2.7.4
-      md5: 2.3.0
-    transitivePeerDependencies:
-      - buffer
 
   '@gmod/faidx@3.1.1': {}
 
@@ -12824,9 +12817,9 @@ snapshots:
 
   '@gmod/shared-read-cache@2.1.1': {}
 
-  '@gmod/tabix@3.13.3':
+  '@gmod/tabix@3.13.4':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.6
+      '@gmod/bgzf-filehandle': 6.8.7
       '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.4
@@ -15170,8 +15163,6 @@ snapshots:
 
   character-reference-invalid@2.0.1: {}
 
-  charenc@0.0.2: {}
-
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
@@ -15311,8 +15302,6 @@ snapshots:
       path-type: 4.0.0
       yaml: 1.10.3
 
-  crc@4.3.2: {}
-
   cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
@@ -15327,8 +15316,6 @@ snapshots:
   crossws@0.3.5:
     dependencies:
       uncrypto: 0.1.3
-
-  crypt@0.0.2: {}
 
   css-loader@7.1.5(webpack@5.114.3):
     dependencies:
@@ -16648,8 +16635,6 @@ snapshots:
 
   is-arrayish@0.2.1: {}
 
-  is-buffer@1.1.6: {}
-
   is-builtin-module@5.0.0:
     dependencies:
       builtin-modules: 5.5.0
@@ -17299,12 +17284,6 @@ snapshots:
     optional: true
 
   math-intrinsics@1.1.0: {}
-
-  md5@2.3.0:
-    dependencies:
-      charenc: 0.0.2
-      crypt: 0.0.2
-      is-buffer: 1.1.6
 
   mdast-util-definitions@6.0.0:
     dependencies:
