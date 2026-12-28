@@ -267,7 +267,7 @@ const libs: Record<string, unknown> = {
   '@jbrowse/display-kit/TrackControl': m101.default,
   '@jbrowse/display-kit/trackHeightConfigSchemaFields': m102,
   '@jbrowse/display-kit/TrackHeightIndicator': m103.default,
-  '@jbrowse/display-kit/TrackHeightMixin': m104.default,
+  '@jbrowse/display-kit/TrackHeightMixin': { ...m104, __esModule: true },
   '@jbrowse/display-kit/TriangleMatrixMixin': { ...m105, __esModule: true },
   '@jbrowse/display-kit/TriangleMatrixSvgLayer': m106.default,
   '@jbrowse/display-kit/triangleTransform': m107,

@@ -4423,7 +4423,6 @@
         "onAssemblies",
         "openAssemblyInLinearView",
         "openMateLabel",
-        "panelHeightOf",
         "pickDisplayForView",
         "resolveDisplayConf",
         "restoreFileHandles",
@@ -5791,7 +5790,8 @@
     "@jbrowse/display-kit/TrackHeightMixin": {
       "package": "@jbrowse/display-kit",
       "names": [
-        "default"
+        "default",
+        "statedHeight"
       ],
       "worker": "real"
     },

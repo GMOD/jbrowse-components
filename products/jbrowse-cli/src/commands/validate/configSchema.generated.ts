@@ -8045,7 +8045,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and a height the session set elsewhere is ignored, as is the one the pileup toggle writes, so hiding the pileup gives the room back.",
           "if": {
             "type": "null"
           },
@@ -9234,7 +9234,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "height": {
-          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and the pileup toggle writes nothing, so hiding it gives the room back.",
+          "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track. In a breakpoint split view an unset height opens at what the reads on screen need, from 100 up to 250, decided once per place the view opens on, a height dragged or stated on a panel stays on that panel, and a height the session set elsewhere is ignored, as is the one the pileup toggle writes, so hiding the pileup gives the room back.",
           "if": {
             "type": "null"
           },

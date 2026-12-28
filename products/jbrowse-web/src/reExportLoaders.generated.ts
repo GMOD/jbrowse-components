@@ -110,7 +110,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/display-kit/TrackControl': () => import('@jbrowse/display-kit/TrackControl').then(ns => ns.default),
   '@jbrowse/display-kit/trackHeightConfigSchemaFields': () => import('@jbrowse/display-kit/trackHeightConfigSchemaFields'),
   '@jbrowse/display-kit/TrackHeightIndicator': () => import('@jbrowse/display-kit/TrackHeightIndicator').then(ns => ns.default),
-  '@jbrowse/display-kit/TrackHeightMixin': () => import('@jbrowse/display-kit/TrackHeightMixin').then(ns => ns.default),
+  '@jbrowse/display-kit/TrackHeightMixin': () => import('@jbrowse/display-kit/TrackHeightMixin').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/TriangleMatrixMixin': () => import('@jbrowse/display-kit/TriangleMatrixMixin').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/TriangleMatrixSvgLayer': () => import('@jbrowse/display-kit/TriangleMatrixSvgLayer').then(ns => ns.default),
   '@jbrowse/display-kit/triangleTransform': () => import('@jbrowse/display-kit/triangleTransform'),

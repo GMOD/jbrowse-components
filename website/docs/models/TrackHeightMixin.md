@@ -24,7 +24,7 @@ passes itself to `VerticalScrollbar` and the wheel hooks.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="property-panelheight">**panelHeight**</span><br><code>number &#124; undefined</code> | The height set on this panel of a breakpoint split view, by a drag, a launch or `applyDisplaySettings`. Unset, and in every other view, the `height` slot's, which all views of the track share. |
+| <span id="property-panelheight">**panelHeight**</span><br><code>number &#124; undefined</code> | The height set on this panel of a breakpoint split view, by a drag, a launch or `applyDisplaySettings`. Unset, the panel takes the height the track was configured with. Every other view takes the `height` slot, which they share. |
 
 ## Volatiles
 
@@ -40,7 +40,8 @@ passes itself to `VerticalScrollbar` and the wheel hooks.
 | Member | Description |
 | --- | --- |
 | <span id="getter-heldpanelheight">**heldPanelHeight**</span><br><code>number &#124; undefined</code> | The `panelHeight` in force: none outside a breakpoint split view, where a height written goes to the slot. |
-| <span id="getter-configuredheight">**configuredHeight**</span><br><code>number</code> | The height the `height` slot asks for, which a drag or a session sets. |
+| <span id="getter-configuredheight">**configuredHeight**</span><br><code>number</code> | The height the `height` slot asks for, which a drag or a session sets. A display whose slot has no default overrides it. |
+| <span id="getter-requestedheight">**requestedHeight**</span><br><code>number &#124; undefined</code> | The height somebody asked this display for: its panel's, else the slot's (`statedHeight`). Undefined where nobody has, on a display that then sizes itself. |
 | <span id="getter-allottedheight">**allottedHeight**</span><br><code>number</code> | The height the display lays itself out in: its host's where one sets it, else its panel's, else the slot's. |
 | <span id="getter-height">**height**</span><br><code>number</code> |  |
 | <span id="getter-resizing">**resizing**</span><br><code>boolean</code> | True for the duration of a height drag on this track, whichever handle is running it. A display whose row geometry is a function of the track height restretches every row per animation frame, and can use this to sit an expensive per-frame layer out of the drag (MAF's dense per-base letter overlay is a Canvas2D pass that scales with rows x columns).<br><br>The flag itself is the track's (`BaseTrackModel`), so the view brackets a drag without needing the active display to have opted into this mixin. This getter reads it so that a display that did opt in has `self.resizing`. |
@@ -58,5 +59,5 @@ passes itself to `VerticalScrollbar` and the wheel hooks.
 | <span id="action-setpanelheight">**setPanelHeight**</span><br><code>(height: number &#124; undefined) =&gt; void</code> | Undefined returns the panel to the `height` slot. |
 | <span id="action-setheight">**setHeight**</span><br><code>(displayHeight: number) =&gt; number</code> |  |
 | <span id="action-resizeheight">**resizeHeight**</span><br><code>(distance: number) =&gt; number</code> |  |
-| <span id="action-applydisplaysettings">**applyDisplaySettings**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(settings: Record&lt;…&gt;, options?: {…}) =&gt; SettingsReport</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(settings: Record&lt;string, unknown&gt;, options?: { allowSetters?: boolean; }) =&gt; SettingsReport</code></pre></dialog></span> | `BaseDisplay`'s, with `height` going to the panel in a breakpoint split view. `null` clears the panel's where it holds one, else the slot. |
+| <span id="action-applydisplaysettings">**applyDisplaySettings**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(settings: Record&lt;…&gt;, options?: {…}) =&gt; SettingsReport</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(settings: Record&lt;string, unknown&gt;, options?: { allowSetters?: boolean; }) =&gt; SettingsReport</code></pre></dialog></span> | `BaseDisplay`'s, with `height` going to the panel in a breakpoint split view, and `null` clearing it there. |
 | <span id="action-expandtocontentheight">**expandToContentHeight**</span><br><code>() =&gt; number</code> | Grow the track by the content it is hiding, for the resize handle's double click. Goes through `resizeHeight` so grow mode's override leaves grow first. |

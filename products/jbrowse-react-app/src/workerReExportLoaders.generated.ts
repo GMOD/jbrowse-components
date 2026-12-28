@@ -111,7 +111,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/display-kit/TrackControl': () => Promise.resolve(uiStub),
   '@jbrowse/display-kit/trackHeightConfigSchemaFields': () => import('@jbrowse/display-kit/trackHeightConfigSchemaFields'),
   '@jbrowse/display-kit/TrackHeightIndicator': () => Promise.resolve(uiStub),
-  '@jbrowse/display-kit/TrackHeightMixin': () => import('@jbrowse/display-kit/TrackHeightMixin').then(ns => ns.default),
+  '@jbrowse/display-kit/TrackHeightMixin': () => import('@jbrowse/display-kit/TrackHeightMixin').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/TriangleMatrixMixin': () => import('@jbrowse/display-kit/TriangleMatrixMixin').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/TriangleMatrixSvgLayer': () => import('@jbrowse/display-kit/TriangleMatrixSvgLayer').then(ns => ns.default),
   '@jbrowse/display-kit/triangleTransform': () => import('@jbrowse/display-kit/triangleTransform'),
