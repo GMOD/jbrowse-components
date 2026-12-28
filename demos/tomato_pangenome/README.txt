@@ -96,6 +96,15 @@ Files
     (+ .csi, .tbi)                             both ways: the pangenome configs
                                                read the .tbi
 
+  tomato-microtom-minigraph.parted.MicroTom.walks.gz.paths.events.gz
+      (+ .idx) 3,767,943 and 835 bytes. Each accession's path in
+      tomato-microtom-minigraph.parted.MicroTom.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   tomato-microtom-minigraph.parted.MicroTom.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
       tomato-microtom-minigraph.parted.MicroTom as walksUri. It is made as the

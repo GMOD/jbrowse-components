@@ -127,6 +127,15 @@ Files
       bovine-arsucd12-minigraph.joined.fold10000.README.txt beside it has the source,
       command and checksums
 
+  bovine-arsucd12-minigraph.bosTau9.walks.gz.paths.events.gz
+      (+ .idx) 532,687 and 1,814 bytes. Each assembly's path in
+      bovine-arsucd12-minigraph.bosTau9.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   bovine-arsucd12-minigraph.bosTau9.walks.gz      21,180,870   each assembly's
                                     .idx               1,043   path through the
                                                                graph, its P

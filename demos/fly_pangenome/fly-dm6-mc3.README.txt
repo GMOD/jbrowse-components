@@ -65,6 +65,14 @@ Files
       reference across it as deleted. A viewer from before 2026-12-25 ignores
       the mark and does. gfa-to-tabix 6.8.0 gaps lists the runs, from the
       unclipped graph cactus writes beside this one
+  fly-dm6-mc3.gapmarks.dm6.walks.gz.confirmed.paths.events.gz
+      (+ .idx) 693,698 and 501 bytes. Each haplotype's path in the walk file
+      above without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events,
+      from which a viewer draws the paths over a whole chromosome. With them,
+      12 of the 92 largest changes, those of 60,000 bp or more that the raw
+      VCF has at the same size (15 rows; GMOD/gfa-to-tabix
+      docs/walks-container/checks/events-marks). Nothing confirms the paths.
+      Made on 2026-12-28; GMOD/gfa-to-tabix docs/events-format.md describes it
   fly-dm6-mc3.gapmarks.fold10000.graph.bed.gz (+ .tbi)
       the coarse tier the configs read since 2026-12-25, folded by
       gfa-to-tabix 6.8.0. It has no link across a gap in an assembly.

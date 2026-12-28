@@ -115,6 +115,15 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
+  mouse-mm39-minigraph.parted.mm39.walks.gz.paths.events.gz
+      (+ .idx) 2,896,186 and 1,242 bytes. Each strain's path in
+      mouse-mm39-minigraph.parted.mm39.walks.gz
+      without its changes under 1,000 bp, by gfa-to-tabix 6.9.0 events, from
+      which a viewer draws the paths over a whole chromosome. The single changes
+      that events lists are left out, since nothing outside the graph confirms
+      them, and nor does anything the paths. Made on 2026-12-28;
+      GMOD/gfa-to-tabix docs/events-format.md describes it
+
   mouse-mm39-minigraph.parted.mm39.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
       mouse-mm39-minigraph.parted.mm39 as walksUri. It is made as the
