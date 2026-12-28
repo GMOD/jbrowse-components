@@ -1,51 +1,72 @@
-import { Dialog } from '@jbrowse/core/ui'
-import { Button, DialogActions, DialogContent, Typography } from '@mui/material'
+import { useState } from 'react'
+
+import { LoadingEllipses, SubmitDialog } from '@jbrowse/core/ui'
+import { Alert, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
+/**
+ * Asks for the click a browser needs before it lets a login window open, and
+ * stays up until the login comes back or is cancelled. Nothing reports a login
+ * window the user closed: its `closed` also reads true once a login page cuts
+ * it off from this one.
+ */
 export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
   accountName,
+  loginHost,
+  openLoginWindow,
   handleClose,
 }: {
   accountName: string
-  handleClose: (proceed: boolean) => void
+  loginHost: string
+  /** false if the browser blocked it */
+  openLoginWindow: () => boolean
+  /** cancels the login */
+  handleClose: () => void
 }) {
+  const [status, setStatus] = useState<'asking' | 'waiting' | 'blocked'>(
+    'asking',
+  )
   return (
-    <Dialog
+    <SubmitDialog
       open
       maxWidth="xs"
+      fullWidth
       data-testid="oauth-login-prompt"
       title={`Log in to ${accountName}`}
-      onClose={() => {
-        handleClose(false)
+      submitText={status === 'waiting' ? 'Open again' : 'Log in'}
+      onCancel={handleClose}
+      // coming back from the login window is a click on this page
+      onClose={(_event, reason) => {
+        if (reason !== 'backdropClick') {
+          handleClose()
+        }
+      }}
+      onSubmit={() => {
+        setStatus(openLoginWindow() ? 'waiting' : 'blocked')
       }}
     >
-      <DialogContent>
+      {status === 'waiting' ? (
+        <>
+          <LoadingEllipses
+            variant="body1"
+            message={`Waiting for you to log in at ${loginHost}`}
+          />
+          <Typography variant="body2" color="textSecondary">
+            If you closed the login window or cannot see it, open it again.
+          </Typography>
+        </>
+      ) : (
         <Typography>
-          This session has a track that needs you to log in to {accountName}.
-          Browsers only allow the login window to open from a click, so it could
-          not be opened on your behalf.
+          Some of this data needs a login. The login page, {loginHost}, opens in
+          a new window.
         </Typography>
-      </DialogContent>
-      <DialogActions>
-        <Button
-          color="secondary"
-          variant="contained"
-          onClick={() => {
-            handleClose(false)
-          }}
-        >
-          Cancel
-        </Button>
-        <Button
-          color="primary"
-          variant="contained"
-          onClick={() => {
-            handleClose(true)
-          }}
-        >
-          Log in
-        </Button>
-      </DialogActions>
-    </Dialog>
+      )}
+      {status === 'blocked' ? (
+        <Alert severity="error">
+          The browser blocked the login window. Allow popups for this site and
+          try again.
+        </Alert>
+      ) : null}
+    </SubmitDialog>
   )
 })

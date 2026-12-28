@@ -10,8 +10,8 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *
  * #example
  * Any OAuth 2.0 provider, with its endpoints supplied. Register the JBrowse
- * page's URL as a redirect URI with the provider, and use `needsPKCE`, since a
- * static app has nowhere to keep a client secret.
+ * page's URL as a redirect URI with the provider, as a public client: a static
+ * app has nowhere to keep a client secret, so JBrowse sends PKCE instead.
  * ```js
  * {
  *   type: 'OAuthInternetAccount',
@@ -21,7 +21,6 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  *   clientId: 'your-client-id',
  *   authEndpoint: 'https://auth.myinstitution.org/oauth/authorize',
  *   tokenEndpoint: 'https://auth.myinstitution.org/oauth/token',
- *   needsPKCE: true,
  * }
  * ```
  */
@@ -56,14 +55,6 @@ const OAuthConfigSchema = ConfigurationSchema(
     /**
      * #slot
      */
-    needsPKCE: {
-      description: 'boolean to indicate if the endpoint needs a PKCE code',
-      type: 'boolean',
-      defaultValue: false,
-    },
-    /**
-     * #slot
-     */
     clientId: {
       description: 'id for the OAuth application',
       type: 'string',
@@ -94,7 +85,7 @@ const OAuthConfigSchema = ConfigurationSchema(
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
     closed: true,
-    retired: { state: () => ({}) },
+    retired: { state: () => ({}), needsPKCE: () => ({}) },
   },
 )
 

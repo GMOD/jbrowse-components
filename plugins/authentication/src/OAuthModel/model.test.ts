@@ -27,7 +27,9 @@ function makeAccount(extraConf: Record<string, unknown> = {}) {
 
 interface QueuedPrompt {
   accountName: string
-  handleClose: (proceed: boolean) => void
+  loginHost: string
+  openLoginWindow: () => boolean
+  handleClose: () => void
 }
 
 let queuedPrompts: QueuedPrompt[] = []
@@ -51,11 +53,52 @@ function makeAccountInSession(extraConf: Record<string, unknown> = {}) {
   return root.internetAccounts[0]!
 }
 
-function setUserActivation(isActive: boolean) {
-  Object.defineProperty(navigator, 'userActivation', {
-    value: { isActive, hasBeenActive: true },
-    configurable: true,
+const tick = () =>
+  new Promise(resolve => {
+    setTimeout(resolve, 0)
   })
+
+/** jsdom has none */
+class FakeBroadcastChannel {
+  static open = new Set<FakeBroadcastChannel>()
+  onmessage?: (event: { data: unknown }) => void
+  name: string
+  constructor(name: string) {
+    this.name = name
+    FakeBroadcastChannel.open.add(this)
+  }
+  close() {
+    FakeBroadcastChannel.open.delete(this)
+  }
+}
+
+function postFromOpener(redirectUri: string, origin = window.location.origin) {
+  window.dispatchEvent(
+    new MessageEvent('message', { origin, data: { redirectUri } }),
+  )
+}
+
+function postOnChannel(name: string, redirectUri: string) {
+  for (const channel of FakeBroadcastChannel.open) {
+    if (channel.name === name) {
+      channel.onmessage?.({ data: { redirectUri } })
+    }
+  }
+}
+
+/** Starts a login and answers its dialog, up to the open login window. */
+async function openLogin(account: ReturnType<typeof makeAccountInSession>) {
+  const token = account.getTokenViaAuthFlow()
+  // a real WebCrypto digest runs before the dialog is queued
+  for (let i = 0; i < 100 && queuedPrompts.length === 0; i++) {
+    await tick()
+  }
+  const prompt = queuedPrompts.pop()!
+  const popup = { close: jest.fn() }
+  window.open = jest.fn(() => popup as unknown as Window)
+  expect(prompt.openLoginWindow()).toBe(true)
+  const url = new URL(String(jest.mocked(window.open).mock.calls[0]![0]))
+  return { token, prompt, popup, url, state: url.searchParams.get('state')! }
 }
 
 const location = {
@@ -71,11 +114,12 @@ beforeEach(() => {
   queuedPrompts = []
   fetchMock = jest.fn()
   globalThis.fetch = fetchMock as unknown as typeof fetch
+  FakeBroadcastChannel.open.clear()
+  Object.assign(globalThis, { BroadcastChannel: FakeBroadcastChannel })
 })
 
 afterEach(() => {
-  // jsdom has no userActivation of its own, so the tests that need one add it
-  Reflect.deleteProperty(navigator, 'userActivation')
+  Reflect.deleteProperty(navigator, 'locks')
 })
 
 test('a working token is not re-proven on every request', async () => {
@@ -160,211 +204,215 @@ test('staggered 401s on one expired token spend one refresh grant and leave ever
   expect(account.retrieveRefreshToken()).toBe('refresh-1')
 })
 
-test('the authorization request carries a generated state and no provider-specific params', async () => {
-  const opened: URL[] = []
-  window.open = jest.fn(url => {
-    opened.push(new URL(String(url)))
-    return {} as Window
-  })
-
-  const promise = makeAccount().getTokenViaAuthFlow()
-  await Promise.resolve()
-
-  const url = opened[0]!
-  const state = url.searchParams.get('state')
-  // the config leaves `state` empty, so the flow mints a nonce rather than
-  // shipping the redirect's CSRF check turned off
-  expect(state).toMatch(/^[\w-]{16,}$/)
-
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      origin: window.location.origin,
-      data: {
-        name: 'JBrowseAuthWindow-testOAuth',
-        redirectUri: `http://localhost/#access_token=granted&state=${state}`,
-      },
+test('the login url keeps the query of the endpoint and adds a state of its own', async () => {
+  const { url, token } = await openLogin(
+    makeAccountInSession({
+      authEndpoint: 'https://provider.example.com/authorize?tenant=lab',
+      responseType: 'token',
     }),
   )
-  expect(await promise).toBe('granted')
+  expect(url.searchParams.get('tenant')).toBe('lab')
+  expect(url.searchParams.get('state')).toMatch(
+    /^JBrowseAuthWindow-[\w-]{16,}$/,
+  )
+  expect(url.searchParams.has('code_challenge')).toBe(false)
+
+  postFromOpener(
+    `http://localhost/#access_token=granted&state=${url.searchParams.get('state')}`,
+  )
+  expect(await token).toBe('granted')
 })
 
 test.each(['', 'javascript:void(0)//', 'data:text/html,x', 'file:///x'])(
   'an authEndpoint of "%s" opens nothing and asks nothing',
   async authEndpoint => {
-    setUserActivation(false)
-    window.open = jest.fn(() => ({}) as Window)
-
-    const flow = makeAccountInSession({ authEndpoint }).getTokenViaAuthFlow()
     await expect(
-      Promise.race([flow, new Promise(resolve => setTimeout(resolve, 50))]),
+      makeAccountInSession({ authEndpoint }).getTokenViaAuthFlow(),
     ).rejects.toThrow('Internet account testOAuth has no http(s) authEndpoint')
     expect(queuedPrompts).toEqual([])
-    expect(window.open).not.toHaveBeenCalled()
   },
 )
 
-test('a blocked popup fails the flow instead of hanging', async () => {
-  window.open = jest.fn(() => null)
+test('a login with no session to ask in fails instead of hanging', async () => {
   await expect(makeAccount().getTokenViaAuthFlow()).rejects.toThrow(
-    'Could not open the testOAuth login window',
+    'has no session',
   )
 })
 
-// A share link to an authenticated resource authorizes with no click of the
-// user's anywhere in the flow, and a popup opened without one is what the
-// pop-up blocker eats — issue #2386
-test('with no user activation the login window waits for a click', async () => {
-  setUserActivation(false)
-  const opened: URL[] = []
-  window.open = jest.fn(url => {
-    opened.push(new URL(String(url)))
-    return {} as Window
-  })
-
-  const promise = makeAccountInSession().getTokenViaAuthFlow()
-  await Promise.resolve()
-
-  // not attempted: the browser has already said there is no activation to
-  // spend, so the attempt only trips the blocker
-  expect(window.open).not.toHaveBeenCalled()
-  expect(queuedPrompts.length).toBe(1)
-
-  queuedPrompts[0]!.handleClose(true)
-  expect(window.open).toHaveBeenCalledTimes(1)
-
-  const state = opened[0]!.searchParams.get('state')
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      origin: window.location.origin,
-      data: {
-        name: 'JBrowseAuthWindow-testOAuth',
-        redirectUri: `http://localhost/#access_token=granted&state=${state}`,
-      },
-    }),
+test('a login finishes from the channel when the login page cut the opener off', async () => {
+  const { token, state } = await openLogin(
+    makeAccountInSession({ responseType: 'token' }),
   )
-  expect(await promise).toBe('granted')
+  postOnChannel(state, `http://localhost/#access_token=granted&state=${state}`)
+  expect(await token).toBe('granted')
 })
 
-test('the login prompt names the account, or its id when it has no name', async () => {
-  setUserActivation(false)
-  window.open = jest.fn(() => ({}) as Window)
+test('a login that comes back both ways trades its code once', async () => {
+  fetchMock.mockImplementation(
+    async () => new Response('{"access_token":"granted"}'),
+  )
+  const removed = jest.spyOn(window, 'removeEventListener')
+  const { token, state } = await openLogin(makeAccountInSession())
+  const returned = `http://localhost/?code=c&state=${state}`
+  postFromOpener(returned)
+  postOnChannel(state, returned)
+  postFromOpener(returned)
 
-  const named = makeAccountInSession({ name: 'Lab data' }).getTokenViaAuthFlow()
-  const unnamed = makeAccountInSession().getTokenViaAuthFlow()
-  await Promise.resolve()
+  expect(await token).toBe('granted')
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(FakeBroadcastChannel.open.size).toBe(0)
+  expect(removed).toHaveBeenCalledWith('message', expect.any(Function))
+})
 
-  expect(queuedPrompts.map(p => p.accountName)).toEqual([
-    'Lab data',
-    'testOAuth',
-  ])
-  for (const prompt of queuedPrompts) {
-    prompt.handleClose(false)
+test('a message from another origin, another login or in another shape is ignored', async () => {
+  const { token, state } = await openLogin(
+    makeAccountInSession({ responseType: 'token' }),
+  )
+  const mine = `http://localhost/#access_token=injected&state=${state}`
+  postFromOpener(mine, 'https://evil.example.com')
+  postFromOpener('http://localhost/#access_token=other&state=other')
+  postFromOpener('not a url')
+  for (const data of [null, 'a string', 42, { redirectUri: 42 }]) {
+    window.dispatchEvent(
+      new MessageEvent('message', { origin: window.location.origin, data }),
+    )
   }
-  await expect(named).rejects.toThrow()
-  await expect(unnamed).rejects.toThrow()
+  postFromOpener(`http://localhost/#access_token=granted&state=${state}`)
+  expect(await token).toBe('granted')
 })
 
-test('a completed login is stored, so the next tab read skips the flow', async () => {
-  setUserActivation(true)
-  const opened: URL[] = []
-  window.open = jest.fn(url => {
-    opened.push(new URL(String(url)))
-    return {} as Window
-  })
+test('cancelling fails the login, closes its window and stops listening', async () => {
+  const { token, prompt, popup } = await openLogin(makeAccountInSession())
+  prompt.handleClose()
+  await expect(token).rejects.toThrow('OAuth flow was cancelled')
+  expect(popup.close).toHaveBeenCalled()
+  expect(FakeBroadcastChannel.open.size).toBe(0)
+})
 
-  const promise = makeAccountInSession().getToken(location)
-  await new Promise(resolve => {
-    setTimeout(resolve, 0)
-  })
-  const state = opened[0]!.searchParams.get('state')
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      origin: window.location.origin,
-      data: {
-        name: 'JBrowseAuthWindow-testOAuth',
-        redirectUri: `http://localhost/#access_token=granted&state=${state}`,
+test('a blocked login window is reported to the dialog, which can try again', async () => {
+  const { token, prompt } = await openLogin(makeAccountInSession())
+  window.open = jest.fn(() => null)
+  expect(prompt.openLoginWindow()).toBe(false)
+  prompt.handleClose()
+  await expect(token).rejects.toThrow('OAuth flow was cancelled')
+})
+
+test('a session replaced during a login fails it, and the next read asks again', async () => {
+  const session = types
+    .model({})
+    .actions(() => ({ queueDialog: fakeSession.queueDialog }))
+  const root = types
+    .model({
+      session: types.maybe(session),
+      internetAccounts: types.array(stateModelFactory(configSchema)),
+    })
+    .actions(self => ({
+      setSession() {
+        self.session = session.create({})
       },
-    }),
-  )
-
-  expect(await promise).toBe('granted')
-  expect(makeAccount().retrieveToken()).toBe('granted')
+    }))
+    .create({ session: {}, internetAccounts: [accountSnapshot()] })
+  const account = root.internetAccounts[0]!
+  const { token } = await openLogin(account)
+  root.setSession()
+  await expect(token).rejects.toThrow('The session was closed')
+  const again = await openLogin(account)
+  again.prompt.handleClose()
+  await expect(again.token).rejects.toThrow('OAuth flow was cancelled')
 })
 
-test('dismissing the login prompt fails the flow', async () => {
-  setUserActivation(false)
-  window.open = jest.fn(() => ({}) as Window)
-
-  const promise = makeAccountInSession().getTokenViaAuthFlow()
-  await Promise.resolve()
-  queuedPrompts[0]!.handleClose(false)
-
-  await expect(promise).rejects.toThrow('OAuth login prompt was dismissed')
-  expect(window.open).not.toHaveBeenCalled()
+test('the login dialog names the account, or its id when it has no name, and the login page', async () => {
+  const named = await openLogin(makeAccountInSession({ name: 'Lab data' }))
+  const unnamed = await openLogin(makeAccountInSession())
+  expect(named.prompt.accountName).toBe('Lab data')
+  expect(named.prompt.loginHost).toBe('provider.example.com')
+  expect(unnamed.prompt.accountName).toBe('testOAuth')
+  for (const { prompt, token } of [named, unnamed]) {
+    prompt.handleClose()
+    await expect(token).rejects.toThrow()
+  }
 })
 
 test('a read arriving after a failed refresh waits on the same login', async () => {
-  setUserActivation(false)
   makeAccount().storeRefreshToken('refresh-token')
   fetchMock.mockImplementation(
     async () => new Response('{"error":"server_error"}', { status: 500 }),
   )
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   const account = makeAccountInSession()
-  const tick = () =>
-    new Promise(resolve => {
-      setTimeout(resolve, 0)
-    })
 
   const first = account.getToken(location)
-  await tick()
-  expect(queuedPrompts.length).toBe(1)
+  while (queuedPrompts.length === 0) {
+    await tick()
+  }
   const second = account.getToken(location)
   await tick()
 
   expect(queuedPrompts.length).toBe(1)
   expect(consoleError).toHaveBeenCalledTimes(1)
-  queuedPrompts[0]!.handleClose(false)
-  await expect(first).rejects.toThrow('OAuth login prompt was dismissed')
-  await expect(second).rejects.toThrow('OAuth login prompt was dismissed')
+  queuedPrompts[0]!.handleClose()
+  await expect(first).rejects.toThrow('OAuth flow was cancelled')
+  await expect(second).rejects.toThrow('OAuth flow was cancelled')
   consoleError.mockRestore()
 })
 
-test('a popup blocked despite an activation is retried behind the prompt', async () => {
-  setUserActivation(true)
-  window.open = jest.fn(() => null)
-
-  const promise = makeAccountInSession().getTokenViaAuthFlow()
-  await Promise.resolve()
-
-  expect(window.open).toHaveBeenCalledTimes(1)
-  expect(queuedPrompts.length).toBe(1)
-  queuedPrompts[0]!.handleClose(true)
-
-  await expect(promise).rejects.toThrow(
-    'Could not open the testOAuth login window',
-  )
-  expect(window.open).toHaveBeenCalledTimes(2)
-})
-
 test('a refresh that lost a race with another tab leaves that tab its new token', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {})
   const [winner, loser] = [makeAccount(), makeAccount()]
   winner.storeRefreshToken('refresh-0')
-  fetchMock.mockImplementation(async () => {
+  const refused = () =>
+    new Response('{"error":"invalid_grant"}', { status: 400 })
+  fetchMock.mockImplementationOnce(async () => {
     winner.storeRefreshToken('refresh-1')
-    return new Response(JSON.stringify({ error: 'invalid_grant' }), {
-      status: 400,
-    })
+    return refused()
   })
-  await expect(
-    loser.exchangeRefreshForAccessToken('refresh-0'),
-  ).rejects.toThrow()
+  await expect(loser.renewFromRefreshToken()).rejects.toThrow('invalid_grant')
   expect(winner.retrieveRefreshToken()).toBe('refresh-1')
-  await expect(
-    loser.exchangeRefreshForAccessToken('refresh-1'),
-  ).rejects.toThrow()
+
+  fetchMock.mockImplementation(async () => refused())
+  await expect(loser.renewFromRefreshToken()).rejects.toThrow('invalid_grant')
   expect(winner.retrieveRefreshToken()).toBeUndefined()
+})
+
+test('with locks, a second tab renews with the token the first one was given', async () => {
+  let last: Promise<unknown> = Promise.resolve()
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: (_name: string, run: () => Promise<unknown>) => {
+        last = last.then(run, run)
+        return last
+      },
+    },
+  })
+  makeAccount().storeRefreshToken('refresh-0')
+  const sent: (string | null)[] = []
+  fetchMock.mockImplementation(async (_url, init) => {
+    sent.push(new URLSearchParams(String(init?.body)).get('refresh_token'))
+    await tick()
+    return new Response(
+      `{"access_token":"a","refresh_token":"refresh-${sent.length}"}`,
+    )
+  })
+  await Promise.all([
+    makeAccount().renewFromRefreshToken(),
+    makeAccount().renewFromRefreshToken(),
+  ])
+  expect(sent).toEqual(['refresh-0', 'refresh-1'])
+})
+
+test.each([
+  [
+    200,
+    '{"error":"bad_code","error_description":"The code has expired."}',
+    'HTTP 200 - Failed to obtain token - The code has expired.',
+  ],
+  [400, '{"error":"invalid_client"}', 'token - invalid_client'],
+  [502, 'Bad gateway', 'token - Bad gateway'],
+  [400, '{"error":{"message":"No such app"}}', 'No such app'],
+  [200, 'access_token=secret', 'token - no access_token in the answer'],
+])('a token refused with a %s says why', async (status, body, message) => {
+  fetchMock.mockResolvedValue(new Response(body, { status }))
+  await expect(makeAccount().postTokenGrant({})).rejects.toThrow(message)
 })
 
 test('a refreshed token is kept when the resource then fails for another reason', async () => {
@@ -383,64 +431,23 @@ test('a refreshed token is kept when the resource then fails for another reason'
   expect(makeAccount().retrieveToken()).toBe('fresh-token')
 })
 
-// Runs one authorization-code flow and reports the challenge the auth window
-// was opened with alongside the verifier the exchange sent back.
-async function runAuthFlow(
-  account: ReturnType<typeof makeAccount>,
-  code: string,
-) {
-  let authUrl = ''
-  window.open = jest.fn(url => {
-    authUrl = String(url)
-    return { closed: false, close: () => {} } as Window
-  })
-  // a fresh Response per call: a body can only be read once
-  fetchMock.mockImplementation(
-    async () =>
-      new Response(JSON.stringify({ access_token: `token-for-${code}` })),
-  )
-  const flow = account.getTokenViaAuthFlow()
-  // polled rather than ticked a fixed number of times: computing the challenge
-  // is a real WebCrypto digest, so the window opens some way into the flow
-  for (let i = 0; i < 100 && !authUrl; i++) {
-    await new Promise(resolve => {
-      setTimeout(resolve, 0)
-    })
+test('each login proves its own PKCE verifier', async () => {
+  fetchMock.mockImplementation(async () => new Response('{"access_token":"a"}'))
+  const challenges = new Set<string | null>()
+  for (const code of ['one', 'two']) {
+    const { url, token, state } = await openLogin(makeAccountInSession())
+    postFromOpener(`http://localhost/?code=${code}&state=${state}`)
+    await token
+    const sent = new URLSearchParams(
+      String(fetchMock.mock.calls.at(-1)![1]?.body),
+    )
+    const challenge = url.searchParams.get('code_challenge')
+    expect(sent.get('code')).toBe(code)
+    // the provider rejects an exchange whose verifier is not the preimage
+    expect(await sha256Base64Url(sent.get('code_verifier')!)).toBe(challenge)
+    challenges.add(challenge)
   }
-  expect(authUrl).toContain('code_challenge')
-  const state = new URL(authUrl).searchParams.get('state')
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      origin: window.location.origin,
-      data: {
-        name: 'JBrowseAuthWindow-testOAuth',
-        redirectUri: `${window.location.origin}/?code=${code}&state=${state}`,
-      },
-    }),
-  )
-  await flow
-  const [, init] = fetchMock.mock.calls.at(-1)!
-  return {
-    challenge: new URL(authUrl).searchParams.get('code_challenge'),
-    verifier: new URLSearchParams(String(init?.body)).get('code_verifier'),
-  }
-}
-
-test('each authorization request gets its own PKCE verifier', async () => {
-  const account = makeAccount({ needsPKCE: true })
-
-  const first = await runAuthFlow(account, 'code-one')
-  account.removeToken()
-  const second = await runAuthFlow(account, 'code-two')
-
-  // rotation is only half of it — the verifier the exchange sends has to be
-  // the preimage of the challenge that opened the same flow, or the provider
-  // rejects every exchange and rotating twice looks identical from here
-  expect(await sha256Base64Url(first.verifier!)).toBe(first.challenge)
-  expect(await sha256Base64Url(second.verifier!)).toBe(second.challenge)
-  // and a second flow reuses neither half of the first
-  expect(second.verifier).not.toBe(first.verifier)
-  expect(second.challenge).not.toBe(first.challenge)
+  expect(challenges.size).toBe(2)
 })
 
 describe('a stored refresh token is bound to the config of the account that stored it', () => {

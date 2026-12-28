@@ -76,21 +76,27 @@ class CloudDrivePlugin extends Plugin {
   }
 }
 
-function makeAccount() {
+function makeAccount(session?: object) {
   const pluginManager = new PluginManager([
     new AuthenticationPlugin(),
     new CloudDrivePlugin(),
   ]).createPluggableElements()
-  return pluginManager
-    .getInternetAccountType('CloudDriveInternetAccount')
-    .stateModel.create({
-      type: 'CloudDriveInternetAccount',
-      configuration: {
+  const { stateModel } = pluginManager.getInternetAccountType(
+    'CloudDriveInternetAccount',
+  )
+  return types
+    .model({ account: stateModel })
+    .volatile(() => ({ session }))
+    .create({
+      account: {
         type: 'CloudDriveInternetAccount',
-        internetAccountId: 'cloudDrive',
-        clientId: 'id',
+        configuration: {
+          type: 'CloudDriveInternetAccount',
+          internetAccountId: 'cloudDrive',
+          clientId: 'id',
+        },
       },
-    })
+    }).account
 }
 
 beforeEach(() => {
@@ -140,12 +146,31 @@ test('an expired token is renewed for the API request', async () => {
 })
 
 test("its login asks for the plugin's own extras", async () => {
+  Object.assign(globalThis, {
+    BroadcastChannel: class {
+      close() {}
+    },
+  })
   const opened: URL[] = []
   window.open = jest.fn((url: URL) => {
     opened.push(url)
     return null
   }) as unknown as typeof window.open
-  await expect(makeAccount().getTokenViaAuthFlow()).rejects.toThrow()
+  const account = makeAccount({
+    queueDialog: (
+      callback: (
+        done: () => void,
+      ) => [
+        unknown,
+        { openLoginWindow: () => boolean; handleClose: () => void },
+      ],
+    ) => {
+      const [, props] = callback(() => {})
+      props.openLoginWindow()
+      props.handleClose()
+    },
+  })
+  await expect(account.getTokenViaAuthFlow()).rejects.toThrow('cancelled')
   expect(opened[0]!.host).toBe('login.drive.example')
   expect(opened[0]!.searchParams.get('access_type')).toBe('offline')
 })

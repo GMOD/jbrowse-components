@@ -211,19 +211,21 @@ registered with it:
       "domains": ["data.myinstitution.org"],
       "clientId": "your-client-id",
       "authEndpoint": "https://auth.myinstitution.org/oauth/authorize",
-      "tokenEndpoint": "https://auth.myinstitution.org/oauth/token",
-      "needsPKCE": true
+      "tokenEndpoint": "https://auth.myinstitution.org/oauth/token"
     }
   ]
 }
 ```
 
-- **Use [`needsPKCE`](/docs/config/oauthinternetaccount/#slot-needspkce)** with
-  the authorization-code flow, which is designed for apps like this one. JBrowse
-  is a static app with nowhere to keep a client secret.
+- **Register JBrowse as a public client.** It is a static app with nowhere to
+  keep a client secret, so it sends PKCE with every authorization-code login.
 - **Register your JBrowse's URL as a redirect URI** with the provider: the
   page's address without its query, or `http://localhost/auth` for JBrowse
   Desktop.
+
+The first file that needs the account opens a dialog, and its **Log in** button
+opens the provider's page in a new window. JBrowse Desktop opens the page
+without asking first.
 
 [](/docs/config/oauthinternetaccount) lists `scopes`, `responseType` and the
 rest.

@@ -28,7 +28,9 @@ picker that runs only on the web.
   `browseLabel`, `chooseLocation`, `selectorLabel`, `toggleContents` and
   `authFlowParams` have no user in this repo and stay for that.
   `plugins/authentication/src/pluginAccount.test.ts` builds such an account from
-  what core exports, and signs and reads a file through it.
+  what core exports, and signs and reads a file through it. A provider whose
+  token request needs more than the standard form overrides `postTokenGrant`,
+  which every token request goes through.
 - **A config naming either type opens without it** unless a plugin provides the
   type (`dropRetiredAccounts`). v4 Desktop saved both into every session, and an
   unregistered type stops the whole config from loading. Only these two names

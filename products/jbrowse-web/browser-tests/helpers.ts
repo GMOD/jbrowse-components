@@ -516,7 +516,10 @@ export async function clearStorageAndNavigate(
 }
 
 // Auth helpers
-export async function handleOAuthLogin(browser: Browser) {
+export async function handleOAuthLogin(page: Page, browser: Browser) {
+  const prompt = await findByTestId(page, 'oauth-login-prompt', 15000)
+  const loginButton = await prompt.waitForSelector('button[type="submit"]')
+  await loginButton!.click()
   const target = await browser.waitForTarget(
     t => t.url().includes('localhost:3030/oauth'),
     { timeout: 15000 },

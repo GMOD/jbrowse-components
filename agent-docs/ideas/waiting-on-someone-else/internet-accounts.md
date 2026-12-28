@@ -52,6 +52,9 @@ and `contextIsolation: false`.
   `LoginFailedError` wrapping into `getTokenFromUser` and delete both overrides
   and `tokenPromise`, move 1 lands clean in the next major. Nobody has proposed
   it upstream.
+- `initAuthWindow` keeps posting to `window.opener` under the window's name for
+  Apollo, whose server sends no `state`. A login page with a
+  `Cross-Origin-Opener-Policy` header breaks Apollo's login, not ours.
 - Worth telling them: `finishOAuthWindow` takes popup messages without checking
   `event.origin` and sends no `state`; on desktop, closing the login window
   resolves `undefined`, which surfaces as a TypeError.
@@ -70,6 +73,10 @@ check per location was 200 requests on every RPC for a 200-bigWig
 - A login that fails or is cancelled is not asked for again by an RPC already
   out, only by the next one. `withLogin` keeps this, since Apollo overrides
   `getToken`.
+- **Tabs renew one at a time**, under a Web Lock named after the refresh token's
+  key: some providers read a refresh token used twice as theft and end every
+  token of that login, so retrying after a lost race is not a fix. Plain http
+  has no locks, and there one of the tabs can still be asked to log in.
 - Open: a main-thread read, the assembly load's included, renews inside
   `fetchWithToken`, which `withLogin` does not see. Three files refused one
   after another open three prompts after a cancel.

@@ -2,7 +2,7 @@ import { ConfigurationReference } from '@jbrowse/core/configuration'
 import { InternetAccount } from '@jbrowse/core/pluggableElementTypes/models'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { getAccountSession } from './util.ts'
+import { askInDialog } from './util.ts'
 
 import type { ExternalTokenInternetAccountConfigModel } from './ExternalTokenModel/configSchema.ts'
 import type { HTTPBasicInternetAccountConfigModel } from './HTTPBasicModel/configSchema.ts'
@@ -50,27 +50,20 @@ export function tokenEntryModelFactory<Type extends string>(
         resolve: (token: string) => void,
         reject: (error: Error) => void,
       ) {
-        const session = getAccountSession(self)
-        if (!session) {
-          throw new Error(
-            `Internet account ${self.internetAccountId} has no session to ask for a credential in`,
-          )
-        }
-        session.queueDialog((doneCallback: () => void) => [
+        askInDialog<string>(self, (answer, cancel) => [
           LoginForm,
           {
             accountName: self.name || self.internetAccountId,
             domains: self.domains,
             handleClose: (token?: string) => {
               if (token) {
-                resolve(token)
+                answer(token)
               } else {
-                reject(new Error('User cancelled entry'))
+                cancel(new Error('User cancelled entry'))
               }
-              doneCallback()
             },
           },
-        ])
+        ]).then(resolve, reject)
       },
     }))
 }

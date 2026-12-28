@@ -143,6 +143,12 @@ something that must keep working anyway.
 - Nothing here is a code change. If someone wants the empirical blast radius
   rather than this analysis, `Cross-Origin-Embedder-Policy-Report-Only` on the
   distribution costs nothing and touches no source.
+- **2026-12-27: finding 2 no longer holds.** A provider's own COOP header cuts
+  the popup off in the same way, so a login now also comes back on a
+  `BroadcastChannel` named after its `state` (`listenForRedirect` in
+  `plugins/authentication/src/OAuthModel/util.ts`), and `waitForOAuthMessage` is
+  gone. An account a plugin defines, Apollo's included, still needs the opener.
+  The rejection stands on finding 3 and the 2026-09-15 note.
 - Revisit conditions, in order: a cancel measurement on an await-free workload
   (LD or multi-sample variant, **not** a pileup — that is the bench that already
   returned zero) showing the atomic read actually beats the throttled probe; then

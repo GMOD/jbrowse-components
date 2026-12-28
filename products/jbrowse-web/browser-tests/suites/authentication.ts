@@ -25,11 +25,12 @@ const webWorkerAuth: TestSuite = {
       },
     },
     {
-      name: 'loads OAuth BigWig track after login',
+      // this config's login page cuts its window off from the opener
+      name: 'loads OAuth BigWig track after login in an isolated window',
       fn: async (page, browser) => {
         await navigateToApp(page, 'test_data/volvox/config_auth.json')
         await openTrack(page, 'oauth_bigwig')
-        await handleOAuthLogin(browser!)
+        await handleOAuthLogin(page, browser!)
         await waitForDisplay(page, 'oauth_bigwig')
       },
     },
@@ -101,7 +102,7 @@ const mainThreadAuth: TestSuite = {
           'test_data/volvox/config_auth_main.json',
         )
         await openTrack(page, 'oauth_bigwig')
-        await handleOAuthLogin(browser!)
+        await handleOAuthLogin(page, browser!)
         await waitForDisplay(page, 'oauth_bigwig')
       },
     },

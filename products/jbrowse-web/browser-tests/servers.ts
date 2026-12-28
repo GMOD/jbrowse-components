@@ -40,8 +40,9 @@ export interface AuthServerOptions {
 // Minimal in-memory OAuth2 test double, replacing @node-oauth/express-oauth-server.
 // It supports only what the JBrowse OAuthInternetAccount e2e tests drive — the
 // authorization-code and refresh-token grants plus bearer gating on /data — not
-// the full spec. Single client, single token; the demo username/password and the
-// redirect origin are checked, and PKCE params are accepted and ignored.
+// the full spec. Single client, single token; the demo username/password, the
+// redirect origin and the PKCE verifier are checked. `/oauth?isolated=1` cuts the
+// login window off from the page that opened it, as some providers' pages do.
 export function startOAuthServer(
   options: AuthServerOptions,
 ): Promise<http.Server> {
@@ -49,6 +50,7 @@ export function startOAuthServer(
   const redirectOrigin = `http://localhost:${redirectPort}`
 
   let authorizationCode: string | undefined
+  let codeChallenge: string | undefined
   let token: Token | undefined
 
   function issueToken() {
@@ -83,7 +85,10 @@ export function startOAuthServer(
   return new Promise(resolve => {
     const router = Router()
 
-    router.get('/', (_req, res) => {
+    router.get('/', (req, res) => {
+      if (req.query.isolated) {
+        res.set('Cross-Origin-Opener-Policy', 'same-origin')
+      }
       res.send(`
         <!doctype html>
         <html>
@@ -94,13 +99,14 @@ export function startOAuthServer(
               <input name="response_type" type="hidden" />
               <input name="grant_type" type="hidden" />
               <input name="state" type="hidden" />
+              <input name="code_challenge" type="hidden" />
               <input type="text" name="username" value="username" />
               <input type="text" name="password" value="password" />
               <input type="submit" />
             </form>
             <script>
               const urlParams = new URLSearchParams(window.location.search);
-              ['client_id', 'redirect_uri', 'response_type', 'grant_type', 'state'].forEach(type => {
+              ['client_id', 'redirect_uri', 'response_type', 'grant_type', 'state', 'code_challenge'].forEach(type => {
                 document.body.querySelector('input[name=' + type + ']').value = urlParams.get(type);
               });
             </script>
@@ -116,6 +122,7 @@ export function startOAuthServer(
       if (credsOk && redirect_uri?.startsWith(redirectOrigin)) {
         const code = randomToken()
         authorizationCode = code
+        codeChallenge = body.code_challenge
         const url = new URL(redirect_uri)
         url.searchParams.set('code', code)
         if (state) {
@@ -129,6 +136,7 @@ export function startOAuthServer(
           'response_type',
           'grant_type',
           'state',
+          'code_challenge',
         ]
           .map(a => `${a}=${body[a]}`)
           .join('&')
@@ -139,7 +147,15 @@ export function startOAuthServer(
     router.post('/token', (req, res) => {
       const body = req.body as Record<string, string>
       if (body.grant_type === 'authorization_code') {
-        if (body.code && body.code === authorizationCode) {
+        const challenge = crypto
+          .createHash('sha256')
+          .update(body.code_verifier ?? '')
+          .digest('base64url')
+        if (
+          body.code &&
+          body.code === authorizationCode &&
+          challenge === codeChallenge
+        ) {
           authorizationCode = undefined // single-use
           res.json(issueToken())
         } else {
