@@ -15,14 +15,12 @@ import { getCoverageMenuItems } from '@jbrowse/alignments-core/coverageMenuItems
 import {
   ConfigurationReference,
   readConfObject,
-  getConf,
   setConf,
 } from '@jbrowse/core/configuration'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import {
   canonicalAdapterRefName,
   canonicalizeViewRefName,
-  clamp,
   getNotificationSink,
   getSession,
   isFeature,
@@ -32,7 +30,6 @@ import {
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
-import { MIN_BAND_HEIGHT } from '@jbrowse/core/util/bandHeight'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import {
   predicatesOf,
@@ -56,15 +53,9 @@ import {
   colorForField,
   definedColor,
 } from '@jbrowse/display-kit/colorConfigSchema'
-import {
-  autorunOnReadyView,
-  onDisplayedRegionsChange,
-} from '@jbrowse/display-kit/displayAutoruns'
+import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
-import {
-  inJunctionReadingView,
-  onTrackAssembly,
-} from '@jbrowse/display-kit/foundationView'
+import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
 import {
   GROUP_LABEL_HEIGHT,
@@ -144,7 +135,7 @@ import { highlightViews } from './highlightViews.ts'
 import { nextHover } from './hoverState.ts'
 import { computeInsertSizeTicks } from './insertSizeTicks.ts'
 import { junctionViews } from './junctionViews.ts'
-import { readRowsInWindows, widenedExonsInWindows } from './keyWindows.ts'
+import { widenedExonsInWindows } from './keyWindows.ts'
 import { laneChipsWidth } from './laneChips.ts'
 import {
   drawnLaneViews,
@@ -173,6 +164,11 @@ import {
   sectionOrderResetItems,
 } from './menus/index.ts'
 import {
+  installOpeningHeight,
+  openingHeightActions,
+  openingHeightViews,
+} from './openingHeight.ts'
+import {
   arcViews,
   connectorSettingViews,
   connectorViews,
@@ -193,7 +189,6 @@ import {
   sectionDipFloor,
 } from './sectionLayout.ts'
 import { themedViews } from './themedViews.ts'
-import { PILEUP_HIDDEN_HEIGHT, PILEUP_SHOWN_HEIGHT } from './trackHeight.ts'
 
 import type {
   GroupedAlignmentsResult,
@@ -1901,45 +1896,6 @@ function stateModelFactory(
 
           /**
            * #action
-           * Decide the opening height from the bands and the reads on screen,
-           * not the fetched ones, which reach half a screen past each side, at
-           * the size the reads have unsqueezed by `fit`.
-           */
-          settleOpeningHeight() {
-            // the last place's height bounds the bands, so it goes first
-            self.openingHeight = undefined
-            self.openingHeightSettled = true
-            const [section] = self.sections.sections
-            if (section) {
-              const rows = Math.min(
-                readRowsInWindows(
-                  self.laidOutByGroup,
-                  keyWindowsOf(self.trackVisibleRegions),
-                ),
-                section.maxY,
-              )
-              const rowHeight =
-                self.markHeight + featureSpacingForHeight(self.markHeight)
-              self.openingHeight = clamp(
-                Math.ceil(
-                  section.pileupTop +
-                    Math.max(MIN_BAND_HEIGHT, rows * rowHeight),
-                ),
-                PILEUP_HIDDEN_HEIGHT,
-                PILEUP_SHOWN_HEIGHT,
-              )
-            }
-          },
-          /**
-           * #action
-           * Decide the opening height again once the regions now displayed
-           * load, holding the current one until then.
-           */
-          reopenHeight() {
-            self.openingHeightSettled = false
-          },
-          /**
-           * #action
            * Caches the fitted read height; `featureHeight`/`featureSpacing`
            * split it into a body and a derived gap. Written only by the driving
            * autorun.
@@ -2261,6 +2217,8 @@ function stateModelFactory(
           return getContextMenuItems(self, { sort: self.canSortReads })
         },
       }))
+      .views(self => openingHeightViews(self))
+      .actions(self => openingHeightActions(self))
       .actions(self => ({
         /**
          * #action
@@ -2301,34 +2259,7 @@ function stateModelFactory(
             ),
           )
 
-          // Once per place, so a pan into deeper reads scrolls them rather
-          // than moving the panels below. A track sized some other way, or
-          // showing no single pileup, is measured when that ends.
-          onDisplayedRegionsChange(
-            self,
-            () => {
-              self.reopenHeight()
-            },
-            'AlignmentsReopenHeightOnDisplayedRegions',
-          )
-          autorunOnReadyView(
-            self,
-            () => {
-              if (
-                inJunctionReadingView(self) &&
-                !self.openingHeightSettled &&
-                self.panelHeight === undefined &&
-                getConf(self, 'height') === undefined &&
-                self.showPileup &&
-                self.facet === undefined &&
-                self.layoutReady &&
-                self.dataCurrent
-              ) {
-                self.settleOpeningHeight()
-              }
-            },
-            { name: 'AlignmentsOpeningHeight' },
-          )
+          installOpeningHeight(self)
 
           // Scroll to the top on a real region-list change (chromosome
           // navigation), not on the same-region refetch a zoom or settings

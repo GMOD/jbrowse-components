@@ -2,6 +2,7 @@ import { fullConfSnapshot, readConfObject } from '@jbrowse/core/configuration'
 import { svgTrackName } from '@jbrowse/core/svg/trackNames'
 import { getSession } from '@jbrowse/core/util'
 import { saveAs } from '@jbrowse/core/util/FileSaver'
+import { panelHeightOf } from '@jbrowse/core/util/tracks'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { exportTracksToR } from './rScript.ts'
@@ -57,12 +58,6 @@ export function recordsDrawnAlone(display: object) {
     typeof alone.fits === 'boolean'
     ? { height: alone.height, fits: alone.fits }
     : undefined
-}
-
-// `TrackHeightMixin.heldPanelHeight`, which a split view panel's config lacks
-function panelHeightOf(display: object) {
-  const held = 'heldPanelHeight' in display && display.heldPanelHeight
-  return typeof held === 'number' ? held : undefined
 }
 
 export function tracksOf(view: LinearGenomeViewModel) {

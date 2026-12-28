@@ -3,6 +3,7 @@ import { lazy } from 'react'
 import { InfoIcon } from '@jbrowse/core/ui/Icons'
 import { TRACK_MENU_PRIORITY } from '@jbrowse/core/ui/menuItems'
 import { namesTemporaryAssembly } from '@jbrowse/core/util'
+import { panelHeightOf } from '@jbrowse/core/util/tracks'
 import { types } from '@jbrowse/mobx-state-tree'
 import DeleteIcon from '@mui/icons-material/Delete'
 import CopyIcon from '@mui/icons-material/FileCopy'
@@ -56,22 +57,6 @@ interface TrackActionSession<C> {
   temporaryAssemblies?: unknown[]
 }
 
-interface PanelHeightDisplay {
-  panelHeight: number
-  setPanelHeight: (height: undefined) => void
-}
-
-// The display whose height a drag set on its split view panel alone
-// (`TrackHeightMixin.panelHeight`), which no track config records.
-function resizedPanelOf(view: TrackActionView | undefined, trackId: string) {
-  const display = view?.getTrack?.(trackId)?.activeDisplay
-  return display &&
-    'panelHeight' in display &&
-    display.panelHeight !== undefined
-    ? (display as PanelHeightDisplay)
-    : undefined
-}
-
 /**
  * The shared Settings / Copy / Copy-and-open / Delete track actions. Each
  * product supplies `makeCopy` (its own session-track/category rules) and
@@ -120,7 +105,8 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
   // the display active in this view expands in the config editor, so the
   // track's other (incompatible/inactive) displays start collapsed
   const expandedDisplayId = view?.getActiveDisplayId?.(config.trackId)
-  const resizedPanel = resizedPanelOf(view, config.trackId)
+  const display = view?.getTrack?.(config.trackId)?.activeDisplay
+  const holdsPanelHeight = panelHeightOf(display) !== undefined
   return [
     {
       // always available: editing a non-session (admin-owned) track applies
@@ -159,14 +145,16 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
         }
       },
     },
-    ...(isSessionOverride || resizedPanel
+    ...(isSessionOverride || holdsPanelHeight
       ? [
           {
             label: 'Reset track settings',
             icon: SettingsBackupRestoreIcon,
             onClick: () => {
               session.resetTrackConfiguration(config.trackId)
-              resizedPanel?.setPanelHeight(undefined)
+              if (holdsPanelHeight) {
+                display?.applyDisplaySettings({ height: null })
+              }
             },
           },
         ]
