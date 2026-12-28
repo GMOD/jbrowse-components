@@ -227,6 +227,23 @@ function regionNamesOf(regions: readonly { refName: string }[]) {
 }
 
 /**
+ * The refName the typed text names outright, canonicalized, or undefined where
+ * it names no region. `getCanonicalRefName` throws before aliases load, when
+ * `allRefNames` is empty.
+ */
+export function literalRefName(
+  assembly: RefNameMatchSource | undefined,
+  inputValue: string,
+) {
+  const literal = assembly?.allRefNames?.length
+    ? assembly.getCanonicalRefName(inputValue)
+    : undefined
+  return assembly?.regions?.some(r => r.refName === literal)
+    ? literal
+    : undefined
+}
+
+/**
  * How many regions an INTERACTIVE glob will open at once. Displaying a few
  * hundred whole chromosomes is ordinary — GRCh38 with its alts and decoys is
  * ~640 refNames, and showAllRegionsInAssembly lays out every one — so this sits
@@ -338,11 +355,8 @@ export function rankRefNames(
   const query = inputValue.toLowerCase()
   const candidates = assembly?.allRefNames ?? []
   const best = new Map<string, RefNameMatchTier>()
-  // getCanonicalRefName THROWS before aliases load, when candidates is empty
-  const literal = candidates.length
-    ? assembly?.getCanonicalRefName(inputValue)
-    : undefined
-  if (literal !== undefined && regionNames.has(literal)) {
+  const literal = literalRefName(assembly, inputValue)
+  if (literal !== undefined) {
     best.set(literal, 'exact')
   }
   // the literal is not counted: the final slice bounds the list either way

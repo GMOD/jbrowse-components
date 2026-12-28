@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom'
 
+import { useState } from 'react'
+
 import BaseResult from '@jbrowse/core/TextSearch/BaseResults'
 import { RefNameAutocomplete, useRecentLocations } from '@jbrowse/core/ui'
 import { getSession } from '@jbrowse/core/util'
@@ -643,6 +645,84 @@ describe('RefNameAutocomplete', () => {
     }, patience)
   })
 
+  // reopening the box after a search lists the sequences again, not the hits of
+  // a query it no longer shows
+  it.each([
+    ['enter', 'gene', '{Enter}'],
+    ['picking the row spelled as typed', 'gene1', undefined],
+  ])('forgets the query after %s', async (_, query, keys) => {
+    const user = userEvent.setup()
+    const { session } = setupWithChromosome()
+    render(
+      <RefNameAutocomplete
+        session={session}
+        assemblyName="volvox"
+        value="ctgA:1-100"
+        fetchResults={async () => [new BaseResult({ label: 'gene1' })]}
+      />,
+    )
+    await user.click(getInput())
+    await user.clear(getInput())
+    await user.type(getInput(), query)
+    await waitFor(() => screen.getByText('gene1'), patience)
+    if (keys) {
+      await user.keyboard(keys)
+    } else {
+      await user.click(screen.getByText('gene1'))
+    }
+    expect(getInput().value).toBe('ctgA:1-100')
+
+    await user.click(getInput())
+    await waitFor(() => screen.getByText('ctgA'), patience)
+    expect(screen.queryByText('gene1')).toBeNull()
+  })
+
+  it('forgets the query when the view moves under it', async () => {
+    const user = userEvent.setup()
+    const { session } = setupWithChromosome()
+    let move = (_value: string) => {}
+    // its own state, since the mocked `rerender` remounts
+    function Box() {
+      const [value, setValue] = useState('ctgA:1-100')
+      move = setValue
+      return (
+        <RefNameAutocomplete
+          session={session}
+          assemblyName="volvox"
+          value={value}
+          fetchResults={async () => [new BaseResult({ label: 'gene1' })]}
+        />
+      )
+    }
+    render(<Box />)
+    await user.click(getInput())
+    await user.clear(getInput())
+    await user.type(getInput(), 'gene')
+    await waitFor(() => screen.getByText('gene1'), patience)
+
+    act(() => {
+      move('ctgA:1-50')
+    })
+    expect(getInput().value).toBe('ctgA:1-50')
+    await waitFor(() => screen.getByText('ctgA'), patience)
+    expect(screen.queryByText('gene1')).toBeNull()
+  })
+
+  it("keeps a glob's rows when the search also has hits", async () => {
+    const user = userEvent.setup()
+    const { session } = setupHaplotypes()
+    render(
+      <RefNameAutocomplete
+        session={session}
+        assemblyName="volvox"
+        fetchResults={async () => [new BaseResult({ label: 'gene1' })]}
+      />,
+    )
+    await user.type(getInput(), '*_hap1')
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(screen.getByText('Show all 2 regions matching *_hap1')).toBeTruthy()
+  })
+
   it('bounds the browse list for a huge assembly instead of rendering every refname', async () => {
     const user = userEvent.setup()
     const { session } = setupManyChromosomes(500)
@@ -722,4 +802,14 @@ describe('SearchBox adornment width', () => {
     expect(mountWidth(model)).toBeGreaterThan(bare)
     localStorage.clear()
   })
+})
+
+it('SearchBox gives up focus once a search is entered', async () => {
+  const user = userEvent.setup()
+  const { model } = setupWithChromosome()
+  render(<SearchBox model={model} />)
+  const input = screen.getByRole('combobox')
+  await user.clear(input)
+  await user.type(input, 'ctgA:1-50{Enter}')
+  expect(input).not.toHaveFocus()
 })

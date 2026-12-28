@@ -12,7 +12,7 @@ import {
   getDeduplicatedResult,
   getInputWidth,
   getOptionLabel,
-  getRefNameOptions,
+  getOptions,
 } from './util.ts'
 
 import type BaseResult from '../../TextSearch/BaseResults.ts'
@@ -33,6 +33,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   endAdornment,
   helperText,
   inputStyle,
+  blurOnSelect,
 }: {
   session: AbstractSessionModel
   assemblyName?: string
@@ -54,16 +55,15 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   endAdornment?: ReactNode
   helperText?: string
   inputStyle?: CSSProperties
+  // for a box whose pick navigates: keeping focus would append the next thing
+  // typed to the new location
+  blurOnSelect?: boolean
 }) {
   const { assemblyManager } = session
   const externalValue = value ?? ''
-  // MUI Autocomplete tracks `inputValue` (displayed text) separately from
-  // `value` (selected item). We echo every MUI event into `inputValue` so
-  // external value changes, blur snap-back, and keystrokes all stay in sync.
-  const [inputValue, setInputValue] = useState(externalValue)
-  // `searchQuery` drives the fetch and filter — only updated on real typing
-  // so blur/reset events don't trigger phantom searches.
-  const [searchQuery, setSearchQuery] = useState('')
+  // what the user has typed, undefined while the box shows `value`
+  const [typed, setTyped] = useState<string>()
+  const searchQuery = typed?.trim() ?? ''
   const debouncedSearch = useDebounce(searchQuery, 50)
   const assembly = assemblyName ? assemblyManager.get(assemblyName) : undefined
 
@@ -85,7 +85,6 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   )
 
   const width = getInputWidth(externalValue, minWidth, maxWidth, adornmentWidth)
-  const hasSearchResults = !!searchOptions?.length
 
   return (
     <Autocomplete
@@ -100,39 +99,26 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
       style={{ ...style, width }}
       value={externalValue}
       loading={isLoading}
-      inputValue={inputValue}
+      blurOnSelect={blurOnSelect}
+      inputValue={typed ?? externalValue}
       onInputChange={(_event, newInputValue, reason) => {
-        setInputValue(newInputValue)
         if (reason === 'input') {
-          setSearchQuery(newInputValue)
+          setTyped(newInputValue)
           onChange?.(newInputValue)
-        } else if (reason === 'blur' || reason === 'selectOption') {
-          // clear so stale results don't linger; skip 'reset' because MUI
-          // fires that during its own re-render loop and clearing it kills
-          // an in-flight search
-          setSearchQuery('')
+        } else {
+          setTyped(undefined)
         }
       }}
       loadingText="loading results"
       onChange={(_event, selectedOption) => {
-        if (selectedOption) {
-          onSelect?.(coerceToResult(selectedOption))
-          // snap back to the current loc; if navigation succeeds the parent
-          // updates `value` and MUI's 'reset' event will reflect the new loc
-          setInputValue(externalValue)
-        }
+        onSelect?.(coerceToResult(selectedOption))
+        // MUI reports no input change when the pick is spelled as typed
+        setTyped(undefined)
       }}
-      // built inside the branch rather than every render: it scans the
-      // assembly's regions and materializes up to the cap in option objects,
-      // which is wasted work on the keystrokes that do have search results
-      options={
-        hasSearchResults
-          ? searchOptions
-          : getRefNameOptions(assembly, searchQuery)
-      }
+      options={getOptions(assembly, searchQuery, searchOptions)}
       getOptionDisabled={option => !!option.isLimit}
       // both sources arrive already matched against a query — searchOptions
-      // server-side for `debouncedSearch`, regionOptions live for `searchQuery`
+      // server-side for `debouncedSearch`, refNames live for `searchQuery`
       // — so MUI must not re-filter them (its default filter would drop hits
       // matching on a description rather than the display string). Only cap.
       filterOptions={cap}
@@ -150,7 +136,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
             input: {
               ...paramSlotProps.input,
               style: inputStyle,
-              ...(endAdornment !== undefined && { endAdornment }),
+              endAdornment,
             },
           }}
           placeholder="Search for location"
@@ -163,9 +149,9 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
           style: { width: 'max-content', minWidth: width, maxWidth: 480 },
         },
       }}
-      renderOption={(props, option) => (
+      renderOption={({ key, ...props }, option) => (
         <SearchOption
-          key={props.key}
+          key={key}
           props={props}
           option={option}
           session={session}

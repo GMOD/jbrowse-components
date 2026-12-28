@@ -65,6 +65,29 @@ test('a plain name with no hits is a name miss, after asking the index', async (
   expect(searchIndexes).toHaveBeenCalled()
 })
 
+// IMGT allele names hold a `*`, and the dropdown lists them
+test('a name holding a * that matches no refName is searched', async () => {
+  const { view, searchIndexes, go } = await setup()
+  searchIndexes.mockResolvedValue({
+    results: [
+      new BaseResult({
+        label: 'IGHV1-2*02',
+        locString: 'ctgB:101..200',
+        exact: true,
+      }),
+    ],
+    indexCount: 1,
+    failures: [],
+  })
+  expect(await go('IGHV1-2*02')).toBe(true)
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})
+
+test('a glob matching nothing is a name miss', async () => {
+  const { go } = await setup()
+  await expect(go('nope*')).rejects.toThrow(/No results found for "nope\*"/)
+})
+
 test('a coordinate on an unknown refName keeps its ref error', async () => {
   const { go } = await setup()
   await expect(go('chrNope:1-10')).rejects.toThrow(/unknown reference sequence/)

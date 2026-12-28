@@ -2,6 +2,7 @@ import BaseResult, { RefSequenceResult } from '../../TextSearch/BaseResults.ts'
 import { getBpDisplayStr, measureText, toLocale } from '../../util/index.ts'
 import {
   MAX_GLOB_REGIONS,
+  literalRefName,
   matchRefNames,
   rankRefNames,
 } from '../../util/selectNamedRegions.ts'
@@ -73,24 +74,6 @@ function selectAllOption(matches: string[], pattern: string): Option {
 }
 
 /**
- * The refName the typed text names outright, canonicalized — or undefined.
- *
- * Reading the name out of `allRefNames` before canonicalizing is what keeps
- * `getCanonicalRefName`, which throws before aliases load, off a name the
- * assembly never listed.
- */
-function literalRefName(
-  assembly: RefNameMatchSource | undefined,
-  inputValue: string,
-) {
-  const query = inputValue.toLowerCase()
-  const named = assembly?.allRefNames?.find(n => n.toLowerCase() === query)
-  return named === undefined
-    ? undefined
-    : (assembly?.getCanonicalRefName(named) ?? named)
-}
-
-/**
  * The browse/pre-fetch fallback list, shown while a typed query is in flight and
  * when it comes back empty (typed queries otherwise resolve through
  * fetchResults).
@@ -116,8 +99,6 @@ export function getRefNameOptions(
   assembly: RefNameMatchSource | undefined,
   inputValue: string,
 ) {
-  const literal = literalRefName(assembly, inputValue)
-  const isGlob = literal === undefined && inputValue.includes('*')
   const toOption = (refName: string): Option => ({
     result: new RefSequenceResult({ refName, label: refName }),
   })
@@ -126,22 +107,34 @@ export function getRefNameOptions(
       ({ refName }) => toOption(refName),
     )
   }
-  const matches = matchRefNames(
-    assembly,
-    inputValue,
-    isGlob ? MAX_GLOB_REGIONS : MAX_OPTIONS,
-  )
-  // hoisted only when the scan actually reached it — past the ceiling
-  // `matchRefNames` stops early, and a name with no region behind it is not an
-  // option anyone can pick
-  const ordered =
-    literal !== undefined && matches.includes(literal)
-      ? [literal, ...matches.filter(refName => refName !== literal)]
-      : matches
-  const options = ordered.slice(0, MAX_OPTIONS + 1).map(toOption)
-  return isGlob && matches.length > 1 && matches.length <= MAX_GLOB_REGIONS
+  const literal = literalRefName(assembly, inputValue)
+  if (literal !== undefined) {
+    const others = matchRefNames(assembly, inputValue, MAX_OPTIONS).filter(
+      refName => refName !== literal,
+    )
+    return [literal, ...others].slice(0, MAX_OPTIONS + 1).map(toOption)
+  }
+  const matches = matchRefNames(assembly, inputValue, MAX_GLOB_REGIONS)
+  const options = matches.slice(0, MAX_OPTIONS + 1).map(toOption)
+  return matches.length > 1 && matches.length <= MAX_GLOB_REGIONS
     ? [selectAllOption(matches, inputValue), ...options]
     : options
+}
+
+/**
+ * The dropdown's rows. Search hits replace the refName list, except for text
+ * holding a `*` that matches refNames, since those are what Enter opens.
+ */
+export function getOptions(
+  assembly: RefNameMatchSource | undefined,
+  query: string,
+  hits: Option[] = [],
+) {
+  if (hits.length && !query.includes('*')) {
+    return hits
+  }
+  const refNames = getRefNameOptions(assembly, query)
+  return refNames.length ? refNames : hits
 }
 
 // group hits naming one thing into a single multi-result option (the picker

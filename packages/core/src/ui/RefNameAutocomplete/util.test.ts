@@ -8,6 +8,7 @@ import {
   getDeduplicatedResult,
   getInputWidth,
   getOptionLabel,
+  getOptions,
   getRefNameOptions,
   optionDetail,
 } from './util.ts'
@@ -276,6 +277,34 @@ describe('getRefNameOptions aliases', () => {
     }
     expect(getRefNameOptions(unloaded, '*')).toEqual([])
     expect(getRefNameOptions(undefined, 'chr')).toEqual([])
+  })
+})
+
+describe('getOptions', () => {
+  const names = ['HLA-A*01', 'HLA-A*02']
+  const assembly = {
+    regions: names.map(refName => ({ refName })),
+    allRefNames: [...names, 'HLA-A*'],
+    getCanonicalRefName: (n: string) => n,
+  }
+  const labels = (query: string, hits = [opt('hit')]) =>
+    getOptions(assembly, query, hits).map(getOptionLabel)
+
+  it('puts search hits in place of the refNames', () => {
+    expect(labels('HLA')).toEqual(['hit'])
+    expect(labels('HLA', [])).toEqual(names)
+  })
+
+  // `HLA-A*` is also an alias here, of a sequence the assembly lacks
+  it('keeps the refNames a glob matches, which are what Enter opens', () => {
+    expect(labels('HLA-A*')).toEqual([
+      'Show all 2 regions matching HLA-A*',
+      ...names,
+    ])
+  })
+
+  it('shows the hits for a name holding a * that no refName matches', () => {
+    expect(labels('IGHV1-2*02')).toEqual(['hit'])
   })
 })
 

@@ -8,7 +8,7 @@ import { optionDetail } from './util.ts'
 import type { Assembly } from '../../assemblyManager/assembly.ts'
 import type { TrackCatalog } from '../../util/index.ts'
 import type { Option } from './util.ts'
-import type { HTMLAttributes, Key } from 'react'
+import type { HTMLAttributes } from 'react'
 
 const useStyles = makeStyles()(theme => ({
   row: {
@@ -37,13 +37,13 @@ const SearchOption = observer(function SearchOption({
   session,
   assembly,
 }: {
-  props: HTMLAttributes<HTMLLIElement> & { key: Key }
+  props: HTMLAttributes<HTMLLIElement>
   option: Option
   session: TrackCatalog
   assembly?: Assembly
 }) {
   const { classes, cx } = useStyles()
-  const { key, className, ...rest } = props
+  const { className, ...rest } = props
   const { result } = option
   const detail = optionDetail(result, {
     trackNameOf: trackId => {
@@ -60,7 +60,7 @@ const SearchOption = observer(function SearchOption({
     refNameOf: refName => assembly?.getCanonicalRefName2(refName) ?? refName,
   })
   return (
-    <li key={key} className={cx(className, classes.row)} {...rest}>
+    <li className={cx(className, classes.row)} {...rest}>
       <span className={classes.label}>{result.getDisplayString()}</span>
       {detail ? <span className={classes.detail}>{detail}</span> : null}
     </li>
