@@ -47,12 +47,12 @@ export function statedHeight(
 ): number | undefined {
   const base = inJunctionReadingView(self) ? baseDisplayConfig(self) : {}
   // a track holding its config inline has no base
-  return 'displayId' in base
-    ? ((base.height ??
-        getSlotDefinition(self.configuration, 'height').defaultValue) as
-        | number
-        | undefined)
-    : getConf(self, 'height')
+  const height: unknown =
+    'displayId' in base
+      ? (base.height ??
+        getSlotDefinition(self.configuration, 'height').defaultValue)
+      : getConf(self, 'height')
+  return typeof height === 'number' ? height : undefined
 }
 
 const SUBPIXEL_OVERFLOW = 0.5
