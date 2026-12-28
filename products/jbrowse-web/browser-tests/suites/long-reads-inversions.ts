@@ -88,6 +88,7 @@ const suite: TestSuite = {
           displaySnapshot: {
             height: 45,
             coverage: { show: true, height: 45 },
+            pileup: { show: false },
           },
         },
       ],
@@ -103,6 +104,8 @@ const suite: TestSuite = {
           displaySnapshot: {
             height: 45,
             coverage: { show: true, height: 45 },
+            pileup: { show: false },
+            junctions: { show: false },
           },
         },
       ],
