@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 
 import { filterMenuItems } from '@jbrowse/core/ui/filterMenuItems'
-import { checkboxItem } from '@jbrowse/core/ui/menuItems'
+import { checkboxItem, toggleItem } from '@jbrowse/core/ui/menuItems'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
 import { getDialogHost } from '@jbrowse/core/util'
 import { copyText } from '@jbrowse/core/util/copyText'
@@ -22,7 +22,6 @@ import {
   rowHeightMenuItem,
   showRowLabelsMenuItem,
   showRowSeparatorsMenuItem,
-  showRowShadeMenuItems,
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
 } from '@jbrowse/tree-sidebar'
@@ -134,6 +133,19 @@ function pinDistinctShapesMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
     : []
 }
 
+// One group has no edge to show, so the toggle waits for a second
+function facetShadeMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
+  return self.facetBands.length > 1
+    ? [
+        toggleItem(
+          'Shade every other group',
+          self.showFacetShade,
+          self.setShowFacetShade,
+        ),
+      ]
+    : []
+}
+
 /** The track menu: the mark form, the axis, the filter, the sections and rows, the chrome toggles, and the plot as text. */
 export function markTrackMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
   return [
@@ -183,9 +195,9 @@ export function markTrackMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
             ...treeSidebarShowMenuItems(self),
             showRowLabelsMenuItem(self),
             showRowSeparatorsMenuItem(self),
-            ...showRowShadeMenuItems(self),
           ]
         : []),
+      ...facetShadeMenuItems(self),
       ...hiddenGroupsItems(self),
       ...legendMenuItems(self),
     ]),

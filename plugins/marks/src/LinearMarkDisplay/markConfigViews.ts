@@ -239,10 +239,10 @@ export function markConfigViews(self: MarkConfHost) {
     },
     /**
      * #getter
-     * Whether every second band of rows is tinted, `rows.axis.shade`.
+     * Whether every other group the facet makes is tinted, `facet.shade`.
      */
-    get showRowShade(): boolean {
-      return getConf(self, ['rows', 'axis', 'shade'])
+    get showFacetShade(): boolean {
+      return getConf(self, ['facet', 'shade'])
     },
     /**
      * #getter

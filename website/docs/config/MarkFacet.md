@@ -13,7 +13,7 @@ the steps the facet runs separately over each section's features, after the
 display's `transform` and before every mark's `transform`. A `pileup` here
 packs each section into separate rows, and every mark then draws in them. A
 string is the field; with no field the steps run over the one section there
-is.
+is. `shade` tints every other section.
 
 ## Example usage
 
@@ -22,6 +22,20 @@ is.
   type: 'LinearMarkDisplay',
   facet: { field: 'tags.HP',transform: [{ type: 'pileup' }] },
   marks: [{ mark: 'rect' }],
+}
+```
+
+```js
+{
+  type: 'LinearMultiRowFeatureDisplay',
+  rows: {
+    field: 'sample',
+    groups: [
+      { match: '^CLUP', group: 'Wolf' },
+      { match: '^CLAT', group: 'Coyote' },
+    ],
+  },
+  facet: { field: 'group', shade: true },
 }
 ```
 
@@ -40,6 +54,7 @@ A setting written to it names members one by one: a member left out stays as it 
 | Slot | Description |
 | --- | --- |
 | <span id="slot-transform">**transform**</span><br>[list of MarkTransform entries](../marktransform) | Steps that run separately over each section's features, after the display's `transform` and before any mark's `transform`: a `pileup` here packs each section into separate rows, and every mark draws in them. |
+| <span id="slot-shade">**shade**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Tint every other group, the first, the third and so on, under the marks, so the edge between two groups shows across the whole plot. A group is a section, or a band of rows where the facet bands the `rows`. Nothing draws with fewer than two.<pre><code>facet: { field: 'group', shade: true }</code></pre> |
 | <span class="slot-group">Inherited from [SectionFacet](../sectionfacet)</span> | <span class="slot-group-count">1 slot</span> |
 | <span id="slot-hidden">**hidden**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The keys of the sections hidden from the stack, as a section chip's Hide writes them; "Show all" clears it. |
 | <span class="slot-group">Inherited from [Facet](../facet)</span> | <span class="slot-group-count">2 slots</span> |

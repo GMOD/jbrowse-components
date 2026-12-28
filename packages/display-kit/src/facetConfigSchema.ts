@@ -15,7 +15,7 @@ export interface FacetSetting {
  * The `facet` setting of the feature, multi-sample variant, mark and
  * alignments displays: one labelled section of the track per value of a field. A string
  * is the field; the object adds the order. The mark display's `MarkFacet`
- * adds the steps each section runs. On the variant display the
+ * adds the steps each section runs and a tint behind every other one. On the variant display the
  * field is a sample attribute from the samples file, such as `population`,
  * and it bands the sample rows by its value, with no chip.
  *

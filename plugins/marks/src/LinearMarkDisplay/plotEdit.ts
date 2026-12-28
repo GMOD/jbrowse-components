@@ -68,14 +68,14 @@ export function splitOrderBeyond(
 
 /**
  * The plot with its `facet` or `rows` splitting by `field`. An empty field
- * leaves `facet` its own steps, `null` where it has none, and takes the field
- * off `rows`, keeping the rest, as `"field": ""` typed in the JSON box does: a
+ * leaves `facet` its own steps and `shade`, `null` where it has neither, and
+ * takes the field off `rows`, keeping the rest, as `"field": ""` typed in the JSON box does: a
  * write to an empty field resets nothing (ADR-257). `base` is the plot as it
  * stood when the edit began, and the field is judged against it, since every
  * keystroke writes: retyping the base's field keeps its order, hidden
  * sections, arrangement and row colors, and another field drops what names
  * the old field's values, as a menu pick does (`facetForField`,
- * `rowsForField`), keeping the steps and `rows.color`.
+ * `rowsForField`), keeping the steps, `shade` and `rows.color`.
  */
 export function withSplitField(
   plot: MarkPlot,

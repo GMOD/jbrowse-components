@@ -64,8 +64,8 @@ export interface MarkDisplayModel
   setRowHeight: (n: number) => void
   rowSidebarProps: SvgSidebarProps
   showRowSeparators: boolean
-  showRowShade: boolean
-  rowBands: readonly RowBand[]
+  showFacetShade: boolean
+  facetBands: readonly RowBand[]
   rowTreeProvenance?: ClusterProvenance
   showLegend: boolean
   setHoveredFeature: (hit: MarkHitInfo | undefined) => void

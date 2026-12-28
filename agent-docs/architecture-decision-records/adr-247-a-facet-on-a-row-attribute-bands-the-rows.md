@@ -35,6 +35,10 @@ the `rows` slot's doc called bands of rows "not drawn yet".
 - **Bands order by `facet.sort`**, then the groups in `rowGroups` order, the
   rows no entry matches last. A clustering run under two or more bands sends
   `clusterPartition`, as multi-row's does.
+- **`facet.shade` tints every other group**, a section or a band of rows alike,
+  under the marks. It is `MarkFacet`'s alone. On the variant display the
+  background behind the rows is by default the reference call's color, so a tint
+  there gives half the reference calls a color the key doesn't have.
 - **The rows carry attributes now**, so `rowColorFields` takes the mixin's
   default and `rowColor: { field: 'group' }` colors the bands' rows.
 - **The rules know it.** `markProblems` takes `rowAttributes`, and
@@ -56,3 +60,6 @@ the `rows` slot's doc called bands of rows "not drawn yet".
   arrive with the data, so the first fetch would split by the facet and the
   next by `rows`, refetching and redrawing once per track.
 - **A separate slot for bands of rows.** Colin chose one word.
+- **`rows.axis.shade`**, beside `grid`. `grid` marks every row, and the shade
+  marks the facet's groups, so it did nothing without a facet, and the wiggle
+  display, which has none, took it.

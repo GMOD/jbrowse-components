@@ -92,25 +92,6 @@ export function showRowSeparatorsMenuItem(
   )
 }
 
-interface RowShadeMenuModel {
-  showRowShade: boolean
-  rowBands: readonly unknown[]
-  setShowRowShade: (arg: boolean) => void
-}
-
-/** The `rows.axis.shade` toggle, there only while the rows are banded. */
-export function showRowShadeMenuItems(self: RowShadeMenuModel): MenuItem[] {
-  return self.rowBands.length
-    ? [
-        toggleItem(
-          'Shade every other group',
-          self.showRowShade,
-          self.setShowRowShade,
-        ),
-      ]
-    : []
-}
-
 interface TreeSidebarMenuModel
   extends BranchLengthMenuModel, RowFocusMenuModel {
   rowTree?: string

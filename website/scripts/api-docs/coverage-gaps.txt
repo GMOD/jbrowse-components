@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1205)
+# model members with no description (1203)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -785,7 +785,6 @@ LinearMarkDisplay.setPlotDefaultChecked
 LinearMarkDisplay.setPlotFields
 LinearMarkDisplay.setPlotFieldsPromise
 LinearMarkDisplay.setShowRowSeparators
-LinearMarkDisplay.setShowRowShade
 LinearMarkDisplay.setSourceListing
 LinearMarkDisplay.showAllCategories
 LinearMarkDisplay.svgSidebar
@@ -884,7 +883,6 @@ LinearVariantDisplay.setMaxMissingness
 LinearVariantDisplay.setMinMinorAlleleFrequency
 LinearVariantDisplay.setShowReference
 LinearVariantDisplay.setShowRowSeparators
-LinearVariantDisplay.setShowRowShade
 LinearVariantDisplay.setShowTooltips
 LinearVariantDisplay.setSources
 LinearVariantDisplay.setVariantLayout

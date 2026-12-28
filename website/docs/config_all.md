@@ -2583,6 +2583,7 @@ field: field
 sort: list of (string or number) or string
 hidden: list of (string or number) or string
 transform: list of MarkTransform
+shade: boolean = false
 ```
 
 ### MarkTransform
@@ -2649,7 +2650,6 @@ branchLength: boolean = true
 labels: boolean = true
 width: number = 80
 grid: boolean = false
-shade: boolean = false
 ```
 
 ### RowColor

@@ -8071,10 +8071,6 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "grid",
                   "type": "boolean"
-                },
-                {
-                  "name": "shade",
-                  "type": "boolean"
                 }
               ],
               "schema": "RowAxisWithGrid",
@@ -9082,10 +9078,6 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
-                  "type": "boolean"
-                },
-                {
-                  "name": "shade",
                   "type": "boolean"
                 }
               ],
@@ -11066,6 +11058,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "transform",
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
+            },
+            {
+              "name": "shade",
+              "type": "boolean"
             }
           ],
           "schema": "MarkFacet",
@@ -11237,10 +11233,6 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
-                  "type": "boolean"
-                },
-                {
-                  "name": "shade",
                   "type": "boolean"
                 }
               ],
@@ -12180,6 +12172,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "transform",
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
+            },
+            {
+              "name": "shade",
+              "type": "boolean"
             }
           ],
           "schema": "MarkFacet",
@@ -12351,10 +12347,6 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
-                  "type": "boolean"
-                },
-                {
-                  "name": "shade",
                   "type": "boolean"
                 }
               ],
@@ -13306,6 +13298,10 @@ export const configManifest: ConfigManifest = {
             {
               "name": "transform",
               "type": "(filterConfigurationSchema | formulaConfigurationSchema | binConfigurationSchema | aggregateConfigurationSchema | windowConfigurationSchema | coverageConfigurationSchema | flattenConfigurationSchema | cellsConfigurationSchema | pileupConfigurationSchema | mateConfigurationSchema)[]"
+            },
+            {
+              "name": "shade",
+              "type": "boolean"
             }
           ],
           "schema": "MarkFacet",
@@ -13477,10 +13473,6 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "grid",
-                  "type": "boolean"
-                },
-                {
-                  "name": "shade",
                   "type": "boolean"
                 }
               ],

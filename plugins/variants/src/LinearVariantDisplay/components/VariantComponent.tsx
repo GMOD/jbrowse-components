@@ -2,7 +2,6 @@ import { sidebarCovers } from '@jbrowse/display-ui'
 import { backingScale, regionAtPixel } from '@jbrowse/render-core/canvas2dUtils'
 import { observer } from 'mobx-react'
 
-import VariantRowShade from './VariantRowShade.tsx'
 import { cellHit } from './buildVariantHit.ts'
 import { enrichCellHit } from './enrichFeatureFromClick.ts'
 import { pickVariantCell } from './pickVariantCell.ts'
@@ -141,39 +140,22 @@ const VariantBody = observer(function VariantBody({
   // onto `view.width` (see MultiRegionDisplayMixin.canvasWidthPx).
   const width = model.canvasWidthPx
 
-  // The background and the row tint are siblings before the canvas: a CSS
-  // background on the canvas would paint over the tint
   return (
-    <>
-      {model.rowBackground ? (
-        <div
-          data-testid="variant-row-background"
-          style={{
-            width,
-            height: model.availableHeight,
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            backgroundColor: model.rowBackground,
-          }}
-        />
-      ) : null}
-      {model.drawsGenotypeRows ? <VariantRowShade model={model} /> : null}
-      <canvas
-        role="img"
-        aria-label="Variant genotypes"
-        data-testid="variant_canvas"
-        ref={canvasRef}
-        style={{
-          width,
-          height: model.availableHeight,
-          position: 'absolute',
-          left: 0,
-          top: 0,
-        }}
-        {...variantSurfaceHandlers(model, variantRowsSurface(model))}
-      />
-    </>
+    <canvas
+      role="img"
+      aria-label="Variant genotypes"
+      data-testid="variant_canvas"
+      ref={canvasRef}
+      style={{
+        width,
+        height: model.availableHeight,
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        backgroundColor: model.rowBackground || undefined,
+      }}
+      {...variantSurfaceHandlers(model, variantRowsSurface(model))}
+    />
   )
 })
 

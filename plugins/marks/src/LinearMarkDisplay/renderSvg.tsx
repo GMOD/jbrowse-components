@@ -10,11 +10,11 @@ import { SvgHaloText } from '@jbrowse/display-ui'
 import {
   FILLED_ROW_SEPARATOR_OPACITY,
   RowSeparatorLines,
-  RowShadeRects,
   SvgTreeSidebar,
 } from '@jbrowse/tree-sidebar'
 import { ScorePlotSvgFrame } from '@jbrowse/wiggle-core/ScorePlotSvgFrame'
 
+import { FacetShadeRects } from './components/FacetShadeRects.tsx'
 import { TEXT_HALO_PX, TEXT_MARK_FONT_PX, placeTextMarks } from './textMarks.ts'
 
 import type { MarkDisplayModel } from './components/markDisplayTypes.ts'
@@ -97,10 +97,10 @@ function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
       regions={model.rpcDataMap}
       renderState={model.renderState}
       underlay={
-        overlays && model.showRowShade ? (
+        overlays && model.showFacetShade ? (
           <g transform={`translate(0,${yTop})`}>
-            <RowShadeRects
-              bands={model.rowBands}
+            <FacetShadeRects
+              bands={model.facetBands}
               rowHeight={rowHeight}
               width={canvasWidth}
               scrollTop={model.scrollTop}

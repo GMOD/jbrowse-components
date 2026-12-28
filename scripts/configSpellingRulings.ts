@@ -112,10 +112,10 @@ export const RULINGS: Record<string, Ruling> = {
     shapes: [
       'coverageOnly field hidden sort',
       'field hidden sort',
-      'field hidden sort transform',
+      'field hidden shade sort transform',
       'field sort',
     ],
-    why: "`transform`, steps run per section, is the mark display's MarkFacet (markFacetConfigSchema.ts); `coverageOnly`, the sections drawn with no reads, is the alignments displays' alone, since no other sectioned display draws a coverage band over its rows (alignmentsFacetConfigSchema.ts); the variant display's top-level facet is the sample facet, which bands its rows with no chip to hide one, so no `hidden` (facetConfigSchema.ts, ADR-254, ADR-255)",
+    why: "`transform`, steps run per section, is the mark display's MarkFacet (markFacetConfigSchema.ts), and so is `shade`, since a tint behind the variant display's rows would recolor the reference calls its background stands for, and no other sectioned display draws one (ADR-247); `coverageOnly`, the sections drawn with no reads, is the alignments displays' alone, since no other sectioned display draws a coverage band over its rows (alignmentsFacetConfigSchema.ts); the variant display's top-level facet is the sample facet, which bands its rows with no chip to hide one, so no `hidden` (facetConfigSchema.ts, ADR-254, ADR-255)",
   },
   heightMode: {
     shapes: ['=fit =fixed', '=fit =fixed =grow'],
@@ -197,9 +197,9 @@ export const RULINGS: Record<string, Ruling> = {
     shapes: [
       'branchLength tree width',
       'branchLength labels tree width',
-      'branchLength grid labels shade tree width',
+      'branchLength grid labels tree width',
     ],
-    why: 'MAF draws no row separators, so no `grid` (ADR-238), and its species rows form no bands for `shade` to tint; a lane prints its name on itself, by `labels.lanes`, so its axis holds the tree alone (laneRowAxisConfigSchema.ts)',
+    why: 'MAF draws no row separators, so no `grid` (ADR-238); a lane prints its name on itself, by `labels.lanes`, so its axis holds the tree alone (laneRowAxisConfigSchema.ts)',
   },
   tooltip: {
     shapes: ['field', 'field show', 'show'],

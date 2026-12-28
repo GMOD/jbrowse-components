@@ -1,15 +1,16 @@
-import { RowShadeRects } from '@jbrowse/tree-sidebar'
 import { observer } from 'mobx-react'
+
+import { FacetShadeRects } from './FacetShadeRects.tsx'
 
 import type { MarkDisplayModel } from './markDisplayTypes.ts'
 
-/** The tint `rows.axis.shade` asks for, under the plot's canvas. */
-const MarkRowShadeLayer = observer(function MarkRowShadeLayer({
+/** The tint `facet.shade` asks for, under the plot's canvas. */
+const MarkFacetShadeLayer = observer(function MarkFacetShadeLayer({
   model,
 }: {
   model: MarkDisplayModel
 }) {
-  if (!model.showRowShade || !model.rowBands.length) {
+  if (!model.showFacetShade) {
     return null
   }
   const { yTop, plotHeight } = model.plotBox
@@ -25,8 +26,8 @@ const MarkRowShadeLayer = observer(function MarkRowShadeLayer({
         overflow: 'hidden',
       }}
     >
-      <RowShadeRects
-        bands={model.rowBands}
+      <FacetShadeRects
+        bands={model.facetBands}
         rowHeight={model.effectiveRowHeight}
         width={model.canvasWidthPx}
         scrollTop={model.scrollTop}
@@ -36,4 +37,4 @@ const MarkRowShadeLayer = observer(function MarkRowShadeLayer({
   )
 })
 
-export default MarkRowShadeLayer
+export default MarkFacetShadeLayer

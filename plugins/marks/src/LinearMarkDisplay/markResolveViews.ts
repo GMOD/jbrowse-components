@@ -104,7 +104,7 @@ import type {
   MarkColorScale,
   RowTable,
 } from '@jbrowse/render-core/marks'
-import type { Row, SvgSidebarProps } from '@jbrowse/tree-sidebar'
+import type { Row, RowBand, SvgSidebarProps } from '@jbrowse/tree-sidebar'
 import type {
   ScaleType,
   ValueScale,
@@ -1003,6 +1003,34 @@ export function markSidebarViews(self: MarkKeyHost) {
      */
     get sidebarPanel(): SvgSidebarProps | undefined {
       return self.drawsRows ? self.rowSidebarProps : undefined
+    },
+  }
+}
+
+/** What {@link markFacetBandViews} reads: the sections and the rows' bands. */
+export interface MarkFacetBandHost {
+  facetLayout: FacetLayout
+  rowBands: readonly RowBand[]
+}
+
+/** The facet's groups, whichever way it makes them. */
+export function markFacetBandViews(self: MarkFacetBandHost) {
+  return {
+    /**
+     * #getter
+     * The rows each of the facet's groups takes, top to bottom: its bands
+     * where it bands the rows, else its sections.
+     */
+    get facetBands(): readonly RowBand[] {
+      const { rows, sections } = self.facetLayout
+      return rows
+        ? self.rowBands
+        : sections.map(({ key, label, firstRow, rowCount }) => ({
+            key,
+            label,
+            start: firstRow,
+            end: firstRow + rowCount,
+          }))
     },
   }
 }

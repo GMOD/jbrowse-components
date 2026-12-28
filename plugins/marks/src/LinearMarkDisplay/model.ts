@@ -101,6 +101,7 @@ import {
 import {
   markAutoscaleViews,
   markDiscoveredRowViews,
+  markFacetBandViews,
   markListedSourceViews,
   markRowListingViews,
   markDomainViews,
@@ -461,6 +462,7 @@ export function stateModelFactory(
       .views(self => markDomainViews(self))
       .views(self => markKeyViews(self))
       .views(self => markSidebarViews(self))
+      .views(self => markFacetBandViews(self))
       .views(self => markScaleViews(self))
       .views(self => markSvgSidebarViews(self))
       .views(self => {
@@ -1199,9 +1201,10 @@ export function stateModelFactory(
         },
         /**
          * #action
+         * Tint every other group the facet makes, or stop.
          */
-        setShowRowShade(show: boolean) {
-          setConf(self, ['rows', 'axis', 'shade'], show)
+        setShowFacetShade(show: boolean) {
+          setConf(self, ['facet', 'shade'], show)
         },
         /**
          * #action

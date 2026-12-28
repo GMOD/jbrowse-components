@@ -183,9 +183,9 @@ alignments, variant and synteny tracks.
 | [](/docs/config/lgvsyntenydisplay) | `facet` | `coverageOnly`, `field`, `hidden`, `sort` |
 | [](/docs/config/linearalignmentsdisplay) | `facet` | `coverageOnly`, `field`, `hidden`, `sort` |
 | [](/docs/config/linearbasicdisplay) | `facet` | `field`, `hidden`, `sort` |
-| [](/docs/config/linearmanhattandisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
-| [](/docs/config/linearmarkdisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
-| [](/docs/config/linearmultirowfeaturedisplay) | `facet` | `field`, `hidden`, `sort`, `transform` |
+| [](/docs/config/linearmanhattandisplay) | `facet` | `field`, `hidden`, `shade`, `sort`, `transform` |
+| [](/docs/config/linearmarkdisplay) | `facet` | `field`, `hidden`, `shade`, `sort`, `transform` |
+| [](/docs/config/linearmultirowfeaturedisplay) | `facet` | `field`, `hidden`, `shade`, `sort`, `transform` |
 | [](/docs/config/linearvariantdisplay) | `facet` | `field`, `sort` |
 | [](/docs/config/linearvariantdisplay) | `records.facet` | `field`, `hidden`, `sort` |
 

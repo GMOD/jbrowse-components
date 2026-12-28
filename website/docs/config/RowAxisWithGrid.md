@@ -1,28 +1,19 @@
 ---
 id: rowaxiswithgrid
 title: RowAxisWithGrid
-description: "A RowAxis with grid, Vega-Lite's word for the lines an axis carries across the plot: here a hairline between adjacent rows. shade tints the bands of rows a facet makes."
+description: "A RowAxis with grid, Vega-Lite's word for the lines an axis carries across the plot: here a hairline between adjacent rows."
 sidebar_label: Display setting -> RowAxisWithGrid
 ---
 
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Built into JBrowse core. [View source](https://github.com/GMOD/jbrowse-components/blob/main/packages/display-kit/src/rowAxisWithGridConfigSchema.ts).
 
 A [RowAxis](../rowaxis) with `grid`, Vega-Lite's word for the lines an axis
-carries across the plot: here a hairline between adjacent rows. `shade` tints
-the bands of rows a `facet` makes.
+carries across the plot: here a hairline between adjacent rows.
 
 ## Example usage
 
 ```js
 { type: 'LinearWiggleDisplay', rows: { field: 'source', axis: { grid: true, labels: false } } }
-```
-
-```js
-{
-  type: 'LinearMultiRowFeatureDisplay',
-  rows: { field: 'sample', axis: { shade: true } },
-  facet: 'population',
-}
 ```
 
 ## Related links
@@ -45,7 +36,6 @@ A setting written to it names members one by one: a member left out stays as it 
 | Slot | Description |
 | --- | --- |
 | <span id="slot-grid">**grid**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Off by default: rows that differ in color already show a boundary. Drawn only once rows are at least 4px tall, below which the line is as thick as the row. |
-| <span id="slot-shade">**shade**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | A translucent tint under the marks of the first, third, fifth band of rows and so on. It draws nothing where the rows are not banded: `facet` on a row attribute bands them, on the mark, multi-row feature and variant displays. In the variant display's matrix layout every cell is painted, so no tint draws there.<pre><code>rows: { field: 'sample', axis: { shade: true } }</code></pre> |
 | <span class="slot-group">Inherited from [RowAxis](../rowaxis)</span> | <span class="slot-group-count">4 slots</span> |
 | <span id="slot-tree">**tree**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | Whether the tree draws; the tree itself is `rows.tree`. |
 | <span id="slot-branchlength">**branchLength**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | position tree nodes by branch length (dendrogram) rather than evenly by topology (cladogram) |

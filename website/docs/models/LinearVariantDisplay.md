@@ -176,7 +176,6 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-colorfield">**colorField**</span><br><code>string</code> | The field the alt cells paint by, an identity scale's included, '' while they paint the genotype colors, a constant or a `jexl:` callback. |
 | <span id="getter-genotypesshowclearable">**genotypesShowClearable**</span><br><code>boolean</code> | Whether `genotypesShowDefault` is the answer rather than a guess made before the samples loaded, and the track entry the display came from leaves `genotypes.show` unset. Only then is a value equal to the default the same state as unset. |
 | <span id="getter-showrowseparators">**showRowSeparators**</span><br><code>boolean</code> |  |
-| <span id="getter-showrowshade">**showRowShade**</span><br><code>boolean</code> | Whether every second band of rows is tinted, `rows.axis.shade`. |
 | <span id="getter-showtooltips">**showTooltips**</span><br><code>boolean</code> | Whether a hover draws the tooltip table. The crosshairs, the hovered-cell highlight and `hoveredFeature` keep working with it off. |
 | <span id="getter-livenotices">**liveNotices**</span><br><code>string[]</code> | What the samples table disagreed with the VCF's samples about, `rowNotices`, and each `filter` field no loaded variant carries, pointing at `rows.filter` where it is a row attribute. |
 | <span id="getter-featurenoun">**featureNoun**</span><br><code>string</code> | The noun the feature menu rows name a record by: "Zoom to variant". |
@@ -421,7 +420,6 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setmaxmissingness">**setMaxMissingness**</span><br><code>(arg: number) =&gt; void</code> |  |
 | <span id="action-setshowreference">**setShowReference**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-setshowrowseparators">**setShowRowSeparators**</span><br><code>(arg: boolean) =&gt; void</code> |  |
-| <span id="action-setshowrowshade">**setShowRowShade**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-setshowtooltips">**setShowTooltips**</span><br><code>(arg: boolean) =&gt; void</code> |  |
 | <span id="action-opensolidcolordialog">**openSolidColorDialog**</span><br><code>() =&gt; void</code> | the picker Color by's Solid color... opens |
 | <span id="action-setvariantlayout">**setVariantLayout**</span><br><code>(arg: "columns" &#124; "genomic") =&gt; void</code> |  |

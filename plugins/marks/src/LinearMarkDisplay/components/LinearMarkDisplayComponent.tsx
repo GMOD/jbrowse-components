@@ -5,7 +5,7 @@ import { observer } from 'mobx-react'
 
 import { findMarkHit } from '../findMarkHit.ts'
 import MarkFacetChips from './MarkFacetChips.tsx'
-import MarkRowShadeLayer from './MarkRowShadeLayer.tsx'
+import MarkFacetShadeLayer from './MarkFacetShadeLayer.tsx'
 import MarkRowsLayer from './MarkRowsLayer.tsx'
 import MarkTextLayer from './MarkTextLayer.tsx'
 import MarkTooltip from './MarkTooltip.tsx'
@@ -44,7 +44,7 @@ const LinearMarkDisplayComponent = observer(
             model.sameAssemblyName,
           )
         }
-        underlay={() => <MarkRowShadeLayer model={model} />}
+        underlay={() => <MarkFacetShadeLayer model={model} />}
         overlay={() => (
           <>
             <MarkTextLayer model={model} />

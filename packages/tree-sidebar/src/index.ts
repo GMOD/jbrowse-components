@@ -16,7 +16,6 @@ export {
   MIN_SEPARATOR_ROW_PX,
   RowSeparatorLines,
 } from './sidebar/RowSeparatorLines.tsx'
-export { RowShadeRects } from './sidebar/RowShadeRects.tsx'
 export { StaleTreeHint } from './sidebar/StaleTreeHint.tsx'
 export { RowFocusHint } from './sidebar/RowFocusHint.tsx'
 export { SidebarHintChip } from './sidebar/SidebarHintChip.tsx'
@@ -83,7 +82,6 @@ export {
   resetRowOrderMenuItems,
   showRowLabelsMenuItem,
   showRowSeparatorsMenuItem,
-  showRowShadeMenuItems,
   sortRowsHereMenuItem,
   treeSidebarShowMenuItems,
   clearRowFocusMenuItems,
