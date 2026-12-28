@@ -209,9 +209,10 @@ the graph:
   `"walksLocation": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz" }`
   and
   `"walksIndex": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz.idx" }`
-- `eventsLocation` names a file made [from the walk file](#make-the-walk-file):
-  each assembly's route without its changes under 1,000 bp. The track draws a
-  view wider than 5 Mb from it, up to a whole chromosome. Yours is
+- `eventsLocation` names a file made
+  [from the walk file](#reproduce-it-end-to-end): each assembly's route without
+  its changes under 1,000 bp. The track draws a view wider than 5 Mb from it, up
+  to a whole chromosome. Yours is
   `tomato-microtom-minigraph.MicroTom.walks.gz.events.gz`
 - `assemblyNameToPanSN` maps the assembly to its name in the graph, as in
   `MicroTom#1#chr11`
