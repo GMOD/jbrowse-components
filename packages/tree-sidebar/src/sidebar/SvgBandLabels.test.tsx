@@ -8,13 +8,13 @@ import { fittedLabel } from './fittedLabel.ts'
 
 const rows = ['a', 'b', 'c', 'd'].map(name => ({ name }))
 
-// AFR's three rows hold its name; EUR's one row holds only a cut of it.
+// AFR's three rows hold its name on end; EUR's one row holds it only across.
 const bands = [
   { key: 'AFR', label: 'AFR', start: 0, end: 3 },
   { key: 'EUR', label: 'EUR', start: 3, end: 4 },
 ]
 
-function exported(showLabels = true) {
+function exported(showLabels = true, rowHeight = 20) {
   const { container } = render(
     <svg>
       <SvgTreeSidebar
@@ -22,7 +22,7 @@ function exported(showLabels = true) {
           showTree: true,
           hierarchy: undefined,
           rows,
-          rowHeight: 20,
+          rowHeight,
           treeAreaWidth: 80,
           showLabels,
           bands,
@@ -33,7 +33,7 @@ function exported(showLabels = true) {
   return container
 }
 
-function onScreen(showLabels = true) {
+function onScreen(showLabels = true, rowHeight = 20) {
   const { getByTestId } = render(
     <RowLabelsOverlay
       sidebar={{
@@ -41,12 +41,12 @@ function onScreen(showLabels = true) {
         hierarchy: undefined,
         treeAreaWidth: 0,
         rows,
-        rowHeight: 20,
+        rowHeight,
         showLabels,
         bands,
       }}
       width={400}
-      height={80}
+      height={rowHeight * rows.length}
       testId="labels"
     />,
   )
@@ -62,8 +62,20 @@ describe.each([
   ['the SVG export', exported],
   ['the screen', onScreen],
 ])('band labels in %s', (_, draw) => {
-  test('a band tall enough holds its name, a short one a cut of it', () => {
-    expect(bandTexts(draw())).toEqual(['AFR', 'E…'])
+  test('the names run up their rows where every band is tall enough', () => {
+    const root = draw(true, 60)
+    expect(bandTexts(root)).toEqual(['AFR', 'EUR'])
+    expect(root.querySelectorAll('text[transform^="rotate"]')).toHaveLength(2)
+  })
+
+  test('a band too short for its name on end has the names written across', () => {
+    const root = draw()
+    expect(bandTexts(root)).toEqual(['AFR', 'EUR'])
+    expect(root.querySelectorAll('text[transform^="rotate"]')).toHaveLength(0)
+  })
+
+  test('a band shorter than a line of text has no name', () => {
+    expect(bandTexts(draw(true, 5))).toEqual(['AFR'])
   })
 
   test('every band names itself whole on hover', () => {
@@ -83,12 +95,12 @@ describe.each([
     const shifted = [...draw().querySelectorAll('g[transform]')].map(g =>
       g.getAttribute('transform'),
     )
-    expect(shifted).toContain(`translate(${bandLabelWidth()} 0)`)
+    expect(shifted).toContain(`translate(${bandLabelWidth(bands, 20)} 0)`)
   })
 
   test('the strip stays when the row labels are off', () => {
     const root = draw(false)
-    expect(bandTexts(root)).toEqual(['AFR', 'E…'])
+    expect(bandTexts(root)).toEqual(['AFR', 'EUR'])
     expect(root.textContent).not.toMatch(/[a-d]/)
   })
 })
@@ -97,7 +109,7 @@ describe.each([
 // name a third of an em off its strip. The baseline is written into `y`, and
 // the rotation turns that offset across the strip with the text.
 test("each band's name centres on its strip by its own baseline", () => {
-  const texts = exported().querySelectorAll(
+  const texts = exported(true, 60).querySelectorAll(
     '[data-testid="row_band_labels"] text',
   )
   for (const text of texts) {

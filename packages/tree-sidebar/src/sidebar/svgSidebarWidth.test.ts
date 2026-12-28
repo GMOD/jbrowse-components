@@ -33,7 +33,7 @@ test('the panel an on-screen axis sits past leaves the inset out', () => {
 test('a band strip adds its column ahead of the labels', () => {
   const bands = [{ key: 'x', label: 'x', start: 0, end: 2 }]
   expect(svgSidebarWidth({ ...base, bands })).toBe(
-    rowLabelsBoxWidth(rows, 20) + bandLabelWidth(),
+    rowLabelsBoxWidth(rows, 20) + bandLabelWidth(bands, 20),
   )
 })
 

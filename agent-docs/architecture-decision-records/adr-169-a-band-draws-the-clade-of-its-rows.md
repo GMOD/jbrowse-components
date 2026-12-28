@@ -60,9 +60,10 @@ far in as its height, so a branch reads the same length in every band.
 draws no link (`forestRoot`, which `treeLinks` and the hit index skip).
 
 **The band's label is in the margin.** `SvgBandLabels` draws a strip beside the
-tree, each band's name written up its rows where the band is tall enough to
-hold it, cut short with an ellipsis where not and whole on hover: ggplot2's
-`strip.position = "left"`, ComplexHeatmap's `row_title`. `RowLabelsOverlay` and
+tree, each band's name written up its rows: ggplot2's `strip.position = "left"`,
+ComplexHeatmap's `row_title`. Where writing the names across leaves more of them
+whole, as over bands of a few thin rows, the strip widens and they all go across.
+A name with no room is cut short with an ellipsis, and whole on hover. `RowLabelsOverlay` and
 `SvgTreeSidebar` both draw it and move the row labels past it, so the SVG
 export draws what the screen does. It has no hide control.
 

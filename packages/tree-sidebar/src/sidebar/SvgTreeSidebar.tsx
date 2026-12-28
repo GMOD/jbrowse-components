@@ -51,7 +51,7 @@ export function SvgTreeSidebar({
     : undefined
   const labelOffset = treeSidebarOffset({ showTree, hierarchy, treeAreaWidth })
   const width = svgSidebarWidth(sidebar, text)
-  const rowLabelOffset = labelOffset + (bands.length ? bandLabelWidth(text) : 0)
+  const rowLabelOffset = labelOffset + bandLabelWidth(bands, rowHeight, text)
   const content = (
     <>
       <SvgBandLabels

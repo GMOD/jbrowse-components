@@ -1,6 +1,6 @@
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { alpha } from '@jbrowse/core/ui/palette'
-import { getFillProps } from '@jbrowse/core/util'
+import { getFillProps, max, measureText } from '@jbrowse/core/util'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 
 import { fittedLabel } from './fittedLabel.ts'
@@ -11,20 +11,60 @@ import type { ExportTextStyle } from '@jbrowse/display-kit/types'
 
 const TEXT_PAD = 6
 
+/** Px between a name written across and either edge of its strip. */
+const ACROSS_INSET = 4
+
+/** Widest a name written across may draw, in ems, as a row label's is. */
+const ACROSS_MAX_EMS = 10
+
 function bandFontSize(text?: ExportTextStyle) {
   return Math.round(0.9 * sidebarFontSize(text))
 }
 
+/**
+ * How the bands' names are written, and the width that takes. They run up their
+ * rows, in a strip as narrow as a line of text, unless writing them across
+ * leaves more of them whole: a band of a few thin rows has the height for a line
+ * and not for its name on end.
+ */
+function bandStrip(
+  bands: readonly RowBand[],
+  rowHeight: number,
+  text?: ExportTextStyle,
+) {
+  const fontSize = bandFontSize(text)
+  const widest = ACROSS_MAX_EMS * fontSize
+  const names = bands.map(band => ({
+    length: measureText(band.label, fontSize, text?.fontFamily),
+    height: (band.end - band.start) * rowHeight,
+  }))
+  const holdingALine = names.filter(n => n.height >= fontSize)
+  const across =
+    holdingALine.filter(n => n.length <= widest).length >
+    names.filter(n => n.length <= n.height - TEXT_PAD).length
+  return {
+    across,
+    width: across
+      ? Math.min(max(holdingALine.map(n => n.length)), widest) +
+        2 * ACROSS_INSET
+      : fontSize + 3,
+  }
+}
+
 /** Px the band strip takes beside the tree, ahead of the row labels. */
-export function bandLabelWidth(text?: ExportTextStyle) {
-  return bandFontSize(text) + 3
+export function bandLabelWidth(
+  bands: readonly RowBand[],
+  rowHeight: number,
+  text?: ExportTextStyle,
+) {
+  return bands.length ? bandStrip(bands, rowHeight, text).width : 0
 }
 
 /**
  * The bands' strip in the margin: one column beside the tree, each band's name
  * written up its rows (ggplot2's `strip.position = "left"`, ComplexHeatmap's
- * `row_title`), cut short with an ellipsis where the band is too short for
- * it, and whole on hover. One background rect under every band, since a rect
+ * `row_title`) or across them (`bandStrip`), cut short with an ellipsis where
+ * there is no room for it, and whole on hover. One background rect under every band, since a rect
  * per band blends twice at a fractional boundary.
  */
 export function SvgBandLabels({
@@ -49,7 +89,7 @@ export function SvgBandLabels({
     return null
   }
   const fontSize = bandFontSize(text)
-  const width = bandLabelWidth(text)
+  const { across, width } = bandStrip(bands, rowHeight, text)
   const mid = width / 2
   const baselineDrop = fontSize * (TEXT_BASELINE_RATIO - 0.5)
   const top = first.start * rowHeight - scrollTop
@@ -71,12 +111,12 @@ export function SvgBandLabels({
         if (offscreen) {
           return null
         }
-        const label = fittedLabel(
-          band.label,
-          height - TEXT_PAD,
-          fontSize,
-          text?.fontFamily,
-        )
+        const room = !across
+          ? height - TEXT_PAD
+          : height >= fontSize
+            ? width - 2 * ACROSS_INSET
+            : 0
+        const label = fittedLabel(band.label, room, fontSize, text?.fontFamily)
         const cy = y + height / 2
         return (
           <g key={band.key}>
@@ -91,11 +131,11 @@ export function SvgBandLabels({
             />
             {label ? (
               <text
-                x={mid}
+                x={across ? ACROSS_INSET : mid}
                 y={cy + baselineDrop}
-                transform={`rotate(-90 ${mid} ${cy})`}
+                transform={across ? undefined : `rotate(-90 ${mid} ${cy})`}
                 fontSize={fontSize}
-                textAnchor="middle"
+                textAnchor={across ? 'start' : 'middle'}
                 {...getFillProps(palette.text.primary)}
               >
                 {label}

@@ -64,7 +64,7 @@ export function sidebarPanelWidth(
       : 0
   return (
     treeSidebarOffset({ showTree, hierarchy, treeAreaWidth }) +
-    (bands.length ? bandLabelWidth(text) : 0) +
+    bandLabelWidth(bands, rowHeight, text) +
     labels
   )
 }

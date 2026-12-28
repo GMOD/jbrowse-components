@@ -95,7 +95,7 @@ export const RowLabelsOverlay = observer(function RowLabelsOverlay({
     subtitles,
   } = sidebar
   const labelOffset = treeSidebarOffset(sidebar)
-  const rowLabelOffset = labelOffset + (bands.length ? bandLabelWidth() : 0)
+  const rowLabelOffset = labelOffset + bandLabelWidth(bands, rowHeight)
   const columnLabelsHeight = rowColumnLabelsHeight(columnLabels)
   return rows.length ? (
     <TrackOverlayPortal>
