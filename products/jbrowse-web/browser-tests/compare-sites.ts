@@ -39,7 +39,7 @@ const SITES: Record<string, Site> = {
   },
   rice: {
     config: 'https://rice.uga.edu/jb2/config.json',
-    assembly: 'Os-Nipponbare-Reference-IRGSP-1.0',
+    assembly: 'osa1r7',
     loc: 'Chr1:21635470..21655470',
     tracks: [
       'osa1r7_loci',
@@ -71,7 +71,7 @@ const SITES: Record<string, Site> = {
   pear: {
     config: 'https://pearomics.njau.edu.cn/jbrowse/config.json',
     assembly: 'Bartlett.genome',
-    loc: 'Chr15:20000000..20010000',
+    loc: 'Chr15:20005000..20025000',
     tracks: ['Pco_Bartlett.sorted.gff', 'PcoBarllet_Fruit_S1'],
   },
 }

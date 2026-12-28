@@ -164,6 +164,16 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    artifact with no second chance, and this is the only way to read it before it
    is public.
 
+   **On a release candidate or a major, look at real sites too**, from
+   `products/jbrowse-web`:
+
+   ```bash
+   node browser-tests/compare-sites.ts --old v4.3.1 --new main
+   ```
+
+   It opens six sites' own configs in both versions and writes one page of
+   before and after screenshots. `main` there is the last build pushed.
+
 3. **Run** `pnpm release <patch|minor|major>`. It checks you're on a clean, up
    to date `main` with green CI, bumps every package version and `version.ts`,
    prepends the PR changelog to `CHANGELOG.md`, turns the draft into a dated
