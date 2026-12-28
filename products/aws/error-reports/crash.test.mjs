@@ -5,8 +5,8 @@ import { dayBefore, digest, parseCrash, signature } from './src/crash.mjs'
 
 const crash = {
   source: 'boundary',
-  message: 'TypeError: x is undefined',
-  stack: 'f@static/js/main.1.js:1:2\ng@static/js/main.1.js:3:4',
+  message: 'TypeError: property of undefined',
+  stack: 'static/js/main.6fea6e49.js:1:2\nother script',
   version: '5.0.0',
   electron: false,
 }
@@ -29,23 +29,26 @@ test('a body that is not a crash is refused', () => {
   }
 })
 
-test('text a stranger posts cannot carry a link or a free stack', () => {
-  const parsed = parseCrash(
-    JSON.stringify({
-      ...crash,
-      message: 'visit\r\nhttps://evil.example/login or www.evil.example now',
-      stack:
-        'Dear admin\nf@static/js/a.js:1:2\nCaused by: go to evil.example/x',
-    }),
+test('text a stranger posts is refused, and a free stack line dropped', () => {
+  for (const message of [
+    'Visit https://evil.example/login',
+    'Error: go to evil.example',
+    'Error: a\nb',
+  ]) {
+    assert.equal(parseCrash(JSON.stringify({ ...crash, message })), undefined)
+  }
+  const stack =
+    'Dear admin\nstatic/js/a.0123abcd.js:1:2\nCaused by: go to evil.example/x\nCaused by: TypeError'
+  assert.equal(
+    parseCrash(JSON.stringify({ ...crash, stack })).stack,
+    'static/js/a.0123abcd.js:1:2\nCaused by: TypeError',
   )
-  assert.equal(parsed.message, 'visit <path> or <path> now')
-  assert.equal(parsed.stack, 'f@static/js/a.js:1:2\nCaused by: go to <path>')
 })
 
-test('a signature ignores numbers and lower frames, not the top frame', () => {
-  const at = (message, stack) => signature({ message, stack })
-  assert.equal(at('row 5 of 9', 'f@a:1:2\nx'), at('row 77 of 80', 'f@a:1:2\ny'))
-  assert.notEqual(at('row 5', 'f@a:1:2'), at('row 5', 'f@a:1:3'))
+test('a signature ignores lower frames, not the top frame', () => {
+  const at = stack => signature({ message: 'Error', stack })
+  assert.equal(at('a:1:2\nx'), at('a:1:2\ny'))
+  assert.notEqual(at('a:1:2'), at('a:1:3'))
 })
 
 test('the digest covers the day before it runs', () => {

@@ -8,8 +8,6 @@ function load() {
   return mod
 }
 
-const { redactMessage } = load()
-
 function sent() {
   return fetchMock.mock.calls.map(
     ([, init]) => JSON.parse(init!.body as string) as Record<string, string>,
@@ -27,63 +25,86 @@ beforeEach(() => {
   fetchMock.mockResponse('{}')
 })
 
+function reportOf(error: unknown) {
+  const { recordCrash, allowCrashReports } = load()
+  allowCrashReports(true, '5.0.0')
+  recordCrash('uncaught', error)
+  return sent().at(-1)!
+}
+
 test.each([
   [
-    "TypeError: Cannot read properties of undefined (reading 'length')",
-    'TypeError: Cannot read properties of undefined (reading length)',
+    "TypeError: Cannot read properties of undefined (reading 'Smith')",
+    'TypeError: property of undefined',
   ],
   [
-    'TypeError: can\'t access property "foo", x is undefined',
-    "TypeError: can't access property foo, x is undefined",
-  ],
-  ['TypeError: x.map is not a function', 'TypeError: x.map is not a function'],
-  [
-    'Error: bad header in https://lab.example.org/p/NA12878.bam?token=s3',
-    'Error: bad header in <url>',
-  ],
-  ['Error: ENOENT, open /home/jo/data/x.bin', 'Error: ENOENT, open <path>'],
-  ['Error: open C:\\Users\\jo\\x.bin', 'Error: open <path>'],
-  ['Error: no index for patient7.vcf.gz', 'Error: no index for <file>'],
-  ['Error: no sample "Jo Smith" here', 'Error: no sample <text> here'],
-  ["Error: no sample 'Jo O'Neil' here", 'Error: no sample <text> here'],
-  ['Error: too far at chr1:1,000-2,000', 'Error: too far at <region>'],
-  [
-    'Error: [mobx-state-tree] cannot convert `{"uri":"x"}` to `Foo`',
-    'Error: [mobx-state-tree] cannot convert <text>',
+    `TypeError: can't access property "Smith", e is null`,
+    'TypeError: property of null',
   ],
   [
-    "TypeError: undefined is not an object (evaluating 'e.displayedRegions.length')",
-    'TypeError: undefined is not an object (evaluating e.displayedRegions.length)',
+    "TypeError: undefined is not an object (evaluating 'e.Smith')",
+    'TypeError: property of undefined',
+  ],
+  ['TypeError: e.Smith is not a function', 'TypeError: not a function'],
+  [
+    "NotFoundError: Failed to execute 'removeChild' on 'Node': x",
+    'NotFoundError: page changed under React',
   ],
   [
-    "NotFoundError: Failed to execute 'removeChild' on 'Node': not a child",
-    'NotFoundError: Failed to execute removeChild on Node: not a child',
+    'Error: Minified React error #185; visit https://react.dev/errors/185',
+    'Error: React error 185',
   ],
-  [
-    "TypeError: Cannot read properties of undefined (reading 'NA12878')",
-    'TypeError: Cannot read properties of undefined (reading <text>)',
-  ],
-  [
-    String.raw`Error: File at C:\Users\Jo Smith\Secret Project\p.jbrowse does not exist`,
-    'Error: File at <path> does not exist',
-  ],
-  [
-    'Error: Failed to read /home/jo/My Data/JoSmith melanoma.jbrowse: gone',
-    'Error: Failed to read <path> <file>: gone',
-  ],
-  ['Error: cannot read data/JoSmith/p7.bam', 'Error: cannot read <path>'],
-  ['Error: no feature at chr17:43,044,295', 'Error: no feature at <region>'],
-  ['Error: ask jo@lab.org', 'Error: ask <email>'],
-  ['Error: row "JoSmith\nsecret', 'Error: row <text>'],
-])('%s', (message, expected) => {
-  expect(redactMessage(message)).toBe(expected)
+  ['Error: no sample Smith in /home/smith/a.bam', 'Error'],
+  ['SyntaxError: Unexpected token S, "Smith" is not valid JSON', 'SyntaxError'],
+  ['SmithError: x', 'Other error'],
+  ['Smith', 'Other error'],
+])('%s', (text, expected) => {
+  expect(reportOf(text).message).toBe(expected)
 })
 
-test('a long message without spaces is redacted quickly', () => {
-  for (const unit of ['a', '{', 'a:1', '/a', "'", 'a.b@', '"a']) {
+// Everything a report can hold is matched here in full, so a private word has
+// no place in it to be
+test('no text from an error, its causes or its stack is sent', () => {
+  const secret = 'Smith chr17:43044295 NA12878'
+  const private_ = [
+    `    at Smith (https://smith.org/static/js/smith.js:43044295:1)`,
+    `    at Object.NA12878 (https://smith.org/static/js/main.6fea6e49.js:1:2)`,
+    `Smith@file:///home/smith/x.js:43044295:9`,
+    `Caused by: ${secret}`,
+    secret,
+  ].join('\n')
+  const cause = errorAt(
+    `${secret}\nat https://smith.org/a:1:43044295`,
+    private_,
+  )
+  cause.cause = secret
+  const errors = [
+    Object.assign(errorAt(secret, private_), { cause }),
+    Object.assign(errorAt(secret, private_), { name: 'Smith' }),
+    new AggregateError([cause, secret, { Smith: 1 }], secret),
+    { toString: () => secret, stack: private_ },
+    secret,
+  ]
+  const word = String.raw`[A-Z][A-Za-z]+(?: error)?(?:: [A-Za-z ]+\d{0,3})?`
+  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|other script|(?:Caused by|Aggregated error): ${word}`
+  for (const error of errors) {
+    const { source, message, stack, version, electron, ...rest } =
+      reportOf(error)
+    expect(rest).toEqual({})
+    expect([source, version, electron]).toEqual(['uncaught', '5.0.0', false])
+    expect(message).toMatch(new RegExp(`^${word}$`))
+    expect(stack).toMatch(new RegExp(`^(?:(?:${line})(?:\n|$))*$`))
+    expect(JSON.stringify([message, stack])).not.toMatch(
+      /smith|43044295|12878/i,
+    )
+  }
+})
+
+test('a long message is described quickly', () => {
+  for (const unit of ['a', "can't access property ", 'at https://a:1:2 ']) {
     const start = performance.now()
-    redactMessage(`Error: ${unit.repeat(40_000)}`)
-    expect(performance.now() - start).toBeLessThan(250)
+    reportOf(new Error(unit.repeat(40_000)))
+    expect(performance.now() - start).toBeLessThan(500)
   }
 })
 
@@ -93,9 +114,9 @@ test('a crash waits for the config to allow it', () => {
   expect(fetchMock).not.toHaveBeenCalled()
   allowCrashReports(true, '5.0.0')
   expect(sent()).toMatchObject([
-    { source: 'boundary', message: 'Error: early', version: '5.0.0' },
+    { source: 'boundary', message: 'Error', version: '5.0.0' },
   ])
-  recordCrash('reaction', new Error('later'))
+  recordCrash('reaction', new TypeError('later'))
   expect(sent()).toHaveLength(2)
 })
 
@@ -122,13 +143,16 @@ test('each distinct crash goes once, five in all', () => {
   allowCrashReports(true, '5.0.0')
   const repeated = errorAt(
     'again',
-    '    at f (https://x.org/static/js/a.js:1:2)',
+    '    at f (https://x.org/static/js/a.0123abcd.js:1:2)',
   )
   recordCrash('boundary', repeated)
   recordCrash('uncaught', repeated)
   expect(sent()).toHaveLength(1)
-  for (const name of 'abcdefgh') {
-    recordCrash('uncaught', new Error(`distinct ${name}`))
+  for (let i = 1; i < 9; i++) {
+    recordCrash(
+      'uncaught',
+      errorAt('x', `    at f (https://x.org/static/js/b.0123abcd.js:1:${i})`),
+    )
   }
   expect(sent()).toHaveLength(5)
 })
@@ -149,22 +173,11 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
     ),
   )
   expect(sent()[0]!.stack!.split('\n')).toEqual([
-    'f@static/js/main.6fea6e49.js:1:2',
-    'g@jbrowse-plugin-msaview:3:4',
-    'h@<other script>:5:6',
-    '@static/js/b.js:7:8',
+    'static/js/main.6fea6e49.js:1:2',
+    'jbrowse-plugin-msaview:3:4',
+    'other script',
+    'other script',
   ])
-})
-
-test('a cause is redacted like the message', () => {
-  const { recordCrash, allowCrashReports } = load()
-  allowCrashReports(true, '5.0.0')
-  recordCrash(
-    'uncaught',
-    new Error('outer', { cause: new Error('bad https://private.org/a.bam') }),
-  )
-  expect(sent()[0]!.stack).toContain('Caused by: Error: bad <url>')
-  expect(JSON.stringify(sent())).not.toContain('private.org')
 })
 
 test('a deep wrapper keeps its cause', () => {
@@ -173,15 +186,16 @@ test('a deep wrapper keeps its cause', () => {
   const frames = (name: string) =>
     Array.from(
       { length: 50 },
-      (_, i) => `    at ${name} (https://x.org/static/js/a.js:1:${i + 1})`,
+      (_, i) =>
+        `    at ${name} (https://x.org/static/js/a.0123abcd.js:1:${i + 1})`,
     ).join('\n')
   const outer = errorAt('outer', frames('wrap'))
   outer.cause = errorAt('inner', frames('deep'))
   recordCrash('uncaught', outer)
   const lines = sent()[0]!.stack!.split('\n')
   expect(lines).toHaveLength(17)
-  expect(lines[8]).toBe('Caused by: TypeError: inner')
-  expect(lines[9]).toBe('deep@static/js/a.js:1:1')
+  expect(lines[8]).toBe('Caused by: TypeError')
+  expect(lines[9]).toBe('static/js/a.0123abcd.js:1:1')
 })
 
 test('aborts, unanswered servers and extensions are not crashes', () => {

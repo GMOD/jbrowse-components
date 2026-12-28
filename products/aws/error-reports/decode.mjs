@@ -32,13 +32,13 @@ function getMap(script) {
 }
 
 async function decode(line) {
-  const [, name, script, row, column] =
-    /^\s*(.*)@(static\/js\/[\w.-]+):(\d+):(\d+)$/.exec(line) ?? []
+  const [, script, row, column] =
+    /^\s*(static\/js\/[\w.-]+):(\d+):(\d+)$/.exec(line) ?? []
   const map = script ? await getMap(script) : undefined
   // stack traces count columns from 1, source maps from 0
   const found = map?.originalPositionFor({ line: +row, column: +column - 1 })
   return found?.source
-    ? `${found.source}:${found.line}:${found.column + 1} (${found.name ?? name})`
+    ? `${found.source}:${found.line}:${found.column + 1}${found.name ? ` (${found.name})` : ''}`
     : line
 }
 

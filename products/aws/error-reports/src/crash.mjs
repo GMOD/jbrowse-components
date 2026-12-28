@@ -3,32 +3,26 @@ import { createHash } from 'node:crypto'
 const sources = ['boundary', 'uncaught', 'unhandledRejection', 'reaction']
 const versionPattern =
   /^\d{1,3}\.\d{1,3}\.\d{1,3}(?:-(?:alpha|beta|rc)\.\d{1,3})?$/
+// The app sends only words of its own. Anyone can post here, so nothing outside
+// these shapes, a link above all, gets as far as the mail.
+const messagePattern =
+  /^[A-Z][A-Za-z]{1,40}(?: error)?(?:: [A-Za-z ]{1,60}\d{0,3})?$/
 const framePattern =
-  /^[\w$.<>/* [\]]{0,80}@(?:static\/js\/[\w.-]{1,80}|jbrowse-plugin-[\w-]{1,60}|<other script>):\d{1,9}:\d{1,9}$/
-const causePattern = /^(?:Caused by|Aggregated error): .{1,200}$/
+  /^(?:(?:static\/js\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}):\d{1,9}:\d{1,9}|other script)$/
+const causePrefix = /^(?:Caused by|Aggregated error): /
 
 function clip(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-// The app has already taken addresses out of a message. Anyone can post here, so
-// this takes out what a mail reader would make a link of.
-function plainLine(text) {
-  return text
-    .replaceAll(/[\p{Cc}\s]+/gu, ' ')
-    .replaceAll(/\S*[\\/]\S*/g, '<path>')
-    .replaceAll(/\bwww\.\S*/gi, '<path>')
-}
-
 function stackLines(stack) {
   return stack
     .split('\n')
-    .flatMap(line =>
-      framePattern.test(line)
-        ? [line]
-        : causePattern.test(line)
-          ? [plainLine(line)]
-          : [],
+    .filter(
+      line =>
+        framePattern.test(line) ||
+        (causePrefix.test(line) &&
+          messagePattern.test(line.replace(causePrefix, ''))),
     )
     .slice(0, 30)
     .join('\n')
@@ -39,12 +33,12 @@ export function parseCrash(body) {
     const { source, message, stack, version, electron } = JSON.parse(body ?? '')
     const fields = {
       source,
-      message: plainLine(clip(message, 500)),
+      message: clip(message, 200),
       stack: stackLines(clip(stack, 6000)),
       version: clip(version, 48),
       electron: electron === true,
     }
-    return fields.message &&
+    return messagePattern.test(fields.message) &&
       sources.includes(source) &&
       versionPattern.test(fields.version)
       ? fields
@@ -54,13 +48,13 @@ export function parseCrash(body) {
   }
 }
 
-// The same message thrown from the same place is one crash. Numbers in the
-// message vary from user to user. A script's name holds a hash of its content,
-// so a crash keeps its signature over releases that leave that script alone.
+// The same kind of error thrown from the same place is one crash. A script's
+// name holds a hash of its content, so a crash keeps its signature over releases
+// that leave that script alone.
 export function signature({ message, stack }) {
   const top = stack.split('\n', 1)[0]
   return createHash('sha256')
-    .update(`${message.replaceAll(/\d+/g, '#')}\n${top}`)
+    .update(`${message}\n${top}`)
     .digest('hex')
     .slice(0, 32)
 }

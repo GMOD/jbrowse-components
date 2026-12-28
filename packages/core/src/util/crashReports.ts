@@ -9,6 +9,10 @@ import { isElectron } from './environment.ts'
  * `error-reports` Lambda counts them and mails a daily digest. A failed track
  * load reaches neither path and is not reported.
  *
+ * No text from the error is sent, since any of it can be a sample's name or a
+ * private address: only words written in this file, and positions in JBrowse's
+ * own scripts, which lead to the line that threw.
+ *
  * Nothing is sent until `doAnalytics` has read `analytics.enabled`, so an
  * embedded component, which never calls it, sends nothing. The privacy page
  * says what a report holds.
@@ -16,10 +20,7 @@ import { isElectron } from './environment.ts'
 const crashReportUrl = 'https://api.jbrowse.org/errors/v1/crash'
 
 const MAX_PER_PAGE = 5
-const MAX_MESSAGE = 500
-const MAX_CAUSE_MESSAGE = 200
-// How much of a message is read at all: the patterns below backtrack, and an
-// error can quote a whole file
+// How much of a message is matched, since an error can quote a whole file
 const MAX_READ = 1500
 // Per error in a cause chain, so a deep wrapper leaves room for its cause
 const MAX_FRAMES = 8
@@ -42,56 +43,78 @@ export interface CrashReport {
   stack: string
 }
 
-const dataFile =
-  /[^\s/\\]+\.(?:2bit|bai|bam|bcf|bed|bedpe|bigbed|bigwig|bb|bw|chain|cram|crai|csi|csv|fa|fai|fasta|fastq|fq|gff3?|gtf|gz|gzi|hic|jbrowse|json|maf|paf|sizes|tbi|tsv|txt|vcf|zarr|zip)\b/gi
+// What a message is reported as. A message matching none is reported by its
+// error's type alone.
+const descriptions: [RegExp, string][] = [
+  [
+    /properties of undefined|undefined is not an object|can't access property .* is undefined/,
+    'property of undefined',
+  ],
+  [
+    /properties of null|null is not an object|can't access property .* is null/,
+    'property of null',
+  ],
+  [/is not a function/, 'not a function'],
+  [/is not iterable/, 'not iterable'],
+  [/is not a constructor/, 'not a constructor'],
+  [/before initialization/, 'used before initialization'],
+  [/is not defined|Can't find variable/, 'not defined'],
+  [/Maximum call stack|too much recursion/, 'too much recursion'],
+  [
+    /Invalid (?:typed )?array length|invalid array length|Array buffer allocation/,
+    'array too large',
+  ],
+  [/Invalid string length/, 'string too long'],
+  [/out of memory/i, 'out of memory'],
+  [/undefined or null to object/, 'undefined or null as an object'],
+  [/'(?:removeChild|insertBefore)' on 'Node'/, 'page changed under React'],
+  [/no longer part of a state tree/, 'dead state tree node'],
+  [/Error while converting/, 'state tree conversion'],
+  [/could not be cloned/, 'not cloneable'],
+]
 
-/**
- * The message without what may be the user's: addresses, paths, file names,
- * positions, and anything quoted or in braces, a quote left open included. The
- * identifiers that engines, the DOM and mobx-state-tree quote are JBrowse's own
- * and tell two such errors apart, so they stay, except one that has the run of
- * digits a sample name does.
- */
-export function redactMessage(message: string) {
-  return (
-    message
-      .slice(0, MAX_READ)
-      .replaceAll(
-        /\b(reading|setting|evaluating|access property|Object type:) (['"])(?![^'"]*\d{3})([\w$.]+)\2/g,
-        '$1 $3',
-      )
-      .replaceAll(/\bexecute '(\w+)' on '(\w+)'/g, 'execute $1 on $2')
-      .replaceAll(/`(?:[^]*`|[^]*$)/g, '<text>')
-      .replaceAll(/\{(?:[^]*\}|[^]*$)/g, '<data>')
-      .replaceAll(/"(?:[^]*"|[^]*$)/g, '<text>')
-      .replaceAll(/(^|[^\w])'(?:[^]*'(?!\w)|[^]*$)/g, '$1<text>')
-      .replaceAll(/\b[a-z][\w+.-]*:\/\/\S+/gi, '<url>')
-      .replaceAll(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '<email>')
-      // a folder can have a space in it, so to the last separator on the line
-      .replaceAll(
-        /(^|[\s(=:])(?:[a-z]:\\|~?\/|\.{1,2}\/|\\\\)(?:[^\n]*[\\/])?[^\s):]*/gi,
-        '$1<path>',
-      )
-      .replaceAll(/[^\s:(]+[\\/][^\s):]*/g, '<path>')
-      .replaceAll(dataFile, '<file>')
-      .replaceAll(/[^\s:]+:\d[\d,]*(?:(?:-|\.\.)\d[\d,]*)?/g, '<region>')
-  )
+const errorTypes = [
+  'AggregateError',
+  'DataCloneError',
+  'Error',
+  'InvalidStateError',
+  'NotFoundError',
+  'QuotaExceededError',
+  'RangeError',
+  'ReferenceError',
+  'RuntimeError',
+  'SecurityError',
+  'SyntaxError',
+  'TimeoutError',
+  'TypeError',
+]
+
+function describe(text: string) {
+  const read = text.slice(0, MAX_READ)
+  const type =
+    errorTypes.find(t => read === t || read.startsWith(`${t}:`)) ??
+    'Other error'
+  const reactCode = /Minified React error #(\d{1,3});/.exec(read)?.[1]
+  const description = reactCode
+    ? `React error ${reactCode}`
+    : descriptions.find(([pattern]) => pattern.test(read))?.[1]
+  return description ? `${type}: ${description}` : type
 }
 
-// JBrowse's own bundles, and a plugin's, whose name the usage report already
-// carries. Any other script is only said to be one.
-function scriptName(uri: string) {
-  return (
+// A position is sent only in a bundle of JBrowse's own, named with the build's
+// content hash, or in a plugin, whose name the usage report already carries
+function describeFrame(uri: string, line: number, column: number) {
+  const script =
     // eslint-disable-next-line no-restricted-syntax -- JBrowse's own script bundles
-    /\/(static\/js\/[\w.-]+\.js)(?:$|[?#])/.exec(uri)?.[1] ??
-    /\bjbrowse-plugin-[\w-]+/.exec(uri)?.[0] ??
-    '<other script>'
-  )
+    /\/(static\/js\/[\w-]+\.[\da-f]{8}(?:\.chunk)?\.js)(?:$|[?#])/.exec(
+      uri,
+    )?.[1] ?? /\bjbrowse-plugin-[\w-]+/.exec(uri)?.[0]
+  return script ? `${script}:${line}:${column}` : 'other script'
 }
 
 const causeLine = /^(Caused by|Aggregated error): (.*)/
 
-function redactStack(lines: string[]) {
+function describeStack(lines: string[]) {
   const kept: string[] = []
   let frames = 0
   for (const line of lines) {
@@ -99,15 +122,10 @@ function redactStack(lines: string[]) {
     const frame = cause ? undefined : parseStackLine(line)
     if (cause) {
       frames = 0
-      kept.push(
-        `${cause[1]}: ${redactMessage(cause[2]!).slice(0, MAX_CAUSE_MESSAGE)}`,
-      )
+      kept.push(`${cause[1]}: ${describe(cause[2]!)}`)
     } else if (frame && frames < MAX_FRAMES) {
       frames += 1
-      const name = /^[\w$.<>/* [\]]{0,80}$/.test(frame.name) ? frame.name : ''
-      kept.push(
-        `${name}@${scriptName(frame.uri)}:${frame.line}:${frame.column}`,
-      )
+      kept.push(describeFrame(frame.uri, frame.line, frame.column))
     }
   }
   return kept.slice(0, MAX_LINES).join('\n')
@@ -122,11 +140,7 @@ function describeCrash(source: CrashSource, error: unknown) {
     ) ||
     lines.some(line => line.includes('-extension://'))
     ? undefined
-    : {
-        source,
-        message: redactMessage(text).slice(0, MAX_MESSAGE),
-        stack: redactStack(lines),
-      }
+    : { source, message: describe(text), stack: describeStack(lines) }
 }
 
 async function send(report: CrashReport, version: string) {

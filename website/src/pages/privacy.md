@@ -30,15 +30,15 @@ reads your data files directly, and they never pass through a JBrowse server.
 Embedded JBrowse components collect nothing.
 
 When JBrowse crashes, meaning a part of the page fails or its code raises an
-error that nothing handles, it sends the error message, where in the code it
-happened, the JBrowse version and whether it is jbrowse-desktop to the JBrowse
-team. Web addresses, file paths, common data file names, positions and quoted
-text are removed from the message first, though a message can still hold a word
-from your data that this misses. A track that fails to load is not reported.
-Each page load sends at most five of these. They reach the JBrowse team as a
-daily email to jbrowse2@berkeley.edu. The stored copy of a message is deleted
-after 90 days, and the record of when that crash was first seen, which holds no
-message, a year after it was last seen.
+error that nothing handles, it sends the JBrowse team a crash report: the type
+of error, a description chosen from a fixed list, the positions in JBrowse's own
+code and its plugins' where it happened, the JBrowse version, and whether it is
+jbrowse-desktop. The error's own message is never sent, because it could name
+your data, and neither are file names or the page address. A track that fails to
+load is not reported. Each page load sends at most five of these. They reach the
+JBrowse team as a daily email to jbrowse2@berkeley.edu. The stored counts are
+deleted after 90 days, and the record of when a crash was first seen a year
+after it was last seen. We do not record your network address with either.
 
 When JBrowse shows an error, its dialog also offers a **Send report** button,
 which sends more, and only when you click it: it sends the report shown in the
