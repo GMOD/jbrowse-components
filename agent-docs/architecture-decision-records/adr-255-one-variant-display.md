@@ -50,7 +50,9 @@ existed only where plugin-features was installed.
 - **A height set on a split view panel stays on that panel** (`panelHeight` on
   `TrackHeightMixin`, a saved display property, 2026-12-28), whether a drag, a
   launch or `applyDisplaySettings` set it. The panels opened at different
-  heights over one `height` slot, so a drag on one jumped the other. Hiding the
+  heights over one `height` slot, so a drag on one jumped the other. The panels
+  read that slot as the track was configured (`statedHeight`), without the
+  session's edits, so a height dragged in a linear view stays there. Hiding the
   pileup there writes no height, and a track copied out leaves its panel's
   behind (`stripTrackIds`). Every other setting stays shared, so two drags still
   reach both panels: one that ends `grow`, through `heightMode`, and one on a

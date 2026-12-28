@@ -1,6 +1,7 @@
 import { getConf } from '@jbrowse/core/configuration'
 import { identityFieldOf } from '@jbrowse/core/util/colorScale'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
+import { statedHeight } from '@jbrowse/display-kit/TrackHeightMixin'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -495,7 +496,8 @@ export function variantFetchViews(self: VariantFetchHost) {
 }
 
 /** What {@link variantHeightViews} reads: the config and whether the VCF has rows. */
-export interface VariantHeightHost extends VariantRowConfigHost {
+export interface VariantHeightHost
+  extends IStateTreeNode, VariantRowConfigHost {
   hasSampleRows: boolean
   adapterSamples: Source[] | undefined
   openingHeight?: number
@@ -516,7 +518,7 @@ export function variantHeightViews(self: VariantHeightHost) {
      * Whether a config, a session or a user's act wrote `height`.
      */
     get heightWritten() {
-      return getConf(self, 'height') !== undefined
+      return statedHeight(self) !== undefined
     },
     /**
      * #getter
@@ -531,7 +533,7 @@ export function variantHeightViews(self: VariantHeightHost) {
      */
     get configuredHeight(): number {
       return (
-        getConf(self, 'height') ??
+        statedHeight(self) ??
         (self.hasSampleRows &&
         (self.adapterSamples !== undefined || self.error === undefined)
           ? DEFAULT_ROWS_TRACK_HEIGHT

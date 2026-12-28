@@ -169,7 +169,8 @@ Each of these produces a plausible figure rather than an error:
   does); nothing compares a spec's filter with its track's.
 - A display setting or dragged height lands on the track's shared display config,
   so a track open in two views draws one height and one sort in both. The panels
-  of a breakpoint split view each keep their own `height`, and share the rest,
+  of a breakpoint split view each keep their own `height`, ignore one the
+  session set in another view or in the settings editor, and share the rest,
   `heightMode` and `records.height` included.
 - Adding a view shifts `anchor.view` indexes, and a callout anchors to the wrong
   panel without an error.

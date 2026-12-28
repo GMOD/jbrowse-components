@@ -1,5 +1,10 @@
-import { getConf, setConf } from '@jbrowse/core/configuration'
+import {
+  getConf,
+  getSlotDefinition,
+  setConf,
+} from '@jbrowse/core/configuration'
 import { clamp, getContainingTrack } from '@jbrowse/core/util'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
@@ -7,18 +12,20 @@ import { MIN_DISPLAY_HEIGHT } from './const.ts'
 import { inJunctionReadingView } from './foundationView.ts'
 
 import type { TrackHeightConfigModel } from './trackHeightConfigSchemaFields.ts'
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { SettingsReport } from '@jbrowse/core/util/tracks'
+import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // What this mixin needs a composing display to be: the one slot it reads and
 // writes, from the table that declares it. Not a
 // `TConf extends { configuration: AnyConfigurationModel }` type parameter — a
 // generic body is checked against the constraint, so however narrow the default
 // is, `getConf(self, 'heigth')` still compiles.
-export interface TrackHeightHost {
+export interface TrackHeightHost extends IStateTreeNode {
   configuration: TrackHeightConfigModel
 }
 
-const confNode = (self: object) => self as TrackHeightHost
+const confNode = (self: IStateTreeNode) => self as TrackHeightHost
 
 // `BaseDisplay`'s, which every display composes ahead of this mixin and a
 // static host leaves out.
@@ -27,6 +34,25 @@ interface SettingsHost {
     settings: Record<string, unknown>,
     options?: { allowSetters?: boolean },
   ) => SettingsReport
+}
+
+/**
+ * The `height` slot as a display takes it: with the session's edits, except in
+ * a breakpoint split view, which takes the height the track was configured
+ * with. A height dragged in another view was for the place that view shows.
+ * Undefined where the slot has no default and nothing states one.
+ */
+export function statedHeight(
+  self: IStateTreeNode & { configuration: AnyConfigurationModel },
+): number | undefined {
+  const base = inJunctionReadingView(self) ? baseDisplayConfig(self) : {}
+  // a track holding its config inline has no base
+  return 'displayId' in base
+    ? ((base.height ??
+        getSlotDefinition(self.configuration, 'height').defaultValue) as
+        | number
+        | undefined)
+    : getConf(self, 'height')
 }
 
 const SUBPIXEL_OVERFLOW = 0.5
@@ -83,12 +109,22 @@ export default function TrackHeightMixin() {
       /**
        * #getter
        * The height the `height` slot asks for, which a drag or a session sets.
+       * A display whose slot has no default overrides it.
        */
       get configuredHeight(): number {
-        return getConf(confNode(self), 'height')
+        return statedHeight(confNode(self)) ?? MIN_DISPLAY_HEIGHT
       },
     }))
     .views(self => ({
+      /**
+       * #getter
+       * The height somebody asked this display for: its panel's, else the
+       * slot's (`statedHeight`). Undefined where nobody has, on a display
+       * that then sizes itself.
+       */
+      get requestedHeight(): number | undefined {
+        return self.heldPanelHeight ?? statedHeight(confNode(self))
+      },
       /**
        * #getter
        * The height the display lays itself out in: its host's where one sets
@@ -199,17 +235,17 @@ export default function TrackHeightMixin() {
         /**
          * #action
          * `BaseDisplay`'s, with `height` going to the panel in a breakpoint
-         * split view. `null` clears the panel's where it holds one, else the
-         * slot.
+         * split view, and `null` clearing it there.
          */
         applyDisplaySettings(
           settings: Record<string, unknown>,
           options?: { allowSetters?: boolean },
         ): SettingsReport {
           const { height, ...rest } = settings
-          if (typeof height === 'number' && inJunctionReadingView(self)) {
+          const toPanel = inJunctionReadingView(self)
+          if (toPanel && typeof height === 'number') {
             self.setHeight(height)
-          } else if (height === null && self.heldPanelHeight !== undefined) {
+          } else if (toPanel && height === null) {
             self.setPanelHeight(undefined)
           } else {
             return superApply(settings, options)

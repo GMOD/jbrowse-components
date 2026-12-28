@@ -4,6 +4,7 @@ import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { withPreset } from '@jbrowse/core/util/colorScale'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
+import { statedHeight } from '@jbrowse/display-kit/TrackHeightMixin'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
 import { inJunctionReadingView } from '@jbrowse/display-kit/foundationView'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -238,7 +239,7 @@ export function configSlotViews(
      */
     get configuredHeight(): number {
       return resolvedTrackHeight(
-        getConf(self, 'height'),
+        statedHeight(self),
         this.showPileup,
         // grouped reads split the track between lanes, so they take the
         // default rather than the height one ungrouped pileup needed

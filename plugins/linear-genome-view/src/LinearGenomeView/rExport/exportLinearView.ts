@@ -2,7 +2,6 @@ import { fullConfSnapshot, readConfObject } from '@jbrowse/core/configuration'
 import { svgTrackName } from '@jbrowse/core/svg/trackNames'
 import { getSession } from '@jbrowse/core/util'
 import { saveAs } from '@jbrowse/core/util/FileSaver'
-import { panelHeightOf } from '@jbrowse/core/util/tracks'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { exportTracksToR } from './rScript.ts'
@@ -60,6 +59,12 @@ export function recordsDrawnAlone(display: object) {
     : undefined
 }
 
+// `TrackHeightMixin.requestedHeight`: the slot's but in a split view, whose
+// panels keep their own
+function requestedHeightOf(display: object, slotHeight: unknown) {
+  return 'requestedHeight' in display ? display.requestedHeight : slotHeight
+}
+
 export function tracksOf(view: LinearGenomeViewModel) {
   const session = getSession(view)
   const tracks: RExportTrack[] = []
@@ -69,20 +74,24 @@ export function tracksOf(view: LinearGenomeViewModel) {
       const { type, displayId, ...written } = getSnapshot(
         display.configuration,
       ) as Record<string, unknown>
-      const { heightMode, height } = fullConfSnapshot(display.configuration)
+      const { heightMode, height: slotHeight } = fullConfSnapshot(
+        display.configuration,
+      )
+      const height = requestedHeightOf(display, slotHeight)
+      if (height === undefined) {
+        delete written.height
+      } else if (height !== slotHeight) {
+        written.height = height
+      }
       const records = recordsDrawnAlone(display)
-      const panelHeight = panelHeightOf(display)
       tracks.push({
         trackId: track.configuration.trackId,
         trackName: svgTrackName(track, session),
         displayType: display.type,
         adapter: readConfObject(track.configuration, 'adapter'),
-        display:
-          panelHeight === undefined
-            ? written
-            : { ...written, height: panelHeight },
+        display: written,
         heightMode: records?.fits ? 'fit' : heightMode,
-        height: records ? records.height : (panelHeight ?? height),
+        height: records ? records.height : height,
         recordsOnly: records !== undefined,
       })
     }

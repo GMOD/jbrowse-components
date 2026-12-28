@@ -3,7 +3,6 @@ import { lazy } from 'react'
 import { InfoIcon } from '@jbrowse/core/ui/Icons'
 import { TRACK_MENU_PRIORITY } from '@jbrowse/core/ui/menuItems'
 import { namesTemporaryAssembly } from '@jbrowse/core/util'
-import { panelHeightOf } from '@jbrowse/core/util/tracks'
 import { types } from '@jbrowse/mobx-state-tree'
 import DeleteIcon from '@mui/icons-material/Delete'
 import CopyIcon from '@mui/icons-material/FileCopy'
@@ -106,7 +105,11 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
   // track's other (incompatible/inactive) displays start collapsed
   const expandedDisplayId = view?.getActiveDisplayId?.(config.trackId)
   const display = view?.getTrack?.(config.trackId)?.activeDisplay
-  const holdsPanelHeight = panelHeightOf(display) !== undefined
+  // a split view panel's own height, which no track config records
+  const holdsPanelHeight =
+    display !== undefined &&
+    'heldPanelHeight' in display &&
+    display.heldPanelHeight !== undefined
   return [
     {
       // always available: editing a non-session (admin-owned) track applies
@@ -153,7 +156,7 @@ export function trackActionItems<C extends { trackId: string; name?: string }>({
             onClick: () => {
               session.resetTrackConfiguration(config.trackId)
               if (holdsPanelHeight) {
-                display?.applyDisplaySettings({ height: null })
+                display.applyDisplaySettings({ height: null })
               }
             },
           },

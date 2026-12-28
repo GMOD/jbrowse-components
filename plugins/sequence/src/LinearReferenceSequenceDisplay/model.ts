@@ -255,9 +255,7 @@ export function modelFactory(
        * a manual resize if set, else `computedHeight`
        */
       get height() {
-        return (
-          self.heldPanelHeight ?? getConf(self, 'height') ?? this.computedHeight
-        )
+        return self.requestedHeight ?? this.computedHeight
       },
       /**
        * #getter

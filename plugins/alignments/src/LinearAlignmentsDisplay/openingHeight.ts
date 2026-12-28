@@ -1,4 +1,3 @@
-import { getConf } from '@jbrowse/core/configuration'
 import { clamp } from '@jbrowse/core/util'
 import { MIN_BAND_HEIGHT } from '@jbrowse/core/util/bandHeight'
 import {
@@ -18,7 +17,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 interface OpeningHeightHost extends IStateTreeNode, ConfigSlotSelf {
   openingHeight: number | undefined
   openingHeightSettled: boolean
-  heldPanelHeight: number | undefined
+  requestedHeight: number | undefined
   showPileup: boolean
   facet: object | undefined
   markHeight: number
@@ -53,13 +52,12 @@ export function openingHeightViews(self: OpeningHeightHost) {
      * #getter
      * Whether the opening height is what sizes the track: in a view that draws
      * junctions across stacked panels, with one pileup showing and no height
-     * set on the panel or the track.
+     * asked for.
      */
     get opensAtReadHeight() {
       return (
         inJunctionReadingView(self) &&
-        self.heldPanelHeight === undefined &&
-        getConf(self, 'height') === undefined &&
+        self.requestedHeight === undefined &&
         self.showPileup &&
         self.facet === undefined
       )

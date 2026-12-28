@@ -48,12 +48,13 @@ function sessionWithReads(height?: number) {
 async function openPanels(
   session: ReturnType<typeof sessionWithReads>,
   settings: Record<string, unknown>[] = [{}, {}],
+  trackId = 'reads',
 ) {
   const view = (await session.launchView('BreakpointSplitView', {
     views: settings.map(() => ROW),
   })) as BreakpointViewModel
   for (const [i, row] of view.views.entries()) {
-    await row.launchTrack('reads', { settings: settings[i] })
+    await row.launchTrack(trackId, { settings: settings[i] })
   }
   const tracks = view.views.map(row => row.tracks[0]!)
   return {
@@ -187,4 +188,54 @@ test('a sequence track is dragged by the panel too', async () => {
   const opened = lower!.height
   upper!.setHeight(opened + 40)
   expect([upper!.height, lower!.height]).toEqual([opened + 40, opened])
+})
+
+// One track of each kind of `height` slot: unset, and with a default.
+test.each([
+  ['reads', { type: 'AlignmentsTrack', adapter: { type: 'BamAdapter' } }, 250],
+  ['genes', { type: 'FeatureTrack', adapter: { type: 'Gff3Adapter' } }, 100],
+  [
+    'signal',
+    { type: 'QuantitativeTrack', adapter: { type: 'BigWigAdapter' } },
+    100,
+  ],
+])(
+  'a height dragged on %s in a linear view stays out of the split view',
+  async (trackId, conf, opened) => {
+    const session = createTestSession()
+    session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 10_000 }))
+    session.addTrackConf({
+      ...conf,
+      trackId,
+      name: trackId,
+      assemblyNames: ['volvox'],
+      adapter: { ...conf.adapter, uri: `https://example.com/${trackId}` },
+    })
+    const lgv = await session.launchView('LinearGenomeView', ROW)
+    await lgv.launchTrack(trackId)
+    const plain = lgv.tracks[0]!.displays[0] as unknown as PileupDisplay
+    plain.setHeight(400)
+    const { panels } = await openPanels(session, [{}, {}], trackId)
+    expect(panels.map(p => p.height)).toEqual([opened, opened])
+    plain.setHeight(500)
+    expect(panels.map(p => p.height)).toEqual([opened, opened])
+    panels[0]!.setHeight(140)
+    expect(panels.map(p => p.height)).toEqual([140, opened])
+    expect(plain.height).toBe(500)
+  },
+)
+
+test('the R export of a panel states no height a linear view was dragged to', async () => {
+  const session = sessionWithReads()
+  const lgv = await session.launchView('LinearGenomeView', ROW)
+  await lgv.launchTrack('reads')
+  ;(lgv.tracks[0]!.displays[0] as unknown as PileupDisplay).setHeight(400)
+  const { view } = await openPanels(session)
+  expect(tracksOf(lgv)[0]).toMatchObject({
+    height: 400,
+    display: { height: 400 },
+  })
+  const [panel] = tracksOf(view.views[0]!)
+  expect(panel!.height).toBeUndefined()
+  expect(panel!.display).not.toHaveProperty('height')
 })

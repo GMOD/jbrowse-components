@@ -1664,22 +1664,12 @@ export interface TrackSnapshot {
 // Strip a track's identifier and its nested display identifiers (both are
 // types.identifier) so a duplicated/copied snapshot doesn't collide with the
 // source's ids when added back into the same session tree. The height a split
-// view panel holds (`panelHeightOf`) stays with that panel.
+// view panel holds (`panelHeight`) stays with that panel.
 export function stripTrackIds(tracks: TrackSnapshot[]) {
   return tracks.map(({ id, displays, ...rest }) => ({
     ...rest,
     displays: displays.map(({ id, panelHeight, ...d }) => d),
   }))
-}
-
-/**
- * The height a display's split view panel holds, which no track config records
- * (`TrackHeightMixin.heldPanelHeight`), for a caller with no display type.
- */
-export function panelHeightOf(display: object | undefined) {
-  const held =
-    display && 'heldPanelHeight' in display && display.heldPanelHeight
-  return typeof held === 'number' ? held : undefined
 }
 
 export function hideTrackGeneric(self: GenericView, id: string) {
