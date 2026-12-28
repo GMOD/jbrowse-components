@@ -595,7 +595,8 @@ function installLaneGenesFetch(
 export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   installFiledPieces(self)
   installClearHoverOnSurfaceMove(self, {
-    transform: () => self.ribbonGeometry.targets,
+    transform: () =>
+      self.lgv.initialized ? self.ribbonGeometry.targets : undefined,
     clear: () => {
       self.clearHoveredFeature()
     },

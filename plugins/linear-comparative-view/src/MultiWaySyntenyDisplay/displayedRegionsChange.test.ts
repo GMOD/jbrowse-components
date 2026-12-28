@@ -76,6 +76,16 @@ test('a jump to another contig drops the held records until its own land', async
   expect(display.features.map(f => f.get('refName'))).toEqual(['ctgB'])
 })
 
+// The placeholder a page draws first asks the view for its height, which builds
+// every display. An autorun that threw then would fail this through the console.
+test('a display built before its view has a width waits for it', async () => {
+  const { display } = createDisplayWithSession({ measured: false })
+  expect(display.height).toBeGreaterThan(0)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  display.lgv.setWidth(800)
+  await until(() => display.anchorRecordsLoaded)
+})
+
 test('a record across the seam of two regions of one refName leaves its lane drawn', async () => {
   const display = createDisplay()
   display.lgv.setDisplayedRegions([ctgA, { ...ctgA, start: 2000, end: 3000 }])

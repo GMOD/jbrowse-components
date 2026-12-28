@@ -98,7 +98,10 @@ export function createDisplayWithSession({
   describeAssemblies,
   copies = 1,
   laneField = 'assembly',
+  measured = true,
 }: {
+  /** whether the view has its width, which a page sets after it first renders */
+  measured?: boolean
   copies?: number
   /** the track's configured `rows.field`; genome lanes unless a test asks, as most read one genome's lane */
   laneField?: LaneRowsSetting
@@ -397,7 +400,9 @@ export function createDisplayWithSession({
       })),
     }),
   )
-  view.setWidth(800)
+  if (measured) {
+    view.setWidth(800)
+  }
   view.setDisplayedRegions([
     { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
   ])

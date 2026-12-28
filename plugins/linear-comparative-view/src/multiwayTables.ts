@@ -348,7 +348,7 @@ interface TablesFetch {
 }
 
 const NO_FRAME: MultiWayTablesFrame = {
-  lgv: { displayedRegions: [], settledDynamicBlocks: [] },
+  lgv: { initialized: false, displayedRegions: [], settledDynamicBlocks: [] },
   anchorAssemblyName: '',
   trackAssemblyNames: [],
   adapterCapabilities: [],
@@ -1017,6 +1017,7 @@ export async function multiwayTables(
       : undefined
   host.setFrame({
     lgv: {
+      initialized: true,
       displayedRegions: anchorFrame.regions,
       settledDynamicBlocks: axis.regions,
     },

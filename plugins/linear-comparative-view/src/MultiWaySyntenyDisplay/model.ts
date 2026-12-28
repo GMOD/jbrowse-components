@@ -1678,15 +1678,17 @@ export function stateModelFactory(
        * (`stackReach`), or a zoom has stretched it past `ZOOM_RESTAMP_FACTOR`
        */
       get stackStale() {
+        if (!self.lgv.initialized) {
+          return false
+        }
         const { scale, offset } = this.viewMap
         const width = self.canvasWidthPx
         const [lo, hi] = stackReach(width)
         return (
-          self.lgv.initialized &&
-          (scale > ZOOM_RESTAMP_FACTOR ||
-            scale < 1 / ZOOM_RESTAMP_FACTOR ||
-            -offset / scale < lo ||
-            (width - offset) / scale > hi)
+          scale > ZOOM_RESTAMP_FACTOR ||
+          scale < 1 / ZOOM_RESTAMP_FACTOR ||
+          -offset / scale < lo ||
+          (width - offset) / scale > hi
         )
       },
       /** #getter */

@@ -73,6 +73,7 @@ export interface HeldLaneOrder {
  * blocks its settled viewport shows
  */
 export interface LaneRowFrame {
+  initialized: boolean
   displayedRegions: readonly {
     assemblyName: string
     refName: string
@@ -180,6 +181,14 @@ export function laneGroupViews(self: LaneGroupHost) {
         : grouped
     },
     /**
+     * #getter
+     * the settled viewport's blocks, none before the view has a width: its
+     * page reads a track's height, and so the lanes, ahead of that
+     */
+    get settledBlocks() {
+      return self.lgv.initialized ? self.lgv.settledDynamicBlocks : []
+    },
+    /**
      * #method
      * how copy lanes file: `rows.kept` lifts the floor, and the anchor's
      * own contigs file nowhere, and only the groups the settled viewport
@@ -193,7 +202,7 @@ export function laneGroupViews(self: LaneGroupHost) {
           copyLaneName(r.assemblyName, r.refName),
         ),
         lane => laneKeyIn(assemblies, lane),
-        anchorInBlocks(self.lgv.settledDynamicBlocks, self.anchorCanon),
+        anchorInBlocks(this.settledBlocks, self.anchorCanon),
       )
     },
   }
@@ -214,7 +223,7 @@ export function filedGroupViews(
         self.laneField,
         self.groupedFeatures,
         () => self.copyFiling(),
-        self.lgv.settledDynamicBlocks.reduce(
+        self.settledBlocks.reduce(
           (bp, block) => bp + block.end - block.start,
           0,
         ),
@@ -227,7 +236,8 @@ export function filedGroupViews(
 
 export function laneGroupListViews(
   self: ReturnType<typeof filedGroupViews> &
-    Pick<LaneRowInputs, 'lgv' | 'anchorCanon' | 'assemblyGaps' | 'featureOps'>,
+    Pick<ReturnType<typeof laneGroupViews>, 'settledBlocks'> &
+    Pick<LaneRowInputs, 'anchorCanon' | 'assemblyGaps' | 'featureOps'>,
 ) {
   return {
     /**
@@ -266,7 +276,7 @@ export function laneGroupListViews(
      * the gaps in the lanes' assemblies that all the view shows lies inside
      */
     get windowGaps(): readonly AssemblyGap[] {
-      const blocks = self.lgv.settledDynamicBlocks
+      const blocks = self.settledBlocks
       return self.assemblyGaps.filter(
         ({ anchor }) =>
           blocks.length > 0 &&
