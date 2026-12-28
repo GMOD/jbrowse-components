@@ -4,6 +4,7 @@ import ViewComfyIcon from '@mui/icons-material/ViewComfy'
 
 import LaunchSpreadsheetViewF from './LaunchSpreadsheetView/index.ts'
 import SpreadsheetViewF from './SpreadsheetView/index.ts'
+import SpreadsheetTrackMenuItemsF from './trackMenuItems.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AbstractViewContainer } from '@jbrowse/core/util'
@@ -15,6 +16,7 @@ export default class SpreadsheetViewPlugin extends Plugin {
   install(pluginManager: PluginManager) {
     SpreadsheetViewF(pluginManager)
     LaunchSpreadsheetViewF(pluginManager)
+    SpreadsheetTrackMenuItemsF(pluginManager)
   }
 
   configure(pluginManager: PluginManager) {

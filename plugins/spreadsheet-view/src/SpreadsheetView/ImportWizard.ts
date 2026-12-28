@@ -9,7 +9,6 @@ import {
   getSession,
   isBlobLocation,
   isFileHandleLocation,
-  isFileLocation,
   isLocalPathLocation,
   isUriLocation,
   resolveUri,
@@ -19,7 +18,6 @@ import {
   allSessionTracks,
   blobFilesToReopen,
   ensureFileHandleReady,
-  getConfAssemblyNamesOrNone,
   getFileName,
   getTrackName,
   isSameAssemblyName,
@@ -27,13 +25,18 @@ import {
 } from '@jbrowse/core/util/tracks'
 import { isAlive, types } from '@jbrowse/mobx-state-tree'
 
+import {
+  adapterFileTypes,
+  fileTypes,
+  importableTrack,
+} from './importableTrack.ts'
+
 import type { SpreadsheetSnapshot } from './SpreadsheetModel.tsx'
 import type { FileLocation } from '@jbrowse/core/util'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 const IMPORT_SIZE_LIMIT = 100_000_000
 
-export const fileTypes = ['VCF', 'BED', 'BEDPE', 'STAR-Fusion'] as const
 const fileTypeParsers = {
   VCF: () =>
     import('./importAdapters/VcfImport.ts').then(r => r.parseVcfBuffer),
@@ -45,34 +48,6 @@ const fileTypeParsers = {
     import('./importAdapters/STARFusionImport.ts').then(
       r => r.parseSTARFusionBuffer,
     ),
-}
-
-// the adapters "open from track" accepts, and the file type each reads
-const adapterFileTypes: Record<string, (typeof fileTypes)[number]> = {
-  VcfAdapter: 'VCF',
-  VcfTabixAdapter: 'VCF',
-  BcfAdapter: 'VCF',
-  BedAdapter: 'BED',
-  BedTabixAdapter: 'BED',
-  BedpeAdapter: 'BEDPE',
-  StarFusionAdapter: 'STAR-Fusion',
-}
-
-// BedAdapter's settings for the columns its locus is in, and their older names
-const bedLocusColumns = {
-  refNameColumn: 0,
-  colRef: 0,
-  startColumn: 1,
-  colStart: 1,
-  endColumn: 2,
-  colEnd: 2,
-}
-
-// the sheet reads the file alone, and a BED's locus off its first three columns
-function readsLocusElsewhere(adapter: Record<string, unknown>) {
-  return Object.entries(bedLocusColumns).some(
-    ([slot, column]) => (adapter[slot] ?? column) !== column,
-  )
 }
 
 // The track an imported file becomes. Not `guessAdapter`, which makes a
@@ -218,40 +193,22 @@ export default function stateModelFactory() {
         const { pluginManager } = getEnv(self)
         return allSessionTracks(session)
           .flatMap(track => {
-            const entry = toTrackConfigEntry(track)
-            const assemblyNames = getConfAssemblyNamesOrNone(track)
-            const rawAdapter = (entry.adapter ?? {}) as Record<string, unknown>
-            const adapterTypeName = rawAdapter.type
-            if (typeof adapterTypeName !== 'string') {
+            const importable = importableTrack(pluginManager, track)
+            if (!importable) {
               return []
             }
-            const fileType = adapterFileTypes[adapterTypeName]
-            if (!fileType || readsLocusElsewhere(rawAdapter)) {
-              return []
+            const { category = [] } = toTrackConfigEntry(track) as {
+              category?: string[]
             }
-            const { locationKey, normalizeSnapshot } =
-              pluginManager.getAdapterType(adapterTypeName)
-            if (!locationKey) {
-              return []
-            }
-            const adapter = normalizeSnapshot?.(rawAdapter) ?? rawAdapter
-            const loc = adapter[locationKey]
-            if (!isFileLocation(loc)) {
-              return []
-            }
-            const category = (entry.category as string[] | undefined) ?? []
-            const categoryStr = category.join(',')
             return {
               track,
-              assemblyNames,
+              ...importable,
               label: [
-                categoryStr ? `[${categoryStr}]` : '',
+                category.length ? `[${category.join(',')}]` : '',
                 getTrackName(track, session),
               ]
                 .filter(f => !!f)
                 .join(' '),
-              type: fileType,
-              loc,
             }
           })
           .sort((a, b) => a.label.localeCompare(b.label))

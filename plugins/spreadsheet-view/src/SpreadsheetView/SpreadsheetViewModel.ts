@@ -285,7 +285,7 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           /**
            * #action
            * point the import wizard at a launch's file and load it; without a
-           * uri or an assembly, only seed the import form with what it names.
+           * file or an assembly, only seed the import form with what it names.
            * A file that fails to load over a sheet on screen, or that a newer
            * launch replaces, leaves the sheet and its file as they were; a
            * failure nothing replaced throws for the launcher to report
@@ -297,25 +297,35 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
             const { importWizard } = self
             const { fileSource } = importWizard
             const before = getSnapshot(importWizard)
-            const { assembly, uri, baseUri, fileType, filterText } = init
+            const { track, uri, baseUri, fileType, filterText } = init
             const { svEventFilter, svTypeFilter = [] } = init
+            const source = track
+              ? importWizard.importableTracks.find(
+                  t => t.track.trackId === track,
+                )
+              : undefined
+            if (track && !source) {
+              throw new Error(
+                `This session has no VCF, BED, BEDPE or STAR-Fusion track "${track}"`,
+              )
+            }
+            const assembly = init.assembly ?? source?.assemblyNames[0]
             if (assembly) {
               importWizard.setSelectedAssemblyName(assembly)
             }
-            if (uri) {
-              const fileLocation = {
-                uri,
-                baseUri,
-                locationType: 'UriLocation' as const,
-              }
+            const fileLocation: FileLocation | undefined =
+              source?.loc ??
+              (uri ? { uri, baseUri, locationType: 'UriLocation' } : undefined)
+            if (fileLocation) {
               importWizard.setFileSource(fileLocation)
               importWizard.setCachedFileLocation(fileLocation)
             }
             // after setFileSource, so it overrides the type the name implied
-            if (fileType) {
-              importWizard.setFileType(fileType)
+            const type = fileType ?? source?.type
+            if (type) {
+              importWizard.setFileType(type)
             }
-            if (uri && assembly) {
+            if (fileLocation && assembly) {
               await self.loadSpreadsheet(assembly, superseded)
               if (!isAlive(self)) {
                 return

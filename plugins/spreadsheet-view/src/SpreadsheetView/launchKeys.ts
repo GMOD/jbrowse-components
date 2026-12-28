@@ -8,6 +8,7 @@ export const spreadsheetLaunchKeys =
     {
       assembly: { kind: 'launch' },
       uri: { kind: 'launch' },
+      track: { kind: 'launch' },
       baseUri: { kind: 'launch' },
       fileType: { kind: 'launch' },
       filterText: { kind: 'launch' },

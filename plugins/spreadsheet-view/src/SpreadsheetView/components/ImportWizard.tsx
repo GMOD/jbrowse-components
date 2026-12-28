@@ -20,7 +20,7 @@ import {
 } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { fileTypes } from '../ImportWizard.ts'
+import { fileTypes } from '../importableTrack.ts'
 import TrackSelector from './TrackSelector.tsx'
 
 import type { SpreadsheetViewModel } from '../SpreadsheetViewModel.ts'

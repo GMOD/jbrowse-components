@@ -13,6 +13,9 @@ the [SV inspector](/docs/user_guides/sv_inspector_view) and also works alone.
 - Launch **Spreadsheet view** from the **Add** menu in the main menu bar
 - In the import form, pick an assembly and supply a file (URL or local), or pick
   **Open from track** to read a track already in the session
+- Or choose **Open in spreadsheet view** from a VCF, BED, BEDPE or STAR-Fusion
+  track's own menu, under **Track actions** where the track is already open. The
+  alignments tracks open beside it then open with every row you click
 
 The form reads VCF, BCF, BED, BEDPE and STAR-Fusion files, gzipped or not, up to
 100 MB unzipped. It detects the type from the extension, and a STAR-Fusion

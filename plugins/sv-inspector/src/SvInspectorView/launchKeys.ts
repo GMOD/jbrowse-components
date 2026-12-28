@@ -8,6 +8,7 @@ export const svInspectorLaunchKeys =
   defineLaunchKeys<SvInspectorViewCommands>()({
     assembly: { kind: 'launch' },
     uri: { kind: 'launch' },
+    track: { kind: 'launch' },
     baseUri: { kind: 'launch' },
     fileType: { kind: 'launch' },
     filterText: { kind: 'launch' },

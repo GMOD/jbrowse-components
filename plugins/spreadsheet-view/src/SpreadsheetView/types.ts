@@ -12,6 +12,10 @@ export interface SpreadsheetViewCommands {
   // the file to load into the sheet. A spec view is untyped user input, so this
   // can be absent, and the view then opens on the import form
   uri?: string
+  // the trackId of a VCF, BED, BEDPE or STAR-Fusion track of the session to read
+  // in place of a `uri`, wherever its file is. `assembly` and `fileType` can
+  // then be left out
+  track?: string
   // what a relative `uri` resolves against. A config loaded from a URL gets
   // this beside every `uri` in it, a `defaultSession` view's included, so the
   // sheet's file resolves against the config the way a track's does
