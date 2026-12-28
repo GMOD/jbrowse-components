@@ -1,14 +1,13 @@
 ---
 name: session-track-format
-description: A saved session's display finds its config by type since 1e41f12e2f, and three follow-ups are unbuilt, first `jbrowse validate` passing tracks that will not open. Two that the release turns on are in todo/.
+description: A saved session's display finds its config by type since 1e41f12e2f, and three follow-ups are unbuilt, first `jbrowse validate` passing tracks that will not open.
 ---
 
 # Finish the short session track format
 
-State as of 2026-12-27. Nothing below is built, and the order is by value. The
-two follow-ups to fix before v5.0.0 are in `todo/`:
-`a-display-id-outranks-its-type.md` and
-`a-malformed-view-takes-its-good-tracks.md`.
+State as of 2026-12-27. Nothing below is built, and the order is by value. A
+display now finds its config by type whatever its id says, and a malformed track
+no longer takes its view with it.
 
 Since `1e41f12e2f` a saved track can be:
 

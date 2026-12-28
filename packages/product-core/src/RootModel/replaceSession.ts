@@ -68,8 +68,8 @@ export function reportDroppedNodes(
 /**
  * Swaps a root's optional `session` slot for a snapshot. `assign` writes the
  * slot and returns what is now in it. If the new session throws, it is called
- * again without the views that are malformed, and with the old session if that
- * leaves nothing to load.
+ * again without the tracks and views that are malformed, and with the old
+ * session if that leaves nothing to load.
  */
 export function replaceSession({
   pluginManager,
@@ -105,7 +105,9 @@ export function replaceSession({
       }
       console.error(error)
       const session = assign(rest.snapshot)
-      session?.notify(rest.message, 'warning')
+      for (const message of rest.messages) {
+        session?.notify(message, 'warning')
+      }
       return session
     }
   }

@@ -144,6 +144,16 @@ test('a custom config id is kept', () => {
   expect((result.trackConfigDeltas as any).t.displays[0].displayId).toBe('mine')
 })
 
+test('a retired instance naming no config id still supplies its settings', () => {
+  const result = migrate(
+    lgv([track('t', [{ id: 'd', type: 'OneBandDisplay' }])]),
+  )
+  expect(firstInstance(result).configuration).toBe('t-BandedDisplay')
+  expect((result.trackConfigDeltas as any).t.displays).toEqual([
+    { type: 'BandedDisplay', displayId: 't-BandedDisplay', otherBand: false },
+  ])
+})
+
 test('lifted state runs through the retired type and the display’s own rewrite', () => {
   const result = migrate(
     lgv([
@@ -280,6 +290,24 @@ test('a session track takes the settings in place, on the entry still spelling t
       otherBand: false,
       color: 'red',
     },
+  ])
+})
+
+test('settings pass over a session track entry of another type under their id', () => {
+  const other = { type: 'PlainDisplay', displayId: 'd1', height: 50 }
+  const result = migrate(
+    lgv(
+      [track('st', [{ id: 'd', type: 'OneBandDisplay', configuration: 'd1' }])],
+      {
+        sessionTracks: [
+          { trackId: 'st', type: 'FeatureTrack', displays: [other] },
+        ],
+      },
+    ),
+  )
+  expect((result.sessionTracks as any)[0].displays).toEqual([
+    other,
+    { type: 'BandedDisplay', displayId: 'st-BandedDisplay', otherBand: false },
   ])
 })
 

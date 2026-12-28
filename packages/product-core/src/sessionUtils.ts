@@ -370,7 +370,7 @@ function assertDisplaysResolve(
   }
   for (const { type, configuration } of shown) {
     if (typeof configuration !== 'object') {
-      resolveDisplayConf(conf, type, configuration)
+      resolveDisplayConf(conf, type)
     }
   }
 }

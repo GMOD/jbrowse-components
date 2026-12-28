@@ -1,4 +1,4 @@
-import { getConf, setConf } from '@jbrowse/core/configuration'
+import { getConf, readConfObject, setConf } from '@jbrowse/core/configuration'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { getPluginManager, volvoxConfigWithTracks } from './util.tsx'
@@ -73,6 +73,32 @@ test.each([
   const display = shown.displays[0]!
   expect(shown.configuration.displays).toContain(display.configuration)
   expect(getConf(display, 'height')).toBe(321)
+})
+
+test('a display whose id belongs to an entry of another type', async () => {
+  const { session, shown } = await openTrack(
+    {
+      displays: [
+        { type: 'LinearMarkDisplay', displayId: 'd1' },
+        { type, displayId: 'd2', height: 321 },
+      ],
+    },
+    { displays: [{ type, configuration: 'd1' }] },
+  )
+  expect(getConf(shown.displays[0]!, 'height')).toBe(321)
+  expect(session.snackbarMessages).toHaveLength(0)
+})
+
+test('a height lifted off such a display leaves the other entry alone', async () => {
+  const { shown } = await openTrack(
+    { displays: [{ type: 'LinearMarkDisplay', displayId: 'd1', height: 77 }] },
+    { displays: [{ type, configuration: 'd1', heightPreConfig: 200 }] },
+  )
+  expect(getConf(shown.displays[0]!, 'height')).toBe(200)
+  const mark = shown.configuration.displays.find(
+    d => d.type === 'LinearMarkDisplay',
+  )
+  expect(mark && readConfObject(mark, 'height')).toBe(77)
 })
 
 test('an inline track config styled by displayDefaults', async () => {

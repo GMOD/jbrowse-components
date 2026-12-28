@@ -31,9 +31,9 @@
  * would block a later admin value. As in RFC 7396, a delta cannot set a member
  * to a literal `null`; null and absent are one state.
  *
- * `displays` is merged by `displayId` so an edit to one display doesn't pin the
- * others, and by `type` where the base has no display of that id. Nested config
- * objects (e.g. `adapter`) recurse, except an object the display's schema
+ * `displays` is merged by `type` so an edit to one display doesn't pin the
+ * others, and by `displayId` where the delta names no type the base has. Nested
+ * config objects (e.g. `adapter`) recurse, except an object the display's schema
  * writes whole (`wholeAt`, a channel such as `color` or `rows`): its members
  * are alternatives, so a user's pick stores the whole object and replaces the
  * base's, and an admin's later member there no longer reaches that user. Any
@@ -204,16 +204,16 @@ function withoutKeyed(keyed: KeyedWrites, o: JsonObject) {
 
 const UNCHANGED = Symbol('unchanged')
 
-// The base display a delta display addresses: the one with its id, else the
-// one of its type, since a track holds one display per type and a migrated
-// session names the display by the id its old type minted. Merging, diffing
-// and listing changes all match through this, so they agree on the pairing.
+// The base display a delta display addresses: the one of its type, since a track
+// holds one display per type, else the one with its id, which a delta naming no
+// type has. Merging, diffing and listing changes all match through this, so they
+// agree on the pairing.
 function baseDisplayFor(baseDisplays: JsonObject[], d: JsonObject) {
   return (
-    baseDisplays.find(b => b.displayId === d.displayId) ??
     (d.type === undefined
       ? undefined
-      : baseDisplays.find(b => b.type === d.type))
+      : baseDisplays.find(b => b.type === d.type)) ??
+    baseDisplays.find(b => b.displayId === d.displayId)
   )
 }
 

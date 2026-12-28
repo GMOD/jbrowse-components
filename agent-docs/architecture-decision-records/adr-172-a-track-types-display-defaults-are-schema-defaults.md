@@ -37,7 +37,7 @@ schemas with `LinearWiggleDisplay`'s swapped for a schema of the same name whose
 `baseConfiguration` is the global one and whose `rows`, `height` and
 `summaryScoreMode` defaults are the track's
 (`MultiQuantitativeTrack/displaySchema.ts`). The display model's
-`ConfigurationReference` resolves by `displayId` with a display-type fallback,
+`ConfigurationReference` resolves by display type,
 so the live model reads through either schema; the slot set is unchanged, so
 the shorthand router and `applyDisplaySettings` read nothing new. The seed is
 deleted, and with it the fold of a legacy rendering name in `displayDefaults`,

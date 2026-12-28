@@ -88,7 +88,9 @@ function migrateDisplay(
   if (!retired && shed.length === 0) {
     return display
   }
-  const { configuration } = display
+  const configuration =
+    display.configuration ??
+    (trackConfigId && `${trackConfigId}-${displayType.name}`)
   if (typeof configuration !== 'string') {
     return { ...display, type: displayType.name }
   }
@@ -164,27 +166,35 @@ function migrateView(
   return result
 }
 
-// The entry the settings belong to is the one under their id, else the one
-// whose type loads as the same display: a session track still spelling the
-// retired type holds it under the retired type's id.
+// The entry the settings belong to is the one under their id, unless its type
+// loads as another display, else the one whose type loads as the same display: a
+// session track still spelling the retired type holds it under the retired
+// type's id.
 function mergeSettingsIntoTrackConfig(
   track: Record<string, unknown>,
-  { displayId, displayType, settings }: ExtractedDisplaySettings,
+  { trackConfigId, displayId, displayType, settings }: ExtractedDisplaySettings,
   resolve: Resolve,
 ): Record<string, unknown> {
   const list = Array.isArray(track.displays)
     ? (track.displays as unknown[])
     : []
   const index = [
-    (d: unknown) => isPlainObject(d) && d.displayId === displayId,
+    (d: unknown) =>
+      isPlainObject(d) &&
+      d.displayId === displayId &&
+      (d.type === undefined || resolve(d.type)?.display.name === displayType),
     (d: unknown) =>
       isPlainObject(d) && resolve(d.type)?.display.name === displayType,
   ]
     .map(matches => list.findIndex(matches))
     .find(i => i !== -1)
+  // an entry of another type may hold the id
+  const freeId = list.some(d => isPlainObject(d) && d.displayId === displayId)
+    ? `${trackConfigId}-${displayType}`
+    : displayId
   const displays =
     index === undefined
-      ? [...list, { type: displayType, displayId, ...settings }]
+      ? [...list, { type: displayType, displayId: freeId, ...settings }]
       : list.map((d, i) =>
           i === index && isPlainObject(d)
             ? mergeConfSettings(

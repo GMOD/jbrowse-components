@@ -72,7 +72,7 @@ import type { IAnyModelType, IAnyType } from '@jbrowse/mobx-state-tree'
  * first is what keeps this from quietly swallowing a *malformed* snapshot of a
  * type this build does have: that still throws, because holding it would hide a
  * real bug behind a message about plugins. `replaceSession` answers the throw
- * by removing the malformed views (`dropMalformedViews`).
+ * by removing the malformed tracks and views (`dropMalformedViews`).
  */
 
 type Group = PluggableElementTypeGroup

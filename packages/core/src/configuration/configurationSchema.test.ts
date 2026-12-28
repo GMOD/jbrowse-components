@@ -1285,7 +1285,7 @@ describe('ConfigurationReference', () => {
   }
 
   describe('DisplayConfigurationReference', () => {
-    test('resolves by displayId', () => {
+    test('resolves the display it names', () => {
       const { TrackState } = buildDisplayEnv()
       const track = TrackState.create(
         {
@@ -1302,7 +1302,7 @@ describe('ConfigurationReference', () => {
       )
     })
 
-    test('falls back to type-match when displayId is missing', () => {
+    test('resolves by type when the id it names is not there', () => {
       const { TrackState } = buildDisplayEnv()
       const track = TrackState.create(
         {
@@ -1341,7 +1341,7 @@ describe('ConfigurationReference', () => {
       expect(getSnapshot(track.displays[0]!)).toEqual({ type: 'TestDisplay' })
     })
 
-    test('throws when neither id nor type matches', () => {
+    test('throws when no display is of its type', () => {
       // Track has no displays entry, and DisplayState's type doesn't match
       // anything either. Used to auto-create a detached config silently; now
       // throws so the missing-display is visible. In production
@@ -1358,10 +1358,12 @@ describe('ConfigurationReference', () => {
         },
         { pluginManager },
       )
-      expect(() => track.displays[0]!.configuration).toThrow(/newId/)
+      expect(() => track.displays[0]!.configuration).toThrow(
+        /no display of type "TestDisplay"/,
+      )
     })
 
-    test('error when parent has no type to fall back on', () => {
+    test('throws when the parent has no type', () => {
       // Build a custom display state model without a `type` field so the
       // resolver can't auto-create. Verifies the throw path mentions the
       // trackId and that the type lookup also failed.
@@ -1392,7 +1394,9 @@ describe('ConfigurationReference', () => {
         { pluginManager },
       )
       expect(() => track.displays[0]!.configuration).toThrow(/t9/)
-      expect(() => track.displays[0]!.configuration).toThrow(/absent/)
+      expect(() => track.displays[0]!.configuration).toThrow(
+        /Track "t9" has no display/,
+      )
     })
 
     test('writes displayId back into the snapshot', () => {

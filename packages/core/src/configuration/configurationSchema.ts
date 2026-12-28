@@ -817,18 +817,16 @@ function TrackConfigurationReference(schemaType: IAnyType) {
 
 /**
  * Reference to a display configuration in the containing track config's
- * `displays`, snapshotted as its displayId. An id that matches nothing, or none
- * at all, resolves to the display of the parent's type: a track config holds
- * one display for each type its adapter feeds, whether its `displays` or its
- * `displayDefaults` styles it.
+ * `displays`, snapshotted as its displayId. It resolves by the parent's type
+ * whatever the id says: a track config holds one display for each type its
+ * adapter feeds, whether its `displays` or its `displayDefaults` styles it.
  */
 function DisplayConfigurationReference(schemaType: IAnyType) {
   const displayRef = types.reference(schemaType, {
-    get(id, parent) {
+    get(_id, parent) {
       return resolveDisplayConf<DisplayConfSnapshot>(
         getContainingTrack(parent).configuration,
         (parent as { type?: string }).type,
-        id,
       )
     },
     set(value) {
@@ -867,7 +865,7 @@ export type IConfigurationReference<SCHEMA extends AnyConfigurationSchemaType> =
 
 /**
  * A reference resolved by the schema's identifier: a `trackId` through the
- * session, a `displayId` through the containing track's `displays`, anything
+ * session, a `displayId` by type in the containing track's `displays`, anything
  * else by MST's own identifier lookup. No `as SCHEMATYPE` on the return: it
  * would narrow `SnapshotIn` to the object branch and refuse a string id.
  */
