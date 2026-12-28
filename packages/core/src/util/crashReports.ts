@@ -3,6 +3,11 @@ import { parseStackLine } from '../ui/parseStackLine.ts'
 import { isAbortException } from './aborting.ts'
 import { isElectron } from './environment.ts'
 
+// This ESM package builds without @types/node, but consuming bundlers
+// (webpack/vite) still string-replace `process.env.NODE_ENV`, so keep the
+// reference and give it a minimal module-scoped type for tsc.
+declare const process: { env: { NODE_ENV?: string } }
+
 /**
  * Crashes sent without a click: what an error boundary caught, and the uncaught
  * errors, rejections and dead mobx reactions `watchPageErrors` hears. The
