@@ -14,9 +14,10 @@ is nothing to install or build.
 ## Crashes
 
 The apps also post each crash to `/errors/v1/crash` without a click, unless the
-config turns analytics off. `packages/core/src/util/crashReports.ts` decides
-what counts as a crash. It sends no text from the error: only its type, a
-description from a fixed list, and positions in JBrowse's own scripts. The
+config turns analytics off or the page is served from `localhost`, as our dev
+servers and an unpackaged Desktop are. `packages/core/src/util/crashReports.ts`
+decides what counts as a crash. It sends no text from the error: only its type,
+a description from a fixed list, and positions in JBrowse's own scripts. The
 service refuses anything of another shape.
 
 `src/crashes.mjs` counts them in the `jbrowse-crashes` DynamoDB table, one row

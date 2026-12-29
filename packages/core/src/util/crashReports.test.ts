@@ -1,3 +1,6 @@
+/**
+ * @jest-environment-options {"url": "https://jbrowse.org/code/jb2/"}
+ */
 import type * as CrashReports from './crashReports.ts'
 
 function load() {

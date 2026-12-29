@@ -36,6 +36,10 @@ const MAX_LINES = 30
 const noise =
   /Script error\.|ResizeObserver loop|Failed to fetch|NetworkError when|Network error fetching|Load failed|Loading (?:CSS )?chunk|dynamically imported module|Importing a module script|HTTP \d{3}/
 
+// Our own work: a dev server, a local production build, and Desktop run
+// unpackaged, which always loads its page from localhost
+const localHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
+
 export type CrashSource =
   | 'boundary'
   | 'uncaught'
@@ -175,6 +179,7 @@ export function recordCrash(source: CrashSource, error: unknown) {
       allowed !== false &&
       seen.size < MAX_PER_PAGE &&
       process.env.NODE_ENV !== 'development' &&
+      !localHosts.has(window.location.hostname) &&
       // our own browser tests and screenshots
       !navigator.webdriver
     ) {
