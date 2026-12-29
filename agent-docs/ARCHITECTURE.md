@@ -35,9 +35,9 @@ index of every reference doc.
 
 ## How a track reaches the screen
 
-![A track's config and deltas feed its display on the main thread; the display calls the adapter in an RPC worker; the result is uploaded once and drawn each frame, and SVG export reuses the Canvas2D draw function](architecture.svg)
+![A track's config and deltas feed its display on the main thread; the display calls the adapter in an RPC worker; the result is uploaded once and drawn each frame, and SVG export reuses the Canvas2D draw function](img/architecture.svg)
 
-The source is [architecture.dot](architecture.dot).
+The source is [architecture.dot](img/architecture.dot).
 
 Adapters run in RPC workers and everything else on the main thread. The main
 thread uploads a worker's result once and redraws it every frame through
