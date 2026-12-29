@@ -4,6 +4,7 @@ description:
   Whole-genome rings of quantitative tracks, with structural variants and
   synteny drawn as chords and ribbons across the interior
 guide_category: Views
+search_tags: circos
 ---
 
 The circular genome view lays out a whole assembly as a ring, for Circos-style

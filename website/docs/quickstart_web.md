@@ -3,6 +3,7 @@ title: JBrowse web quick start
 description:
   Build a genome browser on your own computer, with a genome, genes, reads and
   variants, then put it online
+search_tags: install setup download
 ---
 
 JBrowse Web is a folder of HTML, JavaScript and CSS files that you put in your

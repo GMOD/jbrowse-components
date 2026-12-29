@@ -4,6 +4,7 @@ description:
   Customizing the application color theme, logo, and the user-preference
   defaults an instance ships with
 guide_category: Appearance
+search_tags: theme dark mode palette logo
 ---
 
 The [`configuration`](/docs/config/jbrowseconfiguration) section of

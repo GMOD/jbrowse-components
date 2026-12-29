@@ -2,6 +2,7 @@
 title: Variant sample rows
 description: Population-level variant views
 guide_category: Track types
+search_tags: phased genotypes haplotype matrix
 ---
 
 A VCF with genotypes for many samples draws one row per sample under its

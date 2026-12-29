@@ -3,6 +3,7 @@ title: Static image export (@jbrowse/img)
 description:
   Render publication-ready SVG or PNG of a JBrowse view from the command line,
   with no browser in the loop
+search_tags: svg png pdf
 ---
 
 <!-- DO NOT EDIT: generated from products/jbrowse-img/README.md;

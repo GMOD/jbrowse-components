@@ -2,6 +2,7 @@
 title: Customizing feature colors
 description: Per-feature color callbacks using jexl or plugin code
 guide_category: Callbacks
+search_tags: color by
 ---
 
 A track's `encoding.color`, in `displayDefaults`, takes one of three things:

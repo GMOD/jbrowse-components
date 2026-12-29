@@ -5,6 +5,7 @@ description:
   Embed a GPU-accelerated JBrowse 2 linear genome view (or a synteny/dotplot
   comparison) in R Markdown, Shiny, or the R console with the JBrowseR
   htmlwidget
+search_tags: r
 ---
 
 [JBrowseR](https://github.com/GMOD/JBrowseR) puts a JBrowse 2 genome browser in

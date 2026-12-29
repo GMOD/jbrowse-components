@@ -3,6 +3,7 @@ title: BLAT and in-silico PCR
 description:
   Map a sequence to genome coordinates, and find where primers amplify
 guide_category: Sequence tools
+search_tags: blast primer
 ---
 
 **BLAT search** and **In-silico PCR**, in the **Tools** menu, find where a

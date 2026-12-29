@@ -2,6 +2,7 @@
 title: Alignments track
 description: Learn how to show BAM and CRAM files
 guide_category: Track types
+search_tags: bam cram reads pileup coverage sort group by splice sashimi phased
 ---
 
 An alignments track shows BAM/CRAM reads as a coverage histogram on top (read

@@ -3,6 +3,7 @@ title: JBrowse desktop quick start
 description:
   Install JBrowse Desktop, open a small sample genome with genes, reads and
   variants, then put a file of your own on the human genome
+search_tags: install setup download local file
 ---
 
 JBrowse Desktop is a genome browser that runs on your own computer and opens

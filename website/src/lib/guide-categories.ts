@@ -253,3 +253,10 @@ export const GUIDE_CATEGORY_ORDER: Record<string, string[]> = {
   config_guides: CONFIG_CATEGORIES,
   developer_guides: DEVELOPER_CATEGORIES,
 }
+
+// Alphabetical, except that the config reference's 115 display settings go
+// last: in the middle they push Track and View several screens down.
+export function compareReferenceCategories(a: string, b: string) {
+  const last = 'Display setting'
+  return Number(a === last) - Number(b === last) || a.localeCompare(b)
+}

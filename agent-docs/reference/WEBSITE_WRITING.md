@@ -193,6 +193,9 @@ no em-dashes.
   Reproduce section does not mean the script fetches it.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
+- **`search_tags`** lists the words a reader types in the docs sidebar's search
+  box for a page whose label lacks them (`search_tags: vcf snp`). They match
+  ahead of every generated reference page.
 - **A See also entry is a bare link** (`check-page-endings`).
 - **Seven pages have an R twin in ggjbrowse that holds its own text**: those a
   `jbrowse_tutorial:` line in its `tutorials/*.Rmd` names. After a corrected

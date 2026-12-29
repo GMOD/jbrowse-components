@@ -4,6 +4,9 @@ description:
   Open a genome, search for a gene, turn on tracks, add your own files, change
   how a track draws, and save or share the view
 guide_category: General usage
+search_tags:
+  share save session screenshot export image svg png pdf print zoom add track
+  bookmark filter
 ---
 
 The steps below work the same in JBrowse Web and JBrowse Desktop, and start from

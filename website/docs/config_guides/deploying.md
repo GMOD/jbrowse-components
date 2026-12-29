@@ -4,6 +4,7 @@ description:
   Serving JBrowse Web as a static site, the server settings that make it load
   fast, and scripting its config in a CI/CD pipeline
 guide_category: Deployment
+search_tags: docker nginx apache s3 upload
 ---
 
 JBrowse Web is a folder of static files (HTML, JavaScript, CSS and

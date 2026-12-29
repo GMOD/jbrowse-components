@@ -3,6 +3,7 @@ title: Troubleshooting
 description:
   What to do when a track is empty, blank, slow or shows an error, a saved
   session opens without its tracks, or an AI agent cannot reach JBrowse
+search_tags: error 404 slow performance blank
 ---
 
 Find what you see on screen below. For a question about how something works, see

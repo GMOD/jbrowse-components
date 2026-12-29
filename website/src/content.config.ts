@@ -13,6 +13,9 @@ const docsSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
   sidebar_label: z.string().optional(),
+  // Space-separated words readers type for this page that its label lacks, such
+  // as "vcf" on the variant track guide (src/lib/sidebar-match.ts).
+  search_tags: z.string().optional(),
   // Groups the page under a labeled section in both its guide's landing-page
   // index and the sidebar (see src/lib/guide-categories.ts). Only meaningful
   // for user_guides/config_guides/developer_guides pages.

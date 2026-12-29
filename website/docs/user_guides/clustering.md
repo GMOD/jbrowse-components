@@ -4,6 +4,7 @@ description:
   Reorder a multi-row track's rows by similarity, read the dendrogram, and
   filter to a subtree
 guide_category: Analysis
+search_tags: tree newick heatmap
 ---
 
 Several track types stack one row per sample, and each can reorder those rows by

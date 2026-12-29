@@ -2,6 +2,7 @@
 title: Variant track
 description: VCF variant display
 guide_category: Track types
+search_tags: vcf snp indel
 ---
 
 A variant track displays the records of a VCF or BCF, one glyph per call. A file

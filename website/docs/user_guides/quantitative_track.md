@@ -2,6 +2,7 @@
 title: Quantitative track
 description: BigWig/BedGraph signal tracks, one signal or a whole cohort
 guide_category: Track types
+search_tags: bigwig wiggle bedgraph signal
 ---
 
 BigWig and BedGraph files store genome-wide quantitative signals (read depth,

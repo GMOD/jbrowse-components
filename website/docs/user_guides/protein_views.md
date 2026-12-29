@@ -4,6 +4,7 @@ description:
   Open a gene's 3D structure or an alignment of related proteins from its
   right-click menu, linked to the genome view residue by residue
 guide_category: Views
+search_tags: alphafold pdb msa codon
 ---
 
 Two plugins add protein views to JBrowse. Protein3d draws a 3D structure, and

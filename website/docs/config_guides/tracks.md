@@ -2,6 +2,7 @@
 title: Tracks
 description: Configuration options common to all track types
 guide_category: Core configuration
+search_tags: trackid add track
 ---
 
 A track is one data file drawn on a genome: an entry in the `tracks` list of a

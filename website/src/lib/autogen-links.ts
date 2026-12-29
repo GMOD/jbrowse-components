@@ -1,5 +1,5 @@
 import { docUrl, normalizeDocUrl } from './doc-slug.ts'
-import { guideRank } from './guide-categories.ts'
+import { compareReferenceCategories, guideRank } from './guide-categories.ts'
 import { collisionLabels } from './guide-title-collisions.ts'
 import { kindOf, kindRank } from './remark-see-also.ts'
 
@@ -180,9 +180,9 @@ export function docsInDir(dir: string): DocListEntry[] {
   )
 }
 
-// Same pages as docsInDir, bucketed by their sidebar_label category. Categories
-// and entries are both sorted alphabetically, matching the order the sidebar's
-// sectionByCategory puts them in, so an index page and the sidebar stay
+// Same pages as docsInDir, bucketed by their sidebar_label category. Entries
+// are alphabetical and categories follow compareReferenceCategories, as in the
+// sidebar's sectionByCategory, so an index page and the sidebar stay
 // consistent. Pages without a category fall into "General".
 export function docsInDirGrouped(
   dir: string,
@@ -198,7 +198,7 @@ export function docsInDirGrouped(
     }
   }
   return [...grouped.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]))
+    .sort((a, b) => compareReferenceCategories(a[0], b[0]))
     .map(([category, entries]) => ({ category, entries }))
 }
 

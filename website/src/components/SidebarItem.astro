@@ -24,6 +24,7 @@ const { item, currentSlug } = Astro.props
       href={item.href}
       class:list={[{ active: item.slug === currentSlug }]}
       aria-current={item.slug === currentSlug ? 'page' : undefined}
+      data-tags={item.tags}
       aria-label={item.group ? `${item.group}: ${item.label}` : undefined}
     >
       {item.label}

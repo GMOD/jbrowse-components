@@ -4,6 +4,7 @@ description:
   What a web server has to do for JBrowse to read BAM, CRAM and other indexed
   files over HTTP
 guide_category: Deployment
+search_tags: cors upload s3 bucket google drive dropbox
 ---
 
 JBrowse reads small slices of your data files over HTTP, so the server has to

@@ -2,6 +2,7 @@
 title: Feature sequence panel
 description: Sequence extraction for selected features
 guide_category: Sequence tools
+search_tags: codon translation cds
 ---
 
 **Show feature sequence** in the feature details panel displays the sequence

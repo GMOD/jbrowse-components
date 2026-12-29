@@ -3,6 +3,7 @@ title: Embedded components
 description:
   Which React component to use to put a JBrowse view in your own app, and where
   to find working examples and demos for each
+search_tags: react component npm
 ---
 
 The embedded components are **React components** on npm: one JSX element puts a

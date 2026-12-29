@@ -2,6 +2,7 @@
 title: Linear synteny view
 description: Side-by-side alignment of two genomes
 guide_category: Views
+search_tags: paf chain delta inversion
 ---
 
 The linear synteny view stacks two or more genomes, one above the other, and

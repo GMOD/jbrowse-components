@@ -4,6 +4,7 @@ description:
   Open a UCSC track hub, another JBrowse's config or a JBrowse 1 directory in
   JBrowse, or hand someone a link that opens a hub with &hubURL=
 guide_category: General usage
+search_tags: ucsc ensembl
 ---
 
 A track hub is a list of tracks someone else hosts. JBrowse opens one as a

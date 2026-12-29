@@ -20,7 +20,7 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
   .map(([slug]) => slug)
 ---
 
-{/* A filter over the nav itself, not a search: 370-odd pages sit behind ten
+{/* A filter over the nav itself, not a search: 370-odd pages sit behind a dozen
      categories that are collapsed unless they hold the current page, so a
      reader who knows a page's name ("cookbook", "jexl", "BamAdapter") but not
      which category owns it had no way in short of opening every drawer.
@@ -66,6 +66,13 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
 </div>
 
 <script>
+  import {
+    linkRank,
+    matchesLink,
+    matchesText,
+    queryTokens,
+  } from '../lib/sidebar-match.ts'
+
   const inputEl = document.getElementById('sidebar-filter-input')
   const listEl = document.getElementById('docs-sidebar-list')
   const textEl = document.getElementById('sidebar-filter-text')
@@ -173,19 +180,42 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
       })
     }
 
-    // Every token has to appear somewhere in the label, in any order, so both
-    // "maf track" and "track maf" find "Track types: MAF track".
-    function matches(text: string, tokens: string[]) {
-      const haystack = text.toLowerCase()
-      return tokens.every(token => haystack.includes(token))
-    }
-
     // A page's section is no longer in its visible label — it is the heading row
     // above it — but it IS in the aria-label the same heading puts there
     // (SidebarItem.astro), so matching on that keeps "track types" finding the
     // pages under Track types rather than only the heading itself.
-    function searchText(link: Element | null) {
-      return link?.getAttribute('aria-label') ?? link?.textContent ?? ''
+    function searchable(link: HTMLAnchorElement) {
+      const label = link.textContent.trim()
+      return {
+        label,
+        text: link.getAttribute('aria-label') ?? label,
+        tags: link.dataset.tags ?? '',
+        isReference: isReference(pathOf(link.href)),
+      }
+    }
+
+    function isReferenceGroup(details: HTMLDetailsElement) {
+      const link = details.querySelector('a')
+      return !!link && isReference(pathOf(link.href))
+    }
+
+    // Beside a matching guide, a reference category with more than a few matches
+    // folds to its row and a count: "session" names 23 state models, while the
+    // three adapters "vcf" names stay listed.
+    const REFERENCE_ROWS = 5
+    function foldReference() {
+      const titled = visibleTitleLinks()
+      const hasGuide = titled.some(link => !isReference(pathOf(link.href)))
+      for (const details of groups) {
+        const summary = details.querySelector('summary')
+        const count = titled.filter(link => details.contains(link)).length
+        if (hasGuide && count > REFERENCE_ROWS && isReferenceGroup(details)) {
+          details.open = false
+          summary?.setAttribute('data-count', String(count))
+        } else {
+          summary?.removeAttribute('data-count')
+        }
+      }
     }
 
     // Returns whether anything under `ul` survived. `forced` is set for the
@@ -221,14 +251,13 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
         if (details instanceof HTMLDetailsElement) {
           const summary = details.querySelector(':scope > summary')
           const childUl = details.querySelector(':scope > ul')
-          const self = forced || matches(summary?.textContent ?? '', tokens)
+          const self = forced || matchesText(summary?.textContent ?? '', tokens)
           const kept = childUl ? filterList(childUl, tokens, self) : false
           visible = self || kept
           details.open = visible
         } else {
-          visible =
-            forced ||
-            matches(searchText(li.querySelector(':scope > a')), tokens)
+          const link = li.querySelector<HTMLAnchorElement>(':scope > a')
+          visible = forced || (!!link && matchesLink(searchable(link), tokens))
         }
         li.hidden = !visible
         anyVisible ||= visible
@@ -328,7 +357,7 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
       textHeading.hidden = !textHeading.textContent
       textSection.hidden = false
       shownQuery = query
-      status.textContent = `Title matches: ${titleCount}. In page text: ${hits.length}. Enter opens the first.`
+      status.textContent = `Title matches: ${titleCount}. In page text: ${hits.length}. Enter opens the best match.`
     }
 
     function visibleTitleLinks() {
@@ -366,6 +395,7 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
       }
       for (const details of groups) {
         details.open = wasOpen.get(details) ?? false
+        details.querySelector('summary')?.removeAttribute('data-count')
       }
       textSection.hidden = true
       textList.replaceChildren()
@@ -379,8 +409,8 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
         reset()
         return
       }
-      const tokens = query.toLowerCase().split(/\s+/)
-      filterList(list, tokens, false)
+      filterList(list, queryTokens(query), false)
+      foldReference()
       allLink.href = `${searchHref}?q=${encodeURIComponent(query)}`
       clearTimeout(debounce)
       debounce = setTimeout(() => runTextSearch(query), 150)
@@ -393,12 +423,14 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
         reset()
       } else if (event.key === 'Enter') {
         event.preventDefault()
-        // A filtered list is usually down to one obvious hit; Enter takes it
-        // rather than making the reader move back to the mouse, falling back
-        // to the first page-text hit when no title matched.
+        // the best title match, or the first page-text hit when none matched
         const textHit =
           shownQuery === input.value.trim() ? textList.querySelector('a') : null
-        const first = visibleTitleLinks()[0] ?? textHit
+        const tokens = queryTokens(input.value)
+        const first =
+          visibleTitleLinks()
+            .map(link => ({ link, rank: linkRank(searchable(link), tokens) }))
+            .sort((a, b) => a.rank - b.rank)[0]?.link ?? textHit
         if (first instanceof HTMLAnchorElement) {
           first.click()
         }
@@ -417,7 +449,9 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
   .sidebar-filter {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
+    box-sizing: border-box;
+    height: 2.5rem;
     padding: 0.25rem 12px 0.5rem;
     background: #fff;
     border-bottom: 1px solid var(--color-border);
@@ -437,6 +471,21 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
     outline: 2px solid var(--color-accent);
     outline-offset: -1px;
     background: #fff;
+  }
+  /* The open category's name stays under the search box, so a reader deep in a
+     long list sees which list it is and can close it from there. */
+  #docs-sidebar-list > :global(li > details[open] > summary) {
+    position: sticky;
+    top: 2.5rem;
+    z-index: 1;
+    background: #fff;
+  }
+  #docs-sidebar-list > :global(li > details[open] > summary:hover) {
+    background: #f0f0f0;
+  }
+  #docs-sidebar-list :global(summary[data-count]::after) {
+    content: '(' attr(data-count) ')';
+    color: var(--color-text-muted);
   }
   .sidebar-filter-text {
     margin-top: 0.5rem;

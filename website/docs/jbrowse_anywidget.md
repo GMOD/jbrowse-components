@@ -4,6 +4,7 @@ sidebar_label: Embedding in Python
 description:
   Run a JBrowse 2 genome view in Jupyter, Colab, VS Code, or marimo as a Python
   anywidget, with two-way sync between Python and the view
+search_tags: jupyter notebook
 ---
 
 [`jbrowse-anywidget`](https://github.com/GMOD/jbrowse-anywidget) shows a JBrowse

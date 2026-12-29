@@ -2,6 +2,8 @@
   "sidebar": [
     "introduction",
     "cookbook",
+    "faq",
+    "troubleshooting",
     {
       "type": "category",
       "label": "Getting started",
@@ -48,6 +50,27 @@
     },
     {
       "type": "category",
+      "label": "Embedding",
+      "items": ["embedded_components", "jbrowser", "jbrowse_anywidget"]
+    },
+    {
+      "type": "category",
+      "label": "Command line tools",
+      "items": ["cli", "jbrowse-img", "jbrowse-capture"]
+    },
+    {
+      "type": "category",
+      "label": "AI agents",
+      "items": [
+        "agents",
+        "agents_authoring",
+        "agents_hosted_data",
+        "agents_live_model",
+        "agents_recipes"
+      ]
+    },
+    {
+      "type": "category",
       "label": "Development",
       "items": [
         "developer_guide",
@@ -90,25 +113,6 @@
           "dirName": "api"
         }
       ]
-    },
-    {
-      "type": "category",
-      "label": "AI agents",
-      "items": [
-        "agents",
-        "agents_authoring",
-        "agents_hosted_data",
-        "agents_live_model",
-        "agents_recipes"
-      ]
-    },
-    "embedded_components",
-    "jbrowser",
-    "jbrowse_anywidget",
-    "cli",
-    "jbrowse-img",
-    "jbrowse-capture",
-    "faq",
-    "troubleshooting"
+    }
   ]
 }

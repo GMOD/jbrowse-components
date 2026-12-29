@@ -2,6 +2,7 @@
 title: SV visualization
 description: Reading structural variant evidence off the reads
 guide_category: Analysis
+search_tags: structural variant translocation inversion
 ---
 
 A deletion, an inversion, a duplication and a translocation each leave a

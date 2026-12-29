@@ -3,6 +3,7 @@ title: Assemblies
 description:
   Setting up reference genomes with sequence adapters and refname aliases
 guide_category: Core configuration
+search_tags: fasta 2bit reference genome
 ---
 
 An assembly is a genome: a `name` that tracks refer to it by, and a sequence

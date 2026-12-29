@@ -4,6 +4,7 @@ description:
   How to password-protect JBrowse Web and its data, and which login method to
   pick
 guide_category: Deployment
+search_tags: password
 ---
 
 JBrowse Web has no server and no user accounts, so the web server decides who

@@ -4,6 +4,7 @@ sidebar_label: Connecting an agent
 description:
   Ask a coding agent for a JBrowse figure, or connect an MCP client to JBrowse
   Desktop or a browser agent to JBrowse Web
+search_tags: mcp claude
 ---
 
 Ask an AI agent in plain words for a figure and it draws one with JBrowse, or

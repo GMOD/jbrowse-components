@@ -4,6 +4,7 @@ description:
   Configuring internetAccounts so JBrowse can read files that another server
   keeps behind a login, and reading private S3 objects
 guide_category: Deployment
+search_tags: oauth password google drive dropbox
 ---
 
 An entry in the top-level `internetAccounts` array lets JBrowse ask a user for a

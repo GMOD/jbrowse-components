@@ -5,6 +5,7 @@ description:
   coloring transcripts from a file attribute, genes inside operons, peptide
   lettering, and mature peptides on gene/transcript tracks
 guide_category: Track types
+search_tags: gff gff3 gtf bed annotation
 ---
 
 A gene track draws the exons, UTRs and coding sequence (CDS) of each transcript

@@ -74,6 +74,8 @@ const { title, description, toggleLabel, navLabel, mdHref } = Astro.props
     position: sticky;
     top: var(--nav-height);
     height: calc(100vh - var(--nav-height));
+    /* a link reached by Tab stops below the docs sidebar's two pinned rows */
+    scroll-padding-top: 5rem;
   }
   .sidebar > :global(:first-child) {
     margin-top: 1rem;
