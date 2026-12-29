@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A PIF's bytes follow its format version, not the CLI release: the `#pif` header drops its `writer` key, `make-pif --format-version` prints `PIF_FORMAT_VERSION` for pipelines to stamp, and golden files pin the uncompressed bytes. The version moves only when a reader needs it to read a file correctly. Amends ADR-104"
+summary: "A PIF's bytes follow its format version, not the CLI release: the `#pif` header drops `writer`, `make-pif --format-version` prints the version for pipelines to stamp, and golden files pin the bytes. It moves only when a reader needs it. Amends ADR-104"
 ---
 
 # ADR-235: A PIF's bytes are a function of its format version, not of the CLI that wrote it
