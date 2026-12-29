@@ -51,8 +51,8 @@ aliases, RefSeq genes and a gene name index:
 [_D. mauritiana_](https://genomes.jbrowse.org/accession/GCF_004382145.1/).
 
 The agent downloads both sequences and aligns them, which took 7 minutes on 16
-threads (`-t` below) and 14 GB of memory. For your own pair, name your two FASTA
-files in the first request.
+threads and 14 GB of memory. Fewer cores take longer. For your own pair, name
+your two FASTA files in the first request.
 
 | What it is                                          | File                                                                                                                        |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,8 @@ The agent runs the aligner:
 ```bash
 # asm20: the two species diverge past the 1% asm10 allows
 # --eqx: split CIGAR matches (=) from mismatches (X)
-minimap2 -t 16 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+# -t: one thread per core
+minimap2 -t "$(getconf _NPROCESSORS_ONLN)" -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 ```
 
 The request says to run it in the background because the alignment outlasts a
