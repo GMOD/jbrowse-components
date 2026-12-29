@@ -48,6 +48,10 @@ const pluginManager = {
             type: 'OneBandDisplay',
             migrate: e => ({ otherBand: false, ...e }),
           },
+          {
+            type: 'BandlessDisplay',
+            migrate: e => ({ band: { show: false }, ...e }),
+          },
         ],
         retiredState: {
           keys: ['colorSetting', 'subNode', 'bandSetting'],
@@ -391,6 +395,25 @@ test('two panels lifting into one band object keep both members', () => {
       type: 'BandedDisplay',
       displayId: 't-BandedDisplay',
       band: { show: false, height: 80 },
+    },
+  ])
+})
+
+test.each([
+  ['OneBandDisplay', 'BandlessDisplay'],
+  ['BandlessDisplay', 'OneBandDisplay'],
+])('%s beside %s does not hide the band one of them drew', (a, b) => {
+  const view = (type: string) => ({
+    type: 'LinearGenomeView',
+    tracks: [track('t', [{ id: type, type, configuration: `t-${type}` }])],
+  })
+  const result = migrate({ name: 'test', views: [view(a), view(b)] })
+  expect((result.trackConfigDeltas as any).t.displays).toEqual([
+    {
+      type: 'BandedDisplay',
+      displayId: 't-BandedDisplay',
+      otherBand: false,
+      band: {},
     },
   ])
 })

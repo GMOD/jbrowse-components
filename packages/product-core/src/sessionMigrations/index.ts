@@ -68,6 +68,7 @@ interface ExtractedDisplaySettings {
   displayId: string
   displayType: string
   settings: DisplayEntry
+  implied?: DisplayEntry
 }
 
 function migrateDisplay(
@@ -113,6 +114,7 @@ function migrateDisplay(
       displayId,
       displayType: displayType.name,
       settings,
+      implied: retired?.migrate?.({}),
     })
   }
   const rest = { ...display }
@@ -207,6 +209,33 @@ function mergeSettingsIntoTrackConfig(
   return { ...track, displays }
 }
 
+function hides(entry: DisplayEntry | undefined, key: string) {
+  const part = entry?.[key]
+  return isPlainObject(part) && part.show === false
+}
+
+// Retired types on one track share one config, so a part stays hidden only if
+// every one of them hid it
+function keepShownParts(collected: ExtractedDisplaySettings[]) {
+  return collected.map(extracted => {
+    const { trackConfigId, displayType, implied } = extracted
+    const peers = collected.filter(
+      p =>
+        p.implied &&
+        p.trackConfigId === trackConfigId &&
+        p.displayType === displayType,
+    )
+    const settings = { ...extracted.settings }
+    for (const key of Object.keys(implied ?? {})) {
+      if (hides(settings, key) && !peers.every(p => hides(p.implied, key))) {
+        const { show: _, ...rest } = settings[key] as DisplayEntry
+        settings[key] = rest
+      }
+    }
+    return { ...extracted, settings }
+  })
+}
+
 function applyExtractedSettings(
   snapshot: Record<string, unknown>,
   collected: ExtractedDisplaySettings[],
@@ -228,7 +257,7 @@ function applyExtractedSettings(
     : {}
   let sessionTracksChanged = false
   let deltasChanged = false
-  for (const extracted of collected) {
+  for (const extracted of keepShownParts(collected)) {
     const { trackConfigId } = extracted
     const index = sessionTrackIndex.get(trackConfigId)
     const sessionTrack = index === undefined ? undefined : sessionTracks[index]
