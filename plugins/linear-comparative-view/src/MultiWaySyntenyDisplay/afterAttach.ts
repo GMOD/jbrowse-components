@@ -206,7 +206,7 @@ async function fetchEachLane<Spec extends LaneFetchSpec, Result>(
 ) {
   const perLane = fanOutStatus(ctx, specs.length)
   const settled = await Promise.allSettled(
-    specs.map((spec, i) => fetchOne(spec, perLane[i])),
+    specs.map((spec, i) => fetchOne(spec, perLane[i]!)),
   )
   const failed = (spec: Spec, error: unknown) => {
     if (!ctx.isStale()) {
