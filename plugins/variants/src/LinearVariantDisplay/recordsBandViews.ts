@@ -1262,6 +1262,7 @@ interface RecordsLayoutActionsHost extends RecordsLayout {
   openingHeight: number | undefined
   openingRecordsHeight: number | undefined
   holdsRowsHeight: boolean
+  holdsBannerHeight: boolean
   recordsOnly: boolean
   drawsGenotypeRows: boolean
   rowsHidden: boolean
@@ -1371,6 +1372,12 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
     },
     /**
      * #action
+     */
+    holdBannerHeight() {
+      self.holdsBannerHeight = true
+    },
+    /**
+     * #action
      * Hold a records-only track's height from its first layout with a
      * record on screen: its `full` stack up to the default, so a sparse
      * window opens compact. Once for this display, so a pan into a denser
@@ -1426,6 +1433,9 @@ export function installRecordsOpeningHeight(
           self.regionTooLarge)
       ) {
         self.releaseRowsHeight()
+      }
+      if (self.regionTooLarge && !self.inRing && !self.holdsBannerHeight) {
+        self.holdBannerHeight()
       }
     },
     { name: 'RecordsOpeningHeight' },

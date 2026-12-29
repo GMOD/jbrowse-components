@@ -1,9 +1,11 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { diffTrackConfig } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
+import { stageByteEstimate } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { MIN_GROW_HEIGHT } from '@jbrowse/plugin-features/band'
 
+import { BANNER_HEIGHT } from './configSchema.ts'
 import { recordsCellData, recordsDisplayAt } from './recordsBand.fixture.ts'
 import { createTestEnvironment } from './testEnv.ts'
 import {
@@ -43,6 +45,34 @@ describe('with no rows the first layout sizes the track once', () => {
     const { display } = recordsDisplayAt(PILE, 1, {}, NO_ROWS)
     expect(display.height).toBe(200)
     expect(display.recordsFitStage.scale).toBeLessThan(1)
+  })
+
+  test('a too-large banner opens short, and leaves a settled or written height', () => {
+    const banner = (display: Record<string, unknown> = {}) => {
+      const env = createTestEnvironment({
+        displayConfig: display,
+      }).createDisplay()
+      env.view.zoomTo(100)
+      env.display.setSources([])
+      stageByteEstimate(env.display, 1_500_000)
+      expect(env.display.regionTooLarge).toBe(true)
+      return env.display
+    }
+    const short = banner()
+    expect(short.height).toBe(BANNER_HEIGHT)
+    short.view.zoomTo(1)
+    stageByteEstimate(short, 10)
+    expect(short.regionTooLarge).toBe(false)
+    expect(short.height).toBe(BANNER_HEIGHT)
+    short.setCellData(recordsCellData(PILE), [0])
+    expect(short.height).toBe(200)
+    expect(banner({ height: 180 }).height).toBe(180)
+
+    const { display } = recordsDisplayAt(PILE, 1, {}, NO_ROWS)
+    display.view.zoomTo(100)
+    stageByteEstimate(display, 1_500_000)
+    expect(display.regionTooLarge).toBe(true)
+    expect(display.height).toBe(200)
   })
 
   test('a pan into a denser window keeps the height', () => {

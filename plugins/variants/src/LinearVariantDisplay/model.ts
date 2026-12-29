@@ -475,6 +475,12 @@ export function stateModelFactory(
          * land or a banner says why they will not, so it shrinks once.
          */
         holdsRowsHeight: true,
+        /**
+         * #volatile
+         * Keeps the too-large banner's height until the first records size the
+         * track, so a zoom in moves it once.
+         */
+        holdsBannerHeight: false,
       }))
       .volatile(self => ({
         /**

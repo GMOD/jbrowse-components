@@ -17,6 +17,8 @@ import { variantRowsConfigSchema } from './variantRowsConfigSchema.ts'
  * of the default track (`DEFAULT_ROWS_TRACK_HEIGHT`).
  */
 export const DEFAULT_VARIANT_DISPLAY_HEIGHT = 200
+// A track with nothing but the too-large banner to draw
+export const BANNER_HEIGHT = 100
 
 /**
  * #config LinearVariantDisplay
@@ -114,7 +116,7 @@ export default function configSchemaFactory() {
         type: 'maybeNumber',
         defaultValue: undefined,
         description:
-          "Height in pixels of the whole track, drag-resizable. While genotype rows draw, the bands above them come out of it (the records band and its 20 px chip strip, or in columns the connectors) and the rows take the rest, dividing it while row height is on auto-fit. With `genotypes.show` off the track is the records band and its chip strip, and `height` waits for the rows' return. With no rows to draw (no samples, or one with `genotypes.show` unset) it is the height of the records. Unset, a VCF with genotype rows takes 390, and one with none opens once at its records' stack, up to 200. A circular view's ring sets its own height",
+          "Height in pixels of the whole track, drag-resizable. While genotype rows draw, the bands above them come out of it (the records band and its 20 px chip strip, or in columns the connectors) and the rows take the rest, dividing it while row height is on auto-fit. With `genotypes.show` off the track is the records band and its chip strip, and `height` waits for the rows' return. With no rows to draw (no samples, or one with `genotypes.show` unset) it is the height of the records. Unset, a VCF with genotype rows takes 390, and one with none opens once at its records' stack, up to 200. One too large to draw holds 100 until its records land. A circular view's ring sets its own height",
       },
       /**
        * #slot

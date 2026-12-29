@@ -20,7 +20,10 @@ import {
 } from '../shared/getSources.ts'
 import { isSiteField } from '../shared/minorAlleleFrequencyUtils.ts'
 import { withSiteAlleles } from '../shared/siteGenotypes.ts'
-import { DEFAULT_VARIANT_DISPLAY_HEIGHT } from './configSchema.ts'
+import {
+  BANNER_HEIGHT,
+  DEFAULT_VARIANT_DISPLAY_HEIGHT,
+} from './configSchema.ts'
 import { DEFAULT_ROWS_TRACK_HEIGHT } from './variantTopBands.ts'
 import { withWalkColors } from './walkColors.ts'
 
@@ -504,6 +507,7 @@ export interface VariantHeightHost
   opensCompact?: boolean
   holdsRowsHeight?: boolean
   regionTooLarge?: boolean
+  holdsBannerHeight?: boolean
   error?: unknown
 }
 
@@ -527,8 +531,9 @@ export function variantHeightViews(self: VariantHeightHost) {
      * layout, rows hidden or in a ring included, so no toggle moves the
      * slot. One without takes the height its records opened at. Before they
      * land it keeps the rows' height, or where it opens compact the least a
-     * track grows from; with none to land, or a banner up, the records'
-     * default. Overrides `TrackHeightMixin.configuredHeight`, so a drag,
+     * track grows from; with none to land, the records'
+     * default, and under a too-large banner less, since only the banner
+     * draws. Overrides `TrackHeightMixin.configuredHeight`, so a drag,
      * `fit` and the exit from grow start from the height on screen.
      */
     get configuredHeight(): number {
@@ -544,7 +549,9 @@ export function variantHeightViews(self: VariantHeightHost) {
               ? MIN_GROW_HEIGHT
               : self.holdsRowsHeight && !self.opensCompact
                 ? DEFAULT_ROWS_TRACK_HEIGHT
-                : DEFAULT_VARIANT_DISPLAY_HEIGHT)))
+                : self.holdsBannerHeight
+                  ? BANNER_HEIGHT
+                  : DEFAULT_VARIANT_DISPLAY_HEIGHT)))
       )
     },
   }
