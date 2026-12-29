@@ -1673,6 +1673,7 @@ describe('gene names claim the height first', () => {
       packHeight({
         bodyScale: undefined,
         maxIsoformsPerGene: undefined,
+        descriptionRoomFactor: undefined,
         labelRoomFactor: factors.labelRoomFactor,
         geneLabelRoomFactor: factors.geneLabelRoomFactor,
         keptNameIds,

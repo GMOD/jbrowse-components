@@ -4,6 +4,7 @@ import {
   packStackedGenes,
 } from '../RenderFeatureDataRPC/testUtils.ts'
 import { fittedLabelBox } from './components/labelPositioning.ts'
+import { maxBottom } from './layoutQueries.ts'
 import { OFFSCREEN_Y } from './rowPlacement.ts'
 import { createLoadedDisplay } from './testEnv.ts'
 
@@ -592,4 +593,69 @@ it('draws a genome the same whatever order it arrives in, opened from a locus on
   const inOrder = topsOf([0, 1, 2, 3, 4, 5, 6, 7])
   expect(topsOf([0, 5, 2, 7, 4, 1, 6, 3])).toEqual(inOrder)
   expect(topsOf([7, 6, 5, 4, 3, 2, 1, 0])).toEqual(inOrder)
+})
+
+it("drops a contig's last description by its gap to the next contig, as within one", () => {
+  const described = (genes: ReturnType<typeof gene>[], widths: number[]) => {
+    const data = packStackedGenes(genes)
+    genes.forEach(({ featureId }, i) => {
+      data.floatingLabelsData.get(featureId)!.descriptionLabel = {
+        text: 'about',
+        textWidth: widths[i]!,
+      }
+    })
+    return data
+  }
+  const kept = (regions: TestRegion[]) => {
+    const { display, view } = createLoadedDisplay({ regions })
+    view.setWidth(800)
+    view.setNewView(1, 0)
+    view.settleCoarseBlocks()
+    display.setHeightMode('fit')
+    const full = maxBottom(display.baseLaidOutDataMap)
+    const labels = maxBottom(display.fitLabelsOnlyLayout)
+    display.setHeight(Math.round((full + labels) / 2))
+    return [...display.fitDescriptionsLayout.values()]
+      .flatMap(d => [...d.floatingLabelsData.values()])
+      .filter(l => l.descriptionLabel)
+      .map(l => l.featureId)
+  }
+  const all = [gene('b', 270, 275), gene('c', 305, 400), gene('d', 550, 560)]
+  const one = kept([
+    { refName: 'ctgA', start: 0, end: 800, data: described(all, [150, 50, 1]) },
+  ])
+  const two = kept([
+    { refName: 'ctgA', start: 0, end: 300, data: described([all[0]!], [150]) },
+    {
+      refName: 'ctgB',
+      start: 300,
+      end: 800,
+      data: described(all.slice(1), [50, 1]),
+    },
+  ])
+  expect(one).toContain('c')
+  expect(one).not.toContain('b')
+  expect(two).toEqual(one)
+})
+
+it('keeps no description that runs past the next feature', () => {
+  const data = packStackedGenes([gene('a', 10, 20), gene('b', 60, 400)])
+  for (const label of data.floatingLabelsData.values()) {
+    label.descriptionLabel = { text: 'about', textWidth: 100 }
+  }
+  const { display, view } = createLoadedDisplay({
+    regions: [{ refName: 'ctgA', start: 0, end: 800, data }],
+  })
+  view.setWidth(800)
+  view.setNewView(1, 0)
+  view.settleCoarseBlocks()
+  display.setHeightMode('fit')
+  const full = maxBottom(display.baseLaidOutDataMap)
+  display.setHeight(Math.ceil(full) - 1)
+  expect(display.fitStage.level).toBe('descriptions')
+  expect(
+    [...display.fitStage.layout.get(0)!.floatingLabelsData.values()]
+      .filter(l => l.descriptionLabel)
+      .map(l => l.featureId),
+  ).toEqual(['b'])
 })

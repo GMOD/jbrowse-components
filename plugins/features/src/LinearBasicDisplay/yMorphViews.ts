@@ -43,6 +43,7 @@ export interface YMorphAutorunHost extends YMorphState, IStateTreeNode {
   fitStage: FitStage
   fitScale: number
   fitDecimatedFactors: LabelRoomFactors | undefined
+  fitDescriptionFactor: number | undefined
   geneNamesOnly: boolean
   compactness: Compactness
   collapsed: boolean
@@ -176,6 +177,8 @@ export function installYMorphAutorun(self: YMorphAutorunHost) {
         // for a bisection to discriminate stacks it had no hand in.
         labelRoomFactors:
           level === 'decimated' ? self.fitDecimatedFactors : undefined,
+        descriptionRoomFactor:
+          level === 'descriptions' ? self.fitDescriptionFactor : undefined,
         geneNamesOnly: self.geneNamesOnly,
         maxIsoforms,
       })

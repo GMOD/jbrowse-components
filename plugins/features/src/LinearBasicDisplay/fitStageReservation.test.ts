@@ -179,6 +179,7 @@ function reservationByLevel(
   const descriptions = display.effectiveShowDescriptions
   switch (level) {
     case 'full':
+    case 'descriptions':
       return {
         showLabels: names,
         showDescriptions: descriptions,
@@ -319,6 +320,7 @@ describe('the rung that packed a layout says what it reserved', () => {
         'bare',
         'bodies',
         'decimated',
+        'descriptions',
         'full',
         'isoforms',
         'labels',

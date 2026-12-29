@@ -90,6 +90,9 @@ export interface LayoutInputs {
   keptNameIds?: ReadonlySet<string>
   // Drops every name but genes' and the pinned, whatever the decimation.
   geneNamesOnly?: boolean
+  // Drops the descriptions with less room than this times their width; absent,
+  // every one stays.
+  descriptionRoomFactor?: number
   maxIsoformsPerGene?: number
   expandedGeneIds?: ReadonlySet<string>
   // Packs one section per facet value, stacked in `facetOrder` with a chip row
@@ -166,9 +169,13 @@ export type PrepMetrics = Pick<RowMetrics, 'labelFontPx' | 'singleRow'>
 // What a fit solve turns between probes. Every key is present, so spread over
 // a probe's inputs it overrides any stray value they carry.
 export type PackKnobs = {
-  [K in keyof LabelRoomFactors | 'maxIsoformsPerGene' | 'bodyScale']:
-    | LayoutInputs[K]
-    | undefined
+  [
+    K in
+      | keyof LabelRoomFactors
+      | 'descriptionRoomFactor'
+      | 'maxIsoformsPerGene'
+      | 'bodyScale'
+  ]: LayoutInputs[K] | undefined
 }
 
 // `prepareRunPack` takes this type, so one prep is valid for every knob value

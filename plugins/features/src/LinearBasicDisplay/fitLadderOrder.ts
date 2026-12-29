@@ -10,6 +10,7 @@
 // grew.
 export const FIT_LADDER = [
   'full',
+  'descriptions',
   'labels',
   'isoforms',
   'thinned',

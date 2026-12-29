@@ -422,7 +422,7 @@ test('labels off letters nothing and reserves no label rows', () => {
 test.each([
   [1000, 2, 'nothing', false, false, [undefined, undefined]],
   [300, 6, 'names', true, false, ['r0', undefined]],
-  [100, 6, 'names and descriptions', true, true, ['r0', 'A -> G']],
+  [100, 12, 'names and descriptions', true, true, ['r0', 'A -> G']],
 ])(
   '%i records %ibp apart over 1960px letter %s',
   (count, spacing, _, names, descriptions, firstLabels) => {

@@ -99,6 +99,7 @@ export interface PackPrep {
   features: Map<string, FeatureGeometry>
   stacks: [string, IsoformStack][]
   overhangRoom: ReturnType<typeof labelOverhangRoomPx> | undefined
+  descriptionRoom: ReturnType<typeof labelOverhangRoomPx> | undefined
   // Decided here because every input to it is invariant to `labelRoomFactor`,
   // so the ~10 probes share one decision.
   collapsedFeatureIds: ReadonlySet<string>
@@ -299,6 +300,15 @@ export function prepareRunPack(
             },
           )
         : undefined,
+    descriptionRoom: showDescriptions
+      ? labelOverhangRoomPx(
+          features,
+          bpPerPx,
+          f => (reversed ? -f.endBp : f.startBp),
+          (reversed ? -run.lowBp : run.highBp) + clearBp,
+          id => labelInfoByFeatureId.get(id)?.widths.description ?? 0,
+        )
+      : undefined,
     ...fold,
   }
 }
@@ -437,6 +447,7 @@ function decideLabelReservations(
     geneLabelRoomFactor = labelRoomFactor,
     keptNameIds,
     geneNamesOnly = false,
+    descriptionRoomFactor,
   } = inputs
   const { labelFontPx, rowPadding } = metrics
   const {
@@ -497,7 +508,14 @@ function decideLabelReservations(
     // row; a sliver loses both.
     const hasDrawableDescription =
       showDescriptions && !!labelInfo?.hasDescription
-    const keepDescription = hasDrawableDescription && !sliver && !folded
+    const keepDescription =
+      hasDrawableDescription &&
+      !sliver &&
+      !folded &&
+      (descriptionRoomFactor === undefined ||
+        pinnedFeatureIds.has(id) ||
+        (prep.descriptionRoom?.get(id) ?? 0) >=
+          labelInfo.widths.description * descriptionRoomFactor)
     if (hasDrawableDescription && !keepDescription) {
       droppedDescriptionIds.add(id)
     }

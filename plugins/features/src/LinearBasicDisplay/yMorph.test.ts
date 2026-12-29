@@ -167,6 +167,7 @@ test('rowGeometrySignature separates two isoform counts', () => {
       bodyScale: 1,
       fitLevel: 'isoforms',
       labelRoomFactors: undefined,
+      descriptionRoomFactor: undefined,
       geneNamesOnly: false,
       maxIsoforms,
     })
@@ -186,6 +187,7 @@ test('rowGeometrySignature separates gene names only from every name', () => {
       bodyScale: 1,
       fitLevel: 'full',
       labelRoomFactors: undefined,
+      descriptionRoomFactor: undefined,
       geneNamesOnly,
       maxIsoforms: undefined,
     })
@@ -203,6 +205,7 @@ test('rowGeometrySignature separates collapsed from stacked', () => {
       bodyScale: 1,
       fitLevel: 'full',
       labelRoomFactors: undefined,
+      descriptionRoomFactor: undefined,
       geneNamesOnly: false,
       maxIsoforms: undefined,
     })

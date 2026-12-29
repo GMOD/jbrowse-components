@@ -22,6 +22,7 @@ import {
   resolveFitLadder,
   solveBodyScale,
   solveIsoformCount,
+  solveLabelRoomFactor,
   solveLabelRoomFactors,
   squeezeFloorScale,
 } from './fitLadder.ts'
@@ -176,6 +177,10 @@ export function featureBandViews(self: FeatureBandHost) {
   const incrementalLayoutThinned = createIncrementalLayout({
     seedPriorRows: false,
   })
+  const incrementalLayoutDescriptions = createIncrementalLayout({
+    seedPriorRows: false,
+  })
+  const packHeightsDescriptions = createPackHeightCache()
   const incrementalLayoutBare = createIncrementalLayout({ covered })
   const packHeightsIsoforms = createPackHeightCache()
   const packHeightsThinned = createPackHeightCache()
@@ -206,6 +211,8 @@ export function featureBandViews(self: FeatureBandHost) {
     const live = self.rpcDataMap
     if (!self.fitHeightToDisplay) {
       incrementalLayoutLabelsOnly.clear()
+      incrementalLayoutDescriptions.clear()
+      packHeightsDescriptions.clear()
       incrementalLayoutDecimated.clear()
       incrementalLayoutKeptNames.clear()
       incrementalLayoutThinned.clear()
@@ -221,6 +228,8 @@ export function featureBandViews(self: FeatureBandHost) {
     for (const memo of [
       incrementalLayout,
       incrementalLayoutLabelsOnly,
+      incrementalLayoutDescriptions,
+      packHeightsDescriptions,
       incrementalLayoutBodiesOnly,
       incrementalLayoutDecimated,
       incrementalLayoutKeptNames,
@@ -533,6 +542,7 @@ export function featureBandViews(self: FeatureBandHost) {
           labelRoomFactor: factors?.labelRoomFactor,
           geneLabelRoomFactor: factors?.geneLabelRoomFactor,
           keptNameIds: factors?.keptNameIds,
+          descriptionRoomFactor: undefined,
         })
     },
     /**
@@ -586,6 +596,57 @@ export function featureBandViews(self: FeatureBandHost) {
      */
     get baseLaidOutDataMap(): Map<number, FeatureDataResult> {
       return this.fitLayoutAt(incrementalLayout, this.fullReservation)
+    },
+    /**
+     * #getter
+     * The whitespace factor the `descriptions` rung commits at: the smallest
+     * from 1 up whose stack fits, so the most descriptions stay.
+     */
+    get fitDescriptionFactor(): number | undefined {
+      if (!self.layoutReady || !this.wantedLabelKinds.description) {
+        return undefined
+      }
+      const heightAt = createPackHeightProbe(
+        self.rpcDataMap,
+        { ...self.layoutInputs, ...this.fullReservation },
+        self.fitMeasureFeatureIds,
+        packHeightsDescriptions,
+      )
+      const solved = solveLabelRoomFactor(
+        descriptionRoomFactor =>
+          heightAt({
+            descriptionRoomFactor,
+            bodyScale: undefined,
+            maxIsoformsPerGene: undefined,
+            labelRoomFactor: undefined,
+            geneLabelRoomFactor: undefined,
+            keptNameIds: undefined,
+          }),
+        self.fitTargetHeight,
+      )
+      // below 1 a description runs past the next feature and pushes it down a row
+      return solved === undefined ? undefined : Math.max(1, solved)
+    },
+    /**
+     * #getter
+     * The `descriptions` stack: every name, and the descriptions with the
+     * most room.
+     */
+    get fitDescriptionsLayout(): Map<number, FeatureDataResult> {
+      const descriptionRoomFactor = this.fitDescriptionFactor
+      if (descriptionRoomFactor === undefined) {
+        return this.baseLaidOutDataMap
+      }
+      const layout = incrementalLayoutDescriptions(self.rpcDataMap, {
+        ...self.layoutInputs,
+        ...this.fullReservation,
+        descriptionRoomFactor,
+      })
+      // With no description left it is the `labels` stack under the wrong
+      // name, so it hands back the stack the ladder already rejected.
+      return holdsDescription(layout, self.fitMeasureFeatureIds)
+        ? layout
+        : this.baseLaidOutDataMap
     },
     /**
      * #getter
@@ -851,6 +912,13 @@ export function featureBandViews(self: FeatureBandHost) {
         fit
           ? fitLadderRungs({
               full: [full],
+              descriptions: [
+                {
+                  level: 'descriptions',
+                  reserved: this.fullReservation,
+                  layout: () => this.fitDescriptionsLayout,
+                },
+              ],
               labels: [
                 {
                   level: 'labels',
@@ -994,6 +1062,9 @@ export function featureBandViews(self: FeatureBandHost) {
           ? this.fitDecimatedFactors
           : undefined,
         foldsNames(this.fitStage.layout, self.fitMeasureFeatureIds),
+        this.fitStage.level === 'descriptions'
+          ? this.fitDescriptionFactor
+          : undefined,
       )
     },
     /**

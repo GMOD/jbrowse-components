@@ -343,6 +343,7 @@ describe('the pack cache', () => {
     labelRoomFactor: 0,
     geneLabelRoomFactor: undefined,
     keptNameIds: undefined,
+    descriptionRoomFactor: undefined,
   }
   const uncachedHeight = (
     knobs: PackKnobs,

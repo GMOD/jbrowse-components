@@ -26,11 +26,18 @@ label overhang or a neighbour's row.
 pack.**
 
 ```
-fit:    full → labels → isoforms(k solved, names kept) → decimated(k) → bodies(k) → squeeze
+fit:    full → descriptions(most crowded dropped) → labels → isoforms(k solved, names kept) → decimated(k) → bodies(k) → squeeze
 fixed:  full → isoforms(k solved against the slot)     → scroll
 grow:   full
 ```
 
+- **`descriptions` sits between `full` and `labels`** (2026-12): a description
+  stays where it ends before the next feature starts, and the ones with the
+  least room go first while the stack is too tall. Where none stays the ladder
+  goes on to `labels`. Letting one run past the next feature kept more of them
+  (10 against 4 on the trp operon figure) and is declined: each pushes a feature
+  down a row, 17 of 32 genes on one human figure, and the operon bar fell from
+  above its genes to below them.
 - `k` is the largest transcripts-per-gene whose names-kept pack fits, found by
   integer bisection. At k = 1 overflowing, the rungs below inherit 1: every
   isoform goes before any name does. A gene the user expanded is never trimmed.

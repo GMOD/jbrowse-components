@@ -253,6 +253,10 @@ function displaySignature(display: TestDisplay) {
     fitLevel: level,
     labelRoomFactors:
       level === 'decimated' ? display.fitDecimatedFactors : undefined,
+    descriptionRoomFactor:
+      display.fitStage.level === 'descriptions'
+        ? display.fitDescriptionFactor
+        : undefined,
     geneNamesOnly: display.geneNamesOnly,
     maxIsoforms,
   })
@@ -519,6 +523,12 @@ describe('feature display fit escalation ladder', () => {
     expect(display.fitScale).toBe(1)
 
     display.setHeight(Math.round((labelsH + fullH) / 2))
+    expect(display.fitStage.level).toBe('descriptions')
+    expect(display.renderedLabels.showDescriptions).toBe(true)
+    expect(display.fitScale).toBe(1)
+    expect(display.hasOverflow).toBe(false)
+
+    display.setHeight(Math.ceil(labelsH))
     expect(display.fitStage.level).toBe('labels')
     expect(display.renderedLabels.showDescriptions).toBe(false)
     expect(display.renderedLabels.showLabels).toBe(true)
@@ -593,6 +603,12 @@ describe('feature display fit escalation ladder', () => {
     )
 
     display.setHeight(Math.round((labelsH + fullH) / 2))
+    expect(display.fitNote).toBe('some descriptions hidden')
+    expect(labelRows()).toEqual(
+      expect.arrayContaining(['Show descriptions — some hidden to fit']),
+    )
+
+    display.setHeight(Math.ceil(labelsH))
     expect(display.fitStage.level).toBe('labels')
     expect(display.fitNote).toBe('descriptions hidden')
     expect(labelRows()).toEqual(
@@ -762,6 +778,8 @@ describe('feature display fit escalation ladder', () => {
     expect(decimatedH).toBeLessThan(thinnedH)
     const rungs = [
       ['full', fullH],
+      // the pile leader's description costs one row
+      ['descriptions', labelsH + display.labelFontSize],
       ['labels', labelsH],
       ['thinned', thinnedH],
       ['decimated', decimatedH],
@@ -820,12 +838,39 @@ describe('feature display fit escalation ladder', () => {
       }
 
       expect(display.renderedLabels.showDescriptions).toBe(
-        display.effectiveShowDescriptions && level === 'full',
+        display.effectiveShowDescriptions &&
+          (level === 'full' || level === 'descriptions'),
       )
       expect(display.renderedLabels.showLabels).toBe(
         display.showLabels && level !== 'bodies',
       )
     }
+  })
+
+  it('keeps more descriptions as the track grows, each on a stack that fits', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    const data = labeledStackedRegionData(10, 10)
+    data.flatbushItems.forEach((item, i) => {
+      item.startBp = 100 + i * (20 + i * 10)
+      item.endBp = item.startBp + 15
+    })
+    display.setRpcData(0, data, ctgA)
+    display.setHeightMode('fit')
+    const kept = (h: number) => {
+      display.setHeight(h)
+      expect(display.hasOverflow).toBe(false)
+      return [
+        ...display.fitStage.layout.get(0)!.floatingLabelsData.values(),
+      ].filter(l => l.descriptionLabel && display.fitStage.showDescriptions)
+        .length
+    }
+    const labelsH = Math.ceil(maxBottom(display.fitLabelsOnlyLayout))
+    const fullH = Math.ceil(maxBottom(display.baseLaidOutDataMap))
+    const mid = kept(Math.round((labelsH + fullH) / 2))
+    expect(mid).toBeGreaterThan(0)
+    expect(mid).toBeLessThan(10)
+    expect(kept(fullH)).toBe(10)
   })
 
   it("drops a pile leader's name before a lone feature's", () => {
@@ -1096,10 +1141,13 @@ describe('feature display fit escalation ladder', () => {
     expect(labelsH).toBeGreaterThan(bodiesH)
 
     const inFull = at(Math.round(fullH) + 10)
-    const inLabels = at(Math.round(fullH) - 10)
+    const inDescriptions = at(Math.round(fullH) - 10)
+    const inLabels = at(Math.ceil(labelsH))
     expect(inFull.level).toBe('full')
+    expect(inDescriptions.level).toBe('descriptions')
+    expect(inDescriptions.sig).not.toBe(inFull.sig)
     expect(inLabels.level).toBe('labels')
-    expect(inLabels.sig).not.toBe(inFull.sig)
+    expect(inLabels.sig).not.toBe(inDescriptions.sig)
 
     const inThinned = at(Math.round(labelsH) - 10)
     expect(inThinned.level).toBe('thinned')

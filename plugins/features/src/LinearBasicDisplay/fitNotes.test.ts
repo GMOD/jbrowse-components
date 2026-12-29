@@ -19,7 +19,10 @@ const stage = (
   scale,
   bodyScale,
   showLabels: level !== 'bodies' && level !== 'bare',
-  showDescriptions: level === 'full' || (level === 'isoforms' && fixed),
+  showDescriptions:
+    level === 'full' ||
+    level === 'descriptions' ||
+    (level === 'isoforms' && fixed),
   dropBelowLabelRows: level === 'bare',
 })
 
@@ -34,23 +37,24 @@ const drops = (
     { name: showLabels, description: showDescriptions, subfeature: true },
     { labelRoomFactor },
     false,
+    undefined,
   )
 
 describe('fitDrops', () => {
   it('reports nothing at the full rung', () => {
     expect(drops(stage('full'), true, true)).toEqual({
       names: 'none',
-      descriptions: false,
+      descriptions: 'none',
       subfeatureLabels: false,
       squeezePct: undefined,
     })
   })
 
   it('counts only the label kinds the settings reserved', () => {
-    expect(drops(stage('labels'), true, false).descriptions).toBe(false)
+    expect(drops(stage('labels'), true, false).descriptions).toBe('none')
     expect(drops(stage('bodies'), false, false)).toEqual({
       names: 'none',
-      descriptions: false,
+      descriptions: 'none',
       subfeatureLabels: false,
       squeezePct: undefined,
     })
@@ -63,10 +67,11 @@ describe('fitDrops', () => {
         { name: true, description: true, subfeature: true },
         undefined,
         false,
+        undefined,
       ),
     ).toEqual({
       names: 'none',
-      descriptions: false,
+      descriptions: 'none',
       subfeatureLabels: false,
       squeezePct: undefined,
     })
@@ -91,11 +96,11 @@ describe('fitDrops', () => {
   it('walks names from some to all down the ladder', () => {
     expect(drops(stage('decimated'), true, true)).toMatchObject({
       names: 'some',
-      descriptions: true,
+      descriptions: 'all',
     })
     expect(drops(stage('bodies'), true, true)).toMatchObject({
       names: 'all',
-      descriptions: true,
+      descriptions: 'all',
     })
   })
 
@@ -112,6 +117,20 @@ describe('fitDrops', () => {
     expect(thinned.names).toBe('none')
     expect(thinned.squeezePct).toBe(60)
   })
+})
+
+it('counts some descriptions hidden only where the cutoff dropped any', () => {
+  const at = (factor: number) =>
+    fitDrops(
+      stage('descriptions'),
+      { name: true, description: true, subfeature: false },
+      undefined,
+      false,
+      factor,
+    )
+  expect(fitLadderNote(at(0))).toBeUndefined()
+  expect(fitLadderNote(at(0.5))).toBe('some descriptions hidden')
+  expect(labelFitHints(at(0.5)).descriptions).toBe('some hidden to fit')
 })
 
 describe('fitLadderNote', () => {

@@ -6,7 +6,7 @@ import type { LabelRoomFactors } from './layoutInputs.ts'
 // descriptions nobody turned on, or no feature has, drops nothing.
 export interface FitDrops {
   names: 'none' | 'some' | 'all'
-  descriptions: boolean
+  descriptions: 'none' | 'some' | 'all'
   subfeatureLabels: boolean
   squeezePct: number | undefined
 }
@@ -29,6 +29,7 @@ export function fitDrops(
   decimated: LabelRoomFactors | undefined,
   // A pile folded onto one row keeps one name at any factor.
   foldedNames: boolean,
+  descriptionRoomFactor: number | undefined,
 ): FitDrops {
   const names = !wanted.name
     ? 'none'
@@ -40,7 +41,13 @@ export function fitDrops(
             (decimated?.geneLabelRoomFactor ?? 0) > 0)
         ? 'some'
         : 'none'
-  const descriptions = wanted.description && !stage.showDescriptions
+  const descriptions = !wanted.description
+    ? 'none'
+    : !stage.showDescriptions
+      ? 'all'
+      : (descriptionRoomFactor ?? 0) > 0
+        ? 'some'
+        : 'none'
   const pct = Math.round(stage.scale * stage.bodyScale * 100)
   return {
     names,
@@ -51,9 +58,11 @@ export function fitDrops(
 }
 
 function hiddenKinds({ names, descriptions, subfeatureLabels }: FitDrops) {
+  const kind = (drop: 'none' | 'some' | 'all', label: string) =>
+    drop === 'none' ? undefined : drop === 'some' ? `some ${label}` : label
   return [
-    names === 'all' ? 'names' : names === 'some' ? 'some names' : undefined,
-    descriptions ? 'descriptions' : undefined,
+    kind(names, 'names'),
+    kind(descriptions, 'descriptions'),
     subfeatureLabels ? 'subfeature labels' : undefined,
   ]
     .filter(Boolean)
@@ -76,13 +85,10 @@ export function fitLadderNote(drops: FitDrops) {
 // labels are their own radio, so their drop is surfaced only in the
 // track-sizing note.
 export function labelFitHints({ names, descriptions }: FitDrops) {
-  return {
-    names:
-      names === 'all'
-        ? 'hidden to fit'
-        : names === 'some'
-          ? 'some hidden to fit'
-          : undefined,
-    descriptions: descriptions ? 'hidden to fit' : undefined,
+  const hints = {
+    none: undefined,
+    some: 'some hidden to fit',
+    all: 'hidden to fit',
   }
+  return { names: hints[names], descriptions: hints[descriptions] }
 }

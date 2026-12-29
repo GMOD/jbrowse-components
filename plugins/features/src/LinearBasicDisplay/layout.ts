@@ -453,7 +453,7 @@ export function createPackHeightProbe(
   const entry = cache(rpcDataMap, inputs)
   const { packs } = entry
   return (knobs: PackKnobs) => {
-    const key = `${knobs.bodyScale}:${knobs.maxIsoformsPerGene}:${knobs.labelRoomFactor}:${knobs.geneLabelRoomFactor}:${[...(knobs.keptNameIds ?? [])].join('\0')}`
+    const key = `${knobs.bodyScale}:${knobs.maxIsoformsPerGene}:${knobs.labelRoomFactor}:${knobs.geneLabelRoomFactor}:${knobs.descriptionRoomFactor}:${[...(knobs.keptNameIds ?? [])].join('\0')}`
     let packed = packs.get(key)
     if (packed) {
       packs.delete(key)
@@ -484,6 +484,7 @@ export function createContentHeightProbe(
       labelRoomFactor,
       geneLabelRoomFactor,
       keptNameIds: undefined,
+      descriptionRoomFactor: undefined,
     })
 }
 
@@ -501,21 +502,22 @@ export function createIsoformCountProbe(
       labelRoomFactor: inputs.labelRoomFactor,
       geneLabelRoomFactor: inputs.geneLabelRoomFactor,
       keptNameIds: inputs.keptNameIds,
+      descriptionRoomFactor: inputs.descriptionRoomFactor,
     })
 }
 
 // The runs of the view, each with the room its last name has before the next
-// one's first feature, which only the width decimation reads.
+// one's first feature, measured only for a pack that drops labels by it.
 function measuredRuns(
   rpcDataMap: ReadonlyMap<number, LayoutRegionData>,
-  { labelDecimation }: Pick<LayoutInputs, 'labelDecimation'>,
+  dropsByRoom: boolean,
 ) {
   return drawnRuns(rpcDataMap).map((run, i, runs) => {
     const next = runs[i + 1]
     return {
       run,
       clearBp:
-        next && labelDecimation === 'fitWidth'
+        next && dropsByRoom
           ? clearPastEndBp(run, next)
           : Number.POSITIVE_INFINITY,
     }
@@ -528,7 +530,8 @@ function prepareRuns(
 ) {
   const metrics = rowMetrics(inputs)
   const sectionOf = sectionAssignment(inputs)
-  return measuredRuns(rpcDataMap, inputs).map(({ run, clearBp }) =>
+  // a probe turns the description factor after this
+  return measuredRuns(rpcDataMap, true).map(({ run, clearBp }) =>
     prepareRunSections(run, clearBp, inputs, metrics, sectionOf),
   )
 }
@@ -543,7 +546,10 @@ function decideRuns(
   const metrics = rowMetrics(inputs)
   const sectionOf = sectionAssignment(inputs)
   const prevByRegion = new Map(prev.map(p => [p.run.regions[0]![0], p]))
-  return measuredRuns(rpcDataMap, inputs).map(({ run, clearBp }) => {
+  const dropsByRoom =
+    inputs.labelDecimation === 'fitWidth' ||
+    inputs.descriptionRoomFactor !== undefined
+  return measuredRuns(rpcDataMap, dropsByRoom).map(({ run, clearBp }) => {
     const { regions } = run
     const before = prevByRegion.get(regions[0]![0])
     return before?.clearBp === clearBp &&
@@ -572,6 +578,7 @@ const LAYOUT_CACHE_KEYS_RECORD: Record<keyof LayoutInputs, true> = {
   geneLabelRoomFactor: true,
   keptNameIds: true,
   geneNamesOnly: true,
+  descriptionRoomFactor: true,
   maxIsoformsPerGene: true,
   expandedGeneIds: true,
   facet: true,
@@ -592,6 +599,7 @@ const PACK_KNOBS: Record<keyof PackKnobs, true> = {
   labelRoomFactor: true,
   geneLabelRoomFactor: true,
   keptNameIds: true,
+  descriptionRoomFactor: true,
 }
 
 const PROBE_CONFIG_KEYS = LAYOUT_CACHE_KEYS.filter(

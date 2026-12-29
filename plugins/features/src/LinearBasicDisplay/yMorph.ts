@@ -42,6 +42,7 @@ export function rowGeometrySignature(g: {
   bodyScale: number
   fitLevel: string
   labelRoomFactors: LabelRoomFactors | undefined
+  descriptionRoomFactor: number | undefined
   geneNamesOnly: boolean
   maxIsoforms: number | undefined
 }) {
@@ -56,6 +57,7 @@ export function rowGeometrySignature(g: {
     g.labelRoomFactors?.labelRoomFactor,
     g.labelRoomFactors?.geneLabelRoomFactor,
     [...(g.labelRoomFactors?.keptNameIds ?? [])].join('\0'),
+    g.descriptionRoomFactor,
     g.geneNamesOnly,
     g.maxIsoforms,
   ].join('|')
