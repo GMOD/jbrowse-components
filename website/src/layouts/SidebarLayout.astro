@@ -152,6 +152,23 @@ const { title, description, toggleLabel, navLabel, mdHref } = Astro.props
     background: var(--color-sidebar-hover-bg);
     color: var(--color-navy);
   }
+  /* A docs category's label is a link and its arrow, with the padding around it,
+     is the toggle. The hanging indent every other link carries would pull the
+     label over the arrow. */
+  .sidebar :global(summary > .category-link) {
+    flex: 1;
+    padding: 0;
+    color: inherit;
+    text-indent: 0;
+  }
+  .sidebar :global(summary > .category-link:hover) {
+    background: none;
+    text-decoration: underline;
+  }
+  .sidebar :global(summary > .category-link.active) {
+    background: none;
+    border-left: none;
+  }
   .sidebar :global(details > summary::-webkit-details-marker) {
     display: none;
   }

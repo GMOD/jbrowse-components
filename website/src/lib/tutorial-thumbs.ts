@@ -29,7 +29,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // The X inversion with its callout whole. The 2R figure of the same event is a
     // fan of short blocks, which at card size reads as noise.
     src: 'agent_synteny/inversion_x.png',
-    caption: 'Drosophila simulans against D. mauritiana on chrX, from a minimap2 alignment an AI agent ran.',
+    caption:
+      'Drosophila simulans against D. mauritiana on chrX, from a minimap2 alignment an AI agent ran.',
     band: [0.28, 0.913],
     xband: [0.102, 0.523],
     position: 'center',
@@ -38,7 +39,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the heatmap of base changes under the letters of the sequence, from the one
     // with the largest effect rightward: its callout is wider than a card
     src: 'alphagenome2/ets2_enhancer_ism.png',
-    caption: "AlphaGenome's predicted effect on ETS2 of each base change around rs2836882.",
+    caption:
+      "AlphaGenome's predicted effect on ETS2 of each base change around rs2836882.",
     band: [0.44, 0.962],
     xband: [0.463, 0.73],
     position: 'center',
@@ -64,7 +66,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // surface ("looks cool but is not a very clear message"). The scan half on
     // its own, not the composed two-panel figure, framed on two labelled peaks.
     src: 'dog10k-size-fst-scan-genome.png',
-    caption: 'A genome-wide Fst scan between toy and giant dog breeds in Dog10K.',
+    caption:
+      'A genome-wide Fst scan between toy and giant dog breeds in Dog10K.',
     band: [0.326, 0.978],
     xband: [0.337, 0.671],
     position: 'center',
@@ -73,7 +76,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the retrocopy skipping both introns, over the two deletion calls they leave.
     // Left of the callouts.
     src: 'dog10k-fgf4-retrogene-synteny.png',
-    caption: 'Dog FGF4 and its two retrocopies on CFA18 and CFA12, with Dog10K genotypes.',
+    caption:
+      'Dog FGF4 and its two retrocopies on CFA18 and CFA12, with Dog10K genotypes.',
     band: [0.239, 0.537],
     xband: [0.1, 0.411],
     position: 'center',
@@ -97,7 +101,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   new_genome: {
     // the published model over NdhO and ARR15, and the gap in the reads between them
     src: 'new_genome/merged_gene.png',
-    caption: 'One published Cardamine amara gene over the two Arabidopsis genes NdhO and ARR15, with RNA-seq reads.',
+    caption:
+      'One published Cardamine amara gene over the two Arabidopsis genes NdhO and ARR15, with RNA-seq reads.',
     band: [0.438, 0.996],
     xband: [0.096, 0.654],
     position: 'center',
@@ -106,7 +111,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the last junctions in both tissues, where the arcs into the boxed exon are
     // thin in muscle and thick in liver
     src: 'rnaseq/atp5f1c_junction_table.png',
-    caption: 'Splice junction counts across ATP5F1C in skeletal muscle and liver RNA-seq, with the exon muscle skips boxed.',
+    caption:
+      'Splice junction counts across ATP5F1C in skeletal muscle and liver RNA-seq, with the exon muscle skips boxed.',
     band: [0.457, 0.971],
     xband: [0.567, 0.967],
     position: 'center',
@@ -114,7 +120,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   circular_rna: {
     // the back-splice from STAR's table over the reads of the circle
     src: 'circrna/zkscan1_backsplice.png',
-    caption: 'The back-splice that closes a ZKSCAN1 circular RNA, over the HeLa RNase R reads.',
+    caption:
+      'The back-splice that closes a ZKSCAN1 circular RNA, over the HeLa RNase R reads.',
     band: [0.289, 0.989],
     xband: [0.127, 0.827],
     position: 'center',
@@ -123,7 +130,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the colored transcripts under the coverage peaks. The ramp only exists in the
     // gene lane. Left of the exon callouts and their boxed column.
     src: 'dtu/dtu_colored_gene_glyph.png',
-    caption: 'Skeletal muscle and liver RNA-seq over ATP5F1C, with transcripts colored by the change in isoform fraction.',
+    caption:
+      'Skeletal muscle and liver RNA-seq over ATP5F1C, with transcripts colored by the change in isoform fraction.',
     band: [0.507, 0.762],
     xband: [0.36, 0.567],
     position: 'center',
@@ -131,7 +139,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   methylation: {
     // the two haplotypes' reads at the CpG island, methylated over unmethylated
     src: 'methylation/hg002_snrpn_combined.png',
-    caption: 'HG002 nanopore 5mC methylation at the SNRPN CpG island, grouped by haplotype.',
+    caption:
+      'HG002 nanopore 5mC methylation at the SNRPN CpG island, grouped by haplotype.',
     band: [0.567, 0.843],
     xband: [0.383, 0.717],
     position: 'center',
@@ -139,7 +148,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   bisulfite: {
     // the transposon: the three context rows over its methylated reads
     src: 'methylation/arabidopsis_wgbs_contexts.png',
-    caption: 'Arabidopsis bisulfite reads over AT1G12930 and a Copia transposon, under CpG, CHG and CHH methylation rows.',
+    caption:
+      'Arabidopsis bisulfite reads over AT1G12930 and a Copia transposon, under CpG, CHG and CHH methylation rows.',
     band: [0.477, 0.913],
     xband: [0.54, 0.957],
     position: 'center',
@@ -156,7 +166,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   chromhmm: {
     // the six rows, between the callouts above them and the window edge
     src: 'chromhmm_hoxa_fibroblasts.png',
-    caption: 'ChromHMM chromatin states over HOXA in lung fibroblasts, foreskin fibroblasts and stem cells.',
+    caption:
+      'ChromHMM chromatin states over HOXA in lung fibroblasts, foreskin fibroblasts and stem cells.',
     band: [0.634, 0.939],
     xband: [0.005, 0.231],
     position: 'center',
@@ -172,7 +183,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   ld_human: {
     // both lanes at LCT, each with its callout whole
     src: 'ld/lct_pooled_vs_panel.png',
-    caption: 'Linkage disequilibrium around LCT for all 1000 Genomes populations and the European panel.',
+    caption:
+      'Linkage disequilibrium around LCT for all 1000 Genomes populations and the European panel.',
     band: [0.445, 0.948],
     xband: [0.148, 0.651],
     position: 'center',
@@ -181,7 +193,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the QTL peak over the red and blue haplotype painting, below the figure's
     // Tyrp1 callout
     src: 'qtl/bxd_tyrp1_locus.png',
-    caption: "A coat-color QTL scan of BXD mice at Tyrp1, with each strain's B6 and DBA/2 genotype.",
+    caption:
+      "A coat-color QTL scan of BXD mice at Tyrp1, with each strain's B6 and DBA/2 genotype.",
     band: [0.279, 0.794],
     xband: [0.217, 0.8],
     position: 'center',
@@ -190,7 +203,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // Fst high over the inversion and falling past its end, over the diversity ratio
     // that dips under it
     src: 'popgen/in2lt_pi_ratio.png',
-    caption: 'Fst and the diversity ratio between Drosophila melanogaster lines with and without the In(2L)t inversion.',
+    caption:
+      'Fst and the diversity ratio between Drosophila melanogaster lines with and without the In(2L)t inversion.',
     band: [0.646, 0.986],
     xband: [0.333, 0.717],
     position: 'center',
@@ -228,8 +242,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   sv_visualization_cgiab: {
     // the tumor reads crossing between chr18 and chrX at both junctions
     src: 'sv_cgiab/disputed_junction.png',
-    caption:
-      'PacBio HiFi reads at a chr18-chrX exchange in the HG008 tumor.',
+    caption: 'PacBio HiFi reads at a chr18-chrX exchange in the HG008 tumor.',
     band: [0.55, 0.82],
     position: 'center',
   },
@@ -237,7 +250,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // KRAS's gain: the copy ratio, the depth and the allele frequency all step at
     // the same two edges
     src: 'sv_cgiab/driver_kras_gain.png',
-    caption: 'Copy ratio, read depth and B-allele frequency around KRAS in the HG008 tumor.',
+    caption:
+      'Copy ratio, read depth and B-allele frequency around KRAS in the HG008 tumor.',
     band: [0.315, 0.857],
     xband: [0.317, 0.89],
     position: 'center',
@@ -261,7 +275,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   variant_interpretation: {
     // the carrier's reads in strand colors, with the variant's column down them
     src: 'variant_interpretation/carrier_reads.png',
-    caption: "A carrier's reads at a stop codon in BRCA2's last exon, colored by strand, under ClinVar variants.",
+    caption:
+      "A carrier's reads at a stop codon in BRCA2's last exon, colored by strand, under ClinVar variants.",
     band: [0.588, 0.941],
     xband: [0.65, 0.983],
     position: 'center',
@@ -270,7 +285,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the edge between SMN1, where both tracks are nearly empty, and an ordinary
     // window, where they are solid
     src: 'qc/smn1_mapq_coverage.png',
-    caption: 'Mappability, gnomAD coverage and NA12878 reads by mapping quality at SMN1, beside an ordinary window.',
+    caption:
+      'Mappability, gnomAD coverage and NA12878 reads by mapping quality at SMN1, beside an ordinary window.',
     band: [0.27, 0.66],
     xband: [0.283, 0.717],
     position: 'center',
@@ -291,14 +307,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
       'The HBB sickle codon above wild-type and sickle hemoglobin (PDB 2HHB and 2HBS).',
     band: [0.5, 0.95],
     xband: [0.55, 0.98],
-    position: 'center',
-  },
-  protein_variants_dog_myelopathy: {
-    // the E40K crystal, with lysine 40 and its callout
-    src: 'protein/sod1_codon_hover.png',
-    caption: 'SOD1 codon 40 on the dog genome, its column across species, and lysine 40 in the crystal of the E40K protein.',
-    band: [0.257, 0.703],
-    xband: [0.585, 0.975],
     position: 'center',
   },
   protein_variants_met_exon14: {
@@ -333,7 +341,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // genes in opposite order, and the ribbons crossing between them. The crop
     // drops the track labels and the left callout.
     src: 'hg002_haplotypes_8p23_inversion.png',
-    caption: 'The 8p23.1 inversion between the maternal and paternal chromosome 8 of the T2T-HG002 diploid assembly.',
+    caption:
+      'The 8p23.1 inversion between the maternal and paternal chromosome 8 of the T2T-HG002 diploid assembly.',
     band: [0.288, 0.947],
     xband: [0.313, 0.83],
     position: 'center',
@@ -342,7 +351,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // The middle of the dotplot at the size its two callouts are read. The whole
     // plot at card size is a scatter of specks.
     src: 'homoeolog_synteny/oat_ds.png',
-    caption: 'A dotplot of hexaploid oat against itself, with homoeologous gene pairs colored by dS.',
+    caption:
+      'A dotplot of hexaploid oat against itself, with homoeologous gene pairs colored by dS.',
     band: [0.238, 0.703],
     xband: [0.328, 0.989],
     position: 'center',
@@ -361,7 +371,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // The upper lanes over the middle genes, close enough to read the symbols the
     // join is made on.
     src: 'multiway_synteny/primate_tp53_lanes.png',
-    caption: 'TP53 on human chr17 and seven other primates, with ribbons between matching genes.',
+    caption:
+      'TP53 on human chr17 and seven other primates, with ribbons between matching genes.',
     band: [0.24, 0.636],
     xband: [0.483, 0.85],
     position: 'center',
@@ -395,7 +406,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // The gorilla and orangutan lanes, where the matching side alternates, below
     // the callouts on the chimpanzee's.
     src: 'multiway_synteny/hg38_vertebrates_chr2_copies.png',
-    caption: 'The human chromosome 2 fusion site over the two chromosomes each great ape has there, from UCSC liftOver chains.',
+    caption:
+      'The human chromosome 2 fusion site over the two chromosomes each great ape has there, from UCSC liftOver chains.',
     band: [0.575, 0.943],
     xband: [0.283, 0.717],
     position: 'center',
@@ -403,7 +415,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   syri_synteny: {
     // The inversion alone: a crossed ribbon between two uncrossed ones.
     src: 'syri/col_ler_chr4.png',
-    caption: 'Arabidopsis Col-0 and Ler chromosome 4, with aligned regions colored by SyRI type.',
+    caption:
+      'Arabidopsis Col-0 and Ler chromosome 4, with aligned regions colored by SyRI type.',
     band: [0.342, 0.91],
     xband: [0.233, 0.523],
     position: 'center',
@@ -412,7 +425,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // where block U's ribbons part for its B. rapa copies, below the one-letter
     // callouts
     src: 'brassica_ack/stack_chr4.png',
-    caption: 'Arabidopsis against Brassica rapa, gene pairs colored by ancestral crucifer block.',
+    caption:
+      'Arabidopsis against Brassica rapa, gene pairs colored by ancestral crucifer block.',
     band: [0.449, 0.899],
     xband: [0.271, 0.614],
     position: 'center',
@@ -421,7 +435,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // the stack's lower bands, where the groups run as bundles, below the callout.
     // The dotplots carry callouts.
     src: 'linkage_groups/alg_stack.png',
-    caption: 'Comb jellies, a jellyfish, amphioxus and sponges, with ortholog ribbons colored by ancestral linkage group.',
+    caption:
+      'Comb jellies, a jellyfish, amphioxus and sponges, with ortholog ribbons colored by ancestral linkage group.',
     band: [0.606, 0.961],
     xband: [0.429, 0.827],
     position: 'center',
@@ -431,7 +446,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // part of pangenome/pggb_untangle_inversion, because the composite has no live
     // link.
     src: 'pangenome/pggb_untangle_rows.png',
-    caption: "Four E. coli strains' direction against K12 along the chromosome, read from a pggb graph.",
+    caption:
+      "Four E. coli strains' direction against K12 along the chromosome, read from a pggb graph.",
     band: [0.322, 0.989],
     xband: [0.005, 0.505],
     position: 'center',
@@ -447,7 +463,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   genomes_basics: {
     // one histone track, a colored peak per cell line
     src: 'genomes_basics/promoter_regulation.png',
-    caption: 'TP53 on hg38 with regulation tracks from the genomes.jbrowse.org catalog.',
+    caption:
+      'TP53 on hg38 with regulation tracks from the genomes.jbrowse.org catalog.',
     band: [0.5, 0.723],
     xband: [0.614, 0.932],
     position: 'center',
@@ -455,7 +472,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   pangenome_hprc: {
     // the FLNA and EMD inversion between two haplotypes in the usual order
     src: 'pangenome/hprc_rows_flna.png',
-    caption: 'FLNA and EMD on GRCh38 and three HPRC haplotypes, inverted in one.',
+    caption:
+      'FLNA and EMD on GRCh38 and three HPRC haplotypes, inverted in one.',
     band: [0.405, 0.974],
     xband: [0.24, 0.79],
     position: 'center',
@@ -487,7 +505,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   pangenome_arabidopsis_genes: {
     // RPS5's ribbon, ending at the first accession without the gene
     src: 'pangenes/rps5_lanes.png',
-    caption: 'RPS5 on Col-0 and eight other Arabidopsis accessions as lanes, with genes and ribbons colored by pan-gene class.',
+    caption:
+      'RPS5 on Col-0 and eight other Arabidopsis accessions as lanes, with genes and ribbons colored by pan-gene class.',
     band: [0.402, 0.754],
     xband: [0.375, 0.761],
     position: 'center',
@@ -495,7 +514,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   soybean_rhg1: {
     // six varieties' depth on one axis, with their names
     src: 'soybean/rhg1_copies_by_variety.png',
-    caption: 'Copies of Rhg1 in soybean varieties that resist cyst nematode and two that do not.',
+    caption:
+      'Copies of Rhg1 in soybean varieties that resist cyst nematode and two that do not.',
     band: [0.33, 0.965],
     xband: [0.02, 0.8],
     position: 'center',
@@ -503,7 +523,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   pangenome_tomato: {
     // one copy of the repeat widening to three down the rows
     src: 'pangenome/tomato_rows_fw32.png',
-    caption: 'Copies of SlKLUH in two small-fruited and two big-fruited tomatoes.',
+    caption:
+      'Copies of SlKLUH in two small-fruited and two big-fruited tomatoes.',
     band: [0.288, 0.975],
     xband: [0.081, 0.925],
     position: 'center',
@@ -534,7 +555,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   pangenome_cattle: {
     // the two coverage tracks, the bull's depth doubled over the duplication
     src: 'pangenome/bovine_polled_sire_calf.png',
-    caption: 'Nanopore reads of a hornless bull and his horned calf over the POLLED duplication.',
+    caption:
+      'Nanopore reads of a hornless bull and his horned calf over the POLLED duplication.',
     band: [0.26, 0.96],
     xband: [0.15, 1],
     position: 'center',
@@ -558,7 +580,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // The matrix's chr6 to chr12 with the recurrence track and the 8q callout above
     // it.
     src: 'tcga/cohort_cnv_genome.png',
-    caption: 'Copy-number segments for TCGA breast tumors across the genome, with gain and loss frequency.',
+    caption:
+      'Copy-number segments for TCGA breast tumors across the genome, with gain and loss frequency.',
     band: [0.161, 0.532],
     xband: [0.303, 0.697],
     position: 'center',
@@ -566,7 +589,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   tcga_cohort_mutations: {
     // TP53's bar in the HER2-positive and triple-negative rows
     src: 'tcga/mutation_recurrence_genome.png',
-    caption: 'Mutation rate per gene for TCGA breast tumors, by receptor subtype.',
+    caption:
+      'Mutation rate per gene for TCGA breast tumors, by receptor subtype.',
     band: [0.493, 0.873],
     xband: [0.577, 0.923],
     position: 'center',
@@ -574,7 +598,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   population_cnv: {
     // The lower half of the 2504-row cohort heatmap, below the CCL3L1 / CCL4L1 pill.
     src: 'cnv1000g/zarr_cohort.png',
-    caption: '1000 Genomes copy number at CCL3L1 and CCL4L1, read from a Zarr store.',
+    caption:
+      '1000 Genomes copy number at CCL3L1 and CCL4L1, read from a Zarr store.',
     band: [0.514, 0.916],
     xband: [0.2, 0.633],
     position: 'center',

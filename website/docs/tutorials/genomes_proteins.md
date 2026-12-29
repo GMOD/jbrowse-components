@@ -150,7 +150,6 @@ has the leucine.
 
 - [](/docs/user_guides/protein_views)
 - [](/docs/tutorials/protein_variants_sickle_cell)
-- [](/docs/tutorials/protein_variants_dog_myelopathy)
 - [](/docs/tutorials/protein_domains)
 
 ## External links

@@ -745,18 +745,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_domains/
 - https://jbrowse.org/demos/protein_domains/pfam.gff3.gz
 - https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json
 
-## A dog disease variant in its protein and in 1,900 dogs
-
-Open the SOD1 variant behind degenerative myelopathy on its crystal structure and in an alignment of other species, then draw a cohort VCF under the gene with one row per animal
-
-Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_dog_myelopathy/
-
-- https://jbrowse.org/demos/dog10k_sod1/dog10k_samples.tsv
-- https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz
-- https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz.tbi
-- https://jbrowse.org/ucsc/canFam4/config.json
-- https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
-
 ## An exon skipped in RNA-seq and the DNA change behind it
 
 Find an exon that one cell line leaves out of its RNA, find the base change at the splice site that causes it, and see which part of the protein goes missing
@@ -770,14 +758,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_met_exon14/
 
 ## Sickle cell disease: from one codon to hemoglobin S
 
-Follow the sickle cell variant from its codon in HBB to the residue it changes in the crystal of sickle hemoglobin, and to the people who have it in the 1000 Genomes callset
+Follow the sickle cell variant from its codon in HBB to the residue it changes in the crystal of sickle hemoglobin and the people who have it in the 1000 Genomes callset, then do the same for a dog variant with the animals grouped by a sample sheet
 
 Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
+- https://jbrowse.org/demos/dog10k_sod1/dog10k_samples.tsv
+- https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz
+- https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz.tbi
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi
+- https://jbrowse.org/ucsc/canFam4/config.json
 - https://jbrowse.org/ucsc/hg38/config.json
+- https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
 
 ## Compare splicing between two tissues in RNA-seq reads
 

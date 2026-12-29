@@ -160,7 +160,6 @@ A session spec opens a gene, a structure and a variant from one URL:
 
 - [](/docs/tutorials/genomes_proteins)
 - [](/docs/tutorials/protein_variants_sickle_cell)
-- [](/docs/tutorials/protein_variants_dog_myelopathy)
 - [](/docs/user_guides/highlights)
 
 ## External links

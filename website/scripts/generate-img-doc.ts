@@ -75,6 +75,7 @@ function generate() {
     outPath,
     title,
     description,
+    searchTags: 'svg png pdf',
     editHint: 'edit the README, then run `pnpm autogen`',
     body: linkRelativeToGithub(imagesToFigures(out), productDir),
   })

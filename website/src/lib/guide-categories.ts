@@ -159,7 +159,6 @@ export const TUTORIAL_ORDER = [
   'protein_variants_met_exon14',
   'genomes_proteins',
   'protein_variants_sickle_cell',
-  'protein_variants_dog_myelopathy',
   'new_genome',
   'protein_domains',
   'organelle_map',
@@ -253,6 +252,15 @@ export const GUIDE_CATEGORY_ORDER: Record<string, string[]> = {
   config_guides: CONFIG_CATEGORIES,
   developer_guides: DEVELOPER_CATEGORIES,
 }
+
+// Generated reference sections the sidebar leaves out: pieces a display or
+// session is built from, which its own page links to. The index pages
+// (/docs/config/, /docs/models/) list them, and the sidebar's search finds them
+// by name.
+export const UNLISTED_REFERENCE_CATEGORIES = new Set([
+  'Mixin',
+  'Display setting',
+])
 
 // Alphabetical, except that the config reference's 115 display settings go
 // last: in the middle they push Track and View several screens down.

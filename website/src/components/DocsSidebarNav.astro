@@ -5,6 +5,7 @@ import { baseUrl } from '../lib/base-url.ts'
 import {
   buildSearchCategoryMap,
   buildSiteSidebar,
+  unlistedLinks,
 } from '../lib/docs-sidebar.ts'
 import SidebarItem from './SidebarItem.astro'
 
@@ -14,10 +15,13 @@ interface Props {
 const { currentSlug } = Astro.props
 
 const allDocs = await getCollection('docs')
-const sidebar = buildSiteSidebar(allDocs, baseUrl)
+const sidebar = buildSiteSidebar(allDocs, baseUrl, currentSlug)
 const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
   .filter(([, category]) => category === 'autogen')
   .map(([slug]) => slug)
+const unlisted = unlistedLinks(allDocs, baseUrl).map(
+  ({ label, slug, group, category }) => ({ label, slug, group, category }),
+)
 ---
 
 {/* While the box has text, one flat list of results stands in for the nav tree:
@@ -46,6 +50,7 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
   id="sidebar-results"
   data-base={baseUrl}
   data-reference={JSON.stringify(referenceSlugs)}
+  data-unlisted={JSON.stringify(unlisted)}
   hidden
 >
   <ul id="sidebar-results-list"></ul>
@@ -151,10 +156,11 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
       return new URL(url, location.href).pathname.replace(/\/$/, '')
     }
 
-    const pages = [...list.querySelectorAll('a')].map(link => {
+    const listed = [...list.querySelectorAll('a')].map(link => {
       const label = link.textContent.trim()
       const path = pathOf(link.href)
       const details = link.closest('details')
+      const isCategoryPage = !!link.closest('summary')
       return {
         label,
         // the section heading is in the aria-label (SidebarItem.astro), so
@@ -164,9 +170,27 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
         isReference: referenceSlugs.has(path.slice(`${base}/docs/`.length)),
         path,
         href: link.href,
-        category: details ? labelOf(details).replace('Reference: ', '') : '',
+        category: details && !isCategoryPage ? labelOf(details) : '',
       }
     })
+    const unlisted: {
+      label: string
+      slug: string
+      group: string
+      category: string
+    }[] = JSON.parse(results.dataset.unlisted ?? '[]')
+    const pages = [
+      ...listed,
+      ...unlisted.map(({ label, slug, group, category }) => ({
+        label,
+        text: `${group}: ${label}`,
+        tags: '',
+        isReference: true,
+        path: `${base}/docs/${slug}`,
+        href: `${base}/docs/${slug}/`,
+        category,
+      })),
+    ]
     const pageByPath = new Map(pages.map(page => [page.path, page]))
 
     function fromHit(hit: PagefindHit) {
@@ -210,7 +234,7 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
       a.href = page.href
       a.title = page.label
       label.textContent = page.label
-      category.textContent = page.category
+      category.textContent = page.category.replace('Reference: ', '')
       a.append(label, category)
       li.append(a)
       return li
@@ -315,6 +339,10 @@ const referenceSlugs = Object.entries(buildSearchCategoryMap(allDocs))
   }
   #docs-sidebar-list > :global(li > details[open] > summary:hover) {
     background: #f0f0f0;
+  }
+  #docs-sidebar-list > :global(li > details > summary:has(> .active)) {
+    background: var(--color-sidebar-active-bg);
+    box-shadow: inset 3px 0 var(--color-accent);
   }
   .sidebar-results ul {
     list-style: none;

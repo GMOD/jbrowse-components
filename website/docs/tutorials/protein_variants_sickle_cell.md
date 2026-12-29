@@ -1,10 +1,12 @@
 ---
 title: 'Sickle cell disease: from one codon to hemoglobin S'
-sidebar_label: Proteins (sickle cell HBB)
+sidebar_label: Proteins (sickle cell, dog SOD1)
+search_tags: degenerative myelopathy
 description:
   Follow the sickle cell variant from its codon in HBB to the residue it changes
-  in the crystal of sickle hemoglobin, and to the people who have it in the 1000
-  Genomes callset
+  in the crystal of sickle hemoglobin and the people who have it in the 1000
+  Genomes callset, then do the same for a dog variant with the animals grouped
+  by a sample sheet
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 tutorial_subcategory: Variants on protein structures
@@ -16,7 +18,8 @@ hemoglobin gives up its oxygen, that valine sticks to the next molecule, and the
 molecules line up into fibers that bend red blood cells.
 
 We open the codon beside the crystal, then see which of 3,202 sequenced people
-have the change.
+have the change. A disease variant in dogs then takes the same steps, with its
+genotypes grouped into wolves, village dogs and breeds.
 
 <Figure src="/img/protein/hbb_e6v.png" caption="The sickle codon above wild-type and sickle hemoglobin. Val6 (magenta) sits in a pocket of the next molecule (teal); wild-type Glu6 has no partner." />
 
@@ -25,6 +28,19 @@ have the change.
 - A web browser. For your own JBrowse, install the Protein3d and MsaView plugins
   from the [plugin store](/docs/user_guides/plugin_store); genomes.jbrowse.org
   already loads them.
+- To cut a gene out of a callset of your own: `bcftools` built with libcurl,
+  htslib (`tabix`) and `curl`. The tracks below read hosted copies.
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install bcftools tabix
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge bcftools htslib
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib -->
 
 ## The data
 
@@ -34,12 +50,15 @@ For a gene and callset of your own, see
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                        | File                                                                                                                                                                  |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sickle hemoglobin, deoxy form, PDB 2HBS           | [2HBS.cif](https://files.rcsb.org/download/2HBS.cif)                                                                                                                  |
-| Wild-type deoxyhemoglobin, PDB 2HHB               | [2HHB.cif](https://files.rcsb.org/download/2HHB.cif)                                                                                                                  |
-| The 1000 Genomes 30x callset for chr11            | [20220422_3202_phased_SNV_INDEL_SV/](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/) |
-| NCBI's ortholog report, the rows of the alignment | [rest-api/](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/rest-api/)                                                                                   |
+| What it is                                                  | File                                                                                                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sickle hemoglobin, deoxy form, PDB 2HBS                     | [2HBS.cif](https://files.rcsb.org/download/2HBS.cif)                                                                                                                  |
+| Wild-type deoxyhemoglobin, PDB 2HHB                         | [2HHB.cif](https://files.rcsb.org/download/2HHB.cif)                                                                                                                  |
+| The 1000 Genomes 30x callset for chr11                      | [20220422_3202_phased_SNV_INDEL_SV/](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/) |
+| NCBI's ortholog report, the rows of the alignment           | [rest-api/](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/rest-api/)                                                                                   |
+| Canine SOD1 E40K, PDB 7WX0                                  | [7WX0.cif](https://files.rcsb.org/download/7WX0.cif)                                                                                                                  |
+| The Dog10K SNV callset, 397 GB on canFam4 (UU_Cfam_GSD_1.0) | [AutoAndXPAR.SNPs.vqsr99.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz)                             |
+| The Dog10K sample table, breed and category per animal      | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt)       |
 
 </details>
 
@@ -144,6 +163,147 @@ The sickle variant is the T>A record at `chr11:5,227,002`, under codon 7.
 Nearly everyone with the allele has one copy. The red bars above the genotypes
 are large deletions in the same callset.
 
+## Follow a dog variant, with the animals in groups {#dog}
+
+Degenerative myelopathy is a late-onset paralysis of dogs that resembles
+amyotrophic lateral sclerosis in people. Most affected dogs have two copies of
+one change in _SOD1_, which turns glutamate 40 into lysine (E40K)
+([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)). The Dog10K
+collection has genotypes for about two thousand dogs, wolves and coyotes
+([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)).
+
+### Open SOD1 on codon 40
+
+Dog10K is called against the canFam4 genome.
+
+1. On the [canFam4 page](https://genomes.jbrowse.org/ucsc/canFam4/) of
+   genomes.jbrowse.org, click **JBrowse**. It opens with the RefSeq genes on.
+2. Type `chr31:27123013-27123103` into the location box.
+3. Right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
+   7WX0, a crystal of the E40K protein
+   ([Hashimoto et al. 2023](https://doi.org/10.1016/j.jbc.2023.104798)), is
+   already checked. Press **Launch**.
+4. Right-click the transcript again and choose **Launch → MSA view...**. The
+   **Query species** already reads `Canis lupus familiaris`.
+5. Untick **Open beside the genome view**, so the alignment opens under the
+   gene, and press **Submit**.
+6. Close the track selector to make room for the gene's amino acid letters.
+7. Drag along the scale bar over codon 40, the `E` at
+   `chr31:27,123,057-27,123,059`, and pick **Highlight region**.
+8. Drag the shaded box in the strip above the alignment to the right until the
+   highlighted column is in view.
+
+Hover the codon, and the protein view's header shows both letters: glutamate in
+the dog genome, lysine in the crystal.
+
+<Figure src="/img/protein/sod1_codon_hover.png" caption="Codon 40 on the gene, its column across species, and lysine 40 in the crystal of the E40K protein." />
+
+### Check whether another species has the change
+
+Read down the highlighted column:
+
+- Most mammals have glutamate (`E`), as healthy dogs do.
+- Among mammals, horses, the donkey, the nine-banded armadillo and two bats have
+  lysine (`K`), the residue that goes with disease in dogs.
+- Most fish have proline (`P`), and birds and frogs have aspartate (`D`).
+
+A variant's residue in another species does not show that the variant is
+harmless, because the rest of the protein differs too.
+
+### Cut the gene and a sample sheet out of the callset
+
+`bcftools` reads _SOD1_ out of the callset over HTTP and writes a small VCF of
+its genotypes.
+
+For your own tabix-indexed VCF, set `SNVS` to its path or URL and `-r` to your
+region, with the chromosome named as the VCF names it (`31` or `chr31`). A name
+the VCF lacks gives an empty file and no error:
+
+```bash
+SNVS=https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
+# -x INFO,^FORMAT/GT: drop every INFO field and every FORMAT field but GT
+bcftools annotate -r chr31:27118000-27128000 -x INFO,^FORMAT/GT \
+  -Oz -o dog10k_sod1.vcf.gz "$SNVS"
+tabix -p vcf dog10k_sod1.vcf.gz
+```
+
+The sample table lists each animal's category:
+
+```bash
+curl -o sample-table.txt https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt
+```
+
+JBrowse reads a sample sheet as a TSV. Its first column, `name`, matches the
+VCF's sample names, and any other column can color or group the rows. This
+command writes the sheet, ordered by category and then breed:
+
+```bash
+awk -F'\t' 'BEGIN { OFS = "\t"
+    n = split("Wolf Coyote Village_Dogs Mixed/Other Breed_Dogs", o, " ")
+    for (i = 1; i <= n; i++) rank[o[i]] = i }
+  NR > 1 { print rank[$3], $1, $3, $2 }' sample-table.txt \
+  | sort -t$'\t' -k1,1n -k4,4 -k2,2 | cut -f2- \
+  | (printf 'name\tcategory\tbreed\n'; cat) > samples.tsv
+```
+
+### Draw one row per animal, grouped by category
+
+Close the structure and the alignment, choose **File → Open track... → Add track
+from pasted JSON**, paste this and press **Submit**:
+
+```json addtrack loc=chr31:27,117,000-27,128,000
+{
+  "type": "VariantTrack",
+  "trackId": "dog10k_sod1",
+  "name": "Dog10K SNVs at SOD1",
+  "assemblyNames": ["canFam4"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "vcfGzLocation": {
+      "uri": "https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz"
+    },
+    "index": {
+      "location": {
+        "uri": "https://jbrowse.org/demos/dog10k_sod1/dog10k_sod1.vcf.gz.tbi"
+      }
+    },
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/dog10k_sod1/dog10k_samples.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearVariantDisplay",
+      "displayId": "dog10k_sod1-LinearVariantDisplay",
+      "rows": { "color": "category" },
+      "facet": {
+        "field": "category",
+        "sort": ["Wolf", "Coyote", "Village_Dogs", "Mixed/Other", "Breed_Dogs"]
+      }
+    }
+  ]
+}
+```
+
+- `rows.color` names the sheet column that colors the rows.
+- `facet` groups the rows by that column, in the order `sort` lists.
+- For your own files, change `vcfGzLocation`, `index` and `samplesTsvLocation`.
+
+Then put codon 40 in view:
+
+1. Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
+   which puts an intronic variant beside codon 40.
+2. In the view's menu, turn off **Highlights → Show highlights in all views**,
+   since the band tints the genotypes.
+
+<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Some village and breed dogs have E40K, and no wolf or coyote does. The intronic variant is in every group." />
+
+The intronic variant is in wolves, coyotes and every group of dogs. E40K is in
+198 of the 1,920 dogs, village dogs and breed dogs alike, and in none of the
+wolves or coyotes. Hovering its record gives 198 of 1,987, which counts the
+wolves and coyotes too. Dark blue rows have two copies, the genotype most
+affected dogs have.
+
 ## Run the same steps on your own gene
 
 - The protein browser opens any gene of a species genomes.jbrowse.org hosts with
@@ -151,19 +311,18 @@ are large deletions in the same callset.
 - **Protein view...** under **Launch** in a gene's right-click menu takes a PDB
   or mmCIF file of your own on its **Your file or URL** tab.
 - Any multi-sample VCF, bgzipped and tabix-indexed, loads like the 1000 Genomes
-  track. [](/docs/tutorials/protein_variants_dog_myelopathy) also groups the
-  rows by a sample sheet.
+  track, and a [sample sheet](#dog) groups its rows.
 
 ## See also
 
 - [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/protein_variants_dog_myelopathy)
 - [](/docs/user_guides/protein_views)
 - [](/docs/tutorials/population_genomics)
 
 ## External links
 
 - [Protein browser](https://genomes.jbrowse.org/protein-browser/)
+- [Dog10K data share](https://kiddlabshare.med.umich.edu/dog10K/)
 - [1000 Genomes 30x data collection](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38)
 
 ## Citations
@@ -172,3 +331,9 @@ are large deletions in the same callset.
   [The high resolution crystal structure of deoxyhemoglobin S](https://doi.org/10.1006/jmbi.1997.1253)
 - Byrska-Bishop et al. (2022).
   [High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios](https://doi.org/10.1016/j.cell.2022.08.004)
+- Awano et al. (2009).
+  [Genome-wide association analysis reveals a SOD1 mutation in canine degenerative myelopathy that resembles amyotrophic lateral sclerosis](https://doi.org/10.1073/pnas.0812297106)
+- Hashimoto et al. (2023).
+  [Intrinsic structural vulnerability in the hydrophobic core induces species-specific aggregation of canine SOD1 with degenerative myelopathy-linked E40K mutation](https://doi.org/10.1016/j.jbc.2023.104798)
+- Meadows et al. (2023).
+  [Genome sequencing of 2000 canids by the Dog10K consortium advances the understanding of demography, genome function and architecture](https://doi.org/10.1186/s13059-023-03023-7)

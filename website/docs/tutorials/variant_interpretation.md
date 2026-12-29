@@ -264,14 +264,15 @@ For each record, ask in order:
 Most species have no ClinVar or gnomAD. The first and last questions need only a
 gene track and the reads, and a cohort's genotypes take gnomAD's place: a stop
 codon that many healthy animals have in two copies is unlikely to cause a severe
-disease. [](/docs/tutorials/protein_variants_dog_myelopathy) opens a disease
-variant under the genotypes of about two thousand dogs.
+disease.
+[Dog10K genotypes under SOD1](/docs/tutorials/protein_variants_sickle_cell/#dog)
+are an example.
 
 ## See also
 
 - [](/docs/tutorials/mappability_qc)
 - [](/docs/tutorials/analyze_trio)
-- [](/docs/tutorials/protein_variants_dog_myelopathy)
+- [](/docs/tutorials/protein_variants_sickle_cell)
 - [](/docs/tutorials/genomes_proteins)
 - [](/docs/tutorials/genomes_basics)
 - [](/docs/config_guides/mark_display)

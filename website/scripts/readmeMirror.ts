@@ -14,6 +14,7 @@ export function readmeMirrorText({
   outPath,
   title,
   description,
+  searchTags,
   editHint,
   body,
 }: {
@@ -21,6 +22,8 @@ export function readmeMirrorText({
   outPath: string
   title: string
   description: string
+  // the page's `search_tags` (WEBSITE_WRITING.md)
+  searchTags?: string
   // How to change the page, e.g. "edit the README, then run `pnpm autogen`"
   editHint: string
   body: string
@@ -39,6 +42,7 @@ export function readmeMirrorText({
     '---',
     `title: ${title}`,
     `description: ${description}`,
+    ...(searchTags ? [`search_tags: ${searchTags}`] : []),
     '---',
     '',
     `<!-- DO NOT EDIT: generated from ${relative(repoRoot, readmePath)};`,

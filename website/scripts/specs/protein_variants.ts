@@ -273,10 +273,7 @@ const SOD1_SESSION = readSession('sod1_canfam4.session.json')
 const CANFAM4_CONFIG = 'https://jbrowse.org/ucsc/canFam4/config.json'
 const SOD1_GENES = 'canFam4-ncbiRefSeqCurated'
 const DOG10K = 'dog10k_sod1'
-const DOG10K_TRACK = pageTrack(
-  'tutorials/protein_variants_dog_myelopathy.md',
-  DOG10K,
-)
+const DOG10K_TRACK = pageTrack(SICKLE_CELL_PAGE, DOG10K)
 const SOD1_CODON = 'chr31:27123013-27123103'
 const SOD1_E40K = 'chr31:27,123,057'
 const SOD1_CONTROL = 'chr31:27,122,819'
