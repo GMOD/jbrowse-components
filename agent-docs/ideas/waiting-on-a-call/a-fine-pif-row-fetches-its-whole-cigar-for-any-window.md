@@ -30,10 +30,13 @@ window does not justify a format change alone. Take it up when something else
 needs PIF version 3, or when a file shows a wait a reader notices, such as a
 star of many chain-scale lanes, which pays the cost once per lane.
 
-**The cost** is PIF version 3 and a rebuild of the hosted files. By reading, a version-2 reader draws a version-3 file's pieces as separate
-alignments in the right places. Two other changes want the same rebuild:
+**The cost** is PIF version 3 and a rebuild of the hosted files. A version-2 reader draws a version-3 file's pieces as separate alignments in the
+right places (a jest probe on a hand-split file, 2026-12-28), and ignores its
+`cr:Z:`, so large indels lose their wedges zoomed out. The version has to move:
+under version 2 the pieces share a `pi`, and the workers keep one of them.
+Another change wants the same rebuild:
 [cigar-indel-pairing-follows-the-cigar-not-pixels](../ready/cigar-indel-pairing-follows-the-cigar-not-pixels.md)
-changes `cr:Z:`, and `mi:f:` came without a version bump.
+changes `cr:Z:`.
 
 **The reader** joins the pieces a window returns by `pi` and fills the row outside
 them with the coarse grammar's run op, so a feature keeps its id and extents and

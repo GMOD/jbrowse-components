@@ -33,7 +33,7 @@ export async function fetchFeaturesFromAdapter({
   region: Region
   filter?: FieldPredicate[]
   // Which detail tier a tiered adapter should serve. Only the synteny displays
-  // set it (a PIF has a coarse no-CIGAR tier); read adapters ignore it.
+  // set it (a PIF has a coarse tier); read adapters ignore it.
   lodTier?: LodTier
   // Required key, nullable value, on purpose: a caller with no status channel
   // has to say `statusCallback: undefined` rather than leave the property out,

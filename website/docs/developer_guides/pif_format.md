@@ -37,17 +37,18 @@ always the first character of column 1.
 The two or four lines of one PAF row share `pi:i:<n>`, the 0-based index of that
 row among the alignments written.
 
-- Rows left out do not advance it: comments, rows with fewer than 12 columns,
-  and the unmapped queries minimap2 writes under `--paf-no-hit` (target name
-  `*`).
+- Rows left out do not advance it: comments, rows with fewer than 12 columns, no
+  `+` or `-` strand or a coordinate not in plain digits, and the unmapped
+  queries minimap2 writes under `--paf-no-hit` (target name `*`).
 - A reader can use it to hold a selection across the tier switch, or to match a
   coarse line to its fine one. It takes `pi` as an id only under a header of
-  version 2 or later.
+  version 2 or later that it supports.
 - It is unique within one file, so two PIFs concatenated would repeat it.
 
 The tags PIF adds come last on the line, in the order `pi:i:`, `cr:Z:`
 ([coarse lines](#coarse-tier) only), `mi:f:` ([mean identity](#mean-identity)).
-An incoming `pi:`, `cr:` or `mi:` of any type is dropped and rewritten.
+An incoming `pi:`, `cr:` or `mi:` of any type is dropped and rewritten, and a
+tag with no value, such as the bare `id:Z:` that rustybam writes, is dropped.
 
 Lines are sorted by column 1, then numerically by column 3, under `LC_ALL=C`,
 and are bgzipped and indexed with:
@@ -68,6 +69,9 @@ columns 1-4, so:
 
 Each line has exactly one thing rewritten: `t` swaps the columns, `q` swaps the
 CIGAR.
+
+PIF is for whole-genome alignments, whose aligners write no introns. `N` is not
+swapped, so a spliced alignment's `q` line does not walk to its own end.
 
 ## Alignment strings
 
@@ -102,11 +106,12 @@ row's counts and tags, so identity coloring does not change at a tier switch.
 ### Mean identity
 
 Every line ends with `mi:f:`, the mean identity of all the alignments between
-its query and target contigs, each weighted by its `block_len`. Mean identity
-coloring reads it.
+its query and target contigs, each weighted by its `block_len`. An all-vs-all
+file states A against B and B against A in separate rows, and each direction has
+its own mean.
 
-A PIF built before `make-pif` wrote `mi:f:` also says `version:i:2`. Its mean
-identity coloring paints the missing-value grey until the file is rebuilt.
+JBrowse shows it in tooltips and feature details, and leaves it out for a PIF
+built before `make-pif` wrote the tag.
 
 ## Header
 
@@ -134,12 +139,20 @@ or its release.
 
 - `jbrowse make-pif --format-version` prints `version` and exits without reading
   input. A pipeline can stamp each PIF with it and rebuild only when it changes.
-- `version` goes up when a reader of the previous generation would misread the
-  new bytes, or when files already built should be rebuilt.
-- An addition an older reader can skip, such as a header key or the `mi:f:` tag,
-  keeps `version`. Otherwise one `version` means the same uncompressed bytes for
-  one input and one set of options, whichever release wrote them. The CLI's
-  tests pin those bytes (`products/jbrowse-cli/test/data/pif-golden/`).
+- `version` goes up only when a reader needs the number to read a file
+  correctly: a reader of the previous version would misread the new files, or a
+  new reader would misread the old ones without it.
+- It stays the same for an addition a reader can skip, such as a header key or
+  the `mi:f:` tag, and for a fix to rows that contradicted this page. The
+  release notes name the inputs a fix affects, and only files made from those
+  need rebuilding.
+- Within one `version`, the uncompressed bytes for one input and one set of
+  options change only where the release notes say so. The CLI's tests pin them
+  (`products/jbrowse-cli/test/data/pif-golden/`).
+- A higher `version` may change `cr:Z:`, `pi:i:` and the header. The columns,
+  the `t`/`q`/`T`/`Q` letters, the fine `cg:Z:` and `mi:f:` keep their meaning,
+  so an older reader can still draw the fine lines. A change to those needs a
+  new adapter type.
 - The compressed bytes can differ, because another htslib build may compress the
   same content another way. To get byte-identical `.pif.gz` files, pin your
   bgzip build.

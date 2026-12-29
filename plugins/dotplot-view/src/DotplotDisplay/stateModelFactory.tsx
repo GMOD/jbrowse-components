@@ -490,7 +490,7 @@ export function stateModelFactory(configSchema: DotplotDisplayConfigSchema) {
        * the main thread, not adapter-side from `bpPerPx`, so it is part of
        * `currentFetchKey` — see `resolveLodTier`. Both axes feed it: CIGAR detail
        * is worth drawing when a block is wide on either one, so dropping to the
-       * no-CIGAR tier is only safe once both are past the threshold. The tier
+       * coarse tier is only safe once both are past the threshold. The tier
        * the adapter will serve once `lodTierInfo` has landed: a file with no
        * coarse tier is 'fine' at any zoom, and the threshold is clamped up to
        * the file's `--coarse` bound.

@@ -129,10 +129,10 @@ server sent:
 
 <!-- BEGIN GENERATED MEASUREMENT pif-tier-wire-bytes -->
 
-| one whole-genome pass, hs1 vs mm39 | bytes over the wire | rows returned | range requests | bytes/row |
-| ---------------------------------- | ------------------: | ------------: | -------------: | --------: |
-| coarse (no CIGAR)                  |         **1.31 MB** |        43,839 |              6 |        30 |
-| fine (per-row CIGAR)               |            64.23 MB |        75,076 |             22 |       856 |
+| one whole-genome pass, hs1 vs mm39    | bytes over the wire | rows returned | range requests | bytes/row |
+| ------------------------------------- | ------------------: | ------------: | -------------: | --------: |
+| coarse (CIGAR folded to large indels) |         **3.16 MB** |        75,076 |             24 |        42 |
+| fine (per-row CIGAR)                  |            64.33 MB |        75,076 |             25 |       857 |
 
 <!-- END GENERATED MEASUREMENT pif-tier-wire-bytes -->
 

@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A PIF's bytes depend only on its format version: the `#pif` header drops its `writer` key, `make-pif --format-version` prints `PIF_FORMAT_VERSION` for pipelines to stamp, and golden files pin the uncompressed bytes. Amends ADR-104"
+summary: "A PIF's bytes follow its format version, not the CLI release: the `#pif` header drops its `writer` key, `make-pif --format-version` prints `PIF_FORMAT_VERSION` for pipelines to stamp, and golden files pin the uncompressed bytes. The version moves only when a reader needs it to read a file correctly. Amends ADR-104"
 ---
 
 # ADR-235: A PIF's bytes are a function of its format version, not of the CLI that wrote it
@@ -47,12 +47,18 @@ version string.
 
 ## Consequences
 
-- **The bump rule:** a change to make-pif's uncompressed bytes ships with a
-  `PIF_FORMAT_VERSION` bump in the writer and the reader
-  (`plugins/comparative-adapters/src/util.ts`) when a reader of the previous
-  generation would misread the new bytes or files already built should be
-  rebuilt. A commit making any other byte change, such as a header key readers
-  can skip, regenerates the goldens with `UPDATE_PIF_GOLDEN=1` and says why.
+- **The bump rule (narrowed 2026-12-28):** `PIF_FORMAT_VERSION` moves, in the
+  writer and the reader (`plugins/comparative-adapters/src/util.ts`), only when a
+  reader needs the number to read a file correctly. Wanting files rebuilt is not
+  a reason, as this rule first said: a bump makes installed readers drop the
+  coarse folds, bound and row ids of files they read correctly. A commit making
+  any other byte change regenerates the goldens with `UPDATE_PIF_GOLDEN=1` and
+  says why. A fix to wrong rows ships with a release note naming the affected
+  inputs, and jb2hubs forces a rebuild with `REBUILD_PIFS=1`.
+- **What a newer version may change:** `cr:Z:`, `pi:i:` and the header, which an
+  installed reader ignores above its own version. The columns, the tier letters
+  and the fine `cg:Z:` keep their meaning, and a change to those takes a new
+  adapter type.
 - `parsePifHeader` keeps skipping `writer`, so the 5.0.0 beta files on hosts and
   in `test_data/` still parse. `PifMeta.writer` is gone.
 - A consumer that needs byte-identical `.pif.gz` files pins its bgzip build, as
@@ -73,6 +79,13 @@ version string.
   and the header grows with contig count, to about 30 MB raw on jb2hubs' most
   fragmented UCSC pairs. A build-mismatch check reads lengths off the rows the
   first draw fetches instead, which needs a hook outside `loadRefNameMap`.
+- **A `reads:i:` key** naming the oldest reader a file suits (2026-12-28): a file
+  a version 2 reader reads correctly can say version 2.
+- **Refusing a version above the reader's own** (2026-12-28, prototyped): it draws
+  nothing where the partial read draws the parked fine-row split in the right
+  places, and one newer child fails a whole `MultiPairwiseSyntenyAdapter` star.
+- **A second number for rebuilds** (2026-12-28): nothing needs one yet. `mi:f:` came
+  without a bump and only adds a tooltip line.
 - **Capping make-pif's output**, e.g. to the longest N contigs: make-pif
   describes the PAF it is given, and a fragmented assembly's PAF is filtered
   before it.

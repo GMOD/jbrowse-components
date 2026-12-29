@@ -28,7 +28,7 @@ export interface BaseOptions {
   // adapters ignore it.
   assemblyName?: string
   // Which level-of-detail tier to read, for adapters that expose more than one
-  // (e.g. PIF's per-row CIGAR fine tier vs its no-CIGAR coarse tier). Absent, the
+  // (e.g. PIF's per-row CIGAR fine tier vs its coarse-CIGAR tier). Absent, the
   // fine tier is served; adapters without tiering ignore it entirely.
   //
   // This is a *resolved* tier, never the user's 'auto' setting: resolving auto

@@ -68,7 +68,7 @@ export interface RenderAlignmentDataArgs extends GatedFetchArgs {
   // display: the names the facet and the color key a read's references by.
   refNames?: AssemblyRefNames
   // Which detail tier a tiered adapter should serve. Set only by the synteny
-  // displays, whose PIF adapters carry a coarse no-CIGAR tier for zoomed-out
+  // displays, whose PIF adapters carry a coarse tier for zoomed-out
   // views; read adapters have no tiers and ignore it. A call-site argument
   // rather than an `rpcProps()` field, like `perBaseBinBp` below: it swings
   // with zoom, and the display declares it in its `zoomFetchArgs`, so a tier
