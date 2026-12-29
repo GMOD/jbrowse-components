@@ -276,19 +276,17 @@ test('census: spliced alignments, junction arcs drawn', async () => {
 // FEATURE count — each arc its own observer patching three SVG attributes a
 // frame — and this arm is what kept that from coming back.
 test('census: links', async () => {
-  const { counts, mutationsUnder } = await census({
+  const { mutationsUnder } = await census({
     label: 'links',
     trackIds: ['volvox_bedpe', 'volvox_star_fusion'],
     startBpPerPx: 1,
     painted: 'mark-display',
   })
-  // A small bound rather than 0: what is left is the chrome's own
+  // A bound rather than 0: what is left is the chrome's own
   // `data-display-phase` / `data-display-drawn`, which flip when a refetch
-  // round lands inside the 20 frames — a wall-clock race. Anything per-arc is
-  // two orders of magnitude above it.
-  expect(mutationsUnder(['mark-display'])).toBeLessThan(10)
-  // The mark display's body, as the mixed arm bounds the wiggle's: it read the
-  // marks' encodings, rebuilt every frame from the zoom, and rendered 43 times
-  // over these two tracks with its tooltip and corner indicators.
-  expect(counts.get('ScorePlotBody') ?? 0).toBeLessThan(FRAMES)
+  // round lands inside the 20 frames — a wall-clock race, a handful on an idle
+  // machine and past 10 on a loaded one. One attribute per arc per frame is 140
+  // over these two files, and the retired plugin patched three. The body's own
+  // renders are `ZoomWastedRenders.test.tsx`'s, which no timer reaches.
+  expect(mutationsUnder(['mark-display'])).toBeLessThan(70)
 }, 90000)
