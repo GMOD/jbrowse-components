@@ -65,7 +65,7 @@ const DEPENDENT_FETCH_DELAY = 500
 
 const DESCRIBE_DEADLINE_MS = 20_000
 
-const VIEW_STILL_MS = 200
+export const VIEW_STILL_MS = 200
 
 /**
  * Whether the view has stopped moving: at once where the move settled the
@@ -206,7 +206,7 @@ async function fetchEachLane<Spec extends LaneFetchSpec, Result>(
 ) {
   const perLane = fanOutStatus(ctx, specs.length)
   const settled = await Promise.allSettled(
-    specs.map((spec, i) => fetchOne(spec, perLane[i]!)),
+    specs.map((spec, i) => fetchOne(spec, perLane[i])),
   )
   const failed = (spec: Spec, error: unknown) => {
     if (!ctx.isStale()) {

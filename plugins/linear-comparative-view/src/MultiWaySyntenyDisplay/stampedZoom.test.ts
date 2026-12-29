@@ -2,6 +2,7 @@ import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { autorun, when } from 'mobx'
 
+import { VIEW_STILL_MS } from './afterAttach.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { laneStackOn } from './laneStage.ts'
 import { buildLaneCells, buildRibbonGeometry } from './multiwayGeometry.ts'
@@ -251,10 +252,17 @@ test('a zoom and pan never show stack px past the reach the stack laid out', asy
 
 test('a view standing still draws a stack laid out at its own zoom', async () => {
   const { display, fresh, view, stop } = await stampedPair()
-  zoomSteps(view, 0.98, 10)
-  expect(display.viewScale).not.toBe(1)
-
-  await when(() => display.viewScale === 1, { timeout: 2000 })
+  // The stillness timer has to beat the coarse blocks' throttle here, which on
+  // the wall clock a loaded machine decides.
+  jest.useFakeTimers()
+  try {
+    zoomSteps(view, 0.98, 10)
+    expect(display.viewScale).not.toBe(1)
+    jest.advanceTimersByTime(VIEW_STILL_MS)
+  } finally {
+    jest.useRealTimers()
+  }
+  expect(display.viewScale).toBe(1)
   expect(view.coarseBpPerPx).not.toBe(view.bpPerPx)
   expect(display.renderBpPerPx).toBe(view.bpPerPx)
   expect(display.laneMaps.size).toBe(0)
