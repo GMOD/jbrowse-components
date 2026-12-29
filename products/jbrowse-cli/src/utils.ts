@@ -417,16 +417,14 @@ interface ZipFile {
 // Parses and inflates every file in a ZIP archive before anything is written,
 // so a corrupt or hostile archive fails while the destination is still intact.
 export function readZipFiles(archive: Buffer): ZipFile[] {
-  return (
-    [...centralDirectoryEntries(archive)]
-      // directory entries (trailing slash) carry no file data; the files below
-      // create their own parent dirs
-      .filter(entry => !entry.name.endsWith('/'))
-      .map(entry => {
-        zipEntryPath('.', entry.name)
-        return { name: entry.name, data: inflateEntry(archive, entry) }
-      })
-  )
+  return [...centralDirectoryEntries(archive)]
+    // directory entries (trailing slash) carry no file data; the files below
+    // create their own parent dirs
+    .filter(entry => !entry.name.endsWith('/'))
+    .map(entry => {
+      zipEntryPath('.', entry.name)
+      return { name: entry.name, data: inflateEntry(archive, entry) }
+    })
 }
 
 export async function writeZipFiles(files: ZipFile[], destPath: string) {
@@ -486,15 +484,13 @@ function wrapParagraph(paragraph: string, width: number): string[] {
 }
 
 function wrapText(text: string, width: number, indent: string) {
-  return (
-    paragraphs(text)
-      // a blank line separates paragraphs
-      .flatMap((p, i) => (i === 0 ? [] : ['']).concat(wrapParagraph(p, width)))
-      // indent continuation lines, but leave the blank separators empty rather
-      // than filling them with trailing indent whitespace
-      .map((line, i) => (i === 0 || !line ? line : indent + line))
-      .join('\n')
-  )
+  return paragraphs(text)
+    // a blank line separates paragraphs
+    .flatMap((p, i) => (i === 0 ? [] : ['']).concat(wrapParagraph(p, width)))
+    // indent continuation lines, but leave the blank separators empty rather
+    // than filling them with trailing indent whitespace
+    .map((line, i) => (i === 0 || !line ? line : indent + line))
+    .join('\n')
 }
 
 // the subset of a parseArgs option definition that printHelp renders (the

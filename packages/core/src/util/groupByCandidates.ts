@@ -23,25 +23,23 @@ export function summarizeGroupByCandidates(
   features: Iterable<Feature>,
 ): GroupByCandidate[] {
   const { n, fields } = censusFields(features, MAX_GROUPS)
-  return (
-    fields
-      // the dialog offers strand as its own choice
-      .filter(({ field }) => field !== 'strand')
-      .sort((a, b) => compareGroupKeys(a.field, b.field))
-      .map(({ field, carried, values }) => {
-        const missing = carried < n
-        const listed =
-          values && values.length + (missing ? 1 : 0) <= MAX_GROUPS
-            ? values
-            : undefined
-        return {
-          field,
-          values: listed ? [...listed].sort(compareGroupKeys) : [],
-          missing,
-          overflow: listed === undefined,
-        }
-      })
-  )
+  return fields
+    // the dialog offers strand as its own choice
+    .filter(({ field }) => field !== 'strand')
+    .sort((a, b) => compareGroupKeys(a.field, b.field))
+    .map(({ field, carried, values }) => {
+      const missing = carried < n
+      const listed =
+        values && values.length + (missing ? 1 : 0) <= MAX_GROUPS
+          ? values
+          : undefined
+      return {
+        field,
+        values: listed ? [...listed].sort(compareGroupKeys) : [],
+        missing,
+        overflow: listed === undefined,
+      }
+    })
 }
 
 /**

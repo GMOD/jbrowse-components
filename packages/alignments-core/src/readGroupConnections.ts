@@ -307,37 +307,35 @@ function hiddenSegments<E extends MinEntry>(
     }
   }
   const fetched = ordered.map(pieceOf)
-  return (
-    featurizeSAEntries([...candidates.values()], '', undefined, undefined)
-      .filter(sa => Number.isFinite(sa.start) && sa.end > sa.start)
-      // An entry naming a fetched record that was trimmed after alignment
-      // carries a clip of its own, but is no hidden piece.
-      .filter(sa => {
-        const entry = {
+  return featurizeSAEntries([...candidates.values()], '', undefined, undefined)
+    .filter(sa => Number.isFinite(sa.start) && sa.end > sa.start)
+    // An entry naming a fetched record that was trimmed after alignment
+    // carries a clip of its own, but is no hidden piece.
+    .filter(sa => {
+      const entry = {
+        start: sa.start,
+        end: sa.end,
+        strand: sa.strand,
+        clipAtStart: sa.mate.start,
+        alignedBases: sa.mate.end - sa.mate.start,
+      }
+      return !fetched.some(record => namesTrimmedPiece(entry, record))
+    })
+    .map(sa => {
+      const refName = canonicalRefName(adapterRefName(sa.refName))
+      return {
+        clip: sa.clipLengthAtStartOfRead,
+        segment: {
+          refName,
           start: sa.start,
           end: sa.end,
-          strand: sa.strand,
-          clipAtStart: sa.mate.start,
-          alignedBases: sa.mate.end - sa.mate.start,
-        }
-        return !fetched.some(record => namesTrimmedPiece(entry, record))
-      })
-      .map(sa => {
-        const refName = canonicalRefName(adapterRefName(sa.refName))
-        return {
-          clip: sa.clipLengthAtStartOfRead,
-          segment: {
-            refName,
-            start: sa.start,
-            end: sa.end,
-            loc: formatLocationRange(refName, sa.start, sa.end),
-          },
-        }
-      })
-      // Read order, so the loci a junction reports read the way the molecule does
-      // rather than the way the tags happened to list them.
-      .sort((a, b) => a.clip - b.clip)
-  )
+          loc: formatLocationRange(refName, sa.start, sa.end),
+        },
+      }
+    })
+    // Read order, so the loci a junction reports read the way the molecule does
+    // rather than the way the tags happened to list them.
+    .sort((a, b) => a.clip - b.clip)
 }
 
 // Order one read's segments along the read (5'→3', by clip-at-start-of-read,

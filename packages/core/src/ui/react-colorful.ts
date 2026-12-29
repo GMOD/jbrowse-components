@@ -99,11 +99,13 @@ const i = (e, r = 0, t = 1) => (e > t ? t : e < r ? r : e),
             const r = e.which || e.keyCode
             r < 37 ||
               r > 40 ||
-              (e.preventDefault(),
-              p({
-                left: 39 === r ? 0.05 : 37 === r ? -0.05 : 0,
-                top: 40 === r ? 0.05 : 38 === r ? -0.05 : 0,
-              }))
+              (
+                e.preventDefault(),
+                p({
+                  left: 39 === r ? 0.05 : 37 === r ? -0.05 : 0,
+                  top: 40 === r ? 0.05 : 38 === r ? -0.05 : 0,
+                })
+              )
           },
           t,
         ]

@@ -101,27 +101,25 @@ function fingerprint() {
       return f
     }
   }
-  return (
-    createHash('sha1')
-      // This file, for the same reason babel-jest hashes its own: the key
-      // function IS part of what the entry means, so editing it — dropping a
-      // field from the hash, say — has to invalidate what the old one wrote
-      // rather than let a stale entry answer to a key it no longer earns.
-      .update(readFileSync(__filename))
-      .update('\0')
-      .update(read('babel.config.cjs'))
-      .update('\0')
-      .update(read('config/jest/muiPathImports.cjs'))
-      .update('\0')
-      .update(compilerPackages(root))
-      .update('\0')
-      .update(process.env.NO_RC ?? '')
-      .update('\0')
-      .update(process.env.BABEL_ENV ?? process.env.NODE_ENV ?? '')
-      .update('\0')
-      .update(process.version)
-      .digest('hex')
-  )
+  return createHash('sha1')
+    // This file, for the same reason babel-jest hashes its own: the key
+    // function IS part of what the entry means, so editing it — dropping a
+    // field from the hash, say — has to invalidate what the old one wrote
+    // rather than let a stale entry answer to a key it no longer earns.
+    .update(readFileSync(__filename))
+    .update('\0')
+    .update(read('babel.config.cjs'))
+    .update('\0')
+    .update(read('config/jest/muiPathImports.cjs'))
+    .update('\0')
+    .update(compilerPackages(root))
+    .update('\0')
+    .update(process.env.NO_RC ?? '')
+    .update('\0')
+    .update(process.env.BABEL_ENV ?? process.env.NODE_ENV ?? '')
+    .update('\0')
+    .update(process.version)
+    .digest('hex')
 }
 
 const CONFIG_KEY = fingerprint()

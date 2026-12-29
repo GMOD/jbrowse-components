@@ -25,12 +25,10 @@ function catalogExamples() {
     /<!-- BEGIN GENERATED JEXL_CATALOG -->([\s\S]*?)<!-- END GENERATED JEXL_CATALOG -->/.exec(
       doc,
     )![1]!
-  return (
-    [...catalog.matchAll(/^jexl: (.*?)(?: \/\/ .*)?$/gm)]
-      .map(match => match[1]!)
-      // registered by the sv-inspector plugin, which this one doesn't load
-      .filter(example => !example.startsWith('defaultOnChordClick'))
-  )
+  return [...catalog.matchAll(/^jexl: (.*?)(?: \/\/ .*)?$/gm)]
+    .map(match => match[1]!)
+    // registered by the sv-inspector plugin, which this one doesn't load
+    .filter(example => !example.startsWith('defaultOnChordClick'))
 }
 
 test('the catalog lists the functions', () => {

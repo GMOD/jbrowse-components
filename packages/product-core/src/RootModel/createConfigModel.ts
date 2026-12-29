@@ -45,58 +45,56 @@ export function createConfigModel(
   pluginManager: PluginManager,
   assemblyConfigSchemasType: BaseAssemblyConfigSchema,
 ) {
-  return (
-    types
-      .model('Configuration', {
-        configuration: rootConfigurationSchema(),
-        /**
-         * One genome in the ordinary case, several where the view draws them
-         * together — a circular view's synteny ribbons need both ends of an
-         * alignment on the circle. The order is the order a view lays them out
-         * in.
-         */
-        assemblies: types.array(assemblyConfigSchemasType),
-        tracks: types.frozen([] as Record<string, unknown>[]),
-        internetAccounts: types.array(
-          pluginManager.pluggableConfigSchemaType('internet account'),
-        ),
-        connections: types.array(
-          pluginManager.pluggableConfigSchemaType('connection'),
-        ),
-        aggregateTextSearchAdapters: types.array(
-          pluginManager.pluggableConfigSchemaType('text search adapter'),
-        ),
-        plugins: types.frozen(),
-      })
-      // The first assembly is what every loose `{ trackId, uri }` track is on,
-      // so a snapshot need not repeat its name per track.
-      .preProcessSnapshot((snap: Record<string, unknown> | undefined) =>
-        snap
-          ? {
-              ...dropRetiredAccounts(snap, pluginManager),
-              ...expandLooseCatalog(
-                snap,
-                pluginManager,
-                (snap.assemblies as { name?: string }[] | undefined)?.[0]?.name,
-              ),
-            }
-          : snap,
-      )
-      .views(self => ({
-        get assemblyNames(): string[] {
-          return self.assemblies.map(a => readConfObject(a, 'name'))
-        },
-        get rpcManager() {
-          return getParent<ConfigModelParent>(self).rpcManager
-        },
-      }))
-      .actions(self => ({
-        updateTrackConf(trackConf: { trackId: string }) {
-          self.tracks = self.tracks.map(t =>
-            t.trackId === trackConf.trackId ? { ...trackConf } : t,
-          )
-        },
-      }))
-      .actions(connectionConfActions)
-  )
+  return types
+    .model('Configuration', {
+      configuration: rootConfigurationSchema(),
+      /**
+       * One genome in the ordinary case, several where the view draws them
+       * together — a circular view's synteny ribbons need both ends of an
+       * alignment on the circle. The order is the order a view lays them out
+       * in.
+       */
+      assemblies: types.array(assemblyConfigSchemasType),
+      tracks: types.frozen([] as Record<string, unknown>[]),
+      internetAccounts: types.array(
+        pluginManager.pluggableConfigSchemaType('internet account'),
+      ),
+      connections: types.array(
+        pluginManager.pluggableConfigSchemaType('connection'),
+      ),
+      aggregateTextSearchAdapters: types.array(
+        pluginManager.pluggableConfigSchemaType('text search adapter'),
+      ),
+      plugins: types.frozen(),
+    })
+    // The first assembly is what every loose `{ trackId, uri }` track is on,
+    // so a snapshot need not repeat its name per track.
+    .preProcessSnapshot((snap: Record<string, unknown> | undefined) =>
+      snap
+        ? {
+            ...dropRetiredAccounts(snap, pluginManager),
+            ...expandLooseCatalog(
+              snap,
+              pluginManager,
+              (snap.assemblies as { name?: string }[] | undefined)?.[0]?.name,
+            ),
+          }
+        : snap,
+    )
+    .views(self => ({
+      get assemblyNames(): string[] {
+        return self.assemblies.map(a => readConfObject(a, 'name'))
+      },
+      get rpcManager() {
+        return getParent<ConfigModelParent>(self).rpcManager
+      },
+    }))
+    .actions(self => ({
+      updateTrackConf(trackConf: { trackId: string }) {
+        self.tracks = self.tracks.map(t =>
+          t.trackId === trackConf.trackId ? { ...trackConf } : t,
+        )
+      },
+    }))
+    .actions(connectionConfActions)
 }

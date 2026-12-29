@@ -164,364 +164,359 @@ export default function rootModelFactory({
   })
   const jbrowseModelType = JBrowseDesktop(pluginManager, assemblyConfigSchema)
   const JobsManager = jobsModelFactory()
-  return (
-    types
-      .compose(
-        'JBrowseDesktopRootModel',
-        BaseRootModelFactory({
-          pluginManager,
-          jbrowseModelType,
-          sessionModelType,
-          rpcManagerOptions: {
-            makeWorkerInstance,
-            defaultDriverName: 'WebWorkerRpcDriver',
-          },
-        }),
-        InternetAccountsRootModelMixin(pluginManager),
-        HistoryManagementMixin(),
-        RootAppMenuMixin(),
-        PluginsUpdatedMixin(),
-      )
-      .props({
-        /**
-         * #property
-         */
-        jobsManager: types.optional(JobsManager, {}),
-      })
-      .volatile(() => ({
-        version: packageJSON.version,
-        adminMode: true,
-        openNewSessionCallback: async (_path: string) => {
-          console.error('openNewSessionCallback unimplemented')
+  return types
+    .compose(
+      'JBrowseDesktopRootModel',
+      BaseRootModelFactory({
+        pluginManager,
+        jbrowseModelType,
+        sessionModelType,
+        rpcManagerOptions: {
+          makeWorkerInstance,
+          defaultDriverName: 'WebWorkerRpcDriver',
         },
-        openLinkCallback: async (_link: string) => {
-          console.error('openLinkCallback unimplemented')
-        },
-        returnToStartScreenCallback: () => {
-          console.error('returnToStartScreenCallback unimplemented')
-        },
-      }))
-      .actions(self => ({
-        /**
-         * #action
-         */
-        setOpenNewSessionCallback(cb: (arg: string) => Promise<void>) {
-          self.openNewSessionCallback = cb
-        },
-        /**
-         * #action
-         * Wired by the Loader to open a JBrowse Web link as a new session (the
-         * Loader owns plugin-manager lifecycle, as with openNewSessionCallback).
-         */
-        setOpenLinkCallback(cb: (arg: string) => Promise<void>) {
-          self.openLinkCallback = cb
-        },
-        /**
-         * #action
-         * Wired by the Loader to tear down this plugin manager and show the
-         * start screen (the Loader owns plugin-manager lifecycle).
-         */
-        setReturnToStartScreenCallback(cb: () => void) {
-          self.returnToStartScreenCallback = cb
-        },
-        /**
-         * #action
-         */
-        async saveSession(
-          val: SessionSnap,
-          sessionPath: string = self.sessionPath,
-        ) {
-          if (sessionPath) {
-            await invokeIpc(
-              'saveSession',
-              sessionPath,
-              val,
-              summarizeSession(val.defaultSession),
-            )
-          }
-        },
-        /**
-         * #action
-         * Replace a track's base config: its sessionTracks entry when the
-         * session owns the track, otherwise its jbrowse.tracks entry.
-         */
-        updateTrackBase(trackConf: {
-          trackId: string
-          [key: string]: unknown
-        }) {
-          const session: SessionWithSessionTracks | undefined = self.session
-          const entry = session?.sessionTracks.find(
-            t => t.trackId === trackConf.trackId,
+      }),
+      InternetAccountsRootModelMixin(pluginManager),
+      HistoryManagementMixin(),
+      RootAppMenuMixin(),
+      PluginsUpdatedMixin(),
+    )
+    .props({
+      /**
+       * #property
+       */
+      jobsManager: types.optional(JobsManager, {}),
+    })
+    .volatile(() => ({
+      version: packageJSON.version,
+      adminMode: true,
+      openNewSessionCallback: async (_path: string) => {
+        console.error('openNewSessionCallback unimplemented')
+      },
+      openLinkCallback: async (_link: string) => {
+        console.error('openLinkCallback unimplemented')
+      },
+      returnToStartScreenCallback: () => {
+        console.error('returnToStartScreenCallback unimplemented')
+      },
+    }))
+    .actions(self => ({
+      /**
+       * #action
+       */
+      setOpenNewSessionCallback(cb: (arg: string) => Promise<void>) {
+        self.openNewSessionCallback = cb
+      },
+      /**
+       * #action
+       * Wired by the Loader to open a JBrowse Web link as a new session (the
+       * Loader owns plugin-manager lifecycle, as with openNewSessionCallback).
+       */
+      setOpenLinkCallback(cb: (arg: string) => Promise<void>) {
+        self.openLinkCallback = cb
+      },
+      /**
+       * #action
+       * Wired by the Loader to tear down this plugin manager and show the
+       * start screen (the Loader owns plugin-manager lifecycle).
+       */
+      setReturnToStartScreenCallback(cb: () => void) {
+        self.returnToStartScreenCallback = cb
+      },
+      /**
+       * #action
+       */
+      async saveSession(
+        val: SessionSnap,
+        sessionPath: string = self.sessionPath,
+      ) {
+        if (sessionPath) {
+          await invokeIpc(
+            'saveSession',
+            sessionPath,
+            val,
+            summarizeSession(val.defaultSession),
           )
-          if (entry) {
-            applySnapshot(entry, trackConf)
-          } else {
-            self.jbrowse.updateTrackConf(trackConf)
+        }
+      },
+      /**
+       * #action
+       * Replace a track's base config: its sessionTracks entry when the
+       * session owns the track, otherwise its jbrowse.tracks entry.
+       */
+      updateTrackBase(trackConf: { trackId: string; [key: string]: unknown }) {
+        const session: SessionWithSessionTracks | undefined = self.session
+        const entry = session?.sessionTracks.find(
+          t => t.trackId === trackConf.trackId,
+        )
+        if (entry) {
+          applySnapshot(entry, trackConf)
+        } else {
+          self.jbrowse.updateTrackConf(trackConf)
+        }
+      },
+    }))
+    // separate actions block so saveSession (defined above) is visible on
+    // `self` with its real type, rather than casting self to the composed model
+    .actions(self => {
+      // openNewSessionCallback reloads from sessionPath; with no path there
+      // is nothing to reload from (loadSession('') would throw)
+      async function reloadPlugins() {
+        const { session, sessionPath } = self
+        if (sessionPath) {
+          try {
+            if (session) {
+              await self.saveSession(getFinalSaveSession(self))
+            }
+            await self.openNewSessionCallback(sessionPath)
+          } catch (e) {
+            reportError(session, e)
           }
-        },
-      }))
-      // separate actions block so saveSession (defined above) is visible on
-      // `self` with its real type, rather than casting self to the composed model
-      .actions(self => {
-        // openNewSessionCallback reloads from sessionPath; with no path there
-        // is nothing to reload from (loadSession('') would throw)
-        async function reloadPlugins() {
-          const { session, sessionPath } = self
-          if (sessionPath) {
+        }
+      }
+      return {
+        /**
+         * #action
+         * Persist the session, then rebuild the plugin manager from disk so the
+         * changed plugin set takes effect. Run by `onPluginsUpdated`, which
+         * reports a failure on the session it leaves open
+         */
+        reloadPlugins,
+        /**
+         * #action
+         * Save now rather than waiting out the autosave's 1s throttle. Every
+         * path that tears the session down has to call this first. Resolves to
+         * whether the session was saved, having reported a failure.
+         */
+        async flushSession() {
+          // capture the session up front so a save failure reports to the same
+          // session even if it changed during the awaited save
+          const { session } = self
+          if (session) {
             try {
-              if (session) {
-                await self.saveSession(getFinalSaveSession(self))
-              }
-              await self.openNewSessionCallback(sessionPath)
+              await self.saveSession(getFinalSaveSession(self))
             } catch (e) {
               reportError(session, e)
+              return false
             }
           }
-        }
-        return {
-          /**
-           * #action
-           * Persist the session, then rebuild the plugin manager from disk so the
-           * changed plugin set takes effect. Run by `onPluginsUpdated`, which
-           * reports a failure on the session it leaves open
-           */
-          reloadPlugins,
-          /**
-           * #action
-           * Save now rather than waiting out the autosave's 1s throttle. Every
-           * path that tears the session down has to call this first. Resolves to
-           * whether the session was saved, having reported a failure.
-           */
-          async flushSession() {
-            // capture the session up front so a save failure reports to the same
-            // session even if it changed during the awaited save
-            const { session } = self
-            if (session) {
-              try {
-                await self.saveSession(getFinalSaveSession(self))
-              } catch (e) {
-                reportError(session, e)
-                return false
-              }
-            }
-            return true
-          },
-          afterCreate() {
-            const autosaveReporter = createAutosaveReporter()
-            self.addDetachDisposer(
-              autorun(
-                async () => {
-                  // NOT `await this.flushSession()`, tempting as the reuse is: an
-                  // MST action runs untracked, so the snapshot reads would happen
-                  // where this autorun cannot see them and it would fire exactly
-                  // once, silently ending autosave. The reads have to stay here,
-                  // and getSaveSession has to be evaluated before saveSession (an
-                  // action) is entered.
-                  const { session } = self
-                  if (session) {
-                    const snap = getSaveSession(self)
-                    try {
-                      await self.saveSession(snap)
-                      if (isAlive(session)) {
-                        autosaveReporter.saved(session)
-                      }
-                    } catch (e) {
-                      console.error(e)
-                      if (isAlive(session)) {
-                        autosaveReporter.failed(session, e)
-                      }
+          return true
+        },
+        afterCreate() {
+          const autosaveReporter = createAutosaveReporter()
+          self.addDetachDisposer(
+            autorun(
+              async () => {
+                // NOT `await this.flushSession()`, tempting as the reuse is: an
+                // MST action runs untracked, so the snapshot reads would happen
+                // where this autorun cannot see them and it would fire exactly
+                // once, silently ending autosave. The reads have to stay here,
+                // and getSaveSession has to be evaluated before saveSession (an
+                // action) is entered.
+                const { session } = self
+                if (session) {
+                  const snap = getSaveSession(self)
+                  try {
+                    await self.saveSession(snap)
+                    if (isAlive(session)) {
+                      autosaveReporter.saved(session)
+                    }
+                  } catch (e) {
+                    console.error(e)
+                    if (isAlive(session)) {
+                      autosaveReporter.failed(session, e)
                     }
                   }
-                },
-                { delay: 1000 },
-              ),
-            )
-            addDisposer(
-              self,
-              onPluginsUpdated(self, () => {
-                void reloadPlugins()
-              }),
-            )
-          },
-        }
-      })
-      .actions(self => ({
-        /**
-         * #action
-         * Opens the genome dialog, with `initialFiles` already staged in it
-         * when given (a drop on the session).
-         */
-        openGenomeDialog(initialFiles?: FileLocation[]) {
-          const session = self.session
-          queueSessionDialog(session, (_session, done) => [
-            OpenSequenceDialog,
-            {
-              // every name and alias addAssemblyConfs refuses, so the dialog
-              // says so before it indexes the FASTA
-              existingAssemblyNames: session?.takenAssemblyNames ?? [],
-              initialFiles,
-              // deliberately unguarded: a throw here leaves the dialog open
-              // showing the reason, with the staged genomes still in it.
-              // Catching would report the failure to a snackbar and close over
-              // work that has nowhere left to go.
-              onClose: async (confs?: AssemblyConf[]) => {
-                if (confs && session) {
-                  addAssemblyConfs(session, self.jbrowse, confs)
                 }
-                done()
               },
-            },
-          ])
-        },
-      }))
-      .views(self => ({
-        /**
-         * #method
-         */
-        menus() {
-          return processMutableMenuActions(
-            [
-              {
-                label: 'File',
-                menuItems: () => [
-                  {
-                    label: 'Open genome...',
-                    icon: DNA,
-                    onClick: () => {
-                      self.openGenomeDialog()
-                    },
-                  },
-                  openTrackMenuItem(),
-                  {
-                    type: 'divider',
-                  },
-                  {
-                    label: 'Session',
-                    icon: DescriptionIcon,
-                    subMenu: [
-                      // the swap flushes when it installs the replacement,
-                      // covering edits made during the load (useSessionSwap)
-                      openConfigFileMenuItem(
-                        path => self.openNewSessionCallback(path),
-                        e => {
-                          reportError(self.session, e)
-                        },
-                      ),
-                      // the dialog reports its own errors inline
-                      openLinkMenuItem(() => {
-                        queueSessionDialog(
-                          self.session,
-                          (_session, handleClose) => [
-                            OpenLinkDialog,
-                            {
-                              onSubmit: async (link: string) => {
-                                await self.openLinkCallback(link)
-                              },
-                              onClose: handleClose,
-                            },
-                          ],
-                        )
-                      }),
-                      {
-                        label: 'Save session as...',
-                        icon: SaveAsIcon,
-                        onClick: async () => {
-                          try {
-                            const filePath = await invokeIpc(
-                              'promptSessionSaveAs',
-                            )
-                            if (filePath) {
-                              // switched only once the file exists, or every
-                              // later autosave fails against the new path; then
-                              // saved again, since edits made while it was
-                              // written autosaved to the old one
-                              await self.saveSession(
-                                getFinalSaveSession(self),
-                                filePath,
-                              )
-                              self.setSessionPath(filePath)
-                              await self.saveSession(getFinalSaveSession(self))
-                            }
-                          } catch (e) {
-                            reportError(self.session, e)
-                          }
-                        },
-                      },
-                      {
-                        label: 'Export session to web...',
-                        icon: PublicIcon,
-                        onClick: () => {
-                          queueSessionDialog(self.session, (session, done) => [
-                            ExportToWebDialog,
-                            {
-                              snapshot: getFinalSaveSession(self),
-                              session,
-                              assemblyForm: hydratedAssemblyForm(
-                                pluginManager,
-                                assemblyConfigSchema,
-                              ),
-                              handleClose: () => {
-                                done()
-                              },
-                            },
-                          ])
-                        },
-                      },
-                    ],
-                  },
-                  openConnectionMenuItem(),
-                  {
-                    type: 'divider',
-                  },
-                  {
-                    label: 'Return to start screen',
-                    icon: AppsIcon,
-                    onClick: async () => {
-                      // the Loader tears down this plugin manager, workers
-                      // and autosave included
-                      if (await self.flushSession()) {
-                        self.returnToStartScreenCallback()
-                      }
-                    },
-                  },
-                  exitMenuItem(e => {
-                    reportError(self.session, e)
-                  }),
-                ],
-              },
-              {
-                label: 'Add',
-                menuItems: () => [],
-              },
-              {
-                label: 'Tools',
-                menuItems: () => [
-                  undoMenuItem(self.history),
-                  redoMenuItem(self.history),
-                  { type: 'divider' },
-                  pluginStoreMenuItem(),
-                  assemblyManagerMenuItem(() => {
-                    self.openGenomeDialog()
-                  }),
-                  preferencesMenuItem(pluginManager),
-                ],
-              },
-              {
-                label: 'Help',
-                menuItems: () => [
-                  aboutMenuItem(),
-                  helpMenuItem(),
-                  ...desktopHelpMenuItems(e => {
-                    reportError(self.session, e)
-                  }),
-                ],
-              },
-            ],
-            self.mutableMenuActions,
+              { delay: 1000 },
+            ),
+          )
+          addDisposer(
+            self,
+            onPluginsUpdated(self, () => {
+              void reloadPlugins()
+            }),
           )
         },
-      }))
-  )
+      }
+    })
+    .actions(self => ({
+      /**
+       * #action
+       * Opens the genome dialog, with `initialFiles` already staged in it
+       * when given (a drop on the session).
+       */
+      openGenomeDialog(initialFiles?: FileLocation[]) {
+        const session = self.session
+        queueSessionDialog(session, (_session, done) => [
+          OpenSequenceDialog,
+          {
+            // every name and alias addAssemblyConfs refuses, so the dialog
+            // says so before it indexes the FASTA
+            existingAssemblyNames: session?.takenAssemblyNames ?? [],
+            initialFiles,
+            // deliberately unguarded: a throw here leaves the dialog open
+            // showing the reason, with the staged genomes still in it.
+            // Catching would report the failure to a snackbar and close over
+            // work that has nowhere left to go.
+            onClose: async (confs?: AssemblyConf[]) => {
+              if (confs && session) {
+                addAssemblyConfs(session, self.jbrowse, confs)
+              }
+              done()
+            },
+          },
+        ])
+      },
+    }))
+    .views(self => ({
+      /**
+       * #method
+       */
+      menus() {
+        return processMutableMenuActions(
+          [
+            {
+              label: 'File',
+              menuItems: () => [
+                {
+                  label: 'Open genome...',
+                  icon: DNA,
+                  onClick: () => {
+                    self.openGenomeDialog()
+                  },
+                },
+                openTrackMenuItem(),
+                {
+                  type: 'divider',
+                },
+                {
+                  label: 'Session',
+                  icon: DescriptionIcon,
+                  subMenu: [
+                    // the swap flushes when it installs the replacement,
+                    // covering edits made during the load (useSessionSwap)
+                    openConfigFileMenuItem(
+                      path => self.openNewSessionCallback(path),
+                      e => {
+                        reportError(self.session, e)
+                      },
+                    ),
+                    // the dialog reports its own errors inline
+                    openLinkMenuItem(() => {
+                      queueSessionDialog(
+                        self.session,
+                        (_session, handleClose) => [
+                          OpenLinkDialog,
+                          {
+                            onSubmit: async (link: string) => {
+                              await self.openLinkCallback(link)
+                            },
+                            onClose: handleClose,
+                          },
+                        ],
+                      )
+                    }),
+                    {
+                      label: 'Save session as...',
+                      icon: SaveAsIcon,
+                      onClick: async () => {
+                        try {
+                          const filePath = await invokeIpc(
+                            'promptSessionSaveAs',
+                          )
+                          if (filePath) {
+                            // switched only once the file exists, or every
+                            // later autosave fails against the new path; then
+                            // saved again, since edits made while it was
+                            // written autosaved to the old one
+                            await self.saveSession(
+                              getFinalSaveSession(self),
+                              filePath,
+                            )
+                            self.setSessionPath(filePath)
+                            await self.saveSession(getFinalSaveSession(self))
+                          }
+                        } catch (e) {
+                          reportError(self.session, e)
+                        }
+                      },
+                    },
+                    {
+                      label: 'Export session to web...',
+                      icon: PublicIcon,
+                      onClick: () => {
+                        queueSessionDialog(self.session, (session, done) => [
+                          ExportToWebDialog,
+                          {
+                            snapshot: getFinalSaveSession(self),
+                            session,
+                            assemblyForm: hydratedAssemblyForm(
+                              pluginManager,
+                              assemblyConfigSchema,
+                            ),
+                            handleClose: () => {
+                              done()
+                            },
+                          },
+                        ])
+                      },
+                    },
+                  ],
+                },
+                openConnectionMenuItem(),
+                {
+                  type: 'divider',
+                },
+                {
+                  label: 'Return to start screen',
+                  icon: AppsIcon,
+                  onClick: async () => {
+                    // the Loader tears down this plugin manager, workers
+                    // and autosave included
+                    if (await self.flushSession()) {
+                      self.returnToStartScreenCallback()
+                    }
+                  },
+                },
+                exitMenuItem(e => {
+                  reportError(self.session, e)
+                }),
+              ],
+            },
+            {
+              label: 'Add',
+              menuItems: () => [],
+            },
+            {
+              label: 'Tools',
+              menuItems: () => [
+                undoMenuItem(self.history),
+                redoMenuItem(self.history),
+                { type: 'divider' },
+                pluginStoreMenuItem(),
+                assemblyManagerMenuItem(() => {
+                  self.openGenomeDialog()
+                }),
+                preferencesMenuItem(pluginManager),
+              ],
+            },
+            {
+              label: 'Help',
+              menuItems: () => [
+                aboutMenuItem(),
+                helpMenuItem(),
+                ...desktopHelpMenuItems(e => {
+                  reportError(self.session, e)
+                }),
+              ],
+            },
+          ],
+          self.mutableMenuActions,
+        )
+      },
+    }))
 }
 
 export type DesktopRootModelType = ReturnType<typeof rootModelFactory>
