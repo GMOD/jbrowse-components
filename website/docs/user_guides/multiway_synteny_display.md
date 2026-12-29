@@ -212,8 +212,10 @@ What you need, as in the videos below:
 
 Load the table and its BED files as
 [one synteny track](/docs/config_guides/synteny_track#from-an-ortholog-table),
-then [open the display](#opening-the-display). Whole-genome alignments (PAF or
-PIF) [work too](/docs/config_guides/synteny_track#three-or-more-genomes).
+then [open the display](#opening-the-display). If someone else runs your
+JBrowse, they may have added the track already, so look in the track selector
+first. Whole-genome alignments (PAF or PIF)
+[work too](/docs/config_guides/synteny_track#three-or-more-genomes).
 
 <Video src="/media/synteny/multiway_launch_stack.mp4" caption="Five grasses in the multi-way display, opened as a linear synteny view from the track menu." />
 
