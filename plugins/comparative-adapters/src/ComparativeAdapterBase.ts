@@ -1,9 +1,8 @@
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { createStatusFanOut } from '@jbrowse/core/util'
+import { clipFeatureToRegion } from '@jbrowse/synteny-core'
 import { from } from 'rxjs'
 import { map, mergeMap, toArray } from 'rxjs/operators'
-
-import { clipFeatureToRegion } from './clipFeatureToRegion.ts'
 
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { Feature } from '@jbrowse/core/util'

@@ -1,11 +1,11 @@
 import { CIGAR_INDEL_MASK } from '@jbrowse/cigar-utils'
+
+import SyntenyFeature from './SyntenyFeature.ts'
 import {
   clipSyntenyFeature,
-  getAlignmentOps,
   splitSyntenyFeatureAtGaps,
-} from '@jbrowse/synteny-core'
-
-import SyntenyFeature from './SyntenyFeature/index.ts'
+} from './clipSyntenyFeature.ts'
+import { getAlignmentOps } from './featureAlignmentOps.ts'
 
 import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
 
@@ -166,7 +166,7 @@ function clippedFeature(
   const data: SimpleFeatureSerialized = {
     ...source,
     uniqueId: `${feature.id()}${suffix}`,
-    recordId: feature.id(),
+    recordId: source.recordId ?? feature.id(),
     recordBp: feature.get('end') - feature.get('start'),
     clipWindow: `${window.start}-${window.end}`,
     ...(feature.get('start') < window.start || feature.get('end') > window.end
@@ -206,7 +206,7 @@ function clippedFeature(
  * numbered by their place in the record, and `syntenyId` carries the same
  * suffix, so each run is its own group to a display grouping on it — one
  * placement per run rather than one ribbon across the gap. Every piece names
- * its record's id in `recordId`, so a gap between two pieces of one record
+ * its record's id in `recordId`, or the one the record states, so a gap between two pieces of one record
  * reads as the deletion the alignment states, and the record's uncut bp in
  * `recordBp`, which a `length` filter tests. `clipWindow` names the window it
  * was cut in, since a gap between two windows is no part of the record, and
@@ -216,7 +216,8 @@ function clippedFeature(
  * extent the deleted stretch, its mate's the lane bp across it. A feature with
  * no `mate` is not a pairwise record and passes through whole, as does an array
  * record (type 'array'), which pairs no copy of its repeat with the anchor, so
- * no base of one side stands for a base of the other to cut at.
+ * no base of one side stands for a base of the other to cut at, and a record
+ * an adapter already marked `spansWindow`.
  */
 export function clipFeatureToRegion(
   feature: Feature,
@@ -225,7 +226,11 @@ export function clipFeatureToRegion(
   keepAlignment = false,
 ): Feature[] {
   const mate = mateOf(feature)
-  if (mate === undefined || feature.get('type') === 'array') {
+  if (
+    mate === undefined ||
+    feature.get('spansWindow') ||
+    feature.get('type') === 'array'
+  ) {
     return [feature]
   } else {
     return clipIntervals(

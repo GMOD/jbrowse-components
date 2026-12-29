@@ -458,6 +458,8 @@ export type {
   SyntenyImportFormOption,
   SyntenyImportFormOptionProps,
 } from './SelectorTypes.ts'
+export { default as SyntenyFeature } from './SyntenyFeature.ts'
+export { clipFeatureToRegion } from './clipFeatureToRegion.ts'
 export { getMate, getRecordName } from './syntenyMate.ts'
 export type { SyntenyMate } from './syntenyMate.ts'
 export { DEFAULT_MIN_ALIGNMENT_LENGTH } from './minLengthRange.ts'

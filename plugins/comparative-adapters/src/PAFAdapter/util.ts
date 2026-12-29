@@ -1,8 +1,8 @@
 import { orientAlignment, pafIdentity } from '@jbrowse/cigar-utils'
 import { fetchAndMaybeUnzip, updateStatus } from '@jbrowse/core/util'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
+import { SyntenyFeature } from '@jbrowse/synteny-core'
 
-import SyntenyFeature from '../SyntenyFeature/index.ts'
 import {
   collectLines,
   copyPafTags,

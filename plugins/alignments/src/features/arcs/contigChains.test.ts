@@ -16,7 +16,7 @@ import type { Feature, Region } from '@jbrowse/core/util'
 // An assembly contig's PAF blocks, as `LGVSyntenyDisplay` feeds them to the
 // arc path: one name, one block per reference interval, and the block's
 // offset along the contig as its read-order key.
-// `plugins/comparative-adapters/src/SyntenyFeature/contigChain.test.ts` pins
+// `plugins/comparative-adapters/src/PAFAdapter/contigChain.test.ts` pins
 // the `SyntenyFeature` side of this contract.
 class ContigBlock extends SimpleFeature implements MismatchFeature {
   forEachMismatch() {}

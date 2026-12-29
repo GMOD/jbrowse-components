@@ -1,4 +1,4 @@
-import { makeSyntenyFeature } from '../PAFAdapter/util.ts'
+import { makeSyntenyFeature } from './util.ts'
 
 // A contig's blocks chain in the alignments display by two fields a BAM read
 // carries and a PAF line has to supply: the QNAME the blocks share, and each

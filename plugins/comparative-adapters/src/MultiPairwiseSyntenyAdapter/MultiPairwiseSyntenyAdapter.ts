@@ -6,13 +6,16 @@ import {
 import { createStatusFanOut } from '@jbrowse/core/util'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
-import { declaredLanes, readLodTierInfo } from '@jbrowse/synteny-core'
+import {
+  SyntenyFeature,
+  declaredLanes,
+  readLodTierInfo,
+} from '@jbrowse/synteny-core'
 import { defer, forkJoin } from 'rxjs'
 import { map, mergeMap, toArray } from 'rxjs/operators'
 
 import { ComparativeAdapterBase } from '../ComparativeAdapterBase.ts'
 import { AssemblyNotInAdapterError } from '../PairwiseAdapterBase.ts'
-import SyntenyFeature from '../SyntenyFeature/index.ts'
 
 import type { MultiPairwiseSyntenyAdapterConfig } from './configSchema.ts'
 import type { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'

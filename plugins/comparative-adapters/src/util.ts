@@ -8,8 +8,8 @@ import {
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
 import { parseLineByLine } from '@jbrowse/core/util/parseLineByLine'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
+import { SyntenyFeature } from '@jbrowse/synteny-core'
 
-import SyntenyFeature from './SyntenyFeature/index.ts'
 import { panSNMatchesPrefix, panSNPrefixes } from './pansn.ts'
 
 import type { BareFeature } from './mcscanUtil.ts'

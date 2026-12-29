@@ -34,7 +34,7 @@ export default class SyntenyFeature extends SimpleFeature {
   }
 
   // the name the source gave the row, which `get('name')` answers with the
-  // contig for the alignments pipeline's read name; see synteny-core's
+  // contig for the alignments pipeline's read name; see
   // `getRecordName`
   recordName() {
     return super.get('name')

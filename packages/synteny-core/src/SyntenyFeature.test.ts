@@ -1,8 +1,8 @@
 import { DELETION_TYPE, INSERTION_TYPE } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
-import { getRecordName } from '@jbrowse/synteny-core'
 
-import SyntenyFeature from './index.ts'
+import SyntenyFeature from './SyntenyFeature.ts'
+import { getRecordName } from './syntenyMate.ts'
 
 function collect(
   data: Record<string, unknown>,

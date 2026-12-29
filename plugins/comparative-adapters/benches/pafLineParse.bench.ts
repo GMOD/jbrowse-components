@@ -88,8 +88,8 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 
 import { csToCigar, pafIdentity } from '@jbrowse/cigar-utils'
+import { SyntenyFeature } from '@jbrowse/synteny-core'
 
-import SyntenyFeature from '../src/SyntenyFeature/index.ts'
 import { makeIndexedSyntenyFeature, parsePifLine } from '../src/util.ts'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
