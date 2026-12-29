@@ -172,6 +172,8 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
         '    at g (https://unpkg.com/jbrowse-plugin-msaview/dist/a.js:3:4)',
         '    at h (https://private.org/secret.js:5:6)',
         '    at file:///home/jo/static/js/b.js:7:8',
+        '    at i (file:///C:/Users/Jo%20Smith/JBrowse/resources/app.asar/main.a0896616.js:9:10)',
+        '    at j (file:///home/jo/main.a0896616.js:11:12)',
       ].join('\n'),
     ),
   )
@@ -179,6 +181,8 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
     'static/js/main.6fea6e49.js:1:2',
     'jbrowse-plugin-msaview:3:4',
     'other script',
+    'other script',
+    'app.asar/main.a0896616.js:9:10',
     'other script',
   ])
 })

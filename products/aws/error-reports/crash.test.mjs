@@ -45,6 +45,15 @@ test('text a stranger posts is refused, and a free stack line dropped', () => {
   )
 })
 
+test('a Desktop script is kept without the folder it is installed in', () => {
+  const stack =
+    'app.asar/main.a0896616.js:1:2\n/home/jo/app.asar/main.a0896616.js:1:2'
+  assert.equal(
+    parseCrash(JSON.stringify({ ...crash, stack })).stack,
+    'app.asar/main.a0896616.js:1:2',
+  )
+})
+
 test('a signature ignores lower frames, not the top frame', () => {
   const at = stack => signature({ message: 'Error', stack })
   assert.equal(at('a:1:2\nx'), at('a:1:2\ny'))

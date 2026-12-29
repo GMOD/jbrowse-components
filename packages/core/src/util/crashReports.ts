@@ -111,11 +111,13 @@ function describe(text: string) {
 }
 
 // A position is sent only in a bundle of JBrowse's own, named with the build's
-// content hash, or in a plugin, whose name the usage report already carries
+// content hash, or in a plugin, whose name the usage report already carries.
+// Desktop's bundles sit at the root of its app.asar, and the folder it is
+// installed in is left out.
 function describeFrame(uri: string, line: number, column: number) {
   const script =
     // eslint-disable-next-line no-restricted-syntax -- JBrowse's own script bundles
-    /\/(static\/js\/[\w-]+\.[\da-f]{8}(?:\.chunk)?\.js)(?:$|[?#])/.exec(
+    /\/((?:static\/js|app\.asar)\/[\w-]+\.[\da-f]{8}(?:\.chunk)?\.js)(?:$|[?#])/.exec(
       uri,
     )?.[1] ?? /\bjbrowse-plugin-[\w-]+/.exec(uri)?.[0]
   return script ? `${script}:${line}:${column}` : 'other script'

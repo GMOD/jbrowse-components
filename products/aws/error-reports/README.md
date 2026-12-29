@@ -31,6 +31,10 @@ A stack names built files. To resolve one to source lines:
 node decode.mjs 5.0.0 < stack.txt
 ```
 
+A Desktop script is named `app.asar/...`. Its source map is inside the release's
+Mac download, the same on every platform, so the first such stack for a version
+fetches that 250 MB file and keeps the part it needs in the temp directory.
+
 `crash.test.mjs` tests the parsing and the digest.
 
 ## Deploy

@@ -8,7 +8,7 @@ const versionPattern =
 const messagePattern =
   /^[A-Z][A-Za-z]{1,40}(?: error)?(?:: [A-Za-z ]{1,60}\d{0,3})?$/
 const framePattern =
-  /^(?:(?:static\/js\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}):\d{1,9}:\d{1,9}|other script)$/
+  /^(?:(?:(?:static\/js|app\.asar)\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}):\d{1,9}:\d{1,9}|other script)$/
 const causePrefix = /^(?:Caused by|Aggregated error): /
 
 function clip(value, max) {
