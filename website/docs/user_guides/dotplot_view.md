@@ -44,6 +44,10 @@ the alignments fall along the diagonal. After you change the regions shown, sort
 them again with **Re-order chromosomes...** in the header's ⋮ menu, then
 **Start**.
 
+What you need: a dotplot of two genomes, from any
+[synteny file](/docs/config_guides/synteny_track). The video's is an MCScan
+`.anchors` file with a BED of gene positions per genome.
+
 <Video src="/media/synteny/dotplot_reorder.mp4" caption="Dotplot axes in index order, then re-sorted from the header's ⋮ menu." />
 
 ## Navigation and interaction

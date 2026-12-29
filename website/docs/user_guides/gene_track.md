@@ -84,6 +84,9 @@ Each section is colored too, with a key, unless the track already has a color.
   track brings the sections back.
 - **Pick from a list:** choose **Sections...** in the track menu.
 
+What you need: a gene track whose file has the field you group by. The video's
+is NCBI RefSeq's GFF3, which has `gene_biotype` on each gene.
+
 <Video src="/media/ui/gene_track_sections.mp4" caption="NCBI RefSeq genes grouped and colored by gene_biotype from Group by, then the protein_coding chip dragged to the top." />
 
 To open a track already grouped, set `facet` in its config to the name of a

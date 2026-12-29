@@ -31,6 +31,11 @@ alignment files, see
 As you pan or zoom, each lane follows the anchor, and refits to the new window
 when the view comes to rest.
 
+What you need: each genome as an assembly, and one file aligning the others to
+the anchor. The video's is a PIF, which `jbrowse make-pif` writes from a PAF. If
+someone else runs your JBrowse, look in the track selector first, since they may
+have added such a track.
+
 <Video src="/media/synteny/t2t_apes_multiway_pan.mp4" caption="Six T2T ape genomes under human chr17: the human window dragged and zoomed at trackpad speed, and each ape lane following it in its own coordinates." />
 
 ## Reading a lane header
@@ -207,10 +212,8 @@ What you need, as in the videos below:
 
 Load the table and its BED files as
 [one synteny track](/docs/config_guides/synteny_track#from-an-ortholog-table),
-then [open the display](#opening-the-display). If someone else runs your
-JBrowse, they may have added the track already, so look for it in the track
-selector. Whole-genome alignments (PAF or PIF)
-[work too](/docs/config_guides/synteny_track#three-or-more-genomes).
+then [open the display](#opening-the-display). Whole-genome alignments (PAF or
+PIF) [work too](/docs/config_guides/synteny_track#three-or-more-genomes).
 
 <Video src="/media/synteny/multiway_launch_stack.mp4" caption="Five grasses in the multi-way display, opened as a linear synteny view from the track menu." />
 

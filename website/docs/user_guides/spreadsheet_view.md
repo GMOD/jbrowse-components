@@ -43,6 +43,9 @@ window either side of each, side by side; zoom out to see more. The link in its
 **Location** column opens the record's whole span, and the one in **Mate** opens
 the other end alone.
 
+What you need for your own calls: a file of structural variants the form reads,
+such as a VCF, and the BAM or CRAM of the reads, with its index.
+
 <Tour name="user_guides/step_through_calls" caption="Step through a cancer cell line's translocation calls yourself, with the reads beside the table." />
 
 <Figure src="/img/spreadsheet/feature_menu.png" caption="An SV callset in the spreadsheet view, with the feature menu open from the triangle beside the first row's location." />

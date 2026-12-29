@@ -188,6 +188,9 @@ reference over the one you pick as a
 [linear synteny view](/docs/user_guides/linear_synteny_view). The ribbons come
 from the MAF, so it needs no synteny file.
 
+What you need: a [MAF track](#open-a-track), and the second species' genome in
+JBrowse as an assembly.
+
 <Video src="/media/synteny/maf_row_synteny.mp4" caption="A drag across the MAF rows, the menu listing the strains it covers, and the synteny view one entry opens." />
 
 From the track menu, this and the jump above use the window's leftmost region.

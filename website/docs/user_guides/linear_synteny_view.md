@@ -101,6 +101,13 @@ want to compare next to each other. In the dialog's options:
   same way. Without it, that panel's coordinates run right to left.
 - **Replace current view** puts the new stack where the old one was.
 
+What you need, here and in the next video: each genome as an assembly, and one
+PAF that aligns them all against each other, open as a synteny track in a linear
+genome view.
+[Aligning every strain in one run](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run)
+makes one with minimap2. If someone else runs your JBrowse, look in the track
+selector first, since they may have added such a track.
+
 <Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="Drag-selecting one locus, reordering the panels in the Launch dialog, and launching the stack." />
 
 A drag on any row of a stack offers the same dialog, and anchors the new stack
@@ -125,6 +132,10 @@ panel. It suits two haplotypes, or two assemblies of the same genome.
 - **A warning icon** beside **Follow** means nothing aligns to the anchor's
   window, as in an insertion or a centromere, and the other panels are holding
   still. Hover it for the reason.
+
+What you need: a linear synteny view of two genomes, from an alignment file such
+as a PAF or a `.chain`. The video's is a chain between one person's two
+haplotypes.
 
 <Video src="/media/synteny/hg002_follow_panels.mp4" caption="Follow on the two haplotypes of T2T-HG002: the header's toggle lines the lower panel up with the upper one, and dragging the upper panel carries the lower one along." />
 

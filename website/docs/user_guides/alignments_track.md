@@ -332,6 +332,9 @@ variant normally shows in both.
 
 <Figure caption="GIAB HG002 nanopore reads grouped by strand, each band's coverage from that strand's reads alone. The left box disagrees in the reverse band only, the right box in both." src="/img/alignments/strand_split_coverage.png" />
 
+What you need for your own reads: a BAM or CRAM with its index. Every aligned
+read records its strand, so no extra tags are needed.
+
 <Tour name="user_guides/coverage_by_strand" caption="Split the coverage by strand yourself, with each menu pointed out in JBrowse." />
 
 **How much of the depth is placed uniquely?** Group by **Mapping quality**, as

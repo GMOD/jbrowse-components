@@ -260,6 +260,9 @@ so check the clipping indicators before you reject a call that has none.
 
 <Figure caption="HG008-T tumor reads at CDKN2A in SV channels, PacBio HiFi above Illumina. Both draw the deletion in the deletion-type band." src="/img/sv_channels_long_reads.png" />
 
+What you need for your own sample: a BAM or CRAM with its index, from an aligner
+that writes split reads with the `SA` tag, such as minimap2 or BWA-MEM.
+
 <Tour name="user_guides/sv_channels" caption="Apply SV channels to the PacBio reads yourself, with each menu pointed out in JBrowse." />
 
 <figure>

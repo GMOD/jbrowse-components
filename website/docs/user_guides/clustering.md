@@ -19,6 +19,10 @@ naming what is being clustered.
 | [Multi-row feature](/docs/user_guides/multirow_feature_track) | Cluster rows by similarity... | a feature attribute per bin        |
 | [Multiple alignment](/docs/user_guides/maf_track)             | Cluster rows by identity...   | identity to the reference, per bin |
 
+What you need: an open track of one of these types. The video's is a
+multi-sample variant track, which you can make from an indexed VCF with a
+genotype column per sample.
+
 <Video src="/media/pangenome/hprc_cluster_callset.mp4" caption="Cluster rows by genotype on a multi-sample variant track, which reorders the rows and draws a dendrogram." />
 
 Clustering reads **only the region currently in view**, so a clustered painting

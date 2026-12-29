@@ -219,6 +219,8 @@ Step to a coarse [resolution](#adjusting-resolution) to see them.
 - At a fine binsize far from the diagonal, a pair of bins expects less than one
   contact. Most cells are then empty, and the few with a contact read high.
 
+What you need for your own map: a `.hic` file that holds expected values.
+
 <Tour name="user_guides/hic_observed_expected" caption="Switch the counts to observed/expected yourself, with each menu pointed out in JBrowse." />
 
 ### Compartment calls
