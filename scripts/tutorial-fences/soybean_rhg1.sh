@@ -88,6 +88,13 @@ check_fst() {
   sort -k2,2gr both | sed -n 1,3p | sort >top
   sort -k3,3gr both | sed -n 1,3p | sort | cmp - top
   awk '{ print; if ($1 < 1662049 || $1 > 1720000) bad = 1 } END { exit bad || NR != 3 }' top
+  # the bigWig has each site vcftools gave a value, at its own base
+  { echo '>NC_038254.2'; head -c 60000000 /dev/zero | tr '\0' N | fold -w 60; echo; } >reference.fa
+  run_fence 'bedGraphToBigWig rhg1_fst.bedGraph'
+  bigWigToBedGraph rhg1_fst.bw loaded.bedGraph
+  awk 'NR == FNR { if (FNR > 1 && $3 !~ /nan/) { fst[$2] = $3; want++ } next }
+    { for (p = $2 + 1; p <= $3; p++) { d = $4 - fst[p]; n++; if (!(p in fst) || d > 1e-4 || d < -1e-4) bad = 1 } }
+    END { print n, "of", want, "sites in the bigWig"; exit bad || !n || n != want }' rhg1.weir.fst loaded.bedGraph
 }
 
 check_ld() {

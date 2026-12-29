@@ -19,7 +19,8 @@ check_oat() {
   wait $!
   cat at.fa ly.fa >oat.fa
   cat at.gff3 ly.gff3 >oat.gff3
-  gzip -k oat.gff3
+  # as the download has them, for the page to unzip
+  gzip oat.gff3 oat.fa
   run_fence 'oat.all.bed > oat.bed'
   run_fence 'gffread -S oat.gff3'
   # one length per chromosome the BED places a gene on

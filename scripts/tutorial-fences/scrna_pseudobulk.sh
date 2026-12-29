@@ -103,6 +103,12 @@ PY
 }
 
 check_notebook() {
+  venv scanpy
+  cat "$(fence 'backup_url')" - >run.py <<'PY'
+assert adata.obs["cell_type"].nunique() > 5
+assert "X_umap" in adata.obsm and "MS4A1" in adata.var_names
+PY
+  python run.py
   skip_fence 'jbrowse_anywidget' \
     'the scrna/umap_notebook figure runs it in JupyterLab at each capture'
 }

@@ -13,7 +13,7 @@ check_align() {
     at_own_place NC_046668.1 NC_046668.1 1600000 3700000
     at_own_place NC_046672.1 NC_046672.1 8330000 9180000
   } | gzip >mau.fa.gz
-  run_fence 'minimap2 -t 8 -cx asm20'
+  run_fence 'minimap2 -t 16 -cx asm20'
   run_fence 'jbrowse make-pif sim_vs_mau.paf'
   # simulans is the query, whose alignments the index finds under its own names
   tabix sim_vs_mau.pif.gz 'qNC_052525.2:8400000-8700000' >x

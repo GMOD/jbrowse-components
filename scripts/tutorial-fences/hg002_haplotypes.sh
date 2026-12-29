@@ -34,9 +34,8 @@ STRETCHES
   [ "$(tail -c 1 maternal.fa | tr -d 'ACGTNacgtn')" = '' ] && [ -n "$(tail -c 1 maternal.fa)" ]
   run_fence 'awk 1 maternal.fa paternal.fa'
   [ "$(cut -f1 hap.fa.gz.fai | tr '\n' ' ')" = 'chr8_MATERNAL chr8_PATERNAL ' ] && [ -s hap.fa.gz.gzi ]
-  run_fence 'hap.fa.gz > hap.paf'
-  # neither haplotype lined up against itself, though repeats within it stay, and
-  # the pair stated once
+  run_fence 'maternal.fa > hap.paf'
+  # neither haplotype lined up against itself, and the pair stated once
   awk '$1 == $6 && $5 == "+" && $3 < $9 && $8 < $4 && $11 > 100000 { itself++ } $1 != $6 { pair[$1]++ }
     END { for (p in pair) n++; exit itself || n != 1 }' hap.paf
   # each long row lies in one of the chain's blocks, on its strand and near its line

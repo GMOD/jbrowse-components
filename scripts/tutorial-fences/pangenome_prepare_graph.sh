@@ -86,12 +86,19 @@ check_paf() {
   walks GRCh38
   cat reference.fa HG01109.fa HG00099.fa >all.fa
   samtools faidx all.fa
-  cp all.fa.fai contigs.fai
+  for name in HG01109 HG00099; do
+    samtools faidx "$name.fa"
+    mv "$name.fa.fai" "$name.1.fa.fai"
+  done
   run_fence 'gfa_to_pairwise_paf.py --reference'
   # the lengths are the contigs' own
   awk 'NR == FNR { size[$1] = $2; next }
     { n[substr($1, 1, 7)]++; if ($2 != size[$1] || $7 != size[$6]) exit 1 }
-    END { exit !(n["HG01109"] && n["HG00099"]) }' contigs.fai graph.paf
+    END { exit !(n["HG01109"] && n["HG00099"]) }' all.fa.fai graph.paf
+  # and so are the assemblies' chromosome sizes, under the contig names alone
+  for name in HG01109 HG00099; do
+    cmp <(sort "sizes/$name.1.chrom.sizes") <(cut -f1,2 "$name.1.fa.fai" | sed 's/^.*#//' | sort)
+  done
   # and minimap2 places the sequence a record starts on where the record does,
   # give or take the small variants minigraph leaves out of its graph
   awk '$4 - $3 > 5000 { print $1, $3, $5, $6, $5 == "+" ? $8 : $9 }' graph.paf >starts

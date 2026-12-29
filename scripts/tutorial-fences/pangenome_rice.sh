@@ -134,7 +134,6 @@ check_genes() {
     on { $1 = "chr5"; print }' >Nipponbare.gff
   printf 'chr5,chr5\nchr12,chr12\n' >chroms.txt
   run_fence 'liftoff -g Nipponbare.gff'
-  efetch protein BAK26566.1 >PSTOL1.faa
   run_fence '> Kasalath.pstol1.gff3'
   run_fence 'cat Kasalath.liftoff.gff3'
   [ -s Kasalath.genes.gff3.gz.csi ]
