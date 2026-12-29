@@ -1,10 +1,12 @@
 ---
 title: CNV across a population (1000 Genomes)
+sidebar_label: Copy number (population, 1000 Genomes)
 description:
   Read k-mer depth copy number for every individual in the 1000 Genomes panel,
   and pack the whole panel into one Zarr store
 guide_category: Tutorials
 tutorial_category: Copy number
+search_tags: cnv
 ---
 
 Most of the genome comes in two copies, but some stretches are duplicated in one

@@ -1,10 +1,12 @@
 ---
 title: CNV cohort (TCGA)
+sidebar_label: Copy number (cohort, TCGA)
 description:
   Draw a cohort's copy number with one row per tumor, cluster the rows, and plot
   how often each region is gained or lost in each subtype
 guide_category: Tutorials
 tutorial_category: Copy number
+search_tags: cnv
 ---
 
 Tumors from different patients tend to gain and lose the same stretches of the

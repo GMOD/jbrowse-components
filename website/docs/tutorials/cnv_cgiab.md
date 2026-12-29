@@ -6,6 +6,7 @@ description:
   depth and allele frequency, and compare four published callsets
 guide_category: Tutorials
 tutorial_category: Copy number
+search_tags: cnv
 ---
 
 Read depth shows where a tumor gained or lost chromosome, but misses some

@@ -6,6 +6,7 @@ description:
   the rows by copy number, and see which lines pair it with the resistant Rhg4
 guide_category: Tutorials
 tutorial_category: Copy number
+search_tags: cnv
 ---
 
 Soybean cyst nematode is a root parasite, and most varieties that resist it
