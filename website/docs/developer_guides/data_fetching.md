@@ -287,8 +287,8 @@ Until the prerequisite loads, have `fetchNeeded` return without fetching and
 ## Composing the mixin
 
 `LinearScoreDisplay` in
-[](/docs/developer_guides/plotting_features#step-3-the-mst-model) is a whole
-model that does this.
+[](/docs/developer_guides/plotting_features#step-3-the-config-schema-and-the-mst-model)
+is a whole model that does this.
 
 ## See also
 

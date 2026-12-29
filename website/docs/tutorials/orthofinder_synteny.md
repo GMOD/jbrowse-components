@@ -366,14 +366,11 @@ names:
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
-# -og stops after the orthogroups, skipping the gene trees and the species
-# tree, which are most of the runtime.
+# -og stops after the orthogroups (MCL_Orthogroups.tsv), skipping the gene
+# trees and the species tree, which are most of the runtime.
 # -S diamond picks the aligner; -t is threads.
 orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 ```
-
-With `-og`, OrthoFinder 3 names the table `MCL_Orthogroups.tsv`. Pass that to
-`orthologs2jbrowse orthofinder` where the commands above say `Orthogroups.tsv`.
 
 The [build script](#reproduce-it-end-to-end) also runs every step on this page
 from a genome and an annotation each, and needs `gffread` to translate the

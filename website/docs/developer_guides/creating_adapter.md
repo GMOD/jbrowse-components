@@ -65,7 +65,7 @@ export type MyApiAdapterConfig = Instance<typeof configSchema>
 export default configSchema
 ```
 
-The adapter reads them with `this.getConf`:
+The adapter:
 
 ```ts
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'

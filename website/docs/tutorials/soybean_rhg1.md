@@ -370,7 +370,7 @@ done
 ```
 
 Then sort, compress and index it, and put it and your samples table in the
-[track above](#load-read-depth-as-one-row-per-line):
+[track above](#load-read-depth-as-one-row-per-run):
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 
@@ -406,6 +406,7 @@ vcftools writes `rhg1.weir.fst`. A bigWig of it loads as a quantitative track:
 # awk: 1-based positions to a 0-based bedGraph, without the sites with no value
 awk -v OFS='\t' 'NR > 1 && $3 !~ /nan/ { print $1, $2 - 1, $2, $3 }' rhg1.weir.fst |
   LC_ALL=C sort -k1,1 -k2,2n > rhg1_fst.bedGraph
+samtools faidx reference.fa   # writes reference.fa.fai, which has the lengths
 cut -f1,2 reference.fa.fai > chrom.sizes
 bedGraphToBigWig rhg1_fst.bedGraph chrom.sizes rhg1_fst.bw
 ```

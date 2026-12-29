@@ -605,7 +605,7 @@ what the painter draws for one feature.
 
 ## Uploads and settings
 
-[The model](/docs/developer_guides/plotting_features#step-3-the-mst-model)
+[The model](/docs/developer_guides/plotting_features#step-3-the-config-schema-and-the-mst-model)
 connects its data to the backend in one action:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#startRenderingBackend -->

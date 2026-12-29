@@ -417,7 +417,7 @@ curl -fO https://raw.githubusercontent.com/cmdcolin/gfa-to-pairwise-paf/v1.0.0/g
 # --contig-lengths: the queries' .fai files joined with cat, since walks omit
 # contig lengths
 # --chrom-sizes-dir: write sizes/HG01109.1.chrom.sizes and one for each query
-mkdir -p sizes
+cat HG01109.1.fa.fai HG00099.1.fa.fai > contigs.fai
 gzip -dc graph.gfa.gz | python3 gfa_to_pairwise_paf.py --reference GRCh38#0 \
   --queries HG01109#1,HG00099#1 --contig-lengths contigs.fai \
   --chrom-sizes-dir sizes > graph.paf
@@ -462,7 +462,7 @@ graph:
 ```
 
 [`build_hprc_multiway_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_multiway_synteny.sh)
-runs both on the release graph for eight haplotypes.
+runs the conversion and the indexing on the release graph for eight haplotypes.
 [Its output](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/hprc_multiway/config.json)
 draws one lane per haplotype under GRCh38, with each haplotype's CAT genes.
 

@@ -526,7 +526,7 @@ minimap2 -cx asm20 t1.fa q1.fa |
   largest chromosome. `asm5` splits it into 6,805 records and leaves more of it
   unaligned; `asm20` gives 278.
 - Whole genomes take minutes, past a tool call's budget, so run the aligner in
-  the background and poll it:
+  the background and poll them:
 
 ```bash
 minimap2 -cx asm20 t.fa.gz q.fa.gz > query_vs_target.paf
@@ -540,9 +540,9 @@ jbrowse make-pif query_vs_target.paf   # writes query_vs_target.pif.gz and its .
 
 Build the comparison as one session spec rather than a chain of actions. The
 spec names both assemblies, the alignment track and every view that shows it,
-and `jb.loadSessionSpec` reports what did not draw. Two GenArk flies, with the
-PIF the recipe above writes, D. simulans as its query, as a synteny view over a
-whole-genome dotplot:
+and `jb.loadSessionSpec` reports what did not draw. Two GenArk flies, as a
+synteny view over a whole-genome dotplot. The PIF comes from the recipe above,
+with D. simulans as the query:
 
 ```js
 const hub = acc =>

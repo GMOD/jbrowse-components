@@ -48,8 +48,7 @@ We:
   draws the figure above
 - load the tracks in your own JBrowse, and build them from the NCBI assemblies
 
-The [rice graph page](https://genomes.jbrowse.org/pangenomes/rice) on
-genomes.jbrowse.org opens another graph of the same assemblies. It launches the
+The [rice graph page](https://genomes.jbrowse.org/pangenomes/rice) launches the
 JBrowse 5 development build until JBrowse 5 ships.
 
 :::caution Experimental

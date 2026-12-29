@@ -184,8 +184,8 @@ For a chromosome-scale view of copy-number changes:
 2. Choose **Show whole genome** in the ⋮ menu beside the zoom slider.
 3. Leave **Clip extreme outliers** ticked in the **Y axis...** panel, so the
    repeat spikes stay off the axis.
-4. Press **Coarser** or **Finer** beside **Resolution** in the track menu until
-   the steps in the profile stand clear of the noise.
+4. Open **Resolution** in the track menu and press **Coarser** or **Finer**
+   until the steps in the profile stand clear of the noise.
 5. Drag the bottom edge of the track down to make it taller.
 
 <Figure caption="A whole-genome coverage BigWig, each chromosome a region." src="/img/bigwig/whole_genome_coverage.png" />

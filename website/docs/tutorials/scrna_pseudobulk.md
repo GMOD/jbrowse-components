@@ -271,7 +271,21 @@ small. Open the 3' end of _LYZ_ at `chr12:69,353,000-69,354,500`:
 
 In a Jupyter notebook, [](/docs/jbrowse_anywidget) draws the pooled rows under
 the cells' UMAP. A click on a gene in the view returns that gene to Python,
-which colors the UMAP by its expression:
+which colors the UMAP by its expression.
+
+Load the labeled cells in a first cell:
+
+```python
+import scanpy as sc
+
+# downloads our copy (185 MB) if the file is not there
+adata = sc.read(
+    "pbmc5k_scrna.h5ad",
+    backup_url="https://jbrowse.org/demos/scrna_pbmc5k/pbmc5k_scrna.h5ad",
+)
+```
+
+Then draw the view and the UMAP:
 
 ```python
 import json
@@ -319,14 +333,6 @@ def on_click(change):
 view.observe(on_click, names="selected_feature")
 color_umap("cell_type")
 VBox([umap, view])
-```
-
-The code reads `adata`, so load it in a cell above that one:
-
-```python
-import scanpy as sc
-
-adata = sc.read_h5ad("out/pbmc5k_scrna.h5ad")
 ```
 
 Click _MS4A1_ in the gene track:

@@ -63,8 +63,8 @@ Diesh, C., Stevens, G.J., Xie, P. _et al._ JBrowse 2: a modular genome browser
 with views of synteny and structural variation. _Genome Biology_ 24, 74 (2023).
 [https://doi.org/10.1186/s13059-023-02914-z](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-023-02914-z)
 
-Scaling interactive genome visualization in JBrowse 2. _Frontiers in
-Bioinformatics_ (2026).
+Diesh, C., Stevens, G.J., Hogue, _et al._ Scaling interactive genome
+visualization in JBrowse 2. _Frontiers in Bioinformatics_ 6 (2026).
 [https://doi.org/10.3389/fbinf.2026.2021678](https://doi.org/10.3389/fbinf.2026.2021678)
 
 ### What license is JBrowse 2 released under

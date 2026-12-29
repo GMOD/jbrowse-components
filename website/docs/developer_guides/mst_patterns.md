@@ -263,7 +263,7 @@ returned object. Read inside, it would be your own override, calling itself:
 Use `.volatile(() => ({ … }))` for state a reload should reset, such as what the
 pointer is over. It is left out of snapshots. Fetched data does not go here: a
 display's foundation stores it, and the display
-[reads it back](/docs/developer_guides/plotting_features#step-3-the-mst-model).
+[reads it back](/docs/developer_guides/plotting_features#step-3-the-config-schema-and-the-mst-model).
 
 <!-- include: plugins/features/src/LinearBasicDisplay/baseModel.ts#volatile -->
 

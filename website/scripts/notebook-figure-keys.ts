@@ -21,7 +21,7 @@ export const NOTEBOOK_RUN_KEYS = path.join(
   'website/scripts/notebook-figures.json',
 )
 
-// The first ```python fence under the `## heading` of a docs page, up to the
+// The last ```python fence under the `## heading` of a docs page, up to the
 // next `## `.
 export function notebookFence(doc: string, heading: string) {
   const lines = fs
@@ -30,7 +30,7 @@ export function notebookFence(doc: string, heading: string) {
   const start = lines.indexOf(`## ${heading}`)
   const end = lines.findIndex((line, i) => i > start && line.startsWith('## '))
   const section = lines.slice(start + 1, end === -1 ? undefined : end)
-  const open = section.indexOf('```python')
+  const open = section.lastIndexOf('```python')
   const close = section.indexOf('```', open + 1)
   if (start === -1 || open === -1 || close === -1) {
     throw new Error(`no python fence under "## ${heading}" in ${doc}`)

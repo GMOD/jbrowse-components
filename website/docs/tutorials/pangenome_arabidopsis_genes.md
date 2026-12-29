@@ -381,9 +381,9 @@ We'll turn on the matrix, one row per accession:
 
 <Figure caption="Col-0's genes around RPS5 above a row per accession, dark where the accession has the gene. The lower rows lack both RPS5 and the small AT1G12211 beside it." src="/img/pangenes/rps5_matrix.png" />
 
-Accession 10015 has a row here but no assembly in that tutorial. The 13 rows
-without _RPS5_ are the 13 accessions whose assemblies lack it in
-[](/docs/tutorials/pangenome_arabidopsis).
+The 13 rows without _RPS5_ are the 13 accessions whose assemblies lack it in
+[](/docs/tutorials/pangenome_arabidopsis). Accession 10015 has a row here but no
+assembly there.
 
 ## Stack four accessions along chromosome 5
 
