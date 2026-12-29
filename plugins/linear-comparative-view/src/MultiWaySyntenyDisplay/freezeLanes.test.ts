@@ -123,7 +123,7 @@ test('only a frozen mate lane is slidable, and only over its own rows', async ()
   expect(display.slidableLaneAt(anchor.glyphTop + 1)).toBeUndefined()
 })
 
-test('Flip lane on a frozen lane flips it and keeps it frozen', async () => {
+test('Horizontally flip lane on a frozen lane flips it and keeps it frozen', async () => {
   const display = await setup()
   display.setLanesFrozen(true)
   expect(display.frozenDecisions.get(C)!.flipped).toBe(false)

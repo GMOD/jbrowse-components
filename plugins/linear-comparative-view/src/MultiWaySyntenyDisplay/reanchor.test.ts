@@ -159,7 +159,7 @@ test('Undo back onto the first genome decides from its own groups again', async 
   expect(flippedOf(display, C)).toBe(false)
 })
 
-test('Flip lane holds on its anchor, lapses on another, and is back on return', async () => {
+test('Horizontally flip lane holds on its anchor, lapses on another, and is back on return', async () => {
   const starts = [100, 250, 400, 550, 700]
   const display = setup()
   const onA = (shift: number) =>

@@ -175,8 +175,8 @@ Where the window aligns elsewhere too, the same menu has:
 
 - **Show ⟨chromosome⟩ in this lane** or **Show ⟨region⟩ in this lane**, to move
   the lane there. **Unpin ⟨chromosome⟩** lets JBrowse choose again.
-- **Flip lane**, for a lane split about evenly between the two orientations.
-  **Unpin orientation on ⟨chromosome⟩** undoes it.
+- **Horizontally flip lane**, for a lane split about evenly between the two
+  orientations. **Unpin orientation on ⟨chromosome⟩** undoes it.
 
 To draw every stretch at once, a row each, set `rows.field: 'piece'` in the
 config.

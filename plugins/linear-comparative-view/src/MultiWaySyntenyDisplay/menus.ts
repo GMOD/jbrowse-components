@@ -380,7 +380,7 @@ function laneFlipMenuItems(
       ? []
       : [
           {
-            label: 'Flip lane',
+            label: 'Horizontally flip lane',
             onClick: () => {
               model.flipLane(name)
             },

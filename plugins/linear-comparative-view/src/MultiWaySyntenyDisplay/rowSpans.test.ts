@@ -410,7 +410,7 @@ test('votes, pins, freeze and flip leave a spanned row where its span puts it, a
   const labels = laneHeaderMenuItems(display, lane).map(item =>
     'label' in item && typeof item.label === 'string' ? item.label : '',
   )
-  expect(labels).not.toContain('Flip lane')
+  expect(labels).not.toContain('Horizontally flip lane')
   expect(labels).not.toContain('Re-align lane')
   expect(labels.filter(label => /^(Show|Unpin) /.test(label))).toEqual([])
 })

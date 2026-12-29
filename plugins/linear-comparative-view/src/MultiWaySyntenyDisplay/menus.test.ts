@@ -492,7 +492,7 @@ test('a lane names its other contigs and offers each, and a pin offers its relea
   expect(labelsOf(items).slice(5)).toEqual([
     'Show Pp5 in this lane',
     'Show Pp7 in this lane',
-    'Flip lane',
+    'Horizontally flip lane',
     'Color...',
   ])
   click(items[5])
@@ -506,7 +506,7 @@ test('a lane names its other contigs and offers each, and a pin offers its relea
   expect(labelsOf(pinnedItems).slice(5)).toEqual([
     'Show Pp1 in this lane',
     'Unpin Pp5',
-    'Flip lane',
+    'Horizontally flip lane',
     'Color...',
   ])
   click(pinnedItems[6])
@@ -552,7 +552,7 @@ test('a mate lane header opens its assembly elsewhere or re-anchors the track on
     'Hide lane',
     'Open peach at the matching region',
     'Re-anchor on peach',
-    'Flip lane',
+    'Horizontally flip lane',
     'Color...',
   ])
   click(items[3])
@@ -591,7 +591,7 @@ test('a source aligned to one anchor offers no re-anchor', () => {
     'Move down',
     'Hide lane',
     'Open peach at the matching region',
-    'Flip lane',
+    'Horizontally flip lane',
     'Color...',
   ])
 })
@@ -602,12 +602,12 @@ test('a lane flips from its menu, and a flip pin offers its release', () => {
   expect(calls).toEqual(['flip peach'])
   expect(
     labelsOf(laneHeaderMenuItems(model, { ...peach, frame: undefined })),
-  ).not.toContain('Flip lane')
+  ).not.toContain('Horizontally flip lane')
 
   const pinned = headerModel({ flipPinned: 'pp1' })
   const items = laneHeaderMenuItems(pinned.model, peach)
   expect(labelsOf(items).slice(5)).toEqual([
-    'Flip lane',
+    'Horizontally flip lane',
     'Unpin orientation on Pp1',
     'Color...',
   ])
