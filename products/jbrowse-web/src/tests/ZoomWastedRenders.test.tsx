@@ -10,6 +10,8 @@ import {
 } from './util.tsx'
 import { censusWastedRenders } from './wastedRenders.ts'
 
+import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
+
 setup()
 
 beforeEach(() => {
@@ -72,34 +74,63 @@ test('names a component that renders over equal values, and no other', () => {
   }
 })
 
-test('no component renders per zoom frame over unchanged values', async () => {
-  const census = censusWastedRenders()
-  try {
-    const { view } = await createView(volvoxConfigWithTracks(TRACKS))
-    view.setNewView(5, 0)
-    for (const trackId of TRACKS) {
-      view.showTrack(trackId)
-    }
-    await waitFor(
-      () => {
-        expect(
-          document.querySelectorAll('[data-display-drawn="true"]').length,
-        ).toBeGreaterThanOrEqual(TRACKS.length - 2)
-      },
-      { timeout: 45000 },
-    )
-    census.frame()
-    // Never awaited, so no timer fires inside the gesture: on a loaded machine
-    // a frame outlasts the view's debounce, and what a settled viewport
-    // rebuilds would count as rebuilt per frame.
-    for (let i = 0; i < FRAMES; i++) {
-      act(() => {
-        view.zoomTo(view.bpPerPx * 1.03)
-      })
-      census.frame()
-    }
-    expect(census.wasted(FRAMES / 2)).toEqual({})
-  } finally {
-    census.stop()
+// Each moves the view a frame's worth. The pan is by whole pixels, as a drag's
+// is, and starts mid-contig so that no frame of it is stopped at an edge.
+const GESTURES: [string, (view: LinearGenomeViewModel) => void][] = [
+  [
+    'zoom',
+    view => {
+      view.zoomTo(view.bpPerPx * 1.03)
+    },
+  ],
+  [
+    'pan',
+    view => {
+      view.scrollTo(view.offsetPx + 7)
+    },
+  ],
+]
+
+// All of them: one still loading has mounted little of what the gesture could
+// waste, and passes unlooked at.
+async function everyTrackDrawn() {
+  await waitFor(
+    () => {
+      expect(
+        document.querySelectorAll('[data-display-drawn="true"]'),
+      ).toHaveLength(TRACKS.length)
+    },
+    { timeout: 45000 },
+  )
+}
+
+test('no component renders per frame of a gesture over unchanged values', async () => {
+  const { view } = await createView(volvoxConfigWithTracks(TRACKS))
+  for (const trackId of TRACKS) {
+    view.showTrack(trackId)
   }
+  const wasted: Record<string, Record<string, string[]>> = {}
+  for (const [name, move] of GESTURES) {
+    view.setNewView(5, 1000)
+    await everyTrackDrawn()
+    const census = censusWastedRenders()
+    try {
+      const from = [view.bpPerPx, view.offsetPx]
+      // The first frame is what the others are compared to, so it is not
+      // judged. Never awaited, so no timer fires inside the gesture: on a
+      // loaded machine a frame outlasts the view's debounce, and what a settled
+      // viewport rebuilds would count as rebuilt per frame.
+      for (let i = 0; i <= FRAMES; i++) {
+        act(() => {
+          move(view)
+        })
+        census.frame()
+      }
+      expect([view.bpPerPx, view.offsetPx]).not.toEqual(from)
+      wasted[name] = census.wasted(FRAMES / 2)
+    } finally {
+      census.stop()
+    }
+  }
+  expect(wasted).toEqual({ zoom: {}, pan: {} })
 }, 90000)
