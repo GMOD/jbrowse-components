@@ -38,6 +38,12 @@ used. The budget check banks that page's up-front modules by directory in
 `examples-site/eagerFloor.json`, and a failure prints the directories that
 moved since the bank.
 
+jbrowse-web has its own check: `pnpm measure-web-bundle --check` loads an empty
+page and a four-track one and fails past the sizes in
+`scripts/webBundleSizes.json`, naming the packages that grew and how much is
+downloaded twice. Without `usedExports: 'global'` the page and the RPC worker each
+download their own copy of core, 159 KB gzipped on the empty page.
+
 ## The pins a guard does not hold
 
 - **The re-export registry is not confined by `import()`**: a host whose bundle

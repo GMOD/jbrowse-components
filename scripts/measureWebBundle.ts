@@ -20,13 +20,23 @@
  *                      network-quiet window this app never gives, and ran past
  *                      400 s on the empty page
  *   --build <dir>      measure another build directory (a second checkout)
+ *   --check            fail if a page went over the size banked in
+ *                      webBundleSizes.json, naming the packages that grew and
+ *                      the modules it downloads twice. CI runs this
+ *   --bank             write webBundleSizes.json
  *   --worker           split the fetched chunks by realm. A dedicated worker's
  *                      requests reach the page's own network events, so
  *                      `page.on('response')` cannot tell them apart; the server
  *                      can, from `Sec-Fetch-Dest: worker` and from a Referer
  *                      that is a chunk rather than the page
  */
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import {
+  createReadStream,
+  existsSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -46,6 +56,23 @@ const port = 8137
 const filesPrefix = argAfter('--files')
 const timing = process.argv.includes('--time')
 const byRealm = process.argv.includes('--worker')
+const checking = process.argv.includes('--check')
+const banking = process.argv.includes('--bank')
+
+interface PageSize {
+  gzipKb: number
+  packages: Record<string, number>
+}
+const bankFile = path.join(root, 'scripts/webBundleSizes.json')
+const banked: Record<string, PageSize> = checking
+  ? JSON.parse(readFileSync(bankFile, 'utf8'))
+  : {}
+const measured: Record<string, PageSize> = {}
+const problems: string[] = []
+// The same band as the examples site's measureEagerBundle.mjs: a dependency
+// bump moves a page by a few KB, and a page far enough under has a win to bank
+const OVER_KB = 10
+const UNDER_KB = 25
 // which realm asked for a path, filled by the server below
 let workerFetched = new Set<string>()
 let pageFetched = new Set<string>()
@@ -85,6 +112,7 @@ function packageOf(source: string) {
 function attribute(chunks: { k: string; gzip: number }[]) {
   const byPkg = new Map<string, number>()
   const byFile = new Map<string, number>()
+  const copies = new Map<string, number[]>()
   for (const { k, gzip } of chunks) {
     const mapFile = path.join(buildDir, `${k}.map`)
     if (!existsSync(mapFile)) {
@@ -102,13 +130,52 @@ function attribute(chunks: { k: string; gzip: number }[]) {
       const share = total ? (lengths[i]! / total) * gzip : 0
       const pkg = packageOf(s)
       byPkg.set(pkg, (byPkg.get(pkg) ?? 0) + share)
+      copies.set(s, [...(copies.get(s) ?? []), share])
       const rel = s.replace(/^webpack:\/\/@jbrowse\/web\/\.\.\//, '')
       if (filesPrefix && rel.startsWith(filesPrefix)) {
         byFile.set(rel, (byFile.get(rel) ?? 0) + share)
       }
     })
   }
-  return { byPkg, byFile }
+  const twice = [...copies.values()].filter(shares => shares.length > 1)
+  return {
+    byPkg,
+    byFile,
+    twice: {
+      modules: twice.length,
+      bytes: twice
+        .flatMap(shares => shares.slice(1))
+        .reduce((a, b) => a + b, 0),
+    },
+  }
+}
+
+function checkPage(
+  name: string,
+  { gzipKb, packages }: PageSize,
+  twice: { modules: number; bytes: number },
+) {
+  const was = banked[name]
+  if (!was) {
+    problems.push(`${name}: not in webBundleSizes.json`)
+  } else if (gzipKb > was.gzipKb + OVER_KB) {
+    const grew = Object.entries(packages)
+      .map(([pkg, now]) => ({ pkg, now, before: was.packages[pkg] ?? 0 }))
+      .filter(({ now, before }) => now - before >= 2)
+      .sort((a, b) => b.now - b.before - (a.now - a.before))
+      .map(({ pkg, now, before }) => `    ${pkg} ${before} -> ${now} KB`)
+    problems.push(
+      [
+        `${name}: ${gzipKb} KB gzipped, over its ${was.gzipKb} KB. Grew:`,
+        ...grew,
+        `    ${twice.modules} modules (${kb(twice.bytes)}) are downloaded more than once`,
+      ].join('\n'),
+    )
+  } else if (gzipKb < was.gzipKb - UNDER_KB) {
+    problems.push(
+      `${name}: ${gzipKb} KB gzipped, well under its ${was.gzipKb} KB. Bank the win`,
+    )
+  }
 }
 
 const kb = (b: number) => `${(b / 1024).toFixed(0)} KB`
@@ -231,7 +298,22 @@ try {
           `  ${kb(c.gzip).padStart(8)}  ${c.k.replace('static/js/', '')}`,
         )
       }
-      const { byPkg, byFile } = attribute(chunks)
+      const { byPkg, byFile, twice } = attribute(chunks)
+      console.log(
+        `  ${twice.modules} modules (${kb(twice.bytes)}) downloaded more than once`,
+      )
+      measured[name] = {
+        gzipKb: Math.round(gzip / 1024),
+        packages: Object.fromEntries(
+          [...byPkg]
+            .map(([pkg, b]) => [pkg, Math.round(b / 1024)] as const)
+            .filter(([, size]) => size > 0)
+            .sort((a, b) => b[1] - a[1]),
+        ),
+      }
+      if (checking) {
+        checkPage(name, measured[name], twice)
+      }
       console.log('  by package (estimated gzip share):')
       for (const [pkg, b] of [...byPkg]
         .sort((a, b) => b[1] - a[1])
@@ -269,4 +351,14 @@ try {
 } finally {
   await browser.close()
   server.close()
+}
+
+if (banking) {
+  writeFileSync(bankFile, `${JSON.stringify(measured, null, 2)}\n`)
+}
+if (problems.length > 0) {
+  console.error(
+    `\njbrowse-web page size:\n${problems.join('\n')}\n\nWhere the growth is meant, run \`pnpm measure-web-bundle --bank\` on a fresh build and say why in the commit.`,
+  )
+  process.exitCode = 1
 }

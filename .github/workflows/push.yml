@@ -742,6 +742,10 @@ jobs:
           path: products/jbrowse-web/browser-tests/__snapshots__/backend-diffs/*.png
           retention-days: 7
           if-no-files-found: ignore
+      # here because this job has a production build and Chrome
+      - name: Check what a jbrowse-web page downloads
+        if: ${{ !cancelled() }}
+        run: pnpm measure-web-bundle --check
 
   # Walks each in-app tour the docs hand to jbrowse-web (the `tour` URL param)
   # against this commit's build, acting where the app's own ring is. A renamed
