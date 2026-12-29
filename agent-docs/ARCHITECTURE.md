@@ -35,24 +35,9 @@ index of every reference doc.
 
 ## How a track reaches the screen
 
-```mermaid
-flowchart LR
-  subgraph main["Main thread"]
-    config["track config<br/>+ trackConfigDeltas"]
-    display["display<br/>session → views → tracks → displays"]
-    upload["upload once"]
-    draw["draw each frame<br/>WebGPU → WebGL2 → Canvas2D"]
-    svg["SVG export"]
-    config -- "hydrated config node" --> display
-    upload --> draw
-    draw -- "reuses the Canvas2D draw function" --> svg
-  end
-  subgraph worker["RPC worker"]
-    adapter["adapter<br/>fetches and parses one file format"]
-  end
-  display -- "regions, adapter config,<br/>resolved assembly name" --> adapter
-  adapter -- "features, typed tables or encoded layers<br/>absolute genomic uint32" --> upload
-```
+![A track's config and deltas feed its display on the main thread; the display calls the adapter in an RPC worker; the result is uploaded once and drawn each frame, and SVG export reuses the Canvas2D draw function](architecture.svg)
+
+The source is [architecture.dot](architecture.dot).
 
 Adapters run in RPC workers and everything else on the main thread. The main
 thread uploads a worker's result once and redraws it every frame through

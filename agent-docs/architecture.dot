@@ -1,0 +1,35 @@
+// Rendered to architecture.svg with: dot -Tsvg architecture.dot -o architecture.svg
+digraph architecture {
+  rankdir=TB
+  newrank=true
+  bgcolor=white
+  fontname="Helvetica"
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11]
+  edge [fontname="Helvetica" fontsize=9 color="#555555"]
+
+  subgraph cluster_main {
+    label="Main thread"
+    style="rounded,filled"
+    fillcolor="#f2f5f9"
+    color="#9aa7b5"
+    config [label="track config\n+ trackConfigDeltas"]
+    display [label="display\nsession → views → tracks → displays"]
+    upload [label="upload once"]
+    draw [label="draw each frame\nWebGPU → WebGL2 → Canvas2D"]
+    svg [label="SVG export"]
+    config -> display [label="hydrated config node"]
+    upload -> draw
+    draw -> svg [label="reuses the Canvas2D\ndraw function"]
+  }
+
+  subgraph cluster_worker {
+    label="RPC worker"
+    style="rounded,filled"
+    fillcolor="#fbf4e6"
+    color="#c2a970"
+    adapter [label="adapter\nfetches and parses one file format"]
+  }
+
+  display -> adapter [label="regions, adapter config,\nresolved assembly name"]
+  adapter -> upload [label="features, typed tables or encoded layers\nabsolute genomic uint32"]
+}
