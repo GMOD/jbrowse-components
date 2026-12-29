@@ -175,7 +175,7 @@ function fetchPhases(
         skippers,
         assemblyGaps,
       )
-      self.holdLaneOrder(regions)
+      self.holdLaneOrder(regions, self.lgv.dynamicBlocks.contentBlocks)
     },
   }
 }

@@ -129,8 +129,15 @@ alignment empties one lane.
   lists them, or by structure, which `auto` picks for a graph alone. A lane the
   first leaves out takes the other, then its heaviest contig's weight, not
   placement count. Weight changes with the window, so of the lanes the track
-  lists it orders only one genome's copies. The structure order is held until a fetch leaves the
-  window (`holdLaneOrder`). Profile a contig on the strand holding most of its
+  lists it orders only one genome's copies. The structure order chains the drawn
+  lanes over the blocks on screen, lanes alike there following the chain over all
+  that was fetched, then puts each other lane in where it lengthens the chain
+  least, so a taller stack moves no row. It is held until a fetch leaves the
+  window, and moves the lanes only for `REORDER_GAIN` (`holdLaneOrder`). Against
+  the best order for the sequence neighbouring lanes share, by the graphs' own
+  pairwise alignments, 5 of 127 windows of five hosted pangenomes lose over 5% of
+  a window; chaining the whole cohort over all that was fetched, then cutting it
+  to the lanes drawn, lost that in 19. Profile a contig on the strand holding most of its
   bp; the drawn strand comes from a vote the order feeds.
 - An empty `rows.kept` draws every lane where they number eight or fewer or fit
   the height at the floor pitch. Past that it draws `laneCapacity` of them, as

@@ -1275,7 +1275,9 @@ describe('an inversion the lane carries against the anchor', () => {
       )
       expect(first).toEqual([])
       expect(second).toEqual([])
-      const profiles = laneProfiles(features, groups, NO_OPS)
+      const profiles = laneProfiles(features, groups, NO_OPS, {
+        shown: [{ refName: 'chr1', start: 0, end: 500_000 }],
+      })
       const insertBand = (lane: string) => {
         const profile = profiles.get(lane)!
         return [...profile.slice((profile.length / 3) * 2)]

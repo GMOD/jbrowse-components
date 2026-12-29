@@ -10,16 +10,16 @@ const shapes = {
   insertion: '6000=20000I6000=',
 }
 
-// one record per lane over the anchor's ctgA:0-12,000, in the order given,
-// which densest-first keeps since every lane carries the same weight
-function records(lanes: [string, keyof typeof shapes][]) {
+// one record per lane over 12 kb of the anchor's ctgA from `start`, in the order
+// given, which densest-first keeps since every lane carries the same weight
+function records(lanes: [string, keyof typeof shapes][], start = 0) {
   const features = lanes.map(
     ([lane]) =>
       new SimpleFeature({
         uniqueId: lane,
         refName: 'ctgA',
-        start: 0,
-        end: 12_000,
+        start,
+        end: start + 12_000,
         strand: 1,
         mate: { assemblyName: lane, refName: 'c', start: 0, end: 32_000 },
       }),
@@ -32,6 +32,16 @@ function records(lanes: [string, keyof typeof shapes][]) {
   )
   return { features, ops }
 }
+
+const piece = (lane: string, start: number, end: number) =>
+  new SimpleFeature({
+    uniqueId: `${lane}-${start}`,
+    refName: 'ctgA',
+    start,
+    end,
+    strand: 1,
+    mate: { assemblyName: lane, refName: 'c', start, end },
+  })
 
 const region = (start: number, end: number) => ({
   assemblyName: 'volvox',
@@ -80,9 +90,9 @@ function land(
   start = 0,
   end = 12_000,
 ) {
-  const { features, ops } = records(lanes)
+  const { features, ops } = records(lanes, start)
   display.setFeatures(features, 'volvox', undefined, ops)
-  display.holdLaneOrder([region(start, end)])
+  display.holdLaneOrder([region(start, end)], [region(start, end)])
 }
 
 const interleaved: [string, keyof typeof shapes][] = [
@@ -99,10 +109,15 @@ test('graph haplotype lanes stack by structure, anchor-like first', async () => 
 })
 
 test('the anchor fetch landing stacks the lanes by structure', async () => {
-  const display = await displayFor(
-    'GbzBaseSyntenyAdapter',
-    records(interleaved),
-  )
+  const display = await displayFor('GbzBaseSyntenyAdapter', {
+    features: [
+      piece('l1', 0, 500),
+      piece('l2', 0, 1000),
+      piece('l3', 0, 500),
+      piece('l4', 0, 1000),
+    ],
+    ops: new Map(),
+  })
   await when(() => display.rowAssemblies.length === 4, { timeout: 5000 })
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
@@ -141,6 +156,79 @@ test('a fetch off the window works the order out again', async () => {
   expect(display.rowAssemblies).toEqual(['l1', 'l3', 'l2', 'l4'])
 })
 
+// l1 and l3 lack the first 6 kb, l1 and l2 the 500 bp at 16,000
+const twoDeletions = [
+  piece('l1', 6000, 16_000),
+  piece('l1', 16_500, 24_000),
+  piece('l2', 0, 16_000),
+  piece('l2', 16_500, 24_000),
+  piece('l3', 6000, 24_000),
+  piece('l4', 0, 24_000),
+]
+
+test('the lanes are ordered by what the view shows of the fetch', async () => {
+  const order = async (start: number, end: number) => {
+    const display = await displayFor('GbzBaseSyntenyAdapter')
+    display.setFeatures(twoDeletions, 'volvox', undefined, new Map())
+    display.holdLaneOrder([region(0, 24_000)], [region(start, end)])
+    return display.rowAssemblies
+  }
+  expect(await order(0, 24_000)).toEqual(['l4', 'l2', 'l1', 'l3'])
+  expect(await order(15_000, 18_000)).toEqual(['l4', 'l3', 'l2', 'l1'])
+})
+
+test('lanes alike on screen stack by the sequence fetched past its edges', async () => {
+  const display = await displayFor('GbzBaseSyntenyAdapter')
+  // all but l2 lack the first 2 kb of the view, l1 and l4 a stretch past it
+  display.setFeatures(
+    [
+      piece('l1', 2000, 20_000),
+      piece('l2', 0, 24_000),
+      piece('l3', 2000, 24_000),
+      piece('l4', 2000, 20_000),
+    ],
+    'volvox',
+    undefined,
+    new Map(),
+  )
+  display.holdLaneOrder([region(0, 24_000)], [region(0, 12_000)])
+  expect(display.rowAssemblies).toEqual(['l2', 'l3', 'l1', 'l4'])
+})
+
+test('a jump to where the lanes differ too little to see keeps the rows they have', async () => {
+  const display = await displayFor('GbzBaseSyntenyAdapter')
+  const alike = (start: number, short: string[]) => {
+    display.setFeatures(
+      ['l1', 'l2', 'l3', 'l4'].map(lane =>
+        piece(lane, short.includes(lane) ? start + 10 : start, start + 12_000),
+      ),
+      'volvox',
+      undefined,
+      new Map(),
+    )
+    const window = [region(start, start + 12_000)]
+    display.holdLaneOrder(window, window)
+    return display.rowAssemblies
+  }
+  expect(alike(0, ['l1', 'l3'])).toEqual(['l1', 'l2', 'l3', 'l4'])
+  land(display, interleaved, 20_000, 32_000)
+  expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
+  expect(alike(50_000, ['l2', 'l4'])).toEqual(['l2', 'l4', 'l1', 'l3'])
+})
+
+test.each([
+  ['moved partly off it', [region(20_000, 30_000)]],
+  ['shows no contig wide enough to draw', []],
+])(
+  'a fetch that lands as the view has %s orders the lanes by all of it',
+  async (_, shown) => {
+    const display = await displayFor('GbzBaseSyntenyAdapter')
+    display.setFeatures(twoDeletions, 'volvox', undefined, new Map())
+    display.holdLaneOrder([region(0, 24_000)], shown)
+    expect(display.rowAssemblies).toEqual(['l4', 'l2', 'l1', 'l3'])
+  },
+)
+
 test('pinned lanes lead and the rest keep the structure order', async () => {
   const display = await displayFor('GbzBaseSyntenyAdapter')
   land(display, interleaved)
@@ -155,9 +243,9 @@ test('a fetch landing after the selection changed holds the lanes it asked for',
   const second = records(interleaved)
   display.setSelectedLanes(all)
   display.setFeatures(first.features, 'volvox', ['l1', 'l2'], first.ops)
-  display.holdLaneOrder([region(0, 12_000)])
+  display.holdLaneOrder([region(0, 12_000)], [region(0, 12_000)])
   display.setFeatures(second.features, 'volvox', all, second.ops)
-  display.holdLaneOrder([region(0, 12_000)])
+  display.holdLaneOrder([region(0, 12_000)], [region(0, 12_000)])
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
 
@@ -239,13 +327,13 @@ test('lanes the track does not list follow the listed ones by structure', async 
   expect(display.rowAssemblies).toEqual(['l3', 'l2', 'l4', 'l1'])
 })
 
-function gene(i: number, lanes: string[]) {
+function gene(i: number, lanes: string[], from = 0) {
   return new SimpleFeature({
     uniqueId: `g${i}`,
     name: `g${i}`,
     refName: 'ctgA',
-    start: i * 1000,
-    end: i * 1000 + 500,
+    start: from + i * 1000,
+    end: from + i * 1000 + 500,
     strand: 1,
     mates: lanes.map(lane => ({
       assemblyName: lane,
@@ -268,7 +356,7 @@ test('a gene table keeps the listed order wherever the view pans, and by structu
   const listed = ['l1', 'l2', 'l3', 'l4']
   for (const density of [listed, [...listed].reverse()]) {
     display.setFeatures(genes(density), 'volvox', undefined, new Map())
-    display.holdLaneOrder([region(0, 12_000)])
+    display.holdLaneOrder([region(0, 12_000)], [region(0, 12_000)])
     expect(display.rowAssemblies).toEqual(listed)
   }
   setConf(display, ['rows', 'order'], 'structure')
@@ -278,12 +366,12 @@ test('a gene table keeps the listed order wherever the view pans, and by structu
       ['l2', 'l4'],
       ['l2', 'l4'],
       ['l1', 'l3'],
-    ].flatMap((lanes, i) => gene(i, lanes)),
+    ].map((lanes, i) => gene(i, lanes, 50_000)),
     'volvox',
     undefined,
     new Map(),
   )
-  display.holdLaneOrder([region(50_000, 62_000)])
+  display.holdLaneOrder([region(50_000, 62_000)], [region(50_000, 62_000)])
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
 

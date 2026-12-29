@@ -215,7 +215,7 @@ function allVsAllMismatches() {
   const dir = mkdtempSync(path.join(tmpdir(), 'parity-paf-'))
   const paf = path.join(dir, 'mismatches.paf')
   writeFileSync(paf, `${lines.join('\n')}\n`)
-  return { ...ALL_VS_ALL.adapterConfig, pafLocation: fileUri(paf) }
+  return { ...ALL_VS_ALL_LANES.adapterConfig, pafLocation: fileUri(paf) }
 }
 
 /** The zoomed window, its insertion lane carrying two mismatch runs. */

@@ -56,14 +56,18 @@ dozen lanes and optimizes the chain itself.
 
 ## Known gaps in the structure order
 
-- **The held order outlives its window.** `holdLaneOrder` keeps an order while a
-  fetch touches the window it was worked out on, so a zoom out, or a jump from a
-  whole contig to one gene, stacks the lanes by the old window, where a fresh load
-  would not. Working it out again on a wide enough zoom-out was declined
-  2026-12-23: zooming back in would then keep the wide window's order, whose bins
-  are 42 kb over 5 Mb. **Order lanes by structure** orders by the window in view.
-- **Bins span the gap between two regions of one contig.** `anchorAxis` in
-  `structureOrder.ts` spreads its 120 bins from the first record to the last, so
-  with regions 40 Mb apart a bin is 333 kb, and lanes with two different deletions
-  interleave. Shown on synthetic lanes only. Binning over the fetched regions
-  would fix it; wait for a real view that shows it.
+- **The held order is not saved.** A reload or a share link works it out afresh,
+  so after a pan or a zoom it can stack the lanes otherwise than the sender saw.
+- **Other lanes picked on a source that fetches them all are not chained again**
+  until the window changes, since no fetch follows the pick. **Order lanes by
+  structure** does.
+- **The export chains every lane**, having no height to cut the stack to, so past
+  eight lanes the view can stack those it draws otherwise.
+- **A contig deposited reversed reads as an inversion.** `distance` turns a whole
+  lane, not one of its contigs, so a lane in two contigs of opposite strands sits
+  apart from the collinear ones. No window of the five hosted pangenomes showed
+  it (198 tried, 2026-12-28).
+
+Weighing each copy of a stretch a lane aligns twice was tried and dropped
+2026-12-28: over 21 picked loci, SMN and TBC1D3 among them, neighbours then lost
+16% of a window of shared sequence, against 12% where a stretch counts once.

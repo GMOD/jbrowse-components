@@ -7,6 +7,7 @@ import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { getAdapter } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { rampKeyOf } from '@jbrowse/core/ui/rampKey'
 import { dedupe } from '@jbrowse/core/util'
+import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import calculateStaticBlocks, {
   MINIMUM_BLOCK_WIDTH,
 } from '@jbrowse/core/util/calculateStaticBlocks'
@@ -85,6 +86,7 @@ import {
   laneIndelViews,
   laneOrderHoldActions,
   laneOrderViews,
+  laneStructureOrderViews,
   laneRowAssemblyViews,
   laneShownViews,
   laneSelectionViews,
@@ -503,6 +505,7 @@ const MultiWayTablesHost = types
   .views(laneShownViews)
   .views(anchorRowViews)
   .views(laneOrderViews)
+  .views(laneStructureOrderViews)
   .actions(laneOrderHoldActions)
 
 /** `color` as it shows over the band's ground, its own alpha composited */
@@ -1058,14 +1061,15 @@ export async function multiwayTables(
       ),
     )
 
+  const blockLayout = {
+    offsetPx,
+    width,
+    displayedRegions: anchorFrame.regions,
+    bpPerPx,
+    minimumBlockWidth: MINIMUM_BLOCK_WIDTH,
+  }
   const anchorRegions = mergeContiguousRegions(
-    calculateStaticBlocks({
-      offsetPx,
-      width,
-      displayedRegions: anchorFrame.regions,
-      bpPerPx,
-      minimumBlockWidth: MINIMUM_BLOCK_WIDTH,
-    }).contentBlocks,
+    calculateStaticBlocks(blockLayout).contentBlocks,
   )
   const fetched = await fetch(
     anchorRegions,
@@ -1080,7 +1084,10 @@ export async function multiwayTables(
     skippers: fetched.skippers,
     assemblyGaps: fetched.assemblyGaps,
   })
-  host.holdLaneOrder(anchorRegions)
+  host.holdLaneOrder(
+    anchorRegions,
+    calculateDynamicBlocks(blockLayout).contentBlocks,
+  )
   const {
     field,
     groups,

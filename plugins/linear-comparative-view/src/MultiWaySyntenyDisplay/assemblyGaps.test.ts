@@ -327,12 +327,10 @@ describe('a gap in the assembly between two pieces of a lane', () => {
   test('a lane is no more like its neighbour for the bases beside one', () => {
     const profileOf = (parts: Part[]) => {
       const { features, assemblyGaps } = heldOf(laneRecords(parts))
-      return laneProfiles(
-        features,
-        groupFeatures(features),
-        NO_OPS,
+      return laneProfiles(features, groupFeatures(features), NO_OPS, {
+        shown: [{ refName: 'chr1', start: 0, end: 200_000 }],
         assemblyGaps,
-      ).get('L')
+      }).get('L')
     }
     const beside = (own: number): Part[] => [
       { piece: [0, 100_000] },

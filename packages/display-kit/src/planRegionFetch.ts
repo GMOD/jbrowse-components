@@ -27,7 +27,7 @@ export interface VisibleBlock {
  * stale).
  */
 export function isBlockCovered(
-  loaded: Region | undefined,
+  loaded: Pick<Region, 'refName' | 'start' | 'end'> | undefined,
   block: { refName: string; start: number; end: number },
 ) {
   return (

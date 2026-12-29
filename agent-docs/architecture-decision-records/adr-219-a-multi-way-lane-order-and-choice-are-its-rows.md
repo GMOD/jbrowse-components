@@ -53,7 +53,8 @@ reader.
 `listed`, the track's `assemblyNames`, or `structure`. `auto` is `structure` for
 a graph's haplotypes and `listed` for every other source, as the rows of every
 other row display keep their source's order and cluster when asked. Over a gene
-table `structure` compares which of the anchor's genes each lane holds.
+table `structure` compares which of the anchor's genes each lane holds. It
+orders the lanes drawn by what is on screen (2026-12-28).
 
 Before it, an alignment with lane pairs stacked by structure while `rows.sort`
 pinned none, so **Reset lane order** emptied the gutters of a file holding
@@ -112,5 +113,13 @@ names. Collapsing a clade to one lane is not built.
 - **Ordering lanes by a tree computed from the window.** A ribbon joins
   neighbours, so similarity orders by a chain, `rows.order: 'structure'`
   ([ordering-synteny-lanes-by-similarity](../ideas/ready/ordering-synteny-lanes-by-similarity.md)).
+- **Ordering the lanes again on a zoom.** `holdLaneOrder` keeps an order while a
+  fetch touches the window it was worked out on, so a zoom, or a jump from a whole
+  contig to one gene, keeps the rows of the wider window: zoomed in tenfold, 9 of
+  80 windows then lose over 5% of a window of shared sequence, against 1 ordered
+  again. Built and declined 2026-12-28: the rows snap, and the gutters go blank
+  for up to 0.27 s until the new neighbours' alignments land, which only fetching
+  the pairs of an order not yet drawn would hide. **Order lanes by structure**
+  does it when asked, as clustering rows does on every other row display.
 - **Leaving `domain` as the lane order.** One word for the row order
   everywhere is the audit's point, and the plot vocabulary already has it.

@@ -83,6 +83,7 @@ export interface LaneHeaderModel {
 export interface MultiWayMenuModel extends LaneHeaderModel, LaneSelectionModel {
   laneStack: { lanes: readonly HeaderLane[] }
   laneStructureOrder: readonly string[]
+  dataCurrent: boolean
   domain: readonly string[]
   setDomain: (domain: string[]) => void
   setLanePerCopy: (flag: boolean) => void
@@ -528,6 +529,7 @@ export function lanesMenuItem(model: MultiWayMenuModel) {
       ? [
           {
             label: 'Order lanes by structure',
+            disabled: !model.dataCurrent,
             onClick: () => {
               model.setDomain(structureSort(model))
             },

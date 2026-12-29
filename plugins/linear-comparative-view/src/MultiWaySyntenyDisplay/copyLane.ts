@@ -221,10 +221,14 @@ export interface CopyLaneFiling {
   inWindow: (group: MultiWayGroup) => boolean
 }
 
-interface RefSpan {
+export interface RefSpan {
   refName: string
   start: number
   end: number
+}
+
+export function spanBp(spans: readonly RefSpan[]) {
+  return spans.reduce((bp, { start, end }) => bp + end - start, 0)
 }
 
 /** whether `span` overlaps one of `window`'s regions */

@@ -179,6 +179,7 @@ function trackModel({
     domain,
     laneStack: { lanes: [grape, peach] },
     laneStructureOrder: [],
+    dataCurrent: true,
     laneField: 'assembly' as const,
     setLanePerCopy: () => {},
     laneUniverse: Array.from({ length: universe }, (_, i) => ({
@@ -393,6 +394,22 @@ test('an alignment stack offers its structure order, which writes the domain', (
   }).subMenu
   clickMenuItem(lanes, 'Order lanes by structure')
   expect(domains).toEqual([order])
+})
+
+test('Order lanes by structure waits for the records of the window on screen', () => {
+  const { model } = trackModel()
+  const disabled = (dataCurrent: boolean) =>
+    lanesMenuItem({
+      ...model,
+      laneStructureOrder: ['c', 'a', 'b'],
+      dataCurrent,
+    }).subMenu.flatMap(item =>
+      'label' in item && item.label === 'Order lanes by structure'
+        ? ['disabled' in item && item.disabled]
+        : [],
+    )
+  expect(disabled(true)).toEqual([false])
+  expect(disabled(false)).toEqual([true])
 })
 
 test('Lanes lists each lane under its own header menu', () => {

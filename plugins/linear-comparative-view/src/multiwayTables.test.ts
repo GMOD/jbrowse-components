@@ -58,6 +58,67 @@ test('a source answering lane pairs on the anchor exports its lanes stacked by s
   expect(stacked.legend.label).toContain('Same graph node, inverted')
 })
 
+test('a contig too narrow to draw beside the anchor leaves the structure order as it is', async () => {
+  const paf = path.join(mkdtempSync(path.join(tmpdir(), 'narrow-')), 'n.paf')
+  const lanes: [string, number, number][] = [
+    ['l1', 0, 900_000],
+    ['l2', 100_000, 1_000_000],
+    ['l3', 0, 890_000],
+    ['l4', 110_000, 1_000_000],
+  ]
+  writeFileSync(
+    paf,
+    lanes
+      .map(([lane, start, end]) =>
+        [
+          `${lane}#1#ctg`,
+          2_000_000,
+          start,
+          end,
+          '+',
+          'volvox#1#ctgA',
+          1_000_000,
+          start,
+          end,
+          end - start,
+          end - start,
+          60,
+        ].join('\t'),
+      )
+      .join('\n'),
+  )
+  const stacked = async (ctgM: { refName: string; end: number }[]) => {
+    const { lanes } = await multiwayTables(engine([]), {
+      adapterConfig: {
+        type: 'PAFAdapter',
+        pafLocation: {
+          uri: pathToFileURL(paf).href,
+          locationType: 'UriLocation',
+        },
+      },
+      anchor: {
+        assemblyName: 'volvox',
+        regions: [{ refName: 'ctgA', end: 1_000_000 }, ...ctgM].map(r => ({
+          ...r,
+          start: 0,
+        })),
+        width: 800,
+      },
+      display: { rows: { field: 'assembly', order: 'structure' } },
+    })
+    return lanes.assembly
+  }
+  const alone = await stacked([])
+  expect(alone.map(lane => lane.slice(0, 2))).not.toEqual([
+    'vo',
+    'l1',
+    'l2',
+    'l3',
+    'l4',
+  ])
+  expect(await stacked([{ refName: 'ctgM', end: 1000 }])).toEqual(alone)
+})
+
 test('with genome lanes the anchor exports first whatever rows.sort says', async () => {
   const sorted = await multiwayTables(engine(['lanePairsOnAnchor']), {
     ...SYRI,

@@ -3,6 +3,7 @@ import { persistTrackConfigNow } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import { isBlockCovered } from '@jbrowse/display-kit/planRegionFetch'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 
 import {
@@ -15,6 +16,7 @@ import {
   laneFieldOf,
   laneKeyIn,
   lanesPlacedIn,
+  spanBp,
   touchesWindow,
 } from './copyLane.ts'
 import { pinsInForceOf } from './lanePins.ts'
@@ -38,7 +40,7 @@ import {
   rowsReadAgainstAnchor,
   laneOrderingOf,
 } from './sourceShape.ts'
-import { laneProfiles, structureOrder } from './structureOrder.ts'
+import { chainLength, laneProfiles, structureOrder } from './structureOrder.ts'
 
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
@@ -47,6 +49,7 @@ import type {
   LaneAssemblies,
   LaneRowsField,
   LaneRowsSetting,
+  RefSpan,
 } from './copyLane.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type { Placeless } from './laneHeader.ts'
@@ -58,14 +61,38 @@ import type { rowSpanViews } from './rowSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * The structure order, worked out once per window and lane selection so a pan
- * never reshuffles it
+ * The structure order, with what it was worked out on: the fetched `window` and
+ * the lanes that fetch `asked` for
  */
 export interface HeldLaneOrder {
   anchor: string
   window: FetchRegion[]
-  drawn: string[]
+  asked: string[]
   lanes: string[]
+}
+
+/**
+ * How much less a new order must leave unjoined over the whole stack to move
+ * the lanes, in bins of the view (`chainLength`): about 23 px of a 1,400 px one
+ */
+const REORDER_GAIN = 2
+
+/** the stretch of each anchor contig the features reach over */
+function reachOf(
+  features: readonly Feature[],
+  canon: (refName: string) => string,
+): RefSpan[] {
+  const reach = new Map<string, RefSpan>()
+  for (const f of features) {
+    const refName = canon(f.get('refName'))
+    const span = reach.get(refName)
+    reach.set(refName, {
+      refName,
+      start: Math.min(span?.start ?? Infinity, f.get('start')),
+      end: Math.max(span?.end ?? -Infinity, f.get('end')),
+    })
+  }
+  return [...reach.values()]
 }
 
 /**
@@ -80,11 +107,7 @@ export interface LaneRowFrame {
     start: number
     end: number
   }[]
-  settledDynamicBlocks: readonly {
-    refName: string
-    start: number
-    end: number
-  }[]
+  settledDynamicBlocks: readonly RefSpan[]
 }
 
 /**
@@ -223,10 +246,7 @@ export function filedGroupViews(
         self.laneField,
         self.groupedFeatures,
         () => self.copyFiling(),
-        self.settledBlocks.reduce(
-          (bp, block) => bp + block.end - block.start,
-          0,
-        ),
+        spanBp(self.settledBlocks),
         self.filedPieces,
         self.assemblyGaps,
       )
@@ -828,21 +848,6 @@ export function laneOrderViews(self: LaneOrderHost) {
     },
     /**
      * #getter
-     * every fetched lane's key, chained by the anchor sequence and genes it
-     * holds, and by its insertions
-     */
-    get structureLaneKeys(): string[] {
-      return structureOrder(
-        laneProfiles(
-          self.features,
-          self.groupedFeatures,
-          self.featureOps,
-          self.assemblyGaps,
-        ),
-      ).map(self.laneKey)
-    },
-    /**
-     * #getter
      * each drawn genome but the anchor's, as its lanes spell it, by its
      * canonical name
      */
@@ -859,19 +864,75 @@ export function laneOrderViews(self: LaneOrderHost) {
 }
 
 export function laneStructureOrderViews(
-  self: Pick<LaneRowInputs, 'anchorRecordsLoaded'> &
+  self: Pick<
+    LaneRowInputs,
+    | 'anchorRecordsLoaded'
+    | 'anchorCanon'
+    | 'laneKey'
+    | 'features'
+    | 'featureOps'
+    | 'assemblyGaps'
+  > &
+    Pick<LaneGroups, 'groupedFeatures' | 'settledBlocks'> &
+    Pick<OrderedLanes, 'listedLanes'> &
     ReturnType<typeof laneOrderViews>,
 ) {
   return {
     /**
+     * #method
+     * every fetched lane chained by its structure over `shown`, the drawn ones
+     * first of all (`structureOrder`), with the profiles that order reads
+     * (`laneProfiles`). Lanes alike there follow the chain over all that was
+     * fetched, which tells apart strains that part only off screen, and then
+     * the track's list
+     */
+    laneStructure(shown: readonly RefSpan[]) {
+      const drawn = (key: string) => self.drawnGenomes.has(key)
+      const profilesOver = (
+        spans: readonly RefSpan[],
+        order: readonly string[],
+      ) => {
+        const profiles = new Map(
+          [
+            ...laneProfiles(
+              self.features,
+              self.groupedFeatures,
+              self.featureOps,
+              {
+                shown: spans,
+                canon: self.anchorCanon,
+                assemblyGaps: self.assemblyGaps,
+              },
+            ),
+          ].map(([lane, profile]) => [self.laneKey(lane), profile] as const),
+        )
+        return new Map(
+          [...new Set([...order, ...[...profiles.keys()].sort()])].flatMap(
+            key => {
+              const profile = profiles.get(key)
+              return profile ? [[key, profile] as const] : []
+            },
+          ),
+        )
+      }
+      const fetched = profilesOver(
+        reachOf(self.features, self.anchorCanon),
+        self.listedLanes.map(self.laneKey),
+      )
+      const profiles = profilesOver(shown, structureOrder(fetched, drawn))
+      return { profiles, order: structureOrder(profiles, drawn) }
+    },
+    /**
      * #getter
-     * the drawn genomes in `structureLaneKeys` order, for "Order lanes by
-     * structure", each standing for its copy or piece lanes
+     * the drawn genomes ordered by structure over the window in view, for
+     * "Order lanes by structure", each standing for its copy or piece lanes
      */
     get laneStructureOrder(): string[] {
       const genomes = self.drawnGenomes
       return self.anchorRecordsLoaded
-        ? self.structureLaneKeys.flatMap(key => genomes.get(key) ?? [])
+        ? this.laneStructure(self.settledBlocks).order.flatMap(
+            key => genomes.get(key) ?? [],
+          )
         : []
     },
   }
@@ -885,40 +946,67 @@ export type LaneOrderHoldHost = Pick<
   | 'currentFetch'
   | 'heldLaneOrder'
 > &
-  Pick<ReturnType<typeof laneOrderViews>, 'structureLaneKeys'>
+  Pick<OrderedLanes, 'listedLanes'> &
+  Pick<ReturnType<typeof laneOrderViews>, 'drawnGenomes'> &
+  Pick<ReturnType<typeof laneStructureOrderViews>, 'laneStructure'>
 
 export function laneOrderHoldActions(self: LaneOrderHoldHost) {
   return {
     /**
      * #action
-     * runs when the anchor fetch for `regions` completes. The structure order
-     * is worked out again only once a fetch leaves the window it was worked
-     * out on or asks for other lanes, so panning never reshuffles the stack.
-     * It is held whatever `rows.order` says, for the lanes the track does not
-     * list and for a switch to it
+     * runs when the anchor fetch for `regions` completes, with the stretches the
+     * view shows then. The structure order is worked out again once a fetch
+     * leaves the window it was worked out on or asks for other lanes, and moves
+     * the lanes only where that joins more of what is on screen
+     * (`REORDER_GAIN`). It is held whatever `rows.order` says, for the lanes the
+     * track does not list and for a switch to it
      */
-    holdLaneOrder(regions: FetchRegion[]) {
+    holdLaneOrder(regions: FetchRegion[], shown: readonly RefSpan[]) {
       if (!self.anchorRecordsLoaded) {
         self.heldLaneOrder = undefined
         return
       }
+      // a view that moved off the fetch can come back with no other to follow
+      const spans =
+        shown.length > 0 &&
+        shown.every(span => regions.some(r => isBlockCovered(r, span)))
+          ? shown
+          : regions
       const anchor = self.laneKey(self.anchorAssemblyName)
-      const drawn = [
+      const asked = [
         ...new Set((self.currentFetch.lanes ?? []).map(self.laneKey)),
       ].sort()
       const held = self.heldLaneOrder
-      const onWindow =
-        held !== undefined && regions.some(r => touchesWindow(held.window, r))
       if (
         held?.anchor === anchor &&
-        sameStrings(held.drawn, drawn) &&
-        onWindow
+        sameStrings(held.asked, asked) &&
+        regions.some(r => touchesWindow(held.window, r))
       ) {
         return
       }
-      const lanes = self.structureLaneKeys
-      self.heldLaneOrder =
-        lanes.length > 0 ? { anchor, window: regions, drawn, lanes } : undefined
+      const { profiles, order: next } = self.laneStructure(spans)
+      if (next.length === 0) {
+        return
+      }
+      const current = [
+        ...new Set([
+          ...(held?.lanes ?? []),
+          ...self.listedLanes.map(self.laneKey),
+          ...next,
+        ]),
+      ]
+      const unjoined = (lanes: string[]) =>
+        chainLength(
+          profiles,
+          lanes.filter(key => self.drawnGenomes.has(key)),
+        )
+      self.heldLaneOrder = {
+        anchor,
+        window: regions,
+        asked,
+        lanes:
+          unjoined(current) - unjoined(next) > REORDER_GAIN ? next : current,
+      }
     },
   }
 }

@@ -127,8 +127,9 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * the anchor and stacks each lane beside the one most alike: in an
      * alignment, by its deletions, insertions and inversions against the
      * anchor, and in a gene table, by which of the anchor's genes it holds. It
-     * is worked out once per window, so a pan inside it, a zoom or a jump to
-     * part of it moves no lane; **Order lanes by structure** in the Lanes menu
+     * orders the lanes drawn by what the view shows, once per window, so a
+     * pan inside it, a zoom or a jump to part of it moves no lane, and lanes
+     * that differ too little to see keep the rows they have. **Order lanes by structure** in the Lanes menu
      * orders them by the window in view. `auto` is
      * `structure` for haplotypes read off a graph whose ribbons join
      * neighbouring lanes and `listed` for any other source. A lane the first
@@ -140,7 +141,7 @@ export const laneRowsConfigSchema = ConfigurationSchema(
       model: types.enumeration('LaneOrder', [...LANE_ORDER_SETTINGS]),
       defaultValue: 'auto',
       description:
-        "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'",
+        "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions, insertions and inversions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'",
     },
     /**
      * #slot labels

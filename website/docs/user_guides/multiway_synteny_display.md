@@ -116,9 +116,9 @@ track menu, to pick others. To move a lane, drag its label.
 The rest of the **Lanes** submenu:
 
 - **Order lanes by structure** starts from the lane most like the anchor and
-  puts each lane beside the one most like it, so a change several lanes share
-  draws as one block. Over a gene table it compares which of the anchor's genes
-  each lane has.
+  puts each lane beside the one most like it in the window on screen, so a
+  change several lanes share draws as one block. Over a gene table it compares
+  which of the anchor's genes each lane has.
 - **Reset lane order** undoes that, or your own order.
 - **One lane per copy** draws a lane for each chromosome with a copy of the
   window, such as a polyploid's homoeologs, each read against the anchor.
@@ -129,8 +129,10 @@ The rest of the **Lanes** submenu:
 **Show N hidden lanes**, in the **Show** submenu, brings back lanes you hid.
 
 Lanes start in the order the track lists its genomes, except haplotypes read
-from a graph, which start by structure. A config sets the order with `rows.sort`
-and `rows.order`
+from a graph, which start by structure. Those are ordered again when you move to
+another locus, if another order would join more of what is on screen; dragging a
+lane or **Order lanes by structure** pins them. A config sets the order with
+`rows.sort` and `rows.order`
 ([grouping and ordering](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
 ## Stacking the lanes down a species tree
