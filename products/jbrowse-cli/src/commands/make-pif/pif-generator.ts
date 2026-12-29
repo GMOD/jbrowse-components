@@ -342,18 +342,18 @@ function lineTransform(mapLine: (line: string) => string, last = () => '') {
   let tail = ''
   return new Transform({
     transform(chunk: Buffer, _enc, callback) {
-      const data = tail + decoder.write(chunk)
-      const lastNl = data.lastIndexOf('\n')
+      // only the new text is searched: a CIGAR of tens of MB spans hundreds of
+      // chunks, and searching the tail again on each is quadratic
+      const text = decoder.write(chunk)
+      const lastNl = text.lastIndexOf('\n')
       if (lastNl === -1) {
-        tail = data
+        tail += text
         callback()
         return
       }
-      tail = data.slice(lastNl + 1)
-      callback(
-        null,
-        data.slice(0, lastNl).split('\n').filter(Boolean).map(mapLine).join(''),
-      )
+      const lines = tail + text.slice(0, lastNl)
+      tail = text.slice(lastNl + 1)
+      callback(null, lines.split('\n').filter(Boolean).map(mapLine).join(''))
     },
     flush(callback) {
       const rest = tail + decoder.end()
