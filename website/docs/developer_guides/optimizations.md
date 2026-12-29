@@ -240,12 +240,17 @@ them.
 - They cross as
   [transferables](/docs/developer_guides/rpc_workers#returning-arraybuffers-zero-copy),
   in the same time for ten records or a million.
-- They are the buffers the graphics card takes, so the main thread uploads them
-  without reading them.
+- The main thread interleaves them into an
+  [instance buffer](/docs/developer_guides/creating_gpu_display) and uploads it,
+  with no object per feature.
 
 This is the largest single win on the page. For one region, the MAF worker's
 `postMessage` fell from 3.3 s to 0.03 ms
 ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
+
+Inside the worker, not every format goes straight from the file to typed arrays.
+BigWig and MAF do. The alignments worker first builds an object per read,
+mismatch and gap, then packs those into arrays.
 
 ## The frame clock
 

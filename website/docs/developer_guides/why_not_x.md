@@ -19,9 +19,9 @@ since a track's drawing is not waiting on a faster language.
   of the shader. A library with no Canvas2D path would need every glyph written
   a second time.
 - **Take typed arrays as they come.** A worker's
-  [arrays](/docs/developer_guides/optimizations#the-worker-boundary) go to the
-  graphics card without the main thread reading them. A scene graph needs a
-  JavaScript object per feature.
+  [arrays](/docs/developer_guides/optimizations#the-worker-boundary) are packed
+  into an instance buffer and uploaded, with no object per feature on the main
+  thread. A scene graph needs a JavaScript object per feature.
 - **Take `uint32` positions.** float32 cannot represent every base past about 16
   Mbp, so the shader
   [splits each position in two](/docs/developer_guides/optimizations#coordinates-are-absolute-uint32-split-in-the-shader).

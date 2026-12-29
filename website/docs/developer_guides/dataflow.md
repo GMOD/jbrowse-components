@@ -22,7 +22,8 @@ data only redraws.
 3. The worker reduces the records to what the screen needs, such as a layout or
    a coverage summary, and sends back typed arrays.
    [](/docs/developer_guides/rpc_workers) covers the crossing.
-4. The main thread uploads the arrays once and draws them every frame.
+4. The main thread packs the arrays into instance buffers, uploads them once and
+   draws them every frame.
    [](/docs/developer_guides/creating_gpu_display#architecture-overview) covers
    the two autoruns that do it.
 
