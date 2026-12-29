@@ -60,7 +60,12 @@ The service below runs on Cloud Run:
 - It checks the cookie and the list on every request.
 - It serves the JBrowse folder from the mounted bucket.
 
-Install `express@5`, `cookie-parser` and `firebase-admin`:
+In the Firebase console, under Authentication, enable the Google provider, and
+once the service is deployed add its domain to the authorized domains in the
+settings there. The sign-in window refuses any other domain.
+
+In a new folder, install `express@5`, `cookie-parser` and `firebase-admin`, set
+`"type": "module"` in its `package.json`, and save this as `server.js`:
 
 ```js
 import cookieParser from 'cookie-parser'
@@ -159,6 +164,9 @@ gcloud run deploy jbrowse \
   --add-volume-mount=volume=jbrowse,mount-path=/mnt/jbrowse \
   --allow-unauthenticated
 ```
+
+The service account needs to read the bucket, and needs the Firebase
+Authentication Admin role to create session cookies.
 
 `--allow-unauthenticated` lets the request reach the service, which does the
 checking. Firebase Hosting can sit in front with a rewrite of `**` to this

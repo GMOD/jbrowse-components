@@ -18,8 +18,10 @@ import { screenshotLiveUrls } from './screenshot-specs.ts'
 const OTHER_R_FUNCTIONS = new Set([
   'as.list',
   'c',
+  'function',
   'install.packages',
   'install_github',
+  'lapply',
   'library',
   'list',
   'pak',

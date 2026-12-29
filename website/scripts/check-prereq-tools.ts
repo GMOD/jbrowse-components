@@ -90,6 +90,10 @@ const PLUMBING = new Set([
 // reasons — that case is a fence to write.
 const ALLOWED = new Map([
   [
+    'pangenome_cattle.md#scipy',
+    'build_bovine_polled_reads.sh, which the page runs, clusters the haplotype rows with it',
+  ],
+  [
     'sv_callset_review.md#rsvg-convert',
     'jb2export runs it to write each PNG, and fails on every image without it',
   ],

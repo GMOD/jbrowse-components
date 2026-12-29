@@ -66,6 +66,7 @@ curl -sL https://github.com/cmdcolin/jbrowse-skills/archive/refs/heads/main.tar.
   tar -xz --strip-components=2 -C ~/.agents/skills jbrowse-skills-main/skills
 ```
 
+For Claude Code, write `~/.claude/skills` for `~/.agents/skills` in both lines.
 Rerun it to update. You can also ask the agent to install the skills from
 https://github.com/cmdcolin/jbrowse-skills into its skills folder.
 

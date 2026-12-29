@@ -381,7 +381,8 @@ We'll turn on the matrix, one row per accession:
 
 <Figure caption="Col-0's genes around RPS5 above a row per accession, dark where the accession has the gene. The lower rows lack both RPS5 and the small AT1G12211 beside it." src="/img/pangenes/rps5_matrix.png" />
 
-The 13 rows without _RPS5_ are the 13 accessions whose assemblies lack it in
+Accession 10015 has a row here but no assembly in that tutorial. The 13 rows
+without _RPS5_ are the 13 accessions whose assemblies lack it in
 [](/docs/tutorials/pangenome_arabidopsis).
 
 ## Stack four accessions along chromosome 5
@@ -440,7 +441,9 @@ does this for all 27 accessions and writes a `config.json`:
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_arabidopsis_pangenes.sh
 bash build_arabidopsis_pangenes.sh
-npx --yes serve arabidopsis_pangenes  # then open config.json at the printed URL
+npx @jbrowse/cli@next create jbrowse2
+cp -r arabidopsis_pangenes/* jbrowse2/
+npx --yes serve jbrowse2   # then open the printed URL
 ```
 
 ## See also

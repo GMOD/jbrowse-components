@@ -175,8 +175,9 @@ remembers it.
 
 ## Color transcripts by a value in the file
 
-Set [`encoding.color`](/docs/config/featurecolor) in the track's config to a
-field of the file and a scale:
+**Color by → Attribute...** in the track menu colors by a field of the file. To
+choose the scale, set [`encoding.color`](/docs/config/featurecolor) in the
+track's config to the field and one of:
 
 - **`ordinal`** gives each value a color.
 - **`threshold`** colors a number by the interval it falls in. `scale.domain`

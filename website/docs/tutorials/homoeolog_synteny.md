@@ -88,6 +88,7 @@ same GFF3 ID, and a `.fai` index that has the chromosome lengths:
 ```bash
 # -x: the CDS of each transcript; -y: its translation; -S: stops written as *
 # gffread reads both inputs uncompressed
+gunzip -k oat.gff3.gz oat.fa.gz
 gffread -S oat.gff3 -g oat.fa -x oat.cds.fa -y oat.pep
 gzip oat.cds.fa
 awk -F'\t' '$1 ~ /^[1-7][ACD]$/ {print $1 "\t" $2}' oat.fa.fai > oat.chrom.sizes

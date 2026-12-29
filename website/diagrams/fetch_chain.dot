@@ -1,6 +1,6 @@
 // Every box says what happens in ENGLISH, with the identifier under it in small
 // grey monospace. Reading the chain and finding the code are two different
-// tasks, and a label that only names `boundsValid && isCacheValid()` serves the
+// tasks, and a label that only names `isBlockCovered && isCacheValid()` serves the
 // second at the cost of the first — you cannot follow the flow until you have
 // read four function signatures. The English line is what the eye lands on; the
 // identifier is there when the reader goes looking.
@@ -66,7 +66,7 @@ digraph fetch_chain {
   ]
   check [
     shape=box, style="filled,rounded"
-    label=<is this region already<br/>covered by loaded data?<br/><font point-size="9" face="Courier" color="#6b6b6b">boundsValid &amp;&amp; isCacheValid()</font>>
+    label=<is this region already<br/>covered by loaded data?<br/><font point-size="9" face="Courier" color="#6b6b6b">isBlockCovered &amp;&amp; isCacheValid()</font>>
     fillcolor="#e3f2fd"
   ]
 
@@ -87,7 +87,7 @@ digraph fetch_chain {
       fillcolor="#ffffff"
     ]
     work [
-      label=<request the data from a worker<br/><font point-size="9" face="Courier" color="#6b6b6b">rpcManager.call(…, { ...rpcProps(), signal })</font>>
+      label=<request the data from a worker<br/><font point-size="9" face="Courier" color="#6b6b6b">ctx.callRpc(…, { ...rpcProps() })</font>>
     ]
     stale [
       shape=box, style="filled,rounded"
@@ -95,7 +95,7 @@ digraph fetch_chain {
       fillcolor="#ffffff"
     ]
     commit [
-      label=<store the result and draw<br/><font point-size="9" face="Courier" color="#6b6b6b">setRpcData(regionIndex, result)</font>>
+      label=<store the result and draw<br/><font point-size="9" face="Courier" color="#6b6b6b">onResult(regionIndex, result)</font>>
       fillcolor="#dcedc8"
     ]
     bump [
@@ -111,7 +111,7 @@ digraph fetch_chain {
   ]
   done [label=<no fetch required>, peripheries=2, fillcolor="#e1f5fe"]
 
-  viewport -> check [label=<  after 600 ms without further change<br align="left"/>  <font face="Courier" color="#6b6b6b">FetchVisibleRegions</font><br align="left"/>>]
+  viewport -> check [label=<  at once, or after 600 ms if one just ran<br align="left"/>  <font face="Courier" color="#6b6b6b">FetchVisibleRegions</font><br align="left"/>>]
   check -> done [label="  yes"]
   check -> bytes [label=<  no; fetch the uncovered regions<br align="left"/>  <font face="Courier" color="#6b6b6b">fetchNeeded(needed)</font><br align="left"/>>]
   bytes -> toolarge [label="  yes"]

@@ -77,7 +77,7 @@ name. For each pair:
 <!-- from: scripts/build_syri_synteny.sh -->
 
 ```bash
-# asm5 is the preset for genomes of one species
+# asm5 is the preset SyRI's documentation uses
 # --eqx writes = and X in the CIGAR, which SyRI reads the mismatches from
 minimap2 -cx asm5 --eqx Col-0.fa Ler.fa >Col-0_Ler.aln.paf
 

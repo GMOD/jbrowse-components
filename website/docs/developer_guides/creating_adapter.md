@@ -49,6 +49,24 @@ constructor unless the adapter sets up more state.
 
 ## A minimal adapter over an API
 
+`configSchema.ts` declares the slots a user writes on the adapter:
+
+```ts
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+
+import type { Instance } from '@jbrowse/mobx-state-tree'
+
+const configSchema = ConfigurationSchema(
+  'MyApiAdapter',
+  { endpoint: { type: 'string', defaultValue: '' } },
+  { explicitlyTyped: true },
+)
+export type MyApiAdapterConfig = Instance<typeof configSchema>
+export default configSchema
+```
+
+The adapter reads them with `this.getConf`:
+
 ```ts
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'

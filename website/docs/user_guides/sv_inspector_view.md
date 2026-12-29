@@ -60,7 +60,8 @@ a chord per variant.
 - **Click a chord** to scroll the table to its row and
   [open both breakends](#opening-a-calls-breakends).
 - **Search rows** and the dropdowns above the table narrow the chords along with
-  the rows. Search `chr1:`, with the colon, for chr1 without chr10 to chr19.
+  the rows. The search matches the names in the file, so where they start with
+  `chr`, `chr1:` with the colon finds chr1 without chr10 to chr19.
 - **Click a class in the legend** under the circle to show only that class, and
   more classes to add them. Clicking the last one again shows all. The **Filter
   by SV type** dropdown holds the same selection.

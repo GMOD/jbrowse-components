@@ -1,6 +1,6 @@
 import { CODE_BASE, liveHref } from './code-base.ts'
 import { deriveAddAssembly } from './derive-add-assembly.ts'
-import { deriveAddTrack, deriveAddTrackJson } from './derive-add-track.ts'
+import { addTrackCommand } from './derive-add-track.ts'
 import { asRecord } from './derive-cli-command.ts'
 import { fenceMeta, sessionConfigUrl } from './derive-session-url.ts'
 import { deriveSetDefaultSession } from './derive-set-default-session.ts'
@@ -83,12 +83,14 @@ function isTagged(node: Code) {
   return isAddtrack(node) || isAddassembly(node) || isSession(node) || isLive(node)
 }
 
-function fenceLines(node: Code, parsed: unknown) {
+function fenceLines(node: Code, parsed: unknown, added: Set<unknown>) {
   const config = asRecord(parsed)
   if (isAddtrack(node)) {
     const assembly = trackAssembly(node.meta, config)
+    const restated = added.has(config.trackId)
+    added.add(config.trackId)
     return cliLines(
-      deriveAddTrack(config) ?? deriveAddTrackJson(node.value),
+      addTrackCommand(config, node.value, restated),
       assembly === undefined ? undefined : trackConfigUrl(node.meta, assembly),
       trackLocation(node.meta),
     )
@@ -168,12 +170,18 @@ function insertAfter(source: string, start: number, end: number, lines: string[]
   }
 }
 
-function fenceEdits(source: string, node: Code, start: number, end: number) {
+function fenceEdits(
+  source: string,
+  node: Code,
+  start: number,
+  end: number,
+  added: Set<unknown>,
+) {
   const lineEnd = source.indexOf('\n', start)
   const openEnd = lineEnd === -1 || lineEnd > end ? end : lineEnd
   const marker = /^(`{3,}|~{3,})/.exec(source.slice(start, openEnd))?.[1] ?? '```'
   const json = parseJson(node.value)
-  const lines = json ? fenceLines(node, json.parsed) : []
+  const lines = json ? fenceLines(node, json.parsed, added) : []
   return [
     { start, end: openEnd, text: `${marker}json` },
     ...(lines.length > 0 ? [insertAfter(source, start, end, lines)] : []),
@@ -182,6 +190,8 @@ function fenceEdits(source: string, node: Code, start: number, end: number) {
 
 export function withDerivedForms(source: string, tree: Root) {
   const edits: Edit[] = []
+  // the trackIds of the addtrack fences so far
+  const added = new Set<unknown>()
   const walk = (parent: Parent) => {
     for (const child of parent.children) {
       const start = child.position?.start.offset
@@ -189,7 +199,7 @@ export function withDerivedForms(source: string, tree: Root) {
       if (start !== undefined && end !== undefined) {
         if (child.type === 'code') {
           if (isTagged(child)) {
-            edits.push(...fenceEdits(source, child, start, end))
+            edits.push(...fenceEdits(source, child, start, end, added))
           }
         } else if (child.type === 'html' || child.type === 'paragraph') {
           const lines =

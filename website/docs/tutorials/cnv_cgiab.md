@@ -15,7 +15,7 @@ normal, but every difference between the two copies is gone.
 We read depth and allele frequency together on chromosome 17 of the pancreatic
 tumor HG008-T, then at three genes often altered in pancreatic tumors.
 
-<Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number. A normal stretch has two copies and a B-allele frequency of 1/2." src="/img/sv_cgiab/cnv_chr17_loh.png" />
+<Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number." src="/img/sv_cgiab/cnv_chr17_loh.png" />
 
 ## Prerequisites
 
@@ -117,7 +117,8 @@ color, and one for each parental copy. The label shows both, as in `CN 2 (2|0)`:
 }
 ```
 
-Every callset here is blue for a loss, red for a gain and grey for two copies.
+In every callset here blue is a loss and red a gain. Where there is grey, it is
+no change.
 
 The copy ratio compares the tumor's depth with the normal's, in segments, after
 normalizing both to the same number of reads. This tumor has less DNA to spread

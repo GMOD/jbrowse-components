@@ -526,7 +526,13 @@ minimap2 -cx asm20 t1.fa q1.fa |
   largest chromosome. `asm5` splits it into 6,805 records and leaves more of it
   unaligned; `asm20` gives 278.
 - Whole genomes take minutes, past a tool call's budget, so run the aligner in
-  the background and poll it.
+  the background and poll it:
+
+```bash
+minimap2 -cx asm20 t.fa.gz q.fa.gz > query_vs_target.paf
+jbrowse make-pif query_vs_target.paf   # writes query_vs_target.pif.gz and its .tbi
+```
+
 - `jbrowse make-pif` indexes the PAF for a `PIFAdapter`, and the query is
   minimap2's second argument.
 
@@ -535,7 +541,8 @@ minimap2 -cx asm20 t1.fa q1.fa |
 Build the comparison as one session spec rather than a chain of actions. The
 spec names both assemblies, the alignment track and every view that shows it,
 and `jb.loadSessionSpec` reports what did not draw. Two GenArk flies, with the
-PIF from the recipe above, as a synteny view over a whole-genome dotplot:
+PIF the recipe above writes, D. simulans as its query, as a synteny view over a
+whole-genome dotplot:
 
 ```js
 const hub = acc =>
@@ -563,6 +570,7 @@ return jb.loadSessionSpec({
       assemblyNames: [query, target],
       adapter: {
         type: 'PIFAdapter',
+        // your PIF's own absolute path, or a URL in JBrowse Web
         uri: '/data/sim_vs_mau.pif.gz',
         queryAssembly: query,
         targetAssembly: target,
@@ -712,7 +720,8 @@ cannot see rows scrolled inside a track.
 
 Put both ends of the junction in one linear view: `loc` takes several windows,
 separated by spaces, on any chromosomes. One track list serves them all, and the
-view stays one screen tall however many loci there are.
+view stays one screen tall however many loci there are. The tracks here are in
+`https://jbrowse.org/demos/cancer_sv/config.json`, so open that config first.
 
 ```js
 await jb.addView({

@@ -20,8 +20,8 @@ types of _Rhg1_ are named for PI 88788 (purple) and Peking (blue). We:
 
 - open three assemblies over _Rhg1_ as a synteny view, each copy of the repeat a
   box
-- count the copies in about 115 resequenced lines, one row per line, and sort
-  the rows by copy number
+- count the copies in 123 sequencing runs of about 115 lines, one row per run,
+  and sort the rows by copy number
 - recover [Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s two
   resistant classes: Peking-type lines at 3 copies, PI 88788-type lines mostly
   higher (3 to 12 here, against Cook's 7 to 10)
@@ -130,13 +130,12 @@ copy spans the width of the three above it.
 
 <Figure src="/img/soybean/rhg1_assemblies.png" caption="Jack, Peking and Williams 82 at Rhg1, each copy of the repeat a box with its four genes. Each of Peking's copies carries an insertion in GmSNAP18, and all three copies map onto Williams 82's one." />
 
-## Load read depth as one row per line
+## Load read depth as one row per run
 
 Every line's reads are aligned to Williams 82, which holds one copy, so a line
 with ten copies piles ten times the flanks' depth onto the repeat.
 
-- the BED holds one record per line per kilobase, with the ratio in a `cn`
-  column
+- the BED holds one record per run per kilobase, with the ratio in a `cn` column
 - the samples table names each line's type (Peking or PI 88788, from the reads
   at alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN
 - `rows` gives each `sample` a row
@@ -399,6 +398,16 @@ Fst between two groups of samples, one name per line in each file:
 
 ```bash
 vcftools --gzvcf panel.vcf.gz --weir-fst-pop single_copy.txt --weir-fst-pop multi_copy.txt --out rhg1
+```
+
+vcftools writes `rhg1.weir.fst`. A bigWig of it loads as a quantitative track:
+
+```bash
+# awk: 1-based positions to a 0-based bedGraph, without the sites with no value
+awk -v OFS='\t' 'NR > 1 && $3 !~ /nan/ { print $1, $2 - 1, $2, $3 }' rhg1.weir.fst |
+  LC_ALL=C sort -k1,1 -k2,2n > rhg1_fst.bedGraph
+cut -f1,2 reference.fa.fai > chrom.sizes
+bedGraphToBigWig rhg1_fst.bedGraph chrom.sizes rhg1_fst.bw
 ```
 
 r² between every pair of SNPs in a region, which an `LDTrack` reads as a

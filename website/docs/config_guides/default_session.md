@@ -67,9 +67,9 @@ their positions in `views`, in the same shape a session spec takes
 A view's `tracks` names `trackId`s from the top-level `tracks` list. The session
 never repeats an adapter.
 
-A track missing from that list (or from the assembly) fails to open with no
-error in the browser, and `jbrowse validate` reports it. A pipeline that
-regenerates `config.json` therefore has to
+A track missing from that list (or from the assembly) shows an error in the
+browser while the rest of the session opens, and `jbrowse validate` reports it.
+A pipeline that regenerates `config.json` therefore has to
 [keep trackIds stable](/docs/config_guides/deploying#keep-trackids-stable-for-reproducible-links).
 
 ## Install a session with the CLI

@@ -36,8 +36,8 @@ A list of strings, e.g. a track's `assemblyNames` or `category`.
 ## expressionArray
 
 A list of [`jexl:` expressions](/docs/config_guides/jexl), each written with its
-prefix, e.g. a display's `filter`: `["jexl:get(feature, 'score') > 10"]`. An
-entry without the prefix fails the load and names the slot.
+prefix, e.g. a display's `filter`: `["jexl:feature.score > 10"]`. An entry
+without the prefix fails the load and names the slot.
 
 ## stringArrayMap
 
@@ -67,7 +67,7 @@ A whole number.
 
 ## fileLocation
 
-The location of a data file. The shorthand is a plain URL string:
+The location of a data file. The shorthand is an object with the URL:
 
 ```json
 { "uri": "https://example.com/data.bam" }

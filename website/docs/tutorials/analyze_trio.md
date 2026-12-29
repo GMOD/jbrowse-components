@@ -107,7 +107,7 @@ INFO fields:
 #   his ID, so chrX is tested as a single copy from the mother
 # -m a adds INFO/MERR, the number of trios with a Mendelian error at the site,
 #   beside MGOOD, MMISS and MNORULE (consistent, missing and rule-less trios)
-# --rules GRCh38 applies the X, Y, pseudoautosomal and chrM inheritance rules
+# --rules GRCh38 applies the X, Y, pseudoautosomal and mitochondrial rules
 bcftools +mendelian2 HG02024_VN049_KHVTrio.chr1.vcf.gz \
   -p HG02024,HG02026,HG02025 --rules GRCh38 -m a \
   -Oz -o HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
@@ -336,8 +336,9 @@ and pedigree file:
 
 - The Mendelian check takes phased or unphased genotypes.
 - `--rules GRCh38` holds the rules for human sex chromosomes and mitochondria.
-  For another species, pass your own with `--rules-file`. Running the command
-  with `--rules 'list?'` prints the human ones, which show the format.
+  The mitochondrial rule matches a contig named `MT` or `chrMT`, not `chrM`. For
+  another species, pass your own with `--rules-file`. Running the command with
+  `--rules 'list?'` prints the human ones, which show the format.
 - The per-haplotype rows and hap-ibd need phased genotypes.
 - Low-coverage calls miss heterozygous sites, as in the mother here, so expect
   fewer errors of that kind in a 30x callset.

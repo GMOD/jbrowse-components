@@ -18,8 +18,8 @@
 // are drawn the same. A reader arriving at the GPU page should recognise this
 // picture with buffers added, rather than meet a second diagram of one system.
 //
-// The SVG export hangs off the draw function rather than off the canvas: it is
-// the same function run against a context that serializes each call, which is
+// The SVG export hangs off the mark list rather than off the canvas: it is the
+// list's Canvas2D painter run against a context that serializes each call, which is
 // the claim the dashed edge carries and the reason the node is on the figure at
 // all.
 digraph feature_plotting_threads {
@@ -50,7 +50,7 @@ digraph feature_plotting_threads {
 
   // ── Main thread ──────────────────────────────────────────────────
   subgraph cluster_main {
-    label="Main thread (Canvas2D)"
+    label="Main thread"
     labelloc=t
     // Short AND left-justified, both for the reason rpc_lifecycle.dot records:
     // the incoming arrow enters the box at its horizontal centre, and a label
@@ -66,7 +66,7 @@ digraph feature_plotting_threads {
 
     rpcdata [label="rpcDataMap\none entry per region", fillcolor="#dcedc8"]
     renderstate [label="renderState\nrecomputed each frame, no fetch"]
-    draw [label="drawScore()\npure draw function"]
+    draw [label="mark list\nWebGPU, WebGL2 or Canvas2D"]
   }
 
   // The two things the draw function ends in, on one rank below the lanes so
@@ -79,6 +79,6 @@ digraph feature_plotting_threads {
   rpcdata -> renderstate
   renderstate -> draw [label="  per frame"]
   draw -> canvas
-  draw -> svg [style=dashed, label="  same function"]
+  draw -> svg [style=dashed, label="  its Canvas2D painter"]
   { rank=same; canvas; svg }
 }

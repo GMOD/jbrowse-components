@@ -157,6 +157,22 @@
     "cargo": "gfa-to-tabix",
     "minVersion": "5.3.0"
   },
+  "matplotlib": {
+    "apt": "python3-matplotlib",
+    "conda": "matplotlib",
+    "bins": [],
+    "modules": ["matplotlib"]
+  },
+  "scipy": {
+    "apt": "python3-scipy",
+    "conda": "scipy",
+    "bins": [],
+    "modules": ["scipy"]
+  },
+  "unzip": {
+    "apt": "unzip",
+    "conda": "unzip"
+  },
   "biopython": {
     "pip": "biopython",
     "bins": [],

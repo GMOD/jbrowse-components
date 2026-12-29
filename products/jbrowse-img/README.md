@@ -82,7 +82,7 @@ refName aliases and tracks. `<name>` is a UCSC database name (`hg19`, `hg38`,
 jb2export --genome hg19 --loc 1:1,000,000-1,100,000 --out out.svg
 
 ## a GenArk accession
-jb2export --genome GCA_964188535.1 --loc <contig>:1-100000 --out out.svg
+jb2export --genome GCA_964188535.1 --loc OZ077242.1:1-100000 --out out.svg
 ```
 
 `--track` shows one of its tracks. Repeat it for more, each with its own

@@ -99,11 +99,11 @@ awk 1 maternal.fa paternal.fa | bgzip > hap.fa.gz
 samtools faidx hap.fa.gz   # writes the .fai and .gzi JBrowse needs
 ```
 
-Align that file against itself:
+Align one haplotype to the other:
 
 ```bash
-# -X: leave out each contig's match to itself
-minimap2 -cx asm5 --eqx -X hap.fa.gz hap.fa.gz > hap.paf
+# --eqx: split CIGAR matches (=) from mismatches (X)
+minimap2 -cx asm5 --eqx paternal.fa maternal.fa > hap.paf
 ```
 
 Load `hap.fa.gz` as the assembly. Then load `hap.paf` with a synteny track like

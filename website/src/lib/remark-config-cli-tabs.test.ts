@@ -41,6 +41,29 @@ function render(meta: string, config: unknown = TRACK) {
   }
 }
 
+test('a track the page restates replaces the one it added', () => {
+  const fence = (track: unknown) => ({
+    type: 'code' as const,
+    lang: 'json',
+    meta: 'addtrack',
+    value: JSON.stringify(track),
+  })
+  const displays = { ...TRACK, displays: [{ type: 'LinearVariantDisplay' }] }
+  const tree: Root = {
+    type: 'root',
+    children: [fence(TRACK), fence(TRACK), fence(displays)],
+  }
+  configCliTabs(tree, () => {})
+  const commands = tree.children.flatMap(n =>
+    n.type === 'code' && n.lang === 'bash' ? [n.value] : [],
+  )
+  expect(commands.map(c => / --(force|update)$/.exec(c)?.[1])).toEqual([
+    undefined,
+    'force',
+    'update',
+  ])
+})
+
 test('each tab input carries its kind', () => {
   expect(render('addtrack').kinds).toEqual(['config', 'cli', 'desktop'])
   expect(

@@ -124,7 +124,8 @@ CRAM with its `.bai` or `.crai` beside it:
 
 In the track menu, **Color by** has two settings for the 5mC calls:
 
-- **Modifications** colors red each position the `MM` tag lists as modified
+- **Modifications** colors each modified position by its most likely call, 5mC
+  red and 5hmC magenta
 - **Show unmethylated in blue** (IGV's "2-color" scheme) also colors blue each
   CpG more likely unmodified than modified, including those absent from the tag
 

@@ -161,9 +161,9 @@ insertion or deletion, the reads that hold it whole.
 
 ## Open a doubtful call in JBrowse
 
-Four tumor reads support the chr1 to chr19 call, `r_2_0`, which the caller
-filtered as `Too_low_VAF`. Search the review page for `r_2_0`, or open its two
-ends in JBrowse:
+The caller counted four tumor reads for the chr1 to chr19 call, `r_2_0`, and
+filtered it as `Too_low_VAF`. Search the review page for `r_2_0`, or open its
+two ends in JBrowse:
 
 ```text
 chr1:168,054,850-168,055,850 chr19:23,849,882-23,850,882

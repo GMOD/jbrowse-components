@@ -26,7 +26,8 @@ hg38 has one liftOver track per genome UCSC aligned it to:
 3. Type `chr11:1,881,000-1,955,000`, the window around _TNNT3_, into the
    location box.
 
-Each feature in the liftOver track is one chain block.
+Each feature in the liftOver track is one chain block, a stretch of hg38 aligned
+to a stretch of hs1.
 
 ## Launch a synteny view
 

@@ -48,9 +48,9 @@ We:
   draws the figure above
 - load the tracks in your own JBrowse, and build them from the NCBI assemblies
 
-The first four start from the rice graph page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
-launches the JBrowse 5 development build until JBrowse 5 ships.
+The [rice graph page](https://genomes.jbrowse.org/pangenomes/rice) on
+genomes.jbrowse.org opens another graph of the same assemblies. It launches the
+JBrowse 5 development build until JBrowse 5 ships.
 
 :::caution Experimental
 
@@ -930,6 +930,7 @@ identical or more:
 <!-- from: scripts/build_rice_pangenome.sh -->
 
 ```bash
+curl -o PSTOL1.faa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=protein&id=BAK26566.1&rettype=fasta&retmode=text"
 # --gff: the hits as GFF3 mRNA and CDS lines
 # --outs=0.8: only hits scoring 80% of the best
 # awk: each kept hit under a gene named PSTOL1, which the lane labels

@@ -1,6 +1,6 @@
 import { CODE_BASE, retargetCodeBase } from './code-base.ts'
 import { deriveAddAssembly } from './derive-add-assembly.ts'
-import { deriveAddTrack, deriveAddTrackJson } from './derive-add-track.ts'
+import { addTrackCommand } from './derive-add-track.ts'
 import {
   desktopAssemblyNodes,
   desktopTrackNodes,
@@ -90,8 +90,11 @@ function parseConfig(json: string) {
 // deriveAddTrack handles the common single-file-adapter case as flags; a config
 // it refuses (multi-file adapter, custom `displays`, ...) falls back to
 // deriveAddTrackJson, which embeds the config verbatim and so never refuses.
-function cliTab(config: Record<string, unknown>, json: string): Tab {
-  const command = deriveAddTrack(config)
+function cliTab(
+  config: Record<string, unknown>,
+  json: string,
+  replace: boolean,
+): Tab {
   return {
     ...CLI_TAB,
     nodes: [
@@ -100,7 +103,7 @@ function cliTab(config: Record<string, unknown>, json: string): Tab {
         { code: 'config.json' },
         ' in the current folder',
       ]),
-      bash(command ?? deriveAddTrackJson(json)),
+      bash(addTrackCommand(config, json, replace)),
     ],
   }
 }
@@ -264,6 +267,8 @@ interface TagEntry {
     json: string,
     // the trackIds the page's sessions open
     sessionTrackIds: Set<string>,
+    // whether an earlier addtrack fence on the page has this trackId
+    restated: boolean,
   ) => Tab[] | undefined
   // a tab placed before the JSON one, checked when the page loads
   lead?: (meta: string | null | undefined) => Tab | undefined
@@ -290,8 +295,8 @@ const TAGS: TagEntry[] = [
       ['Goes in the ', { code: 'tracks' }, ' array of ', { code: 'config.json' }],
       { title: 'Tracks', url: '/docs/config_guides/tracks/' },
     ),
-    build: (config, json, sessionTrackIds) => [
-      cliTab(config, json),
+    build: (config, json, sessionTrackIds, restated) => [
+      cliTab(config, json, restated),
       desktopTab(
         desktopTrackNodes(
           config,
@@ -420,6 +425,7 @@ export function configCliTabs(
     }
   }
   collect(tree)
+  const addedTrackIds = new Set<unknown>()
   const widget = (node: Code) => {
     const entry = TAGS.find(t => t.matches(node))
     if (!entry) {
@@ -434,7 +440,15 @@ export function configCliTabs(
       report(`${entry.tag} block is not valid JSON: ${config.message}`, node)
       return undefined
     }
-    const tabs = entry.build(config, node.value, sessionTrackIds)
+    const tabs = entry.build(
+      config,
+      node.value,
+      sessionTrackIds,
+      addedTrackIds.has(config.trackId),
+    )
+    if (entry.tag === 'addtrack') {
+      addedTrackIds.add(config.trackId)
+    }
     if (tabs === undefined) {
       report(`${entry.tag} block ${entry.refusal}`, node)
       return undefined

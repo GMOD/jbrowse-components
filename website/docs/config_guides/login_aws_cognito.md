@@ -87,6 +87,9 @@ const authenticator = new Authenticator({
   // without it, a token renewed during a data request is scoped to that file's
   // folder, and every later request redirects in a loop
   cookiePath: '/',
+  httpOnly: true, // no script in the page can read the tokens
+  // ties each login to the browser that began it
+  csrfProtection: { nonceSigningSecret: 'A_LONG_RANDOM_STRING' },
 })
 
 exports.handler = async request => authenticator.handle(request)

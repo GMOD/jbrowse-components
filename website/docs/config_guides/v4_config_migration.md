@@ -4,10 +4,14 @@ description: The v5 slot each v4.3.0 config and session key becomes
 guide_category: Core configuration
 ---
 
-JBrowse v5 opens a v4.3.0 `config.json` or saved session unedited. As the file
-loads, the app rewrites each retired key into the slot that replaced it. The
-table below lists every key the app rewrites, and a script generates it by
-running each rewrite.
+JBrowse v5 opens a v4.3.0 `config.json` or saved session unedited, apart from an
+internet account's
+[`domains`](/docs/developer_guides/upgrading_v5#an-internet-accounts-domains-matches-a-whole-host)
+and the features v5
+[removed](/docs/developer_guides/upgrading_v5#removals-with-no-replacement). As
+the file loads, the app rewrites each retired key into the slot that replaced
+it. The table below lists every key the app rewrites, and a script generates it
+by running each rewrite.
 
 - **In:** a v4.3.0 key on an adapter, track, display or view
 - **Out:** the v5 slot that key becomes, or **dropped** where v5 reads the key

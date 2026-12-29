@@ -77,10 +77,9 @@ base <- "https://jbrowse.org/demos/ecoli_pangenome"
 strains <- c("K12", "Sakai", "CFT073", "NCTC86")
 
 JBrowseRApp(
-  assemblies = list(
-    list(name = "K12", uri = paste0(base, "/K12.fa.gz")),
-    list(name = "Sakai", uri = paste0(base, "/Sakai.fa.gz"))
-  ),
+  assemblies = lapply(strains, function(s) {
+    list(name = s, uri = paste0(base, "/", s, ".fa.gz"))
+  }),
   tracks = list(
     list(
       type = "SyntenyTrack",

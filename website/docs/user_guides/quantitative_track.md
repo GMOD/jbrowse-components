@@ -50,8 +50,9 @@ the track redraws as you change them. On an alignments track the row is
   coverage and Manhattan plots included.
 
 Include 0 and Clip extreme outliers act on an end that follows the data, so they
-leave the panel once Min and Max are both set. A GC content track, whose axis is
-always 0 to 1, has neither, and a log axis has no Include 0.
+leave the panel once Min and Max are both set. A track of GC content, whose axis
+is always 0 to 1, has neither (GC skew has both), and a log axis has no
+Include 0.
 
 ### Bin summary
 
@@ -183,7 +184,8 @@ For a chromosome-scale view of copy-number changes:
 2. Choose **Show whole genome** in the ⋮ menu beside the zoom slider.
 3. Leave **Clip extreme outliers** ticked in the **Y axis...** panel, so the
    repeat spikes stay off the axis.
-4. Increase the **Resolution** until the profile looks smooth.
+4. Press **Coarser** or **Finer** beside **Resolution** in the track menu until
+   the steps in the profile stand clear of the noise.
 5. Drag the bottom edge of the track down to make it taller.
 
 <Figure caption="A whole-genome coverage BigWig, each chromosome a region." src="/img/bigwig/whole_genome_coverage.png" />

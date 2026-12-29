@@ -222,6 +222,8 @@ registered with it:
 - **Register your JBrowse's URL as a redirect URI** with the provider: the
   page's address without its query, or `http://localhost/auth` for JBrowse
   Desktop.
+- **The `tokenEndpoint` has to allow CORS** from your JBrowse's origin, since
+  the browser calls it directly.
 
 The first file that needs the account opens a dialog, and its **Log in** button
 opens the provider's page in a new window. JBrowse Desktop opens the page
@@ -258,6 +260,9 @@ goes in, which also covers plain API-key headers:
   "authHeader": "X-Api-Key"
 }
 ```
+
+The header holds the token alone. For a bearer token, leave out `authHeader` and
+set `"tokenType": "Bearer"`.
 
 ## Where tokens are stored
 

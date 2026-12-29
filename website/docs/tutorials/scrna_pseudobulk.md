@@ -321,6 +321,14 @@ color_umap("cell_type")
 VBox([umap, view])
 ```
 
+The code reads `adata`, so load it in a cell above that one:
+
+```python
+import scanpy as sc
+
+adata = sc.read_h5ad("out/pbmc5k_scrna.h5ad")
+```
+
 Click _MS4A1_ in the gene track:
 
 <Figure caption="The scanpy UMAP colored by MS4A1 after a click on its transcript (outlined). The bright ring at the left is the B cells, whose pooled row is the only one with MS4A1 peaks." src="/img/scrna/umap_notebook.png" />

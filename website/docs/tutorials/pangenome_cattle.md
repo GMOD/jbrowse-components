@@ -18,8 +18,8 @@ calf inherited.
 
 <Figure caption="Nanopore reads of the hornless sire and his horned calf, on one coverage axis. The shading marks the stretch duplicated in the Friesian allele of POLLED, and the arc joins its two ends in the sire's split reads." src="/img/pangenome/bovine_polled_sire_calf.png" />
 
-We come to these reads last, after variants that show in assembled genomes.
-Those come from the bovine super-pangenome
+First we look at variants that show in assembled genomes, then at these reads.
+The assemblies come from the bovine super-pangenome
 ([Leonard et al. 2023](https://doi.org/10.1186/s13059-023-02969-y)), one graph
 of taurine and indicine cattle, yak, bison and gaur assemblies. Its reference is
 ARS-UCD1.2, a Hereford. We:
@@ -61,22 +61,23 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [`agc`](https://github.com/refresh-bio/agc) to unpack the gaur assembly
 - [`bcftools`](https://samtools.github.io/bcftools/) and
   [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html), to
-  [phase the panel](#phase-the-panels-haplotypes-around-polled)
+  [phase the panel](#phase-the-panels-haplotypes-around-polled). Its build
+  script also needs `unzip` and Python's `scipy`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz,unzip,scipy -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix minimap2 samtools bcftools pigz
+sudo apt install tabix minimap2 samtools bcftools pigz unzip python3-scipy
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
-  samtools liftoff agc bcftools beagle pigz
+  samtools liftoff agc bcftools beagle pigz unzip scipy
 # any platform
 # gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.9.0+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz,unzip,scipy -->
 
 ## The data
 
@@ -369,7 +370,7 @@ the records band hidden:
 
 Open `chr1:2,400,001-2,790,000`, the core and its flanks:
 
-<Figure caption="The same rows at every SNP, grey where a haplotype matches the reference. The Pf and Pc rows are mostly grey up to the end of the Friesian duplication, where the Pf rows turn blue. Two blocks of p rows, at the top and bottom of p, differ throughout." src="/img/pangenome/bovine_polled_wgs.png" />
+<Figure caption="The same rows at every SNP, grey where a haplotype matches the reference. The Pf and Pc rows are mostly grey until just past the Friesian duplication, where the Pf rows turn blue. Two blocks of p rows, at the top and bottom of p, differ throughout." src="/img/pangenome/bovine_polled_wgs.png" />
 
 Over the core's 2,616 SNPs, the median Pf or Pc haplotype differs from the
 reference at eight or nine. From 2.74 Mb the Pf haplotypes part from the Pc

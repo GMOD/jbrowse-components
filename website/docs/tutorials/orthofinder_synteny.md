@@ -372,6 +372,9 @@ names:
 orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 ```
 
+With `-og`, OrthoFinder 3 names the table `MCL_Orthogroups.tsv`. Pass that to
+`orthologs2jbrowse orthofinder` where the commands above say `Orthogroups.tsv`.
+
 The [build script](#reproduce-it-end-to-end) also runs every step on this page
 from a genome and an annotation each, and needs `gffread` to translate the
 genes. List the genomes in a manifest, as local paths or URLs:

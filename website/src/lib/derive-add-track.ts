@@ -148,3 +148,16 @@ export function deriveAddTrack(config: unknown): string | null {
 export function deriveAddTrackJson(rawJson: string): string {
   return `jbrowse add-track-json '${rawJson.replaceAll("'", String.raw`'\''`)}'`
 }
+
+// The command a fence shows. A page restating a track passes `replace`, since
+// the CLI refuses a trackId the config already has.
+export function addTrackCommand(
+  config: unknown,
+  rawJson: string,
+  replace: boolean,
+) {
+  const command = deriveAddTrack(config)
+  return command === null
+    ? `${deriveAddTrackJson(rawJson)}${replace ? ' --update' : ''}`
+    : `${command}${replace ? ' --force' : ''}`
+}

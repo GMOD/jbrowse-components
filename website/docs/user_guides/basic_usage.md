@@ -46,6 +46,7 @@ Type a gene name or a place in the box at the top of the view:
 | `chr1:1-100 chr2:1-100`                     | Several ranges side by side                                         |
 | `BRCA1 TP53 chr1:1-100`                     | Several genes side by side, mixed with ranges if you like           |
 | `chr1:1-100[rev]`                           | The range drawn right to left                                       |
+| `chrUn*`                                    | Every sequence whose name matches, side by side                     |
 | `{hg19}chr1:1-100`                          | A range on a named assembly                                         |
 
 <Figure caption="Matches listed while a gene name is typed." src="/img/searching_lgv.png" />

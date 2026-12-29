@@ -46,7 +46,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   JBrowse, the GraphGenomeView plugin
   [from the plugin store](/docs/user_guides/plugin_store)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.4.1+ -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.8.1+ -->
 
 ```bash
 # Debian/Ubuntu
@@ -61,12 +61,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.4.1 or later
+# gfa-to-tabix 6.8.1 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.4.1+ -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.8.1+ -->
 
 ## The data
 
@@ -548,9 +548,10 @@ gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 }
 ```
 
-The config reads our hosted copy. For your own files beside `config.json`,
-replace `walksUri` with `"walksLocation": { "uri": "ecoli_pggb.K12.walks.gz" }`
-and `"walksIndex": { "uri": "ecoli_pggb.K12.walks.gz.idx" }`.
+The config reads our hosted copy. For your own files beside `config.json`, set
+the `uri` in `coarse` to `ecoli_pggb.fold50`, and replace `walksUri` with
+`"walksLocation": { "uri": "ecoli_pggb.K12.walks.gz" }` and
+`"walksIndex": { "uri": "ecoli_pggb.K12.walks.gz.idx" }`.
 
 Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
 (whole graph, by locus)** under the alignment.

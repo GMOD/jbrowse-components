@@ -45,7 +45,7 @@ digraph products_and_plugins {
 
     autoruns [label="MST autoruns / reactions\n(e.g. add context menus,\nextend other parts of the app)", fillcolor="#e8f5e9"]
     adapters [label="Adapters\nBamAdapter, VcfTabixAdapter ...", fillcolor="#e8f5e9"]
-    displays [label="Display types\nLinearPileupDisplay, LinearVariantDisplay ...", fillcolor="#e8f5e9"]
+    displays [label="Display types\nLinearAlignmentsDisplay, LinearVariantDisplay ...", fillcolor="#e8f5e9"]
     tracks   [label="Tracks\nAlignmentsTrack, VariantTrack ...", fillcolor="#e8f5e9"]
     views    [label="Views\nLinearGenomeView, DotplotView ...", fillcolor="#e8f5e9"]
   }

@@ -264,7 +264,7 @@ which place both alleles:
 {
   "type": "VariantTrack",
   "trackId": "hgsvc3_sv_insdel",
-  "name": "HGSVC3 structural variants, 5 kb and longer",
+  "name": "HGSVC3 insertions and deletions",
   "assemblyNames": ["hg38"],
   "uri": "https://jbrowse.org/demos/cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
 }
@@ -377,8 +377,8 @@ done >samples.tsv
 Each name is the file name up to its first dot. Edit `samples.tsv` if two files
 get the same name.
 
-An optional `group` column between the two labels and groups the rows. The
-hosted store has the population there:
+An optional group column goes between the name and the file, and groups the
+rows. The hosted store has the population there:
 
 ```text
 HG01177	PUR	https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG01177.qm2.CN.1k.bw

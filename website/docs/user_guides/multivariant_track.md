@@ -64,7 +64,7 @@ most in equal-width columns.
 
 <Figure src="/img/variants/filter_sliders.png" caption="The 1000 Genomes track's Filter by submenu, with MAF raised and Max missingness off." />
 
-<Figure src="/img/variants/potato_missingness.png" caption="One tetraploid VCF twice as a genotype matrix. Top: the default missingness ceiling. Bottom: a 0.1 ceiling." />
+<Figure src="/img/variants/potato_missingness.png" caption="One tetraploid VCF twice as a genotype matrix. Top: no missingness ceiling, the default. Bottom: a 0.1 ceiling." />
 
 To load the track already filtered, add
 `{ "field": "minorAlleleFrequency", "gte": … }` and

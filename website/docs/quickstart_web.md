@@ -326,7 +326,7 @@ included. Either command takes a flag for another build:
 ```bash
 jbrowse upgrade jbrowse2 --nightly           # today's development build
 jbrowse create --listVersions                # every release and beta
-jbrowse upgrade jbrowse2 --tag v5.0.0-rc.2   # one version from that list
+jbrowse upgrade jbrowse2 --tag v5.0.0-rc.3   # one version from that list
 ```
 
 ## See also

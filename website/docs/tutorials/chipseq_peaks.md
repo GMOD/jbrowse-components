@@ -163,6 +163,8 @@ with `--narrow_peak`. MACS3 takes the input as `-c`:
 # false discovery rate
 # MACS3 learns the fragment length from strong peaks. The untreated sample has
 # none, so its call adds --nomodel --extsize 231, the treated sample's length
+# For paired-end reads, use -f BAMPE, which takes the length from each pair;
+# -f BAM drops the right-hand read of every pair
 macs3 callpeak -t chip.bam -c input.bam -f BAM -g hs -q 0.05 -n sample
 ```
 
@@ -358,9 +360,11 @@ To make a bigWig in this unit from an alignment of single-end reads:
 ```bash
 # every aligned read in the library, not only those in the region of interest
 n=$(samtools view -c -F 4 sample.bam)
-# -fs extends each read to the fragment length. For paired-end reads, use -pc
+# -fs extends each read to the fragment length. For paired-end reads, replace
+# -fs 200 with -pc
 bedtools genomecov -ibam sample.bam -bg -fs 200 -scale "$(awk "BEGIN {print 1e6/$n}")" |
   sort -k1,1 -k2,2n > sample.bedGraph
+curl -O https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 bedGraphToBigWig sample.bedGraph hg38.chrom.sizes sample.bw
 ```
 

@@ -25,8 +25,8 @@ release 2's human graph, with _E. coli_ and _Arabidopsis_ graphs where a step
 needs input the human graph lacks. We:
 
 - install the GraphGenomeView plugin
-- index the haplotypes' walks, and load them as a graph and as one lane per
-  haplotype, with genes
+- index each haplotype's walk, its path through the graph, and load the walks as
+  a graph and as one lane per haplotype, with genes
 - convert the walks to PAF for a linear synteny view
 - index the bubbles, and a copy of the graph without its small variants, the
   coarse tier, for whole-chromosome views
@@ -414,9 +414,13 @@ reference walk. Each record is a stretch of nodes the two walks share:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/cmdcolin/gfa-to-pairwise-paf/v1.0.0/gfa_to_pairwise_paf.py
-# --contig-lengths: each assembly's .fai, since walks omit contig lengths
+# --contig-lengths: the queries' .fai files joined with cat, since walks omit
+# contig lengths
+# --chrom-sizes-dir: write sizes/HG01109.1.chrom.sizes and one for each query
+mkdir -p sizes
 gzip -dc graph.gfa.gz | python3 gfa_to_pairwise_paf.py --reference GRCh38#0 \
-  --queries HG01109#1,HG00099#1 --contig-lengths contigs.fai > graph.paf
+  --queries HG01109#1,HG00099#1 --contig-lengths contigs.fai \
+  --chrom-sizes-dir sizes > graph.paf
 ```
 
 Index the PAF for JBrowse:
@@ -425,6 +429,36 @@ Index the PAF for JBrowse:
 
 ```bash
 jbrowse make-pif graph.paf --csi --out graph.pif.gz
+```
+
+Load each haplotype as an assembly from its chromosome sizes:
+
+```json addassembly
+{ "name": "HG01109.1", "uri": "sizes/HG01109.1.chrom.sizes" }
+```
+
+Then load the PIF. `assemblyNameToPanSN` gives each assembly's name in the
+graph:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "my_graph_synteny",
+  "name": "Haplotypes vs GRCh38",
+  "assemblyNames": ["hg38", "HG01109.1", "HG00099.1"],
+  "adapter": {
+    "type": "PIFAdapter",
+    "uri": "graph.pif.gz",
+    "csi": true,
+    "assemblyNames": ["hg38", "HG01109.1", "HG00099.1"],
+    "assemblyNameToPanSN": {
+      "hg38": "GRCh38#0",
+      "HG01109.1": "HG01109#1",
+      "HG00099.1": "HG00099#1"
+    }
+  },
+  "displays": [{ "type": "MultiWaySyntenyDisplay" }]
+}
 ```
 
 [`build_hprc_multiway_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_multiway_synteny.sh)

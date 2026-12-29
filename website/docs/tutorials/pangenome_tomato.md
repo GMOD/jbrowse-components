@@ -76,16 +76,16 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - for the fw3.2 build scripts, also `liftOver`, sra-tools, `vcftools`,
   `bedtools`, `hisat2` and matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2,matplotlib -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install tabix seqtk minimap2 samtools sra-toolkit vcftools bedtools \
-  hisat2
+  hisat2 python3-matplotlib
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph gfatools htslib seqtk \
   minimap2 samtools liftoff ncbi-datasets-cli ucsc-bedgraphtobigwig \
-  ucsc-liftover sra-tools vcftools bedtools hisat2
+  ucsc-liftover sra-tools vcftools bedtools hisat2 matplotlib
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
@@ -98,7 +98,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBi
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.9.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2,matplotlib -->
 
 ## The data
 

@@ -51,8 +51,8 @@ aliases, RefSeq genes and a gene name index:
 [_D. mauritiana_](https://genomes.jbrowse.org/accession/GCF_004382145.1/).
 
 The agent downloads both sequences and aligns them, which took 7 minutes on 16
-threads and 14 GB of memory. For your own pair, name your two FASTA files in the
-first request.
+threads (`-t` below) and 14 GB of memory. For your own pair, name your two FASTA
+files in the first request.
 
 | What it is                                          | File                                                                                                                        |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -221,6 +221,8 @@ working browser.
 Close the gene tracks and take the synteny view to the 2R region, with simulans
 at chr2R:1-1,800,000 and mauritiana at chr2R:1,600,000-3,700,000.
 ```
+
+This window holds the largest reversed blocks of the 2R group, not all of them.
 
 <Figure caption="The start of 2R. Blue ribbons are blocks reversed in mauritiana, and red ones are forward blocks." src="/img/agent_synteny/inversion_2r.png" />
 
