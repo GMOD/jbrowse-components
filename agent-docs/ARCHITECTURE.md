@@ -32,9 +32,48 @@ index of every reference doc.
   or a typed table, for a region.
 - **Display**: draws one track in one view. A track can have one display per
   view type.
-- **Grammar**: the vocabulary every display's settings speak, which is
-  `encoding`, `facet`, `rows`, `filter`, `transform` and `marks`, with one
-  object per concept.
+
+## How a track reaches the screen
+
+```mermaid
+flowchart LR
+  subgraph main["Main thread"]
+    config["track config<br/>+ trackConfigDeltas"]
+    display["display<br/>session → views → tracks → displays"]
+    upload["upload once"]
+    draw["draw each frame<br/>WebGPU → WebGL2 → Canvas2D"]
+    svg["SVG export"]
+    config -- "hydrated config node" --> display
+    upload --> draw
+    draw -- "reuses the Canvas2D draw function" --> svg
+  end
+  subgraph worker["RPC worker"]
+    adapter["adapter<br/>fetches and parses one file format"]
+  end
+  display -- "regions, adapter config,<br/>resolved assembly name" --> adapter
+  adapter -- "features, typed tables or encoded layers<br/>absolute genomic uint32" --> upload
+```
+
+Adapters run in RPC workers and everything else on the main thread. The main
+thread uploads a worker's result once and redraws it every frame through
+whichever backend the runtime picked. Every canvas display has a Canvas2D draw
+function, and SVG export reuses it, so the GPU path is an accelerator over it
+([reference/DISPLAY_PIPELINE.md](reference/DISPLAY_PIPELINE.md)).
+
+Three rules hold at the worker boundary:
+
+- **Coordinates are 0-based half-open** `[start, end)`, matching BED/BAM, and
+  worker output is absolute, so no regionStart-relative arithmetic crosses.
+  What makes that work on a float32 GPU is
+  [reference/GPU.md](reference/GPU.md#bp-precision).
+- **A worker has no assembly manager**, so an assembly name is resolved before
+  the call, and the reference sequence rides with it as part of the adapter's
+  identity
+  ([reference/REFNAME_NAMESPACES.md](reference/REFNAME_NAMESPACES.md#the-reference-is-part-of-the-adapters-identity)).
+- **Names do not cross cleanly.** `refName` means one thing on the main thread
+  and another to an adapter, and which side may canonicalize is in
+  [reference/REFNAME_NAMESPACES.md](reference/REFNAME_NAMESPACES.md) and the
+  root `CLAUDE.md`.
 
 ## Plugins
 
@@ -100,43 +139,11 @@ The JSON Schema's `$defs/<Display>Snapshot` closes the node to its state-model
 properties, and `jbrowse validate` reports the slot as one written in the
 wrong place (ADR-120).
 
-**Migrating one:** a name an older release used goes in the config schema's
-`retired` map, which every door into a display setting reads — a `displays`
-entry, the `displayDefaults` shorthand, a share link or agent settings bag, and
-the session migration. Its value is what the old name becomes, or a string
-naming what replaced a setting that is gone. Rewriting the **value** of a slot
-the display still declares is the schema's `preProcessSnapshot`, which the
-`displays` union does run while it works out which display an entry is. A
-retired display type goes in its successor's `retiredTypes`, and a
-display-instance prop an old session carries that is a slot now goes in its
-`retiredState`, which `migratedDisplayKeys` reads.
+Renaming or retiring a setting is [reference/RENAMES.md](reference/RENAMES.md#where-an-old-name-goes).
 
 How a slot then reaches the renderer — snapshot, plain object, RPC payload, and
 the JEXL callbacks along the way — is
 `packages/core/src/configuration/CLAUDE.md`.
-
-## Worker and main thread
-
-Adapters run in RPC workers and everything else on the main thread. A worker
-has no assembly manager, so an assembly name is resolved before the call, and
-the reference sequence rides with it as part of the adapter's identity
-([reference/REFNAME_NAMESPACES.md](reference/REFNAME_NAMESPACES.md#the-reference-is-part-of-the-adapters-identity)).
-What crosses back is plain data: features, typed tables or encoded layers in
-absolute coordinates.
-
-## Coordinate system
-
-JBrowse uses **0-based half-open intervals** `[start, end)` internally, matching
-BED/BAM. Worker output is **absolute genomic uint32** — no regionStart-relative
-arithmetic crosses the worker boundary. The precision machinery that makes this
-work on a float32 GPU is in
-[reference/GPU.md](reference/GPU.md#bp-precision).
-
-**Positions cross the worker boundary cleanly; names do not.** `refName` means
-one thing on the main thread and another to an adapter, and which side is
-allowed to canonicalize is a rule of its own —
-[reference/REFNAME_NAMESPACES.md](reference/REFNAME_NAMESPACES.md), summarized
-in the root `CLAUDE.md`.
 
 ## The grammar of graphics
 
@@ -151,13 +158,6 @@ together are its `plot`
 ([ADR-204](architecture-decision-records/adr-204-every-display-edits-its-grammar-settings-as-one-plot.md)).
 The stages, decisions and declined features are
 [reference/GRAMMAR_OF_GRAPHICS.md](reference/GRAMMAR_OF_GRAPHICS.md).
-
-## Drawing a track
-
-A worker fetches and parses; the main thread uploads the result once and
-redraws it every frame through whichever backend the runtime picked, WebGPU,
-WebGL2 or Canvas2D. Every canvas display has a Canvas2D draw function, and SVG
-export reuses it, so the GPU path is an accelerator over it.
 
 ## Where to read next
 

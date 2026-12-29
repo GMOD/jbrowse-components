@@ -42,6 +42,19 @@ kind: spec
   `pnpm verify --full`, the pre-commit config check), but a jexl filter trips
   none of them.
 
+## Where an old name goes
+
+A name an older release used goes in the config schema's
+`retired` map, which every door into a display setting reads — a `displays`
+entry, the `displayDefaults` shorthand, a share link or agent settings bag, and
+the session migration. Its value is what the old name becomes, or a string
+naming what replaced a setting that is gone. Rewriting the **value** of a slot
+the display still declares is the schema's `preProcessSnapshot`, which the
+`displays` union does run while it works out which display an entry is. A
+retired display type goes in its successor's `retiredTypes`, and a
+display-instance prop an old session carries that is a slot now goes in its
+`retiredState`, which `migratedDisplayKeys` reads.
+
 ## Where a rename or removal sweep misses
 
 `pnpm typecheck` and `test-related` see none of these homes. Plugin-facing
