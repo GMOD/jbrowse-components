@@ -1,6 +1,6 @@
 ---
 name: pag-workshop-trait-modules
-description: The PAG JBrowse 2 workshop (January 2027) built around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 have tutorial pages. Waiting on the slide figures, whose only known copy is on ada (down), and a JBrowse Desktop fallback for conference wifi.
+description: The PAG JBrowse 2 workshop (January 2027) built around trait loci; soybean Rhg1, cattle POLLED, rice GW5 and tomato fw3.2 have tutorial pages and slide figures. Waiting on a JBrowse Desktop fallback for conference wifi.
 ---
 
 # PAG workshop: trait modules for breeders and animal geneticists
@@ -15,21 +15,15 @@ demo, POLLED demo, own files to a shareable URL, questions; old markers as a
 link only. Each module's results and papers are on its tutorial page:
 `soybean_rhg1.md`, `pangenome_rice.md`, `pangenome_tomato.md`,
 `pangenome_cattle.md` under `website/docs/tutorials/`. Slide figures are on ada
-under `~/work/pag-spikes/round3-figures/`. The own-files close passed a dry run
+under `~/work/pag-spikes/round3-figures/`, and on Colin's laptop since
+2026-12-29. The own-files close passed a dry run
 over a throttled link; its slide links straight to GW5, since a GenArk search
 for `GW5` finds nothing (`LOC4338011` does).
 
 ## Next
 
-In order, the workshop being in January 2027:
-
-1. **Copy the slide figures off ada.** ada is down as of 2026-12-27 and no other
-   copy was found on the laptop. The tutorial pages' own figures cover all four
-   modules (`pangenome/rice_gse5_3k`, `soybean/rhg1_*`,
-   `pangenome/bovine_polled_*`, `pangenome/tomato_fw32_*` in
-   `website/scripts/figure-manifest.json`) and are the stand-in if it stays down
-2. **JBrowse Desktop with local copies of every module**, the wifi fallback. The
-   data is on jbrowse.org, so this needs no ada
+- **JBrowse Desktop with local copies of every module**, the wifi fallback for
+  the workshop in January 2027. The data is on jbrowse.org
 
 ## Can wait past the workshop
 
