@@ -91,7 +91,8 @@ a slot of that name:
 - **A setting goes to each display that takes its value.** This color paints the
   linear, multi-sample and circular (chord) displays alike. `"color": "type"`
   would reach only the displays that can color by a field.
-- **A value no display takes** fails the track's load, naming why.
+- **A value no display takes** fails the track's load, naming why. A misspelled
+  key inside a value is ignored, with a warning on the console.
 - **A name no display defines** is ignored, with a warning on the console.
 - **A `type` narrows it to one display**: `"type": "LinearVariantDisplay"` sends
   every setting there alone. A display the track does not offer fails the load.

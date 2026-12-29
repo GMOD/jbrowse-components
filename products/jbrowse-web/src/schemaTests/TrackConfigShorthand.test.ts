@@ -111,6 +111,17 @@ test('the flat scale string inside the channel fails the load, naming the object
   ).toThrow('write encoding.color.scale: { "type": "ordinal" }')
 })
 
+test('a misspelt member of a channel is named, and the track draws the rest', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const conf = hydrate('FeatureTrack', {
+    encoding: { color: { field: 'type', scheem: 'tableau' } },
+  })
+  const said = warn.mock.calls.map(args => String(args[0]))
+  warn.mockRestore()
+  expect(colorOf(conf, 'LinearBasicDisplay')).toEqual({ field: 'type' })
+  expect(said).toContainEqual(expect.stringMatching(/does not declare scheem/))
+})
+
 describe('a value the display a track opens on refuses', () => {
   const said = (type: string, displayDefaults: Record<string, unknown>) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})

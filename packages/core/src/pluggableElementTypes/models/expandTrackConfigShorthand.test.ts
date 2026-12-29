@@ -302,13 +302,28 @@ describe('a namespace inside a namespace splits by member too', () => {
     expect(unknownKeys).toEqual([])
   })
 
-  test('a channel inside a namespace is still taken or refused whole', () => {
+  test('a channel inside a namespace is still refused whole', () => {
     const { overrides, refused } = collectDisplayOverrides(
-      { rows: { color: { field: 'x', undeclared: 'y' } } },
+      { rows: { color: { field: { not: 'a string' } } } },
       nestedSchemas,
     )
     expect(overrides.get('NestedGridDisplay')).toBeUndefined()
     expect(refused.map(r => r.key)).toEqual(['rows'])
+  })
+
+  test('a misspelt member of a channel is named, and the rest routes', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const { overrides, refused } = collectDisplayOverrides(
+      { rows: { color: { field: 'x', undeclared: 'y' } } },
+      nestedSchemas,
+    )
+    const said = warn.mock.calls.map(args => String(args[0]))
+    warn.mockRestore()
+    expect(refused).toEqual([])
+    expect(overrides.has('NestedGridDisplay')).toBe(true)
+    expect(said).toEqual([
+      'NestedChannel does not declare undeclared: loading without it',
+    ])
   })
 })
 

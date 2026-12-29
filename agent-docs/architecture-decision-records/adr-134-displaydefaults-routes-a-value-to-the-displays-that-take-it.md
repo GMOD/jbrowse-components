@@ -9,7 +9,7 @@ summary: "A track's `displayDefaults` sends each key only to the displays whose 
 
 Accepted (2026-09-18). Makes the core fix
 [ADR-120](adr-120-one-json-schema-for-config-and-session-spec.md) named. Amended
-by ADR-257.
+by ADR-257, and on 2026-12-29 by the lenient second pass below.
 
 ## Context
 
@@ -36,6 +36,14 @@ type or creates the sub-schema, and answers the reason or nothing.
 **A value no declaring display takes fails the load**, naming the key and
 each display's reason, where it used to fail on the first display's create.
 A key no display declares still only warns.
+
+**A value every display refuses is asked again as a config load asks**
+(`slotValueRefusal`'s `loading`), so a misspelt member inside a channel,
+`color: { field: 'type', scheem: 'tableau' }`, is named on the console and the
+rest draws, as it does in a `displays` entry (ADR-221). The strict pass runs
+first because its refusals are what route a value: asked leniently from the
+start, `color: { field }` would reach displays that map no field. A value of the
+wrong shape is refused by both and still fails the load.
 
 **The validator agrees.** `displayDefaults` in the generated JSON schema is a
 closed object whose each key is an `anyOf` of `$defs/<Display>Slots/properties/<key>`

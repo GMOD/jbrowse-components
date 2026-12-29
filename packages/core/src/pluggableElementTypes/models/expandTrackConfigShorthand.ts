@@ -110,6 +110,7 @@ function verdictOf(
   schema: AnyConfigurationSchemaType,
   key: string,
   value: unknown,
+  options?: { loading: boolean },
 ) {
   const meta = getConfigurationSchemaMetadata(schema)
   const declared = !!meta && declaredMember(meta.definition, key) !== undefined
@@ -139,7 +140,7 @@ function verdictOf(
     return undefined
   }
   const refusal = Object.entries(members)
-    .map(([name, member]) => slotValueRefusal(schema, name, member))
+    .map(([name, member]) => slotValueRefusal(schema, name, member, options))
     .find(reason => reason !== undefined)
   return refusal === undefined ? { members, declares } : { refusal, declares }
 }
@@ -152,9 +153,10 @@ function verdictOf(
  * members it became. A namespace's object splits by member, so each display
  * gets the members its namespace declares. `reached` names the displays each
  * key went to. A key, or a namespace member, no display knows is an
- * `unknownKeys` entry, and one every display that knows it refuses a
- * `refused` entry carrying each reason. `passedOver` lists each display that
- * refused a value another display took.
+ * `unknownKeys` entry. One every display that knows it refuses goes to those a
+ * `displays` entry would load it on, which names a misspelt member on the
+ * console and draws without it, else is a `refused` entry carrying each reason.
+ * `passedOver` lists each display that refused a value another display took.
  */
 export function collectDisplayOverrides(
   displaySettings: Record<string, unknown>,
@@ -166,10 +168,17 @@ export function collectDisplayOverrides(
   const refused: { key: string; reasons: string[] }[] = []
   const passedOver: { key: string; name: string; reason: string }[] = []
   for (const [key, value] of Object.entries(displaySettings)) {
-    const verdicts = [...displaySchemas].flatMap(([name, schema]) => {
-      const verdict = verdictOf(schema, key, value)
-      return verdict ? [{ name, ...verdict }] : []
-    })
+    const verdictsOn = (options?: { loading: boolean }) =>
+      [...displaySchemas].flatMap(([name, schema]) => {
+        const verdict = verdictOf(schema, key, value, options)
+        return verdict ? [{ name, ...verdict }] : []
+      })
+    const strict = verdictsOn()
+    const loaded =
+      strict.some(v => v.refusal !== undefined) && !strict.some(v => v.members)
+        ? verdictsOn({ loading: true })
+        : strict
+    const verdicts = loaded.some(v => v.members) ? loaded : strict
     const targets = verdicts.filter(v => v.members)
     const refusals = verdicts.filter(v => v.refusal !== undefined)
     const split = verdicts.filter(v => v.declares)

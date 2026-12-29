@@ -118,7 +118,11 @@ test('a color pick stores the whole object and resolves without the base members
     ],
   })
   expect(session.trackConfigDeltas[TRACK_ID]!.displays).toEqual([
-    { displayId: DISPLAY_ID, encoding: { color: { field: 'strand' } } },
+    {
+      type: 'LinearBasicDisplay',
+      displayId: DISPLAY_ID,
+      encoding: { color: { field: 'strand' } },
+    },
   ])
   const resolved = session.tracks.find(t => t.trackId === TRACK_ID)!
   const { displays } = hydratedSnapshot(state, resolved) as {
@@ -164,11 +168,37 @@ test.each(['applyPlot', 'applyDisplaySettings'] as const)(
     })
     await waitFor(() => {
       expect(session.trackConfigDeltas[TRACK_ID]?.displays).toEqual([
-        { displayId: DISPLAY_ID, encoding: { color: { field: 'strand' } } },
+        {
+          type: 'LinearBasicDisplay',
+          displayId: DISPLAY_ID,
+          encoding: { color: { field: 'strand' } },
+        },
       ])
     })
   },
 )
+
+test('a saved edit follows its display when the config gives it another displayId', async () => {
+  const state = createViewState({ assembly, tracks: [track] })
+  const session = state.session as unknown as DeltaSession
+  const [display] = track.displays
+  session.updateTrackConfiguration({
+    ...track,
+    displays: [{ ...display, height: 321 }],
+  })
+
+  const reopened = await createViewStateAsync({
+    assembly,
+    tracks: [{ ...track, displays: [{ ...display, displayId: 'renamed' }] }],
+    session: JSON.parse(JSON.stringify(getSnapshot(state.session))),
+  })
+  const { tracks } = reopened.session as unknown as DeltaSession
+  const { displays } = hydratedSnapshot(
+    reopened,
+    tracks.find(t => t.trackId === TRACK_ID)!,
+  ) as unknown as DisplaysHolder
+  expect(displays.find(d => d.displayId === 'renamed')!.height).toBe(321)
+})
 
 test('re-persisting a hydrated config with only injected display stubs stores no delta', () => {
   // a track config that omits `displays`; hydration injects {type, displayId}
@@ -213,12 +243,16 @@ test('a display-slot edit is a per-display delta, merges by displayId, no leaked
     ),
   })
 
-  // delta carries only the edited display, keyed by displayId, changed slot only
+  // delta carries only the edited display, its identity and the changed slot
   const delta = session.trackConfigDeltas[TRACK_ID]!
   const deltaDisplays = (delta as unknown as DisplaysHolder).displays
   expect(deltaDisplays).toHaveLength(1)
   expect(deltaDisplays[0]!.displayId).toBe(DISPLAY_ID)
-  expect(Object.keys(deltaDisplays[0]!).sort()).toEqual(['displayId', 'height'])
+  expect(Object.keys(deltaDisplays[0]!).sort()).toEqual([
+    'displayId',
+    'height',
+    'type',
+  ])
   expect(deltaDisplays[0]!.height).toBe(321)
 
   // merged config keeps every base display; the edited one gains the slot, and
@@ -278,6 +312,7 @@ describe('a reset of an admin-set slot survives a reload', () => {
     trackId: FST,
     displays: [
       {
+        type: 'LinearManhattanDisplay',
         displayId: `${FST}-LinearManhattanDisplay`,
         encoding: { y: { rules: null } },
       },
@@ -403,6 +438,7 @@ describe('a reset of an admin-set slot survives a reload', () => {
       trackId: FST,
       displays: [
         {
+          type: 'LinearManhattanDisplay',
           displayId: `${FST}-LinearManhattanDisplay`,
           encoding: { y: { scale: { domainMax: 20 } } },
         },

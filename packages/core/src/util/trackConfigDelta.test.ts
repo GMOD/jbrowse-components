@@ -54,10 +54,36 @@ test('a single display slot edit produces a minimal display-scoped delta', () =>
   const delta = diffTrackConfig(base, edited)
   expect(delta).toEqual({
     trackId: 'vcf',
-    displays: [{ displayId: 'vcf-Linear', height: 250 }],
+    displays: [
+      { type: 'LinearVariantDisplay', displayId: 'vcf-Linear', height: 250 },
+    ],
   })
   expect((delta.displays as unknown[]).length).toBe(1)
   expect(delta).not.toHaveProperty('adapter')
+})
+
+test('an edit outlives an admin giving its display another displayId', () => {
+  const edited = clone(base)
+  edited.displays[1]!.height = 250
+  const delta = diffTrackConfig(base, edited)
+  const renamed = clone(base)
+  renamed.displays[1]!.displayId = 'my-variants'
+
+  expect(mergeTrackConfig(renamed, delta).displays).toEqual([
+    { type: 'ChordVariantDisplay', displayId: 'vcf-Chord' },
+    {
+      type: 'LinearVariantDisplay',
+      displayId: 'my-variants',
+      height: 250,
+    },
+  ])
+  expect(flattenTrackConfigDelta(renamed, delta)).toEqual([
+    {
+      path: ['displays', 'LinearVariantDisplay', 'height'],
+      from: undefined,
+      to: 250,
+    },
+  ])
 })
 
 test('merge reconstructs the edited config from base + delta', () => {
@@ -132,7 +158,9 @@ test('a legacy full override that differs keeps only the differing fields', () =
   expect(diffTrackConfig(base, fullOverride)).toEqual({
     trackId: 'vcf',
     name: 'edited',
-    displays: [{ displayId: 'vcf-Linear', height: 300 }],
+    displays: [
+      { type: 'LinearVariantDisplay', displayId: 'vcf-Linear', height: 300 },
+    ],
   })
 })
 
@@ -145,7 +173,9 @@ test('a reset of an admin-set display slot is a null the merge removes', () => {
   const delta = diffTrackConfig(adminBase, userReset)
   expect(delta).toEqual({
     trackId: 'vcf',
-    displays: [{ displayId: 'vcf-Linear', color: null }],
+    displays: [
+      { type: 'LinearVariantDisplay', displayId: 'vcf-Linear', color: null },
+    ],
   })
   expect(mergeTrackConfig(adminBase, delta)).toEqual(userReset)
 })
@@ -182,6 +212,7 @@ test('emptying an admin-filled list is a null on the list', () => {
     trackId: 'fst',
     displays: [
       {
+        type: 'LinearManhattanDisplay',
         displayId: 'fst-LinearManhattanDisplay',
         scales: { y: { rules: null } },
       },
@@ -208,6 +239,7 @@ test('a reset that empties a namespace nulls only what the base set there', () =
     trackId: 'fst',
     displays: [
       {
+        type: 'LinearManhattanDisplay',
         displayId: 'fst-LinearManhattanDisplay',
         scales: { y: { rules: null } },
       },
@@ -512,7 +544,11 @@ describe('an object the display writes whole', () => {
   test('a pick stores the object whole, and replaces the base', () => {
     const delta = diffTrackConfig(typeColors, strandPick, forms)
     expect(asCfg(delta).displays).toEqual([
-      { displayId: 'vcf-Linear', color: { field: 'strand' } },
+      {
+        type: 'LinearVariantDisplay',
+        displayId: 'vcf-Linear',
+        color: { field: 'strand' },
+      },
     ])
     expect(mergeTrackConfig(typeColors, delta, forms)).toEqual(strandPick)
   })
@@ -534,7 +570,7 @@ describe('an object the display writes whole', () => {
     delete reset.displays[1]!.color
     const delta = diffTrackConfig(typeColors, reset, forms)
     expect(asCfg(delta).displays).toEqual([
-      { displayId: 'vcf-Linear', color: null },
+      { type: 'LinearVariantDisplay', displayId: 'vcf-Linear', color: null },
     ])
     expect(
       flattenTrackConfigDelta(
@@ -642,7 +678,11 @@ describe('an object the display keys by its field', () => {
       forms,
     )
     expect(delta.displays).toEqual([
-      { displayId: 't-wig', rows: { field: 'source', sort: ['b', 'a'] } },
+      {
+        type: 'LinearWiggleDisplay',
+        displayId: 't-wig',
+        rows: { field: 'source', sort: ['b', 'a'] },
+      },
     ])
   })
 
@@ -670,7 +710,11 @@ describe('an object the display keys by its field', () => {
       forms,
     )
     expect(delta.displays).toEqual([
-      { displayId: 't-wig', rows: { field: 'tissue' } },
+      {
+        type: 'LinearWiggleDisplay',
+        displayId: 't-wig',
+        rows: { field: 'tissue' },
+      },
     ])
     const merged = mergeTrackConfig(
       track({ field: 'tissue', sort: ['liver', 'lung'] }),
@@ -690,7 +734,11 @@ describe('an object the display keys by its field', () => {
       forms,
     )
     expect(delta.displays).toEqual([
-      { displayId: 't-wig', rows: { field: 'tissue' } },
+      {
+        type: 'LinearWiggleDisplay',
+        displayId: 't-wig',
+        rows: { field: 'tissue' },
+      },
     ])
     const merged = mergeTrackConfig(
       track({ field: 'source', sort: ['b', 'a'], colors: { a: '#f00' } }),
@@ -723,7 +771,9 @@ describe('an object the display keys by its field', () => {
       track({ field: 'source', step: 8 }),
       forms,
     )
-    expect(delta.displays).toEqual([{ displayId: 't-wig', rows: { step: 8 } }])
+    expect(delta.displays).toEqual([
+      { type: 'LinearWiggleDisplay', displayId: 't-wig', rows: { step: 8 } },
+    ])
   })
 })
 
@@ -757,7 +807,7 @@ describe('a keyed object whose field refines another, variant rows', () => {
       forms,
     )
     expect(delta.displays).toEqual([
-      { displayId: 'v-var', rows: { field: to } },
+      { type: 'LinearVariantDisplay', displayId: 'v-var', rows: { field: to } },
     ])
     expect(
       mergeTrackConfig(track({ field: from, ...hosted }), delta, forms)

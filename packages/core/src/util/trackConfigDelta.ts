@@ -32,7 +32,9 @@
  * to a literal `null`; null and absent are one state.
  *
  * `displays` is merged by `type` so an edit to one display doesn't pin the
- * others, and by `displayId` where the delta names no type the base has. Nested
+ * others, and by `displayId` where the delta names no type the base has. The
+ * diff stores both on every display, so an edit outlives an admin giving the
+ * display another `displayId`. Nested
  * config objects (e.g. `adapter`) recurse, except an object the display's schema
  * writes whole (`wholeAt`, a channel such as `color` or `rows`): its members
  * are alternatives, so a user's pick stores the whole object and replaces the
@@ -249,7 +251,12 @@ function diffValue(base: Json, edited: Json, at: At): Json | typeof UNCHANGED {
           displayAt(at, editedDisplay, baseDisplay),
         )
         if (d !== UNCHANGED) {
-          out.push({ ...(d as JsonObject), displayId: baseDisplay.displayId })
+          const type = editedDisplay.type ?? baseDisplay.type
+          out.push({
+            ...(d as JsonObject),
+            ...(type === undefined ? {} : { type }),
+            displayId: baseDisplay.displayId,
+          })
         }
       } else {
         out.push(editedDisplay)
@@ -410,7 +417,7 @@ export interface TrackConfigChange {
 
 // Keys that identify a config node rather than record a user edit: trackId, kept
 // by diffTrackConfig so the delta self-identifies, and displayId, which diffValue
-// re-stamps on every display it emits. Neither reflects a setting the user
+// re-stamps on every display it emits, beside its type (DISPLAY_IDENTITY_KEYS). Neither reflects a setting the user
 // changed, so listing changes skips them at any depth.
 const IDENTITY_KEYS = new Set(['trackId', 'displayId'])
 

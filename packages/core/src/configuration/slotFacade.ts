@@ -56,11 +56,15 @@ export function isConfigurationSlot(
  * when it can: the schema's own lift first, then the slot's type, or a
  * sub-schema's lift and checks. Also undefined for a key the schema does not
  * declare, which is a question for its caller.
+ *
+ * `loading` asks as a config loading does (ADR-221): what a load names on the
+ * console and goes on without, such as an undeclared member, is no refusal.
  */
 export function slotValueRefusal(
   schema: IAnyType,
   key: string,
   value: unknown,
+  { loading = false }: { loading?: boolean } = {},
 ): string | undefined {
   const meta = getConfigurationSchemaMetadata(schema)
   const entry = meta && declaredMember(meta.definition, key)
@@ -73,12 +77,15 @@ export function slotValueRefusal(
   // the slot's own property type, built once with the schema: what `setSlot`
   // checks a write against
   const slotType = asModelType(schema)?.properties[key]
+  function check<T>(read: () => T) {
+    return loading ? read() : refusingUndeclaredKeys(read)
+  }
   try {
-    const lifted = refusingUndeclaredKeys(
+    const lifted = check(
       () => preProcessSnapshotWith(meta, { [key]: value })[key],
     )
     if (subSchema) {
-      refusingUndeclaredKeys(() => createAtPath(subSchema, lifted, key))
+      check(() => createAtPath(subSchema, lifted, key))
     } else if (isSlotDefinitionEntry(entry) && !slotType?.is(lifted)) {
       return slotDefinitionRefusal(`${meta.name}.${key}`, entry, value)
     }
