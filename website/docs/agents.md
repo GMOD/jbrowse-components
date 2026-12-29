@@ -20,19 +20,25 @@ The data is in https://jbrowse.org/demos/primate_orthologs/config.json
 
 ## Which route to use
 
-| Route                                                                          | What comes back                                                      | What you set up                                                                                       | Where your data can be               |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| [Make a figure](#make-a-figure)                                                | A PNG, SVG or PDF, and the command or JSON file that redraws it      | A coding agent with a shell, such as Claude Code or Codex CLI, Node.js 23.5 or later, and the skills  | Files on disk, or URLs               |
-| [Work in JBrowse Desktop](#claude-desktop-or-claude-code-with-jbrowse-desktop) | Views and tracks in the app's window, and answers read from the data | JBrowse Desktop 5, and one entry in the MCP settings of Claude Desktop, Claude Code or another client | Files on disk, or URLs               |
-| [Work in JBrowse Web](#a-browser-agent-with-jbrowse-web)                       | The same in a browser tab                                            | A browser agent such as Claude in Chrome                                                              | URLs on a host that allows web pages |
+| Route                                                          | What comes back                                                      | What you set up                                                                                       | Where your data can be               |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| [Make a figure](#make-a-figure)                                | A PNG, SVG or PDF, and the command or JSON file that redraws it      | A coding agent with a shell, such as Claude Code or Codex CLI, Node.js 23.5 or later, and the skills  | Files on disk, or URLs               |
+| [Work in JBrowse Desktop](#an-mcp-client-with-jbrowse-desktop) | Views and tracks in the app's window, and answers read from the data | JBrowse Desktop 5, and one entry in the MCP settings of Claude Desktop, Claude Code or another client | Files on disk, or URLs               |
+| [Work in JBrowse Web](#a-browser-agent-with-jbrowse-web)       | The same in a browser tab                                            | A browser agent such as Claude in Chrome                                                              | URLs on a host that allows web pages |
 
 <Figure src="/img/agent_routes.png" caption="The agent either writes a session spec that @jbrowse/capture renders to an image, or runs JavaScript in the JBrowse you have open."/>
 
 ## Make a figure
 
 1. [Install the skills](#skills), which brief the agent on configs, hosted
-   genomes and rendering. To try it without installing, start from the prompt in
-   the **Command line** tab of **Help → Connect an AI agent...**.
+   genomes and rendering. To try it without installing, open your request with a
+   line that points the agent at them:
+
+   ```text
+   Follow the jbrowse-authoring, jbrowse-hosted-data and jbrowse-capture skills
+   at https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills
+   ```
+
 2. Name the genome, the region or gene, and the tracks or files:
    - screenshot _BRCA1_ in hg38 with the RefSeq genes and ClinVar
    - draw the reads in `sample.bam` over chr17:43,044,295-43,170,245, colored by
@@ -77,7 +83,10 @@ https://github.com/cmdcolin/jbrowse-skills into its skills folder.
 | [jbrowse-capture](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-capture)         | render a view to an image and know when it finished drawing                                                        |
 | [jbrowse-mcp](https://github.com/GMOD/jbrowse-components/tree/main/.claude/skills/jbrowse-mcp)                 | drive a running JBrowse: Desktop over its MCP server, or a JBrowse Web page through `window.jb`                    |
 
-## Claude Desktop or Claude Code, with JBrowse Desktop
+Making a figure uses the first three. JBrowse Desktop's MCP server sends the
+agent its own instructions, so that route works with no skill installed.
+
+## An MCP client, with JBrowse Desktop
 
 The MCP server needs **JBrowse Desktop 5.0.0 or later**. If **Help → Connect an
 AI agent...** is missing, the build is older: it ignores `--mcp`, and the client
@@ -141,13 +150,20 @@ advance.
 
 <Video src="/media/mcp/agent_derivative_take2.mp4" caption="An agent rebuilding a three-chromosome derivative allele from tumor reads, then grouping the reads on it and on the reference by the allele each one runs through." />
 
+[](/docs/tutorials/agent_synteny) takes one such session a request at a time,
+with the wording each request needed.
+
 ## A browser agent, with JBrowse Web
 
 JBrowse Web needs nothing installed: the page publishes `window.jb`, and any
-agent that can run JavaScript in the page can use it.
+agent that can run JavaScript in the page can use it. The page has to be
+**JBrowse Web 5.0.0 or later**. An older one has no **Help → Connect an AI
+agent...** and no `window.jb`, and neither does a page that shows JBrowse
+through the [embedded components](/docs/embedded_components).
 
-1. Open a JBrowse Web instance, for example a
-   [hosted genome](/docs/agents_hosted_data).
+1. Open a JBrowse Web instance, for example
+   [hg38 at BRCA1](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/ucsc/hg38/config.json&assembly=hg38&loc=BRCA1&tracks=hg38-ncbiRefSeqCurated)
+   from the [hosted genomes](/docs/agents_hosted_data).
 2. Give the agent the page: the Claude in Chrome side panel, or a coding agent
    connected to the browser through
    [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
@@ -162,8 +178,13 @@ be a URL that a web page on that host may fetch.
 ## What to watch for
 
 - **The agent runs code.** Every call your client asks you to approve is
-  JavaScript run in the app, so read it first. Do not point an agent at data you
+  JavaScript run in the app, so read it first. In JBrowse Desktop that code can
+  read and write the files your account can. Do not point an agent at data you
   do not trust, since a hostile track description can ask it to run something.
+- **What the agent reads goes to the service that runs its model.** The features
+  it counts and the screenshots it takes leave your computer as part of the
+  conversation, so check the terms of controlled-access data before an agent
+  opens it.
 - **Desktop listens for your account only**, over a local socket no other user
   can open. `JBROWSE_DISABLE_MCP=1` removes it.
 - **An empty track looks fine in a picture.** A track over its fetch size limit,
@@ -182,11 +203,23 @@ be a URL that a web page on that host may fetch.
 
 ## What the agent reads
 
-- [](/docs/agents_authoring): write a config, check it and render it.
-- [](/docs/agents_hosted_data): every UCSC and GenArk genome as a ready config.
-- [](/docs/agents_live_model): `jb`, the helper library for driving a running
-  JBrowse, on Desktop and Web alike.
-- [](/docs/agents_recipes): a tested snippet per task.
+| Page                         | What it holds                                                          | Route                   |
+| ---------------------------- | ---------------------------------------------------------------------- | ----------------------- |
+| [](/docs/agents_authoring)   | writing a config, checking it and rendering it                         | Make a figure           |
+| [](/docs/automating)         | the config and session JSON document, and the fields a view opens with | all three               |
+| [](/docs/agents_hosted_data) | every UCSC and GenArk genome as a ready config                         | all three               |
+| [](/docs/agents_live_model)  | `jb`, the helper library for driving a running JBrowse                 | JBrowse Desktop and Web |
+| [](/docs/agents_recipes)     | a tested snippet per task                                              | JBrowse Desktop and Web |
+| [](/docs/urlparams)          | the session spec: every view type and its launch fields                | all three               |
 
-Desktop bundles the last three as `docs` topics, so an agent there never needs
-this site.
+- JBrowse Desktop bundles all but the first as `docs` topics, so an agent there
+  never needs this site.
+- Any other agent starts from [llms.txt](https://jbrowse.org/jb2/llms.txt),
+  which lists every docs page as Markdown.
+
+## See also
+
+- [](/docs/tutorials/agent_synteny)
+- [](/docs/jbrowse-capture)
+- [](/docs/jbrowse-img)
+- [](/docs/user_guides/desktop)

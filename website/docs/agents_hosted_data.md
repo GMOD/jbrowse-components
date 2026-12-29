@@ -227,6 +227,13 @@ session spec's `sessionTracks` supplies your file.
   `jbrowse add-assembly` ([](/docs/quickstart_web)).
 - **You need the tracks offline, or reproducibly pinned.** These are somebody
   else's servers and their contents change.
-- **The hub's tracks resolve back to UCSC.** Many point at
-  `hgdownload.soe.ucsc.edu`, so a slow or failing UCSC affects the view. If a
-  script must be reliable, mirror the specific files it needs.
+- **The hub's tracks are UCSC's own files.** Nearly all are read from UCSC's
+  public bucket, `genome-browser.s3.amazonaws.com`, so an outage there affects
+  the view. If a script must be reliable, mirror the specific files it needs.
+
+## See also
+
+- [](/docs/agents)
+- [](/docs/agents_authoring)
+- [](/docs/agents_recipes)
+- [](/docs/urlparams)

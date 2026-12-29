@@ -29,11 +29,12 @@ npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRC
 3. **Write the document.** A track can be just `trackId`, `uri` and
    `assemblyNames`; JBrowse infers the type and adapter from the extension, and
    resolves a relative `uri` against the config's own location.
-4. **Validate.** `jbrowse validate config.json` (from
-   [@jbrowse/cli](/docs/cli#jbrowse-validate)) exits 1 on errors.
-5. **Look at it.** `jbrowse-desktop config.json` opens it, and
-   [the renderers below](#rendering-it) draw it to an image. A config that loads
-   is not yet a track that drew.
+4. **Validate.** `npx @jbrowse/cli@next validate config.json`
+   ([jbrowse validate](/docs/cli#jbrowse-validate)) exits 1 on errors.
+5. **Look at it.** [The renderers below](#rendering-it) draw it to an image, and
+   JBrowse Desktop opens it from
+   [the command line](/docs/user_guides/desktop#launching-from-the-command-line).
+   A config that loads is not yet a track that drew.
 
 ```json
 {
@@ -155,22 +156,13 @@ The server has to honor `Range` requests. `npx serve` does, and
 
 A screenshot taken before JBrowse has fetched and drawn its tracks looks like an
 empty browser, and nothing downstream flags it. `@jbrowse/capture` waits on its
-own. A Puppeteer script of your own waits on the element the app renders for
-this:
+own, and a Puppeteer script of your own calls the same waits from the package:
 
-- `[data-app-phase="ready"]` means no view is resolving an assembly and no
-  display is fetching. The app renders the element, so it cannot be true before
-  the app exists, as a missing loading indicator can.
-- `ready` does not say that what you asked for opened: it reads `ready` before a
-  launch adds its views, and over a display whose fetch failed.
-- So wait first for your assembly and trackIds on the same element, in
-  `data-app-views` (a count), `data-app-assemblies` and `data-app-tracks` (JSON
-  arrays). A config URL that 404s, a `trackId` the config does not define and an
-  assembly name that does not match then fail at that wait.
-- After a click the app is already `ready` and stays that way until the click's
-  work registers, so a wait for `ready` returns at once on the pre-click frame.
-  `waitForAppSettled(page)` from `@jbrowse/capture` requires `ready` to hold for
-  a beat.
+- `waitForJBrowseReady(page)` after navigating
+- `waitForAppSettled(page)` after a click
+
+[How `@jbrowse/capture` waits](/docs/jbrowse-capture#knowing-when-jbrowse-has-finished-rendering)
+has the two signals they read off the app and the checks that follow the wait.
 
 For one display rather than the whole app:
 
@@ -183,9 +175,6 @@ For one display rather than the whole app:
 - A dotplot, and each band of a synteny view, publishes both attributes on the
   one canvas its tracks share.
 - `pending` in the capture result names anything that had not painted.
-
-[How `@jbrowse/capture` waits](/docs/jbrowse-capture#knowing-when-jbrowse-has-finished-rendering)
-has the whole gate, including the checks after the wait.
 
 ## Practical notes
 
@@ -212,3 +201,11 @@ has the whole gate, including the checks after the wait.
   `facet`, `rows` and `filter`.
 - [](/docs/config_guides/file_types) picks an adapter from a file.
 - The [JBrowse skills](/docs/agents#skills) brief a coding agent on this loop.
+
+## See also
+
+- [](/docs/agents)
+- [](/docs/automating)
+- [](/docs/agents_hosted_data)
+- [](/docs/jbrowse-capture)
+- [](/docs/jbrowse-img)

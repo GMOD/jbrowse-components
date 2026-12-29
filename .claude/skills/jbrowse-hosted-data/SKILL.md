@@ -127,8 +127,8 @@ public URL with CORS, or a local server. Pick the adapter type with
   patched or custom reference);
 - you need the data offline or pinned — these are other people's servers;
 - reliability matters and it matters more than setup time: the hub config lives
-  on jbrowse.org but many of its tracks resolve back to
-  `hgdownload.soe.ucsc.edu`.
+  on jbrowse.org but nearly all of its tracks are read from UCSC's public
+  bucket, `genome-browser.s3.amazonaws.com`.
 
 Then use `jbrowse add-assembly` — see the `jbrowse-authoring` skill.
 

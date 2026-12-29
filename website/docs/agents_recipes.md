@@ -759,9 +759,10 @@ return jb.waitReady(120000)
   `[p[t`). Each later one faces the same way as the window before it across
   `t[p[` or `]p]t`, and the opposite way across `t]p]` or `[p[t`. Here chr10's
   record is `GC]chr12:72273294]`, so chr12 is turned.
-- `jb2export` takes the same view as `--spec`, or as one quoted `--loc` with the
-  tracks as flags. `jb2export batch --sites calls.vcf.gz` renders an image per
-  record of a callset, its windows side by side.
+- `jb2export`, the command [@jbrowse/img](/docs/jbrowse-img) installs, takes the
+  same view as `--spec`, or as one quoted `--loc` with the tracks as flags.
+  `jb2export batch --sites calls.vcf.gz` renders an image per record of a
+  callset, its windows side by side.
 - `BreakpointSplitView` stacks a panel per locus instead, each with its own zoom
   and coverage scale. Every panel takes its own `tracks`, and three run past one
   screen.
@@ -794,3 +795,4 @@ return { seated, ...(await jb.waitReady(30000)) }
 - [](/docs/agents)
 - [](/docs/agents_live_model)
 - [](/docs/agents_hosted_data)
+- [](/docs/tutorials/agent_synteny)
