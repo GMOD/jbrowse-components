@@ -348,6 +348,7 @@ export function doAnalytics(
   rootModel: AnalyticsRootModelWithConfig | undefined,
   initialTimestamp: number,
   initialSessionQuery: string | null | undefined,
+  crashVersion = rootModel?.version ?? '',
 ) {
   if (!rootModel) {
     return
@@ -356,7 +357,7 @@ export function doAnalytics(
     'analytics',
     'enabled',
   ])
-  allowCrashReports(enabled, rootModel.version)
+  allowCrashReports(enabled, crashVersion)
   // a config that opts out stops the end reports too, whichever config or
   // session started them
   if (!enabled) {

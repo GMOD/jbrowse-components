@@ -76,7 +76,9 @@ async function fetchMap(script) {
   if (script.startsWith('app.asar/')) {
     return desktopMap(`${script.slice('app.asar/'.length)}.map`)
   }
-  const url = `https://jbrowse.org/code/jb2/v${version}/${script}.map`
+  // a commit on the version means a build of main, whose maps stay for 30 days
+  const build = version.includes('+') ? 'main' : `v${version}`
+  const url = `https://jbrowse.org/code/jb2/${build}/${script}.map`
   const response = await fetch(url)
   if (!response.ok) {
     console.error(`HTTP ${response.status} fetching ${url}`)

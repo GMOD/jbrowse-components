@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 
 const sources = ['boundary', 'uncaught', 'unhandledRejection', 'reaction']
+// A build that is not a release ends in its commit: 5.0.0-rc.3+8988a66d01
 const versionPattern =
-  /^\d{1,3}\.\d{1,3}\.\d{1,3}(?:-(?:alpha|beta|rc)\.\d{1,3})?$/
+  /^\d{1,3}\.\d{1,3}\.\d{1,3}(?:-(?:alpha|beta|rc)\.\d{1,3})?(?:\+[\da-f]{7,12})?$/
 // The app sends only words of its own. Anyone can post here, so nothing outside
 // these shapes, a link above all, gets as far as the mail.
 const messagePattern =

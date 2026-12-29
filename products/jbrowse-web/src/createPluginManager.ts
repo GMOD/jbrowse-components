@@ -18,6 +18,7 @@ import {
 } from '@jbrowse/product-core'
 
 import { applyDefaultSessionViewInit } from './applyDefaultSessionViewInit.ts'
+import { gitCommit, isRelease } from './buildInfo.ts'
 import corePlugins from './corePlugins.ts'
 import {
   markPermanentPluginLoadFinished,
@@ -118,7 +119,15 @@ export async function createPluginManager(
   } else {
     discardPrewarmedWorker()
   }
-  doAnalytics(rootModel, model.initialTimestamp, model.sessionQuery)
+  doAnalytics(
+    rootModel,
+    model.initialTimestamp,
+    model.sessionQuery,
+    // main keeps the last release's version until the next one
+    gitCommit && !isRelease
+      ? `${rootModel.version}+${gitCommit}`
+      : rootModel.version,
+  )
   // both: the config's default session is initSession's fallback on any
   // failure
   if (model.sessionSource?.type === 'snapshot') {

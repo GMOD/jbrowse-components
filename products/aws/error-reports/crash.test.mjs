@@ -15,6 +15,14 @@ test('a crash keeps its known fields only', () => {
   assert.deepEqual(parseCrash(JSON.stringify({ ...crash, extra: 1 })), crash)
 })
 
+test('a build of main is named by its commit', () => {
+  const version = '5.0.0-rc.3+8988a66d01'
+  assert.equal(
+    parseCrash(JSON.stringify({ ...crash, version })).version,
+    version,
+  )
+})
+
 test('a body that is not a crash is refused', () => {
   for (const body of [
     undefined,
@@ -24,6 +32,7 @@ test('a body that is not a crash is refused', () => {
     JSON.stringify({ ...crash, message: ' ' }),
     JSON.stringify({ ...crash, version: 'latest' }),
     JSON.stringify({ ...crash, version: '5.0.0-1' }),
+    JSON.stringify({ ...crash, version: '5.0.0+evil.example' }),
   ]) {
     assert.equal(parseCrash(body), undefined)
   }

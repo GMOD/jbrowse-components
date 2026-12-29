@@ -31,6 +31,10 @@ A stack names built files. To resolve one to source lines:
 node decode.mjs 5.0.0 < stack.txt
 ```
 
+A version ending in a commit, `5.0.0-rc.3+8988a66d01`, is a build of main, which
+genomes.jbrowse.org runs. Pass it whole: its maps come from `code/jb2/main`,
+which keeps each for at least 30 days.
+
 A Desktop script is named `app.asar/...`. Its source map is inside the release's
 Mac download, the same on every platform, so the first such stack for a version
 fetches that 250 MB file and keeps the part it needs in the temp directory.
