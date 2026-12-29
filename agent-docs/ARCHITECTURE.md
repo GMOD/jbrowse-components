@@ -114,6 +114,10 @@ which is also why the hydrated config node is a detached scratch root and
 `getSession()` on it throws). Volatiles are for what genuinely dies with the
 view: `BaseDisplay`'s own are `error`, `statusMessage`, `statusProgress`.
 
+![A config's displays entry holds slots and a session's displays entry holds properties and volatiles; the track config and its trackConfigDeltas entry merge into a detached hydrated config node, which the session display reads and writes slots on, and an edit is diffed back into the delta](img/display-state.svg)
+
+The source is [display-state.dot](img/display-state.dot).
+
 **"A display node" means two different things, and they take opposite keys.**
 In **config** (`tracks[].displays[]`) the node is built by the display's config
 schema, so slots are live and a state-model property is meaningless. In a

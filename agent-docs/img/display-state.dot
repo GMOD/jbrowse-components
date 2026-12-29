@@ -1,0 +1,38 @@
+// Rendered to display-state.svg with: dot -Tsvg display-state.dot -o display-state.svg
+digraph display_state {
+  rankdir=TB
+  newrank=true
+  bgcolor=white
+  fontname="Helvetica"
+  nodesep=0.5
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11]
+  edge [fontname="Helvetica" fontsize=9 color="#555555"]
+
+  subgraph cluster_config {
+    label="Config (frozen, at rest)"
+    style="rounded,filled"
+    fillcolor="#fbf4e6"
+    color="#c2a970"
+    base [label="tracks[] entry\ntrackId, adapter"]
+    cdisplay [label="displays[] entry\nslots are live here\na state property means nothing"]
+    base -> cdisplay [arrowhead=none]
+  }
+
+  subgraph cluster_session {
+    label="Session (MST tree, saved in the snapshot)"
+    style="rounded,filled"
+    fillcolor="#f2f5f9"
+    color="#9aa7b5"
+    deltas [label="trackConfigDeltas\ntrackId → partial config"]
+    strack [label="views[].tracks[] entry\nnames its config by trackId"]
+    sdisplay [label="displays[] entry\nproperties and volatiles are live here\na slot name is dropped silently"]
+    strack -> sdisplay [arrowhead=none]
+  }
+
+  hydrated [label="hydrated config node\ndetached scratch root, rebuilt when the delta changes" fillcolor="#eef6ea" color="#7fa56f"]
+
+  cdisplay -> hydrated [label="base"]
+  deltas -> hydrated [label="merged over the base"]
+  sdisplay -> hydrated [label="getConf reads a slot\nsetConf writes one" dir=both]
+  hydrated -> deltas [label="an edit is diffed\nback into the delta" style=dashed constraint=false]
+}
