@@ -111,6 +111,28 @@ test('an {assembly} the session lacks is named in the error', async () => {
   )
 })
 
+test('a search still running does not move a view a row was since picked in', async () => {
+  const { view, searchIndexes, go } = await setup()
+  const report = { results: [], indexCount: 1, failures: [] }
+  let answer = () => {}
+  searchIndexes.mockReturnValue(
+    new Promise(resolve => {
+      answer = () => {
+        resolve(report)
+      }
+    }),
+  )
+  const slow = go('nosuchgene')
+  await navigateToSelectedOption({
+    option: new BaseResult({ label: 'EDEN', locString: 'ctgB:101..200' }),
+    model: view,
+    assemblyName: 'volMyt1',
+  })
+  answer()
+  expect(await slow).toBe(false)
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})
+
 test('a picked option reports whether the view moved', async () => {
   const { view } = await setup()
   const pick = (option: BaseResult) =>
@@ -389,7 +411,7 @@ describe('a list of names', () => {
   test('a list past the cap is refused', async () => {
     const { searchIndexes, go } = await setup()
     const input = Array.from({ length: 51 }, (_, i) => `G${i}`).join(' ')
-    expect(await go(input)).toBe(false)
+    await expect(go(input)).rejects.toThrow(/at most 50 open at once/)
     expect(searchIndexes).not.toHaveBeenCalled()
   })
 })

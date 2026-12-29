@@ -70,6 +70,7 @@ export async function navigateToSelectedOption({
   assemblyName: string
 }) {
   if (option.hasLocation()) {
+    beginRequest(model)
     await navToOption({ option, model, assemblyName })
     return true
   } else if (option.results?.length) {
@@ -279,15 +280,20 @@ export function notifySearchFailure(session: NotificationSink, e: unknown) {
 // search and: pop a dialog for multiple results, navigate for one, or report
 // the miss
 //
-// Returns whether the view actually moved. Three branches deliberately do not
-// navigate — a glob or list too wide to open, a multi-hit search whose hits
-// disagree about where to go and so raise the picker, and a view detached or
-// sent elsewhere while the search RPC ran — and each of them resolves, so a caller awaiting this cannot
-// otherwise tell "showing it" from "asked you which one".
+// Returns whether the view actually moved. Two branches deliberately do not
+// navigate, a multi-hit search whose hits disagree about where to go and so
+// raise the picker, and a view detached or sent elsewhere while the search RPC
+// ran, and both resolve, so a caller awaiting this cannot otherwise tell "showing it" from "asked you which one".
 // The latest navigation each view was asked for. A name search can take
 // seconds, and one that lands after the view was sent somewhere else must not
 // move it back.
 const latestRequest = new WeakMap<object, number>()
+
+function beginRequest(model: LinearGenomeViewModel) {
+  const request = (latestRequest.get(model) ?? 0) + 1
+  latestRequest.set(model, request)
+  return request
+}
 
 export async function handleSelectedRegion({
   input: typed,
@@ -308,8 +314,7 @@ export async function handleSelectedRegion({
   }
   const { assemblyManager, textSearchManager } = getSession(model)
   model.closeSearchPicker()
-  const request = (latestRequest.get(model) ?? 0) + 1
-  latestRequest.set(model, request)
+  const request = beginRequest(model)
   // the view was closed or detached, or asked to go elsewhere, while this one
   // waited
   const superseded = () =>
@@ -350,11 +355,9 @@ export async function handleSelectedRegion({
   } else if (globbed.length > MAX_GLOB_REGIONS) {
     // refused rather than truncated: opening the first thousand would look like
     // it worked
-    getNotificationSink(model).notify(
+    throw new SearchResultsNotFoundError(
       `"${input}" matches more than ${MAX_GLOB_REGIONS} regions — narrow the pattern`,
-      'warning',
     )
-    return false
   } else if (globbed.length) {
     await model.navToLocations(
       parseLocStrings(globbed.join(' '), assemblyName, (ref, asm) =>
@@ -371,11 +374,9 @@ export async function handleSelectedRegion({
     )
     if (tokens && tokens.length > MAX_LIST_TOKENS) {
       // refused rather than truncated, as a glob too wide to open is
-      getNotificationSink(model).notify(
+      throw new SearchResultsNotFoundError(
         `"${input}" lists ${tokens.length} names; at most ${MAX_LIST_TOKENS} open at once`,
-        'warning',
       )
-      return false
     }
     // The phrase is searched alongside the names rather than after them, so a
     // multi-word description ("breast cancer") costs no extra round trip; a

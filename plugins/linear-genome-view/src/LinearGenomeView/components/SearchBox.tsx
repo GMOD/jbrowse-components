@@ -64,8 +64,10 @@ const SearchBox = observer(function SearchBox({
       if (await navigateToSelectedOption({ model, assemblyName, option })) {
         addRecentLocation(recentLocationOf(option))
       }
+      return true
     } catch (e) {
       notifySearchFailure(session, e)
+      return false
     }
   }
 
@@ -80,9 +82,7 @@ const SearchBox = observer(function SearchBox({
   return (
     <RefNameAutocomplete
       valueIsLocation
-      onSelect={option => {
-        void navigate(option)
-      }}
+      onSelect={navigate}
       assemblyName={assemblyName}
       fetchResults={(queryString, signal) =>
         fetchResults({ session, queryString, assemblyName, signal })

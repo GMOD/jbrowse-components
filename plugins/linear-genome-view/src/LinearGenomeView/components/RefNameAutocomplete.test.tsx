@@ -582,9 +582,6 @@ describe('RefNameAutocomplete', () => {
   it('reverts to value after a freeSolo submit that does not navigate', async () => {
     const user = userEvent.setup()
     const { session } = setup()
-    // Simulates the production path: SearchBox.onSelect attempts navigation,
-    // catches its own errors, and `value` does not change. The autocomplete
-    // must still drop the typed text and revert to `value`.
     const onSelect = jest.fn()
 
     render(
@@ -672,6 +669,80 @@ describe('RefNameAutocomplete', () => {
     expect(getInput().value).toBe('gene1')
     await user.tab()
     expect(getInput().value).toBe('ctgA:1-50')
+  })
+
+  it("drops one assembly's hits when it switches to another", async () => {
+    const user = userEvent.setup()
+    const { session } = setup()
+    let change = (_name: string) => {}
+    function Box() {
+      const [name, setName] = useState('volvox')
+      change = setName
+      return (
+        <RefNameAutocomplete
+          session={session}
+          assemblyName={name}
+          fetchResults={() =>
+            name === 'volvox'
+              ? Promise.resolve([new BaseResult({ label: 'BRCA1' })])
+              : new Promise(() => {})
+          }
+        />
+      )
+    }
+    render(<Box />)
+    await user.type(getInput(), 'BR')
+    await waitFor(() => screen.getByText('BRCA1'), patience)
+    act(() => {
+      change('other')
+    })
+    expect(screen.queryByText('BRCA1')).toBeNull()
+  })
+
+  it('puts the text back when the pick fails', async () => {
+    const user = userEvent.setup()
+    const { session } = setup()
+    render(
+      <RefNameAutocomplete
+        session={session}
+        assemblyName="volvox"
+        value="ctgA:1-100"
+        fetchResults={async () => []}
+        onSelect={async () => false}
+      />,
+    )
+    await user.clear(getInput())
+    await user.type(getInput(), 'BRCQ1{Enter}')
+    await waitFor(() => {
+      expect(getInput().value).toBe('BRCQ1')
+    }, patience)
+    await user.tab()
+    expect(getInput().value).toBe('ctgA:1-100')
+  })
+
+  it('keeps the last hits up while the next keystroke loads', async () => {
+    const user = userEvent.setup()
+    const { session } = setup()
+    render(
+      <RefNameAutocomplete
+        session={session}
+        assemblyName="volvox"
+        fetchResults={query =>
+          query === 'BR'
+            ? Promise.resolve([new BaseResult({ label: 'BRCA1' })])
+            : new Promise(() => {})
+        }
+      />,
+    )
+    await user.type(getInput(), 'BR')
+    await waitFor(() => screen.getByText('BRCA1'), patience)
+    await user.type(getInput(), 'C')
+    await new Promise(resolve => setTimeout(resolve, 100))
+    expect(screen.getByText('BRCA1')).toBeTruthy()
+
+    await user.clear(getInput())
+    await user.type(getInput(), 'T')
+    expect(screen.queryByText('BRCA1')).toBeNull()
   })
 
   it('bounds the browse list for a huge assembly instead of rendering every refname', async () => {

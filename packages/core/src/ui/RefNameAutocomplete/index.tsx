@@ -17,6 +17,7 @@ import {
 
 import type BaseResult from '../../TextSearch/BaseResults.ts'
 import type { AbstractSessionModel } from '../../util/index.ts'
+import type { Option } from './util.ts'
 import type { CSSProperties, ReactNode } from 'react'
 
 const RefNameAutocomplete = observer(function RefNameAutocomplete({
@@ -44,7 +45,9 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   // query, so a fetcher that forwards it drops the superseded work instead of
   // ranking and formatting an answer nobody will see
   fetchResults: (query: string, signal?: AbortSignal) => Promise<BaseResult[]>
-  onSelect?: (region: BaseResult) => void
+  // resolving false says the pick failed, and puts what was typed back to be
+  // corrected
+  onSelect?: (region: BaseResult) => unknown
   onChange?: (val: string) => void
   minWidth?: number
   maxWidth?: number
@@ -76,21 +79,49 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   const assembly = assemblyName ? assemblyManager.get(assemblyName) : undefined
 
   const shouldSearch = !!assemblyName && debouncedSearch !== ''
-  const { data: searchOptions, isLoading } = useFetch(
+  const [hits, setHits] = useState<{
+    assemblyName: string
+    query: string
+    options: Option[]
+  }>()
+  // the last hits stay up while a longer or shorter spelling of their query
+  // loads, or the list would close and reopen on every keystroke
+  const searchOptions =
+    hits &&
+    hits.assemblyName === assemblyName &&
+    searchQuery !== '' &&
+    (searchQuery.startsWith(hits.query) || hits.query.startsWith(searchQuery))
+      ? hits.options
+      : undefined
+  const { isLoading } = useFetch(
     // `as const` so the key is a fixed-arity tuple: useFetch derives the
     // fetcher's parameter list from it, and a plain array widens to a variadic
     // the named parameters below cannot be destructured out of
     shouldSearch
       ? (['refNameSearch', assemblyName, debouncedSearch] as const)
       : null,
-    async (_tag, _assembly, query, signal) =>
-      getDeduplicatedResult(await fetchResults(query, signal)),
+    async (_tag, assemblyName, query, signal) => ({
+      assemblyName,
+      query,
+      options: getDeduplicatedResult(await fetchResults(query, signal)),
+    }),
     {
+      onSuccess: setHits,
       onError: e => {
+        setHits(undefined)
         session.notifyError(`${e}`, e)
       },
     },
   )
+
+  async function select(result: BaseResult) {
+    const picked = onSelect?.(result)
+    // MUI reports no input change when the pick is spelled as typed
+    setTyped(undefined)
+    if ((await picked) === false && isFocused()) {
+      setTyped(current => current ?? typed)
+    }
+  }
 
   const width = getInputWidth(externalValue, minWidth, maxWidth, adornmentWidth)
 
@@ -119,16 +150,12 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
       }}
       loadingText="loading results"
       onChange={(_event, selectedOption) => {
-        onSelect?.(coerceToResult(selectedOption))
-        // MUI reports no input change when the pick is spelled as typed
-        setTyped(undefined)
+        void select(coerceToResult(selectedOption))
       }}
       options={getOptions(assembly, searchQuery, searchOptions)}
       getOptionDisabled={option => !!option.isLimit}
-      // both sources arrive already matched against a query — searchOptions
-      // server-side for `debouncedSearch`, refNames live for `searchQuery`
-      // — so MUI must not re-filter them (its default filter would drop hits
-      // matching on a description rather than the display string). Only cap.
+      // the rows arrive already matched, some on a description MUI's own filter
+      // would not see, so only cap them
       filterOptions={cap}
       renderInput={({ slotProps: paramSlotProps, ...restParams }) => (
         <TextField

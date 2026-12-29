@@ -234,19 +234,9 @@ test('search matches description for feature in two places', async () => {
   )
 }, 70_000)
 
-test('failed search resets input to visible location', async () => {
+test('a failed search leaves its text to correct', async () => {
   const consoleMock = jest.spyOn(console, 'error').mockImplementation()
-  const { input, findByText, view } = await doSetup()
-
-  // Wait for coarseVisibleLocStrings to populate (has 100ms delay in autorun)
-  // and blur input so useLayoutEffect can update its value
-  input.blur()
-  await waitFor(() => {
-    expect(view.coarseVisibleLocStrings).not.toBe('')
-    expect(input.value).not.toBe('')
-  }, delay)
-
-  const originalValue = input.value
+  const { input, findByText } = await doSetup()
   input.focus()
 
   typeAndEnter({ input, value: 'nonexistent_location_xyz123' })
@@ -254,7 +244,7 @@ test('failed search resets input to visible location', async () => {
   await findByText(/No results found/, ...opts)
 
   await waitFor(() => {
-    expect(input.value).toBe(originalValue)
+    expect(input.value).toBe('nonexistent_location_xyz123')
   }, delay)
   consoleMock.mockRestore()
 }, 70_000)
