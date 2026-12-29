@@ -154,12 +154,19 @@ follows is what nothing refuses.
 
 ## Removing a worktree
 
-Removal is a human call. `pnpm worktree-triage` classifies each worktree and
-explains its columns (`--branches` adds recent branches with no worktree);
-re-derive it rather than trusting a written list.
+Each new worktree's setup hook sweeps the old ones (`scripts/worktreeSweep.ts`):
+one under `.claude/worktrees` goes, with its branch, once every commit is on
+`main`, nothing is uncommitted, no process or Claude session is in it, six hours
+have passed since its last use, and it holds no ignored file that exists nowhere
+else. `~/.claude/worktree-hook.log` has a line per worktree, with the sha a
+removed branch was at (`git branch <name> <sha>` restores it) or why one stayed.
+`git worktree lock <path>` keeps one.
 
-- **Landed, clean and hours cold, all three**: a worktree a live agent cut a
-  minute ago is landed and clean too.
+`pnpm worktree-triage --remove` sweeps now. Any other removal is a human call:
+`pnpm worktree-triage` classifies each worktree and explains its columns
+(`--branches` adds recent branches with no worktree); re-derive it rather than
+trusting a written list.
+
 - **Read a dirty worktree's uncommitted diff against its commits** before landing
   the committed half: the uncommitted work can replace the design the commits
   hold.

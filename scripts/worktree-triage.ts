@@ -3,7 +3,10 @@
 // ahead of main, how many of those commits have no patch-equivalent on main
 // (git cherry, so a branch replayed under new hashes reads as landed), how many
 // files are dirty, and how long since the directory was last written. The
-// verdict column is a suggestion; `git worktree remove` stays a human call.
+// verdict column is a suggestion.
+//
+// `--remove` removes the worktrees worktreeSweep.ts finds nothing against, and
+// says why each other one stays; `--keep <path>` spares one.
 //
 // `--branches [days]` adds the same rows for local branches with no worktree
 // that were committed to in the last N days (default 30), which is where
@@ -14,10 +17,19 @@ import { statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { sweepWorktrees } from './worktreeSweep.ts'
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 function git(args: string[], cwd = root) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' }).trimEnd()
+}
+
+// This file's own checkout can be one of the worktrees
+function primaryRoot() {
+  return dirname(
+    git(['rev-parse', '--path-format=absolute', '--git-common-dir']),
+  )
 }
 
 interface Row {
@@ -116,44 +128,56 @@ function verdict(r: Row) {
   return 'work'
 }
 
-const branchesFlag = process.argv.indexOf('--branches')
-const rows = worktreeRows()
-if (branchesFlag !== -1) {
-  const days = Number(process.argv[branchesFlag + 1]) || 30
-  rows.push(...branchRows(days, new Set(rows.map(r => r.branch))))
-}
+function printTable() {
+  const branchesFlag = process.argv.indexOf('--branches')
+  const rows = worktreeRows()
+  if (branchesFlag !== -1) {
+    const days = Number(process.argv[branchesFlag + 1]) || 30
+    rows.push(...branchRows(days, new Set(rows.map(r => r.branch))))
+  }
 
-const header = [
-  'verdict',
-  'ahead',
-  'unlanded',
-  'dirty',
-  'hours',
-  'branch',
-  'worktree',
-]
-const table = rows
-  .sort((a, b) => a.hours - b.hours)
-  .map(r => [
-    verdict(r),
-    String(r.ahead),
-    String(r.unlanded),
-    r.dirty === undefined ? '-' : String(r.dirty),
-    String(r.hours),
-    r.branch,
-    r.where,
-  ])
-const widths = header.map((h, i) =>
-  Math.max(h.length, ...table.map(row => row[i]!.length)),
-)
-for (const row of [header, ...table]) {
+  const header = [
+    'verdict',
+    'ahead',
+    'unlanded',
+    'dirty',
+    'hours',
+    'branch',
+    'worktree',
+  ]
+  const table = rows
+    .sort((a, b) => a.hours - b.hours)
+    .map(r => [
+      verdict(r),
+      String(r.ahead),
+      String(r.unlanded),
+      r.dirty === undefined ? '-' : String(r.dirty),
+      String(r.hours),
+      r.branch,
+      r.where,
+    ])
+  const widths = header.map((h, i) =>
+    Math.max(h.length, ...table.map(row => row[i]!.length)),
+  )
+  for (const row of [header, ...table]) {
+    console.log(
+      row
+        .map((cell, i) => cell.padEnd(widths[i]!))
+        .join('  ')
+        .trimEnd(),
+    )
+  }
   console.log(
-    row
-      .map((cell, i) => cell.padEnd(widths[i]!))
-      .join('  ')
-      .trimEnd(),
+    '\nlanded: every commit is on main. replayed: every commit has a patch-equivalent on main under another hash. work: commits main lacks. `--remove` removes the landed ones that are clean, unused for hours and hold no file that exists nowhere else.',
   )
 }
-console.log(
-  '\nlanded: every commit is on main. replayed: every commit has a patch-equivalent on main under another hash. work: commits main lacks. Remove a worktree only when it is landed or replayed, clean, and hours cold.',
-)
+
+if (process.argv.includes('--remove')) {
+  const keepFlag = process.argv.indexOf('--keep')
+  const keep = keepFlag === -1 ? [] : [process.argv[keepFlag + 1]!]
+  for (const line of sweepWorktrees({ root: primaryRoot(), keep })) {
+    console.log(line)
+  }
+} else {
+  printTable()
+}

@@ -76,6 +76,8 @@ fi
 created=
 if [ -e "$dir/.git" ]; then
   note "reusing existing worktree at $dir"
+  # so another session's sweep, below, reads it as in use
+  touch "$dir"
 else
   created=1
   base=main
@@ -137,6 +139,14 @@ if [ -f "$dir/pnpm-lock.yaml" ]; then
   fi
 else
   note "no pnpm-lock.yaml in $dir, skipping install"
+fi
+
+# Sweep the worktrees that landed and went quiet: each is about 2 GB. Detached,
+# since deleting takes a while and this session need not wait, and with its
+# output in the log, since stdout is the contract below.
+if [ -f "$repo/scripts/worktree-triage.ts" ]; then
+  setsid -f node "$repo/scripts/worktree-triage.ts" --remove --keep "$dir" \
+    </dev/null >>"$log" 2>&1 || note "WARN: the worktree sweep did not start"
 fi
 
 # The contract: the path, alone, on stdout. Nothing above this line may print.
