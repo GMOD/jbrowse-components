@@ -128,7 +128,12 @@ import {
 } from './util.ts'
 import { sessionTrackLabels, storedTrackLabels } from './viewPreferences.ts'
 import { visibleBlocksOf } from './visibleBlocks.ts'
-import { isZoomLinkable, visibleEdges, zoomMarker } from './zoomOf.ts'
+import {
+  NO_ZOOM_MARKERS,
+  isZoomLinkable,
+  visibleEdges,
+  zoomMarker,
+} from './zoomOf.ts'
 
 import type { FlightViewport } from './flyTo.ts'
 import type {
@@ -188,6 +193,7 @@ export interface SearchHits {
 export type SearchPickerState = SearchHits
 
 export type { PaddingSpan } from './util.ts'
+import type { ZoomMarker } from './zoomOf.ts'
 
 function trackNameOf(
   session: ReturnType<typeof getSession>,
@@ -2896,15 +2902,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * where each close-up of this view (a view whose `zoomOf` is this id)
        * sits in this view's pixels, at least a few pixels wide
        */
-      get zoomMarkers() {
-        const sourceLeft = -self.offsetPx
-        const sourceRight = self.displayedRegionsTotalPx - self.offsetPx
-        const toPx = (edge: {
-          assemblyName: string
-          refName: string
-          coord: number
-        }) => this.bpToPx(inViewNames(self, edge))
-        return getSession(self)
+      get zoomMarkers(): readonly ZoomMarker[] {
+        const closeUps = getSession(self)
           .views.filter(isZoomLinkable)
           .filter(
             v =>
@@ -2912,20 +2911,30 @@ export function stateModelFactory(pluginManager: PluginManager) {
               !v.minimized &&
               v.volatileWidth !== undefined,
           )
-          .flatMap(v => {
-            const edges = visibleEdges(v.visibleBlocks)
-            const left = edges ? toPx(edges.left) : undefined
-            const right = edges ? toPx(edges.right) : undefined
-            return edges && (left || right)
-              ? [
-                  zoomMarker(
-                    v.id,
-                    left ? left.offsetPx - self.offsetPx : sourceLeft,
-                    right ? right.offsetPx - self.offsetPx : sourceRight,
-                  ),
-                ]
-              : []
-          })
+        if (closeUps.length === 0) {
+          return NO_ZOOM_MARKERS
+        }
+        const sourceLeft = -self.offsetPx
+        const sourceRight = self.displayedRegionsTotalPx - self.offsetPx
+        const toPx = (edge: {
+          assemblyName: string
+          refName: string
+          coord: number
+        }) => this.bpToPx(inViewNames(self, edge))
+        return closeUps.flatMap(v => {
+          const edges = visibleEdges(v.visibleBlocks)
+          const left = edges ? toPx(edges.left) : undefined
+          const right = edges ? toPx(edges.right) : undefined
+          return edges && (left || right)
+            ? [
+                zoomMarker(
+                  v.id,
+                  left ? left.offsetPx - self.offsetPx : sourceLeft,
+                  right ? right.offsetPx - self.offsetPx : sourceRight,
+                ),
+              ]
+            : []
+        })
       },
 
       /**

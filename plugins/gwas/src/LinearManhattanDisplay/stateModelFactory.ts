@@ -1,5 +1,6 @@
 import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
+import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { parseChrBp } from '@jbrowse/ld-core'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { stateModelFactory as markStateModelFactory } from '@jbrowse/plugin-marks/LinearMarkDisplay/stateModel'
@@ -122,6 +123,50 @@ export function stateModelFactory(
         return this.hasLdData && (this.joinsLd || this.ldColorable)
       },
     }))
+    .views(self => {
+      // Identity-stable, since it reads the live viewport and the corner's
+      // notice chip follows it, on every frame of a gesture.
+      const ldNotices = stableIdentityComputed((): string[] => {
+        const { indexSnp, trackVisibleRegions } = self
+        if (
+          !self.joinsLd ||
+          indexSnp === undefined ||
+          trackVisibleRegions.length === 0
+        ) {
+          return []
+        }
+        const fix =
+          'right-click a point to color by LD to it, or use LD → Set index SNP to top hit in the track menu'
+        if (!parseChrBp(indexSnp)) {
+          return [
+            `The LD index SNP ${indexSnp} names no chr:bp position, so no point is colored by LD: ${fix}`,
+          ]
+        }
+        const inReach = trackVisibleRegions.some(block => {
+          const index = placeIndexSnp(self, indexSnp, block.assemblyName)
+          return (
+            index?.refName === block.refName &&
+            block.end > index.start - LD_WINDOW_BP &&
+            block.start <= index.start + LD_WINDOW_BP
+          )
+        })
+        return inReach
+          ? []
+          : [
+              `No point on screen is within ${LD_WINDOW_BP / 1_000_000} Mb of the LD index SNP ${indexSnp}, so none is colored by LD: ${fix}`,
+            ]
+      })
+      return {
+        /**
+         * #getter
+         * Why the LD join colors no point on screen, where the index is the
+         * reason.
+         */
+        get ldNotices(): string[] {
+          return ldNotices.get()
+        },
+      }
+    })
     .views(self => ({
       /**
        * #getter
@@ -227,42 +272,7 @@ export function stateModelFactory(
                 .map(d => readMissingScoreColumn(d.facts))
                 .find(said => said !== undefined)
             : undefined
-        return [...(missing ? [missing] : []), ...this.ldNotices]
-      },
-      /**
-       * #getter
-       * Why the LD join colors no point on screen, where the index is the
-       * reason.
-       */
-      get ldNotices(): string[] {
-        const { indexSnp, trackVisibleRegions } = self
-        if (
-          !self.joinsLd ||
-          indexSnp === undefined ||
-          trackVisibleRegions.length === 0
-        ) {
-          return []
-        }
-        const fix =
-          'right-click a point to color by LD to it, or use LD → Set index SNP to top hit in the track menu'
-        if (!parseChrBp(indexSnp)) {
-          return [
-            `The LD index SNP ${indexSnp} names no chr:bp position, so no point is colored by LD: ${fix}`,
-          ]
-        }
-        const inReach = trackVisibleRegions.some(block => {
-          const index = placeIndexSnp(self, indexSnp, block.assemblyName)
-          return (
-            index?.refName === block.refName &&
-            block.end > index.start - LD_WINDOW_BP &&
-            block.start <= index.start + LD_WINDOW_BP
-          )
-        })
-        return inReach
-          ? []
-          : [
-              `No point on screen is within ${LD_WINDOW_BP / 1_000_000} Mb of the LD index SNP ${indexSnp}, so none is colored by LD: ${fix}`,
-            ]
+        return [...(missing ? [missing] : []), ...self.ldNotices]
       },
     }))
     .actions(self => ({

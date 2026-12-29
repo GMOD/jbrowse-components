@@ -209,6 +209,7 @@ import type {
   BaseLinearAlignmentsDisplayConfigSchema,
 } from './baseConfigSchema.ts'
 import type { ReadColorCategory } from './colorUtils.ts'
+import type { VisibleLabel } from './components/computeVisibleLabels.ts'
 import type {
   ContextMenuHit,
   LaneMergedJunction,
@@ -243,6 +244,7 @@ export type { AlignmentLane }
 // One frozen empty array, so the common no-arcs frame invalidates no observer.
 // Frozen so no caller's in-place `.sort()` corrupts the singleton.
 const NO_JUNCTION_LABELS = Object.freeze([]) as readonly JunctionLabel[]
+const NO_VISIBLE_LABELS = Object.freeze([]) as readonly VisibleLabel[]
 const NO_LINK_REGIONS: readonly LinkRegion[] = []
 
 function declaredColorOf(self: object) {
@@ -1056,12 +1058,12 @@ function stateModelFactory(
         /**
          * #getter
          */
-        get visibleLabels() {
+        get visibleLabels(): readonly VisibleLabel[] {
           const view = self.host
           if (!view.initialized) {
-            return []
+            return NO_VISIBLE_LABELS
           }
-          return computeVisibleLabels({
+          const labels = computeVisibleLabels({
             view,
             sections: this.renderSections,
             height: self.height,
@@ -1072,6 +1074,7 @@ function stateModelFactory(
             qualityOpacity: self.mismatchQualityOpacity,
             scrollTop: self.scrollTop,
           })
+          return labels.length > 0 ? labels : NO_VISIBLE_LABELS
         },
 
         /**

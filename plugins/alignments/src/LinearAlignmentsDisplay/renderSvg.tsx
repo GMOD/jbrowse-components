@@ -48,7 +48,7 @@ interface AlignmentsSvgModel extends LgvSvgExportable {
     sourceSections: SectionSource[]
   }
   renderState: DisplayRenderState
-  visibleLabels: VisibleLabel[]
+  visibleLabels: readonly VisibleLabel[]
   showJunctionLabels: boolean
   showsGroupLabels: boolean
   groupChipLabel: (label: string) => string

@@ -9,13 +9,17 @@ export interface ZoomMarker {
   width: number
 }
 
+// One frozen empty array, so a view with no close-up renders no marker group
+// per frame of a gesture.
+export const NO_ZOOM_MARKERS = Object.freeze([]) as readonly ZoomMarker[]
+
 export interface ZoomLinkable {
   id: string
   zoomOf?: string
   minimized: boolean
   volatileWidth?: number
   visibleBlocks: VisibleBlock[]
-  zoomMarkers: ZoomMarker[]
+  zoomMarkers: readonly ZoomMarker[]
 }
 
 export function isZoomLinkable(

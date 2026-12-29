@@ -8,7 +8,7 @@ import type { BaseColorState } from '../../features/mismatch/baseColors.ts'
 import type { VisibleLabel } from './computeVisibleLabels.ts'
 
 interface VisibleLabelsOverlayProps {
-  labels: VisibleLabel[]
+  labels: readonly VisibleLabel[]
   width: number | undefined
   height: number
   baseColors: BaseColorState

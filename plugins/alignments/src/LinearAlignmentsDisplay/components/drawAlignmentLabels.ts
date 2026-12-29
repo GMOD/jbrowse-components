@@ -27,7 +27,7 @@ export function drawAlignmentLabels(
     Ctx2D,
     'fillStyle' | 'fillText' | 'font' | 'textAlign' | 'textBaseline'
   >,
-  labels: VisibleLabel[],
+  labels: readonly VisibleLabel[],
   baseColors: BaseColorState,
   palette: JBrowsePalette,
 ) {
