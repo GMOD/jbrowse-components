@@ -100,7 +100,7 @@ export interface MafWireRegionData {
    * MAF-tabix and TAF never do) so the other two ship nothing rather than five
    * zero-filled arrays. `rowHasContext[i]` is the presence flag — a row can
    * carry an `i` line whose statuses are both unrecognized, which is not the
-   * same as carrying no `i` line. Statuses are `MAF_STATUS_WIRE` codes.
+   * same as carrying no `i` line. Statuses are `encodeMafStatus` codes.
    */
   rowHasContext?: Uint8Array
   rowLeftStatus?: Uint8Array
@@ -131,7 +131,7 @@ export interface MafWireRegionData {
   // reference extent (see emptyLines.ts).
   emptySample: Uint32Array
   emptyRefName: Uint32Array
-  /** `MAF_STATUS_WIRE` code */
+  /** `encodeMafStatus` code */
   emptyStatus: Uint8Array
   emptyStart: Uint32Array
   emptySize: Uint32Array

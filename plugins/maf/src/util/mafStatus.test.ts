@@ -1,12 +1,4 @@
-import { describeMafStatus, toMafStatus } from './mafStatus.ts'
-
-test('toMafStatus accepts known chars, rejects others', () => {
-  expect(toMafStatus('C')).toBe('C')
-  expect(toMafStatus('n')).toBe('n')
-  expect(toMafStatus('x')).toBeUndefined()
-  expect(toMafStatus('')).toBeUndefined()
-  expect(toMafStatus(undefined)).toBeUndefined()
-})
+import { describeMafStatus } from './mafStatus.ts'
 
 test('describeMafStatus explains each status', () => {
   expect(describeMafStatus('C')).toMatch(/contiguous/)

@@ -1,7 +1,6 @@
+import { blockOverlaps } from '@gmod/taffy'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
-
-import { blockOverlaps } from './MafTaiAdapterBase.ts'
 
 import type { MafAdapterBase } from './MafAdapterBase.ts'
 

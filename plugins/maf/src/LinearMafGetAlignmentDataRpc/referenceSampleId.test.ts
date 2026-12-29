@@ -1,4 +1,5 @@
-import { makeSourceResolver } from '../util/parseAssemblyName.ts'
+import { makeSourceResolver } from '@gmod/taffy'
+
 import { mafBlocksOf } from '../util/parsedBlocks.fixture.ts'
 import { MafRegionSink } from './mafRegionSink.ts'
 

@@ -1,6 +1,7 @@
 // The MAF-tabix and bigMaf parses `getFeatures` ran before it read through
 // `readBlocks`, and the identity walk clustering ran over their MafFeatures:
 // the oracle the rebuilt paths are held equal to, and the bench's baseline.
+import { applyMafLine, freeRowId, makeSourceResolver } from '@gmod/taffy'
 import { isUnknownBase } from '@jbrowse/core/util/alignedBytes'
 import {
   ObservableCreate,
@@ -9,17 +10,13 @@ import {
 
 import { buildSegments } from '../LinearMafClusterIdentityRpc/buildIdentityMatrix.ts'
 import MafFeature from '../MafFeature.ts'
-import { applyMafLine } from './mafLines.ts'
-import { makeSourceResolver } from './parseAssemblyName.ts'
-import { freeRowId } from './sampleCopies.ts'
 
 import type {
   AlignmentContext,
   AlignmentRecord,
   EmptyRecord,
 } from '../types.ts'
-import type { MafLineTarget, MafSourceLine } from './mafLines.ts'
-import type { SourceResolver } from './parseAssemblyName.ts'
+import type { MafLineTarget, MafSourceLine, SourceResolver } from '@gmod/taffy'
 import type {
   BaseFeatureDataAdapter,
   BaseOptions,

@@ -1,17 +1,14 @@
+import {
+  RecordSlots,
+  makeSourceResolver,
+  matchSampleId,
+  otherStrandStart,
+  parseAssemblyAndRefName,
+} from '@gmod/taffy'
 import { revcom } from '@jbrowse/core/util'
 import { DASH } from '@jbrowse/core/util/alignedBytes'
 
-import {
-  makeSourceResolver,
-  matchSampleId,
-  parseAssemblyAndRefName,
-} from '../util/parseAssemblyName.ts'
-import { otherStrandStart } from '../util/parseStrand.ts'
-import { RecordSlots } from '../util/recordSlots.ts'
-
-import type { MafBlockSink } from '../util/mafBlockSink.ts'
-import type { ParsedAssemblyName } from '../util/parseAssemblyName.ts'
-import type { RecordKey } from '../util/recordSlots.ts'
+import type { MafBlockSink, ParsedAssemblyName, RecordKey } from '@gmod/taffy'
 
 interface Token {
   /** undefined for a source the sample set leaves out */

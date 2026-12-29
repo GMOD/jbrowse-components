@@ -4,6 +4,7 @@
  * species twice adds, and which rows draw where. The model composes these in
  * order, each block reading the ones before it.
  */
+import { copyParent } from '@gmod/taffy'
 import { getSession } from '@jbrowse/core/util'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { testsSomething } from '@jbrowse/core/util/fieldPredicate'
@@ -11,7 +12,7 @@ import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { narrows } from '@jbrowse/tree-sidebar/narrowRows'
 
-import { copyParent, placeCopyRows } from '../util/sampleCopies.ts'
+import { placeCopyRows } from '../util/sampleCopies.ts'
 import { visibleRowTest } from '../util/visibleRowTest.ts'
 import { unionSources } from './fetchMafData.ts'
 

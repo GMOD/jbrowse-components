@@ -1,4 +1,10 @@
 import {
+  MafStanzaReader,
+  makeSourceResolver,
+  matchSampleId,
+  toMafStatus,
+} from '@gmod/taffy'
+import {
   BaseFeatureDataAdapter,
   cachedSetup,
   isFeatureAdapter,
@@ -13,13 +19,10 @@ import {
 import { getSamplesFromAdapter } from './getSamples.ts'
 import { MafFeatureSink } from './mafFeatureSink.ts'
 import { MafTableSink } from './mafFeatureTable.ts'
-import { MafStanzaReader } from './mafStanzaReader.ts'
-import { toMafStatus } from './mafStatus.ts'
-import { makeSourceResolver, matchSampleId } from './parseAssemblyName.ts'
 
 import type { MafSummaryRecord } from '../types.ts'
 import type { MafAdapterConfigModel } from './mafAdapterConfigSchemaFields.ts'
-import type { MafBlockSink } from './mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type {
   RowSourceLister,

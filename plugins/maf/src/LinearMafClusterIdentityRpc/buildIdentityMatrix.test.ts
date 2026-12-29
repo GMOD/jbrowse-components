@@ -2,7 +2,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 
 import { buildIdentityMatrix } from './buildIdentityMatrix.ts'
 
-import type { MafBlockSink } from '../util/mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 import type { Feature } from '@jbrowse/core/util'
 
 // One block, one row per genome, hand-written so each assertion below names the

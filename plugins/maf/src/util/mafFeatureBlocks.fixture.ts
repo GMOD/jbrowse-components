@@ -1,11 +1,11 @@
-// `MafFeature`s fed into a sink the way an adapter's `readBlocks` feeds it, so
-// tests and benches can hold the direct parse equal to the feature path.
 import { subscribeToObservable } from '@jbrowse/core/util/rxjs'
 
 import { MafTableSink } from './mafFeatureTable.ts'
 
 import type { AlignmentRecord, EmptyRecord } from '../types.ts'
-import type { MafBlockSink } from './mafBlockSink.ts'
+// `MafFeature`s fed into a sink the way an adapter's `readBlocks` feeds it, so
+// tests and benches can hold the direct parse equal to the feature path.
+import type { MafBlockSink } from '@gmod/taffy'
 import type { Feature } from '@jbrowse/core/util'
 import type { Observable } from 'rxjs'
 

@@ -6,7 +6,7 @@ import { DASH, LOWER_BIT, isUnknownBase } from '@jbrowse/core/util/alignedBytes'
 import { loadMafSamplesAdapter } from '../util/loadMafSamplesAdapter.ts'
 
 import type { MafAdapterBase } from '../util/MafAdapterBase.ts'
-import type { MafBlockSink } from '../util/mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { Region } from '@jbrowse/core/util'

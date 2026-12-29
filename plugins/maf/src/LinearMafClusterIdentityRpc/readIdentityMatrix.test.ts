@@ -1,3 +1,4 @@
+import { makeSourceResolver } from '@gmod/taffy'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import {
   BedTabixAdapter,
@@ -20,7 +21,6 @@ import {
   legacyMafTabixFeatures,
 } from '../util/legacyMafParse.fixture.ts'
 import { featureBlocks } from '../util/mafFeatureBlocks.fixture.ts'
-import { makeSourceResolver } from '../util/parseAssemblyName.ts'
 import { mafBlocksOf } from '../util/parsedBlocks.fixture.ts'
 import { readIdentityMatrix } from './buildIdentityMatrix.ts'
 

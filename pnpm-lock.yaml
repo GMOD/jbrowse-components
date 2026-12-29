@@ -1726,12 +1726,12 @@ importers:
 
   plugins/maf:
     dependencies:
-      '@gmod/bgzf-filehandle':
-        specifier: ^6.8.8
-        version: 6.8.8
       '@gmod/newick':
         specifier: ^1.2.0
         version: 1.2.0
+      '@gmod/taffy':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -4680,6 +4680,9 @@ packages:
 
   '@gmod/tabix@3.13.4':
     resolution: {integrity: sha512-obo5XW8EAn09WGM2RVZphF1D1lI5ao5Sd35sfrCjsfQccQt5+SUtz0R3LzJfVXW/nMrF6ARrYADLtFOn/1CgXA==}
+
+  '@gmod/taffy@1.0.0':
+    resolution: {integrity: sha512-AzX7xO/uZLedm1xz7/7tee+EMdfzkuXr4fxFo4qCP7XkispQzvT64BR+KMjybmcxsNglWIzr5dA8FLnAqUIS9g==}
 
   '@gmod/trix@3.2.4':
     resolution: {integrity: sha512-HuEE4hkm7zQl7VbYQ2z8ct+sR4jbXbqb/d4qinbEah/7FURk4t+z5aECR+RTQpQ4DekCXj/CY4XkUMSGCUJjFQ==}
@@ -12803,6 +12806,11 @@ snapshots:
       '@gmod/bgzf-filehandle': 6.8.8
       '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
+      generic-filehandle2: 2.8.0
+
+  '@gmod/taffy@1.0.0':
+    dependencies:
+      '@gmod/bgzf-filehandle': 6.8.8
       generic-filehandle2: 2.8.0
 
   '@gmod/trix@3.2.4': {}

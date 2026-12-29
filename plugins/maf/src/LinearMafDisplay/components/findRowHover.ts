@@ -1,3 +1,4 @@
+import { otherStrandStart } from '@gmod/taffy'
 import { EMPTY_INSERTIONS, insertionInk } from '@jbrowse/alignments-core'
 import { DASH, isGapByte } from '@jbrowse/core/util/alignedBytes'
 
@@ -9,7 +10,6 @@ import {
   rowContinues,
 } from '../../LinearMafRenderer/rendering/insertions.ts'
 import { rowFlankOf } from '../../LinearMafRenderer/rendering/rowFlank.ts'
-import { otherStrandStart } from '../../util/parseStrand.ts'
 
 import type {
   MafAlignedRow,

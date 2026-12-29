@@ -1,6 +1,5 @@
+import { copyParent } from '@gmod/taffy'
 import { narrows, rowFilterTest } from '@jbrowse/tree-sidebar/narrowRows'
-
-import { copyParent } from './sampleCopies.ts'
 
 import type { MafRow } from '../types.ts'
 import type { RowNarrowing } from '@jbrowse/tree-sidebar/narrowRows'

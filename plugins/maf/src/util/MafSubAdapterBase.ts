@@ -7,7 +7,7 @@ import { subscribeToObservable } from '@jbrowse/core/util/rxjs'
 import { MafAdapterBase } from './MafAdapterBase.ts'
 
 import type { MafAdapterConfigModel } from './mafAdapterConfigSchemaFields.ts'
-import type { MafBlockSink } from './mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 import type {
   BaseFeatureDataAdapter,
   BaseOptions,

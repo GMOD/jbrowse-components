@@ -2,7 +2,7 @@ import { encodeMafStatus } from '../util/mafStatus.ts'
 
 import type { MafWireRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { AlignmentContext, EmptyRecord } from '../types.ts'
-import type { MafBlockSink } from '../util/mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 
 /**
  * A finished pack: every column of the wire except the two things the packer

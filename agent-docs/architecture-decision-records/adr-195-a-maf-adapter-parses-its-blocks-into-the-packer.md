@@ -27,7 +27,7 @@ block is a few columns and every cost is per row.
 ## Decision
 
 - **`MafAdapterBase.readBlocks(query, sink, opts)`** writes a region's blocks
-  into a `MafBlockSink` (`plugins/maf/src/util/mafBlockSink.ts`): a block, its
+  into a `MafBlockSink` (exported by `@gmod/taffy`): a block, its
   rows, its empties, each sequence as `text[from..to)`. `BgzipMafAdapter` and
   `BgzipTaffyAdapter` hand it each parsed block's records through
   `MafTaiAdapterBase`, a whole string per row and no `MafFeature`: the first turns

@@ -1,4 +1,6 @@
-import type { MafStatus } from '../types.ts'
+import { MAF_STATUSES } from '@gmod/taffy'
+
+import type { MafStatus } from '@gmod/taffy'
 
 /**
  * The wire encoding of a `MafStatus`: its 1-based index here, with 0 meaning
@@ -6,34 +8,16 @@ import type { MafStatus } from '../types.ts'
  * they need a numeric form and a reserved "no status" value.
  *
  * An index rather than the ASCII code so the round trip stays cast-free —
- * `MAF_STATUS_WIRE[code - 1]` is already typed `MafStatus | undefined`, where
+ * `MAF_STATUSES[code - 1]` is already typed `MafStatus | undefined`, where
  * `String.fromCharCode(...) as MafStatus` would be an assertion that a
  * corrupted byte could violate.
  */
-export const MAF_STATUS_WIRE: readonly MafStatus[] = [
-  'C',
-  'I',
-  'N',
-  'n',
-  'M',
-  'T',
-]
-
-const STATUS_BY_CHAR = new Map<string, MafStatus>(
-  MAF_STATUS_WIRE.map(status => [status, status]),
-)
-
-/** The status a character names, or undefined for one MAF does not define. */
-export function toMafStatus(s: unknown) {
-  return typeof s === 'string' ? STATUS_BY_CHAR.get(s) : undefined
-}
-
 export function encodeMafStatus(status: MafStatus | undefined) {
-  return status === undefined ? 0 : MAF_STATUS_WIRE.indexOf(status) + 1
+  return status === undefined ? 0 : MAF_STATUSES.indexOf(status) + 1
 }
 
 export function decodeMafStatus(code: number): MafStatus | undefined {
-  return code === 0 ? undefined : MAF_STATUS_WIRE[code - 1]
+  return code === 0 ? undefined : MAF_STATUSES[code - 1]
 }
 
 // Human-readable phrasing for hover tooltips, expanding the terse UCSC MAF spec

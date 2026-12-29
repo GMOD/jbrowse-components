@@ -1,11 +1,11 @@
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
+
+import { parseTaiIndex, queryBlockSpan } from '@gmod/taffy'
 
 import BgzipMafAdapter from '../BgzipMafAdapter/BgzipMafAdapter.ts'
 import bgzipMafConfigSchema from '../BgzipMafAdapter/configSchema.ts'
 import BgzipTaffyAdapter from '../BgzipTaffyAdapter/BgzipTaffyAdapter.ts'
 import bgzipTaffyConfigSchema from '../BgzipTaffyAdapter/configSchema.ts'
-import { queryBlockSpan } from './taiIndex.ts'
-import { readTaiIndex, taiRegionByteSize } from './taiSlice.ts'
 import { queriesDifferingFromWholeChromosome } from './taiWholeChromosome.fixture.ts'
 
 import type { MafAdapterBase } from './MafAdapterBase.ts'
@@ -77,7 +77,7 @@ async function boundedReadsDifferFromWholeChromosome(
   adapter: MafAdapterBase,
   taiName: string,
 ) {
-  const { index } = await readTaiIndex(local(taiName))
+  const index = parseTaiIndex(readFileSync(local(taiName).localPath, 'utf8'))
   const starts = index.get('chrI')!.map(r => r.start)
   return queriesDifferingFromWholeChromosome(adapter, 'chrI', dataEnd =>
     queriesAround(starts, dataEnd),
@@ -109,7 +109,7 @@ describe('a bounded .tai read returns what a whole-chromosome read has in the qu
 
 describe('the read is bounded at the first entry at or past the query end', () => {
   test('a query ending on an entry start stops at that entry', async () => {
-    const { index } = await readTaiIndex(local('celegans/chrI.taf.gz.tai'))
+    const { index } = await taf().configure()
     const records = index.get('chrI')!
     const at = records[100]!
     const ending = queryBlockSpan(index, 'chrI', at.start - 400, at.start)!
@@ -125,7 +125,7 @@ describe('the read is bounded at the first entry at or past the query end', () =
   })
 
   test('a query past the last entry reads to the end of the chromosome', async () => {
-    const { index } = await readTaiIndex(local('celegans/chrI.taf.gz.tai'))
+    const { index } = await taf().configure()
     const last = index.get('chrI')!.at(-1)!
     const span = queryBlockSpan(index, 'chrI', last.start + 1, last.start + 10)!
     expect(span.boundEntry).toBeUndefined()
@@ -133,14 +133,12 @@ describe('the read is bounded at the first entry at or past the query end', () =
   })
 
   test('the whole of chrI is estimated at no less than its read', async () => {
-    const tai = await readTaiIndex(local('celegans/chrI.taf.gz.tai'))
-    const { startBlock, toEnd } = queryBlockSpan(tai.index, 'chrI', 0, 2e7)!
+    const file = await taf().configure()
+    const { startBlock, toEnd } = queryBlockSpan(file.index, 'chrI', 0, 2e7)!
     const { size } = statSync(local('celegans/chrI.taf.gz').localPath)
     expect(toEnd).toBe(true)
     expect(
-      taiRegionByteSize(tai, [
-        { assemblyName: 'ce10', refName: 'chrI', start: 0, end: 2e7 },
-      ]),
+      file.estimatedBytes([{ refName: 'chrI', start: 0, end: 2e7 }]),
     ).toBeGreaterThanOrEqual(size - startBlock)
   })
 })

@@ -1,3 +1,4 @@
+import { makeSourceResolver } from '@gmod/taffy'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { firstValueFrom, of } from 'rxjs'
 import { toArray } from 'rxjs/operators'
@@ -8,14 +9,8 @@ import { MafRegionSink } from '../LinearMafGetAlignmentDataRpc/mafRegionSink.ts'
 import MafTabixAdapter from '../MafTabixAdapter/MafTabixAdapter.ts'
 import MafTabixConfigSchema from '../MafTabixAdapter/configSchema.ts'
 import { featureBlocks } from './mafFeatureBlocks.fixture.ts'
-import { makeSourceResolver } from './parseAssemblyName.ts'
 import { mafBlocksOf, tafBlockOf } from './parsedBlocks.fixture.ts'
-import {
-  copyParent,
-  freeRowId,
-  placeCopyRows,
-  withCopyRows,
-} from './sampleCopies.ts'
+import { placeCopyRows, withCopyRows } from './sampleCopies.ts'
 import { visibleRowTest } from './visibleRowTest.ts'
 
 import type { AlignmentRecord } from '../types.ts'
@@ -92,14 +87,6 @@ const loaderOf = (features: Feature[]) => () =>
     } as unknown as BaseFeatureDataAdapter,
     sessionIds: new Set<string>(),
   })
-
-test('freeRowId numbers copies from 2 and copyParent inverts it', () => {
-  const taken = new Set(['a', 'a~2'])
-  expect(freeRowId('b', id => taken.has(id))).toBe('b')
-  expect(freeRowId('a', id => taken.has(id))).toBe('a~3')
-  expect(copyParent('a~3')).toBe('a')
-  expect(copyParent('a')).toBeUndefined()
-})
 
 test('bgzip MAF keeps every copy, each on the same row in both blocks', () => {
   const blocks = mafBlocksOf(`${MAF}\n`, makeSourceResolver().resolve)

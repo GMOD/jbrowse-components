@@ -1,10 +1,10 @@
+import { copyParent } from '@gmod/taffy'
 import { cmpStr } from '@jbrowse/core/util'
 import { LOWER_BIT, isGapByte } from '@jbrowse/core/util/alignedBytes'
 import { orderRowsByValueAt } from '@jbrowse/tree-sidebar'
 
 import { buildColumnForGenomicOffset } from '../LinearMafRenderer/binning.ts'
 import { columnAtBp } from '../LinearMafRenderer/blockAtBp.ts'
-import { copyParent } from '../util/sampleCopies.ts'
 
 import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 

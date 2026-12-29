@@ -199,6 +199,6 @@ describe('a bounded TAF read whose bounding coordinate line is wider than the re
     const stale = makeAdapter('stale', 'chrT')
     await expect(
       startsRead('chrS', 0, wholeChromosomeEnd, stale),
-    ).rejects.toThrow(/\.tai index does not match wide\.taf\.gz.*chrS/)
+    ).rejects.toThrow(/\.tai index does not match its alignment file.*chrS/)
   })
 })

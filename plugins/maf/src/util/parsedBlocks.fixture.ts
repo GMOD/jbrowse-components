@@ -1,15 +1,13 @@
 // Blocks as plain objects, for tests that assert on a parse: what a reader
 // hands the sink, reassembled through `MafFeatureSink`.
-import { readMafBlocks } from '../BgzipMafAdapter/mafParsing.ts'
-import { readTafBlock, readTafSlice } from '../BgzipTaffyAdapter/tafParsing.ts'
-import { MafFeatureSink } from './mafFeatureSink.ts'
-import { MafStanzaReader } from './mafStanzaReader.ts'
+import { MafStanzaReader, readMafBlocks, readTafBlock } from '@gmod/taffy'
 
-import type { AlignmentBlock } from '../BgzipTaffyAdapter/tafParsing.ts'
+import { MafFeatureSink } from './mafFeatureSink.ts'
+
 import type MafFeature from '../MafFeature.ts'
 import type { AlignmentRecord, EmptyRecord } from '../types.ts'
 import type { MafAdapterBase } from './MafAdapterBase.ts'
-import type { SourceResolver } from './parseAssemblyName.ts'
+import type { AlignmentBlock, SourceResolver } from '@gmod/taffy'
 import type { Region } from '@jbrowse/core/util'
 
 export interface ParsedBlock {
@@ -23,12 +21,12 @@ export interface ParsedBlock {
   empties: Record<string, EmptyRecord>
 }
 
-export function readerOf(resolve: SourceResolver) {
+function readerOf(resolve: SourceResolver) {
   return new MafStanzaReader({ resolve, reportUnmatched: () => {} })
 }
 
 /** Collect what `read` emits, with each block's reference source token. */
-export function collectBlocks(
+function collectBlocks(
   read: (sink: MafFeatureSink, keep: (refSrc: string) => boolean) => void,
 ): ParsedBlock[] {
   const refSrcs: string[] = []
@@ -70,28 +68,6 @@ export function tafBlockOf(block: AlignmentBlock, resolve: SourceResolver) {
       readTafBlock(block, reader, sink, 'block')
     }
   })[0]
-}
-
-/** The blocks of a decoded TAF slice, every one kept. */
-export function tafSliceBlocksOf(
-  bytes: Uint8Array,
-  runLengthEncodeBases: boolean,
-  resolve: SourceResolver,
-) {
-  const reader = readerOf(resolve)
-  return collectBlocks((sink, keep) => {
-    readTafSlice(
-      {
-        text: new TextDecoder().decode(bytes),
-        blockIdAt: offset => `${offset}`,
-      },
-      runLengthEncodeBases,
-      reader,
-      sink,
-      keep,
-      () => false,
-    )
-  })
 }
 
 /**

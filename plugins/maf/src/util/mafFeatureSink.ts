@@ -5,7 +5,7 @@ import type {
   AlignmentRecord,
   EmptyRecord,
 } from '../types.ts'
-import type { MafBlockSink } from './mafBlockSink.ts'
+import type { MafBlockSink } from '@gmod/taffy'
 
 /**
  * A {@link MafBlockSink} that files each block as a `MafFeature`, slicing
