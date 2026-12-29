@@ -206,7 +206,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-coarsetotalbpdisplaystr">**coarseTotalBpDisplayStr**</span><br><code>string</code> |  |
 | <span id="getter-effectivetotalbp">**effectiveTotalBp**</span><br><code>number</code> | bp of sequence on screen, leaving out the blank margin past the ends of the regions. The stored window until the view initializes. |
 | <span id="getter-effectivetotalbpdisplaystr">**effectiveTotalBpDisplayStr**</span><br><code>string</code> |  |
-| <span id="getter-zoommarkers">**zoomMarkers**</span><br><code>ZoomMarker[]</code> | where each close-up of this view (a view whose `zoomOf` is this id) sits in this view's pixels, at least a few pixels wide |
+| <span id="getter-zoommarkers">**zoomMarkers**</span><br><code>readonly ZoomMarker[]</code> | where each close-up of this view (a view whose `zoomOf` is this id) sits in this view's pixels, at least a few pixels wide |
 | <span id="getter-zoomconnector">**zoomConnector**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ top: {…}; bottom: { leftPx: number; … }; } &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ top: { leftPx: number; rightPx: number; }; bottom: { leftPx: number; rightPx: number; }; } &#124; undefined</code></pre></dialog></span> | the trapezoid from this view's marker in its zoom source (top) to this view's full width (bottom), in view-content pixels, while the two views are the same width |
 | <span id="getter-centerlineinfo">**centerLineInfo**</span><br><code>PxToBpResult &#124; undefined</code> |  |
 

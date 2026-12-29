@@ -77,13 +77,13 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-joinedplotfields">**joinedPlotFields**</span><br><code>{ numeric: string[]; categorical: string[]; }</code> | The two fields the LD join writes, for Edit plot to offer. |
 | <span id="getter-ldcolorable">**ldColorable**</span><br><code>boolean</code> | Whether "Color by LD to index SNP" has a point mark to color. |
 | <span id="getter-takesldindex">**takesLdIndex**</span><br><code>boolean</code> | Whether an index SNP picked here or on another track would color this plot: it joins LD already, or has a point mark LD coloring can color. |
+| <span id="getter-ldnotices">**ldNotices**</span><br><code>string[]</code> | Why the LD join colors no point on screen, where the index is the reason. |
 | <span id="getter-topsnp">**topSnp**</span><br><code>string &#124; undefined</code> | The highest-scoring SNP on screen, as a 1-based `chr:bp`. `GWASAdapter` reports each region's top hits off the file, so no filter, zoom gate or mark of the plot moves it. A fetch reaches past the screen and a region scrolled off screen stays loaded, so only a hit inside a visible block counts.<br><br>A tie goes to the lowest region index, then the lowest position, never to arrival order, so one load picks the same SNP however its regions, or a stack's studies, land (`ldAutoIndex.test.ts`). A stack's hidden rows count too, since a focus moves no index. |
 | <span id="getter-settledtopsnp">**settledTopSnp**</span><br><code>string &#124; undefined</code> | `topSnp` once the load covering the screen is complete, or undefined: mid-batch, `topSnp` is the best of what has arrived. |
 | <span id="getter-adapteroptions">**adapterOptions**</span><br><code>{ ld: string &#124; null; } &#124; undefined</code> | The index the fetch joins r² to, a fetch input, so picking one refetches. Null until the first load provides a top hit. |
 | <span id="getter-indexpending">**indexPending**</span><br><code>boolean</code> | The plot joins LD and no index is picked yet, though the loaded data names a top hit: the one-time pick is due, and its refetch with it. |
 | <span id="getter-datasuperseded">**dataSuperseded**</span><br><code>boolean</code> | `MultiRegionDisplayMixin`'s supersession hook, true while the mark display's row listing is unsettled or the index pick is due. |
 | <span id="getter-displaynotices">**displayNotices**</span><br><code>string[]</code> | The notices the display shows: a `scoreColumn` the file lacks, where a mark plotting the score drew nothing, and where the plot joins LD, that no point on screen lies in the LD window of the index, so none can be colored by it. |
-| <span id="getter-ldnotices">**ldNotices**</span><br><code>string[]</code> | Why the LD join colors no point on screen, where the index is the reason. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>266 inherited getters from 13 models</summary>

@@ -9921,7 +9921,7 @@
               }
             },
             "order": {
-              "description": "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'.",
+              "description": "how the lanes neither `tree` nor `sort` names follow the ones they do: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions, insertions and inversions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'.",
               "default": "auto",
               "if": {
                 "type": "null"
