@@ -67,6 +67,10 @@ function Harness({ onScroll }: { onScroll: (n: number) => void }) {
   )
 }
 
+// One gesture's events come a frame apart. Their own timeStamp is the real clock,
+// where a busy machine can put the latch's 200ms pause between two of them.
+let eventTime = 0
+
 function wheel(el: Element, deltaY: number, deltaX = 0) {
   const e = new WheelEvent('wheel', {
     deltaY,
@@ -74,6 +78,8 @@ function wheel(el: Element, deltaY: number, deltaX = 0) {
     cancelable: true,
     bubbles: true,
   })
+  eventTime += 16
+  Object.defineProperty(e, 'timeStamp', { value: eventTime })
   act(() => {
     el.dispatchEvent(e)
   })
