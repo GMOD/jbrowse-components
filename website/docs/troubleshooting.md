@@ -1,8 +1,8 @@
 ---
 title: Troubleshooting
 description:
-  What to do when a track is empty, blank, slow or shows an error, or a saved
-  session opens without its tracks
+  What to do when a track is empty, blank, slow or shows an error, a saved
+  session opens without its tracks, or an AI agent cannot reach JBrowse
 ---
 
 Find what you see on screen below. For a question about how something works, see
@@ -91,6 +91,20 @@ A saved session looks its tracks up by `trackId`, so it opens without any track
 whose `trackId` has since been changed or deleted, and says which. To rename a
 track safely, list its old id in `aliases`
 ([keeping trackIds stable](/docs/config_guides/deploying#keep-trackids-stable-for-reproducible-links)).
+
+## My AI agent cannot reach JBrowse, or its picture is empty
+
+- **JBrowse Desktop:** a tool call that cannot reach the app answers with the
+  reason, so ask the agent what the call said. The app has to be running and
+  5.0.0 or later, and the **MCP** tab of **Help → Connect an AI agent...** shows
+  a warning when the app is not serving
+  ([setup](/docs/agents#an-mcp-client-with-jbrowse-desktop)).
+- **JBrowse Web:** the agent drives the page through `window.jb`, which exists
+  on JBrowse Web 5.0.0 or later and not on a page that embeds JBrowse
+  ([setup](/docs/agents#a-browser-agent-with-jbrowse-web)).
+- **An empty track in the picture:** ask the agent for its settle report, which
+  names each track that did not draw and why
+  ([what to watch for](/docs/agents#what-to-watch-for)).
 
 ## Where can I get help or report a bug
 

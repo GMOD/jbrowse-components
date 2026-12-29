@@ -77,7 +77,7 @@ The agent runs the aligner:
 ```bash
 # asm20: the two species diverge past the 1% asm10 allows
 # --eqx: split CIGAR matches (=) from mismatches (X)
-minimap2 -t 8 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+minimap2 -t 16 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 ```
 
 The request says to run it in the background because the alignment outlasts a
