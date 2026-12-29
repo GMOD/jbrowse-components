@@ -29,14 +29,14 @@ A `TrackInit` is a `trackId` string, or an object that also sets initial state:
 ```typescript
 {
   trackId: string
-  trackSnapshot?: object     // overrides on the track
-  displaySnapshot?: object   // overrides on the display, e.g. { height: 250 }
+  trackSnapshot?: object     // track state, e.g. { pinned: true }
+  [displaySetting: string]: unknown  // e.g. height: 250, or type to pick a display
 }
 ```
 
-`displaySnapshot` is how you set a per-track height or color at launch — those
-live on the _display_, not the track, and a menu can't reach them before the
-view exists.
+Display settings go beside `trackId`, as in
+`{ "trackId": "reads", "height": 250 }`. The older form, nested under
+`displaySnapshot`, still works.
 
 These fields are applied once when the view attaches and then cleared. They are
 launch instructions rather than persistent state, so a saved session never

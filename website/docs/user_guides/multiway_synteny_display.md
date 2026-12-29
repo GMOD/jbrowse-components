@@ -131,8 +131,9 @@ The rest of the **Lanes** submenu:
 Lanes start in the order the track lists its genomes, except haplotypes read
 from a graph, which start by structure. Those are ordered again when you move to
 another locus, if another order would join more of what is on screen; dragging a
-lane or **Order lanes by structure** pins them. A config sets the order with
-`rows.sort` and `rows.order`
+lane or **Order lanes by structure** pins them.
+
+A config sets the order with `rows.sort` and `rows.order`
 ([grouping and ordering](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
 ## Stacking the lanes down a species tree

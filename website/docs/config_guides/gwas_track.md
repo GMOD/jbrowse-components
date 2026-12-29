@@ -183,7 +183,7 @@ To open on an index you choose, give its position as `indexSnp`, a 1-based
       "tracks": [
         {
           "trackId": "sle_gwas",
-          "displaySnapshot": { "indexSnp": "2:191958656" }
+          "indexSnp": "2:191958656"
         }
       ]
     }

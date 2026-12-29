@@ -158,12 +158,9 @@ export type TrackInit =
   | string
   | {
       trackId: string
-      // rarely-needed escape hatches: `trackSnapshot` applies to the track
-      // config node, `displaySnapshot` explicitly to the display node. Any
-      // OTHER key on this object is treated as a display-snapshot prop, so the
-      // common case sets display options inline with no nesting:
-      // `{ trackId, height: 200 }` rather than
-      // `{ trackId, displaySnapshot: { height: 200 } }`.
+      // track state such as `pinned`, not the track's config. Any key not
+      // listed here is a display setting: `{ trackId, height: 200 }`, which
+      // the older form nests as `{ trackId, displaySnapshot: { height: 200 } }`
       trackSnapshot?: Record<string, unknown>
       displaySnapshot?: Record<string, unknown>
       // the command line's track options (`color:strand`, `sort:base`,

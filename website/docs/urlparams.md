@@ -471,17 +471,13 @@ A `tracks` entry is a trackId string, or an object with initial display state:
         "simple_track_id",
         {
           "trackId": "my_bam_track",
-          "displaySnapshot": {
-            "type": "LinearAlignmentsDisplay",
-            "height": 300
-          }
+          "type": "LinearAlignmentsDisplay",
+          "height": 300
         },
         {
           "trackId": "my_wiggle_track",
-          "displaySnapshot": {
-            "encoding": {
-              "y": { "scale": { "domainMin": 0, "domainMax": 100 } }
-            }
+          "encoding": {
+            "y": { "scale": { "domainMin": 0, "domainMax": 100 } }
           }
         }
       ]
@@ -490,16 +486,14 @@ A `tracks` entry is a trackId string, or an object with initial display state:
 }
 ```
 
-- `displaySnapshot` takes anything the display's menu offers: `type` to pick a
+- Beside `trackId` goes anything the display's menu offers: `type` to pick a
   display, `height`, `encoding.color` (a field, or a `value` holding a CSS color
   or a `jexl:` expression), `encoding.y` on a quantitative track
   ([](/docs/config/ychannel)), `forceLoad` to render past the "too much data"
   gate ([](/docs/config/baselineardisplay/#slot-forceload)).
 - `trackSnapshot` sets track state such as `pinned: true`.
-- Any other key on the object is a display setting, so
-  `{ "trackId": "my_bam_track", "type": "LinearAlignmentsDisplay", "height": 300 }`
-  is the shorthand for the nested form. Use the explicit form when you also pass
-  `trackSnapshot`.
+- The older form, with the display's settings nested under `displaySnapshot`,
+  still works.
 - `modifiers` takes the [jb2export](/docs/jbrowse-img#track-modifiers) command
   line's track options, such as
   `["color:strand", "sort:base", "rows.axis.width=150"]`. A linear genome view
@@ -598,11 +592,9 @@ and across split-read junctions:
       "tracks": [
         {
           "trackId": "volvox_sv_cram",
-          "displaySnapshot": {
-            "height": 250,
-            "pileup": { "softclips": { "show": true } },
-            "encoding": { "color": "insertSizeAndOrientation" }
-          }
+          "height": 250,
+          "pileup": { "softclips": { "show": true } },
+          "encoding": { "color": "insertSizeAndOrientation" }
         }
       ]
     }
@@ -626,9 +618,7 @@ color, or a `jexl:` expression such as
       "tracks": [
         {
           "trackId": "gff3tabix_genes",
-          "displaySnapshot": {
-            "encoding": { "color": { "value": "green" } }
-          }
+          "encoding": { "color": { "value": "green" } }
         }
       ]
     }
@@ -655,10 +645,8 @@ feature" item and a feature search write
       "tracks": [
         {
           "trackId": "gff3tabix_genes",
-          "displaySnapshot": {
-            "height": 200,
-            "featureHighlights": [{ "refName": "ctgA", "name": "EDEN" }]
-          }
+          "height": 200,
+          "featureHighlights": [{ "refName": "ctgA", "name": "EDEN" }]
         }
       ]
     }
