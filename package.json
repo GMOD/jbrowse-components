@@ -34,7 +34,7 @@
     "measure-chrome-bundle": "node scripts/measureChromeBundle.ts",
     "measure-web-bundle": "node scripts/measureWebBundle.ts",
     "changelog": "scripts/generate-changelog.sh",
-    "lint": "OXLINT_TSGOLINT_PATH=node_modules/.bin/tsgolint scripts/heavy-run-slot.sh oxlint --type-aware --deny-warnings",
+    "lint": "scripts/heavy-run-slot.sh oxlint --type-aware --deny-warnings",
     "lint:fast": "oxlint --deny-warnings",
     "lint:eslint": "scripts/heavy-run-slot.sh scripts/eslint.sh --max-warnings 0",
     "format": "oxfmt",

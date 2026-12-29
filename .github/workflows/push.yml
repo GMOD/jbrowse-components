@@ -189,7 +189,7 @@ jobs:
         id: setup
       - name: Check codebase format
         run: pnpm check-format
-      - name: Type-aware lint (oxlint + tsgolint)
+      - name: Type-aware lint (oxlint + tsrs-lint)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm lint
       - name: Lint backstop (eslint — guards oxlint can't do)

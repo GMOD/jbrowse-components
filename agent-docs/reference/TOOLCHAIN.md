@@ -13,7 +13,7 @@ The dev loop runs three TypeScript versions and two linters on purpose. Don't
 ## Why three TypeScript versions
 
 - **The eslint backstop needs 6.x.** `pnpm lint` is oxlint, type-aware through
-  tsgolint, which uses its own TS7-based checker and ignores the ambient
+  tsrs-lint, which uses its own TS7-based checker and ignores the ambient
   `typescript`. `pnpm lint:eslint` parses with `@typescript-eslint/parser`, whose
   `typescript` peer range is `<6.1.0`, so bumping the ambient one breaks it.
 - **Typecheck and `build:esm` want 7.x for speed.** `pnpm typecheck` runs tsrs,
@@ -103,11 +103,11 @@ callback, or `contributeToExtensionPoint` rejecting the name outright.
 
 ## Linting: who owns what
 
-- **Type-aware oxlint runs tsgolint by name.** Given no `OXLINT_TSGOLINT_PATH`,
-  oxlint prefers `tsrs-lint` to `tsgolint`, and the `tsrs` package that `pnpm
-  typecheck` uses installs it. The pin keeps lint on the released tool while tsrs
-  is a beta; switching is deleting the variable from `pnpm lint`, the pre-commit
-  hook, `verify.ts` and `check-unsafe-any.ts`.
+- **Type-aware oxlint runs `tsrs-lint`**, which it prefers to `tsgolint` when
+  the `tsrs` package that `pnpm typecheck` uses is installed. On 2026-12-28 the
+  two reported the same findings for every rule we enforce, and tsrs-lint took
+  half the time. It is a beta: to check a finding you doubt against the other
+  one, run `OXLINT_TSGOLINT_PATH=node_modules/.bin/tsgolint pnpm lint`.
 - **`eslint-disable-next-line` means the next line.** A directive followed by more
   comment lines applies to the comment and fails silently. Put the prose first and the
   directive last.

@@ -14,7 +14,7 @@
 # WHAT IT COSTS, since that is what you want to know when a commit feels slow.
 # Measured 2026-08-10 on real commits. Format: 105ms on 3 files, 305ms on 1,
 # 663ms on 10, 819ms on 13. Lint is the larger half and nearly flat in file
-# count -- almost all of it is tsgolint building the program, so: 0.80s on 1
+# count -- almost all of it is building the type program, so: 0.80s on 1
 # file, 0.89s on 3, 0.97s on 13. Call it a second, whatever you are committing.
 #
 # eslint is deliberately not here. `pnpm lint:eslint` is ~75s even with
@@ -200,8 +200,6 @@ if [ "${SKIP_LINT:-}" = 1 ] || [ -z "$whole" ]; then
 fi
 
 oxlint=$root/node_modules/.bin/oxlint
-# tsgolint, not the tsrs-lint oxlint would prefer (TOOLCHAIN.md)
-export OXLINT_TSGOLINT_PATH=$root/node_modules/.bin/tsgolint
 if [ ! -x "$oxlint" ]; then
   echo "pre-commit: no $oxlint, skipping lint (run pnpm install)" >&2
   exit 0
