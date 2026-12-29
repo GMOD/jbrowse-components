@@ -6,7 +6,8 @@ import {
   isSplicedPart,
   spanOf,
 } from '../../../util/transcriptGeometry.ts'
-import { formatStrand, impliedExonSpans } from './util.ts'
+import { impliedExonSpans } from './impliedExonSpans.ts'
+import { formatStrand } from './util.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 

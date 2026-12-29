@@ -13,11 +13,8 @@ import {
   isCDS,
   isExon,
 } from '../../../util/transcriptGeometry.ts'
-import {
-  coreFeatureFields,
-  formatAttributeValue,
-  impliedExonSpans,
-} from './util.ts'
+import { impliedExonSpans } from './impliedExonSpans.ts'
+import { coreFeatureFields, formatAttributeValue } from './util.ts'
 
 import type {
   AbstractSessionModel,
