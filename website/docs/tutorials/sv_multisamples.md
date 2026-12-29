@@ -189,6 +189,10 @@ Two other settings suit a window with many calls:
 
 <Figure caption="Samples with the RHD deletion HGSV_1821 sorted to the top. The copy-number heatmap below, clustered separately, is blue (under two copies) over the same span." src="/img/multisv_rhd.png" />
 
+What you need for your own cohort: one VCF with a genotype column per sample,
+bgzipped and tabix-indexed (`.vcf.gz` and `.vcf.gz.tbi`), open in a multi-sample
+variant display.
+
 <Video src="/media/sv/multisample_sort.mp4" caption="Right-clicking the deletion sorts the cohort by its genotype there." />
 
 ## Check the RHD genotypes against read coverage

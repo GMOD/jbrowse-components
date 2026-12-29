@@ -54,7 +54,7 @@ The
 [phased trio tutorial](/docs/tutorials/analyze_trio#showing-the-trio-vcf-as-a-genotype-matrix)
 works this layout with per-haplotype rows.
 
-<Figure caption="A phased trio as a matrix, one column per variant and one row per haplotype." src="/img/trio-matrix-phased-clean.png" />
+<Figure caption="A phased trio as a matrix, one column per variant and one row per haplotype. Each colored frame pairs a child's haplotype with the parent's it matches." src="/img/trio-matrix-phased-clean.png" />
 
 ## Filtering by allele frequency and missingness
 

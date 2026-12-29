@@ -200,6 +200,9 @@ pileup splits into:
   the other
 - an `HP: none` band for reads the haplotagging could not assign
 
+What you need for your own reads: an indexed BAM or CRAM whose reads have `HP`
+tags, and `MM`/`ML` tags for the methylation colors.
+
 <Video src="/media/methylation/group_by_hp.mp4" caption="Group by → Tag... with HP, splitting the pileup by haplotype." />
 
 The two haplotypes' bedMethyl files load as one track with a row each. Pinning

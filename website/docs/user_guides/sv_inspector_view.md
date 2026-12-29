@@ -53,7 +53,7 @@ into the import form and select hg19:
 The file opens as a searchable table, one variant per row, beside a circle with
 a chord per variant.
 
-<Figure caption="The SV inspector with loaded results." src="/img/sv_inspector_importform_loaded.png" />
+<Figure caption="A loaded callset: a row per call in the table, and a chord per call in the circle." src="/img/sv_inspector_importform_loaded.png" />
 
 - **Click a row**, or step with the up and down arrow keys, to highlight its
   chord and show its breakpoints in a linear genome view below.
@@ -69,7 +69,11 @@ a chord per variant.
 The legend counts each class among the rows on screen. A hollow swatch marks a
 class with no chord to draw at the current zoom.
 
-<Figure caption="The SV inspector with filter applied." src="/img/sv_inspector_importform_filtered.png" />
+<Figure caption="A search for X in the table. The circle draws only the calls still listed." src="/img/sv_inspector_importform_filtered.png" />
+
+What you need: a file of structural variants, such as a VCF, a BEDPE or a
+STAR-Fusion table, and its genome in JBrowse. The video starts with no view
+open.
 
 <Video src="/media/sv/inspector_route.mp4" caption="The SV inspector from the Add menu: the import form, the table and circle it opens, and a table filter that filters the chords too." />
 

@@ -159,7 +159,7 @@ descent. A lane the tree does not name goes below the ones it does.
 Open it with the ⋮ on a lane header or a right-click on the lane's name. The
 **Lanes** submenu lists the same menu for every lane.
 
-<Figure caption="The lane header menu." src="/img/multiway_synteny/lane_header_menu.png" />
+<Figure caption="The menu on the peach lane. Re-anchor on peach would put peach on top and line the other genomes up to it." src="/img/multiway_synteny/lane_header_menu.png" />
 
 - **Open ⟨genome⟩ at the matching region** opens that genome in a separate
   linear genome view, with its gene track.
@@ -195,7 +195,24 @@ genome:
 - **Launch → Linear synteny view...** after a drag along the scale bar, for the
   region you selected. The dialog's arrows reorder the rows.
 
-<Video src="/media/synteny/multiway_launch_stack.mp4" caption="Launching a stack of grass genomes from the lane track's menu." />
+What you need, as in the videos below:
+
+- **The genomes**, each added to JBrowse as an assembly from its FASTA.
+- **A table of matching genes**: an MCScan `.blocks` file, with a column per
+  genome. The grasses' table is made
+  [from OrthoFinder results](/docs/tutorials/orthofinder_synteny#producing-the-blocks-table).
+- **Gene positions**: a BED file per genome, with the same gene names as the
+  table.
+- **Exons**, if you want them drawn: a GFF3 per genome.
+
+Load the table and its BED files as
+[one synteny track](/docs/config_guides/synteny_track#from-an-ortholog-table),
+then [open the display](#opening-the-display). If someone else runs your
+JBrowse, they may have added the track already, so look for it in the track
+selector. Whole-genome alignments (PAF or PIF)
+[work too](/docs/config_guides/synteny_track#three-or-more-genomes).
+
+<Video src="/media/synteny/multiway_launch_stack.mp4" caption="Five grasses in the multi-way display, opened as a linear synteny view from the track menu." />
 
 <Video src="/media/synteny/restack_around_locus.mp4" caption="Drag-selecting a grape locus on the scale bar and launching a stack of peach, grape and cacao around it." />
 
