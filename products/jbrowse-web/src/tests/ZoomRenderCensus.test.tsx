@@ -101,16 +101,16 @@ async function census({
       `mutations/frame (${per(structural)} structural)`
 
     // ZOOM_CENSUS=1 prints the census: this file runs in every full suite,
-    // where the assertions are the signal and any report is noise
+    // where the assertions are the signal and any report is noise. Straight to
+    // stderr, since the console gate fails a test that writes to the console
     if (process.env.ZOOM_CENSUS) {
       const churn = [...tally]
         .sort((a, b) => b[1] - a[1])
         .slice(0, 15)
         .map(([k, n]) => `${String(n).padStart(6)}  ${k}`)
         .join('\n')
-      // eslint-disable-next-line no-console
-      console.log(
-        `\n=== ${head} ===\n\n${c.report(25)}\n\nwhere the DOM churn lands:\n${churn}`,
+      process.stderr.write(
+        `\n=== ${head} ===\n\n${c.report(25)}\n\nwhere the DOM churn lands:\n${churn}\n`,
       )
     }
     return {
@@ -276,7 +276,7 @@ test('census: spliced alignments, junction arcs drawn', async () => {
 // FEATURE count — each arc its own observer patching three SVG attributes a
 // frame — and this arm is what kept that from coming back.
 test('census: links', async () => {
-  const { mutationsUnder } = await census({
+  const { counts, mutationsUnder } = await census({
     label: 'links',
     trackIds: ['volvox_bedpe', 'volvox_star_fusion'],
     startBpPerPx: 1,
@@ -287,4 +287,8 @@ test('census: links', async () => {
   // round lands inside the 20 frames — a wall-clock race. Anything per-arc is
   // two orders of magnitude above it.
   expect(mutationsUnder(['mark-display'])).toBeLessThan(10)
+  // The mark display's body, as the mixed arm bounds the wiggle's: it read the
+  // marks' encodings, rebuilt every frame from the zoom, and rendered 43 times
+  // over these two tracks with its tooltip and corner indicators.
+  expect(counts.get('ScorePlotBody') ?? 0).toBeLessThan(FRAMES)
 }, 90000)

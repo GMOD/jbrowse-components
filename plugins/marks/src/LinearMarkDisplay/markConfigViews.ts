@@ -321,6 +321,20 @@ export type MarkChannelHost = MarkConfigHost &
  * worker's layer requests.
  */
 export function markFacetViews(self: MarkChannelHost) {
+  // Identity-stable, since the plot's body reads it through `encodings` and
+  // re-renders on a new one: the zoom only moves an `auto` bin's step, so a
+  // frame that moves none hands back the same requests.
+  const layerRequests = stableIdentityComputed(() =>
+    layerRequestsOf(
+      self.configuration.marks,
+      self.markChannels,
+      self.host.bpPerPx,
+      self.sharedSteps,
+      self.configuration.encoding.color,
+      self.unsetColor,
+      self.tooltipField,
+    ),
+  )
   return {
     /**
      * #getter
@@ -424,15 +438,7 @@ export function markFacetViews(self: MarkChannelHost) {
      * refetches nothing.
      */
     get layerRequests(): LayerRequest[] {
-      return layerRequestsOf(
-        self.configuration.marks,
-        self.markChannels,
-        self.host.bpPerPx,
-        self.sharedSteps,
-        self.configuration.encoding.color,
-        self.unsetColor,
-        self.tooltipField,
-      )
+      return layerRequests.get()
     },
   }
 }
