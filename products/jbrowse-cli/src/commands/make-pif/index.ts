@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import path from 'node:path'
 
 import { parseCommand } from '../../utils.ts'
 import {
@@ -78,9 +79,7 @@ const notes =
   'default TBI index cannot address coordinates beyond 2^29 (~536 Mb), so a ' +
   'CSI index is required for large chromosomes (e.g. some plant and ' +
   'amphibian genomes). Requires sh, sort, bgzip, and tabix on the PATH. ' +
-  "Every row ends with mi:f:, its contig pair's mean identity. A PIF built " +
-  'before make-pif wrote it carries none, and the format version did not ' +
-  'change with it, so rebuild such a PIF to color it by mean identity.'
+  "Every row ends with mi:f:, its contig pair's mean identity."
 
 export async function run(args?: string[]) {
   await parseCommand(args, {
@@ -133,6 +132,11 @@ export async function run(args?: string[]) {
         throw new Error(`Invalid --threads value: ${threads}`)
       }
 
+      const outputDir = path.dirname(outputFile)
+      if (!fs.existsSync(outputDir)) {
+        throw new Error(`Output directory does not exist: ${outputDir}`)
+      }
+
       const indexExt = csi ? 'csi' : 'tbi'
       const indexFile = `${outputFile}.${indexExt}`
       // The pipeline writes under a temporary name, renamed into place only once
@@ -171,18 +175,19 @@ export async function run(args?: string[]) {
         throw pass.error
       }
       const { stats } = pass
-      const { samples, rows, cigarRows, skipped } = stats
+      const { samples, rows, cigarRows, skipped, firstSkipped = '' } = stats
+      const whySkipped = `a PAF alignment has at least 12 columns, a + or - strand and coordinates in plain digits. The first one skipped: ${firstSkipped.slice(0, 120)}`
       if (rows === 0) {
         discardPart()
         throw new Error(
-          `No valid PAF rows found in ${file ?? 'stdin'} (${skipped} line(s) had fewer than the 12 mandatory PAF columns). Is this a PAF file?`,
+          `No valid PAF rows found in ${file ?? 'stdin'} (${skipped} line(s) skipped). Is this a PAF file? ${skipped > 0 ? `Note that ${whySkipped}` : ''}`,
         )
       }
       fs.renameSync(partFile, outputFile)
       fs.renameSync(partIndex, indexFile)
       if (skipped > 0) {
         console.warn(
-          `Warning: skipped ${skipped} of ${rows + skipped} line(s) with fewer than the 12 mandatory PAF columns`,
+          `Warning: skipped ${skipped} of ${rows + skipped} line(s): ${whySkipped}`,
         )
       }
       if (coarseGap !== undefined && cigarRows === 0) {

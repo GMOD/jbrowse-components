@@ -881,3 +881,51 @@ test('a query minimap2 --paf-no-hit wrote as unmapped is left out', async () => 
     expect(await pifLines(unmapped + mapped)).toEqual(await pifLines(mapped))
   })
 })
+
+test('an empty tag counts as absent', async () => {
+  await runInTmpDir(async () => {
+    const row = 'q1\t1000\t100\t200\t+\tt1\t2000\t300\t400\t90\t100\t60'
+    const lines = await pifLines(
+      `${row}\tid:Z:\tde:f:\tcs:Z:\tcg:Z:100M\n${row}\tcg:Z:\n`,
+    )
+    expect(lines[0]).toMatch('cigars:Z:some')
+    expect(lines.filter(l => l.includes('\tcg:Z:100M\t'))).toHaveLength(2)
+    expect(lines.filter(l => l.endsWith('\tmi:f:0.9'))).toHaveLength(8)
+    expect(lines.join('\n')).not.toMatch(/\t[^\t:]+:[^\t:]+:(\t|\n|$)/)
+  })
+})
+
+test('a row with no strand or a coordinate not in plain digits is skipped', async () => {
+  await runInTmpDir(async ({ dir }) => {
+    const good =
+      'q1\t9000000\t100\t200\t+\tt1\t9000000\t300\t400\t95\t100\t60\n'
+    const paf = path.join(dir, 'in.paf')
+    fs.writeFileSync(
+      paf,
+      `${good.replace('\t300\t', '\t2e+06\t')}${good.replace('+', '12')}${good}`,
+    )
+    const { warnings, error } = await runCommand([
+      'make-pif',
+      paf,
+      '--out',
+      'out.pif.gz',
+    ])
+    expect(error).toBeUndefined()
+    expect(warnings).toMatch(/skipped 2 of 3 line\(s\)[^]*2e\+06/)
+    expect(gunzipSync(fs.readFileSync('out.pif.gz')).toString()).toBe(
+      (await pifLines(good)).map(l => `${l}\n`).join(''),
+    )
+  })
+})
+
+test('a missing output directory is named', async () => {
+  await runInTmpDir(async () => {
+    const { error } = await runCommand([
+      'make-pif',
+      simplePaf,
+      '--out',
+      'nope/x.pif.gz',
+    ])
+    expect(error?.message).toMatch('Output directory does not exist: nope')
+  })
+})

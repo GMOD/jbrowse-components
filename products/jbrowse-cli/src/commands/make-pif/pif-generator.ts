@@ -38,7 +38,7 @@ export const DEFAULT_COARSE_GAP = 10_000
 // non-empty set means the input is all-vs-all rather than pairwise, and the
 // samples are the assembly names to suggest in the add-track command. `skipped`
 // counts rows that were not valid PAF, which would otherwise leave an empty file
-// and a success message.
+// and a success message, and `firstSkipped` is the first of them.
 export interface PifStats {
   samples: Set<string>
   // Which pairs of DISTINCT samples the file actually states, order-independent.
@@ -55,6 +55,7 @@ export interface PifStats {
   // run or an alignment nothing could fold
   cigarRows: number
   skipped: number
+  firstSkipped?: string
   // block-length-weighted identity sums per (query, target) contig pair, which
   // the rows carry as `mi:f:` once the pass has seen every row of the pair
   identity: Map<string, Map<string, IdentitySum>>
@@ -86,8 +87,8 @@ export const PIF_FORMAT_VERSION = 2
  * by tabix as a header. It states the format generation, the tiers
  * written, the coarse tier's accuracy bound (`--coarse`), and whether every
  * input row had a CIGAR — the facts a reader cannot recover from the rows. It
- * states no writer or CLI release, so a PIF's bytes change with its generation
- * alone (ADR-235).
+ * states no writer or CLI release, so a new release alone does not change a
+ * PIF's bytes (ADR-235).
  */
 export function pifHeader(coarseGap: number | undefined, stats: PifStats) {
   const cigars =
@@ -251,28 +252,46 @@ function pifRow(fields: (string | number | undefined)[]) {
 
 const PAF_NO_HIT_TARGET = '*'
 
+const isEmptyTag = (tag: string) => /^[^:]*:[^:]*:$/.test(tag)
+
+const isWholeNumber = (s: string | undefined) =>
+  s !== undefined && /^\d+$/.test(s)
+
+function skipLine(stats: PifStats, line: string) {
+  stats.skipped++
+  stats.firstSkipped ??= line
+  return ''
+}
+
 function processLine(
   rawLine: string,
   coarseGap: number | undefined,
   stats: PifStats,
 ): string {
   const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine
-  if (line.startsWith('#')) {
+  if (line === '' || line.startsWith('#')) {
     return ''
   }
   const parts = line.split('\t')
   // A valid PAF row has 12 mandatory columns; anything shorter (blank, or
   // truncated) would produce NaN coords, so skip it rather than emit garbage.
   if (parts.length < 12) {
-    stats.skipped++
-    return ''
+    return skipLine(stats, line)
   }
   if (parts[5] === PAF_NO_HIT_TARGET) {
     return ''
   }
-  stats.rows++
   // rest[0]=num_matches, rest[1]=block_len, rest[2]=mapq, rest[3+]=optional tags
-  const [c1, l1, s1, e1, strand, c2, l2, s2, e2, ...rest] = parts
+  const [c1, l1, s1, e1, strand, c2, l2, s2, e2, ...columns] = parts
+  // tabix reads 2e+06 as 2, and a BLAST table also has 12 columns
+  if (
+    (strand !== '+' && strand !== '-') ||
+    ![s1, e1, s2, e2].every(isWholeNumber)
+  ) {
+    return skipLine(stats, line)
+  }
+  stats.rows++
+  const rest = columns.filter(f => !isEmptyTag(f))
   addPanSNPair(stats, c1!, c2!)
 
   addIdentity(stats, c1!, c2!, rest)

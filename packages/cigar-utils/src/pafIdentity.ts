@@ -5,12 +5,12 @@
  * writes and SVbyEye computes per-bin. Falls back to odgi untangle's `id:f:` tag
  * (a percentage or a fraction), then to residue matches over block length.
  *
- * Lives here, in a package with no framework deps, because two independent
- * pieces of code must agree on it to the digit: the synteny adapters read it at
- * render time, and `jbrowse make-pif` writes the coarse LOD tier's `de:f:` as
- * `1 - pafIdentity(row)`. If the two chains diverge on any rung, identity
- * coloring jumps at the zoom where the view switches tiers — which is exactly
- * what happened when make-pif's copy skipped the `id:f:` rung.
+ * An empty tag counts as absent: `rb trim-paf` writes a bare `id:Z:`, which
+ * would coerce to 0.
+ *
+ * Lives here, in a package with no framework deps, because the synteny adapters
+ * read it at render time and `jbrowse make-pif` averages it into `mi:f:`, and
+ * the two must agree.
  */
 export function pafIdentity(row: {
   de?: string | number
@@ -18,13 +18,13 @@ export function pafIdentity(row: {
   numMatches?: string | number
   blockLen?: string | number
 }) {
-  if (row.de !== undefined) {
+  if (row.de !== undefined && row.de !== '') {
     const d = +row.de
     if (Number.isFinite(d) && d >= 0 && d <= 1) {
       return 1 - d
     }
   }
-  if (row.id !== undefined) {
+  if (row.id !== undefined && row.id !== '') {
     const v = +row.id
     if (Number.isFinite(v)) {
       return v > 1 ? v / 100 : v

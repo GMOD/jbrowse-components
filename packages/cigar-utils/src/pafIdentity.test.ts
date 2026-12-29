@@ -27,6 +27,12 @@ describe('pafIdentity', () => {
     expect(pafIdentity({ de: 2, numMatches: 90, blockLen: 100 })).toBe(0.9)
   })
 
+  test('skips empty tags', () => {
+    expect(pafIdentity({ de: '', id: '', numMatches: 9, blockLen: 10 })).toBe(
+      0.9,
+    )
+  })
+
   test('reads string tag values, as a PAF line yields them', () => {
     expect(pafIdentity({ de: '0.1', numMatches: '1', blockLen: '2' })).toBe(0.9)
   })
