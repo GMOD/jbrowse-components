@@ -6067,7 +6067,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "heightMode": {
-          "description": "Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under \\"Feature height → When features overflow\\"). \`fit\` (the default) keeps the track height and gives up descriptions, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; \`fixed\` keeps a scrollable fixed height; \`grow\` expands the track to show all features. Orthogonal to the per-feature size set by \`compactness\`, which fit never enlarges.",
+          "description": "Track-sizing strategy — how the track responds when there are more features than fit (shared vocabulary with the alignments display, exposed under \\"Feature height → When features overflow\\"). \`fit\` (the default) keeps the track height and gives up the descriptions that would run past the next feature, then the rest, then isoforms, then names, then squeezes boxes down to 2px, and scrolls only what still overflows; \`fixed\` keeps a scrollable fixed height; \`grow\` expands the track to show all features. Orthogonal to the per-feature size set by \`compactness\`, which fit never enlarges.",
           "default": "fit",
           "if": {
             "type": "null"
@@ -14507,7 +14507,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "height": {
-          "description": "Height in pixels of the whole track, drag-resizable. While genotype rows draw, the bands above them come out of it (the records band and its 20 px chip strip, or in columns the connectors) and the rows take the rest, dividing it while row height is on auto-fit. With \`genotypes.show\` off the track is the records band and its chip strip, and \`height\` waits for the rows' return. With no rows to draw (no samples, or one with \`genotypes.show\` unset) it is the height of the records. Unset, a VCF with genotype rows takes 390, and one with none opens once at its records' stack, up to 200. A circular view's ring sets its own height.",
+          "description": "Height in pixels of the whole track, drag-resizable. While genotype rows draw, the bands above them come out of it (the records band and its 20 px chip strip, or in columns the connectors) and the rows take the rest, dividing it while row height is on auto-fit. With \`genotypes.show\` off the track is the records band and its chip strip, and \`height\` waits for the rows' return. With no rows to draw (no samples, or one with \`genotypes.show\` unset) it is the height of the records. Unset, a VCF with genotype rows takes 390, and one with none opens once at its records' stack, up to 200. One too large to draw holds 100 until its records land. A circular view's ring sets its own height.",
           "if": {
             "type": "null"
           },

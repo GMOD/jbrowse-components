@@ -67,9 +67,9 @@
 <polygon fill="#555555" stroke="#555555" points="318.5,-47.85 315,-37.85 311.5,-47.85 318.5,-47.85"/>
 <text xml:space="preserve" text-anchor="middle" x="364.88" y="-62.33" font-family="Helvetica,sans-Serif" font-size="9.00">merged over the base</text>
 </g>
-<!-- strack -->
+<!-- sessionTrack -->
 <g id="node4" class="node">
-<title>strack</title>
+<title>sessionTrack</title>
 <path fill="white" stroke="black" d="M602.62,-216C602.62,-216 461.38,-216 461.38,-216 455.38,-216 449.38,-210 449.38,-204 449.38,-204 449.38,-192 449.38,-192 449.38,-186 455.38,-180 461.38,-180 461.38,-180 602.62,-180 602.62,-180 608.62,-180 614.62,-186 614.62,-192 614.62,-192 614.62,-204 614.62,-204 614.62,-210 608.62,-216 602.62,-216"/>
 <text xml:space="preserve" text-anchor="middle" x="532" y="-201.05" font-family="Helvetica,sans-Serif" font-size="11.00">views[].tracks[] entry</text>
 <text xml:space="preserve" text-anchor="middle" x="532" y="-187.55" font-family="Helvetica,sans-Serif" font-size="11.00">names its config by trackId</text>
@@ -82,9 +82,9 @@
 <text xml:space="preserve" text-anchor="middle" x="532" y="-115.05" font-family="Helvetica,sans-Serif" font-size="11.00">properties and volatiles are live here</text>
 <text xml:space="preserve" text-anchor="middle" x="532" y="-101.55" font-family="Helvetica,sans-Serif" font-size="11.00">a slot name is dropped silently</text>
 </g>
-<!-- strack&#45;&gt;sdisplay -->
+<!-- sessionTrack&#45;&gt;sdisplay -->
 <g id="edge2" class="edge">
-<title>strack&#45;&gt;sdisplay</title>
+<title>sessionTrack&#45;&gt;sdisplay</title>
 <path fill="none" stroke="#555555" d="M532,-179.86C532,-169.1 532,-155.08 532,-143.29"/>
 </g>
 <!-- sdisplay&#45;&gt;hydrated -->

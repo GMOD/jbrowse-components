@@ -24,9 +24,9 @@ digraph display_state {
     fillcolor="#f2f5f9"
     color="#9aa7b5"
     deltas [label="trackConfigDeltas\ntrackId → partial config"]
-    strack [label="views[].tracks[] entry\nnames its config by trackId"]
+    sessionTrack [label="views[].tracks[] entry\nnames its config by trackId"]
     sdisplay [label="displays[] entry\nproperties and volatiles are live here\na slot name is dropped silently"]
-    strack -> sdisplay [arrowhead=none]
+    sessionTrack -> sdisplay [arrowhead=none]
   }
 
   hydrated [label="hydrated config node\ndetached scratch root, rebuilt when the delta changes" fillcolor="#eef6ea" color="#7fa56f"]

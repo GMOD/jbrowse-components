@@ -119,6 +119,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chipseq_peaks/
 - https://jbrowse.org/demos/chipseq_peaks/gr_untreated.chr17.bw
 - https://jbrowse.org/demos/chipseq_peaks/input_dex.chr17.bw
 - https://jbrowse.org/demos/chipseq_peaks/input_untreated.chr17.bw
+- https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 - https://jbrowse.org/ucsc/hg38/hg38.cytoBand.txt.gz
 - https://jbrowse.org/ucsc/hg38/hg38.sequence_report.tsv
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeqSelect.gff.gz
