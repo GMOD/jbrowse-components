@@ -32,7 +32,14 @@ export default function webpackConfig(config: Configuration) {
     // redeploys on every push and a returning user would refetch every chunk.
     optimization:
       config.mode === 'production'
-        ? { ...config.optimization, splitChunks: { chunks: 'all' } }
+        ? {
+            ...config.optimization,
+            // One set of used exports for the page and the RPC worker. Worked out
+            // per realm, a module they use differently cannot be shared, and each
+            // downloads its own copy: 159 KB gzipped on the empty volvox page.
+            usedExports: 'global',
+            splitChunks: { chunks: 'all' },
+          }
         : config.optimization,
     plugins: [
       ...(config.plugins ?? []),
