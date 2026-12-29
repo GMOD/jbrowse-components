@@ -81,7 +81,11 @@ returning a model type:
 ```ts
 .compose(
   'LinearMafDisplay',
-  types.compose(BaseDisplay, TrackHeightMixin(), MultiRegionDisplayMixin()),
+  types.compose(
+    BaseDisplay,
+    TrackHeightMixin(),
+    MultiRegionDisplayMixin(),
+  ),
   StoredHoverMixin<MafRowHover>((a, b) => a.name === b.name),
   CoarseTierMixin<MafRegionPayload<MafSummaryRecord[]>>(),
   LegendMixin(),
