@@ -105,8 +105,10 @@ What you need, here and in the next video: each genome as an assembly, and one
 PAF that aligns them all against each other, open as a synteny track in a linear
 genome view.
 [Aligning every strain in one run](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run)
-makes one with minimap2. If someone else runs your JBrowse, look in the track
-selector first, since they may have added such a track.
+makes one with minimap2.
+
+If someone else runs your JBrowse, look in the track selector first, since they
+may have added such a track.
 
 <Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="Drag-selecting one locus, reordering the panels in the Launch dialog, and launching the stack." />
 
