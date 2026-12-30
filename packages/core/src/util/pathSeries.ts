@@ -2,10 +2,9 @@
 // table `CoreGetEncodedFeature` reads is the one `CoreGetEncodedLayers`
 // encoded and an instance's index names the same row in both. Imported by
 // relative path only.
-import { numberReaderOf, readerOf, selectRows } from './featureTable.ts'
-import { fieldReader, plainFieldName } from './fieldReader.ts'
+import { numberReaderOf, selectRows } from './featureTable.ts'
 import { DEFAULT_BIN_AS } from './stepOutputs.ts'
-import { groupKey, groupedStartOrder } from './stepTables.ts'
+import { groupKey, groupedStartOrder, tableReader } from './stepTables.ts'
 import { DEFAULT_WINDOW_FRAME } from './windowStep.ts'
 
 import type { FeatureTable } from './featureTable.ts'
@@ -13,15 +12,6 @@ import type { JexlInstance } from './jexlStrings.ts'
 import type { FieldRef, PathSpec, TransformStep } from './markEncodingTypes.ts'
 
 type RowEncoding = FieldRef | ArrayLike<number> | undefined
-
-function reader(table: FeatureTable, ref: FieldRef, jexl?: JexlInstance) {
-  const name = plainFieldName(ref)
-  if (name !== undefined) {
-    return readerOf(table.column(name))
-  }
-  const read = fieldReader(ref, jexl)
-  return (i: number) => read(table.row(i))
-}
 
 // Each row's series, numbered in the order met: one per distinct pair of the
 // row it stands in and its `by` value.
@@ -34,11 +24,12 @@ function seriesOf(
   const n = table.length
   const readRow =
     typeof row === 'string'
-      ? reader(table, row, jexl)
+      ? tableReader(table, row, jexl)
       : row
         ? (i: number) => row[i]
         : () => 0
-  const readBy = by === undefined ? () => undefined : reader(table, by, jexl)
+  const readBy =
+    by === undefined ? () => undefined : tableReader(table, by, jexl)
   const keys = new Map<unknown, Map<unknown, number>>()
   const series = new Uint32Array(n)
   let count = 0

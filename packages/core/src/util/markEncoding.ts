@@ -19,7 +19,7 @@ import {
 } from './colorBits.ts'
 import { rampDomain, rampLutOf } from './colorRamp.ts'
 import { asTable, numberReaderOf, readerOf } from './featureTable.ts'
-import { fieldReader, isConstantJexl, plainFieldName } from './fieldReader.ts'
+import { isConstantJexl, plainFieldName } from './fieldReader.ts'
 import Flatbush from './flatbush/index.ts'
 import { valueText } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
@@ -27,7 +27,7 @@ import { numericValue } from './numericValue.ts'
 import { scaleExtent } from './quantileExtent.ts'
 import { DEFAULT_SHAPE_RANGE, SHAPE_CODES } from './shapeNames.ts'
 import { buildJexlContext } from './simpleFeature.ts'
-import { rootRowOf, sourceRowOf } from './stepTables.ts'
+import { rootRowOf, sourceRowOf, tableReader } from './stepTables.ts'
 import {
   isMissing,
   thresholdCuts,
@@ -211,15 +211,9 @@ function channelReader(
   ref: FieldRef | ChannelReader,
   jexl: JexlInstance | undefined,
 ): RowReader {
-  if (typeof ref === 'function') {
-    return i => ref(table.row(i))
-  }
-  const name = plainFieldName(ref)
-  if (name !== undefined) {
-    return readerOf(table.column(name))
-  }
-  const read = fieldReader(ref, jexl)
-  return i => read(table.row(i))
+  return typeof ref === 'function'
+    ? i => ref(table.row(i))
+    : tableReader(table, ref, jexl)
 }
 
 // A text channel's reader, printing a float32 lane's value at the digits the

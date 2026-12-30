@@ -18,6 +18,7 @@ import { isJexl } from './jexlStrings.ts'
 import { numericValue } from './numericValue.ts'
 
 import type { Column, FeatureTable, MadeRows } from './featureTable.ts'
+import type { JexlInstance } from './jexlStrings.ts'
 import type {
   AggregateOp,
   AggregateStep,
@@ -150,21 +151,35 @@ export function wholeFeatureRow(table: FeatureTable, i: number) {
   return whole
 }
 
-// A step reads a name or a dotted path. A plain name reads the table's column;
-// a path walks each row, chosen once per step. A computed field is a `formula`
-// step's to make.
-export function stepReader(table: FeatureTable, ref: string, step: string) {
+/**
+ * What a field reads off each of a table's rows, resolved once per step: a
+ * plain name — which `jexl:feature.score` is a spelling of — reads the
+ * table's column, and a dotted path or any other expression reads the row
+ * itself, so a field a step wrote stands where the path begins. The one place
+ * a step, a filter and a facet tell those spellings apart.
+ */
+export function tableReader(
+  table: FeatureTable,
+  ref: string,
+  jexl: JexlInstance | undefined,
+): (i: number) => unknown {
   const name = plainFieldName(ref)
   if (name !== undefined) {
     return readerOf(table.column(name))
   }
-  if (isJexl(ref)) {
+  const read = fieldReader(ref, jexl)
+  return (i: number) => read(table.row(i))
+}
+
+// A step reads a name or a dotted path, never an expression of its own: a
+// computed field is a `formula` step's to make.
+export function stepReader(table: FeatureTable, ref: string, step: string) {
+  if (isJexl(ref) && plainFieldName(ref) === undefined) {
     throw new Error(
       `${step} field is a name or a dotted path, and a formula step in front computes one (${ref})`,
     )
   }
-  const read = fieldReader(ref, undefined)
-  return (i: number) => read(table.row(i))
+  return tableReader(table, ref, undefined)
 }
 
 export function stepNumberReader(

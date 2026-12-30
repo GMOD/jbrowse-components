@@ -1137,6 +1137,38 @@ test('a field whose own name holds a dot is read whole, so a config naming one m
   expect(summed(dotted, 'a.b')).toEqual([['x', 8]])
 })
 
+// A dotted filter read the record under the row, where a `jexl:` filter on the
+// same path read the row, so a path into a field the step wrote tested nothing.
+test('a dotted filter reads the row the steps made, as a jexl: one does', () => {
+  const record = new SimpleFeature({
+    uniqueId: 'v1',
+    refName: 'ctgA',
+    start: 0,
+    end: 1,
+    INFO: { AF: [0.5] },
+    ALT: ['A[ctgB:100['],
+    REF: 'A',
+    samples: { s1: { GT: ['0|1'] }, s2: { GT: ['1|1'] } },
+  })
+  const kept = (made: TransformStep, field: string) =>
+    runTransforms(
+      [record],
+      [made, { type: 'filter', predicates: [{ field, equal: 'ctgB' }] }],
+      jexl,
+    ).length
+  expect(kept({ type: 'mate' }, 'mate.refName')).toBe(1)
+  expect(kept({ type: 'mate' }, 'jexl:feature.mate.refName')).toBe(1)
+  const flatten: TransformStep = { type: 'flatten', field: 'samples' }
+  const over = (field: string) =>
+    runTransforms(
+      [record],
+      [flatten, { type: 'filter', predicates: [{ field, gte: 0.1 }] }],
+      jexl,
+    ).length
+  expect(over('INFO.AF')).toBe(2)
+  expect(over('jexl:feature.INFO.AF')).toBe(2)
+})
+
 test('a jexl: field on a step names the step and points at formula', () => {
   expect(() =>
     runTransforms(

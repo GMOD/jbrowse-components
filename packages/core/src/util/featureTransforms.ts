@@ -20,7 +20,7 @@ import {
   withColumns,
 } from './featureTable.ts'
 import { compilePredicates, unreadFields } from './fieldPredicate.ts'
-import { fieldReader, isPlainFieldRef, plainFieldName } from './fieldReader.ts'
+import { plainFieldName } from './fieldReader.ts'
 import { isMissing } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, {
@@ -55,6 +55,7 @@ import {
   stepDistinctReader,
   stepNumberReader,
   stepReader,
+  tableReader,
 } from './stepTables.ts'
 import { junctionEnds, svClassOfAlt, svClassOfToken } from './svAlt.ts'
 import { windowStep } from './windowStep.ts'
@@ -149,15 +150,17 @@ function typedLaneOf(table: FeatureTable, field: string) {
       : undefined
 }
 
-// a typed column tests as a lane; anything else, a `jexl:` field and a dotted
-// path into a feature's field included, reads off the row through
-// `fieldReader`, the resolver the overlay's filter chain and the channels use
+// A typed column tests as a lane; anything else reads through `tableReader`,
+// so a dotted path and a `jexl:` field answer here what they answer to a
+// channel, a facet and the overlay's filter chain — on the row the steps have
+// made, not on the record underneath it.
 function predicateLane(
   table: FeatureTable,
   field: string,
   jexl: JexlInstance | undefined,
 ): PredicateLane {
-  const column = isJexl(field) ? NO_COLUMN : table.column(field)
+  const name = plainFieldName(field)
+  const column = name === undefined ? NO_COLUMN : table.column(name)
   if (column.kind === 'number') {
     return { kind: 'number', values: column.values, at: column.at }
   }
@@ -165,18 +168,7 @@ function predicateLane(
     const { codes, labels, at } = column
     return { kind: 'labels', ids: codes, labels, at }
   }
-  if (column.kind === 'feature' && !isPlainFieldRef(field)) {
-    // the source record itself, as the filter chain reads it, so a field a
-    // step wrote on the row never shadows the record's own
-    const { features, at } = column
-    const read = fieldReader(field, jexl)
-    return { kind: 'get', get: i => read(features[at ? at[i]! : i]!) }
-  }
-  if (column.kind !== 'none') {
-    return { kind: 'get', get: i => valueAt(column, i) }
-  }
-  const read = fieldReader(field, jexl)
-  return { kind: 'get', get: i => read(table.row(i)) }
+  return { kind: 'get', get: tableReader(table, field, jexl) }
 }
 
 function filterByPredicates(
@@ -1502,12 +1494,7 @@ export function facetLayers(
       return keyOf
     }
   } else {
-    const read = column
-      ? readerOf(column)
-      : (() => {
-          const r = fieldReader(field, jexl)
-          return (i: number) => r(table.row(i))
-        })()
+    const read = column ? readerOf(column) : tableReader(table, field, jexl)
     const keyOf = new Uint32Array(n)
     for (let i = 0; i < n; i++) {
       const value = read(i)
@@ -1555,16 +1542,8 @@ export function facetLayers(
   )
   const placed = layers.map(({ row }, l) => {
     const out = layered[l]!
-    const rowName = row === undefined ? undefined : plainFieldName(row)
     const readRow =
-      row === undefined
-        ? undefined
-        : rowName !== undefined
-          ? readerOf(out.table.column(rowName))
-          : (() => {
-              const r = fieldReader(row, jexl)
-              return (i: number) => r(out.table.row(i))
-            })()
+      row === undefined ? undefined : tableReader(out.table, row, jexl)
     let local: Uint32Array | undefined
     if (readRow) {
       local = new Uint32Array(out.table.length)
