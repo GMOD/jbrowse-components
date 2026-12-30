@@ -1,9 +1,4 @@
-import {
-  LINK_ELSEWHERE,
-  linkedRegion,
-  pointInsetPx,
-  regionPx,
-} from '@jbrowse/render-core/marks'
+import { linksReachingX, pointInsetPx } from '@jbrowse/render-core/marks'
 import {
   autoscaleDomainFromSpans,
   computeSpanStats,
@@ -12,7 +7,7 @@ import {
 
 import type { MarkType } from './configSchema.ts'
 import type { StoredLayer } from './markList.ts'
-import type { LinkRegion } from '@jbrowse/render-core/marks'
+import type { LinkReachParams } from '@jbrowse/render-core/marks'
 import type { ScaleType, ScoreSpan, VisibleEntry } from '@jbrowse/wiggle-core'
 
 /** A layer as the autoscale folds it: the region it was fetched into, and its lanes. */
@@ -22,35 +17,38 @@ export interface RegionLayer {
 }
 
 /**
- * A link layer as one `ScoreSpan` in canvas px, where `regions` place its feet:
- * a link counts while any of it lies between its two feet on the canvas, so one
- * crossing the view from a sequence on either side holds the axis it is drawn
- * against. A foot on no displayed region leaves the near one alone.
+ * A link layer as one `ScoreSpan` in canvas px, where `params` place its feet:
+ * a link counts while the painter would reach for it (`linksReachingX`), so
+ * one crossing the view from a sequence on either side holds the axis it is
+ * drawn against, and so does one whose stroke or breakend foot alone reaches
+ * an edge. The painter's whole answer places every instance, and a placement
+ * reads the very domain this axis resolves, so the axis reads the gate.
+ *
+ * A foot on no displayed region leaves the near one counting, which is how the
+ * axis holds still while a mate pans off the screen; only a curve another
+ * payload draws is left out.
  */
 export function linkSpans(
   { index, layer }: RegionLayer,
-  regions: readonly LinkRegion[],
+  params: LinkReachParams,
   canvasWidth: number,
   drawnKeys: Uint8Array | undefined,
 ): ScoreSpan[] {
-  const { count, x, x2, x2Region, y } = layer
-  if (!y || !x2Region || !regions[index]) {
+  const { count, x2Region, y } = layer
+  // A region the view stopped showing keeps its payload a while, and its
+  // instances stand nowhere: no lane to walk and nothing to allocate for.
+  if (!y || !x2Region || !params.regions[index]) {
     return []
   }
+  const channels = { ...layer, x2Region }
+  const reaches = linksReachingX(channels, index, params)
   const visEnd = Math.ceil(canvasWidth)
   // An instance off the canvas keeps the empty [0, 0), which overlaps nothing.
   const starts = new Uint32Array(count)
   const ends = new Uint32Array(count)
   for (let i = 0; i < count; i++) {
-    const region = x2Region[i]!
-    if (region !== LINK_ELSEWHERE) {
-      const near = regionPx(regions, index, x[i]!)
-      const far = linkedRegion(regions, region)
-        ? regionPx(regions, region, x2[i]!)
-        : near
-      if (Math.max(near, far) >= 0 && Math.min(near, far) <= canvasWidth) {
-        ends[i] = visEnd
-      }
+    if (reaches(i, 0, canvasWidth)) {
+      ends[i] = visEnd
     }
   }
   return [

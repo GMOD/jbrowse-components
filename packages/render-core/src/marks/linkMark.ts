@@ -152,7 +152,45 @@ const KIND_LINE = 4
 const LEG_SEGMENTS = 32
 const ARCH_COARSE = 16
 
-interface LinkFrame {
+/**
+ * Where an instance's feet stand and how far past them its ink runs: what
+ * {@link linksReachingX} measures a reach against, the painter's frame
+ * included.
+ */
+interface LinkReach {
+  regions: readonly LinkRegion[]
+  /** The drawing region's index among them. */
+  own: number
+  /** Half the widest stroke and half the shortest line: how far past its feet an instance inks. */
+  xPadPx: number
+  /** How long a breakend foot runs where its region has the room. */
+  footPx: number
+}
+
+/**
+ * The members of {@link LinkParams} a reach is measured off, for a surface
+ * that must gate a walk as the painter does without a frame to place in.
+ */
+export type LinkReachParams = Pick<
+  LinkParams,
+  'regions' | 'sizePx' | 'sizeScale' | 'footPx'
+>
+
+// The two numbers `reachesX` pads with, off the mark's widths alone.
+function linkPad({ sizePx, sizeScale, footPx }: LinkReachParams, dpr: number) {
+  return {
+    footPx: footPx ?? LINK_FOOT_PX,
+    xPadPx:
+      flooredStrokeWidthPx(
+        Math.max(sizePx, sizeScale?.range[0] ?? 0, sizeScale?.range[1] ?? 0),
+        dpr,
+      ) /
+        2 +
+      LINK_LINE_MIN_PX / 2,
+  }
+}
+
+interface LinkFrame extends LinkReach {
   band: number
   rowOffsetPx: number
   table: RowTable | undefined
@@ -162,8 +200,6 @@ interface LinkFrame {
   stemPx: number
   reach: number
   screenW: number
-  regions: readonly LinkRegion[]
-  own: number
   dpr: number
   scaleType: number
   symlogConstant: number
@@ -195,9 +231,6 @@ interface LinkFrame {
   /** The leg sweep in radians, the painter's and the ink's one number. */
   legSweep: number
   strokePx: number
-  footPx: number
-  /** Half the widest stroke and half the shortest line: how far past its feet an instance inks. */
-  xPadPx: number
   /** Each foot's tick as a screen direction and length; 0 draws none. */
   foot1Dir: number
   foot1Len: number
@@ -224,11 +257,11 @@ function linkFrame(
 ): LinkFrame {
   const band = bandHeightPx(params, frame.canvasHeight)
   const { valueScaleType, valueSymlogConstant } = valueScaleUniforms(params)
-  const { sizeScale } = params
   const size = linkSizeUniforms(params)
   const dpr = frame.pixelRatio ?? getDpr()
   return {
     ...size,
+    ...linkPad(params, dpr),
     widestHalfPx:
       linkWidestStrokePx(
         size.sizeMode,
@@ -265,18 +298,6 @@ function linkFrame(
     legHeight: 0,
     legSweep: 0,
     strokePx: 0,
-    footPx: params.footPx ?? LINK_FOOT_PX,
-    xPadPx:
-      flooredStrokeWidthPx(
-        Math.max(
-          params.sizePx,
-          sizeScale?.range[0] ?? 0,
-          sizeScale?.range[1] ?? 0,
-        ),
-        dpr,
-      ) /
-        2 +
-      LINK_LINE_MIN_PX / 2,
     foot1Dir: 0,
     foot1Len: 0,
     foot2Dir: 0,
@@ -309,7 +330,7 @@ function linkShapeCode(shape: LinkShape) {
 // a scan over tens of thousands of instances places only those it could hit.
 function reachesX(
   c: LinkChannels,
-  g: LinkFrame,
+  g: LinkReach,
   i: number,
   lo: number,
   hi: number,
@@ -501,6 +522,33 @@ function apexOf(g: LinkFrame): LinkApex | undefined {
   const x = Math.min(Math.max(apex.x, from + inset), to - inset)
   const rise = riseAt(g, x)
   return { ...apex, x, y: yAt(g, rise), rise }
+}
+
+/**
+ * Whether each instance could ink `[lo, hi]` of the canvas, the gate the
+ * painter runs before it places anything: a mate another payload draws left
+ * out, a region the view no longer shows answering for none, and every other
+ * instance measured off its two feet alone.
+ *
+ * {@link linksOnCanvas} is the painter's whole answer and this is the half of
+ * it that places nothing, for a surface that must agree with the painter about
+ * which links the canvas holds but cannot place an instance: the value axis,
+ * which resolves the domain that placing one reads. It answers for every link
+ * the painter draws and for some it does not -- a far pair whose legs have
+ * both left the canvas, whose height is the domain's own question.
+ */
+export function linksReachingX(
+  c: LinkChannels,
+  own: number,
+  params: LinkReachParams,
+  pixelRatio?: number,
+): (i: number, lo: number, hi: number) => boolean {
+  const { regions } = params
+  if (!regions[own]) {
+    return () => false
+  }
+  const reach = { regions, own, ...linkPad(params, pixelRatio ?? getDpr()) }
+  return (i, lo, hi) => reachesX(c, reach, i, lo, hi)
 }
 
 /**

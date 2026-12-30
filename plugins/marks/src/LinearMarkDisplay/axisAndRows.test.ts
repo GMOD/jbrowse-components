@@ -55,6 +55,33 @@ test('a link crossing the screen between two other sequences holds the axis, bot
   expect(display.domain).toBeUndefined()
 })
 
+test('a link whose stroke alone reaches the canvas trains the axis', () => {
+  // 800 px over bp 1000-1800, so a bp reads as its px plus 1000: the first
+  // pair's near foot is a px off the left edge, where its 2 px stroke still
+  // inks the canvas, and the second's is five px off, where nothing of it does
+  const { display, view } = createLoadedDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'link',
+          encoding: { y: 'score', x2: { refName: 'chrom2', pos: 'start2' } },
+        },
+      ],
+    },
+    regions: [
+      {
+        ...REGION,
+        features: features([
+          { start: 998, end: 999, chrom2: 'ctgA', start2: 999, score: 10 },
+          { start: 994, end: 995, chrom2: 'ctgA', start2: 995, score: 80 },
+        ]),
+      },
+    ],
+  })
+  view.navTo({ refName: 'ctgA', start: 1000, end: 1800 })
+  expect(display.domain).toEqual([0, 10])
+})
+
 test('a region split on the outgoing rows field leaves the axis and the row list with its instances', () => {
   const { display } = createTestEnvironment({
     marks: [{ mark: 'bar', encoding: { y: 'score' } }],

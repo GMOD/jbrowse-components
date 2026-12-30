@@ -60,6 +60,7 @@ import {
 import { withMarkColors } from './markColor.ts'
 import {
   MIN_MARK_WIDTH_PX,
+  footRegions,
   highestRow,
   linkChannelsOf,
   linkParamsOf,
@@ -88,7 +89,11 @@ import type { MateRegion, OwnerRegion } from './linkOwners.ts'
 import type { RegionLayer } from './markAutoscale.ts'
 import type { ColorSource } from './markColor.ts'
 import type { MarkRowsHost } from './markConfigViews.ts'
-import type { MarkRegionData, MarkRenderState } from './markList.ts'
+import type {
+  MarkRegionData,
+  MarkRenderState,
+  StoredLayer,
+} from './markList.ts'
 import type { RowColors } from './rowColors.ts'
 import type { RowKeySpace } from './rowTable.ts'
 import type {
@@ -603,12 +608,21 @@ export function markStatsViews(self: MarkDrawnHost) {
       const folded = new Set(indices)
       const { drawnKeys, canvasWidthPx } = self
       const regions = this.settledLinkRegions
+      const { sizeScales } = this
+      const folds = (l: StoredLayer, mark: number) =>
+        folded.has(mark) && l.count > 0 && Number.isFinite(l.yMin)
       const layersOf = (index: number, data: MarkRegionData) =>
         data.layers
-          .filter(
-            (l, i) => folded.has(i) && l.count > 0 && Number.isFinite(l.yMin),
-          )
+          .filter(folds)
           .map((layer): RegionLayer => ({ index, layer }))
+      // What the painter reaches with: its own shifted regions and the mark's
+      // widths, so a link counts for the axis where the painter reaches for it
+      // and not by a test of the axis's own.
+      const reachOf = (mark: number) => ({
+        regions: footRegions(regions, self.markEntries[mark]!.bandPosition),
+        sizePx: self.markSizes[mark]!,
+        sizeScale: sizeScales[mark],
+      })
       return visibleStats({
         active: indices.some(i => self.markEntries[i]!.valued),
         view: self.host,
@@ -620,8 +634,15 @@ export function markStatsViews(self: MarkDrawnHost) {
           layersOf(index, data).filter(({ layer }) => !layer.x2Region),
         accumulate: entries => {
           const links = [...self.scaleDataMap].flatMap(([index, data]) =>
-            layersOf(index, data).flatMap(l =>
-              linkSpans(l, regions, canvasWidthPx, drawnKeys),
+            data.layers.flatMap((layer, mark) =>
+              folds(layer, mark)
+                ? linkSpans(
+                    { index, layer },
+                    reachOf(mark),
+                    canvasWidthPx,
+                    drawnKeys,
+                  )
+                : [],
             ),
           )
           const spans = [...layerSpans(entries, drawnKeys), ...links]

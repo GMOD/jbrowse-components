@@ -24,6 +24,7 @@ export {
   linkInstance,
   linkMark,
   linksOnCanvas,
+  linksReachingX,
   LINK_ELSEWHERE,
   LINK_NO_REGION,
 } from './linkMark.ts'
@@ -112,6 +113,7 @@ export type {
   LinkApex,
   LinkChannels,
   LinkParams,
+  LinkReachParams,
   LinkRegion,
   LinkSizeScale,
 } from './linkMark.ts'

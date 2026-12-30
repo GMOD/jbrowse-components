@@ -18,6 +18,7 @@ import {
   linkFeet,
   linkMark,
   linksOnCanvas,
+  linksReachingX,
 } from './linkMark.ts'
 import { shapeHitNearest } from './markHit.ts'
 import { HIDDEN_ROW, NO_ROW_COLOR, buildRowTable } from './rowTable.ts'
@@ -693,6 +694,39 @@ describe('linksOnCanvas', () => {
     const gone = { ...block, displayedRegionIndex: 4 }
     expect(linksOnCanvas(c, gone, small, params)(0)).toBe(false)
   })
+})
+
+test('the gate the painter walks behind answers for every link it draws', () => {
+  // a 300 px canvas over one region at 1 bp a px, bp 100,000 at its left edge
+  const at: LinkRegion[] = [
+    { anchorPx: 0, anchorBp: 100_000, signedPxPerBp: 1 },
+  ]
+  const small = { canvasWidth: 300, canvasHeight: 100 }
+  const p: LinkParams = { ...params, regions: at }
+  const pairs = [
+    [-50, 350],
+    [-200, -50],
+    [350, 500],
+    [-2000, 150],
+    [-2, -1],
+    [-9, -6],
+    [-1000, 1000],
+  ]
+  const c = channels(
+    pairs.map(([x, x2]) => ({ x: 100_000 + x!, x2: 100_000 + x2! })),
+  )
+  const answered = (by: (i: number) => boolean) =>
+    [...Array(c.count).keys()].filter(by)
+  // the pair a px off the left edge inks it with half its stroke, the one 6 px
+  // off inks nothing, and a far pair standing off the canvas on both legs
+  // draws none of itself
+  expect(answered(linksOnCanvas(c, block, small, p))).toEqual([0, 3, 4])
+  const reaches = linksReachingX(c, 0, p)
+  // the gate admits each of those, and the far pair besides: how high that one
+  // arches is the domain's own question, which the axis is resolving
+  expect(answered(i => reaches(i, 0, 300))).toEqual([0, 3, 4, 6])
+  // a region the view no longer shows reaches nowhere
+  expect(linksReachingX(c, 4, p)(0, 0, 300)).toBe(false)
 })
 
 test('a stem rises as far as the mark says, and a dash strokes only straight ink', () => {

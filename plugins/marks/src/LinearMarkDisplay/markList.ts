@@ -377,10 +377,13 @@ const movedRegions = new WeakMap<
   Map<number, readonly LinkRegion[]>
 >()
 
-// The regions with every foot moved `bandPosition` of a base along the genome:
-// a foot's bp is a whole number, so the shift is the regions' own. Kept per
-// table, since every region's draw and every label over a link asks for it.
-function footRegions(
+/**
+ * The regions with every foot moved `bandPosition` of a base along the genome:
+ * a foot's bp is a whole number, so the shift is the regions' own. Kept per
+ * table, since every region's draw, every label over a link and the axis each
+ * ask for it.
+ */
+export function footRegions(
   regions: readonly LinkRegion[],
   bandPosition: number | undefined,
 ) {
