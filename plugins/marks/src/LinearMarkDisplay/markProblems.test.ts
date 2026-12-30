@@ -309,6 +309,29 @@ test('a bandPosition off its own base, and a nested link at a y, are named', () 
   expect(link({ interpolate: 'arc' }, { y: 'score' })).toEqual([])
 })
 
+// A link's `value` is optional, so a step filling its y is the other spelling
+// of the same thing: `linkApexPx` returns the value height before it reads the
+// shape, whichever wrote it.
+test('a nested link at a y a step filled is named too', () => {
+  const nested = (transform: unknown[]) =>
+    found([
+      { mark: { type: 'link', interpolate: 'nested' }, transform },
+    ]).concat(
+      found([{ mark: { type: 'link', interpolate: 'nested' } }], undefined, [
+        ...transform,
+      ]),
+    )
+  expect(nested([{ type: 'coverage' }])).toEqual([
+    'warning mark-interpolate mark 0 mark.interpolate',
+    'warning mark-interpolate mark 0 mark.interpolate',
+  ])
+  expect(nested([{ type: 'aggregate', ops: [{ op: 'count' }] }])).toEqual([
+    'warning mark-interpolate mark 0 mark.interpolate',
+    'warning mark-interpolate mark 0 mark.interpolate',
+  ])
+  expect(nested([{ type: 'pileup' }])).toEqual([])
+})
+
 test('a rect height outside its band is named', () => {
   const rect = (band: number) =>
     found([{ mark: { type: 'rect', height: { band } } }])
