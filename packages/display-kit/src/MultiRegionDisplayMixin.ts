@@ -11,7 +11,10 @@ import RegionTooLargeMixin from './RegionTooLargeMixin.ts'
 import { makeFetchInputs } from './fetchInputs.ts'
 import { foundationDisplayPhase } from './foundationDisplayPhase.ts'
 import { foundationPaintInert } from './foundationPaintInert.ts'
-import { foundationSvgReady } from './foundationSvgReady.ts'
+import {
+  foundationDataSettled,
+  foundationSvgReady,
+} from './foundationSvgReady.ts'
 import {
   containingHost,
   foundationCanRender,
@@ -390,6 +393,15 @@ export default function MultiRegionDisplayMixin() {
        */
       get svgReady(): boolean {
         return foundationSvgReady(self)
+      },
+      /**
+       * #getter
+       * `svgReady` without its wait on a dependent load of this display's own,
+       * which is what such a load reads to decide the data it needs has landed
+       * or never will — see `foundationDataSettled`.
+       */
+      get dataSettled(): boolean {
+        return foundationDataSettled(self)
       },
 
       /**

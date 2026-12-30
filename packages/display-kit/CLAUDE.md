@@ -27,6 +27,9 @@ Composition and fetch rules a display must not break:
   before data lands.
 - `growTargetHeight` may not read `height`, which grow mode computes from it.
   Read `fitTargetHeight`.
+- **A load `awaitingDependentData` names reads `dataSettled`, never
+  `svgReady`**, which waits on that load: MobX answers the cycle with a throw
+  from every reader of either getter, and only in the state the load is due.
 - **`dataSuperseded` covers what `fetchInputs` cannot state**, and reaches
   `dataCurrent` but never the fetch gate: a fetch input written from the data it
   fetched (GWAS's `indexSnp`; gate it on the write), a dependent fetch of the

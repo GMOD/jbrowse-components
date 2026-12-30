@@ -115,6 +115,26 @@ describe('MultiLinearWiggleDisplay declarative runClustering', () => {
     expect(ready).toEqual([false, true])
   })
 
+  // A refused region is kept out of `loadedRegions` on purpose and an errored
+  // one never arrives, so the coverage this gate read before never came: the
+  // run never fired and never cleared its own flag, with no notice saying so.
+  it('does not hold a declared run shut on a region that will never land', () => {
+    const regions = ['ctgA', 'ctgB'].map(refName => ({
+      refName,
+      start: 0,
+      end: 1000,
+      assemblyName: 'volvox',
+    }))
+    const { createDisplay } = createTestEnvironment({ regions })
+    const { display, view } = createDisplay()
+    view.showAllRegions()
+    display.setRpcData(0, makeMultiWiggleData('a', 'b')[0]!, regions[0]!)
+    expect(display.autoClusterReady).toBe(false)
+
+    display.setError(new Error('ctgB would not load'))
+    expect(display.autoClusterReady).toBe(true)
+  })
+
   // The declarative path has no dialog to report into, so the RPC's status
   // lands on the display, where DisplayChrome shows it as a corner chip.
   it('reports clustering progress on the display, then clears it', async () => {

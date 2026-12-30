@@ -128,9 +128,31 @@ test('a declared run waits for every region on screen, listed rows or not', asyn
   expect(display.autoClusterReady).toBe(true)
 })
 
+// What the gate reads is `dataSettled`, not `svgReady`: `awaitingDependentData`
+// *is* this run being due, and `svgReady` waits on that, so a gate reading
+// `svgReady` is a gate waiting for its own answer. MobX refuses that outright
+// — "Cycle detected in computation LinearMarkDisplay.awaitingDependentData" —
+// and threw from every reader of either getter, the scrim and the export
+// included, for exactly the declarative run the gate exists for. The tests
+// above never set `runClustering`, so `!!self.runClustering &&` short-circuited
+// and no test read the gate from the side the app does.
+test('a declared run that is due does not ask a gate that waits for it', async () => {
+  const display = await twoRegionsListed()
+  display.setRpcData(0, workerResult(display, TWO_SOURCES), REGION)
+  display.setRpcData(1, workerResult(display, OTHER_SOURCES), OTHER)
+  display.setRunClustering(true)
+
+  expect(display.autoClusterReady).toBe(true)
+  // the run is due, so the scrim and the export wait for the rows it orders
+  expect(display.awaitingDependentData).toBe(true)
+  expect(display.svgReady).toBe(false)
+  // and the data it clusters has landed
+  expect(display.dataSettled).toBe(true)
+})
+
 // A refused region is kept out of `loadedRegions` on purpose, and an errored
 // one never arrives, so coverage alone would never come: the run would never
-// fire and never clear its own flag. `svgReady` carries both terminals.
+// fire and never clear its own flag. `dataSettled` carries both terminals.
 test('a region that will never land does not hold a declared run shut for ever', async () => {
   const refused = await twoRegionsListed()
   refused.setRpcData(0, workerResult(refused, TWO_SOURCES), REGION)

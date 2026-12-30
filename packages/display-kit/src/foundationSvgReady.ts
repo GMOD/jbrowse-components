@@ -57,13 +57,38 @@ export function foundationSvgReady(
   self: SvgReadyFoundation,
   dataCurrent = () => self.dataCurrent,
 ): boolean {
-  return computeSvgReady(
-    {
-      error: self.error,
-      regionTooLarge: self.regionTooLarge,
-      extraTerminal: self.fetchInert,
-      fetchCanceled: self.fetchCanceled,
-    },
-    () => self.viewportEmpty || (dataCurrent() && !self.awaitingDependentData),
-  )
+  return computeSvgReady(terminalsOf(self), () => {
+    return self.viewportEmpty || (dataCurrent() && !self.awaitingDependentData)
+  })
+}
+
+/**
+ * `svgReady` without its wait on a dependent load of the display's own: the
+ * same terminals and the same freshness, so a load reads one policy rather
+ * than a hand-written copy of its four terminals.
+ *
+ * A load that `awaitingDependentData` names cannot read `svgReady` itself to
+ * decide it has waited long enough — `svgReady` waits on *it*, and MobX
+ * refuses the cycle outright ("Cycle detected in computation") rather than
+ * answering wrong, so the display throws from every reader of either getter.
+ * The declarative clustering run is exactly such a load
+ * (`TreeSidebarMixin.awaitingDependentData`), and it is the one case where
+ * what a gate waits for is the gate's own answer.
+ */
+export function foundationDataSettled(
+  self: SvgReadyFoundation,
+  dataCurrent = () => self.dataCurrent,
+): boolean {
+  return computeSvgReady(terminalsOf(self), () => {
+    return self.viewportEmpty || dataCurrent()
+  })
+}
+
+function terminalsOf(self: SvgReadyFoundation) {
+  return {
+    error: self.error,
+    regionTooLarge: self.regionTooLarge,
+    extraTerminal: self.fetchInert,
+    fetchCanceled: self.fetchCanceled,
+  }
 }

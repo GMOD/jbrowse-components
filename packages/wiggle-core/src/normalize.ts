@@ -74,26 +74,25 @@ export function matrixScale({
 
 /**
  * Whether a clustering run can take `matrixScale` as it stands: on a log or
- * symlog axis once the domain resolves, which lags the data until the view
- * settles, or once the whole viewport has loaded and holds no scores.
+ * symlog axis once the domain resolves, which lags the data, and at once where
+ * nothing loaded holds a score for a domain to come from.
+ *
+ * Whether the data has landed is the caller's to say, and it must say it with
+ * a terminal state (`dataSettled`): this was `viewportWithinLoadedData`, which
+ * a refused or failed region never reaches, so such a region held a declared
+ * run shut for ever with no notice.
  */
 export function matrixScaleSettled(
   {
     scaleType,
     domain,
-    viewportWithinLoadedData,
   }: {
     scaleType: ScaleType
     domain: readonly [number, number] | undefined
-    viewportWithinLoadedData: boolean
   },
   holdsScores: () => boolean,
 ) {
-  return (
-    scaleType === 'linear' ||
-    domain !== undefined ||
-    (viewportWithinLoadedData && !holdsScores())
-  )
+  return scaleType === 'linear' || domain !== undefined || !holdsScores()
 }
 
 /**
