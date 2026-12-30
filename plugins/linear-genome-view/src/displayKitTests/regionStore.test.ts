@@ -105,20 +105,32 @@ describe('stale-while-revalidate over the store', () => {
 })
 
 // No fetch replaces an off-screen entry, and a display lays out every entry it
-// holds, so one fetched under other settings would mix the two in one layout.
+// holds and derives its domains from them all, so one fetched under inputs
+// that have moved would mix the two in one layout.
 it('a settings refetch drops the off-screen regions it does not replace', async () => {
   const { display, track, control } = setup()
   await quiet(display)
   display.setLoadedRegion(7, region, 'off-screen')
 
-  // a zoom-tier move leaves it for the pan back
-  display.setFetchKey('b')
-  await quiet(display)
-  expect(display.loadedRegions.has(7)).toBe(true)
-
   control.payloadTag = 'refetched'
   track.configuration.adapter.setSlot('flavor', 'b')
   await quiet(display)
+  expect([...display.loadedData]).toEqual([[0, 'refetched']])
+})
+
+// The zoom tier evicts on the same rule: an off-screen region fetched at
+// another zoom is no cheaper to keep than it is wrong to derive a domain from,
+// since a pan back refetches it anyway unless the zoom has returned to the
+// tier it was fetched at.
+it('a zoom-tier refetch drops the off-screen regions it does not replace', async () => {
+  const { display, control } = setup()
+  await quiet(display)
+  display.setLoadedRegion(7, region, 'off-screen')
+
+  control.payloadTag = 'refetched'
+  display.setFetchKey('b')
+  await quiet(display)
+
   expect([...display.loadedData]).toEqual([[0, 'refetched']])
 })
 
@@ -182,9 +194,11 @@ describe('the store is bounded', () => {
       display.setLoadedRegion(i, region, `off-screen-${i}`)
     }
 
-    // not `reload()`, which empties the store whatever the bound does
+    // the viewport's own region, dropped so the plan refetches it: not
+    // `reload()`, which empties the store whatever the bound does, and not a
+    // key move, which would drop these on staleness rather than on the bound
     control.payloadTag = 'refetched'
-    display.setFetchKey('b')
+    display.dropLoadedRegion(0)
     expect(await quiet(display)).toBeGreaterThan(1)
 
     expect(display.loadedData.get(0)).toBe('refetched')

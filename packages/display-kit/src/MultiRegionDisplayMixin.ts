@@ -450,17 +450,19 @@ export default function MultiRegionDisplayMixin() {
       /**
        * #action
        * Drop the entries outside `keep` (the buffered viewport) that were
-       * fetched under other settings, since no fetch replaces them while they
-       * are off screen and a display lays out every entry it holds. Then,
-       * while the store is over `MAX_STORED_REGIONS`, the oldest others.
+       * fetched under inputs that have since moved — either tier, the same
+       * compare `isCacheValid` makes — since no fetch replaces them while
+       * they are off screen and a display lays out, and derives a domain
+       * from, every entry it holds. Then, while the store is over
+       * `MAX_STORED_REGIONS`, the oldest others.
        */
       evictRegionStore(keep: ReadonlySet<number>) {
-        const settings = self.settingsFetchInputs
+        const inputs = self.fetchInputs
         for (const [idx, { fetchInputs }] of [...self.loadedRegions]) {
           if (
             !keep.has(idx) &&
             (self.loadedRegions.size > MAX_STORED_REGIONS ||
-              !isDataCurrent(fetchInputs.settings, settings))
+              !isDataCurrent(fetchInputs, inputs))
           ) {
             self.loadedRegions.delete(idx)
           }
