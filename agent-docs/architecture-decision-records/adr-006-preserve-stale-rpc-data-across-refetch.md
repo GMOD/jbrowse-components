@@ -23,9 +23,11 @@ blanked labels and glyphs for about 300 ms plus the RPC. It was defended as
   scrim until its own lands.
 - **A held region off screen is dropped as the refetch's first region lands**
   (`evictRegionStore`), since nothing refetches it there and a display lays out
-  every region it holds: a facet turned off left the old sections standing,
-  empty, over the new reads. Scrolled back to, it loads as a region never
-  visited does.
+  every region it holds, and derives a domain from it: a facet turned off left
+  the old sections standing, empty, over the new reads, and a bin width left
+  over from another zoom put two widths into one color ramp. Either tier of
+  `fetchInputs` moving drops it, the compare `isCacheValid` makes. Scrolled back
+  to, it loads as a region never visited does.
 - **A display drops what is wrong rather than stale** through
   `clearSettingsBakedData`: the variant matrix's cell payload is one matrix over
   every visible region.
