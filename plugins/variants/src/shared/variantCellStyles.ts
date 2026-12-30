@@ -27,6 +27,9 @@ import type { Feature } from '@jbrowse/core/util'
 interface VariantCellStyle {
   abgr: number
   isRef: boolean
+  // set on the spanning deletion's no-call, which paints beneath the alts so
+  // the deletion that explains it shows
+  isSpanned?: boolean
   isAlt: boolean
   // 0-255 alt dosage; 0 for ref and no-call (see `altDosageByte`)
   altDosage: number
@@ -161,6 +164,7 @@ const NO_CALL_STYLE: VariantCellStyle = {
   altDosage: 0,
   painted: 1 << CELL_NO_CALL,
 }
+const SPANNED_STYLE: VariantCellStyle = { ...NO_CALL_STYLE, isSpanned: true }
 const UNPHASED_STYLE: VariantCellStyle = {
   abgr: BLACK_ABGR,
   isRef: false,
@@ -290,6 +294,19 @@ export function makeSiteStyler({
   // `genotypeDict` with the site's `*` read as missing, by the number it gives it
   const maskedDicts = new Map<number, readonly string[]>([[0, genotypeDict]])
   let siteDict = genotypeDict
+  // Whether masking `*` is what left the row with no call: haplotype `HP`'s
+  // allele, or the whole genotype where it is undefined or unphased
+  function isSpanned(code: number, HP?: number) {
+    const masked = siteDict[code - 1]!
+    const written = genotypeDict[code - 1]!
+    return (
+      masked !== written &&
+      (HP === undefined || !isPhasedOrHaploid(written)
+        ? isNoCall(masked)
+        : splitPhasedAlleles(masked)[HP] === '.' &&
+          splitPhasedAlleles(written)[HP] !== '.')
+    )
+  }
   let siteStyles: (VariantCellStyle | null | undefined)[] = []
 
   return {
@@ -332,13 +349,18 @@ export function makeSiteStyler({
       if (!phased) {
         let style = siteStyles[code]
         if (style === undefined) {
-          style = buildAlleleCountStyle(siteDict[code - 1]!, drawRef)
+          style = isSpanned(code)
+            ? SPANNED_STYLE
+            : buildAlleleCountStyle(siteDict[code - 1]!, drawRef)
           siteStyles[code] = style
         }
         return style
       }
       const HP = hps[row]!
       if (byPhaseSet) {
+        if (isSpanned(code, HP)) {
+          return SPANNED_STYLE
+        }
         return phaseSetStyle(
           siteDict[code - 1]!,
           HP,
@@ -355,7 +377,7 @@ export function makeSiteStyler({
           numHaplotypes,
           drawRef,
           colorByPhaseSet === true,
-        )
+        ).map((style, hp) => (isSpanned(code, hp) ? SPANNED_STYLE : style))
         phasedStyles[code] = byHp
         touchedCodes.push(code)
       }

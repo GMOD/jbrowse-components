@@ -137,11 +137,11 @@ export function computeVariantCells({
   function addCell(
     rowIndex: number,
     colorAbgr: number,
-    isReference: boolean,
+    isBeneath: boolean,
     dosage: number,
     featureIdx: number,
   ) {
-    const ci = isReference ? refEnd++ : --nonRefStart
+    const ci = isBeneath ? refEnd++ : --nonRefStart
     rowIndices[ci] = rowIndex
     colors[ci] = colorAbgr
     altDosage[ci] = dosage
@@ -176,7 +176,13 @@ export function computeVariantCells({
       const style = styler.styleAt(j)
       if (style) {
         categories |= style.painted
-        addCell(j, style.abgr, style.isRef, style.altDosage, featureIdx)
+        addCell(
+          j,
+          style.abgr,
+          style.isRef || style.isSpanned === true,
+          style.altDosage,
+          featureIdx,
+        )
       }
     }
     featureCategories[featureIdx] = categories

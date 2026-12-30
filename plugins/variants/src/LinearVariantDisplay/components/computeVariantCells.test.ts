@@ -4,7 +4,7 @@ import Flatbush from '@jbrowse/core/util/flatbush'
 import VcfFeature from '../../VcfFeature/index.ts'
 import { ALLELE_HUES } from '../../shared/alleleHues.ts'
 import { cellHueOf } from '../../shared/cellHue.ts'
-import { REFERENCE_COLOR } from '../../shared/constants.ts'
+import { NO_CALL_COLOR, REFERENCE_COLOR } from '../../shared/constants.ts'
 import {
   buildSampleIndex,
   decodeGenotype,
@@ -1081,6 +1081,32 @@ test('a haplotype row paints the spanning deletion as a missing allele', () => {
   expect(at(0)).toEqual(at(2))
   expect([0, 1, 2, 3].map(row => at(row).dosage)).toEqual([0, 255, 0, 0])
 })
+
+// allele 2 is `*`: its no-call goes beneath the alts, `./.`'s stays over them
+test.each(['sample', 'haplotype'] as const)(
+  'a spanning deletion paints beneath the alts on %s rows',
+  rowsField => {
+    const genotypes = { S1: '2|2', S2: '.|.', S3: '1|1', S4: '2/2' }
+    const feature = makeFeature(
+      { genotypes, ALT: ['G', '*'], REF: 'A', start: 50, end: 51 },
+      'v1',
+    )
+    const cells = computeVariantCells({
+      filteredVariants: [{ feature, altOrder: ['1', '2'] }],
+      sources: Object.keys(genotypes).map(name =>
+        rowsField === 'sample'
+          ? { name, sampleName: name }
+          : { name: `${name} HP1`, sampleName: name, HP: 0 },
+      ),
+      rowsField,
+      showReference: true,
+      ...genotypeArgs([feature]),
+    })
+    const beneath = [...cells.cellRowIndices.slice(0, cells.refCellCount)]
+    expect(beneath).toEqual([0, 3])
+    expect(cells.cellColors[0]).toBe(getCachedABGR(NO_CALL_COLOR))
+  },
+)
 
 describe('phase-set coloring classifies from the allele, not the color', () => {
   // The PS path is the one place left that resolves a color per cell rather
