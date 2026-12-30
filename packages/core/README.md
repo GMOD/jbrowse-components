@@ -2691,21 +2691,6 @@ const NOT_A_NUMBER_LABEL: '(not a number)'
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/thresholdScale.ts)
 
-### notePluginScript
-
-Every script a plugin was loaded from, so a frame in one is reported as a
-plugin's whatever its url is named. `PluginLoader` notes each as it runs it:
-only the url's shape ever decided this before, which read a plugin not published
-as `jbrowse-plugin-<name>` as a script we know nothing about.
-
-```ts
-import { notePluginScript } from '@jbrowse/core/util/crashReports'
-
-function notePluginScript(uri: string): void
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/crashReports.ts)
-
 ### noValueAbgr
 
 What a feature with no value paints, packed: a scale's `invalid` where it names
