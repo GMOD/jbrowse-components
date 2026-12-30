@@ -64,7 +64,13 @@ export type Column =
       kind: 'number'
       values: NumberLane
       at: Uint32Array | undefined
-      /** A `NaN` in the lane is a row holding no value, which `get` answers as `undefined`. */
+      /**
+       * A `NaN` in the lane is a row holding no value, which `get` answers as
+       * `undefined` rather than as the NaN. A filter reads a NaN as missing
+       * whichever way this is set — `PredicateLane`'s number lane says so —
+       * so a lane that can hold one sets this, or its rows are absent to a
+       * filter and present to the facet, the hover and a group key.
+       */
       nanIsAbsent?: boolean
     }
   | {

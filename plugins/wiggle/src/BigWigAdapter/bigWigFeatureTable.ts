@@ -7,7 +7,16 @@ interface SummarizedRows
   extends Omit<RawFeatureArrays, 'summary'>, RawSummary {}
 
 function lane(values: NumberLane): Column {
-  return { kind: 'number', values, at: undefined, nanIsAbsent: false }
+  return { kind: 'number', values, at: undefined }
+}
+
+// A NaN score is a base the file holds no value for, which is how every other
+// reader of these rows already answers it: `processFeaturesFromArrays` drops
+// such a row before the wiggle display sees it, a numeric channel reads the
+// NaN itself and the plot skips it, and a filter tests it as missing. Without
+// the flag a facet, a group key and the hover printed the NaN as a value.
+function scoreLane(values: NumberLane): Column {
+  return { kind: 'number', values, at: undefined, nanIsAbsent: true }
 }
 
 /**
@@ -24,12 +33,12 @@ export function wiggleRowsTable(
   const columns = new Map<string, Column>([
     ['start', lane(starts)],
     ['end', lane(ends)],
-    ['score', lane(scores)],
+    ['score', scoreLane(scores)],
     ['refName', { kind: 'value', read: () => refName }],
     ['source', source],
     ['summary', summary],
-    ['minScore', lane(minScores)],
-    ['maxScore', lane(maxScores)],
+    ['minScore', scoreLane(minScores)],
+    ['maxScore', scoreLane(maxScores)],
   ])
   return new ColumnTable(
     rows.count,
