@@ -143,10 +143,11 @@ test.each<[string, FieldPredicate[], string[]]>([
   expect(workerKeeps(p)).toEqual(kept)
 })
 
-// After a step the worker's rows are a derived table; a dotted predicate still
-// reads the source record, as the chain does, while a filter on the field the
-// step wrote reads that field.
-test('the worker reads a dotted field off the source record behind a formula step', () => {
+// After a step the worker's rows are a derived table and a dotted predicate
+// reads those rows, so a step that writes a name shadows the record's path
+// through it. The chain reads raw features and no step runs in front of it, so
+// the two answer alike wherever both run.
+test('the worker reads a dotted field off the rows a step made', () => {
   const jexl = createJexlInstance()
   const features = [
     feature({ uniqueId: 'a', INFO: { SVTYPE: 'BND' } }),
@@ -158,12 +159,25 @@ test('the worker reads a dotted field off the source record behind a formula ste
     return Array.from({ length: table.length }, (_, i) => table.row(i).id())
   }
   const chain = new SerializableFilterChain({ filters: [p], jexl })
+  // with no step in front, the worker and the chain agree
+  expect(ids([{ type: 'filter', predicates: [p] }])).toEqual(
+    features.filter(f => chain.passes(f)).map(f => f.id()),
+  )
+  // a formula writing `INFO` shadows the record's `INFO.SVTYPE`, so nothing
+  // passes: the rows the filter reads no longer carry that path
   expect(
     ids([
       { type: 'formula', expr: "jexl:'DEL'", as: 'INFO' },
       { type: 'filter', predicates: [p] },
     ]),
-  ).toEqual(features.filter(f => chain.passes(f)).map(f => f.id()))
+  ).toEqual([])
+  // and a field the step wrote is read, which is the flatten and mate case
+  expect(
+    ids([
+      { type: 'formula', expr: "jexl:'BND'", as: 'INFO.SVTYPE' },
+      { type: 'filter', predicates: [p] },
+    ]),
+  ).toEqual(['a', 'b'])
   expect(
     ids([
       { type: 'formula', expr: 'jexl:feature.end - feature.start', as: 'len' },
