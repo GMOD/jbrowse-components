@@ -225,6 +225,20 @@ const suite: TestSuite = {
       snapshotSelector: withChrome,
       readySelector: '[data-testid="mark-row-labels"]',
     }),
+    // A link's `interpolate: "nested"` sizes each curve so an inner pair
+    // never crosses the one enclosing it, and `bandPosition: 0.5` stands
+    // both feet at the centre of their own base rather than its left edge.
+    // Only a golden sees the config reach the drawn arc: the shape's own
+    // invariant and the band offset are unit-tested, the wiring between
+    // them is not.
+    lgvSnapshotTest({
+      name: 'nested links drawn from a config, each pair enclosed by the one outside it',
+      snapshot: 'mark-links-nested',
+      loc: 'ctgA:800-4200',
+      tracks: ['marks_links_nested'],
+      config,
+      displayTestId,
+    }),
   ],
 }
 

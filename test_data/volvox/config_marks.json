@@ -1542,6 +1542,72 @@
           ]
         }
       ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "marks_links_nested",
+      "name": "Mark nested links",
+      "assemblyNames": ["volvox"],
+      "adapter": {
+        "type": "FromConfigAdapter",
+        "features": [
+          {
+            "uniqueId": "nest0",
+            "refName": "ctgA",
+            "start": 1000,
+            "end": 4000,
+            "name": "pair 1"
+          },
+          {
+            "uniqueId": "nest1",
+            "refName": "ctgA",
+            "start": 1300,
+            "end": 3700,
+            "name": "pair 2"
+          },
+          {
+            "uniqueId": "nest2",
+            "refName": "ctgA",
+            "start": 1600,
+            "end": 3000,
+            "name": "pair 3"
+          },
+          {
+            "uniqueId": "nest3",
+            "refName": "ctgA",
+            "start": 2000,
+            "end": 2600,
+            "name": "pair 4"
+          },
+          {
+            "uniqueId": "nest4",
+            "refName": "ctgA",
+            "start": 2200,
+            "end": 2400,
+            "name": "pair 5"
+          }
+        ]
+      },
+      "displays": [
+        {
+          "type": "LinearMarkDisplay",
+          "displayId": "marks_links_nested-LinearMarkDisplay",
+          "height": 150,
+          "marks": [
+            {
+              "mark": {
+                "type": "link",
+                "interpolate": "nested",
+                "bandPosition": 0.5
+              },
+              "encoding": {
+                "strokeWidth": 2,
+                "color": { "field": "name", "scale": { "type": "ordinal" } }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
