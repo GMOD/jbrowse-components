@@ -50,18 +50,6 @@ growing as regions land, which is exactly what `discoveredRows` does and what
 two of the mark display's fixes were about. The call is whether the base hook
 should carry the data wait, which would reach all four at once.
 
-One residual under the wiggle display's gate, found by a reviewer 2026-12-30
-and narrow enough to leave: its `holdsScores` walks every source of every held
-payload, while the domain it waits for comes from `statsInView`, which filters
-to `autoscaleSourceNames` — the drawn rows — inside the settled blocks. So a
-payload held for an off-screen region, or for a row no longer drawn, reads as a
-score the domain will never place. On a log axis with the on-screen region
-refused that holds the run shut, where the terminal was meant to open it.
-Filtering the predicate by the rows the domain walks is the fix; it flips the
-pin at `clusterAutorun.test.ts`'s "waits for the domain while scores are
-loaded", whose fixture is that disagreement written down (`numFeatures = 1` and
-no stats), so it wants the same care the pin it would flip was given.
-
 ## A held payload is read by the indices of the plot that replaced it
 
 `region.layers[i]` is mark `i` of the plot that was current when the region was

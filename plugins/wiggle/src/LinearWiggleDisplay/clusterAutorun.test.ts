@@ -95,6 +95,42 @@ describe('MultiLinearWiggleDisplay declarative runClustering', () => {
     expect(display.autoClusterReady).toBe(false)
   })
 
+  it('on a log axis does not wait on scores under a hidden row', () => {
+    const { createDisplay } = createTestEnvironment({
+      displayConfig: {
+        encoding: { y: { scale: { type: 'log' } } },
+        rows: { hidden: ['c'] },
+      },
+    })
+    const { display } = createDisplay()
+    const payload = makeMultiWiggleData('a', 'b', 'c')[0]!
+    payload.sources[2]!.numFeatures = 1
+    display.setRpcData(0, payload, {
+      refName: 'ctgA',
+      start: 0,
+      end: 1000,
+      assemblyName: 'volvox',
+    })
+    expect(display.shownRows.length).toBe(2)
+    expect(display.domain).toBeUndefined()
+    expect(display.autoClusterReady).toBe(true)
+  })
+
+  it('on a log axis does not wait on scores off screen', () => {
+    const { createDisplay } = createTestEnvironment({
+      displayConfig: { encoding: { y: { scale: { type: 'log' } } } },
+      regions: twoRegions,
+    })
+    const { display } = createDisplay()
+    const offScreen = makeMultiWiggleData('a', 'b')[0]!
+    offScreen.sources[0]!.numFeatures = 1
+    display.setRpcData(0, makeMultiWiggleData('a', 'b')[0]!, twoRegions[0]!)
+    display.setRpcData(1, offScreen, twoRegions[1]!)
+    expect(display.drawnScoresLoaded).toBe(false)
+    expect(display.domain).toBeUndefined()
+    expect(display.autoClusterReady).toBe(true)
+  })
+
   it('on a log axis waits for every region in view before finding no scores', () => {
     const regions = twoRegions
     const { createDisplay } = createTestEnvironment({

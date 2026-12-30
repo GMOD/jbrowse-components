@@ -487,25 +487,28 @@ export default function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * `TreeSidebarMixin`'s hook: the display's data has landed or never
-       * will, and the scale the matrix places scores through has settled.
-       *
-       * `dataSettled` is the wait, as the mark display's run waits, since the
-       * coverage this read before is never reached by a refused or failed
-       * region — which left a declared run shut for ever with no notice. The
-       * scale wait stays: a log track clusters on the heights it draws
-       * (`toAxisSpace`), so firing with no domain would order the rows on raw
-       * scores instead.
+       * Whether a score the domain reads has landed: a drawn row in a region
+       * on screen, as `statsInView` walks them.
+       */
+      get drawnScoresLoaded(): boolean {
+        const names = self.autoscaleSourceNames
+        return self.host.dynamicBlocks.contentBlocks.some(
+          block =>
+            !!self.rpcDataMap
+              .get(block.displayedRegionIndex ?? -1)
+              ?.sources.some(s => names.has(s.name) && s.numFeatures > 0),
+        )
+      },
+      /**
+       * #getter
+       * `TreeSidebarMixin`'s hook: a log track clusters on the heights it
+       * draws (`toAxisSpace`), so a domain that is coming is waited for.
        */
       get autoClusterReady(): boolean {
         return (
           self.shownRows.length > 1 &&
           self.dataSettled &&
-          matrixScaleSettled(self, () =>
-            [...self.rpcDataMap.values()].some(d =>
-              d.sources.some(source => source.numFeatures > 0),
-            ),
-          )
+          matrixScaleSettled(self, () => this.drawnScoresLoaded)
         )
       },
     }))
