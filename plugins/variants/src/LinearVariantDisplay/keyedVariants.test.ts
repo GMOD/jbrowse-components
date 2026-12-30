@@ -143,6 +143,40 @@ test('biallelic neighbours sharing the first hue leave the one multiallelic reco
   ])
 })
 
+describe('a triallelic record', () => {
+  const triallelic = featureInfoOf('tri', {
+    alt: ['G', 'C'],
+    altOrder: ['1', '2'],
+  })
+
+  test('alone names both its alleles', () => {
+    const keyed = keyedOf([[triallelic, ALT | SLOT(1)]])
+    expect(keyed.primaryAltName).toBe('ALT 1, G')
+    expect(keyed.secondaryAlts).toEqual([{ slot: 1, name: 'ALT 2, C' }])
+  })
+
+  test('beside a biallelic one names neither, and keeps its own hue', () => {
+    const keyed = keyedOf([
+      [featureInfoOf('snv'), ALT],
+      [triallelic, ALT | SLOT(1)],
+    ])
+    expect(keyed.primaryAltName).toBeUndefined()
+    expect(keyed.secondaryAlts).toEqual([{ slot: 1 }])
+    expect(keyed.namesSecondaryAlts).toBe(true)
+  })
+})
+
+// the rows shown can leave out every carrier of the allele ranked second
+test('a rarer hue alone is named, since "Other alt alleles" is keyed in the second', () => {
+  const keyed = keyedOf([
+    [featureInfoOf('snv'), ALT],
+    [pup1, ALT | SLOT(2)],
+  ])
+  expect(keyed.secondaryAlts).toEqual([
+    { slot: 2, name: '<X:2>, 53,110 bp longer than reference' },
+  ])
+})
+
 test('sequence alleles of near lengths read apart, by ALT index and exact length', () => {
   const ref = 'A'.repeat(2419)
   const keyed = keyedOf([

@@ -105,9 +105,9 @@ blocks line up as the vertical bands in the trio matrix above.
 
 - **Multiallelic sites:** the site's most frequent alt is blue and every other
   is red, "Other alt alleles" in the legend. Hover a cell for its allele.
-- **One multiallelic site in view:** with up to eight alts, each takes its own
-  color, and the legend names each allele by its length. Zooming out to a second
-  such site returns them to red.
+- **One multiallelic site in view:** with three to eight alts, each takes its
+  own color, and the legend names each allele by its length. Zooming out to a
+  second such site returns them to red.
 - **Phase breaks:** **Color by → Phase set** colors the alt cells by their
   `FORMAT/PS` value.
 

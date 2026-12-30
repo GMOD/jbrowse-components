@@ -34,7 +34,7 @@ const EVERYWHERE = [{ start: 0, end: Number.POSITIVE_INFINITY }]
  * An allele hue past the first (`alleleHues.ts`) that a cell painted. `name`
  * is the allele it stands for, which every row carries or none does: all of
  * them where one record painted every hue past the first, one allele to a
- * hue.
+ * hue, unless the second is the only one and the first goes unnamed.
  */
 export interface KeyedAllele {
   slot: number
@@ -85,9 +85,9 @@ function alleleName({ ref, alt, alleleBp }: AlleleInfo, allele: string) {
 export interface KeyedVariants {
   // the allele hues painted past the first, in slot order
   secondaryAlts: KeyedAllele[]
-  // Whether one record painted every hue past the first, so the key names
-  // the allele each stands for. Where it cannot, they all paint the second
-  // hue (`otherAltHueViews`).
+  // Whether one record painted every hue past the first, so each stands for
+  // one allele. Where it did not, they all paint the second hue
+  // (`otherAltHueViews`).
   namesSecondaryAlts: boolean
   // The allele the first hue stands for, where the one record painting it is
   // the one whose other alleles the key names.
@@ -170,17 +170,24 @@ function collect(
     const allele = named?.altOrder[slot]
     return named && allele !== undefined ? alleleName(named, allele) : undefined
   }
-  const secondaryAlts: KeyedAllele[] = []
-  for (let slot = 1; slot <= LAST_ALLELE_SLOT; slot++) {
-    if (categories & (1 << (ALLELE_SLOT_BIT + slot))) {
-      const name = nameOf(slot)
-      secondaryAlts.push(name === undefined ? { slot } : { slot, name })
-    }
-  }
   const primaryAltName =
     primaryRecords === 1 && secondaryPainted & (1 << CELL_ALT)
       ? nameOf(0)
       : undefined
+  const slots: number[] = []
+  for (let slot = 1; slot <= LAST_ALLELE_SLOT; slot++) {
+    if (categories & (1 << (ALLELE_SLOT_BIT + slot))) {
+      slots.push(slot)
+    }
+  }
+  // The second hue alone reads "Other alt alleles" beside an unnamed first: a
+  // name there tells no two hues apart. A rarer hue alone has no such phrase.
+  const secondHueAlone = slots.length === 1 && slots[0] === 1
+  const secondaryAlts = slots.map((slot): KeyedAllele => {
+    const name =
+      secondHueAlone && primaryAltName === undefined ? undefined : nameOf(slot)
+    return name === undefined ? { slot } : { slot, name }
+  })
   return {
     secondaryAlts,
     namesSecondaryAlts: named !== undefined,

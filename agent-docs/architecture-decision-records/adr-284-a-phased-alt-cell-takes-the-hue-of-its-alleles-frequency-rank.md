@@ -63,7 +63,9 @@ ADR-161 and ADR-203 as they are.
     rarest alleles share the last hue.
   - Biallelic neighbours painting blue beside one multiallelic record (rice
     qSW5) keep "Most common alt allele" for blue and name the record's other
-    alleles, since each of those hues stands for one allele.
+    alleles where they paint two or more hues, which only the names tell apart.
+    Where red is the only one it reads "Other alt alleles" (revised
+    2026-12-30), so the key's two alt rows are both names or both general.
   - A sequence allele reads by its ALT index and exact length against the
     reference's ("ALT 17, 2,391 bp (-28 bp)"), a short substitution by its
     bases ("ALT 2, C"), so no two rows read alike. A symbolic allele keeps its
@@ -133,4 +135,5 @@ are untouched.
 | One legend row with a strip of swatches, always | says nothing about which allele is which where the view could name them; taken only where it cannot |
 | A row per rank past blue ("2nd most common", ...), named where one record painted that hue | on a human multiallelic VCF (HPRC) the rows churned as the view panned, keys ran to ten rows, and one key mixed allele names with rank labels |
 | Name the allele on every row always | with several multiallelic records on screen a hue stands for a different allele at each |
+| Name the one red allele beside "Most common alt allele" (until 2026-12-30) | Colin found one general row beside one specific row odd; the name decoded nothing, did not say which record it meant, and came and went as the view panned |
 | Name an allele as the hover spells it (`2.42Kbp -> 2.39Kbp`) | two alleles of one record rounded to the same label |
