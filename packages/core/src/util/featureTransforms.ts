@@ -791,6 +791,14 @@ function mates({ table, bounds }: Staged): Staged {
       // — two samples' BEDPE lines, two reads of a depth — and each answers.
       // A record whose own span is the span it names is its own reverse, so
       // there the first still takes the pair and the rest drop.
+      //
+      // Declined 2026-12-30: separating two records that state one pair from
+      // opposite ends. VCF writes one junction as two records, one per
+      // breakend, so that is what a junction looks like rather than two calls,
+      // and the field that says otherwise is MATEID. `junctionKeys`
+      // (`@jbrowse/sv-core`) already resolves that, drift and all, and it
+      // depends on core, so reaching it from here inverts the dependency and a
+      // second copy of the rule in core is what this key replaced.
       if (!seen.has(`${there}|${here}`)) {
         seen.add(`${here}|${there}`)
         parentRow.push(i)

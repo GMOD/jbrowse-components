@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-the-mark-grammar
-description: "What two passes over this shelf left: a jexl member access on a made row's flat field, a reciprocal mate call that wants a decision, a held payload read by the current plot's indices, four displays answering one clustering gate four ways, and a 1 px link that answers a hover."
+description: "What two passes over this shelf left: a jexl member access on a made row's flat field, a held payload read by the current plot's indices, four displays answering one clustering gate four ways, and a 1 px link that answers a hover."
 ---
 
 # Small fixes in the mark grammar
@@ -20,24 +20,6 @@ record the row never had, or teaching `fieldReader` to read a bare
 every channel in every plugin to reach a spelling that already has two working
 forms. Nothing in the 2026-12-30 fixes has to be undone if it is taken later —
 it hangs off `tableReader` and `buildJexlContext`.
-
-## A second event on one pair of loci, stated the other way round, still drops
-
-`mates` now keeps two records that state one pair of spans the same way round
-(2026-12-30), which was the reported fault. Two that state it from opposite
-ends still collapse, because the rule drops a record whose reversed pair was
-already admitted and nothing in the key tells a reciprocal call from the far
-half of one junction. A merged VCF writing one call from each side loses one.
-Separating them needs something the key cannot see — a record identity, a
-sample, an `svType` — and guessing wrong brings back the doubled junction the
-dedup exists for, so this wants a decision rather than a patch.
-
-Left as it now is, deliberately: two ALTs of one record resolving to one pair of
-loci usually differ in orientation (`A[ctgB:100[` against `A]ctgB:100]`), which
-are different junctions the old key dropped one of silently. Two byte-identical
-ALTs now draw twice; that input is malformed, and the narrow rule — keep the old
-collapse among one record's alleles while separating records, one extra
-per-record key — waits for a file that shows the duplicate.
 
 ## A link whose two feet land on one px answers a hover over blank canvas
 
