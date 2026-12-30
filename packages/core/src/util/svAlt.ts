@@ -200,8 +200,9 @@ const CLASS_OF_TOKEN: Readonly<Record<string, string>> = {
 }
 
 // gVCF's `<NON_REF>` and bcftools mpileup's `<*>` stand for whatever allele
-// the caller did not name, not for a structure.
-const ANY_OTHER_ALLELE = new Set(['<NON_REF>', '<*>'])
+// the caller did not name, and `*` for a copy an overlapping record deleted:
+// none is a structure of this record.
+const NOT_STRUCTURAL = new Set(['<NON_REF>', '<*>', '*'])
 
 /**
  * #api
@@ -266,7 +267,7 @@ export function svClassOfAlt(
     alleleIndex?: number
   } = {},
 ) {
-  if (ANY_OTHER_ALLELE.has(alt)) {
+  if (NOT_STRUCTURAL.has(alt)) {
     return ''
   }
   if (alt.startsWith('<') && alt.endsWith('>')) {

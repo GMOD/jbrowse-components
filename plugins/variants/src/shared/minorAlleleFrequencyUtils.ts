@@ -27,8 +27,8 @@ export interface AlleleSummary {
   // order, which phased mode's allele hues are dealt in (`alleleHues.ts`).
   // `*`, the spanning deletion, is last whatever its count: it marks an
   // overlapping deletion's carrier rather than this site's variant, so it
-  // never takes the first hue, and a site carrying no other alt leads with
-  // '1'.
+  // never takes the first hue, and a site carrying no other alt leads with an
+  // alt no sample has.
   altOrder: readonly string[]
   // Called (non-'.') alleles across every sample. 0 means the site has no
   // genotype data at all — every sample no-call, or a sites-only VCF.
@@ -77,7 +77,7 @@ function sortAlts(
 
 function soleAltOrder(alt: string | undefined, spanningDeletion: string) {
   return alt === spanningDeletion
-    ? ['1', alt]
+    ? [alt === '1' ? '2' : '1', alt]
     : alt === undefined || alt === '1'
       ? FIRST_ALT_ONLY
       : [alt]

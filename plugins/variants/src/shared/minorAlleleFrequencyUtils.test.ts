@@ -580,6 +580,13 @@ describe('summarizeAlleleCounts', () => {
     expect(
       summarizeAlleleCounts({ '0': 4, '2': 9 }, ['A', '*']).altOrder,
     ).toEqual(['1', '2'])
+    expect(
+      summarizeAlleleCounts({ '0': 4, '1': 9 }, ['*', 'A']).altOrder,
+    ).toEqual(['2', '1'])
+    expect(summarizeAlleleCounts({ '0': 4, '1': 9 }, ['*']).altOrder).toEqual([
+      '2',
+      '1',
+    ])
   })
 
   it('shares one order between the sites carrying only the first alt', () => {

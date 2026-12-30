@@ -371,6 +371,24 @@ describe('svClassOf', () => {
     expect(svClassOf(record(['<NON_REF>']))).toBe('')
     expect(svClassOf(record(['<DEL>', '<*>']))).toBe('DEL')
   })
+  test('a spanning deletion is no deletion of this record, however long its REF', () => {
+    const REF = 'A'.repeat(60)
+    const longRef = (ALT: string[], INFO = {}) =>
+      new SimpleFeature({
+        uniqueId: 'v',
+        refName: 'chr1',
+        start: 0,
+        end: 60,
+        REF,
+        ALT,
+        INFO,
+      })
+    expect(svClassOf(longRef(['*']))).toBe('')
+    expect(svClassOf(longRef(['*'], { SVTYPE: ['DEL'] }))).toBe('')
+    expect(svClassOf(longRef([`C${REF.slice(1)}`, '*']))).toBe('')
+    expect(svClassOf(longRef(['<DUP>', '*']))).toBe('DUP')
+    expect(svClassOf(longRef(['A', '*']))).toBe('DEL')
+  })
 })
 
 describe('junctionRecordOf', () => {

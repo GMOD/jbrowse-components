@@ -208,6 +208,9 @@ export function firstAlleleAt(str: string, start: number) {
 }
 
 export function getMinimalDesc(ref: string, alt: string) {
+  if (alt === '*') {
+    return 'spanning deletion'
+  }
   if (isSymbolic(alt) || (ref.length === 1 && alt.length === 1)) {
     return alt
   }

@@ -400,6 +400,11 @@ test('getMinimalDesc - SNV returns just alt', () => {
   expect(getMinimalDesc('A', 'T')).toEqual('T')
 })
 
+test('getMinimalDesc - a spanning deletion is named, whatever the REF', () => {
+  expect(getMinimalDesc('A', '*')).toEqual('spanning deletion')
+  expect(getMinimalDesc('ACGT', '*')).toEqual('spanning deletion')
+})
+
 test('getMinimalDesc - short indel shows bases', () => {
   expect(getMinimalDesc('ACGT', 'A')).toEqual('ACGT -> A')
 })
