@@ -67,6 +67,34 @@ const GETTERS = {
   svgReady: ['computeSvgReady'],
 }
 
+// And no display's `autoClusterReady` reads `svgReady`, which waits on it.
+//
+// `TreeSidebarMixin.awaitingDependentData` is `runClustering && autoClusterReady`
+// and the foundations' `svgReady` waits on `awaitingDependentData`, so a gate
+// reading `svgReady` is a gate waiting for its own answer: MobX refuses the
+// cycle with a throw out of every reader of either getter, and only while a
+// declared run is due, which is the one state no test of such a gate had. It is
+// `dataSettled` — the same policy without that one term — that a dependent load
+// reads. `svgReady` behind a wrapper is caught too, since the body is scanned
+// for the name.
+test('no clustering gate reads the export gate that waits for it', () => {
+  const offenders: string[] = []
+  for (const file of pluginSources()) {
+    const source = readFileSync(path.join(root, file), 'utf8')
+    const declared = /^\s*get autoClusterReady\(\)[^{]*\{/gm
+    for (const match of source.matchAll(declared)) {
+      const body = withoutComments(
+        bodyFrom(source, match.index + match[0].length - 1),
+      )
+      if (body.includes('svgReady')) {
+        const line = source.slice(0, match.index).split('\n').length
+        offenders.push(`${file}:${line} autoClusterReady reads svgReady`)
+      }
+    }
+  }
+  expect(offenders).toEqual([])
+})
+
 test('no plugin declares displayPhase or svgReady over an LGV foundation', () => {
   const offenders: string[] = []
   for (const file of pluginSources()) {
