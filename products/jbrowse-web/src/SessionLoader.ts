@@ -90,6 +90,12 @@ const SessionLoader = types
     previouslyLoadedPlugins: types.frozen<PluginDefinition[] | undefined>(
       undefined,
     ),
+    /**
+     * #property
+     * plugins of a reloaded config the user declined, carried from loader to
+     * loader so that no later reload asks about them again
+     */
+    declinedPlugins: types.frozen<PluginDefinition[]>([]),
   })
   .volatile<{
     prompt: BootPrompt | undefined
@@ -193,6 +199,7 @@ const SessionLoader = types
       self.sessionPlugins = boot.sessionPlugins
       self.sessionSource = boot.sessionSource
       self.pluginLoadFailures = boot.pluginLoadFailures
+      self.declinedPlugins = boot.declinedPlugins
     },
     /**
      * #action

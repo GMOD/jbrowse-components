@@ -20,6 +20,13 @@ const text = {
       'Config files can load arbitrary javascript files via plugins. For security purposes, we display this message when a cross-origin config is detected to be loading plugins that are not in our plugin store',
     cancelText: 'Open without this config',
   },
+  reload: {
+    intro: "The server's config asks to load these plugins:",
+    trust: 'Load them only if you trust that server.',
+    details:
+      'Plugins run javascript in this page. JBrowse asks before loading one that is not from our plugin store',
+    cancelText: 'Continue without them',
+  },
   session: {
     intro:
       'This link contains a session that has the following unknown plugins:',

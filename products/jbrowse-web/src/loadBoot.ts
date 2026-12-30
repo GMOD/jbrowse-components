@@ -60,6 +60,8 @@ export interface BootRequest {
   // every plugin the app being replaced had loaded, which restore without the
   // trust gate
   previouslyLoadedPlugins?: PluginDefinition[]
+  // plugins of a reloaded config the user has declined since the page opened
+  declinedPlugins?: PluginDefinition[]
 }
 
 /** Everything a root model is built from */
@@ -71,13 +73,15 @@ export interface Boot {
   // plugins that could not be loaded, reported once there is a session to
   // report them on
   pluginLoadFailures: PluginLoadFailure[]
+  declinedPlugins: PluginDefinition[]
 }
 
 /** Plugins nothing vouches for, and what lists them */
 export interface PluginsQuestion {
   type: 'plugins'
-  // `own` is the user's own session: a plugin reload's, or one saved here
-  origin: 'config' | 'session' | 'own'
+  // `own` is the user's own session: a plugin reload's, or one saved here.
+  // `reload` is a config a plugin reloaded the app on
+  origin: 'config' | 'reload' | 'session' | 'own'
   reason: PluginDefinition[]
   storeUnreachable: boolean
 }
@@ -103,21 +107,25 @@ type LoadedSession = Pick<Boot, 'sessionSource'> &
  * cannot be is an `error` source, which the app opens with.
  */
 export async function loadBoot(request: BootRequest, ask: Ask): Promise<Boot> {
-  const configSnapshot = request.configSnapshot
+  const { configSnapshot, declined } = request.configSnapshot
     ? await vetReloadedConfig(request.configSnapshot, request, ask)
-    : await fetchConfig(request.configPath, ask)
+    : {
+        configSnapshot: await fetchConfig(request.configPath, ask),
+        declined: [],
+      }
   const { records, failures } = await loadConfigPlugins(configSnapshot)
   const {
     sessionSource,
     sessionPlugins = [],
     pluginLoadFailures = [],
-  } = await resolveSession(request, configSnapshot, records, ask)
+  } = await resolveSession(request, configSnapshot, records, declined, ask)
   return {
     configSnapshot,
     runtimePlugins: records,
     sessionPlugins,
     sessionSource,
     pluginLoadFailures: [...failures, ...pluginLoadFailures],
+    declinedPlugins: [...(request.declinedPlugins ?? []), ...declined],
   }
 }
 
@@ -129,7 +137,16 @@ async function fetchConfig(path: string | undefined, ask: Ask): Promise<Snap> {
   }
   const { config, configUri } = await fetchRemoteConfig(configPath)
   if (!configNeedsNoPrompt(configUri, window.location)) {
-    await vetConfigPlugins(config.plugins ?? [], ask)
+    const declined = await declinedConfigPlugins(
+      config.plugins ?? [],
+      'config',
+      ask,
+    )
+    // declining leaves the page (SessionTriaged), and until it has, the throw
+    // keeps them unloaded
+    if (declined.length) {
+      throw new Error('The plugins this config lists were declined')
+    }
   }
   return config
 }
@@ -137,28 +154,47 @@ async function fetchConfig(path: string | undefined, ask: Ask): Promise<Snap> {
 /**
  * A plugin can reload the app on a config it got elsewhere, so what that config
  * adds to the plugins already running is vetted like a cross-origin one's.
+ * Declining opens the config without them, rather than leaving the page, where
+ * the site's own config would only lead back to the same question.
  */
 async function vetReloadedConfig(
   config: Snap & { plugins?: PluginDefinition[] },
-  { configIsLive, previouslyLoadedPlugins = [] }: BootRequest,
+  {
+    configIsLive,
+    previouslyLoadedPlugins = [],
+    declinedPlugins = [],
+  }: BootRequest,
   ask: Ask,
 ) {
-  if (!configIsLive) {
-    await vetConfigPlugins(
-      (config.plugins ?? []).filter(
-        d => !loadsFromAnyOf(d, previouslyLoadedPlugins),
-      ),
-      ask,
-    )
+  if (configIsLive) {
+    return { configSnapshot: config, declined: [] }
   }
-  return config
+  const { plugins = [] } = config
+  const added = plugins.filter(d => !loadsFromAnyOf(d, previouslyLoadedPlugins))
+  const before = added.filter(d => loadsFromAnyOf(d, declinedPlugins))
+  const now = await declinedConfigPlugins(
+    added.filter(d => !before.includes(d)),
+    'reload',
+    ask,
+  )
+  const declined = [...before, ...now]
+  return {
+    configSnapshot: declined.length
+      ? { ...config, plugins: plugins.filter(d => !declined.includes(d)) }
+      : config,
+    declined,
+  }
 }
 
 /**
- * Asks about the plugins of a config that nothing vouches for. Declining leaves
- * the page (SessionTriaged), and the throw keeps them unloaded until it has.
+ * Asks about the plugins of a config that nothing vouches for, and returns the
+ * ones declined
  */
-async function vetConfigPlugins(plugins: PluginDefinition[], ask: Ask) {
+async function declinedConfigPlugins(
+  plugins: PluginDefinition[],
+  origin: 'config' | 'reload',
+  ask: Ask,
+) {
   const { untrusted, storeUnreachable } = await untrustedPlugins(
     dropVendoredPlugins(plugins),
   )
@@ -166,13 +202,11 @@ async function vetConfigPlugins(plugins: PluginDefinition[], ask: Ask) {
     !untrusted.length ||
     (await ask({
       type: 'plugins',
-      origin: 'config',
+      origin,
       reason: untrusted,
       storeUnreachable,
     }))
-  if (!trusted) {
-    throw new Error('The plugins this config lists were declined')
-  }
+  return trusted ? [] : untrusted
 }
 
 /**
@@ -213,6 +247,7 @@ async function resolveSession(
   request: BootRequest,
   config: Snap,
   runtimePlugins: PluginRecord[],
+  declined: PluginDefinition[],
   ask: Ask,
 ): Promise<LoadedSession> {
   const { link, sessionSource, previouslyLoadedPlugins, password } = request
@@ -221,7 +256,7 @@ async function resolveSession(
   const loadSnapshot = (snapshot: SessionSnap, notice?: string) =>
     loadSessionSnapshot(
       snapshot,
-      { origin, runtimePlugins, previouslyLoadedPlugins, notice },
+      { origin, runtimePlugins, previouslyLoadedPlugins, declined, notice },
       ask,
     )
   try {
@@ -274,8 +309,9 @@ function withFreshId(session: Snap): SessionSnap {
  * Declining them for a link's session opens the default one instead. Declining
  * them for the user's own restores it whole and leaves them unloaded.
  *
- * Not loaded: the vendored ones, which core provides, and the ones the config
- * lists, whose version is the one that runs.
+ * Not loaded: the vendored ones, which core provides, the ones the config
+ * lists, whose version is the one that runs, and the ones just `declined` for
+ * the config.
  */
 async function loadSessionSnapshot(
   snapshot: SessionSnap,
@@ -283,11 +319,13 @@ async function loadSessionSnapshot(
     origin,
     runtimePlugins,
     previouslyLoadedPlugins = [],
+    declined,
     notice,
   }: {
     origin: 'session' | 'own'
     runtimePlugins: PluginRecord[]
     previouslyLoadedPlugins?: PluginDefinition[]
+    declined: PluginDefinition[]
     notice?: string
   },
   ask: Ask,
@@ -295,7 +333,7 @@ async function loadSessionSnapshot(
   const plugins = pluginsNotIn(
     dropVendoredPlugins(snapshot.sessionPlugins ?? []),
     runtimePlugins.map(r => r.definition),
-  )
+  ).filter(d => !loadsFromAnyOf(d, declined))
   const { untrusted, storeUnreachable } = await untrustedPlugins(
     plugins.filter(d => !loadsFromAnyOf(d, previouslyLoadedPlugins)),
   )

@@ -319,6 +319,15 @@ describe('a cross-origin config with plugins', () => {
     ])
   })
 
+  it('declining loads none of them', async () => {
+    fetchMock.mockResponseOnce(JSON.stringify({ plugins: [custom] }))
+    jest.mocked(checkPlugins).mockResolvedValueOnce(false)
+    const loader = await boot({ configPath })
+    await declinePlugins(loader)
+    expect(loader.ready).toBe(false)
+    expect(loadPluginRecords).not.toHaveBeenCalled()
+  })
+
   it('asks, saying so, when the plugin store is unreachable', async () => {
     fetchMock.mockResponseOnce(JSON.stringify({ plugins: [custom] }))
     jest.mocked(checkPlugins).mockRejectedValue(new Error('offline'))
@@ -589,7 +598,7 @@ describe('plugin reload', () => {
       const prev = await bootWithPlugins([])
       jest.mocked(loadPluginRecords).mockClear()
       const next = await reloadOnConfig(prev, [custom])
-      expect(next.prompt).toMatchObject({ origin: 'config', reason: [custom] })
+      expect(next.prompt).toMatchObject({ origin: 'reload', reason: [custom] })
       expect(next.ready).toBe(false)
       expect(loadPluginRecords).not.toHaveBeenCalled()
 
@@ -600,13 +609,61 @@ describe('plugin reload', () => {
       expect(next.sessionSource).toMatchObject({ snapshot: session })
     })
 
-    it('declining loads none of them', async () => {
+    it('declining opens the rest of the config, and no later reload asks again', async () => {
+      const added = { name: 'Added', url: 'https://example.com/added.js' }
       const prev = await bootWithPlugins([])
-      jest.mocked(loadPluginRecords).mockClear()
-      const next = await reloadOnConfig(prev, [custom])
+      vouchOnlyForStorePlugins()
+      const next = await reloadOnConfig(prev, [fromStore, custom])
+      expect(next.prompt).toMatchObject({ origin: 'reload', reason: [custom] })
       await declinePlugins(next)
-      expect(next.ready).toBe(false)
-      expect(loadPluginRecords).not.toHaveBeenCalled()
+      expect(next.prompt).toBeUndefined()
+      expect(next.configError).toBeUndefined()
+      expect(next.ready).toBe(true)
+      expect(next.configSnapshot).toEqual({ plugins: [fromStore] })
+      expect(next.sessionSource).toMatchObject({ snapshot: session })
+
+      const live = await reloadOnConfig(next, [fromStore], {
+        configIsLive: true,
+      })
+      const again = await reloadOnConfig(live, [fromStore, custom])
+      expect(again.prompt).toBeUndefined()
+      expect(again.ready).toBe(true)
+      expect(again.configSnapshot).toEqual({ plugins: [fromStore] })
+
+      const other = await reloadOnConfig(again, [custom, added])
+      expect(other.prompt).toMatchObject({ origin: 'reload', reason: [added] })
+      await trustPlugins(other)
+      expect(other.configSnapshot).toEqual({ plugins: [added] })
+      expect(
+        jest.mocked(loadPluginRecords).mock.calls.flatMap(([defs]) => defs),
+      ).not.toContainEqual(custom)
+    })
+
+    it('does not ask again for a session that lists the declined plugin', async () => {
+      const prev = await bootWithPlugins([])
+      const next = await settled(
+        start(
+          reloadSessionLoader(
+            prev,
+            { plugins: [custom] },
+            { ...session, sessionPlugins: [custom] },
+          ),
+        ),
+      )
+      await declinePlugins(next)
+      expect(next.prompt).toBeUndefined()
+      expect(next.ready).toBe(true)
+      expect(next.sessionPlugins).toEqual([])
+    })
+
+    it('loads a declined plugin the user has installed since', async () => {
+      const next = await reloadOnConfig(await bootWithPlugins([]), [custom])
+      await declinePlugins(next)
+      const live = await reloadOnConfig(next, [custom], { configIsLive: true })
+      expect(live.configSnapshot).toEqual({ plugins: [custom] })
+      const again = await reloadOnConfig(live, [custom])
+      expect(again.prompt).toBeUndefined()
+      expect(again.configSnapshot).toEqual({ plugins: [custom] })
     })
 
     it('does not ask about one the replaced app loaded', async () => {
@@ -623,7 +680,7 @@ describe('plugin reload', () => {
       const next = await reloadOnConfig(await bootWithPlugins([custom]), [
         moved,
       ])
-      expect(next.prompt).toMatchObject({ origin: 'config', reason: [moved] })
+      expect(next.prompt).toMatchObject({ origin: 'reload', reason: [moved] })
     })
 
     it('does not ask about one from the plugin store or remembered here', async () => {
@@ -645,7 +702,7 @@ describe('plugin reload', () => {
       expect(checkPlugins).not.toHaveBeenCalled()
 
       const next = await reloadOnConfig(live, [custom, added])
-      expect(next.prompt).toMatchObject({ origin: 'config', reason: [added] })
+      expect(next.prompt).toMatchObject({ origin: 'reload', reason: [added] })
     })
   })
 

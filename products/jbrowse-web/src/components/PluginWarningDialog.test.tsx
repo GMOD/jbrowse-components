@@ -8,6 +8,7 @@ test.each([
   ['own', 'Continue without them'],
   ['session', 'Open the default session'],
   ['config', 'Open without this config'],
+  ['reload', 'Continue without them'],
 ] as const)('the %s prompt says what cancelling does', (kind, label) => {
   const onCancel = jest.fn()
   const { getByRole } = render(
