@@ -89,7 +89,7 @@ test('no text from an error, its causes or its stack is sent', () => {
     secret,
   ]
   const word = String.raw`[A-Z][A-Za-z]+(?: error)?(?:: [A-Za-z ]+\d{0,3})?`
-  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|blob script|local script|other script|(?:Caused by|Aggregated error): ${word}`
+  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|app script|blob script|local script|other script|(?:Caused by|Aggregated error): ${word}`
   for (const error of errors) {
     const { source, message, stack, version, electron, ...rest } =
       reportOf(error)
@@ -188,27 +188,67 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
   ])
 })
 
-test('scripts JBrowse cannot name leave room for the frames it can', () => {
+test('a script inside the app is told apart from one the user put there', () => {
   const { recordCrash, allowCrashReports } = load()
   allowCrashReports(true, '5.0.0')
-  const foreign = Array.from(
+  recordCrash(
+    'uncaught',
+    errorAt(
+      'x',
+      [
+        // a Desktop bundle the hashed names above do not match: a build of ours
+        '    at f (file:///opt/JBrowse/resources/app.asar/main.js:1:2)',
+        '    at g (file:///opt/JBrowse/resources/app.asar.unpacked/native/x.js:3:4)',
+        '    at h (file:///home/jo/plugins/xrate.js:5:6)',
+      ].join('\n'),
+    ),
+  )
+  expect(sent()[0]!.stack!.split('\n')).toEqual(['app script', 'local script'])
+})
+
+test('each kind of unnamed script is worth one line, however deep the run', () => {
+  const { recordCrash, allowCrashReports, notePluginScript } = load()
+  allowCrashReports(true, '5.0.0')
+  notePluginScript('file:///home/jo/plugins/xrate.js')
+  // a run of one library's frames used to spend the whole budget, so the kinds
+  // below it — the ones worth knowing — never left the page
+  const library = Array.from(
     { length: 20 },
-    (_, i) => `    at f (https://private.org/a.js:1:${i + 1})`,
+    (_, i) => `    at f (https://cdn.example.org/d3.js:1:${i + 1})`,
   )
   recordCrash(
     'uncaught',
     errorAt(
       'x',
       [
-        ...foreign,
-        '    at g (https://jbrowse.org/static/js/main.6fea6e49.js:1:2)',
+        ...library,
+        '    at g (file:///home/jo/elsewhere.js:7:8)',
+        '    at h (blob:file:///abcd-ef:3:4)',
+        '    at i (file:///home/jo/plugins/xrate.js:5:6)',
+        '    at j (https://jbrowse.org/static/js/main.6fea6e49.js:1:2)',
       ].join('\n'),
     ),
   )
   expect(sent()[0]!.stack!.split('\n')).toEqual([
-    ...Array.from({ length: 4 }, () => 'other script'),
+    'other script',
+    'local script',
+    'blob script',
+    'plugin script:5:6',
     'static/js/main.6fea6e49.js:1:2',
   ])
+})
+
+test('a reloaded config stops naming the last one\u2019s plugin scripts', () => {
+  const { recordCrash, allowCrashReports, holdCrashReports, notePluginScript } =
+    load()
+  notePluginScript('https://cdn.example.org/xrate/plugin.js')
+  holdCrashReports()
+  allowCrashReports(true, '5.0.0')
+  recordCrash(
+    'uncaught',
+    errorAt('x', '    at f (https://cdn.example.org/xrate/plugin.js:1:2)'),
+  )
+  expect(sent()[0]!.stack).toBe('other script')
 })
 
 test('a deep wrapper keeps its cause', () => {

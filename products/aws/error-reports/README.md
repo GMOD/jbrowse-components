@@ -19,9 +19,11 @@ servers and an unpackaged Desktop are. `packages/core/src/util/crashReports.ts`
 decides what counts as a crash. It sends no text from the error: only its type,
 a description from a fixed list, positions in JBrowse's own scripts and in the
 plugins the page loaded, and, for a script that is neither, one word for the
-kind of script it was (`other script`, `local script` for a `file:` url,
-`blob script` for a worker) and no position. The service refuses anything of
-another shape.
+kind of script it was and no position: `app script` for a file inside Desktop's
+app.asar that its bundle names did not match, `local script` for any other
+`file:` url, `blob script` for a script the page built in memory, and
+`other script` for the rest. A kind appears once however many of its frames the
+stack held. The service refuses anything of another shape.
 
 `src/crashes.mjs` counts them in the `jbrowse-crashes` DynamoDB table, one row
 per distinct crash per day, kept for 90 days. At 13:00 UTC it mails the day
@@ -45,6 +47,15 @@ fetches that 250 MB file and keeps the part it needs in the temp directory.
 `crash.test.mjs` tests the parsing and the digest.
 
 ## Deploy
+
+**Deploy before releasing an app that sends a new frame word.** `stackLines`
+drops a line this service does not recognize rather than refusing the report, so
+an old service and a new app lose exactly the frames the new word was added to
+carry, and nothing anywhere says so.
+
+**A change to `signature()` re-keys every row**, so the digest the morning after
+calls crashes new that are not, and that day's own rows are split between the
+old key and the new. One digest only: the stale rows age out on the table's TTL.
 
 Needs the SAM CLI and credentials for the JBrowse account.
 

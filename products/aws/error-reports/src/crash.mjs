@@ -9,9 +9,16 @@ const versionPattern =
 const messagePattern =
   /^[A-Z][A-Za-z]{1,40}(?: error)?(?:: [A-Za-z ]{1,60}\d{0,3})?$/
 const framePattern =
-  /^(?:(?:(?:static\/js|app\.asar)\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}|plugin script):\d{1,9}:\d{1,9}|blob script|local script|other script)$/
-// The app sends these for a script it cannot name, and no position with them
-const unnamedFrames = new Set(['blob script', 'local script', 'other script'])
+  /^(?:(?:(?:static\/js|app\.asar)\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}|plugin script):\d{1,9}:\d{1,9}|app script|blob script|local script|other script)$/
+// The kinds of script the app could not name. They carry no position and say
+// nothing about where the crash was. `crashReports.ts` writes these words: one
+// it adds that is missing here is dropped from every report it appears in.
+const unnamedFrames = new Set([
+  'app script',
+  'blob script',
+  'local script',
+  'other script',
+])
 const causePrefix = /^(?:Caused by|Aggregated error): /
 
 function clip(value, max) {
@@ -57,10 +64,14 @@ export function parseCrash(body) {
 //
 // The topmost frame that names a script, since every crash whose stack starts
 // in a script the app cannot name would otherwise be one row: those sign on the
-// whole stack instead, which is the kinds of script and how many of them.
+// whole stack instead, which is the kinds of script that were running. A cause
+// label is not a frame — reading one as the top of the stack put every crash
+// wrapped the same way back into one row, and ignored the position below it.
 export function signature({ message, stack }) {
   const lines = stack.split('\n')
-  const top = lines.find(line => !unnamedFrames.has(line)) ?? stack
+  const top =
+    lines.find(line => framePattern.test(line) && !unnamedFrames.has(line)) ??
+    stack
   return createHash('sha256')
     .update(`${message}\n${top}`)
     .digest('hex')

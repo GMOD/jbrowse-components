@@ -30,9 +30,6 @@ const MAX_PER_PAGE = 5
 const MAX_READ = 1500
 // Per error in a cause chain, so a deep wrapper leaves room for its cause
 const MAX_FRAMES = 8
-// A stack of scripts we cannot name says the same thing in four lines as in
-// forty, and leaves MAX_FRAMES for the frames that lead somewhere
-const MAX_UNNAMED_FRAMES = 4
 const MAX_LINES = 30
 // How many plugin scripts a page is remembered as having run
 const MAX_PLUGIN_SCRIPTS = 50
@@ -125,11 +122,19 @@ function scriptKey(uri: string) {
 const pluginScripts = new Set<string>()
 
 /**
- * #api core/util
  * Every script a plugin was loaded from, so a frame in one is reported as a
  * plugin's whatever its url is named. `PluginLoader` notes each as it runs it:
  * only the url's shape ever decided this before, which read a plugin not
  * published as `jbrowse-plugin-<name>` as a script we know nothing about.
+ *
+ * What the set holds is never sent and never read out: it is matched against a
+ * frame's url and nothing else. A url can name a sample, an institution or a
+ * home directory, so keep it that way.
+ *
+ * The match is the exact url, so a plugin that loads a sibling chunk of its own,
+ * or whose url redirected to the one its frames carry, is read as a script we
+ * cannot name rather than as a plugin's. Matching a directory instead would
+ * claim every other script beside it, which is worse.
  */
 export function notePluginScript(uri: string) {
   if (pluginScripts.size < MAX_PLUGIN_SCRIPTS) {
@@ -137,24 +142,38 @@ export function notePluginScript(uri: string) {
   }
 }
 
-// A script we cannot name is reported as the kind of script it is and nothing
-// else: a position in it leads nowhere, and its url can name a sample or a
-// person's home directory. `local` is a file on the computer JBrowse runs on,
-// which on Desktop is where a plugin kept outside the app sits.
-const unnamedFrames = new Set(['blob script', 'local script', 'other script'])
-
-function unnamedFrame(uri: string) {
+/**
+ * A script we cannot name is reported as the kind of script it is and nothing
+ * else: a position in it leads nowhere, and its url can name a sample or a
+ * person's home directory.
+ *
+ * - `app script` is a file inside Desktop's own app.asar that the bundle names
+ *   in `describeFrame` did not match. It tells a build of ours whose scripts are
+ *   named some other way — which would otherwise read as the user's own file —
+ *   apart from a file the user really did put there.
+ * - `local script` is any other file on the computer JBrowse runs on, which on
+ *   Desktop is where a plugin kept outside the app sits.
+ * - `blob script` is a script the page built in memory. No product makes its
+ *   workers this way, so one of these is someone else's.
+ *
+ * `products/aws/error-reports/src/crash.mjs` keeps the same words: one added
+ * here that is missing there is dropped from every report it appears in.
+ */
+function scriptKind(uri: string) {
   return uri.startsWith('blob:')
     ? 'blob script'
-    : uri.startsWith('file:')
-      ? 'local script'
-      : 'other script'
+    : /\/app\.asar(?:\.unpacked)?\//.test(uri)
+      ? 'app script'
+      : uri.startsWith('file:')
+        ? 'local script'
+        : 'other script'
 }
 
-// A position is sent only in a bundle of JBrowse's own, named with the build's
-// content hash, or in a plugin, whose name the usage report already carries.
+// A position is sent only where it leads somewhere: a bundle of JBrowse's own,
+// named with the build's content hash, or a script a plugin was loaded from.
 // Desktop's bundles sit at the root of its app.asar, and the folder it is
-// installed in is left out.
+// installed in is left out. `named` is what the frame is, not how it reads, so
+// a new kind of script cannot quietly start counting as a named one.
 function describeFrame(uri: string, line: number, column: number) {
   const script =
     // eslint-disable-next-line no-restricted-syntax -- JBrowse's own script bundles
@@ -163,7 +182,9 @@ function describeFrame(uri: string, line: number, column: number) {
     )?.[1] ??
     /\bjbrowse-plugin-[\w-]+/.exec(uri)?.[0] ??
     (pluginScripts.has(scriptKey(uri)) ? 'plugin script' : undefined)
-  return script ? `${script}:${line}:${column}` : unnamedFrame(uri)
+  return script
+    ? { text: `${script}:${line}:${column}`, named: true }
+    : { text: scriptKind(uri), named: false }
 }
 
 const causeLine = /^(Caused by|Aggregated error): (.*)/
@@ -171,26 +192,28 @@ const causeLine = /^(Caused by|Aggregated error): (.*)/
 function describeStack(lines: string[]) {
   const kept: string[] = []
   let frames = 0
-  let unnamed = 0
+  // Each kind of script we cannot name is worth one line: forty frames of a
+  // library say no more than one, and a run of them must not spend MAX_FRAMES
+  // before the frame that says where in JBrowse the error came from, nor crowd
+  // out the kinds below it, which are the interesting ones.
+  let kinds = new Set<string>()
   for (const line of lines) {
     const cause = causeLine.exec(line)
     const frame = cause ? undefined : parseStackLine(line)
     if (cause) {
       frames = 0
-      unnamed = 0
+      kinds = new Set()
       kept.push(`${cause[1]}: ${describe(cause[2]!)}`)
     } else if (frame) {
-      const described = describeFrame(frame.uri, frame.line, frame.column)
-      // counted apart, so a run of scripts we cannot name cannot spend the
-      // budget before the frame that says where in JBrowse the error came from
-      if (unnamedFrames.has(described)) {
-        if (unnamed < MAX_UNNAMED_FRAMES) {
-          unnamed += 1
-          kept.push(described)
+      const { text, named } = describeFrame(frame.uri, frame.line, frame.column)
+      if (named) {
+        if (frames < MAX_FRAMES) {
+          frames += 1
+          kept.push(text)
         }
-      } else if (frames < MAX_FRAMES) {
-        frames += 1
-        kept.push(described)
+      } else if (!kinds.has(text)) {
+        kinds.add(text)
+        kept.push(text)
       }
     }
   }
@@ -263,6 +286,9 @@ export function recordCrash(source: CrashSource, error: unknown) {
  */
 export function holdCrashReports() {
   allowed = undefined
+  // Called before the next config's plugins load, so a url the last one ran
+  // cannot go on naming frames as a plugin's that this one never loaded
+  pluginScripts.clear()
 }
 
 export function allowCrashReports(enabled: boolean, version: string) {

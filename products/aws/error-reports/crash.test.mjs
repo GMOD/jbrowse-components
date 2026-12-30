@@ -63,22 +63,37 @@ test('a Desktop script is kept without the folder it is installed in', () => {
   )
 })
 
+// every line a stored stack holds has passed framePattern, since stackLines
+// dropped the rest before it was stored
 test('a signature ignores lower frames, not the top frame', () => {
   const at = stack => signature({ message: 'Error', stack })
-  assert.equal(at('a:1:2\nx'), at('a:1:2\ny'))
-  assert.notEqual(at('a:1:2'), at('a:1:3'))
+  const top = 'static/js/a.0123abcd.js:1:2'
+  assert.equal(at(`${top}\nother script`), at(`${top}\nlocal script`))
+  assert.notEqual(at(top), at('static/js/a.0123abcd.js:1:3'))
 })
 
 test('a signature is the topmost script the app could name', () => {
   const at = stack => signature({ message: 'Error', stack })
-  assert.equal(at('other script\na:1:2\nx'), at('local script\na:1:2\ny'))
-  // nothing named: the kinds of script, and how many, are all there is to go on
-  assert.notEqual(at('other script\nother script'), at('other script'))
+  const named = 'static/js/a.0123abcd.js:1:2'
+  assert.equal(at(`other script\n${named}\nx`), at(`local script\n${named}\ny`))
+  // nothing named: the kinds of script are all there is to go on
   assert.notEqual(at('other script'), at('local script'))
+  assert.notEqual(at('app script'), at('local script'))
+})
+
+// A wrapper's own machinery sits above the cause it threw, so reading a cause
+// label as the top of the stack collapsed every crash wrapped alike into one row
+test('a cause label is not the place a crash happened', () => {
+  const at = stack => signature({ message: 'Error', stack })
+  const wrapped = where =>
+    `other script\nCaused by: TypeError\nstatic/js/a.0123abcd.js:1:${where}`
+  assert.notEqual(at(wrapped(2)), at(wrapped(9)))
+  assert.notEqual(at(wrapped(2)), at('other script\nCaused by: TypeError'))
 })
 
 test('a script the app could not name is kept, and its kind with it', () => {
-  const stack = 'plugin script:1:2\nblob script\nlocal script\nother script'
+  const stack =
+    'plugin script:1:2\napp script\nblob script\nlocal script\nother script'
   assert.equal(parseCrash(JSON.stringify({ ...crash, stack })).stack, stack)
   for (const line of [
     'plugin script',
