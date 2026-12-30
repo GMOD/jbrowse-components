@@ -100,3 +100,21 @@ granularity there and its rows come from a listing, so the clipping fault the
 mark display had does not obviously apply — but it is the same gate shape, and a
 refused or failed region leaves it shut with no notice, which is what `svgReady`
 now answers for the mark display.
+
+## A held payload is read by the indices of the plot that replaced it
+
+`region.layers[i]` is mark `i` of the plot that was current when the region was
+fetched, and every main-thread reader indexes it with the plot that is current
+now: `statsInView`'s `folded` set, `skippedFeatures` (`model.ts:867`),
+`sparseRows`' `regionGaps`, the key's `showsMark`. Replace or reorder the marks
+and, until each on-screen region's refetch lands under the scrim, old layer 0 is
+folded as new mark 0 — wrong values in a domain for the length of one fetch.
+ADR-006 chooses to keep drawing stale data, so this is within what it accepts,
+but the indexing is not something it states.
+
+`MarkRegionData` carries its own `request`, whose `layers` are one per mark it
+was fetched for, so a reader can tell a payload from another plot; `sectionsOn`
+already guards the facet field that way. One shared "this payload answers for
+this plot" test would cover every reader at once. Found 2026-12-30 by the row
+list going empty when `applyDefaultPlot` wrote an empty `marks` list, which is
+fixed at its own site.
