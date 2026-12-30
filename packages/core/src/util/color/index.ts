@@ -12,6 +12,7 @@ import {
 } from '../../ui/palette.ts'
 import * as convert from '../color-bits/convert.ts'
 import { cssColorToNormalizedRgb } from '../colorBits.ts'
+import { valueText } from '../groupKeys.ts'
 import { namedColorToHex } from './cssColorsLevel4.ts'
 
 /**
@@ -218,11 +219,19 @@ export function relight(
  * only true thing about a feature with no value for the attribute you asked to
  * color by.
  *
- * @param str - The string to generate a color from
+ * The value is read as `valueText` reads one, the way `categoricalColor` and
+ * every group key read theirs, so a number and a list hash rather than
+ * pretending to be text with no characters: `str.length` of a number is
+ * undefined, which ran the loop zero times and gave every number the unmixed
+ * seed's one color, and a list's `charCodeAt` threw. A string hashes exactly
+ * as it always did.
+ *
+ * @param value - The value to generate a color from
  * @returns A CSS hex color string
  */
-export function randomColor(str: string | undefined | null): string {
-  if (!str) {
+export function randomColor(value: unknown): string {
+  const str = valueText(value)
+  if (str === '') {
     return NO_CATEGORY_COLOR
   }
   // djb2 hash — much better distribution than a char-code sum (anagrams and

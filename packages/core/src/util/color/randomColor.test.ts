@@ -59,6 +59,25 @@ describe('randomColor', () => {
     }
   })
 
+  // `jexl:randomColor(feature.HP)` over a numeric tag: a number has no
+  // `length`, so the hash loop never ran and every number came out the one
+  // color the unmixed seed gives, while a one-element list — which is what
+  // `@gmod/vcf` hands over for every INFO field — threw on `charCodeAt`.
+  test('hashes a number and a list by their text, as a group key reads them', () => {
+    const [one, two, three] = [1, 2, 3].map(randomColor)
+    expect(new Set([one, two, three]).size).toBe(3)
+    expect(randomColor(1)).toBe(randomColor('1'))
+    expect(randomColor(['prfB'])).toBe(randomColor('prfB'))
+    expect(randomColor(['q10', 's50'])).toBe(randomColor('q10,s50'))
+  })
+
+  // `AF=.` parses to `[undefined]`, and an all-missing list is as value-less as
+  // an absent field
+  test('paints a list holding nothing the same grey an absent value gets', () => {
+    expect(randomColor([undefined])).toBe(randomColor(undefined))
+    expect(randomColor([])).toBe(randomColor(undefined))
+  })
+
   test('emits a parseable hex color', () => {
     for (const str of ['a', 'prfB', 'C694_RS00885', 'a longer string!']) {
       expect(randomColor(str)).toMatch(/^#[0-9a-f]{6}$/)
