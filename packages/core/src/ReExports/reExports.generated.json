@@ -3167,7 +3167,8 @@
       "package": "@jbrowse/core",
       "names": [
         "colord",
-        "hexToGLrgb"
+        "hexToGLrgb",
+        "maybeColord"
       ],
       "worker": "real"
     },
@@ -3282,7 +3283,8 @@
       "names": [
         "bedTriple",
         "isCssColor",
-        "parseCssColorOr"
+        "parseCssColorOr",
+        "tryParseCssColor"
       ],
       "worker": "real"
     },
@@ -4877,6 +4879,7 @@
     "@jbrowse/display-kit/coarseTierPhase": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "coarseTierDataSettled",
         "coarseTierDisplayPhase",
         "coarseTierSvgReady"
       ],
@@ -5202,6 +5205,7 @@
     "@jbrowse/display-kit/foundationSvgReady": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "foundationDataSettled",
         "foundationSvgReady"
       ],
       "worker": "real"
@@ -6222,14 +6226,13 @@
         "lineCenterMark",
         "lineMarkOf",
         "lineStepMark",
-        "linkApex",
         "linkApexes",
         "linkFeet",
         "linkInstance",
-        "linkLabelAnchor",
         "linkMark",
         "linkedRegion",
         "linksOnCanvas",
+        "linksReachingX",
         "makeAbgrFill",
         "nearestMarkHit",
         "paintColors",

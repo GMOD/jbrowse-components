@@ -25,7 +25,23 @@ export function autoBinStep(bpPerPx: number) {
   return (LADDER.find(m => m * decade >= target) ?? 10) * decade
 }
 
-/** A `bin` step's declared width in bp, with `auto` resolved at this zoom. */
-export function binStepWidth(step: number | string, bpPerPx: number) {
-  return step === AUTO_BIN ? autoBinStep(bpPerPx) : Number(step)
+/**
+ * The width an `auto` bin takes in the fetch's settings key, which states no
+ * width the zoom resolves (`FETCH_KEYS.md`): zero, which `binsOf` reads as no
+ * bin.
+ */
+export const AUTO_BIN_KEY_STEP = 0
+
+/**
+ * A `bin` step's declared width in bp, with `auto` resolved at this zoom, or
+ * stood at {@link AUTO_BIN_KEY_STEP} with no zoom given.
+ */
+export function binStepWidth(
+  step: number | string,
+  bpPerPx: number | undefined,
+) {
+  if (step !== AUTO_BIN) {
+    return Number(step)
+  }
+  return bpPerPx === undefined ? AUTO_BIN_KEY_STEP : autoBinStep(bpPerPx)
 }
