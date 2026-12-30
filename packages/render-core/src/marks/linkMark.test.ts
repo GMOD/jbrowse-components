@@ -340,6 +340,49 @@ test('a label on an arch keeps to its middle, held inside the stretch in view', 
   )
 })
 
+test('a far pair answers the leg the cursor is beside, not its mate off screen', () => {
+  // A 7000 px pair whose right foot stands at px 900 and whose left foot is
+  // off the canvas. Both legs are the same circle, so only the leg each point
+  // is held to tells them apart.
+  const far: LinkRegion[] = [
+    { anchorPx: 0, anchorBp: 0, signedPxPerBp: 1 },
+    { anchorPx: -7000, anchorBp: 0, signedPxPerBp: 1 },
+  ]
+  const rightFoot = channels([{ x: 900, x2: 900, region: 1 }])
+  // the same geometry mirrored: the left foot on the canvas, the right one off
+  const mirrored: LinkRegion[] = [
+    { anchorPx: 100, anchorBp: 0, signedPxPerBp: 1 },
+    { anchorPx: 7100, anchorBp: 0, signedPxPerBp: 1 },
+  ]
+  const leftFoot = channels([{ x: 0, x2: 0, region: 1 }])
+  // the cursor's px in from the foot, over a near-miss band no wider than the
+  // 8 px the display searches
+  const near = (
+    c: LinkChannels,
+    regions: LinkRegion[],
+    dx: number,
+    dy: number,
+  ) =>
+    linkMark.hitNearest!(
+      c,
+      block,
+      frame,
+      { ...params, regions },
+      (regions === far ? 900 : 100) + dx,
+      100 + dy,
+      [0],
+      64,
+    )?.distSq
+  for (const [dx, dy, distSq] of [
+    [0, 2, 1],
+    [-2, 2, 3.34],
+    [0, 4, 9],
+  ]) {
+    expect(near(rightFoot, far, dx!, dy!)).toBeCloseTo(distSq!, 2)
+    expect(near(leftFoot, mirrored, -dx!, dy!)).toBeCloseTo(distSq!, 2)
+  }
+})
+
 test('a far dome off the top of its scale is the circle its band clips to legs', () => {
   // a read pair's y is its own half-span, and a dome with no y rises as far
   // as its band lets it: neither names an apex inside the band

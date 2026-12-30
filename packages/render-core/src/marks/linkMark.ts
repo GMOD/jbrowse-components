@@ -2,7 +2,6 @@ import { getDpr } from '../canvas2dUtils.ts'
 import { SCALE_TYPE_LOG } from '../scoreScale.ts'
 import { flooredStrokeWidthPx } from '../shaders/antialias.js.generated.ts'
 import {
-  distToWideCirclePx,
   farDomeParam,
   legSweepAngle,
 } from '../shaders/curveDistance.js.generated.ts'
@@ -925,6 +924,10 @@ function curveBox(g: LinkFrame): InkRect | undefined {
   const left = Math.min(g.xPx, g.x2Px)
   const right = Math.max(g.xPx, g.x2Px)
   const rise = g.kind === KIND_CIRCLE ? g.legHeight : g.ry
+  // Feet on one px paint nothing, both radii being 0 and the traced arc having
+  // no length, yet this box is a stroke wide and tall and the hit inside it
+  // answers distance 0. A floor on the span would change how every sub-pixel
+  // mark inks, which wants before-and-after captures, so box and hit stay.
   return riseBox(g, left - half, right - left + g.strokePx, rise, half)
 }
 
@@ -971,25 +974,29 @@ function nearestRising(g: LinkFrame, px: number, py: number): CurvePoint {
       [right, 1],
       [left, -1],
     ] as const) {
-      const dist = distToWideCirclePx((px - footX) * legDir, py - baseY, g.rx)
+      // The nearest point of the whole circle, then held to the leg the
+      // painter drew: from the foot up to the band's reach. Both legs are the
+      // one circle -- `footX - legDir * g.rx` is the pair's middle either way,
+      // and `g.rx` is its half-width -- so the circle is the same distance
+      // from a cursor whichever leg names it, and only the held point tells
+      // the legs apart. Hold first, then compare.
+      const cx = footX - legDir * g.rx
+      const vx = px - cx
+      const vy = py - baseY
+      const len = Math.hypot(vx, vy) || 1
+      let x = cx + (vx / len) * g.rx
+      let y = baseY + (vy / len) * g.rx
+      if (y >= baseY) {
+        x = footX
+        y = baseY
+      } else if (y < baseY - g.legHeight) {
+        const sh = Math.sin(g.legSweep / 2)
+        x = footX + legDir * (-2 * g.rx * sh * sh)
+        y = baseY - g.legHeight
+      }
+      const dist = Math.hypot(px - x, py - y)
       if (!best || dist < best.dist) {
-        // The nearest point of the whole circle, then held to the leg the
-        // painter drew: from the foot up to the band's reach.
-        const cx = footX - legDir * g.rx
-        const vx = px - cx
-        const vy = py - baseY
-        const len = Math.hypot(vx, vy) || 1
-        let x = cx + (vx / len) * g.rx
-        let y = baseY + (vy / len) * g.rx
-        if (y >= baseY) {
-          x = footX
-          y = baseY
-        } else if (y < baseY - g.legHeight) {
-          const sh = Math.sin(g.legSweep / 2)
-          x = footX + legDir * (-2 * g.rx * sh * sh)
-          y = baseY - g.legHeight
-        }
-        best = { x, y, dist: Math.hypot(px - x, py - y) }
+        best = { x, y, dist }
       }
     }
     return best!
