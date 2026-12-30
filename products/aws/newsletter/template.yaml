@@ -22,7 +22,7 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: nodejs22.x
+    Runtime: nodejs24.x
     Timeout: 30
     Environment:
       Variables:
@@ -78,7 +78,7 @@ Resources:
       BuildMethod: esbuild
       BuildProperties:
         Minify: false
-        Target: node22
+        Target: node24
         External: []
         EntryPoints:
           - src/subscribe.ts
@@ -106,7 +106,7 @@ Resources:
       BuildMethod: esbuild
       BuildProperties:
         Minify: false
-        Target: node22
+        Target: node24
         External: []
         EntryPoints:
           - src/confirm.ts
@@ -130,7 +130,7 @@ Resources:
       BuildMethod: esbuild
       BuildProperties:
         Minify: false
-        Target: node22
+        Target: node24
         External: []
         EntryPoints:
           - src/unsubscribe.ts
@@ -154,7 +154,7 @@ Resources:
       BuildMethod: esbuild
       BuildProperties:
         Minify: false
-        Target: node22
+        Target: node24
         External: []
         EntryPoints:
           - src/send.ts
