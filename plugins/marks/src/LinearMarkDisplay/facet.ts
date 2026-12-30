@@ -47,7 +47,9 @@ export function sectionsOn(region: MarkRegionData, field: string) {
  * some layer `drawn` at this zoom over one of `spans`, bp on the region's
  * sequence: the rows on screen, where the fetch reaches past it on each side.
  * The worker packs every layer, a mark outside its zoom range included, as
- * `drawnSectionRows` says, so a mark that is not drawing names no row.
+ * `drawnSectionRows` says, so a mark that is not drawing names no row. A layer
+ * `drawn` has no entry for belongs to a plot the display has since replaced,
+ * and counts until its region is fetched again.
  */
 export function sectionsInWindow(
   region: MarkRegionData,
@@ -59,7 +61,7 @@ export function sectionsInWindow(
   const out: number[] = []
   const covers = (row: number) =>
     region.layers.some((layer, i) => {
-      if (!drawn[i] || layer.count === 0) {
+      if (drawn[i] === false || layer.count === 0) {
         return false
       }
       const index = rowSpanIndexOf(layer)

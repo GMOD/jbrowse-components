@@ -348,4 +348,7 @@ test('a value only a mark outside its zoom range carries names no row', () => {
     ).map(section => section.key)
   expect(found([true, true])).toEqual(['a', 'b'])
   expect(found([false, true])).toEqual(['a'])
+  // the marks were replaced, so the held payload has layers this list is
+  // shorter than: its rows stand until the region is fetched again
+  expect(found([])).toEqual(['a', 'b'])
 })
