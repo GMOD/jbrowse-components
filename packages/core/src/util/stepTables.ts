@@ -13,7 +13,7 @@ import {
   valueAt,
 } from './featureTable.ts'
 import { fieldReader, plainFieldName } from './fieldReader.ts'
-import { isMissing } from './groupKeys.ts'
+import { isMissing, valueText } from './groupKeys.ts'
 import { isJexl } from './jexlStrings.ts'
 import { numericValue } from './numericValue.ts'
 
@@ -210,23 +210,46 @@ export function stepDistinctReader(
     const key = groupKey(read(i))
     let id = ids.get(key)
     if (id === undefined) {
-      id = isMissing(key) || Number.isNaN(key) ? Number.NaN : ids.size
+      id = key === undefined || Number.isNaN(key) ? Number.NaN : ids.size
       ids.set(key, id)
     }
     return id
   }
 }
 
-// A list holding one value is that value, as a VCF's ALT and INFO fields
-// arrive, and a longer one is its text: a Map keys a list by identity, which
-// made every row a group of its own. A missing value is one group, whether
-// the field is absent or holds a VCF's `.`.
+/**
+ * The value a group hands on for a field it grouped by: a missing value is
+ * `undefined`, by `isMissing`, so a field that is absent, empty or a VCF's
+ * `.` reads alike however it arrives, and a list holding one value is that
+ * value, as a VCF's ALT and INFO fields arrive. A list of several stands as
+ * the row holds it, so a `oneOf` behind an aggregate still tests its members.
+ */
+export function groupValue(value: unknown): unknown {
+  return isMissing(value)
+    ? undefined
+    : Array.isArray(value) && value.length === 1
+      ? value[0]
+      : value
+}
+
+/**
+ * The key a value groups under: its `groupValue`, a list of several as
+ * `valueText` — a Map keys a list by identity, which made every row a group
+ * of its own, and that text is the one the facet and the color key name it
+ * by. `1` and `'1'` stay apart, as the config docs state.
+ */
 export function groupKey(value: unknown): unknown {
-  return Array.isArray(value)
-    ? value.length === 1
-      ? (value[0] ?? undefined)
-      : value.join(',')
-    : (value ?? undefined)
+  // the two common types first, as `isMissing` reads them: a number and
+  // non-blank text are their own key, and a row costs the rule below only
+  // where its value is a list or missing
+  if (
+    typeof value === 'number' ||
+    (typeof value === 'string' && value !== '')
+  ) {
+    return value
+  }
+  const held = groupValue(value)
+  return Array.isArray(held) ? valueText(held) : held
 }
 
 export function binSize({ step }: BinStep) {
@@ -604,14 +627,13 @@ export function sortByStart(rows: Uint32Array, starts: Float64Array) {
 }
 
 // Each row's group, numbered in the order groups are first met, a section
-// being the outermost level: the groups keyed by their raw values, one Map
-// level per groupby field, where a string key built per row was the
-// aggregate's whole cost.
+// being the outermost level: the groups keyed by `groupKey`, one Map level per
+// groupby field, where a string key built per row was the aggregate's whole
+// cost.
 export function groupRows(
   n: number,
   bounds: Bounds,
   reads: readonly ((i: number) => unknown)[],
-  normalize: boolean,
 ) {
   type Trie = Map<unknown, Trie | number>
   const groupOf = new Uint32Array(n)
@@ -635,8 +657,7 @@ export function groupRows(
       } else {
         let node = root
         for (let l = 0; l < last; l++) {
-          const raw = reads[l]!(i)
-          const v = normalize && typeof raw !== 'object' ? raw : groupKey(raw)
+          const v = groupKey(reads[l]!(i))
           let next = node.get(v) as Trie | undefined
           if (!next) {
             next = new Map()
@@ -644,8 +665,7 @@ export function groupRows(
           }
           node = next
         }
-        const raw = reads[last]!(i)
-        const v = normalize && typeof raw !== 'object' ? raw : groupKey(raw)
+        const v = groupKey(reads[last]!(i))
         let at = node.get(v) as number | undefined
         if (at === undefined) {
           at = firstRow.length

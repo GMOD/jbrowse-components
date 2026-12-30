@@ -44,8 +44,8 @@ import {
   OpSums,
   binSize,
   boundsThrough,
-  groupKey,
   groupRows,
+  groupValue,
   intervalsOf,
   isWeighted,
   madeGroups,
@@ -924,14 +924,8 @@ function binIntervals(
 function aggregate({ table, bounds }: Staged, step: AggregateStep): Staged {
   const { groupby = [], ops } = step
   const n = table.length
-  const names = groupby.map(plainFieldName)
-  const keyed = names.includes(undefined)
-  const reads = groupby.map((field, g) =>
-    keyed
-      ? stepReader(table, field, 'an aggregate')
-      : readerOf(table.column(names[g]!)),
-  )
-  const { groupOf, firstRow, sectionOf } = groupRows(n, bounds, reads, !keyed)
+  const reads = groupby.map(field => stepReader(table, field, 'an aggregate'))
+  const { groupOf, firstRow, sectionOf } = groupRows(n, bounds, reads)
   const groups = firstRow.length
 
   const readStart = readerOf(table.column('start'))
@@ -948,7 +942,7 @@ function aggregate({ table, bounds }: Staged, step: AggregateStep): Staged {
     groups,
     keys: groupby.map((field, f): [string, unknown[]] => {
       const read = reads[f]!
-      return [field, firstRow.map(i => groupKey(read(i)))]
+      return [field, firstRow.map(i => groupValue(read(i)))]
     }),
     ops: ops.map(agg => aggregateColumn(table, agg, groupOf, groups)),
     step,

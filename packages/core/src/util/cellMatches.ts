@@ -24,7 +24,7 @@ import {
   BIN_OVERLAP_FIELD,
   DEFAULT_BIN_AS,
   OpSums,
-  groupKey,
+  groupValue,
   madeGroups,
 } from './stepTables.ts'
 
@@ -344,7 +344,7 @@ export function binnedCellMatches(
     groups,
     keys: (agg.groupby ?? []).map((field): [string, unknown[]] => [
       field,
-      Array.from(field === 'start' ? start : end, groupKey),
+      Array.from(field === 'start' ? start : end, groupValue),
     ]),
     ops,
     step: agg,

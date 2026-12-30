@@ -1,8 +1,7 @@
 // The `window` step, Vega-Lite's window transform over a group's rows in
 // start order. Imported by relative path only.
 import { aggregateFieldName } from './aggregateFieldName.ts'
-import { numberReaderOf, readerOf, withColumns } from './featureTable.ts'
-import { plainFieldName } from './fieldReader.ts'
+import { numberReaderOf, withColumns } from './featureTable.ts'
 import {
   groupRows,
   groupedStartOrder,
@@ -207,14 +206,8 @@ export function windowStep(
   step: WindowStep,
 ): Staged {
   const { groupby = [], ops, frame = DEFAULT_WINDOW_FRAME } = step
-  const names = groupby.map(plainFieldName)
-  const keyed = names.includes(undefined)
-  const reads = groupby.map((field, g) =>
-    keyed
-      ? stepReader(table, field, 'a window')
-      : readerOf(table.column(names[g]!)),
-  )
-  const { groupOf, firstRow } = groupRows(table.length, bounds, reads, !keyed)
+  const reads = groupby.map(field => stepReader(table, field, 'a window'))
+  const { groupOf, firstRow } = groupRows(table.length, bounds, reads)
   const { order, groupStart } = windowOrder(table, groupOf, firstRow.length)
   const written = new Map<string, Column>(
     ops.map(agg => [

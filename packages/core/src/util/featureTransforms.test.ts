@@ -1074,6 +1074,53 @@ test('a VCF missing value and an absent field are one group', () => {
   ])
 })
 
+// Every shape `isMissing` calls missing is one group, which is the facet's
+// reading of the same values. A list whose members are blank text is not one
+// of them: it keys by its text, `,`, as the facet keys it too.
+test('a multi-valued VCF `.`, blank text and an absent field are one group', () => {
+  const grouped = (features: Feature[]) =>
+    rows(
+      runTransforms(features, [
+        { type: 'aggregate', groupby: ['AF'], ops: [{ op: 'count' }] },
+      ]),
+      'AF',
+      'count',
+    )
+  expect(
+    grouped([
+      feature(100, 101, { AF: [undefined, undefined] }),
+      feature(200, 201, {}),
+      feature(300, 301, { AF: [undefined] }),
+      feature(400, 401, { AF: '' }),
+    ]),
+  ).toEqual([[undefined, 4]])
+  expect(grouped([feature(100, 101, { AF: ['', ''] })])).toEqual([
+    [['', ''], 1],
+  ])
+})
+
+// The group's value was its members joined, so the one test a filter ahead of
+// the aggregate passes it failed behind it.
+test('a group hands on the list it grouped by, so a later oneOf tests its members', () => {
+  const records = [
+    feature(0, 10, { FILTER: ['q10', 's50'] }),
+    feature(20, 30, { FILTER: ['q10', 's50'] }),
+  ]
+  const kept = (steps: TransformStep[]) =>
+    runTransforms(records, steps, jexl).length
+  const filter: TransformStep = {
+    type: 'filter',
+    predicates: [{ field: 'FILTER', oneOf: ['s50'] }],
+  }
+  const group: TransformStep = {
+    type: 'aggregate',
+    groupby: ['FILTER'],
+    ops: [{ op: 'count' }],
+  }
+  expect(kept([group, filter])).toBe(1)
+  expect(kept([filter, group])).toBe(1)
+})
+
 test('a plain groupby keys by the element where the first feature holds a plain string', () => {
   const out = runTransforms(
     [

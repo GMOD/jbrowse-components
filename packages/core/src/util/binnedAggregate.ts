@@ -8,7 +8,7 @@ import {
   DEFAULT_BIN_AS,
   OpSums,
   binSize,
-  groupKey,
+  groupValue,
   intervalsOf,
   isWeighted,
   madeGroups,
@@ -195,7 +195,7 @@ export function binnedAggregate(
     groups,
     keys: (agg.groupby ?? []).map((field): [string, unknown[]] => [
       field,
-      each(field).map(groupKey),
+      each(field).map(groupValue),
     ]),
     ops,
     step: agg,
