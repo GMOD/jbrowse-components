@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-the-mark-grammar
-description: "Value-reading faults in mark transforms and jexl colors: a dotted filter hides every row after flatten or mate, a missing field fails the layer under alpha, randomColor paints numbers alike, mate and aggregate grouping rules."
+description: "What the 2026-12-30 pass over this shelf left: a jexl member access on a made row's flat field, a reciprocal mate call that still collapses, a step field two readers disagree about, a NaN that is present to one filter spelling and missing to the other, and smaller marks and payload items."
 ---
 
 # Small fixes in the mark grammar
@@ -8,74 +8,66 @@ description: "Value-reading faults in mark transforms and jexl colors: a dotted 
 Most of these come from the rules for reading a value (dotted path, missing,
 number or text) being restated in places that disagree.
 
-## A dotted filter hides every row after `flatten` or `mate`
-
-A mark `filter` on `INFO.AF>=0.1` after `flatten` of `samples`, or on
-`mate.refName=ctgB` after `mate`, draws nothing, while the same filter as
-`jexl:` works. Reproduced with a test through the display config and worker
-path. In `predicateLane` (`featureTransforms.ts`), read a dotted or `jexl:`
-field with `fieldReader(field, jexl)` over `table.row(i)` and drop the two
-special branches.
-
-## One feature missing a field fails the layer under `alpha`
-
-A color of `jexl:alpha(feature.c, 0.5)`, `hsl` or `colorString` over data where
-one feature lacks `c` throws `Cannot read properties of undefined (reading
-'trim')`, and the region's request fails; an unparsable name such as `'nope'`
-paints black instead of the invalid-color magenta. Both reproduced with a test;
-that nothing catches the throw is from reading. Have the three helpers in
-`packages/core/src/util/jexl.ts` return `undefined` when the input is not a
-string or fails `isCssColor`, leaving `colord`'s tested black fallback alone.
-
-## `randomColor` paints every number the same
-
-`jexl:randomColor(feature.HP)` gives HP 1, 2 and 3 one color, and a one-element
-list throws. Reproduced with a test: a number has no `length`, so the hash loop
-in `randomColor` (`util/color/index.ts`) never runs. Hash `valueText(value)` as
-`categoricalColor` does, which keeps the colors of string inputs.
-
-## `mate` drops a different event that shares both spans
-
-Two BEDPE records on one span, from samples s1 (score 3) and s2 (score 90),
-leave only s1, so a later `score >= 50` filter draws nothing; read pairs with
-the same two starts collapse the same way. The behavior was reproduced with a
-test; that it is worth changing is a judgment. In `mates`
-(`featureTransforms.ts`), drop a record only when the reversed pair was already
-admitted, keep today's rule when both ends are the same, and update the
-`MateStep` doc sentence.
-
-## `aggregate` and `distinct` count missing values their own way
-
-With `AF=.,.`, which parses to `[undefined, undefined]`, grouping by `AF` makes
-a group named `,` apart from the missing group, and `''` and an absent field are
-two groups, where the facet and color key see one. Reproduced with a test. In
-`groupKey` (`stepTables.ts`), return `undefined` when `isMissing(value)`, use
-`valueText` for longer lists, route `''` through it in `groupRows`, and keep `1`
-and `'1'` apart as the config docs state.
+## A jexl `feature.tags.HP` reads nothing off a made row
 
 Behind a `coverage` under `facet: 'tags.HP'`, a jexl `feature.tags.HP` reads
-nothing, where `get(feature,'tags.HP')`, a predicate and a `groupby` read the
-section's value: the made row holds the dotted name and no `tags`.
+nothing, where `get(feature,'tags.HP')`, a predicate and a `groupby` all read the
+section's value: the made row honestly holds one flat field called `tags.HP` and
+no `tags` object, so jexl's own member access finds nothing to walk. Reproduced
+again 2026-12-30 and declined that day: the two fixes are synthesizing a nested
+record the row never had, or teaching `fieldReader` to read a bare
+`feature.a.b` expression as a dotted path, which changes an `#api` reader for
+every channel in every plugin to reach a spelling that already has two working
+forms. Nothing in the 2026-12-30 fixes has to be undone if it is taken later —
+it hangs off `tableReader` and `buildJexlContext`.
 
-An `aggregate` also joins a list it groups by into text, so with
-`groupby: ['FILTER']` a later `oneOf: ['s50']` finds nothing on a record holding
-`['q10', 's50']`, where the same filter ahead of it matches.
+## A second event on one pair of loci, stated the other way round, still drops
 
-## Unused color code beside a second packed layout
+`mates` now keeps two records that state one pair of spans the same way round
+(2026-12-30), which was the reported fault. Two that state it from opposite
+ends still collapse, because the rule drops a record whose reversed pair was
+already admitted and nothing in the key tells a reciprocal call from the far
+half of one junction. A merged VCF writing one call from each side loses one.
+Separating them needs something the key cannot see — a record identity, a
+sample, an `svType` — and guessing wrong brings back the doubled junction the
+dedup exists for, so this wants a decision rather than a patch.
 
-`colorClasses.ts` in the features plugin calls `formatHEX(parseCssColor(css))`,
-which `cssColorToHex` already does, and pairing that layout with the `abgr`
-helpers swaps red and blue with no error. From reading. Switch the call, and
-delete the functions in `util/color-bits/` that have no caller; the folder is
-not a published subpath.
+Left as it now is, deliberately: two ALTs of one record resolving to one pair of
+loci usually differ in orientation (`A[ctgB:100[` against `A]ctgB:100]`), which
+are different junctions the old key dropped one of silently. Two byte-identical
+ALTs now draw twice; that input is malformed, and the narrow rule — keep the old
+collapse among one record's alleles while separating records, one extra
+per-record key — waits for a file that shows the duplicate.
 
-## Ruled out
+## A step field spelled `jexl:` is called broken and runs anyway
 
-- Empty tables through every step return 0 rows, and one-value or empty ramp
-  domains give finite colors.
-- `pileup` scanning every row costs 247 ms for 50,000 rows at depth 5,000.
-- A missing `size` value drawing the thinnest link stroke is deliberate.
-- A branded color type is already declined in `colorBits.ts`.
+`markProblems.ts:787` (and the validator's generated copy) reports
+`step-field-expression` for any `isJexl(ref)`, while `stepReader` resolves
+`jexl:feature.X` to the plain name `X` and the worker runs it. So
+`groupby: ['jexl:feature.X']` draws a notice in the track's corner and works.
+One of the two is wrong: either the notice narrows to the refs
+`plainFieldName` cannot resolve, or the reader refuses the spelling the notice
+already refuses.
+
+## A number column's NaN is present to one reader and missing to the other
+
+`numberTest` (`fieldPredicate.ts:271`) computes `const missing = v !== v`, so a
+NaN in a typed lane always tests as missing, while `missingOf` holds that a
+number is never missing, so the same value read through `get` tests as present.
+For every column that sets `nanIsAbsent` the two agree; a column holding a
+genuine NaN without the flag (`bigWigFeatureTable.ts` sets it false) is where
+they part, and `valid` and `noneOf` verdicts flip between the spellings of one
+filter. Honoring the flag in the lane means a new field on `PredicateLane` plus
+a branch in the compiler that every plain-name numeric filter in alignments and
+variants runs through. Found 2026-12-30 while reading the lane the
+dotted-filter fix moved one spelling onto.
+
+## Two colour sentinels one line apart
+
+`markEncoding.ts` names them `FALLBACK_COLOR` (grey, what a callback answering
+no string paints) and `INVALID_COLOR_ABGR` (magenta, what a mark with no known
+scale paints), one line apart in one module, so the next reader picks the wrong
+one by sight.
 
 ## A link whose two feet land on one px answers a hover over blank canvas
 
@@ -118,3 +110,11 @@ already guards the facet field that way. One shared "this payload answers for
 this plot" test would cover every reader at once. Found 2026-12-30 by the row
 list going empty when `applyDefaultPlot` wrote an empty `marks` list, which is
 fixed at its own site.
+
+## Ruled out
+
+- Empty tables through every step return 0 rows, and one-value or empty ramp
+  domains give finite colors.
+- `pileup` scanning every row costs 247 ms for 50,000 rows at depth 5,000.
+- A missing `size` value drawing the thinnest link stroke is deliberate.
+- A branded color type is already declined in `colorBits.ts`.
