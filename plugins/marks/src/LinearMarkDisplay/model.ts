@@ -1084,13 +1084,22 @@ export function stateModelFactory(
       /**
        * #getter
        * Two or more clusterable rows once the row listing settles, and a
-       * mark to compare them on. Values also wait for the scale the matrix
+       * mark to compare them on. Where the adapter lists no source — it
+       * lists none, or its listing names no field, as a samples table —
+       * every row is one a loaded region named, so the run waits for the
+       * regions too: the matrix is built over all of them
+       * (`clusterRunRegions`), and a run on a row list one region short
+       * sorts that region's rows alone and leaves a tree too small for
+       * `computeClusterHierarchy` to draw, with the flag cleared and no
+       * second run coming. Values also wait for the scale the matrix
        * places them through.
        */
       get autoClusterReady(): boolean {
         const compare = this.rowCompare
         return (
           self.rowListingSettled &&
+          (self.adapterSources !== undefined ||
+            self.viewportWithinLoadedData) &&
           self.shownRows.length > 1 &&
           compare !== undefined &&
           (compare.by !== 'y' ||

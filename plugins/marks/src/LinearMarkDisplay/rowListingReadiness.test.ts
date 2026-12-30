@@ -115,3 +115,40 @@ test('a display drawing no rows from a listing never waits on one', () => {
   const display = displayListing(new Promise(() => {}), {})
   expect(display.svgReady).toBe(true)
 })
+
+// With no source listed every row is one a loaded region named, and the run
+// reads every region, so a run on the first region's rows alone would sort two
+// of the four and leave `computeClusterHierarchy` a tree too small to draw.
+test('a declared run on the rows the features name waits for every region on screen', async () => {
+  const OTHER = { ...REGION, refName: 'ctgB' }
+  const env = createTestEnvironment({ marks: BARS, rows: 'source' }, [
+    REGION,
+    OTHER,
+  ])
+  env.mockRpcCall.mockImplementation((_sessionId: string, method: string) =>
+    method === 'MarkGetRowSources'
+      ? Promise.resolve(undefined)
+      : new Promise(() => {}),
+  )
+  const { display } = env.createDisplay()
+  display.setRpcData(0, workerResult(display, TWO_SOURCES), REGION)
+  await waitFor(() => {
+    expect(display.rowListingSettled).toBe(true)
+  })
+  expect(display.shownRows).toHaveLength(2)
+  expect(display.autoClusterReady).toBe(false)
+
+  display.setRpcData(
+    1,
+    workerResult(
+      display,
+      features([
+        { source: 'kid', start: 0, end: 400, score: 3 },
+        { source: 'gran', start: 500, end: 900, score: 9 },
+      ]),
+    ),
+    OTHER,
+  )
+  expect(display.shownRows).toHaveLength(4)
+  expect(display.autoClusterReady).toBe(true)
+})
