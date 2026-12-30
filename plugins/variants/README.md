@@ -183,8 +183,8 @@ missing, `allele` its 1-based index and named `<key>.<allele>` where it has
 several, scored 0 to 2 as twice that allele's share of the called alleles
 (`readAltDosages`). A record with no ALT but `*` keeps one column, 0 or NaN.
 With a row per haplotype, one column, `allele` 0, 1 where the haplotype carries
-any ALT. `values` holds them row-major, NaN for a no-call, an unphased call's
-haplotype, and a sample the record's file does not list.
+any ALT but `*`, which is NaN. `values` holds them row-major, NaN for a no-call,
+an unphased call's haplotype, and a sample the record's file does not list.
 
 ```ts
 import { variantGenotypeMatrix } from '@jbrowse/plugin-variants/tables'

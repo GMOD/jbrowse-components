@@ -1,12 +1,15 @@
 ---
 name: a-legend-row-explains-itself-on-hover
-description: "A legend row could show one sentence of help on hover, first for the variant genotype key, where \"No call\" also covers a spanning deletion and \"Most common alt allele\" differs per site. Waits on a user who is confused; a question mark icon was considered and not preferred. Also holds two parked changes to that key."
+description: "A legend row could show one sentence of help on hover, first for the variant genotype key. Waits on a user who is confused. Also holds two parked changes to that key."
 ---
 
 # A legend row explains itself on hover
 
 Colin raised a question mark icon in the variant display's key, to say why it
-reads as it does, and doubted it was worth making (2026-12-30). **Waits on a user
+reads as it does, and doubted it was worth making (2026-12-30); the icon was
+considered and not preferred. The rows that need saying are "No call", which
+also covers a spanning deletion, and "Most common alt allele", which is a
+different allele at every site. **Waits on a user
 asking what a row means**: only we have been confused by it, and
 `multivariant_track.md` explains the rows. Not for v5.
 
