@@ -1,4 +1,4 @@
-import { cast, clampByte, get, set } from './bit.ts'
+import { clampByte, get, set } from './bit.ts'
 
 export type Color = number
 
@@ -20,33 +20,6 @@ export function newColor(r: number, g: number, b: number, a: number) {
   )
 }
 
-/**
- * Creates a new color from a number in the canonical `0xRRGGBBAA` layout —
- * alpha in the LOW byte, which is what `newColor` composes and what
- * `getRed`/`getAlpha` read.
- *
- * A 24-bit CSS hex is therefore not one of these, and this used to say it was:
- * `from(0x599eff)` is `0x00599eff`, so it reads R=0x00, G=0x59, B=0x9e and
- * A=0xff — every intended channel one byte down, with the blue arriving as the
- * alpha. Spell the alpha (`from(0x599effff)`), or use `newColor(r, g, b, a)`.
- */
-export function from(color: number) {
-  return newColor(
-    get(color, OFFSET_R),
-    get(color, OFFSET_G),
-    get(color, OFFSET_B),
-    get(color, OFFSET_A),
-  )
-}
-
-/**
- * Turns the color into its equivalent number representation.
- * This is essentially a cast from int32 to uint32.
- */
-export function toNumber(color: Color) {
-  return cast(color)
-}
-
 // These read the canonical 0xRRGGBBAA layout (R in the HIGH byte). Their
 // mirror image is `abgrRed`/`abgrGreen`/`abgrBlue`/`abgrAlpha` in
 // ../colorBits.ts, which reads the ABGR u32 the GPU path packs (R in the LOW
@@ -66,15 +39,6 @@ export function getBlue(c: Color) {
 }
 export function getAlpha(c: Color) {
   return get(c, OFFSET_A)
-}
-export function setRed(c: Color, value: number) {
-  return set(c, OFFSET_R, value)
-}
-export function setGreen(c: Color, value: number) {
-  return set(c, OFFSET_G, value)
-}
-export function setBlue(c: Color, value: number) {
-  return set(c, OFFSET_B, value)
 }
 export function setAlpha(c: Color, value: number) {
   return set(c, OFFSET_A, value)

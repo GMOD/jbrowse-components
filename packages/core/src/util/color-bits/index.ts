@@ -1,30 +1,5 @@
-export {
-  OFFSET_A,
-  OFFSET_B,
-  OFFSET_G,
-  OFFSET_R,
-  from,
-  getAlpha,
-  getBlue,
-  getGreen,
-  getRed,
-  newColor,
-  setAlpha,
-  setBlue,
-  setGreen,
-  setRed,
-  toNumber,
-} from './core.ts'
+export { getAlpha, getBlue, getGreen, getRed, newColor } from './core.ts'
 export type { Color } from './core.ts'
-export { parse, parseColor, parseHex } from './parse.ts'
-export {
-  format,
-  formatHEX,
-  formatHEXA,
-  formatHSLA,
-  formatRGBA,
-  toGLrgb,
-  toHSLA,
-  toRGBA,
-} from './format.ts'
+export { parse } from './parse.ts'
+export { formatHEX, formatHEXA, toGLrgb, toHSLA, toRGBA } from './format.ts'
 export { alpha, blend } from './functions.ts'

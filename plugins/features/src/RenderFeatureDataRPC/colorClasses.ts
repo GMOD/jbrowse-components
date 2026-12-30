@@ -1,9 +1,5 @@
 import { lighten } from '@jbrowse/core/ui/palette'
-import {
-  cssColorToABGR,
-  formatHEX,
-  parseCssColor,
-} from '@jbrowse/core/util/colorBits'
+import { cssColorToABGR, cssColorToHex } from '@jbrowse/core/util/colorBits'
 
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 
@@ -55,7 +51,7 @@ function isFieldTint(colorClass: number) {
  * and the main thread derives them for a themed or field-painted one.
  */
 export function codonTints(css: string): readonly [light: number, mid: number] {
-  const hex = formatHEX(parseCssColor(css))
+  const hex = cssColorToHex(css)
   return [cssColorToABGR(lighten(hex, 0.5)), cssColorToABGR(lighten(hex, 0.35))]
 }
 

@@ -14,9 +14,6 @@ const FORMAT_HEX = Array.from({ length: 256 }).map((_, byte) =>
 )
 
 /** Format to a #RRGGBBAA string */
-export const format = formatHEXA
-
-/** Format to a #RRGGBBAA string */
 export function formatHEXA(color: Color) {
   return `#${FORMAT_HEX[getRed(color)]}${FORMAT_HEX[getGreen(color)]}${
     FORMAT_HEX[getBlue(color)]
@@ -29,10 +26,6 @@ export function formatHEX(color: Color) {
   }${FORMAT_HEX[getBlue(color)]}`
 }
 
-export function formatRGBA(color: Color) {
-  return `rgba(${getRed(color)} ${getGreen(color)} ${getBlue(color)} / ${getAlpha(color) / 255})`
-}
-
 export function toRGBA(color: Color) {
   return {
     r: getRed(color),
@@ -40,15 +33,6 @@ export function toRGBA(color: Color) {
     b: getBlue(color),
     a: getAlpha(color),
   }
-}
-
-export function formatHSLA(color: Color) {
-  rgbToHSL(getRed(color), getGreen(color), getBlue(color))
-  const h = buffer[0]
-  const s = buffer[1]
-  const l = buffer[2]
-  const a = getAlpha(color) / 255
-  return `hsla(${h} ${s}% ${l}% / ${a})`
 }
 
 export function toHSLA(color: Color) {
