@@ -76,3 +76,27 @@ not a published subpath.
 - `pileup` scanning every row costs 247 ms for 50,000 rows at depth 5,000.
 - A missing `size` value drawing the thinnest link stroke is deliberate.
 - A branded color type is already declined in `colorBits.ts`.
+
+## A link whose two feet land on one px answers a hover over blank canvas
+
+`pairHalf` 0 makes both radii 0, and the Canvas2D ellipse, the SVG arc and the
+GPU hull all collapse, while `curveBox` still returns a box a stroke wide and
+`hitNearest` answers distance 0 inside it. A `line` floors at `LINK_LINE_MIN_PX`
+(2.5 px) and the curve shapes at nothing, so the same 1 bp event inks under
+`interpolate: linear` and vanishes under `dome`. Reproduced 2026-12-30: ink box
+`{left: 499, top: 99, 2x2}`, SVG `A0 0 0 0 1`, hits at (500,100), (500,99) and
+(501,100) all distance 0.
+
+Left alone deliberately: a floor on the span changes how every sub-pixel mark
+inks, which wants before-and-after captures rather than a quiet fix, and the
+phantom target is at least how a reader finds a 1 bp insertion today.
+
+## The wiggle display's clustering gate has no terminal escape
+
+`LinearWiggleDisplay`'s `autoClusterReady` (`model.ts:493`) leans on
+`matrixScaleSettled` with `d.sources.some(s => s.numFeatures > 0)` as its
+`holdsScores` and no uniform region wait. Per-source counts are the right
+granularity there and its rows come from a listing, so the clipping fault the
+mark display had does not obviously apply — but it is the same gate shape, and a
+refused or failed region leaves it shut with no notice, which is what `svgReady`
+now answers for the mark display.
