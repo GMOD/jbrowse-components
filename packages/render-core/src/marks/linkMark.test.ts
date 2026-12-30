@@ -712,7 +712,7 @@ test('the gate the painter walks behind answers for every link it draws', () => 
     pairs.map(([x, x2]) => ({ x: 100_000 + x!, x2: 100_000 + x2! })),
   )
   const answered = (by: (i: number) => boolean) =>
-    [...Array(c.count).keys()].filter(by)
+    [...new Array(c.count).keys()].filter(by)
   // the pair a px off the left edge inks it with half its stroke, the one 6 px
   // off inks nothing, and a far pair standing off the canvas on both legs
   // draws none of itself
