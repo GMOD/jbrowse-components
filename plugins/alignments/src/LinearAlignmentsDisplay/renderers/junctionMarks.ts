@@ -1,6 +1,6 @@
 import {
   defineMark,
-  linkLabelAnchor,
+  linkApexes,
   linkMark,
   withPassId,
 } from '@jbrowse/render-core/marks'
@@ -187,7 +187,7 @@ export const JUNCTION_SIDE_MARKS: Record<
 
 /**
  * The count labels of every section, each where its mark says a label stands
- * (`linkLabelAnchor`): the apex, or inside the stretch in view for a junction
+ * (`linkApexes`): the apex, or inside the stretch in view for a junction
  * the view sits inside. An arc too narrow on screen for its count
  * gets none, nor does one with nothing on the canvas. Counts that would
  * overprint are set apart, and kept off `keepouts` (`layOutJunctionCounts`).
@@ -211,16 +211,16 @@ export function junctionLabels(
         for (const [regionIdx, feed] of feeds) {
           const block = canvasWideBlock(regionIdx, state.canvasWidth)
           const hits = feed[lane].hits
+          const apexAt = linkApexes(
+            feed[lane].channels,
+            block,
+            bandState,
+            params,
+          )
           for (let i = 0; i < hits.length; i++) {
             const junction = hits[i]!
             const { key, count, kind } = junction
-            const apex = linkLabelAnchor(
-              feed[lane].channels,
-              block,
-              bandState,
-              params,
-              i,
-            )
+            const apex = apexAt(i)
             if (
               apex &&
               2 * apex.halfWidth >= junctionLabelSpanPx(count) &&

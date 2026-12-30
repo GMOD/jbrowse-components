@@ -19,9 +19,7 @@ export {
   traceStep,
 } from './lineMark.ts'
 export {
-  linkApex,
   linkApexes,
-  linkLabelAnchor,
   linkFeet,
   linkInstance,
   linkMark,

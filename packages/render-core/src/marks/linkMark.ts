@@ -479,7 +479,7 @@ function apexOf(g: LinkFrame): LinkApex | undefined {
   if (g.kind === KIND_NONE || g.kind === KIND_CIRCLE) {
     return undefined
   }
-  return {
+  const apex: LinkApex = {
     x: (g.xPx + g.x2Px) / 2,
     y: yAt(g, g.ry),
     rise: g.ry,
@@ -487,12 +487,34 @@ function apexOf(g: LinkFrame): LinkApex | undefined {
     strokePx: g.strokePx,
     inward: g.reverse ? -1 : 1,
   }
+  if (g.kind !== KIND_ELLIPSE || !linkIsArch(g.half, g.rx)) {
+    return apex
+  }
+  // An arch's geometric apex is the middle of a level stretch that runs as far
+  // as the pair is wide, so it is held inside the stretch the canvas shows.
+  const from = Math.max(apex.x - g.half, 0)
+  const to = Math.min(apex.x + g.half, g.screenW)
+  if (to <= from) {
+    return apex
+  }
+  const inset = Math.min(g.half - g.rx, (to - from) / 2, g.screenW / 4)
+  const x = Math.min(Math.max(apex.x, from + inset), to - inset)
+  const rise = riseAt(g, x)
+  return { ...apex, x, y: yAt(g, rise), rise }
 }
 
 /**
- * Each instance's apex under one frame, undefined where it draws none on the
- * band: no curve at all, or a far pair's circle, which the band clips to its
- * legs.
+ * Where each instance's curve peaks under one frame, the one anchor every
+ * surface labelling a link reads: the apex, held for an arch up to a quarter
+ * of the canvas inside the stretch the canvas shows, so a view inside the pair
+ * still carries the label rather than dropping it off the edge. The hold grows
+ * from 0 with the arch's level stretch, so a pan or a zoom slides the anchor,
+ * and `rise` is the curve's height where it lands. Undefined where the
+ * instance peaks nowhere on the band: no curve at all, or a far pair's circle,
+ * which the band clips to its legs.
+ *
+ * The frame is built once and the closure places per instance, so a text layer
+ * pays for it once a region and not once a label.
  */
 export function linkApexes(
   c: LinkChannels,
@@ -505,17 +527,6 @@ export function linkApexes(
     placeCurve(c, g, i)
     return apexOf(g)
   }
-}
-
-/** Instance `i`'s apex alone, as {@link linkApexes} answers it. */
-export function linkApex(
-  c: LinkChannels,
-  block: RenderBlock,
-  frame: MarkFrame,
-  params: LinkParams,
-  i: number,
-): LinkApex | undefined {
-  return linkApexes(c, block, frame, params)(i)
 }
 
 // How far a half-ellipse or an arch rises off its baseline at canvas `x`.
@@ -572,36 +583,6 @@ export function linksOnCanvas(
     placeLink(c, g, i)
     return inksCanvas(g, frame)
   }
-}
-
-/**
- * Where a label of instance `i` stands: its apex, held for an arch up to a
- * quarter of the canvas inside the stretch the canvas shows, so a view inside
- * the pair still carries the label. The hold grows from 0 with the arch's level
- * stretch, so a pan or a zoom slides it. `rise` is the curve's height there.
- */
-export function linkLabelAnchor(
-  c: LinkChannels,
-  block: RenderBlock,
-  frame: MarkFrame,
-  params: LinkParams,
-  i: number,
-): LinkApex | undefined {
-  const g = linkFrame(block, frame, params)
-  placeCurve(c, g, i)
-  const apex = apexOf(g)
-  if (!apex || g.kind !== KIND_ELLIPSE || !linkIsArch(g.half, g.rx)) {
-    return apex
-  }
-  const from = Math.max(apex.x - g.half, 0)
-  const to = Math.min(apex.x + g.half, g.screenW)
-  if (to <= from) {
-    return apex
-  }
-  const inset = Math.min(g.half - g.rx, (to - from) / 2, g.screenW / 4)
-  const x = Math.min(Math.max(apex.x, from + inset), to - inset)
-  const rise = riseAt(g, x)
-  return { ...apex, x, y: yAt(g, rise), rise }
 }
 
 function sizeLane(c: LinkChannels) {

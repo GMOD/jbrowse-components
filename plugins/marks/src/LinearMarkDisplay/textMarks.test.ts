@@ -499,6 +499,23 @@ describe('a count beside a link mark stands at the apex of the arc on its feet',
     ])
   })
 
+  test('a count over an arch wider than the view stands where the arch is in view', () => {
+    // feet at 200 and 2200: the pair's middle is 200 px past the canvas, so
+    // its geometric apex has nowhere to print
+    const spans: [number, number][] = [[200, 2200]]
+    const valued = { ...linkEntry, valued: true }
+    const arch = linkLayer(spans, { y: Float32Array.from([50]) })
+    const [label] = place(
+      [valued, countEntry],
+      [arch, textLayer(spans, ['9'])],
+      linkState,
+    )
+    expect(label!.x).toBeCloseTo(800, 4)
+    // 48.4 px of the apex's 50 are up at that x, and the count sits just
+    // inside the curve there
+    expect(glyphTop(label!)).toBeCloseTo(100 - 48.41 + STROKE / 2 + 2, 1)
+  })
+
   test('a count no arc draws on keeps the middle of its band, and one with its own y keeps its value', () => {
     const labels = place(
       [linkEntry, countEntry, entry('text')],

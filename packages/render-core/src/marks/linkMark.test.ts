@@ -14,8 +14,7 @@ import { recordingContext as mockCtx } from './drawAgainstHit.ts'
 import {
   LINK_FOOT_FORWARD,
   LINK_FOOT_REVERSE,
-  linkApex,
-  linkLabelAnchor,
+  linkApexes,
   linkFeet,
   linkMark,
   linksOnCanvas,
@@ -78,6 +77,15 @@ function channels(
     count: rows.length,
   }
 }
+
+// One instance's anchor, where a display reads a whole region's off one frame.
+const apexAt = (
+  c: LinkChannels,
+  b: typeof block,
+  f: typeof frame,
+  p: LinkParams,
+  i: number,
+) => linkApexes(c, b, f, p)(i)
 
 const hit = shapeHitNearest(linkMark)!
 
@@ -248,9 +256,10 @@ test('a wide pair whose scale holds its apex is an arch, so a view inside the pa
   // circle would have left the canvas empty
   const mid = linkMark.hitNearest!(c, block, frame, valued, 4100, 40, [0], 9)
   expect(mid).toMatchObject({ index: 0, distSq: 0 })
-  expect(linkApex(c, block, frame, valued, 0)).toMatchObject({
-    x: 4100,
-    y: 40,
+  // the label layer's anchor is that curve held inside the view, a quarter of
+  // it in from the edge the pair's middle lies past
+  expect(apexAt(c, block, frame, valued, 0)).toMatchObject({
+    x: 1500,
     halfWidth: 4000,
   })
 })
@@ -279,7 +288,7 @@ test('zooming a pair past the width it becomes an arch at moves no ink', () => {
   const [ellipse, arch] = [3199.9, 3200.1].map(px => {
     const c = channels([{ x: 0, x2: px * 1000, y: 6 }], { y: true })
     const regions = [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 0.001 }]
-    return linkLabelAnchor(c, block, frame, { ...valued, regions }, 0)!
+    return apexAt(c, block, frame, { ...valued, regions }, 0)!
   })
   const ink = (px: number, x: number) => {
     const c = channels([{ x: 0, x2: px * 1000, y: 6 }], { y: true })
@@ -302,7 +311,7 @@ test('a label on an arch keeps to its middle, held inside the stretch in view', 
     y: true,
   })
   const valued: LinkParams = { ...params, valued: true }
-  const anchor = linkLabelAnchor(c, block, frame, valued, 0)!
+  const anchor = apexAt(c, block, frame, valued, 0)!
   // a quarter of the view in from the edge its middle is past
   expect(anchor.x).toBe(1500)
   expect(anchor.halfWidth).toBe(4000)
@@ -317,12 +326,12 @@ test('a label on an arch keeps to its middle, held inside the stretch in view', 
     ...valued,
     regions: [{ anchorPx: -2900, anchorBp: 0, signedPxPerBp: 1 }],
   }
-  expect(linkLabelAnchor(centred, block, frame, scrolled, 0)).toEqual(
-    linkApex(centred, block, frame, scrolled, 0),
-  )
+  // the pair runs px -2900 to 4100, and its middle is in view, so it is held
+  // nowhere
+  expect(apexAt(centred, block, frame, scrolled, 0)).toMatchObject({ x: 600 })
   // the arch's middle crosses the view's left edge between these two pans
   const [before, after] = [-3499, -3501].map(anchorPx =>
-    linkLabelAnchor(
+    apexAt(
       centred,
       block,
       frame,
@@ -334,10 +343,12 @@ test('a label on an arch keeps to its middle, held inside the stretch in view', 
     )!,
   )
   expect(Math.abs(before!.x - after!.x)).toBeLessThanOrEqual(2)
+  // a pair no wider than the view stands its label on its own apex
   const near = channels([{ x: 100, x2: 200 }])
-  expect(linkLabelAnchor(near, block, frame, params, 0)).toEqual(
-    linkApex(near, block, frame, params, 0),
-  )
+  expect(apexAt(near, block, frame, params, 0)).toMatchObject({
+    x: 150,
+    rise: 50,
+  })
 })
 
 test('a far pair answers the leg the cursor is beside, not its mate off screen', () => {
@@ -389,9 +400,9 @@ test('a far dome off the top of its scale is the circle its band clips to legs',
   const pair = [{ x: 100, x2: 5000 + 7100, region: 1, y: 11 }]
   const clamped = channels(pair, { y: true })
   expect(
-    linkApex(clamped, block, frame, { ...params, valued: true }, 0),
+    apexAt(clamped, block, frame, { ...params, valued: true }, 0),
   ).toBeUndefined()
-  expect(linkApex(channels(pair), block, frame, params, 0)).toBeUndefined()
+  expect(apexAt(channels(pair), block, frame, params, 0)).toBeUndefined()
 })
 
 test.each([10, 0.1, 0.7])(
@@ -401,7 +412,7 @@ test.each([10, 0.1, 0.7])(
       y: true,
     })
     const valued: LinkParams = { ...params, valued: true, domain: [0, top] }
-    expect(linkApex(c, block, frame, valued, 0)?.y).toBeCloseTo(0)
+    expect(apexAt(c, block, frame, valued, 0)!.rise).toBeGreaterThan(99)
   },
 )
 
@@ -596,21 +607,21 @@ test('the apex is where the painted curve peaks, on either side of its band, and
   const down: LinkParams = { ...params, reverse: true, rowOffsetPx: 20 }
   for (const p of [params, down]) {
     const ink = linkMark.ink!(c, block, frame, p, 0)!
-    const apex = linkApex(c, block, frame, p, 0)!
+    const apex = apexAt(c, block, frame, p, 0)!
     expect(apex).toMatchObject({ x: 150, rise: 50, halfWidth: 50 })
     expect(apex.inward).toBe(p.reverse ? -1 : 1)
     expect(apex.y - apex.inward * (apex.strokePx / 2)).toBeCloseTo(
       p.reverse ? ink.top + ink.height : ink.top,
     )
   }
-  expect(linkApex(c, block, frame, params, 1)).toMatchObject({
+  expect(apexAt(c, block, frame, params, 1)).toMatchObject({
     x: 500,
     y: 100 - LINK_STEM_PX,
     halfWidth: 0,
   })
   const narrow = { ...frame, canvasWidth: 300 }
-  expect(linkApex(c, block, narrow, params, 2)).toBeUndefined()
-  expect(linkApex(c, block, narrow, { ...params, linkShape: 'arc' }, 2)).toBe(
+  expect(apexAt(c, block, narrow, params, 2)).toBeUndefined()
+  expect(apexAt(c, block, narrow, { ...params, linkShape: 'arc' }, 2)).toBe(
     undefined,
   )
 })
@@ -907,7 +918,7 @@ describe('nested', () => {
   // The drawn height of a pair's curve at canvas x, off its own ink box.
   function heightAt(x: number, x2: number, at: number, p = nested) {
     const c = channels([{ x, x2 }])
-    const { rise } = linkApex(c, block, frame, p, 0)!
+    const { rise } = apexAt(c, block, frame, p, 0)!
     const half = (x2 - x) / 2
     return rise * Math.sqrt(Math.max(1 - ((at - (x + x2) / 2) / half) ** 2, 0))
   }
@@ -971,16 +982,10 @@ describe('nested', () => {
       const p: LinkParams = { ...nested, regions: [region] }
       const pathOf = (x2: number, x = 0) =>
         linkMark.ink!(channels([{ x, x2 }]), block, narrow, p, 0)!
-      expect(linkApex(channels([{ x: 0, x2: 700 }]), block, narrow, p, 0)).toBe(
+      expect(apexAt(channels([{ x: 0, x2: 700 }]), block, narrow, p, 0)).toBe(
         undefined,
       )
-      const inner = linkApex(
-        channels([{ x: 4, x2: 500 }]),
-        block,
-        narrow,
-        p,
-        0,
-      )!
+      const inner = apexAt(channels([{ x: 4, x2: 500 }]), block, narrow, p, 0)!
       // The far leg is a circle of radius 350 from the outer foot; the inner
       // ellipse's height at each px in from its own foot stays under it.
       for (let d = 1; d < 100; d++) {
@@ -1005,7 +1010,7 @@ describe('nested', () => {
       } satisfies LinkParams,
     ]) {
       const apex = (x2: number) =>
-        linkApex(channels([{ x: 0, x2 }]), block, narrow, p, 0)
+        apexAt(channels([{ x: 0, x2 }]), block, narrow, p, 0)
       expect(apex(300)!.rise).toBeCloseTo(95)
       expect(apex(301)).toBeUndefined()
       expect(apex(20)!.rise).toBeCloseTo(10)

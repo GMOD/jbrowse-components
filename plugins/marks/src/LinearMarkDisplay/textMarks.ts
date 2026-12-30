@@ -254,9 +254,10 @@ function apexOver(
  * regions, culled. An instance's label stands over the middle of its span,
  * just above its `y` where the mark names one, clear of a point drawn there;
  * where it names none, at the apex of the curve a link mark draws on the same
- * two feet in the same row (`labelTopAtApex`), left out where that curve has
- * no apex on the band, and in the middle of its row band where no link draws
- * one. It prints in the mark's color, or in `defaultColor` where the config
+ * two feet in the same row (`labelTopAtApex`), held inside the stretch the
+ * canvas shows where that curve is an arch wider than the view (`linkApexes`),
+ * left out where the curve has no apex on the band, and in the middle of its
+ * row band where no link draws one. It prints in the mark's color, or in `defaultColor` where the config
  * leaves it at the mark default.
  *
  * A curve draws over the whole canvas from any loaded region, so its label
