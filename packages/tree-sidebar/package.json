@@ -44,7 +44,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@gmod/hclust": "6.0.2",
+    "@gmod/hclust": "6.1.0",
     "@gmod/newick": "^1.2.0",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",

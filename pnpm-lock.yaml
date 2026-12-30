@@ -836,8 +836,8 @@ importers:
   packages/tree-sidebar:
     dependencies:
       '@gmod/hclust':
-        specifier: 6.0.2
-        version: 6.0.2
+        specifier: 6.1.0
+        version: 6.1.0
       '@gmod/newick':
         specifier: ^1.2.0
         version: 1.2.0
@@ -4654,8 +4654,8 @@ packages:
   '@gmod/gff-nostream@5.7.0':
     resolution: {integrity: sha512-MJalCUkztR872lKD6A+M6+aWsXsKB1VZx1Sd6TE0q+63ibHNwlUmYjWAMT0HoiQy+RNFRhea5k4Aq1MZjoXP8Q==}
 
-  '@gmod/hclust@6.0.2':
-    resolution: {integrity: sha512-33TWSABfTjFA1sjX1JW7vvY21dDYO+yqIcaQA4RzGWGCTSnf2xQLQ7yYiZ6Ua9oewOed2UA+s4YMVvkVyg7L/Q==}
+  '@gmod/hclust@6.1.0':
+    resolution: {integrity: sha512-J0zp2PfyEs3DE/FAmn2pPj1HgnPNBtNgLVY+p4nLvVtjeA5m0rTXJA9JzohDfmsdy47SNreunoakJRvaDAyA8A==}
 
   '@gmod/hic@3.1.1':
     resolution: {integrity: sha512-0W621WXFLG3sM72TfIACXNxAgoUuAt6xk28KzSxkyLI73GY4Dnn/I7vxCEEH0bSpSkAxePewfhw1X0MGBi2/RQ==}
@@ -12770,7 +12770,7 @@ snapshots:
 
   '@gmod/gff-nostream@5.7.0': {}
 
-  '@gmod/hclust@6.0.2':
+  '@gmod/hclust@6.1.0':
     dependencies:
       '@gmod/newick': 1.2.0
 
