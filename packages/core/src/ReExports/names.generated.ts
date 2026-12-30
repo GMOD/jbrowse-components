@@ -313,7 +313,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/util/convertCodingSequenceToPeptides': ['convertCodingSequenceToPeptides', 'translExceptProteinPositions', 'translateStitchedCDS'],
   '@jbrowse/core/util/copyText': ['copyText', 'copyTextWithSession'],
   '@jbrowse/core/util/copyToClipboard': ['default'],
-  '@jbrowse/core/util/crashReports': ['allowCrashReports', 'holdCrashReports', 'recordCrash'],
+  '@jbrowse/core/util/crashReports': ['allowCrashReports', 'holdCrashReports', 'notePluginScript', 'recordCrash'],
   '@jbrowse/core/util/createAbortRotation': ['createAbortRotation', 'createStatusChannel'],
   '@jbrowse/core/util/createSvgRasterCanvas': ['MAX_SVG_RASTER_AREA_PX', 'createSvgRasterCanvas', 'fittedRasterScale', 'svgRasterDataUrl', 'svgRasterScaleX'],
   '@jbrowse/core/util/cssColorParse': ['bedTriple', 'isCssColor', 'parseCssColorOr'],

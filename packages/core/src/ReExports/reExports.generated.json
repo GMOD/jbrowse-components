@@ -3253,6 +3253,7 @@
       "names": [
         "allowCrashReports",
         "holdCrashReports",
+        "notePluginScript",
         "recordCrash"
       ],
       "worker": "real"
