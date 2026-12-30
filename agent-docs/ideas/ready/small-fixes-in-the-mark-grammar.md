@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-the-mark-grammar
-description: "What the 2026-12-30 pass over this shelf left: a jexl member access on a made row's flat field, a reciprocal mate call that still collapses, a step field two readers disagree about, a NaN that is present to one filter spelling and missing to the other, and smaller marks and payload items."
+description: "What two passes over this shelf left: a jexl member access on a made row's flat field, a reciprocal mate call that wants a decision, a held payload read by the current plot's indices, four displays answering one clustering gate four ways, and a 1 px link that answers a hover."
 ---
 
 # Small fixes in the mark grammar
@@ -39,36 +39,6 @@ ALTs now draw twice; that input is malformed, and the narrow rule — keep the o
 collapse among one record's alleles while separating records, one extra
 per-record key — waits for a file that shows the duplicate.
 
-## A step field spelled `jexl:` is called broken and runs anyway
-
-`markProblems.ts:787` (and the validator's generated copy) reports
-`step-field-expression` for any `isJexl(ref)`, while `stepReader` resolves
-`jexl:feature.X` to the plain name `X` and the worker runs it. So
-`groupby: ['jexl:feature.X']` draws a notice in the track's corner and works.
-One of the two is wrong: either the notice narrows to the refs
-`plainFieldName` cannot resolve, or the reader refuses the spelling the notice
-already refuses.
-
-## A number column's NaN is present to one reader and missing to the other
-
-`numberTest` (`fieldPredicate.ts:271`) computes `const missing = v !== v`, so a
-NaN in a typed lane always tests as missing, while `missingOf` holds that a
-number is never missing, so the same value read through `get` tests as present.
-For every column that sets `nanIsAbsent` the two agree; a column holding a
-genuine NaN without the flag (`bigWigFeatureTable.ts` sets it false) is where
-they part, and `valid` and `noneOf` verdicts flip between the spellings of one
-filter. Honoring the flag in the lane means a new field on `PredicateLane` plus
-a branch in the compiler that every plain-name numeric filter in alignments and
-variants runs through. Found 2026-12-30 while reading the lane the
-dotted-filter fix moved one spelling onto.
-
-## Two colour sentinels one line apart
-
-`markEncoding.ts` names them `FALLBACK_COLOR` (grey, what a callback answering
-no string paints) and `INVALID_COLOR_ABGR` (magenta, what a mark with no known
-scale paints), one line apart in one module, so the next reader picks the wrong
-one by sight.
-
 ## A link whose two feet land on one px answers a hover over blank canvas
 
 `pairHalf` 0 makes both radii 0, and the Canvas2D ellipse, the SVG arc and the
@@ -83,15 +53,20 @@ Left alone deliberately: a floor on the span changes how every sub-pixel mark
 inks, which wants before-and-after captures rather than a quiet fix, and the
 phantom target is at least how a reader finds a 1 bp insertion today.
 
-## The wiggle display's clustering gate has no terminal escape
+## Four displays answer one clustering gate four ways
 
-`LinearWiggleDisplay`'s `autoClusterReady` (`model.ts:493`) leans on
-`matrixScaleSettled` with `d.sources.some(s => s.numFeatures > 0)` as its
-`holdsScores` and no uniform region wait. Per-source counts are the right
-granularity there and its rows come from a listing, so the clipping fault the
-mark display had does not obviously apply — but it is the same gate shape, and a
-refused or failed region leaves it shut with no notice, which is what `svgReady`
-now answers for the mark display.
+`TreeSidebarMixin`'s `autoClusterReady` hook is overridden by each display that
+has rows, and no two agree on what a declared run waits for: the mark display
+reads `rowListingSettled && dataSettled && shownRows > 1 && rowCompare`, the
+wiggle display `shownRows > 1 && dataSettled && matrixScaleSettled`, the variant
+display `clusteringReady && shownRows > 1`, and the MAF display the base hook's
+`drawnRows.length > 1` alone — no data wait and no terminal. MAF is sound as it
+stands, for two facts neither stated nor tested: its run fetches its own matrix
+(`LinearMafClusterIdentityMatrix` takes the adapter config and the regions), and
+`drawnRows` comes from the adapter's species list in one write rather than
+growing as regions land, which is exactly what `discoveredRows` does and what
+two of the mark display's fixes were about. The call is whether the base hook
+should carry the data wait, which would reach all four at once.
 
 ## A held payload is read by the indices of the plot that replaced it
 
@@ -110,6 +85,17 @@ already guards the facet field that way. One shared "this payload answers for
 this plot" test would cover every reader at once. Found 2026-12-30 by the row
 list going empty when `applyDefaultPlot` wrote an empty `marks` list, which is
 fixed at its own site.
+
+What the shared test needs, read 2026-12-30: `sectionsOn` compares one string,
+and no field of `request.layers[i]` is the equivalent — the layer specs are the
+whole declaration, so a per-read comparison is a deep one over every mark. A
+cheap test wants a key per mark written where the request is built, which puts
+it in `CoreGetEncodedLayersArgs`, the shape the published request builders take
+(`66867004b6`) and a plugin composing the display can send. That is the reason
+this is not a quiet fix: it is a change to a published request shape for a
+fault ADR-006 already accepts the consequences of. Thirty-odd readers index
+`region.layers`; the four above are the ones that cross a payload's index with
+the current plot's arrays rather than reading a layer to draw it.
 
 ## Ruled out
 
