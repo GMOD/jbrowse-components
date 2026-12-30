@@ -506,12 +506,6 @@ export function stateModelFactory(
        * the fetch inputs SettingsInvalidate watches: `settingsPlotRequest`,
        * all of it evaluated in the worker, the `adapterOptions` each region
        * resolves, and whether a view reads its junctions
-       *
-       * The plot's `auto` bin widths are the one thing left out, since the
-       * zoom resolves them and a settings move scrims the held plot and
-       * supersedes the fetch in flight: `zoomFetchArgs()` states them, and
-       * `fetchArgs()` spreads it over this, so what reaches the worker is
-       * `plotRequest()` either way.
        */
       rpcProps(): PlotRequest & { opts?: object; junctions?: true } {
         const opts = self.adapterOptions
@@ -525,12 +519,8 @@ export function stateModelFactory(
        * #method
        * `MultiRegionDisplayMixin`'s zoom tier: the plot with every `auto`
        * bin resolved at this zoom, which the fetch spreads into its RPC and
-       * the foundation stamps beside every region it loads. Only a width the
-       * 1/2/5 ladder resolves differently moves it (`autoBinStep`), so a
-       * zoom inside a rung refetches nothing and one across a rung refetches
-       * while the held plot keeps drawing, unscrimmed. Declared beside
-       * `rpcProps`, which is where the two tiers are easiest to read
-       * together.
+       * the foundation stamps beside every region it loads
+       * (`FETCH_KEYS.md`).
        */
       zoomFetchArgs(): PlotRequest {
         return self.plotRequest()
@@ -947,13 +937,9 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #method
-       * What a fetch sends beside its region: `rpcProps` with the adapter,
-       * the byte budget and the view's zoom, read before any `await` so
-       * every region of a fetch asks alike.
-       *
-       * `zoomFetchArgs()` lands on top of `rpcProps()`, so the plot the
-       * worker runs is `plotRequest()`, each `auto` bin resolved, while the
-       * settings tier keys on the widths the zoom has not touched.
+       * What a fetch sends beside its region: `rpcProps` under
+       * `zoomFetchArgs`, with the adapter, the byte budget and the view's
+       * zoom, read before any `await` so every region of a fetch asks alike.
        */
       fetchArgs() {
         return {

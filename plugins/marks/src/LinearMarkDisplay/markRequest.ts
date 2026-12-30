@@ -230,11 +230,9 @@ function opsOf(
  * A step list as the worker's, with an `auto` bin resolved at `bpPerPx` and
  * an emptied name written as the default the channel reader assumed for it.
  * `binEdges` is what an aggregate naming no groupby groups by before any bin
- * of this list: the display's last bin's, for a mark's list.
- *
- * With no `bpPerPx` the list is the fetch's settings key rather than the
- * worker's: an `auto` bin stands at `AUTO_BIN_KEY_STEP` and everything else
- * is as it is sent ({@link binStepWidth}).
+ * of this list: the display's last bin's, for a mark's list. With no
+ * `bpPerPx` it is the fetch's settings key rather than the worker's
+ * ({@link binStepWidth}).
  */
 export function stepsOf(
   steps: readonly MarkTransformStepConfig[],
@@ -365,11 +363,32 @@ export function filterStepsOf(list: unknown): TransformStep[] {
  * answering hovers asks the `tooltip` lane for; empty, none does.
  *
  * An `auto` bin of the mark's own resolves at the bound it next draws at
- * ({@link zoomInRange}), so a zoom outside its range moves nothing; with no
- * `bpPerPx` it resolves not at all and the request is the settings key
- * ({@link stepsOf}).
+ * ({@link zoomInRange}), so a zoom outside its range moves nothing.
  */
 export function markLayerRequest(
+  mark: MarkConfig,
+  channels: StepChannels,
+  bpPerPx: number,
+  binEdges?: [string, string],
+  inherited?: MarkColorConfig,
+  unset?: ColorSource,
+  tooltip = '',
+): LayerRequest {
+  return markLayerRequestAt(
+    mark,
+    channels,
+    bpPerPx,
+    binEdges,
+    inherited,
+    unset,
+    tooltip,
+  )
+}
+
+// `markLayerRequest` over a zoom that may be absent, in which case the request
+// is the fetch's settings key rather than the worker's (`stepsOf`). Not in the
+// plugin's exports: a caller outside states a zoom.
+function markLayerRequestAt(
   mark: MarkConfig,
   channels: StepChannels,
   bpPerPx: number | undefined,
@@ -434,6 +453,32 @@ export function markChannelsOf(
 export function layerRequestsOf(
   marks: readonly MarkConfig[],
   channels: readonly StepChannels[],
+  bpPerPx: number,
+  sharedSteps: readonly MarkTransformStepConfig[] = [],
+  inherited?: MarkColorConfig,
+  unset?: ColorSource,
+  tooltip = '',
+) {
+  return layerRequestsAt(
+    marks,
+    channels,
+    bpPerPx,
+    sharedSteps,
+    inherited,
+    unset,
+    tooltip,
+  )
+}
+
+/**
+ * `layerRequestsOf` over a zoom that may be absent, in which case every
+ * `auto` bin stands at `AUTO_BIN_KEY_STEP` and the requests are the fetch's
+ * settings key rather than the worker's. In-package only, and not in the
+ * plugin's exports: a request built this way is never sent.
+ */
+export function layerRequestsAt(
+  marks: readonly MarkConfig[],
+  channels: readonly StepChannels[],
   bpPerPx: number | undefined,
   sharedSteps: readonly MarkTransformStepConfig[] = [],
   inherited?: MarkColorConfig,
@@ -442,7 +487,7 @@ export function layerRequestsOf(
 ) {
   const binEdges = lastBinEdges(sharedSteps)
   return marks.map((m, i) =>
-    markLayerRequest(
+    markLayerRequestAt(
       m,
       channels[i]!,
       bpPerPx,

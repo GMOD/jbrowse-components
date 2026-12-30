@@ -61,6 +61,13 @@ spread lifts it out: `rpcProps()` states the plot with that width unresolved
 spreads on top. The worker is sent the resolved plot either way, and the settings tier
 holds still across the 1/2/5 rungs a wheel zoom crosses.
 
+**`bpPerPx` itself is in neither tier, and stays out.** A fetch sends it, and a
+multi-resolution adapter picks its level from it (`executeEncodedLayers` hands it to
+`getFeatureTable` and `getZoomRange`), so it is a zoom-derived wire argument that no
+stamp states. Keyed, every wheel tick would refetch every region, which is what the
+quantized values above exist to avoid; the rule it gets instead is `regionHasData`,
+comparing the payload's own `zoomRange` against the view.
+
 `zoomFetchArgs` must read an observable: the foundation reads it inside a computed, so
 args over non-observable state are memoized for the display's life and the first fetch is
 cached forever. A coarse tier is its own store with its own span (`CoarseTierMixin`),

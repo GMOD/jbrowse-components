@@ -25,20 +25,15 @@ export function autoBinStep(bpPerPx: number) {
 }
 
 /**
- * The width an `auto` bin takes where there is no zoom to resolve it at: the
- * settings fetch key, which states the plot a fetch would send without the one
- * part of it the zoom decides, so a rung the reader crosses moves the zoom
- * tier alone and the held plot draws on (`FETCH_KEYS.md`). Zero, the width
- * `binsOf` already reads as no bin, so a key mistaken for a request widens no
- * fetch rather than widening one wrongly.
+ * The width an `auto` bin takes in the fetch's settings key, which states no
+ * width the zoom resolves (`FETCH_KEYS.md`): zero, which `binsOf` reads as no
+ * bin.
  */
 export const AUTO_BIN_KEY_STEP = 0
 
 /**
  * A `bin` step's declared width in bp, with `auto` resolved at this zoom, or
- * stood at {@link AUTO_BIN_KEY_STEP} with no zoom given. A width the config
- * states is the same either way, so a plot changing it keys as a settings
- * change.
+ * stood at {@link AUTO_BIN_KEY_STEP} with no zoom given.
  */
 export function binStepWidth(
   step: number | string,

@@ -20,7 +20,7 @@ import { plotSplitOf } from './markProblems.ts'
 import {
   filterStepsOf,
   lastBinEdges,
-  layerRequestsOf,
+  layerRequestsAt,
   markChannelsOf,
   markEntryOf,
   markStepListsOf,
@@ -316,32 +316,38 @@ export type MarkChannelHost = MarkConfigHost &
     unsetColor: ColorSource | undefined
   }
 
+// Both fetch tiers' layer requests come off these slots; the zoom an `auto`
+// bin resolves against, or its absence, is the whole difference.
+function layerRequestsFor(self: MarkChannelHost, bpPerPx: number | undefined) {
+  return layerRequestsAt(
+    self.configuration.marks,
+    self.markChannels,
+    bpPerPx,
+    self.sharedSteps,
+    self.configuration.encoding.color,
+    self.unsetColor,
+    self.tooltipField,
+  )
+}
+
+function facetStepsFor(self: MarkChannelHost, bpPerPx: number | undefined) {
+  return stepsOf(
+    self.configuration.facet.transform,
+    bpPerPx,
+    lastBinEdges(self.configuration.transform),
+  )
+}
+
 /**
  * The facet the worker splits by, each mark's entry and color, and the
  * worker's layer requests.
  */
 export function markFacetViews(self: MarkChannelHost) {
-  const requestsAt = (bpPerPx: number | undefined) =>
-    layerRequestsOf(
-      self.configuration.marks,
-      self.markChannels,
-      bpPerPx,
-      self.sharedSteps,
-      self.configuration.encoding.color,
-      self.unsetColor,
-      self.tooltipField,
-    )
   // Identity-stable, since the plot's body reads it through `encodings` and
   // re-renders on a new one: the zoom only moves an `auto` bin's step, so a
   // frame that moves none hands back the same requests.
   const layerRequests = stableIdentityComputed(() =>
-    requestsAt(self.host.bpPerPx),
-  )
-  // The same requests with no zoom to resolve an `auto` bin at, which reads
-  // no `bpPerPx` at all, so the settings fetch key holds still through a
-  // zoom gesture.
-  const settingsLayerRequests = stableIdentityComputed(() =>
-    requestsAt(undefined),
+    layerRequestsFor(self, self.host.bpPerPx),
   )
   return {
     /**
@@ -427,23 +433,7 @@ export function markFacetViews(self: MarkChannelHost) {
      * display's own steps and before the split.
      */
     get facetSteps(): TransformStep[] {
-      return stepsOf(
-        self.configuration.facet.transform,
-        self.host.bpPerPx,
-        lastBinEdges(self.configuration.transform),
-      )
-    },
-    /**
-     * #getter
-     * The facet's steps as the settings fetch key states them: the same
-     * steps with an `auto` bin's width left to the zoom tier.
-     */
-    get settingsFacetSteps(): TransformStep[] {
-      return stepsOf(
-        self.configuration.facet.transform,
-        undefined,
-        lastBinEdges(self.configuration.transform),
-      )
+      return facetStepsFor(self, self.host.bpPerPx)
     },
     /**
      * #getter
@@ -460,15 +450,6 @@ export function markFacetViews(self: MarkChannelHost) {
      */
     get layerRequests(): LayerRequest[] {
       return layerRequests.get()
-    },
-    /**
-     * #getter
-     * The layer requests as the settings fetch key states them: each `auto`
-     * bin's width left to the zoom tier, which states the resolved one, so a
-     * rung the reader zooms across never reads as a settings change.
-     */
-    get settingsLayerRequests(): LayerRequest[] {
-      return settingsLayerRequests.get()
     },
   }
 }
@@ -679,9 +660,9 @@ export function markRequestViews(self: MarkRowsHost) {
   )
   const settingsPlotRequest = stableIdentityComputed(() =>
     requestOf(
-      self.settingsLayerRequests,
+      layerRequestsFor(self, undefined),
       stepsOf(self.configuration.transform, undefined),
-      self.settingsFacetSteps,
+      facetStepsFor(self, undefined),
     ),
   )
   return {
@@ -690,11 +671,8 @@ export function markRequestViews(self: MarkRowsHost) {
      * The plot as the worker reads it: each mark's encoding and lanes, and
      * the filters as transform steps. Every field and expression the plot
      * names is in it, and `adapterOptions` is not, so a display may
-     * derive its options from what the plot reads.
-     *
-     * Every `auto` bin is resolved at this zoom, which is why the fetch
-     * states it through `zoomFetchArgs` and keys the settings tier on
-     * `settingsPlotRequest` instead.
+     * derive its options from what the plot reads. Every `auto` bin is
+     * resolved at this zoom, so this is the fetch's zoom tier.
      */
     plotRequest(): PlotRequest {
       return plotRequest.get()
@@ -702,9 +680,8 @@ export function markRequestViews(self: MarkRowsHost) {
     /**
      * #method
      * The plot as the fetch's settings tier states it: the same request with
-     * every `auto` bin's width left to the zoom tier, and so the same from
-     * one end of a zoom gesture to the other. Never sent — the call spreads
-     * `zoomFetchArgs()` over it, which states each resolved width.
+     * every `auto` bin's width left to the zoom tier (`FETCH_KEYS.md`).
+     * Never sent.
      */
     settingsPlotRequest(): PlotRequest {
       return settingsPlotRequest.get()
