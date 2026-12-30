@@ -2,7 +2,7 @@ import { Jexl } from '@jbrowse/jexl'
 
 import { categoricalColor } from '../ui/colors.ts'
 import { randomColor } from './color/index.ts'
-import { colord } from './colord.ts'
+import { maybeColord } from './colord.ts'
 import { featureWalks } from './featureWalks.ts'
 import {
   jexlFeatureProxy,
@@ -300,22 +300,28 @@ export default function JexlF() {
   // `jexl:` expression has no way to construct a Colord, and a color slot
   // holding one resolves to the invalid-color sentinel rather than a color. So
   // both ends are strings, which also keeps them composable with each other.
+  //
+  // Each reads its color through `maybeColord` and answers nothing where the
+  // input is not one, which is what a color slot reads as misconfigured. These
+  // run per feature over files that carry the field on some features and not
+  // others, and a plain `colord` throws on the ones that don't — out of the
+  // worker, failing the whole region's request for one feature.
   /** #jexlFunction Color functions | alpha('green', 0.5) | a color at 50% opacity */
   j.addFunction(
     'alpha',
-    (color: string, n: number) => colord(color).alpha(n).toRgbString(),
+    (color: unknown, n: number) => maybeColord(color)?.alpha(n).toRgbString(),
     { params: ['string', 'number'], returns: 'string' },
   )
   /** #jexlFunction Color functions | hsl('#ff0000') | converts a color to its HSL form */
   j.addFunction(
     'hsl',
-    (color: string) => colord(color).toHslString(),
+    (color: unknown) => maybeColord(color)?.toHslString(),
     STRING_TO_STRING,
   )
   /** #jexlFunction Color functions | colorString('green') | normalizes a color name or value to a hex string */
   j.addFunction(
     'colorString',
-    (color: string) => colord(color).toHex(),
+    (color: unknown) => maybeColord(color)?.toHex(),
     STRING_TO_STRING,
   )
   // logging

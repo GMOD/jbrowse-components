@@ -175,6 +175,40 @@ describe('color functions', () => {
       'rgba(0, 128, 0, 0.251)',
     )
   })
+
+  // These run per feature in a worker, over files that carry the field on some
+  // features and not others. They used to take `color: string` and hand it
+  // straight to `colord`, whose parse trims before its try — so one feature
+  // missing the field threw `Cannot read properties of undefined (reading
+  // 'trim')` and failed the whole region's request. Answering nothing is what
+  // both color consumers already read as "misconfigured": the mark encoder
+  // paints a non-string its MISCONFIGURED grey, and the feature glyph walk
+  // paints the same grey for a slot that answers nothing.
+  it.each([
+    `jexl:alpha(feature.c, 0.5)`,
+    `jexl:hsl(feature.c)`,
+    `jexl:colorString(feature.c)`,
+  ])('%s answers nothing for a feature missing the field', expr => {
+    expect(
+      stringToJexlExpression(expr, jexl).eval({ feature: { c: undefined } }),
+    ).toBeUndefined()
+  })
+
+  // Text that is not a color took colord's black fallback, which is a color a
+  // feature could have been painted deliberately, so a misconfigured slot read
+  // as a deliberate black track.
+  it('answers nothing for text that is not a color, rather than black', () => {
+    expect(evaluate(`jexl:colorString('nope')`)).toBeUndefined()
+    expect(evaluate(`jexl:alpha('nope', 0.5)`)).toBeUndefined()
+    expect(evaluate(`jexl:hsl('nope')`)).toBeUndefined()
+  })
+
+  it('still answers for the colors only we accept', () => {
+    // a bare BED triple and `transparent` are colors here, as a color slot's
+    // own parse has them
+    expect(evaluate(`jexl:colorString('255,0,0')`)).toBe('#ff0000')
+    expect(evaluate(`jexl:colorString('transparent')`)).toBe('#00000000')
+  })
 })
 
 // **A VCF INFO value is an ARRAY, and every way of reading one has to cope with

@@ -25,7 +25,13 @@ export function bedTriple(str: string): string | undefined {
   return rgb?.every(n => n <= 255) ? rgb.join(',') : undefined
 }
 
-function tryParseCssColor(color: string): Color | undefined {
+/**
+ * `color` as a Color, or undefined where it is not one: honors named colors,
+ * `transparent` and bare BED triples, exactly as a `color` config slot does.
+ * The one place that decides, which {@link parseCssColorOr} and
+ * {@link isCssColor} both answer from.
+ */
+export function tryParseCssColor(color: string): Color | undefined {
   const str = color.trim().toLowerCase()
   if (str === 'transparent') {
     return newColor(0, 0, 0, 0)

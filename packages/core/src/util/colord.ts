@@ -13,7 +13,7 @@ import {
   toHSLA,
   toRGBA,
 } from './color-bits/index.ts'
-import { parseCssColorOr } from './colorBits.ts'
+import { parseCssColorOr, tryParseCssColor } from './cssColorParse.ts'
 import { clamp } from './numericUtils.ts'
 
 import type { Color } from './color-bits/index.ts'
@@ -139,6 +139,23 @@ export function colord(
   input: string | { h: number; s: number; l: number },
 ): Colord {
   return createColord(parseInput(input))
+}
+
+/**
+ * #api
+ * A `Colord` over `input`, or undefined where `input` is not a color at all.
+ *
+ * For a per-feature color callback, where {@link colord}'s two answers for a
+ * bad value are both wrong: it throws on a feature that lacks the field, which
+ * fails the whole region's request, and falls an unparsable value back to
+ * black, which is a color a feature could have been painted deliberately.
+ * Undefined is what both color consumers already read as misconfigured. The
+ * parse is the one `colord` would have done rather than a second one, since
+ * this runs per feature.
+ */
+export function maybeColord(input: unknown): Colord | undefined {
+  const c = typeof input === 'string' ? tryParseCssColor(input) : undefined
+  return c === undefined ? undefined : createColord(c)
 }
 
 export function hexToGLrgb(hex: string): [number, number, number] {
