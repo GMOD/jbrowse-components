@@ -321,19 +321,27 @@ export type MarkChannelHost = MarkConfigHost &
  * worker's layer requests.
  */
 export function markFacetViews(self: MarkChannelHost) {
-  // Identity-stable, since the plot's body reads it through `encodings` and
-  // re-renders on a new one: the zoom only moves an `auto` bin's step, so a
-  // frame that moves none hands back the same requests.
-  const layerRequests = stableIdentityComputed(() =>
+  const requestsAt = (bpPerPx: number | undefined) =>
     layerRequestsOf(
       self.configuration.marks,
       self.markChannels,
-      self.host.bpPerPx,
+      bpPerPx,
       self.sharedSteps,
       self.configuration.encoding.color,
       self.unsetColor,
       self.tooltipField,
-    ),
+    )
+  // Identity-stable, since the plot's body reads it through `encodings` and
+  // re-renders on a new one: the zoom only moves an `auto` bin's step, so a
+  // frame that moves none hands back the same requests.
+  const layerRequests = stableIdentityComputed(() =>
+    requestsAt(self.host.bpPerPx),
+  )
+  // The same requests with no zoom to resolve an `auto` bin at, which reads
+  // no `bpPerPx` at all, so the settings fetch key holds still through a
+  // zoom gesture.
+  const settingsLayerRequests = stableIdentityComputed(() =>
+    requestsAt(undefined),
   )
   return {
     /**
@@ -427,6 +435,18 @@ export function markFacetViews(self: MarkChannelHost) {
     },
     /**
      * #getter
+     * The facet's steps as the settings fetch key states them: the same
+     * steps with an `auto` bin's width left to the zoom tier.
+     */
+    get settingsFacetSteps(): TransformStep[] {
+      return stepsOf(
+        self.configuration.facet.transform,
+        undefined,
+        lastBinEdges(self.configuration.transform),
+      )
+    },
+    /**
+     * #getter
      * The worker request, one layer per mark: its encoding and the lanes
      * its type reads. Every mark is sent, the one outside its zoom range
      * included, so the worker encodes a layer the view will not draw:
@@ -440,6 +460,15 @@ export function markFacetViews(self: MarkChannelHost) {
      */
     get layerRequests(): LayerRequest[] {
       return layerRequests.get()
+    },
+    /**
+     * #getter
+     * The layer requests as the settings fetch key states them: each `auto`
+     * bin's width left to the zoom tier, which states the resolved one, so a
+     * rung the reader zooms across never reads as a settings change.
+     */
+    get settingsLayerRequests(): LayerRequest[] {
+      return settingsLayerRequests.get()
     },
   }
 }
@@ -597,8 +626,47 @@ export function markRowsViews(self: MarkEntryHost) {
 /** What {@link markRequestViews} reads. */
 export type MarkRowsHost = MarkEntryHost & ReturnType<typeof markRowsViews>
 
+/**
+ * The plot a fetch sends, beside the adapter and the region: one layer per
+ * mark, the steps shared ahead of them all, and the field the features are
+ * split by.
+ */
+export interface PlotRequest {
+  layers: LayerRequest[]
+  transform: TransformStep[]
+  facet?: FacetSpec
+}
+
 /** The plot as the worker reads it. */
 export function markRequestViews(self: MarkRowsHost) {
+  // The two requests below differ in one thing, whether an `auto` bin's width
+  // is resolved, so the assembly is written once and handed each one's layers
+  // and facet steps.
+  const requestOf = (
+    layers: LayerRequest[],
+    transform: TransformStep[],
+    facetSteps: TransformStep[],
+  ): PlotRequest => {
+    const field = self.splitField
+    return withRootLane({
+      layers,
+      transform: [
+        ...self.filterSteps,
+        ...transform,
+        ...(self.facet ? [] : facetSteps),
+      ],
+      ...(field === undefined
+        ? {}
+        : {
+            facet: {
+              field,
+              ...(self.facet && facetSteps.length > 0
+                ? { transform: facetSteps }
+                : {}),
+            },
+          }),
+    })
+  }
   return {
     /**
      * #method
@@ -606,31 +674,31 @@ export function markRequestViews(self: MarkRowsHost) {
      * the filters as transform steps. Every field and expression the plot
      * names is in it, and `adapterOptions` is not, so a display may
      * derive its options from what the plot reads.
+     *
+     * Every `auto` bin is resolved at this zoom, which is why the fetch
+     * states it through `zoomFetchArgs` and keys the settings tier on
+     * `settingsPlotRequest` instead.
      */
-    plotRequest(): {
-      layers: LayerRequest[]
-      transform: TransformStep[]
-      facet?: FacetSpec
-    } {
-      const field = self.splitField
-      return withRootLane({
-        layers: self.layerRequests,
-        transform: [
-          ...self.filterSteps,
-          ...stepsOf(self.configuration.transform, self.host.bpPerPx),
-          ...(self.facet ? [] : self.facetSteps),
-        ],
-        ...(field === undefined
-          ? {}
-          : {
-              facet: {
-                field,
-                ...(self.facet && self.facetSteps.length > 0
-                  ? { transform: self.facetSteps }
-                  : {}),
-              },
-            }),
-      })
+    plotRequest(): PlotRequest {
+      return requestOf(
+        self.layerRequests,
+        stepsOf(self.configuration.transform, self.host.bpPerPx),
+        self.facetSteps,
+      )
+    },
+    /**
+     * #method
+     * The plot as the fetch's settings tier states it: the same request with
+     * every `auto` bin's width left to the zoom tier, and so the same from
+     * one end of a zoom gesture to the other. Never sent — the call spreads
+     * `zoomFetchArgs()` over it, which states each resolved width.
+     */
+    settingsPlotRequest(): PlotRequest {
+      return requestOf(
+        self.settingsLayerRequests,
+        stepsOf(self.configuration.transform, undefined),
+        self.settingsFacetSteps,
+      )
     },
   }
 }

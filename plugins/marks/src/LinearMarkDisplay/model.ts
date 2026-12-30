@@ -131,6 +131,7 @@ import type {
 import type { DrawnPlot } from './drawnFeatureRows.ts'
 import type { MarkHitInfo } from './findMarkHit.ts'
 import type { ColorSource, HiddenCategory } from './markColor.ts'
+import type { PlotRequest } from './markConfigViews.ts'
 import type { MarkRegionData, MarkRenderState } from './markList.ts'
 import type { MarkPlot, MarkPlotSettings } from './markPlot.ts'
 import type { MarkProblem } from './markProblems.ts'
@@ -148,12 +149,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { Feature } from '@jbrowse/core/util'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
-import type {
-  EncodedLayersResult,
-  FacetSpec,
-  LayerRequest,
-  TransformStep,
-} from '@jbrowse/core/util/markEncoding'
+import type { EncodedLayersResult } from '@jbrowse/core/util/markEncoding'
 import type { JunctionRecord, JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { Region } from '@jbrowse/core/util/types/data'
 import type { SkippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
@@ -507,23 +503,37 @@ export function stateModelFactory(
       },
       /**
        * #method
-       * the fetch inputs SettingsInvalidate watches: `plotRequest`, all of
-       * it evaluated in the worker, the `adapterOptions` each region
+       * the fetch inputs SettingsInvalidate watches: `settingsPlotRequest`,
+       * all of it evaluated in the worker, the `adapterOptions` each region
        * resolves, and whether a view reads its junctions
+       *
+       * The plot's `auto` bin widths are the one thing left out, since the
+       * zoom resolves them and a settings move scrims the held plot and
+       * supersedes the fetch in flight: `zoomFetchArgs()` states them, and
+       * `fetchArgs()` spreads it over this, so what reaches the worker is
+       * `plotRequest()` either way.
        */
-      rpcProps(): {
-        layers: LayerRequest[]
-        transform: TransformStep[]
-        facet?: FacetSpec
-        opts?: object
-        junctions?: true
-      } {
+      rpcProps(): PlotRequest & { opts?: object; junctions?: true } {
         const opts = self.adapterOptions
         return {
           ...(opts ? { opts } : {}),
           ...(this.junctionsRead ? { junctions: true as const } : {}),
-          ...self.plotRequest(),
+          ...self.settingsPlotRequest(),
         }
+      },
+      /**
+       * #method
+       * `MultiRegionDisplayMixin`'s zoom tier: the plot with every `auto`
+       * bin resolved at this zoom, which the fetch spreads into its RPC and
+       * the foundation stamps beside every region it loads. Only a width the
+       * 1/2/5 ladder resolves differently moves it (`autoBinStep`), so a
+       * zoom inside a rung refetches nothing and one across a rung refetches
+       * while the held plot keeps drawing, unscrimmed. Declared beside
+       * `rpcProps`, which is where the two tiers are easiest to read
+       * together.
+       */
+      zoomFetchArgs(): PlotRequest {
+        return self.plotRequest()
       },
       /**
        * #getter
@@ -940,9 +950,17 @@ export function stateModelFactory(
        * What a fetch sends beside its region: `rpcProps` with the adapter,
        * the byte budget and the view's zoom, read before any `await` so
        * every region of a fetch asks alike.
+       *
+       * `zoomFetchArgs()` lands on top of `rpcProps()`, so the plot the
+       * worker runs is `plotRequest()`, each `auto` bin resolved, while the
+       * settings tier keys on the widths the zoom has not touched.
        */
       fetchArgs() {
-        return { ...rpcArgs(self), bpPerPx: self.host.bpPerPx }
+        return {
+          ...rpcArgs(self),
+          ...self.zoomFetchArgs(),
+          bpPerPx: self.host.bpPerPx,
+        }
       },
       /**
        * #method

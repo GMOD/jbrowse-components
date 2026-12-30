@@ -54,6 +54,13 @@ Keep them apart. A rule that is no worker input belongs in `regionHasData`; writ
 fetch input it stamps an argument the worker never reads. An input that changes when data
 arrives is the `rpcProps()` loop again ([loop trap](#rpcprops-loop-trap-and-how-to-break-it)).
 
+**A zoom-resolved value nested inside the payload is stated twice, never subtracted from
+it.** The mark plot's `auto` bin width sits inside a layer's transform steps, where no
+spread lifts it out: `rpcProps()` states the plot with that width unresolved
+(`AUTO_BIN_KEY_STEP`) and `zoomFetchArgs()` states the whole plot resolved, which the call
+spreads on top. The worker is sent the resolved plot either way, and the settings tier
+holds still across the 1/2/5 rungs a wheel zoom crosses.
+
 `zoomFetchArgs` must read an observable: the foundation reads it inside a computed, so
 args over non-observable state are memoized for the display's life and the first fetch is
 cached forever. A coarse tier is its own store with its own span (`CoarseTierMixin`),

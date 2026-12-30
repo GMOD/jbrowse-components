@@ -231,10 +231,14 @@ function opsOf(
  * an emptied name written as the default the channel reader assumed for it.
  * `binEdges` is what an aggregate naming no groupby groups by before any bin
  * of this list: the display's last bin's, for a mark's list.
+ *
+ * With no `bpPerPx` the list is the fetch's settings key rather than the
+ * worker's: an `auto` bin stands at `AUTO_BIN_KEY_STEP` and everything else
+ * is as it is sent ({@link binStepWidth}).
  */
 export function stepsOf(
   steps: readonly MarkTransformStepConfig[],
-  bpPerPx: number,
+  bpPerPx: number | undefined,
   binEdges?: [string, string],
 ): TransformStep[] {
   return steps.map((step): TransformStep => {
@@ -359,18 +363,27 @@ export function filterStepsOf(list: unknown): TransformStep[] {
  * no zeros for it to stand at; the same for a stroke width no field feeds.
  * `tooltip` is the field naming each feature on the hover, which a mark
  * answering hovers asks the `tooltip` lane for; empty, none does.
+ *
+ * An `auto` bin of the mark's own resolves at the bound it next draws at
+ * ({@link zoomInRange}), so a zoom outside its range moves nothing; with no
+ * `bpPerPx` it resolves not at all and the request is the settings key
+ * ({@link stepsOf}).
  */
 export function markLayerRequest(
   mark: MarkConfig,
   channels: StepChannels,
-  bpPerPx: number,
+  bpPerPx: number | undefined,
   binEdges?: [string, string],
   inherited?: MarkColorConfig,
   unset?: ColorSource,
   tooltip = '',
 ): LayerRequest {
   const transform = [
-    ...stepsOf(mark.transform, zoomInRange(mark, bpPerPx), binEdges),
+    ...stepsOf(
+      mark.transform,
+      bpPerPx === undefined ? undefined : zoomInRange(mark, bpPerPx),
+      binEdges,
+    ),
     ...filterStepsOf(mark.filter),
   ]
   const color = markColorOf(mark, channels, undefined, [], inherited, unset)
@@ -421,7 +434,7 @@ export function markChannelsOf(
 export function layerRequestsOf(
   marks: readonly MarkConfig[],
   channels: readonly StepChannels[],
-  bpPerPx: number,
+  bpPerPx: number | undefined,
   sharedSteps: readonly MarkTransformStepConfig[] = [],
   inherited?: MarkColorConfig,
   unset?: ColorSource,

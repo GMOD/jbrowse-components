@@ -99,10 +99,10 @@ export function features(
  * `CoreGetEncodedLayers` runs them.
  */
 export function workerResult(
-  display: Pick<LinearMarkDisplayModel, 'rpcProps'> & IAnyStateTreeNode,
+  display: Pick<LinearMarkDisplayModel, 'plotRequest'> & IAnyStateTreeNode,
   feats: readonly Feature[] | FeatureTable,
 ): EncodedLayersResult {
-  const { layers, transform, facet } = display.rpcProps()
+  const { layers, transform, facet } = display.plotRequest()
   const { jexl } = getEnv(display).pluginManager
   const tables = layerTables(
     feats,

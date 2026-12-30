@@ -2308,7 +2308,9 @@ test('an auto bin resolves to the 1/2/5 rung above four pixels of bp', () => {
   const { display, view } = createDisplay()
   const stepAt = (bpPerPx: number) => {
     view.zoomTo(bpPerPx)
-    const [step] = display.rpcProps().layers[0]!.transform!
+    // `plotRequest`, not `rpcProps`: the settings key leaves the width the
+    // zoom resolves to the zoom tier (`zoomFrame.test.ts`)
+    const [step] = display.plotRequest().layers[0]!.transform!
     return (step as { step: number }).step
   }
   expect(stepAt(0.5)).toBe(2)

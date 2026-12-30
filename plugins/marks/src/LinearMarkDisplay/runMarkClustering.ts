@@ -38,7 +38,7 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
   scaleType: ScaleType
   domain: [number, number] | undefined
   symlogConstant: number
-  rpcProps: () => { transform: TransformStep[]; facet?: FacetSpec }
+  plotRequest: () => { transform: TransformStep[]; facet?: FacetSpec }
   adapterOptions: object | undefined
   resolveAdapterOptions: (
     options: object,
@@ -64,7 +64,7 @@ export async function markRowMatrixArgs(
   regions: Region[],
   signal: AbortSignal,
 ): Promise<MarkRowMatrixArgs> {
-  const { transform, facet } = model.rpcProps()
+  const { transform, facet } = model.plotRequest()
   const options = model.adapterOptions
   const { rowCompare } = model
   const layer = rowCompare && model.layerRequests[rowCompare.mark]
