@@ -62,7 +62,6 @@ import {
   sortRowsAtColumn,
 } from '@jbrowse/tree-sidebar'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
-import { matrixScaleSettled } from '@jbrowse/wiggle-core/normalize'
 import { autorun } from 'mobx'
 
 import { drawnFeatureRows } from './drawnFeatureRows.ts'
@@ -82,7 +81,7 @@ import {
   markRowsViews,
   isSizedRect,
 } from './markConfigViews.ts'
-import { foldsIntoDomain, rowValuesAt, storedRegionData } from './markList.ts'
+import { rowValuesAt, storedRegionData } from './markList.ts'
 import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
@@ -1084,25 +1083,16 @@ export function stateModelFactory(
       /**
        * #getter
        * Whether the declarative `runClustering: true` path may fire: the row
-       * listing has settled, every region whose features name a row has
-       * landed, two or more rows are on screen, and a mark is there to
-       * compare them on, with the scale the matrix places values through.
+       * listing has settled, the display's data is as complete as it is going
+       * to get, two or more rows are on screen, and a mark is there to compare
+       * them on.
        */
       get autoClusterReady(): boolean {
-        const compare = this.rowCompare
-        const drawing = self.drawingMarkIndices
         return (
           self.rowListingSettled &&
-          (self.adapterSources !== undefined ||
-            self.viewportWithinLoadedData) &&
+          self.svgReady &&
           self.shownRows.length > 1 &&
-          compare !== undefined &&
-          (compare.by !== 'y' ||
-            matrixScaleSettled(self, () =>
-              [...self.featurePayloads.values()].some(({ layers }) =>
-                drawing.some(i => foldsIntoDomain(layers[i])),
-              ),
-            ))
+          this.rowCompare !== undefined
         )
       },
     }))

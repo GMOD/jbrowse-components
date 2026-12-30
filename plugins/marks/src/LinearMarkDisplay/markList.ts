@@ -102,18 +102,6 @@ function withLanes<L extends ChannelLane>(
   return layer && hasLanes(layer, lanes) ? layer : undefined
 }
 
-/**
- * Whether a layer holds a `y` the display's one value scale folds: an
- * instance, and a finite extreme. The extremes are `Infinity` for a mark that
- * plots no value — a rect, or a link with no y — and for one with nothing in
- * the region. A layer the zoom leaves undrawn folds nowhere whatever it holds,
- * so a caller filters by `drawingMarkIndices` beside this
- * (`statsInView`, `autoClusterReady`).
- */
-export function foldsIntoDomain(layer: StoredLayer | undefined) {
-  return layer !== undefined && layer.count > 0 && Number.isFinite(layer.yMin)
-}
-
 /** One region's payload: `layers[i]` is mark `i`'s channels. */
 export interface MarkRegionData {
   layers: StoredLayer[]
