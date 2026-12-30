@@ -310,7 +310,9 @@ test('no instance is read to find a row already known', () => {
   const keys = region.facet!.map(section => section.key)
   const window = [{ start: 0, end: 25 }]
   const found = (known: (key: string) => boolean, from = region) =>
-    sectionsInWindow(from, 'grp', window, known).map(section => section.key)
+    sectionsInWindow(from, 'grp', window, [true], known).map(
+      section => section.key,
+    )
   expect(found(() => false)).toEqual([keys[0]])
   const unread = { ...region, layers: region.layers.map(unreadable) }
   expect(found(() => true, unread)).toEqual([])
@@ -324,3 +326,26 @@ function unreadable(layer: StoredLayer): StoredLayer {
     },
   }
 }
+
+// The row list is `drawnSectionRows`' sibling: a mark outside its zoom range
+// is packed but draws nothing, so the value its features carry names no row,
+// which `rows` would otherwise list empty and count in the rows' height.
+test('a value only a mark outside its zoom range carries names no row', () => {
+  const region: MarkRegionData = {
+    layers: [barLayer([1]), barLayer([0])],
+    facet: [
+      { key: 'a', firstRow: 0, rowCount: 1 },
+      { key: 'b', firstRow: 1, rowCount: 1 },
+    ],
+  }
+  const found = (drawn: boolean[]) =>
+    sectionsInWindow(
+      region,
+      'grp',
+      [{ start: 0, end: 25 }],
+      drawn,
+      () => false,
+    ).map(section => section.key)
+  expect(found([true, true])).toEqual(['a', 'b'])
+  expect(found([false, true])).toEqual(['a'])
+})

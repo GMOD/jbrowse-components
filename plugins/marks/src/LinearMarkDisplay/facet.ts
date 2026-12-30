@@ -44,19 +44,22 @@ export function sectionsOn(region: MarkRegionData, field: string) {
 
 /**
  * Of the sections `sectionsOn` names, the ones not `known` with an instance in
- * some layer over one of `spans`, bp on the region's sequence: the rows on
- * screen, where the fetch reaches past it on each side.
+ * some layer `drawn` at this zoom over one of `spans`, bp on the region's
+ * sequence: the rows on screen, where the fetch reaches past it on each side.
+ * The worker packs every layer, a mark outside its zoom range included, as
+ * `drawnSectionRows` says, so a mark that is not drawing names no row.
  */
 export function sectionsInWindow(
   region: MarkRegionData,
   field: string,
   spans: readonly { start: number; end: number }[],
+  drawn: readonly boolean[],
   known: (key: string) => boolean,
 ) {
   const out: number[] = []
   const covers = (row: number) =>
-    region.layers.some(layer => {
-      if (layer.count === 0) {
+    region.layers.some((layer, i) => {
+      if (!drawn[i] || layer.count === 0) {
         return false
       }
       const index = rowSpanIndexOf(layer)
