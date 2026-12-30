@@ -147,10 +147,11 @@ test('haplotype rows split each sample, and an unphased call paints as unphased'
   t.cells.genotype.forEach((gt, i) => {
     const d = t.cells.dosage[i]
     const hp = t.rows.haplotype[t.rows.name.indexOf(t.cells.row[i]!)]! - 1
-    if (gt.includes('/') || gt.split('|')[hp] === '.') {
+    const allele = gt.split('|')[hp]
+    if (gt.includes('/') || allele === '.' || allele === starAllele(t, i)) {
       expect(d).toBeNull()
     } else {
-      expect(d).toBe(gt.split('|')[hp] === '0' ? 0 : 1)
+      expect(d).toBe(allele === '0' ? 0 : 1)
     }
   })
 })

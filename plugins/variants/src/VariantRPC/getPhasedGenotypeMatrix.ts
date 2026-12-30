@@ -1,3 +1,4 @@
+import { spanningDeletionAllele } from '../shared/getPhasedColor.ts'
 import { expandSourcesToHaplotypes } from '../shared/getSources.ts'
 import { hasProcessGenotypes } from '../shared/hasProcessGenotypes.ts'
 import {
@@ -71,6 +72,7 @@ export async function phasedMatrixOf(
 
   for (let f = 0; f < numFeatures; f++) {
     const feature = features[f]!
+    const spanning = spanningDeletionAllele(feature.get('ALT'))
     if (hasProcessGenotypes(feature) && samplesLen > 0) {
       // a column this record's header lacks gets no callback, nor does any
       // column of a record whose FORMAT has no GT
@@ -86,6 +88,7 @@ export async function phasedMatrixOf(
             indicators,
             column * maxPloidy,
             maxPloidy,
+            spanning,
           )
         }
       })
@@ -111,6 +114,7 @@ export async function phasedMatrixOf(
             scratch,
             0,
             maxPloidy,
+            spanning,
           )
           scannedKey = key
         }

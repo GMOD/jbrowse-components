@@ -111,6 +111,14 @@ export function readAltDosages(
   }
 }
 
+function indicatorOf(called: boolean, alleleIdx: number, spanning: number) {
+  return !called || (spanning !== 0 && alleleIdx === spanning)
+    ? MISSING
+    : alleleIdx === 0
+      ? 0
+      : 1
+}
+
 // Write the per-haplotype alt-allele indicator of one phased genotype into
 // `out[outOffset .. outOffset + ploidy)`: 0 for the reference allele, 1 for any
 // alt, NaN where the haplotype has nothing to say.
@@ -123,6 +131,9 @@ export function readAltDosages(
 // -anchored haplotype sort compares allele identity exactly and is the tool for
 // that.
 //
+// `spanning`, the number of the spanning deletion `*` at the site, reads as
+// missing, as in `readAltDosages`.
+//
 // An unphased genotype yields NaN across every haplotype: `0/1` says a sample
 // carries one alt but not which haplotype has it, so neither row may claim it.
 export function readPhasedAlleleIndicators(
@@ -132,20 +143,21 @@ export function readPhasedAlleleIndicators(
   out: Float32Array,
   outOffset: number,
   ploidy: number,
+  spanning = 0,
 ) {
   let hp = 0
   let called = false
-  let isRef = true
+  let alleleIdx = 0
   let started = false
   for (let i = start; i < end; i++) {
     const c = val.charCodeAt(i)
     if (c === 124 /* | */) {
       if (hp < ploidy) {
-        out[outOffset + hp] = called ? (isRef ? 0 : 1) : MISSING
+        out[outOffset + hp] = indicatorOf(called, alleleIdx, spanning)
       }
       hp++
       called = false
-      isRef = true
+      alleleIdx = 0
       started = false
     } else if (c === 47 /* / */) {
       for (let j = 0; j < ploidy; j++) {
@@ -156,15 +168,13 @@ export function readPhasedAlleleIndicators(
       started = true
       if (c !== 46 /* . */) {
         called = true
-        if (c !== 48 /* 0 */) {
-          isRef = false
-        }
+        alleleIdx = alleleIdx * 10 + (c - 48) /* 0 */
       }
     }
   }
   if (started) {
     if (hp < ploidy) {
-      out[outOffset + hp] = called ? (isRef ? 0 : 1) : MISSING
+      out[outOffset + hp] = indicatorOf(called, alleleIdx, spanning)
     }
     hp++
   }

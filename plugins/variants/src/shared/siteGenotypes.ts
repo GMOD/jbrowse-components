@@ -80,8 +80,8 @@ function haplotypeClass(genotype: string, HP: number) {
 }
 
 /**
- * The group a row's genotype falls in: its sample's, `*` read as missing as
- * the cell paints it, or on a row drawn per haplotype that haplotype's own
+ * The group a row's genotype falls in, `*` read as missing as the cell paints
+ * it: its sample's, or on a row drawn per haplotype that haplotype's own
  * allele.
  */
 export function rowGenotypeClass(
@@ -89,9 +89,8 @@ export function rowGenotypeClass(
   HP: number | undefined,
   spanning: number,
 ) {
-  return HP === undefined
-    ? genotypeClass(maskSpanningDeletion(genotype, spanning))
-    : haplotypeClass(genotype, HP)
+  const called = maskSpanningDeletion(genotype, spanning)
+  return HP === undefined ? genotypeClass(called) : haplotypeClass(called, HP)
 }
 
 /** `classes`, each once, the most alt alleles first and the uncalled last. */

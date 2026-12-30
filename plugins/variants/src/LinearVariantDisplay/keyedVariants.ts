@@ -66,16 +66,14 @@ function alleleName({ ref, alt, alleleBp }: AlleleInfo, allele: string) {
   const index = Number(allele)
   const altText = alt[index - 1] ?? ''
   const bp = alleleBp[index]
-  return altText === '*'
-    ? 'spanning deletion'
-    : isSymbolic(altText)
-      ? bp === undefined
-        ? altText
-        : `${altText}, ${statedLengthText(bp, alleleBp[0])}`
-      : altText.length === ref.length &&
-          altText.length < ABBREVIATE_ALLELE_THRESHOLD
-        ? `ALT ${index}, ${altText}`
-        : `ALT ${index}, ${altText.length.toLocaleString('en-US')} bp (${signedBp(altText.length - ref.length)})`
+  return isSymbolic(altText)
+    ? bp === undefined
+      ? altText
+      : `${altText}, ${statedLengthText(bp, alleleBp[0])}`
+    : altText.length === ref.length &&
+        altText.length < ABBREVIATE_ALLELE_THRESHOLD
+      ? `ALT ${index}, ${altText}`
+      : `ALT ${index}, ${altText.length.toLocaleString('en-US')} bp (${signedBp(altText.length - ref.length)})`
 }
 
 /**

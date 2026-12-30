@@ -196,20 +196,6 @@ test('no hue names an allele where a record folds its rarest into the last', () 
   expect(keyed.namesSecondaryAlts).toBe(false)
 })
 
-test('a spanning deletion is named as one, with no length', () => {
-  const keyed = keyedOf([
-    [
-      featureInfoOf('overlapped', {
-        alt: ['T', '*'],
-        altOrder: ['1', '2'],
-        alleleBp: [1, 1, 1],
-      }),
-      ALT | SLOT(1),
-    ],
-  ])
-  expect(keyed.secondaryAlts).toEqual([{ slot: 1, name: 'spanning deletion' }])
-})
-
 test('a record shown in two displayed regions still names its alleles', () => {
   const payload = () =>
     cellPayloadOf([pup1], {

@@ -267,11 +267,10 @@ test('a config naming a site reads it, and the samples wait for it', async () =>
   expect(display.liveNotices).toContain('w')
 })
 
-// allele 2 is `*`, which a sample row paints as missing and a haplotype row as
-// an alt of its own
+// allele 2 is `*`, which paints as missing
 test.each([
   ['sample', ['./1', '0/1', './0', 'no call']],
-  ['haplotype', ['1', '2', '0']],
+  ['haplotype', ['1', '0', 'no call']],
 ])('%s rows band the spanning deletion as they paint it', (field, bands) => {
   const { display } = createTestEnvironment({
     displayConfig: { rows: { field } },

@@ -357,10 +357,10 @@ export function sortSourcesAroundVariant({
       }
     }
   }
-  // a sample row reads `*` as missing, as its cell paints, so a site's values
-  // follow the number it gives that allele
+  // `*` reads as missing, as its cell paints, so a site's values follow the
+  // number it gives that allele
   const spanningOf = (featureId: string) =>
-    phased ? 0 : spanningDeletionAllele(altOf(featureId))
+    spanningDeletionAllele(altOf(featureId))
   const tables = new Map(
     [...new Set(featureIds.map(spanningOf))].map(spanning => [
       spanning,

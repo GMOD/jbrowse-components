@@ -690,9 +690,7 @@ export async function variantTables(
       cells.dosage.push(
         cellDosage(
           // `*` as missing, which is how the cell is drawn
-          phased
-            ? genotype
-            : maskSpanningDeletion(genotype, spanningDeletionAllele(alt)),
+          maskSpanningDeletion(genotype, spanningDeletionAllele(alt)),
           alt.length,
           phased ? rows.haplotype[row]! - 1 : undefined,
           rows.ploidy[row]!,

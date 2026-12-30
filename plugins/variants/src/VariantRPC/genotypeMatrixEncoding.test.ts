@@ -119,6 +119,19 @@ describe('readPhasedAlleleIndicators', () => {
     expect(readOne(genotype)).toEqual(expected)
   })
 
+  test('the spanning deletion reads as missing, by its whole number', () => {
+    const read = (genotype: string, spanning: number) => {
+      const out = new Float32Array(2)
+      const { length } = genotype
+      readPhasedAlleleIndicators(genotype, 0, length, out, 0, 2, spanning)
+      return [...out]
+    }
+    expect(read('1|2', 2)).toEqual([1, NaN])
+    expect(read('0|2', 2)).toEqual([0, NaN])
+    expect(read('2|12', 12)).toEqual([1, NaN])
+    expect(read('12|2', 2)).toEqual([1, NaN])
+  })
+
   test('an unphased call claims neither haplotype', () => {
     expect(readOne('0/1')).toEqual([NaN, NaN])
     expect(readOne('1/1')).toEqual([NaN, NaN])

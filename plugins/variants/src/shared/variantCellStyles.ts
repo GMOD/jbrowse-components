@@ -287,7 +287,9 @@ export function makeSiteStyler({
   let codes: Uint32Array = new Uint32Array(0)
   let altOrder: readonly string[] = []
   let byPhaseSet = false
-  let spanning = 0
+  // `genotypeDict` with the site's `*` read as missing, by the number it gives it
+  const maskedDicts = new Map<number, readonly string[]>([[0, genotypeDict]])
+  let siteDict = genotypeDict
   let siteStyles: (VariantCellStyle | null | undefined)[] = []
 
   return {
@@ -302,8 +304,12 @@ export function makeSiteStyler({
         phasedStyles[touchedCodes[t]!] = undefined
       }
       touchedCodes.length = 0
+      const spanning = spanningDeletionAllele(feature.get('ALT'))
+      siteDict =
+        maskedDicts.get(spanning) ??
+        genotypeDict.map(genotype => maskSpanningDeletion(genotype, spanning))
+      maskedDicts.set(spanning, siteDict)
       if (!phased) {
-        spanning = spanningDeletionAllele(feature.get('ALT'))
         siteStyles =
           alleleCountStyles.get(spanning) ??
           new Array<VariantCellStyle | null | undefined>(numCodes)
@@ -326,10 +332,7 @@ export function makeSiteStyler({
       if (!phased) {
         let style = siteStyles[code]
         if (style === undefined) {
-          style = buildAlleleCountStyle(
-            maskSpanningDeletion(genotypeDict[code - 1]!, spanning),
-            drawRef,
-          )
+          style = buildAlleleCountStyle(siteDict[code - 1]!, drawRef)
           siteStyles[code] = style
         }
         return style
@@ -337,7 +340,7 @@ export function makeSiteStyler({
       const HP = hps[row]!
       if (byPhaseSet) {
         return phaseSetStyle(
-          genotypeDict[code - 1]!,
+          siteDict[code - 1]!,
           HP,
           altOrder,
           phaseSets.present[si] ? phaseSets.value[si] : undefined,
@@ -347,7 +350,7 @@ export function makeSiteStyler({
       let byHp = phasedStyles[code]
       if (byHp === undefined) {
         byHp = buildPhasedStyles(
-          genotypeDict[code - 1]!,
+          siteDict[code - 1]!,
           altOrder,
           numHaplotypes,
           drawRef,

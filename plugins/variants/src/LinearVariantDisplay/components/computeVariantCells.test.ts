@@ -1059,6 +1059,29 @@ test('a sample row paints the spanning deletion as a missing allele', () => {
   expect([0, 1, 2, 3].map(row => at(1, row).dosage)).toEqual([255, 128, 255, 0])
 })
 
+test('a haplotype row paints the spanning deletion as a missing allele', () => {
+  const genotypes = { S1: '2|1', S2: '.|0' }
+  const feature = makeFeature(
+    { genotypes, ALT: ['G', '*'], REF: 'A', start: 50, end: 51 },
+    'v1',
+  )
+  const cells = computeVariantCells({
+    filteredVariants: [{ feature, altOrder: ['1', '2'] }],
+    sources: ['S1', 'S2'].flatMap(sampleName =>
+      [0, 1].map(HP => ({ name: `${sampleName} HP${HP + 1}`, sampleName, HP })),
+    ),
+    rowsField: 'haplotype',
+    showReference: true,
+    ...genotypeArgs([feature]),
+  })
+  const at = (row: number) => {
+    const cell = cells.cellRowIndices.indexOf(row)
+    return { color: cells.cellColors[cell], dosage: cells.cellAltDosage[cell] }
+  }
+  expect(at(0)).toEqual(at(2))
+  expect([0, 1, 2, 3].map(row => at(row).dosage)).toEqual([0, 255, 0, 0])
+})
+
 describe('phase-set coloring classifies from the allele, not the color', () => {
   // The PS path is the one place left that resolves a color per cell rather
   // than through a memoized style, and it used to read `isRef`/`isAlt` back off
