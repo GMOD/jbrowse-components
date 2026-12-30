@@ -1,5 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { getEnv } from '@jbrowse/core/util'
+import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { navToLoc } from '@jbrowse/sv-core'
 import { createTestSession } from '@jbrowse/web/testUtils'
@@ -99,6 +100,20 @@ test('a constant color keys as one row, a field as the values it paints', async 
   ])
   expect(display.legendColor).toBe(DEFAULT_SWATCH)
   expect(display.colorScales).toEqual([])
+
+  // A callback that answers no color for a feature greys that chord. Nothing
+  // guards this read, and the map is typed `Map<Feature, string>` — holding
+  // `undefined` gave its three readers three answers: magenta packed for the
+  // canvas, a dropped `stroke` attribute in the SVG, and a throw out of the
+  // hover's darken().
+  setConf(
+    display,
+    ['encoding', 'color', 'value'],
+    "jexl:colorString(get(feature,'nope'))",
+  )
+  expect(new Set(display.chordStrokes.values())).toEqual(
+    new Set([MISCONFIGURED_COLOR]),
+  )
 
   setConf(display, ['encoding', 'color'], 'svType')
   setConf(display, ['encoding', 'opacity'], 0.45)

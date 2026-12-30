@@ -6,6 +6,7 @@ import {
 import { legendSpecOf } from '@jbrowse/core/ui/colorScale'
 import { getEnv } from '@jbrowse/core/util'
 import { SV_TYPE_FIELD } from '@jbrowse/core/util/categoricalField'
+import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import {
   abgrToCssRgba,
   cssColorToABGR,
@@ -63,6 +64,15 @@ import type { Feature } from '@jbrowse/core/util'
 import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { PairableRecord } from '@jbrowse/sv-core'
+
+// `chordStrokes` is read three ways — packed for the canvas, written as an SVG
+// `stroke` attribute, and darkened on hover — and each does something different
+// with a value that is not a color: magenta, a chord React drops for having no
+// stroke, and a throw out of a render. So the map holds a color or the
+// misconfiguration grey, and its `Map<Feature, string>` is true.
+function strokeOrGrey(value: unknown) {
+  return typeof value === 'string' ? value : MISCONFIGURED_COLOR
+}
 
 /**
  * #stateModel ChordVariantDisplay
@@ -244,7 +254,7 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
         return new Map(
           features.map(feature => [
             feature,
-            readConfObject(color, 'value', { feature }),
+            strokeOrGrey(readConfObject(color, 'value', { feature })),
           ]),
         )
       },

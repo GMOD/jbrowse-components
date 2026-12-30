@@ -142,7 +142,6 @@ export function colord(
 }
 
 /**
- * #api
  * A `Colord` over `input`, or undefined where `input` is not a color at all.
  *
  * For a per-feature color callback, where {@link colord}'s two answers for a

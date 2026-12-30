@@ -296,11 +296,6 @@ export default function JexlF() {
     optional: 2,
     returns: 'string',
   })
-  // These take and return CSS color *strings*, not Colord objects: a config
-  // `jexl:` expression has no way to construct a Colord, and a color slot
-  // holding one resolves to the invalid-color sentinel rather than a color. So
-  // both ends are strings, which also keeps them composable with each other.
-  //
   // Each reads its color through `maybeColord` and answers nothing where the
   // input is not one, which is what a color slot reads as misconfigured. These
   // run per feature over files that carry the field on some features and not

@@ -31,8 +31,6 @@ export {
 // Magenta sentinel for invalid input. User-written jexl color callbacks can
 // legitimately return undefined (e.g. when a feature lacks the field they
 // reference); crashing the worker on `undefined.trim()` was the failure mode.
-// Returning magenta makes the bad slot visually obvious without breaking the
-// rest of the render.
 const INVALID_COLOR = newColor(255, 0, 255, 255)
 
 // Plain BED12 files fill itemRgb with "0,0,0" rather than omitting it (every
