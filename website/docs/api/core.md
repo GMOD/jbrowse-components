@@ -1828,7 +1828,13 @@ record's sequence. Each answer has `mate` (`refName`, `start`, `end`, 0-based
 and half-open, and the far end's `mateDirection`), `mateDirection` for its
 own end, the `alt` it came from and `svType`, the structural
 class the allele states (`svClassOfAlt`). A record naming no other end drops
-out, and two records or alleles stating one pair of ends answer once.
+out, and so does one whose ends are the reverse of a pair already answered —
+the far half of the same junction, which a breakend VCF writes as its own
+record and a read pair as its own read. Two records stating the same ends
+the same way round are two events over one pair of loci — two samples'
+calls, two reads of a depth — and each answers, except where a record's own
+span is the span it names: there the reverse of its ends is the pair
+itself, so the first answers and the rest drop.
 
 ```ts
 import type { MateStep } from '@jbrowse/core/util/markEncoding'
@@ -2125,6 +2131,24 @@ function plainFieldName(ref: string): string | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/fieldReader.ts)
+
+## PlotRequest
+
+The plot a `CoreGetEncodedLayers` fetch sends, beside the adapter and the
+region: one layer per mark, the steps shared ahead of them all, and the
+field the features are split by.
+
+```ts
+import type { PlotRequest } from '@jbrowse/core/util/markEncoding'
+
+interface PlotRequest {
+  layers: LayerRequest[]
+  transform: TransformStep[]
+  facet?: FacetSpec
+}
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
 
 ## quantileExtent
 

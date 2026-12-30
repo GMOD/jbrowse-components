@@ -45,6 +45,7 @@ From [RegionTooLargeMixin](../regiontoolargemixin): <span id="volatile-forceload
 | <span id="getter-renderscanvas">**rendersCanvas**</span><br><code>boolean</code> | `RenderLifecycleMixin`'s hook: a display that will not fetch shows a placeholder where its canvas would be. |
 | <span id="getter-paintinert">**paintInert**</span><br><code>boolean</code> | `RenderLifecycleMixin`'s `paintInert` hook; see `foundationPaintInert`. Overridable for a further inert state. |
 | <span id="getter-svgready">**svgReady**</span><br><code>boolean</code> | An SVG export can read this display's data; off-screen renderers wait on it through `awaitSvgReady(model)`. See `foundationSvgReady`. |
+| <span id="getter-datasettled">**dataSettled**</span><br><code>boolean</code> | `svgReady` without its wait on a dependent load of this display's own, which is what such a load reads to decide the data it needs has landed or never will — see `foundationDataSettled`. |
 | <span id="getter-displayphase">**displayPhase**</span><br><code>DisplayPhase</code> | The display's visual state, mapped by `foundationDisplayPhase`. This family's staleness argument is the constant `true`: the last frame is genomic and draws correctly under the live view, so a pan or zoom shows no scrim beyond the `isLoading` window. A displayed-regions change drops the frame instead (`clearForDisplayedRegions`). |
 
 <details class="inherited-members" data-pagefind-ignore>

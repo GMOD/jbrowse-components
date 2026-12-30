@@ -58,6 +58,7 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="getter-fetchsuspended">**fetchSuspended**</span><br><code>boolean</code> | `MultiRegionDisplayMixin`'s hook: the coarse read is the measurement pass while the tier stands in, so the detail fetch has nothing to do. |
 | <span id="getter-displayphase">**displayPhase**</span><br><code>DisplayPhase</code> | The foundation's phase with the too-large banner swapped for the tier — see `coarseTierDisplayPhase`. |
 | <span id="getter-svgready">**svgReady**</span><br><code>boolean</code> | The export gate under the same swap — see `coarseTierSvgReady`. |
+| <span id="getter-datasettled">**dataSettled**</span><br><code>boolean</code> | The gate a dependent load of this display's own reads, under the same swap — see `coarseTierDataSettled`. |
 | <span id="getter-paintsuperseded">**paintSuperseded**</span><br><code>boolean</code> | `RenderLifecycleMixin`'s hook, asked of the tier on screen: a held detail region stays stale while its refetch is suspended, so with the tier up only a summary read under another key is superseded. |
 
 ## Actions
