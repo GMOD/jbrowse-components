@@ -1,6 +1,6 @@
 ---
 name: fit-restores-a-different-row-band-per-plot-source
-description: "Row height ▸ Fit puts back the band the base config states, so the same visible plot loses its row gaps under Fit when the display wrote it as a delta and keeps them when an admin wrote it in config.json. Making it consistent changes a default look."
+description: "Row height ▸ Fit puts back the band the base config states, so one plot loses its row gaps under Fit where the display wrote it as a delta and keeps them where an admin wrote it in config.json. Consistency changes a default look."
 ---
 
 # Fit restores a different row band per plot source

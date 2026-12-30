@@ -49,7 +49,7 @@ the input to this decision.
   lookup in `features/sashimi/` feed the channels and are unchanged.
 - **The count labels stay a DOM layer**, as the mark display's text is
   ([ADR-162](adr-162-a-text-mark-is-a-dom-layer-placed-by-one-rule.md)), and
-  the mark places them: `sashimiLabels` asks render-core's `linkApex` for each
+  the mark places them: `sashimiLabels` asks render-core's `linkApexes` for each
   junction, so a count stands where its arc peaks and nowhere an arc does not
   draw. The labels read the pan, and only while `showSashimiLabels` is on.
 - **A track with no junction pays nothing.** The view's region table, which
