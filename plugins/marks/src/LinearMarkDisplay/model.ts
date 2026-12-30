@@ -82,7 +82,7 @@ import {
   markRowsViews,
   isSizedRect,
 } from './markConfigViews.ts'
-import { rowValuesAt, storedRegionData } from './markList.ts'
+import { foldsIntoDomain, rowValuesAt, storedRegionData } from './markList.ts'
 import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
@@ -1083,19 +1083,14 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * Two or more clusterable rows once the row listing settles, and a
-       * mark to compare them on. Where the adapter lists no source — it
-       * lists none, or its listing names no field, as a samples table —
-       * every row is one a loaded region named, so the run waits for the
-       * regions too: the matrix is built over all of them
-       * (`clusterRunRegions`), and a run on a row list one region short
-       * sorts that region's rows alone and leaves a tree too small for
-       * `computeClusterHierarchy` to draw, with the flag cleared and no
-       * second run coming. Values also wait for the scale the matrix
-       * places them through.
+       * Whether the declarative `runClustering: true` path may fire: the row
+       * listing has settled, every region whose features name a row has
+       * landed, two or more rows are on screen, and a mark is there to
+       * compare them on, with the scale the matrix places values through.
        */
       get autoClusterReady(): boolean {
         const compare = this.rowCompare
+        const drawing = self.drawingMarkIndices
         return (
           self.rowListingSettled &&
           (self.adapterSources !== undefined ||
@@ -1105,7 +1100,7 @@ export function stateModelFactory(
           (compare.by !== 'y' ||
             matrixScaleSettled(self, () =>
               [...self.featurePayloads.values()].some(({ layers }) =>
-                layers.some(l => l.count > 0),
+                drawing.some(i => foldsIntoDomain(layers[i])),
               ),
             ))
         )

@@ -60,6 +60,7 @@ import {
 import { withMarkColors } from './markColor.ts'
 import {
   MIN_MARK_WIDTH_PX,
+  foldsIntoDomain,
   highestRow,
   linkChannelsOf,
   linkParamsOf,
@@ -605,9 +606,7 @@ export function markStatsViews(self: MarkDrawnHost) {
       const regions = this.settledLinkRegions
       const layersOf = (index: number, data: MarkRegionData) =>
         data.layers
-          .filter(
-            (l, i) => folded.has(i) && l.count > 0 && Number.isFinite(l.yMin),
-          )
+          .filter((l, i) => folded.has(i) && foldsIntoDomain(l))
           .map((layer): RegionLayer => ({ index, layer }))
       return visibleStats({
         active: indices.some(i => self.markEntries[i]!.valued),

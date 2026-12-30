@@ -152,3 +152,47 @@ test('a declared run on the rows the features name waits for every region on scr
   expect(display.shownRows).toHaveLength(4)
   expect(display.autoClusterReady).toBe(true)
 })
+
+// A log axis waits for its domain, or for a loaded viewport holding no value
+// the domain would fold. `statsInView` folds the marks drawing at this zoom
+// and their finite extremes alone, so neither a value only a mark outside its
+// zoom range carries nor an unvalued mark's instances can ever become a
+// domain: counting either as a value held waits for it to go away for ever.
+test('a declared run on a log axis is not stuck on a value no drawn mark plots', async () => {
+  const env = createTestEnvironment({
+    marks: [
+      // draws, and plots nothing: its y names a field no feature carries
+      { mark: 'bar', encoding: { y: 'unplotted' } },
+      // draws, and stands at no value, so its extremes stay infinite
+      { mark: 'rect' },
+      // holds the only values, and its zoom range keeps it off
+      { mark: 'bar', encoding: { y: 'score' }, maxBpPerPx: 0.01 },
+    ],
+    rows: 'source',
+  })
+  env.mockRpcCall.mockImplementation((_sessionId: string, method: string) =>
+    method === 'MarkGetRowSources'
+      ? Promise.resolve({ field: 'source', sources: LISTED })
+      : new Promise(() => {}),
+  )
+  const { display } = env.createDisplay()
+  display.setScaleType('log')
+  await waitFor(() => {
+    expect(display.shownRows).toHaveLength(3)
+  })
+  display.setRpcData(0, workerResult(display, TWO_SOURCES), REGION)
+
+  expect(display.drawingMarkIndices).toEqual([0, 1])
+  expect(display.rowCompare).toEqual({ mark: 0, by: 'y' })
+  expect(
+    display.featurePayloads
+      .get(0)!
+      .layers.map(l => [l.count, Number.isFinite(l.yMin)]),
+  ).toEqual([
+    [0, false],
+    [2, false],
+    [2, true],
+  ])
+  expect(display.domain).toBeUndefined()
+  expect(display.autoClusterReady).toBe(true)
+})
