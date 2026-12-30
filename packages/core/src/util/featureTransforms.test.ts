@@ -1458,6 +1458,37 @@ test('mate keeps two pairs that share only their starts', () => {
   expect(rows(out, 'score')).toEqual([[3], [90]])
 })
 
+// Two samples' calls on one span are two events, and the dedup that collapses
+// a breakend's far half took them for one, leaving whichever came first.
+test('mate keeps two events stating one pair of spans', () => {
+  const call = (score: number, sample: string, mateRef = 'ctgB') =>
+    new SimpleFeature({
+      uniqueId: `${sample}${mateRef}`,
+      refName: 'ctgA',
+      start: 10,
+      end: 20,
+      mate: {
+        refName: mateRef,
+        start: mateRef === 'ctgA' ? 10 : 100,
+        end: mateRef === 'ctgA' ? 20 : 110,
+      },
+      score,
+      sample,
+    })
+  const out = runTransforms([call(3, 's1'), call(90, 's2')], [{ type: 'mate' }])
+  expect(rows(out, 'sample', 'score')).toEqual([
+    ['s1', 3],
+    ['s2', 90],
+  ])
+  // A record whose own span is the span it names is its own reverse, so the
+  // second is read as the far half of the first, as the step's doc says.
+  const folded = runTransforms(
+    [call(3, 's1', 'ctgA'), call(90, 's2', 'ctgA')],
+    [{ type: 'mate' }],
+  )
+  expect(rows(folded, 'sample', 'score')).toEqual([['s1', 3]])
+})
+
 // A BEDPE row states no direction, and its strand names the side of the block
 // the junction is on.
 test("mate reads a paired row's directions off its strands where none is stated", () => {

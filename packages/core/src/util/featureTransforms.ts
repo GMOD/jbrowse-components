@@ -785,9 +785,14 @@ function mates({ table, bounds }: Staged): Staged {
       written: Record<string, unknown>,
       id?: string,
     ) => {
-      const key = here < there ? `${here}|${there}` : `${there}|${here}`
-      if (!seen.has(key)) {
-        seen.add(key)
+      // The other half of a pair already answered is the one that drops: a
+      // record is admitted unless its ends, reversed, were. Two records with
+      // the same ends the same way round are two events over one pair of loci
+      // — two samples' BEDPE lines, two reads of a depth — and each answers.
+      // A record whose own span is the span it names is its own reverse, so
+      // there the first still takes the pair and the rest drop.
+      if (!seen.has(`${there}|${here}`)) {
+        seen.add(`${here}|${there}`)
         parentRow.push(i)
         fields.push(written)
         ids.push(id)
