@@ -89,7 +89,7 @@ test('no text from an error, its causes or its stack is sent', () => {
     secret,
   ]
   const word = String.raw`[A-Z][A-Za-z]+(?: error)?(?:: [A-Za-z ]+\d{0,3})?`
-  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|other script|(?:Caused by|Aggregated error): ${word}`
+  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|blob script|local script|other script|(?:Caused by|Aggregated error): ${word}`
   for (const error of errors) {
     const { source, message, stack, version, electron, ...rest } =
       reportOf(error)
@@ -161,8 +161,9 @@ test('each distinct crash goes once, five in all', () => {
 })
 
 test('the stack names JBrowse and plugin scripts and no other address', () => {
-  const { recordCrash, allowCrashReports } = load()
+  const { recordCrash, allowCrashReports, notePluginScript } = load()
   allowCrashReports(true, '5.0.0')
+  notePluginScript('file:///home/jo/plugins/xrate.js?cb=1')
   recordCrash(
     'uncaught',
     errorAt(
@@ -173,7 +174,7 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
         '    at h (https://private.org/secret.js:5:6)',
         '    at file:///home/jo/static/js/b.js:7:8',
         '    at i (file:///C:/Users/Jo%20Smith/JBrowse/resources/app.asar/main.a0896616.js:9:10)',
-        '    at j (file:///home/jo/main.a0896616.js:11:12)',
+        '    at k (file:///home/jo/plugins/xrate.js:13:14)',
       ].join('\n'),
     ),
   )
@@ -181,9 +182,32 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
     'static/js/main.6fea6e49.js:1:2',
     'jbrowse-plugin-msaview:3:4',
     'other script',
-    'other script',
+    'local script',
     'app.asar/main.a0896616.js:9:10',
-    'other script',
+    'plugin script:13:14',
+  ])
+})
+
+test('scripts JBrowse cannot name leave room for the frames it can', () => {
+  const { recordCrash, allowCrashReports } = load()
+  allowCrashReports(true, '5.0.0')
+  const foreign = Array.from(
+    { length: 20 },
+    (_, i) => `    at f (https://private.org/a.js:1:${i + 1})`,
+  )
+  recordCrash(
+    'uncaught',
+    errorAt(
+      'x',
+      [
+        ...foreign,
+        '    at g (https://jbrowse.org/static/js/main.6fea6e49.js:1:2)',
+      ].join('\n'),
+    ),
+  )
+  expect(sent()[0]!.stack!.split('\n')).toEqual([
+    ...Array.from({ length: 4 }, () => 'other script'),
+    'static/js/main.6fea6e49.js:1:2',
   ])
 })
 

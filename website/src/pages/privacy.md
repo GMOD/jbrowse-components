@@ -33,12 +33,15 @@ When JBrowse crashes, meaning a part of the page fails or its code raises an
 error that nothing handles, it sends the JBrowse team a crash report: the type
 of error, a description chosen from a fixed list, the positions in JBrowse's own
 code and its plugins' where it happened, the JBrowse version, and whether it is
-jbrowse-desktop. The error's own message is never sent, because it could name
-your data, and neither are file names or the page address. A track that fails to
-load is not reported. Each page load sends at most five of these. They reach the
-JBrowse team as a daily email to jbrowse2@berkeley.edu. The stored counts are
-deleted after 90 days, and the record of when a crash was first seen a year
-after it was last seen. We do not record your network address with either.
+jbrowse-desktop. Where the error came from a script that is neither, the report
+says only which kind of script it was — a file on your computer, a worker, or
+another address — and no position in it. The error's own message is never sent,
+because it could name your data, and neither are file names or the page address.
+A track that fails to load is not reported. Each page load sends at most five of
+these. They reach the JBrowse team as a daily email to jbrowse2@berkeley.edu.
+The stored counts are deleted after 90 days, and the record of when a crash was
+first seen a year after it was last seen. We do not record your network address
+with either.
 
 When JBrowse shows an error, its dialog also offers a **Send report** button,
 which sends more, and only when you click it: it sends the report shown in the

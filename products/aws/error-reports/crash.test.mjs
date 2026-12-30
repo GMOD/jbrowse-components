@@ -69,6 +69,29 @@ test('a signature ignores lower frames, not the top frame', () => {
   assert.notEqual(at('a:1:2'), at('a:1:3'))
 })
 
+test('a signature is the topmost script the app could name', () => {
+  const at = stack => signature({ message: 'Error', stack })
+  assert.equal(at('other script\na:1:2\nx'), at('local script\na:1:2\ny'))
+  // nothing named: the kinds of script, and how many, are all there is to go on
+  assert.notEqual(at('other script\nother script'), at('other script'))
+  assert.notEqual(at('other script'), at('local script'))
+})
+
+test('a script the app could not name is kept, and its kind with it', () => {
+  const stack = 'plugin script:1:2\nblob script\nlocal script\nother script'
+  assert.equal(parseCrash(JSON.stringify({ ...crash, stack })).stack, stack)
+  for (const line of [
+    'plugin script',
+    'local script:1:2',
+    'other script:1:2',
+  ]) {
+    assert.equal(
+      parseCrash(JSON.stringify({ ...crash, stack: line })).stack,
+      '',
+    )
+  }
+})
+
 test('the digest covers the day before it runs', () => {
   assert.equal(dayBefore(new Date('2027-01-01T13:00:00Z')), '2026-12-31')
 })

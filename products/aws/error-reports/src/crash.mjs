@@ -9,7 +9,9 @@ const versionPattern =
 const messagePattern =
   /^[A-Z][A-Za-z]{1,40}(?: error)?(?:: [A-Za-z ]{1,60}\d{0,3})?$/
 const framePattern =
-  /^(?:(?:(?:static\/js|app\.asar)\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}):\d{1,9}:\d{1,9}|other script)$/
+  /^(?:(?:(?:static\/js|app\.asar)\/[\w-]{1,40}\.[\da-f]{8}(?:\.chunk)?\.js|jbrowse-plugin-[\w-]{1,60}|plugin script):\d{1,9}:\d{1,9}|blob script|local script|other script)$/
+// The app sends these for a script it cannot name, and no position with them
+const unnamedFrames = new Set(['blob script', 'local script', 'other script'])
 const causePrefix = /^(?:Caused by|Aggregated error): /
 
 function clip(value, max) {
@@ -52,8 +54,13 @@ export function parseCrash(body) {
 // The same kind of error thrown from the same place is one crash. A script's
 // name holds a hash of its content, so a crash keeps its signature over releases
 // that leave that script alone.
+//
+// The topmost frame that names a script, since every crash whose stack starts
+// in a script the app cannot name would otherwise be one row: those sign on the
+// whole stack instead, which is the kinds of script and how many of them.
 export function signature({ message, stack }) {
-  const top = stack.split('\n', 1)[0]
+  const lines = stack.split('\n')
+  const top = lines.find(line => !unnamedFrames.has(line)) ?? stack
   return createHash('sha256')
     .update(`${message}\n${top}`)
     .digest('hex')

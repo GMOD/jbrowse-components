@@ -15,6 +15,7 @@ import {
   pluginUrlSource,
 } from './pluginDefinitions.ts'
 import { pluginLoadError } from './pluginLoadError.ts'
+import { notePluginScript } from './util/crashReports.ts'
 import { isWebWorker } from './util/isWebWorker.ts'
 
 import type { PluginConstructor } from './Plugin.ts'
@@ -259,6 +260,9 @@ async function loadScript(
   text?: string,
 ) {
   const scope = globalThis
+  // before it runs: a bundle that throws as it is evaluated is a crash with
+  // this script at the top of it
+  notePluginScript(scriptUrl)
   if (!isWebWorker()) {
     await promisifiedLoadScript(scriptUrl, integrity, text !== undefined)
   } else {
@@ -494,6 +498,7 @@ export default class PluginLoader {
     if (!this.fetchESM) {
       throw new Error('No ESM fetcher installed')
     }
+    notePluginScript(parsedUrl.href)
     const plugin = await this.fetchESM(addCacheBuster(parsedUrl.href))
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (!plugin) {
