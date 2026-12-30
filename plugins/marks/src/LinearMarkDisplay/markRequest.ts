@@ -636,5 +636,5 @@ export function drawnBinSteps(
  * edge leaves it out.
  */
 export function binsByEnd(request: SteppedRequest) {
-  return binsOf(request).some(bin => bin.field === 'end' && !bin.fields)
+  return binsOf(request).some(bin => bin.field === 'end')
 }
