@@ -667,6 +667,23 @@ export function markRequestViews(self: MarkRowsHost) {
           }),
     })
   }
+  // Computed, and identity-stable with it: `regionHasData` reads the request
+  // for every block the fetch plan covers and `dataCurrent` reads it again,
+  // and the zoom tier is snapshotted off it.
+  const plotRequest = stableIdentityComputed(() =>
+    requestOf(
+      self.layerRequests,
+      stepsOf(self.configuration.transform, self.host.bpPerPx),
+      self.facetSteps,
+    ),
+  )
+  const settingsPlotRequest = stableIdentityComputed(() =>
+    requestOf(
+      self.settingsLayerRequests,
+      stepsOf(self.configuration.transform, undefined),
+      self.settingsFacetSteps,
+    ),
+  )
   return {
     /**
      * #method
@@ -680,11 +697,7 @@ export function markRequestViews(self: MarkRowsHost) {
      * `settingsPlotRequest` instead.
      */
     plotRequest(): PlotRequest {
-      return requestOf(
-        self.layerRequests,
-        stepsOf(self.configuration.transform, self.host.bpPerPx),
-        self.facetSteps,
-      )
+      return plotRequest.get()
     },
     /**
      * #method
@@ -694,11 +707,7 @@ export function markRequestViews(self: MarkRowsHost) {
      * `zoomFetchArgs()` over it, which states each resolved width.
      */
     settingsPlotRequest(): PlotRequest {
-      return requestOf(
-        self.settingsLayerRequests,
-        stepsOf(self.configuration.transform, undefined),
-        self.settingsFacetSteps,
-      )
+      return settingsPlotRequest.get()
     },
   }
 }
