@@ -615,9 +615,6 @@ export function markStatsViews(self: MarkDrawnHost) {
         data.layers
           .filter(folds)
           .map((layer): RegionLayer => ({ index, layer }))
-      // What the painter reaches with: its own shifted regions and the mark's
-      // widths, so a link counts for the axis where the painter reaches for it
-      // and not by a test of the axis's own.
       const reachOf = (mark: number) => ({
         regions: footRegions(regions, self.markEntries[mark]!.bandPosition),
         sizePx: self.markSizes[mark]!,

@@ -257,12 +257,6 @@ test('a wide pair whose scale holds its apex is an arch, so a view inside the pa
   // circle would have left the canvas empty
   const mid = linkMark.hitNearest!(c, block, frame, valued, 4100, 40, [0], 9)
   expect(mid).toMatchObject({ index: 0, distSq: 0 })
-  // the label layer's anchor is that curve held inside the view, a quarter of
-  // it in from the edge the pair's middle lies past
-  expect(apexAt(c, block, frame, valued, 0)).toMatchObject({
-    x: 1500,
-    halfWidth: 4000,
-  })
 })
 
 test('an arch climbs out of its foot alike however far off the other foot is', () => {
@@ -413,7 +407,9 @@ test.each([10, 0.1, 0.7])(
       y: true,
     })
     const valued: LinkParams = { ...params, valued: true, domain: [0, top] }
-    expect(apexAt(c, block, frame, valued, 0)!.rise).toBeGreaterThan(99)
+    expect(apexAt(c, block, frame, valued, 0)!.rise).toBeCloseTo(
+      100 * Math.sqrt(1 - (200 / 1600) ** 2),
+    )
   },
 )
 

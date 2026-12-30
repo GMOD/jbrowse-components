@@ -541,13 +541,12 @@ export function linksReachingX(
   c: LinkChannels,
   own: number,
   params: LinkReachParams,
-  pixelRatio?: number,
 ): (i: number, lo: number, hi: number) => boolean {
   const { regions } = params
   if (!regions[own]) {
     return () => false
   }
-  const reach = { regions, own, ...linkPad(params, pixelRatio ?? getDpr()) }
+  const reach = { regions, own, ...linkPad(params, getDpr()) }
   return (i, lo, hi) => reachesX(c, reach, i, lo, hi)
 }
 
@@ -953,10 +952,6 @@ function curveBox(g: LinkFrame): InkRect | undefined {
   const left = Math.min(g.xPx, g.x2Px)
   const right = Math.max(g.xPx, g.x2Px)
   const rise = g.kind === KIND_CIRCLE ? g.legHeight : g.ry
-  // Feet on one px paint nothing, both radii being 0 and the traced arc having
-  // no length, yet this box is a stroke wide and tall and the hit inside it
-  // answers distance 0. A floor on the span would change how every sub-pixel
-  // mark inks, which wants before-and-after captures, so box and hit stay.
   return riseBox(g, left - half, right - left + g.strokePx, rise, half)
 }
 
