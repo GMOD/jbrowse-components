@@ -62,7 +62,12 @@ import {
 
 import type { SessionDBHandle } from '../sessionDbOps.ts'
 import type productSessionModelFactory from '../sessionModel/index.ts'
-import type { Session, SessionMetadata } from '../types.ts'
+import type {
+  ReloadOptions,
+  ReloadPluginManagerCallback,
+  Session,
+  SessionMetadata,
+} from '../types.ts'
 import type {
   Menu,
   AbstractWebRootModel,
@@ -225,6 +230,7 @@ export default function RootModel({
       reloadPluginManagerCallback: (
         _configSnapshot: Record<string, unknown>,
         _sessionSnapshot: Record<string, unknown>,
+        _options?: ReloadOptions,
       ) => {
         console.error('reloadPluginManagerCallback unimplemented')
       },
@@ -317,6 +323,7 @@ export default function RootModel({
           self.reloadPluginManagerCallback(
             structuredClone(getSnapshot<Record<string, unknown>>(self.jbrowse)),
             structuredClone(snap),
+            { configIsLive: true },
           )
           return false
         }
@@ -327,12 +334,7 @@ export default function RootModel({
         /**
          * #action
          */
-        setReloadPluginManagerCallback(
-          callback: (
-            configSnapshot: Record<string, unknown>,
-            sessionSnapshot: Record<string, unknown>,
-          ) => void,
-        ) {
+        setReloadPluginManagerCallback(callback: ReloadPluginManagerCallback) {
           self.reloadPluginManagerCallback = callback
         },
         /**

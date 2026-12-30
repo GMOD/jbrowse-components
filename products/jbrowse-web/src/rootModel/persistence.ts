@@ -387,6 +387,7 @@ export function setupSessionStorageAutosave(self: WebRootModel) {
                 getSnapshot<Record<string, unknown>>(self.jbrowse),
               ),
               getShareableSessionSnapshot(s),
+              { configIsLive: true },
             )
           }
         }

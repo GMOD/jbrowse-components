@@ -196,6 +196,10 @@ test('a session listing a plugin that is not loaded goes to the loader whole', a
     expect.objectContaining({ ...listed, id: 'saved' }),
     listed,
   ])
+  expect(reload.mock.calls.map(([, , options]) => options)).toEqual([
+    { configIsLive: true },
+    { configIsLive: true },
+  ])
   expect(root.session?.name).toBe('open session')
 
   // one the config or this load already has under that name opens in place

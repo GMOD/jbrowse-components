@@ -6,7 +6,11 @@ import { loadBoot } from './loadBoot.ts'
 import { markPermanentPluginLoadFinished } from './permanentPlugins.ts'
 
 import type { Boot, BootQuestion } from './loadBoot.ts'
-import type { SessionSource, Snap } from './types.ts'
+import type {
+  ReloadPluginManagerCallback,
+  SessionSource,
+  Snap,
+} from './types.ts'
 import type { LinkSession } from '@jbrowse/app-core'
 import type {
   PluginLoadFailure,
@@ -15,11 +19,6 @@ import type {
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 import type { Instance } from '@jbrowse/mobx-state-tree'
-
-type ReloadPluginManagerCallback = (
-  configSnapshot: Snap,
-  sessionSnapshot: Snap,
-) => void
 
 /** A question the load is waiting on, and how to answer it */
 export type BootPrompt<Q extends BootQuestion = BootQuestion> = Q & {
@@ -70,6 +69,12 @@ const SessionLoader = types
      * #property
      */
     configSnapshot: types.frozen<Snap | undefined>(undefined),
+    /**
+     * #property
+     * the preset configSnapshot is the one the replaced app was running, so its
+     * plugins load without the trust gate
+     */
+    configIsLive: false,
     /**
      * #property
      * the single resolved session, also the HMR/reload restore vehicle (preset

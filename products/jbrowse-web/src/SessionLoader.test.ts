@@ -28,6 +28,7 @@ import { forgetTrustedPlugins, rememberPlugins } from './trustedPlugins.ts'
 import { checkPlugins } from './util.ts'
 
 import type { SessionLoaderModel } from './SessionLoader.ts'
+import type { ReloadOptions } from './types.ts'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
 jest.mock('./util', () => ({
@@ -569,6 +570,83 @@ describe('plugin reload', () => {
     expect(next.prompt).toMatchObject({ origin: 'own', reason: [custom] })
     await declinePlugins(next)
     expect(lastPluginsLoaded()).toEqual([fromStore])
+  })
+
+  describe('on a config with plugins', () => {
+    const session = { id: 'restored-id', name: 'Restored' }
+
+    function reloadOnConfig(
+      prev: SessionLoaderModel,
+      plugins: PluginDefinition[],
+      options?: ReloadOptions,
+    ) {
+      return settled(
+        start(reloadSessionLoader(prev, { plugins }, session, options)),
+      )
+    }
+
+    it('asks about one nothing vouches for, and trusting loads it', async () => {
+      const prev = await bootWithPlugins([])
+      jest.mocked(loadPluginRecords).mockClear()
+      const next = await reloadOnConfig(prev, [custom])
+      expect(next.prompt).toMatchObject({ origin: 'config', reason: [custom] })
+      expect(next.ready).toBe(false)
+      expect(loadPluginRecords).not.toHaveBeenCalled()
+
+      await trustPlugins(next)
+      expect(jest.mocked(loadPluginRecords).mock.calls[0]?.[0]).toEqual([
+        custom,
+      ])
+      expect(next.sessionSource).toMatchObject({ snapshot: session })
+    })
+
+    it('declining loads none of them', async () => {
+      const prev = await bootWithPlugins([])
+      jest.mocked(loadPluginRecords).mockClear()
+      const next = await reloadOnConfig(prev, [custom])
+      await declinePlugins(next)
+      expect(next.ready).toBe(false)
+      expect(loadPluginRecords).not.toHaveBeenCalled()
+    })
+
+    it('does not ask about one the replaced app loaded', async () => {
+      const next = await reloadOnConfig(await bootWithPlugins([custom]), [
+        custom,
+      ])
+      expect(next.prompt).toBeUndefined()
+      expect(next.ready).toBe(true)
+      expect(checkPlugins).not.toHaveBeenCalled()
+    })
+
+    it('asks about a loaded name at another url', async () => {
+      const moved = { ...custom, url: 'https://elsewhere.example/custom.js' }
+      const next = await reloadOnConfig(await bootWithPlugins([custom]), [
+        moved,
+      ])
+      expect(next.prompt).toMatchObject({ origin: 'config', reason: [moved] })
+    })
+
+    it('does not ask about one from the plugin store or remembered here', async () => {
+      const prev = await bootWithPlugins([])
+      vouchOnlyForStorePlugins()
+      rememberPlugins([custom])
+      const next = await reloadOnConfig(prev, [fromStore, custom])
+      expect(next.prompt).toBeUndefined()
+      expect(next.ready).toBe(true)
+    })
+
+    it("does not ask about the page's own config, but does on the next reload", async () => {
+      const added = { name: 'Added', url: 'https://example.com/added.js' }
+      const live = await reloadOnConfig(await bootWithPlugins([]), [custom], {
+        configIsLive: true,
+      })
+      expect(live.prompt).toBeUndefined()
+      expect(live.ready).toBe(true)
+      expect(checkPlugins).not.toHaveBeenCalled()
+
+      const next = await reloadOnConfig(live, [custom, added])
+      expect(next.prompt).toMatchObject({ origin: 'config', reason: [added] })
+    })
   })
 
   it('keeps the config path, admin key and link of the replaced loader', () => {

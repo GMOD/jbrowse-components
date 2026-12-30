@@ -22,7 +22,7 @@ export function useLoaderLifecycle(
   setLoader: (loader: SessionLoaderModel) => void,
 ) {
   useEffect(() => {
-    loader.activate((configSnapshot, sessionSnapshot) => {
+    loader.activate((configSnapshot, sessionSnapshot, options) => {
       // A plugin can issue this more than once off the rootModel this loader
       // built, and legitimately: Apollo's per-internet-account loop calls it
       // and then disposes its reaction without breaking, so a second account
@@ -40,7 +40,12 @@ export function useLoaderLifecycle(
       if (loader.superseded) {
         return
       }
-      const next = reloadSessionLoader(loader, configSnapshot, sessionSnapshot)
+      const next = reloadSessionLoader(
+        loader,
+        configSnapshot,
+        sessionSnapshot,
+        options,
+      )
       loader.setSuperseded()
       setLoader(next)
     })

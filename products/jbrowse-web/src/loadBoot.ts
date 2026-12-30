@@ -53,6 +53,9 @@ export interface BootRequest {
   link: LinkSession
   // set on a plugin reload, which restores the live app rather than the link
   configSnapshot?: Snap
+  // configSnapshot is the config the replaced app was running, whose plugins
+  // were vetted when it loaded or installed by the user since
+  configIsLive?: boolean
   sessionSource?: SessionSource
   // every plugin the app being replaced had loaded, which restore without the
   // trust gate
@@ -100,8 +103,9 @@ type LoadedSession = Pick<Boot, 'sessionSource'> &
  * cannot be is an `error` source, which the app opens with.
  */
 export async function loadBoot(request: BootRequest, ask: Ask): Promise<Boot> {
-  const configSnapshot =
-    request.configSnapshot ?? (await fetchConfig(request.configPath, ask))
+  const configSnapshot = request.configSnapshot
+    ? await vetReloadedConfig(request.configSnapshot, request, ask)
+    : await fetchConfig(request.configPath, ask)
   const { records, failures } = await loadConfigPlugins(configSnapshot)
   const {
     sessionSource,
@@ -124,21 +128,51 @@ async function fetchConfig(path: string | undefined, ask: Ask): Promise<Snap> {
     return {}
   }
   const { config, configUri } = await fetchRemoteConfig(configPath)
+  if (!configNeedsNoPrompt(configUri, window.location)) {
+    await vetConfigPlugins(config.plugins ?? [], ask)
+  }
+  return config
+}
+
+/**
+ * A plugin can reload the app on a config it got elsewhere, so what that config
+ * adds to the plugins already running is vetted like a cross-origin one's.
+ */
+async function vetReloadedConfig(
+  config: Snap & { plugins?: PluginDefinition[] },
+  { configIsLive, previouslyLoadedPlugins = [] }: BootRequest,
+  ask: Ask,
+) {
+  if (!configIsLive) {
+    await vetConfigPlugins(
+      (config.plugins ?? []).filter(
+        d => !loadsFromAnyOf(d, previouslyLoadedPlugins),
+      ),
+      ask,
+    )
+  }
+  return config
+}
+
+/**
+ * Asks about the plugins of a config that nothing vouches for. Declining leaves
+ * the page (SessionTriaged), and the throw keeps them unloaded until it has.
+ */
+async function vetConfigPlugins(plugins: PluginDefinition[], ask: Ask) {
   const { untrusted, storeUnreachable } = await untrustedPlugins(
-    configNeedsNoPrompt(configUri, window.location)
-      ? []
-      : dropVendoredPlugins(config.plugins ?? []),
+    dropVendoredPlugins(plugins),
   )
-  // declining leaves the page, so only trusting them gets past here
-  if (untrusted.length) {
-    await ask({
+  const trusted =
+    !untrusted.length ||
+    (await ask({
       type: 'plugins',
       origin: 'config',
       reason: untrusted,
       storeUnreachable,
-    })
+    }))
+  if (!trusted) {
+    throw new Error('The plugins this config lists were declined')
   }
-  return config
 }
 
 /**

@@ -6,6 +6,19 @@ import type { DBSchema } from 'idb'
 // URL / IDB / network / MST boundaries.
 export type Snap = Record<string, unknown>
 
+export interface ReloadOptions {
+  // configSnapshot is the config the page is running, not one from elsewhere,
+  // so the reload does not ask about its plugins
+  configIsLive?: boolean
+}
+
+/** Rebuilds the app on another config and session, e.g. to add a plugin */
+export type ReloadPluginManagerCallback = (
+  configSnapshot: Snap,
+  sessionSnapshot: Snap,
+  options?: ReloadOptions,
+) => void
+
 export interface Session {
   name: string
   id: string

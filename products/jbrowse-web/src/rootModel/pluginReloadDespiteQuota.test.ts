@@ -70,8 +70,10 @@ test('a plugin install still reloads when sessionStorage is full', async () => {
 test('a plugin install reloads with an edit the session has not saved yet', async () => {
   const root = makeRoot()
   const reloads: Record<string, unknown>[] = []
-  root.setReloadPluginManagerCallback((_config, session) => {
+  let reloadOptions: unknown
+  root.setReloadPluginManagerCallback((_config, session, options) => {
     reloads.push(session)
+    reloadOptions = options
   })
 
   root.setPluginsUpdated()
@@ -90,6 +92,8 @@ test('a plugin install reloads with an edit the session has not saved yet', asyn
       },
     }),
   ])
+  // the plugin just installed is in the live config and must not be asked about
+  expect(reloadOptions).toEqual({ configIsLive: true })
 })
 
 test('a sessionStorage quota that stays exceeded is reported once, by name', async () => {

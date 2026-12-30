@@ -30,7 +30,7 @@ import JBrowseRootModelFactory from './rootModel/rootModel.ts'
 import sessionModelFactory from './sessionModel/index.ts'
 
 import type { WebRootModel } from './rootModel/rootModel.ts'
-import type { SessionSource } from './types.ts'
+import type { ReloadPluginManagerCallback, SessionSource } from './types.ts'
 import type { LinkSession } from '@jbrowse/app-core'
 import type {
   PluginLoadFailure,
@@ -69,10 +69,7 @@ function formatSessionError(e: unknown) {
  */
 export async function createPluginManager(
   model: PluginManagerSource,
-  reloadPluginManagerCallback: (
-    configSnapshot: Record<string, unknown>,
-    sessionSnapshot: Record<string, unknown>,
-  ) => void,
+  reloadPluginManagerCallback: ReloadPluginManagerCallback,
   signal?: AbortSignal,
 ) {
   watchPageErrors()

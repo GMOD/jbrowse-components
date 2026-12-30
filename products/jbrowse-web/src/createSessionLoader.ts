@@ -8,7 +8,7 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import SessionLoader from './SessionLoader.ts'
 
 import type { SessionLoaderModel } from './SessionLoader.ts'
-import type { Snap } from './types.ts'
+import type { ReloadOptions, Snap } from './types.ts'
 
 // URL params that say what to open, taken out of the address bar once it has.
 // `config`, `session` and `adminKey` stay, so a reload resolves the same ones.
@@ -60,11 +60,13 @@ export function reloadSessionLoader(
   prev: SessionLoaderModel,
   configSnapshot: Snap,
   sessionSnapshot: Snap,
+  { configIsLive = false }: ReloadOptions = {},
 ) {
   return SessionLoader.create({
     ...getSnapshot(prev),
     initialTimestamp: Date.now(),
     configSnapshot,
+    configIsLive,
     sessionSource: { type: 'snapshot', snapshot: sessionSnapshot },
     previouslyLoadedPlugins: structuredClone(
       [...(prev.runtimePlugins ?? []), ...(prev.sessionPlugins ?? [])].map(
