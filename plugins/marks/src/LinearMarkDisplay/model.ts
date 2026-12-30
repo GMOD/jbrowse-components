@@ -1096,9 +1096,6 @@ export function stateModelFactory(
       get autoClusterReady(): boolean {
         return (
           self.rowListingSettled &&
-          // `dataSettled`, not `svgReady`: `awaitingDependentData` is this run
-          // being due, so a gate reading `svgReady` is a gate reading itself,
-          // which MobX refuses outright
           self.dataSettled &&
           self.shownRows.length > 1 &&
           this.rowCompare !== undefined

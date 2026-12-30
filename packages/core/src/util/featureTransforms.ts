@@ -54,6 +54,7 @@ import {
   distinctColumn,
   stepDistinctReader,
   stepNumberReader,
+  refuseExpression,
   stepReader,
   tableReader,
 } from './stepTables.ts'
@@ -605,6 +606,10 @@ function flattenList(
 
 function flatten(staged: Staged, step: FlattenStep): Staged {
   const { field = DEFAULT_FLATTEN_FIELD } = step
+  // Here rather than in the readers below: a list column is fanned out without
+  // reading a row, so a `jexl:` field the notice calls an error ran on a MAF
+  // and threw on a VCF, by the adapter's column kinds.
+  refuseExpression(field, 'a flatten')
   const name = plainFieldName(field)
   const column = name === undefined ? undefined : staged.table.column(name)
   return column?.kind === 'list'

@@ -140,9 +140,11 @@ const DEFAULT_MARK_ABGR = cssColorToABGR(DEFAULT_MARK_COLOR)
 
 // `cssColorToABGR` answers its magenta for a string that is no color, which is
 // what a scale kind this encoder has no branch for gets: not a misconfigured
-// color but a mark it cannot paint at all, which the closed `MarkValueScaleType`
-// union says cannot happen. Magenta, not the misconfiguration grey beside it,
-// so the two are told apart on sight rather than by which name was reached for.
+// color but a mark it cannot paint at all. No in-repo caller reaches it — the
+// slot is an enumeration of `MARK_COLOR_SCALES` and `wireColorOf` always writes
+// a scale — but a hand-built request naming a color field and no scale does.
+// Magenta, not the misconfiguration grey beside it, so the two are told apart
+// on sight rather than by which name was reached for.
 const UNKNOWN_SCALE_ABGR = cssColorToABGR('')
 
 /**

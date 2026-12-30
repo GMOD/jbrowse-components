@@ -1216,7 +1216,7 @@ test('a dotted filter reads the row the steps made, as a jexl: one does', () => 
   expect(over('jexl:feature.INFO.AF')).toBe(2)
 })
 
-test('a jexl: field on a step names the step and points at formula', () => {
+test('a jexl: field on a step names the step and what to write instead', () => {
   expect(() =>
     runTransforms(
       VARIANTS,
@@ -1234,7 +1234,8 @@ test('a jexl: field on a step names the step and points at formula', () => {
   // notice and `jbrowse validate` both called it an error — a config that drew
   // its plot with an error on the track. The notice cannot narrow: the CLI
   // carries the rule list with no jexl parser. So the reader refuses what the
-  // notice refuses, which is also what 299b7d7f34 said it did.
+  // notice refuses, which is also what 299b7d7f34 said it did — and names the
+  // field, since a formula step is not what this spelling needs.
   expect(() =>
     runTransforms(
       VARIANTS,
@@ -1246,7 +1247,7 @@ test('a jexl: field on a step names the step and points at formula', () => {
       ],
       jexl,
     ),
-  ).toThrow(/an aggregate field is a name or a dotted path.*formula/)
+  ).toThrow(/an aggregate field is a name or a dotted path, so it reads score/)
   // the same name, read as a name
   expect(
     runTransforms(
@@ -1272,6 +1273,49 @@ test('a jexl: field on a step names the step and points at formula', () => {
   expect(() =>
     runTransforms(VARIANTS, [{ type: 'bin', step: 10, field: 'jexl:1' }], jexl),
   ).toThrow(/a bin field is a name or a dotted path.*formula/)
+})
+
+// A `list` column is fanned out without reading a row, so the refusal has to
+// stand in front of the kind check: with it in the reader alone, the same
+// `flatten` threw over a VCF's `samples` (a `feature` column) and ran over a
+// MAF's `alignments` (a `list` one), while both drew the same error notice.
+test('a flatten refuses a jexl: field over a list column too', () => {
+  const entries = new ColumnTable(
+    4,
+    new Map<string, Column>([
+      ['seq', { kind: 'value', read: (i: number) => `seq${i}` }],
+    ]),
+    i => `e${i}`,
+  )
+  const rows = new ColumnTable(
+    2,
+    new Map<string, Column>([
+      [
+        'alignments',
+        {
+          kind: 'list',
+          start: Uint32Array.from([0, 2, 4]),
+          entries,
+          keys: undefined,
+          at: undefined,
+        },
+      ],
+    ]),
+    i => `r${i}`,
+  )
+  expect(
+    runTransforms(rows, [{ type: 'flatten', field: 'alignments' }], jexl)
+      .length,
+  ).toBe(4)
+  expect(() =>
+    runTransforms(
+      rows,
+      [{ type: 'flatten', field: 'jexl:feature.alignments' }],
+      jexl,
+    ),
+  ).toThrow(
+    /a flatten field is a name or a dotted path, so it reads alignments/,
+  )
 })
 
 test('a pileup packs the features whose start it can read as though the rest were absent', () => {

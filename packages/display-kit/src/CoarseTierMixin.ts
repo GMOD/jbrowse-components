@@ -10,6 +10,7 @@ import { untracked } from 'mobx'
 
 import { coarseTierCovers, isSubAdapterConfig } from './coarseTier.ts'
 import {
+  coarseTierDataSettled,
   coarseTierDisplayPhase,
   coarseTierSvgReady,
 } from './coarseTierPhase.ts'
@@ -253,6 +254,14 @@ export default function CoarseTierMixin<P extends object>() {
        */
       get svgReady(): boolean {
         return coarseTierSvgReady(phaseHost(self))
+      },
+      /**
+       * #getter
+       * The gate a dependent load of this display's own reads, under the same
+       * swap — see `coarseTierDataSettled`.
+       */
+      get dataSettled(): boolean {
+        return coarseTierDataSettled(phaseHost(self))
       },
       /**
        * #getter

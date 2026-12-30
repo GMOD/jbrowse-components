@@ -34,6 +34,19 @@ test('a NaN score is a row holding no score, to a filter and to a reader alike',
     undefined,
     3,
   ])
+  expect([0, 1, 2].map(readerOf(rows.column('minScore')))).toEqual([
+    1,
+    undefined,
+    3,
+  ])
+  expect([0, 1, 2].map(readerOf(rows.column('maxScore')))).toEqual([
+    1,
+    undefined,
+    3,
+  ])
+  // The filter is the reader that already answered this way: `predicateLane`
+  // drops the flag and `numberTest` reads a NaN as missing whichever way it is
+  // set. So this is the agreement the flag buys, not a test of the flag.
   const kept = (valid: boolean) =>
     runTransforms(rows, [
       { type: 'filter', predicates: [{ field: 'score', valid }] },

@@ -96,12 +96,7 @@ describe('MultiLinearWiggleDisplay declarative runClustering', () => {
   })
 
   it('on a log axis waits for every region in view before finding no scores', () => {
-    const regions = ['ctgA', 'ctgB'].map(refName => ({
-      refName,
-      start: 0,
-      end: 1000,
-      assemblyName: 'volvox',
-    }))
+    const regions = twoRegions
     const { createDisplay } = createTestEnvironment({
       displayConfig: { encoding: { y: { scale: { type: 'log' } } } },
       regions,
@@ -115,20 +110,41 @@ describe('MultiLinearWiggleDisplay declarative runClustering', () => {
     expect(ready).toEqual([false, true])
   })
 
+  const twoRegions = ['ctgA', 'ctgB'].map(refName => ({
+    refName,
+    start: 0,
+    end: 1000,
+    assemblyName: 'volvox',
+  }))
+
+  // `matrixScaleSettled` short-circuits on a linear axis, and it held the only
+  // data wait this gate had, so a declared run fired against whatever had
+  // landed — the fault the mark display's gate was fixed for twice.
+  it('waits for the regions on a linear axis, where the scale needs no domain', () => {
+    const { createDisplay } = createTestEnvironment({ regions: twoRegions })
+    const { display, view } = createDisplay()
+    view.showAllRegions()
+    display.setRpcData(0, makeMultiWiggleData('a', 'b')[0]!, twoRegions[0]!)
+    expect(display.autoClusterReady).toBe(false)
+
+    display.setRpcData(1, makeMultiWiggleData('a', 'b')[0]!, twoRegions[1]!)
+    expect(display.autoClusterReady).toBe(true)
+  })
+
   // A refused region is kept out of `loadedRegions` on purpose and an errored
   // one never arrives, so the coverage this gate read before never came: the
   // run never fired and never cleared its own flag, with no notice saying so.
+  // On a log axis that was the whole wait, since the domain never resolves
+  // either.
   it('does not hold a declared run shut on a region that will never land', () => {
-    const regions = ['ctgA', 'ctgB'].map(refName => ({
-      refName,
-      start: 0,
-      end: 1000,
-      assemblyName: 'volvox',
-    }))
-    const { createDisplay } = createTestEnvironment({ regions })
+    const { createDisplay } = createTestEnvironment({
+      displayConfig: { encoding: { y: { scale: { type: 'log' } } } },
+      regions: twoRegions,
+    })
     const { display, view } = createDisplay()
     view.showAllRegions()
-    display.setRpcData(0, makeMultiWiggleData('a', 'b')[0]!, regions[0]!)
+    display.setRpcData(0, makeMultiWiggleData('a', 'b')[0]!, twoRegions[0]!)
+    expect(display.domain).toBeUndefined()
     expect(display.autoClusterReady).toBe(false)
 
     display.setError(new Error('ctgB would not load'))

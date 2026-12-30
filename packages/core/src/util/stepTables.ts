@@ -178,12 +178,20 @@ export function tableReader(
 // cannot do otherwise: @jbrowse/cli carries the rule list with no jexl parser,
 // so it has no `plainFieldName` to narrow the rule with. A reader that ran what
 // the notice called an error left a config working with an error on the track.
-function refuseExpression(ref: string, step: string) {
-  if (isJexl(ref)) {
-    throw new Error(
-      `${step} field is a name or a dotted path, and a formula step in front computes one (${ref})`,
-    )
+export function refuseExpression(ref: string, step: string) {
+  if (!isJexl(ref)) {
+    return
   }
+  // `jexl:feature.score` is the plain name `score` written as an expression,
+  // and a `formula` step is not what it needs — dropping the prefix is. The
+  // notice says the same thing of both spellings because the CLI cannot tell
+  // them apart; the thrown message can.
+  const name = plainFieldName(ref)
+  throw new Error(
+    name === undefined
+      ? `${step} field is a name or a dotted path, and a formula step in front computes one (${ref})`
+      : `${step} field is a name or a dotted path, so it reads ${name} written as the name (${ref})`,
+  )
 }
 
 export function stepReader(table: FeatureTable, ref: string, step: string) {

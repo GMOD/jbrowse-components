@@ -4,7 +4,10 @@ import {
 } from '@jbrowse/render-core/displayPhase'
 
 import { foundationDisplayPhase } from './foundationDisplayPhase.ts'
-import { foundationSvgReady } from './foundationSvgReady.ts'
+import {
+  foundationDataSettled,
+  foundationSvgReady,
+} from './foundationSvgReady.ts'
 
 import type { CoarseTierRead } from './coarseTier.ts'
 import type { DisplayPhaseFoundation } from './foundationDisplayPhase.ts'
@@ -98,4 +101,16 @@ export function coarseTierSvgReady(self: CoarseTierPhaseHost) {
   return self.coarseTierStandsIn
     ? foundationSvgReady(self, () => !coarseTierPending(self))
     : foundationSvgReady(self)
+}
+
+/**
+ * `dataSettled` under the same swap. A dependent load reads it, and with the
+ * tier up the foundation's `dataCurrent` waits on a detail fetch that is not
+ * running — so unswapped it is false for as long as the tier stands, which is
+ * the zoomed-out view a whole-chromosome clustering run is declared from.
+ */
+export function coarseTierDataSettled(self: CoarseTierPhaseHost) {
+  return self.coarseTierStandsIn
+    ? foundationDataSettled(self, () => !coarseTierPending(self))
+    : foundationDataSettled(self)
 }

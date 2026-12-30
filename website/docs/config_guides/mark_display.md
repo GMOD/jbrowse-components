@@ -125,9 +125,11 @@ Each mark's `encoding` maps feature fields to the channels its type reads:
 - A constant color, shape or text is `{ "value": … }`, and the value can be a
   jexl callback for a color or a shape. Where a channel has both a `field` and a
   `value`, the field is read
-- A `jexl:` expression over `feature` is accepted wherever a field name is:
-  `{ "y": "jexl:-log10(feature.pvalue)" }`. It is evaluated once per feature,
-  and takes about half again as long as reading a field
+- A `jexl:` expression over `feature` is accepted wherever a channel takes a
+  field name: `{ "y": "jexl:-log10(feature.pvalue)" }`. It is evaluated once per
+  feature, and takes about half again as long as reading a field. A step's field
+  is a name or a dotted path, never an expression (see
+  [Transforms](#transforms))
 
 ### Several marks
 
@@ -657,8 +659,8 @@ from, so it ignores a filter behind an `aggregate` or a `coverage`.
 
 The [MarkTransform reference](/docs/config/marktransform) lists each step's
 settings and defaults. A field a step reads is a name or a dotted path
-(`INFO.DP`), never a `jexl:` expression; put a `formula` in front to compute
-one.
+(`INFO.DP`), never a `jexl:` expression, `jexl:feature.score` included: write
+the name, and put a `formula` in front to compute anything else.
 
 ### What a mark plots after a step
 

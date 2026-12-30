@@ -35,6 +35,7 @@ const SHARED: [string, keyof typeof files][] = [
   ['dataSuperseded', 'KeyedFetchMixin'],
   ['paintInert', 'GlobalFetchMixin'],
   ['svgReady', 'GlobalFetchMixin'],
+  ['dataSettled', 'GlobalFetchMixin'],
 ]
 
 function bodyFrom(source: string, open: number) {
