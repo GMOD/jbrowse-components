@@ -414,8 +414,9 @@ export function markFacetViews(self: MarkChannelHost) {
     /**
      * #getter
      * The facet's own steps as the worker takes them, run over each section
-     * before any mark's; with no field to split on they run over the one
-     * section there is, after the display's own steps.
+     * before any mark's; where the facet does not do the splitting — it names
+     * no field, or it bands the rows `rows` draws — they run after the
+     * display's own steps and before the split.
      */
     get facetSteps(): TransformStep[] {
       return stepsOf(

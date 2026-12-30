@@ -486,6 +486,10 @@ under a chip that names it and can hide it. Haplotagged reads by their `HP` tag:
   display's `transform` it runs before the split, and packs across every section
 - **A color over the facet's field** still works behind a `coverage` or an
   `aggregate`, since a section's rows keep the value they were split on
+- **[`shade`](/docs/config/markfacet/#slot-shade)** tints every other section
+  under the marks, so the edge between two shows across the whole plot. **Shade
+  every other group** in the track menu toggles it, and nothing draws with fewer
+  than two sections
 - **[`sort`](/docs/config/markfacet/#slot-sort)** lists the values whose
   sections come first; the rest follow sorted, with chr2 before chr10. Dragging
   a chip writes it, and **Reset section order** in the track menu clears it
@@ -628,6 +632,10 @@ a mark draws them, each step reading what the last wrote. The display, its
 3. the facet's `transform`, in each section
 4. the mark's `transform`, in each section or row
 5. the mark's `filter`, then its `encoding`
+
+Where the facet bands the rows `rows` draws, the split at step 2 is the rows',
+and the facet's `transform` runs at step 1 with the display's own: an
+`aggregate` there folds across the rows, not within one.
 
 A mark's `filter` can therefore test a field a step wrote, as
 `"filter": [{ "field": "count", "gte": 5 }]` does behind an `aggregate`. **Save
