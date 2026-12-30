@@ -54,6 +54,7 @@ interface PaintedRecord {
   id: string
   start: number
   end: number
+  alt?: string[]
   // one genotype per row
   genotypes: string[]
 }
@@ -78,10 +79,10 @@ function painted(records: PaintedRecord[], showReference = false) {
     lookupRegions: [
       { refName: 'ctgA', start: 0, end: 800, displayedRegionIndex: 0 },
     ],
-    filteredVariants: records.map(({ id, start, end }) => ({
+    filteredVariants: records.map(({ id, start, end, alt = ['T'] }) => ({
       feature: new SimpleFeature({
         id,
-        data: { refName: 'ctgA', start, end, REF: 'A', ALT: ['T'] },
+        data: { refName: 'ctgA', start, end, REF: 'A', ALT: alt },
       }),
       altOrder: ['1'],
     })),
@@ -161,6 +162,31 @@ describe('pickVariantCell candidate narrowing', () => {
       })
       expect(picked?.featureIndex).toBe(snp)
     }
+  })
+
+  test('a spanning deletion picks as the deletion covering it, and as itself where none does', () => {
+    const { data: spanned, indexOf: at } = painted([
+      { id: 'del', start: 100, end: 500, genotypes: ['1/1', '0/0'] },
+      {
+        id: 'site',
+        start: 300,
+        end: 301,
+        alt: ['G', '*'],
+        genotypes: ['2/2', '2/2'],
+      },
+    ])
+    const pickedOn = (row: number) =>
+      pickVariantCell({
+        data: spanned,
+        candidateFeatures: [at('del'), at('site')],
+        mouseX: 300,
+        mouseY: rowY(row),
+        rowNearest: row,
+        rowLowest: row,
+        ...geom,
+      })?.featureIndex
+    expect(pickedOn(0)).toBe(at('del'))
+    expect(pickedOn(1)).toBe(at('site'))
   })
 
   test('of two offset overlapping SVs the shorter, painted on top, wins whichever starts first', () => {

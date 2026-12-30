@@ -1108,9 +1108,47 @@ test.each(['sample', 'haplotype'] as const)(
   },
 )
 
+// `*` is allele 2, S3 is haploid and S4 triploid; an ordinary no-call, `.|2`'s
+// first half included, stays over the alts
+test.each([
+  { format: 'GT', colorByPhaseSet: false },
+  { format: 'GT:PS', colorByPhaseSet: true },
+])(
+  'each haplotype files its own spanning deletion beneath, by $format',
+  ({ format, colorByPhaseSet }) => {
+    const calls = { S1: '.|2', S2: '2|1', S3: '2', S4: '0|2|1' }
+    const names = Object.keys(calls)
+    const ps = format === 'GT' ? '' : ':7'
+    const feature = vcfFeature(
+      `1\t101\tv1\tA\tG,*\t60\tPASS\t.\t${format}\t${Object.values(calls)
+        .map(gt => gt + ps)
+        .join('\t')}`,
+      names,
+    )
+    const { cellRowIndices, refCellCount, numCells } = computeVariantCells({
+      filteredVariants: [{ feature, altOrder: ['1', '2'] }],
+      sources: names.flatMap(sampleName =>
+        [0, 1, 2].map(HP => ({
+          name: `${sampleName} HP${HP + 1}`,
+          sampleName,
+          HP,
+        })),
+      ),
+      rowsField: 'haplotype',
+      showReference: false,
+      colorByPhaseSet,
+      ...genotypeArgs([feature]),
+    })
+    expect([...cellRowIndices.slice(0, refCellCount)]).toEqual([1, 3, 6, 10])
+    expect([...cellRowIndices.slice(refCellCount, numCells)]).toEqual([
+      0, 4, 11,
+    ])
+  },
+)
+
 describe('phase-set coloring classifies from the allele, not the color', () => {
   // The PS path is the one place left that resolves a color per cell rather
-  // than through a memoized style, and it used to read `isRef`/`isAlt` back off
+  // than through a memoized style, and it used to read ref and alt back off
   // that color by comparing it to the constants. That is the exact test that
   // shipped a marker onto a no-call row once the allele-count path started
   // blending its no-call shade to a hex. Sound here only because
@@ -1158,7 +1196,7 @@ describe('phase-set coloring classifies from the allele, not the color', () => {
 })
 
 // The phase-set path resolves its style per cell rather than through the
-// per-genotype memo, so `isRef` — which decides the paint-order bucket, not just
+// per-genotype memo, so `beneath` — which decides the paint-order bucket, not just
 // a color — is classified there and nowhere else. Deleting that classification
 // leaves every color right and paints reference cells on top of alt ones, which
 // no color assertion can see.

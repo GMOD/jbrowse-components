@@ -70,9 +70,19 @@ ADR-161 and ADR-203 as they are.
     name with its `INFO/ALEN` length against the reference's ("<X:5>, 66,988
     bp longer than reference", "same length as reference"): the file's two
     numbers subtracted, naming no event. The first version read "67,027 bp
-    path", which Colin found hard to interpret (2026-12-02). A spanning deletion
-    `*` reads "spanning deletion".
+    path", which Colin found hard to interpret (2026-12-02).
   - A biallelic view's key is still "Reference, Alt allele".
+- **A spanning deletion `*` takes no allele hue** (revised 2026-12-30). It
+  reads as a missing allele on haplotype rows as on sample rows, in cells,
+  sorts, groups and clustering: as an alt, one deletion painted red at every
+  multiallelic site inside it.
+  - At genomic positions its no-call paints beneath the alts. Over them, a
+    deletion was mostly painted out by the sites inside it, on sample rows
+    already.
+  - An ordinary `./.` still paints over an alt (`recordsByBlock`): nothing on
+    screen explains that one.
+  - The cost is that a `*` cell under a deletion cannot be hovered there; the
+    columns layout has no overlap.
 - **Sample rows are unchanged.** There lightness is the dosage of one alt hue,
   and `1/2` has two alleles for one cell; the per-alt matrix columns carry
   which.

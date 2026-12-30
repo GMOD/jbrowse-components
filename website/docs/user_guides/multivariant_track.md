@@ -91,10 +91,11 @@ by the share of its called alleles that are alternate:
 | `./.`               | no-call color                                     |
 
 A `*` in the ALT column says a deletion called in another record removed that
-copy's base. Per-sample rows read it as a missing allele: `*/*` draws in the
-no-call color, `0/*` as `0/.` and `1/*` as `1/.`. Sorting, grouping and
-clustering those rows read it the same way. Per-haplotype rows draw it with the
-site's other alts.
+copy's base. It reads as a missing allele, in sorting, grouping and clustering
+too: `*/*` draws in the no-call color, `0/*` as `0/.` and `1/*` as `1/.`, and a
+haplotype holding `*` is a no-call. At genomic positions it draws beneath the
+variants, so the deletion covering it shows. Hovering a cell names it "spanning
+deletion"; where a deletion covers it, the hover describes the deletion.
 
 **Rows → Per haplotype** (`rows.field: 'haplotype'`) draws one row per
 haplotype, each cell reference or alt with no shading, so inherited haplotype

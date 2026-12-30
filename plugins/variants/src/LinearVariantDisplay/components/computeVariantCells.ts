@@ -35,8 +35,9 @@ export interface VariantCellData extends CellHueValues {
   cellAltDosage: Uint8Array
   cellFeatureIndices: Uint32Array
   numCells: number
-  // where the non-reference bucket starts; the hit-test binary-searches each
-  // bucket. 0 when reference cells are skipped
+  // how many cells are in the bucket painted beneath the alts: the reference
+  // cells, where shown, and the spanning deletions' no-calls. The hit-test
+  // binary-searches each bucket.
   refCellCount: number
   // in the order the cells index them: column order in the columns layout,
   // paint order in the genomic layout
@@ -115,8 +116,8 @@ export function computeVariantCells({
   const numSources = sources.length
   const numFeatures = filteredVariants.length
   const maxCells = numFeatures * numSources
-  // One buffer set written from both ends: reference cells forward from 0,
-  // non-reference backward from the end, so the two paint buckets share one
+  // One buffer set written from both ends: the cells beneath forward from 0,
+  // the rest backward from the end, so the two paint buckets share one
   // allocation. The backward half lands reversed and is flipped below to keep
   // the (featureIndex, rowIndex) ordering `findCellIndex` binary-searches.
   const rowIndices = new Uint32Array(maxCells)
@@ -176,13 +177,7 @@ export function computeVariantCells({
       const style = styler.styleAt(j)
       if (style) {
         categories |= style.painted
-        addCell(
-          j,
-          style.abgr,
-          style.isRef || style.isSpanned === true,
-          style.altDosage,
-          featureIdx,
-        )
+        addCell(j, style.abgr, style.beneath, style.altDosage, featureIdx)
       }
     }
     featureCategories[featureIdx] = categories
@@ -229,7 +224,7 @@ export function computeVariantCells({
     swapCells(lo, hi)
   }
 
-  // Ref cells first, then non-ref, so alt paints over ref. Closes the gap that
+  // The bucket beneath first, so an alt paints over it. Closes the gap that
   // skipped genotypes leave between the cursors.
   const refCellCount = refEnd
   const numCells = refCellCount + (maxCells - nonRefStart)

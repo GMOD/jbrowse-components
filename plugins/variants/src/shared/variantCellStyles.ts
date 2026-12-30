@@ -20,17 +20,15 @@ import type { ProcessedSource } from './types.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * Everything a cell loop needs to emit one cell: the packed color plus the two
- * facts the buckets and the insertion pass key off. `null` means the genotype
- * paints nothing here (`''` from `getPhasedColor` / `getAlleleColor`).
+ * Everything a cell loop needs to emit one cell: the packed color plus what
+ * the paint buckets and the recolor key off. `null` means the genotype paints
+ * nothing here (`''` from `getPhasedColor` / `getAlleleColor`).
  */
 interface VariantCellStyle {
   abgr: number
-  isRef: boolean
-  // set on the spanning deletion's no-call, which paints beneath the alts so
-  // the deletion that explains it shows
-  isSpanned?: boolean
-  isAlt: boolean
+  // Whether the cell paints in the bucket under the alts: a reference cell, or
+  // the spanning deletion's no-call, so the deletion that explains it shows
+  beneath: boolean
   // 0-255 alt dosage; 0 for ref and no-call (see `altDosageByte`)
   altDosage: number
   // the `featureCategories` bits the cell sets: its `CELL_*` category's, and
@@ -78,8 +76,7 @@ function styleForAllele(
   const rank = isAlt ? altOrder.indexOf(allele) : -1
   return {
     abgr: getCachedABGR(color),
-    isRef,
-    isAlt,
+    beneath: isRef,
     // per haplotype, so a drawn marker is full strength; the rows carry the
     // zygosity
     altDosage: isAlt ? 255 : 0,
@@ -112,8 +109,7 @@ function buildAlleleCountStyle(
   const isRef = !isAlt && !isNoCall(genotype)
   return {
     abgr: getCachedABGR(color),
-    isRef,
-    isAlt,
+    beneath: isRef,
     altDosage,
     painted: 1 << (isRef ? CELL_REF : isAlt ? CELL_ALT : CELL_NO_CALL),
   }
@@ -159,16 +155,14 @@ function buildPhasedStyles(
 // "Unphased" fill.
 const NO_CALL_STYLE: VariantCellStyle = {
   abgr: getCachedABGR(NO_CALL_COLOR),
-  isRef: false,
-  isAlt: false,
+  beneath: false,
   altDosage: 0,
   painted: 1 << CELL_NO_CALL,
 }
-const SPANNED_STYLE: VariantCellStyle = { ...NO_CALL_STYLE, isSpanned: true }
+const SPANNED_STYLE: VariantCellStyle = { ...NO_CALL_STYLE, beneath: true }
 const UNPHASED_STYLE: VariantCellStyle = {
   abgr: BLACK_ABGR,
-  isRef: false,
-  isAlt: false,
+  beneath: false,
   altDosage: 0,
   painted: 1 << CELL_UNPHASED,
 }
@@ -180,7 +174,7 @@ function uncalledStyle(genotype: string) {
 /**
  * The phased cell style when coloring by phase set. PS is a per-(feature,
  * sample) FORMAT field, so `buildPhasedStyles`' per-genotype table cannot answer
- * and the color resolves per cell. `isRef`/`isAlt` come from the ALLELE, never
+ * and the color resolves per cell. The style comes from the ALLELE, never
  * the color (see `altDosageByte`).
  *
  * A factory owning one scratch style, as `makePhaseSetReader` does: this runs on
@@ -190,8 +184,7 @@ function uncalledStyle(genotype: string) {
 function makePhaseSetStyler() {
   const scratch: VariantCellStyle = {
     abgr: 0,
-    isRef: false,
-    isAlt: false,
+    beneath: false,
     altDosage: 0,
     painted: 1 << CELL_REF,
   }
@@ -214,8 +207,7 @@ function makePhaseSetStyler() {
     const isRef = allele === '0'
     const isAlt = allele !== undefined && allele !== '.' && !isRef
     scratch.abgr = getCachedABGR(color)
-    scratch.isRef = isRef
-    scratch.isAlt = isAlt
+    scratch.beneath = isRef
     scratch.altDosage = isAlt ? 255 : 0
     const rank = isAlt && phaseSet === undefined ? altOrder.indexOf(allele) : 0
     scratch.painted = isRef
@@ -294,6 +286,7 @@ export function makeSiteStyler({
   // `genotypeDict` with the site's `*` read as missing, by the number it gives it
   const maskedDicts = new Map<number, readonly string[]>([[0, genotypeDict]])
   let siteDict = genotypeDict
+  let hasSpanning = false
   // Whether masking `*` is what left the row with no call: haplotype `HP`'s
   // allele, or the whole genotype where it is undefined or unphased
   function isSpanned(code: number, HP?: number) {
@@ -326,6 +319,7 @@ export function makeSiteStyler({
         maskedDicts.get(spanning) ??
         genotypeDict.map(genotype => maskSpanningDeletion(genotype, spanning))
       maskedDicts.set(spanning, siteDict)
+      hasSpanning = spanning !== 0
       if (!phased) {
         siteStyles =
           alleleCountStyles.get(spanning) ??
@@ -358,7 +352,7 @@ export function makeSiteStyler({
       }
       const HP = hps[row]!
       if (byPhaseSet) {
-        if (isSpanned(code, HP)) {
+        if (hasSpanning && isSpanned(code, HP)) {
           return SPANNED_STYLE
         }
         return phaseSetStyle(
@@ -371,13 +365,18 @@ export function makeSiteStyler({
       }
       let byHp = phasedStyles[code]
       if (byHp === undefined) {
-        byHp = buildPhasedStyles(
+        const styles = buildPhasedStyles(
           siteDict[code - 1]!,
           altOrder,
           numHaplotypes,
           drawRef,
           colorByPhaseSet === true,
-        ).map((style, hp) => (isSpanned(code, hp) ? SPANNED_STYLE : style))
+        )
+        byHp = hasSpanning
+          ? styles.map((style, hp) =>
+              isSpanned(code, hp) ? SPANNED_STYLE : style,
+            )
+          : styles
         phasedStyles[code] = byHp
         touchedCodes.push(code)
       }

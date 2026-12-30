@@ -49,8 +49,8 @@ function searchBucket(
  * from the same arrays the renderer draws from means the hit-test cannot disagree
  * with what is on screen — a predicate that restated the skip rule could.
  *
- * Two buckets because the reorder puts reference cells first so they paint under
- * the alt cells; each is independently sorted, so each gets a binary search.
+ * Two buckets because the reorder puts reference cells and spanning deletions'
+ * no-calls first so they paint under the alt cells; each is independently sorted, so each gets a binary search.
  * O(log numCells), and it replaces a spatial index that cost 16 bytes per cell.
  */
 export function findCellIndex(
@@ -68,7 +68,7 @@ export function findCellIndex(
 /**
  * The cell `featureIdx` paints on top over screen rows `lowest..nearest`, the
  * band of rows sharing the cursor's pixel when rows are thinner than a cell.
- * Cells paint in index order — reference bucket first, then each bucket by
+ * Cells paint in index order — the bucket beneath first, then each bucket by
  * (feature, worker row) — so the top one is the largest index, which need not
  * be on the nearest row. `rowUnmap` takes each screen row to the worker row
  * the arrays are keyed by.

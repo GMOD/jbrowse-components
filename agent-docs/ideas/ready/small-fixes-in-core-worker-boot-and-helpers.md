@@ -1,18 +1,9 @@
 ---
 name: small-fixes-in-core-worker-boot-and-helpers
-description: "Five small core faults: star alleles read as deletions, cold tabix VCFs pay an extra round trip, one failing assembly handler ends the wait, short labels print backwards, useFetch pairs old data with new keys."
+description: "Four small core faults: cold tabix VCFs pay an extra round trip, one failing assembly handler ends the wait, short labels print backwards, useFetch pairs old data with new keys."
 ---
 
 # Small fixes in core
-
-## A `*` allele is classed as a deletion
-
-A VCF record with a REF of 51 bp or more and `ALT` of `<INS>,*`, as joint-called
-GATK files write, is colored and described as `OTHER` or `DEL`, though `*` only
-means an overlapping deletion recorded elsewhere. Reproduced with a test through
-`VcfFeature` with a 60 bp REF. Add `'*'` to `ANY_OTHER_ALLELE` in
-`packages/core/src/util/svAlt.ts`, and keep the guard in `recordCarriers.ts`,
-which also covers records that are not SVs.
 
 ## A cold tabix VCF load makes one extra round trip
 
