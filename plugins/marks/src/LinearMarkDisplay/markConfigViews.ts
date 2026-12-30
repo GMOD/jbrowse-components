@@ -48,9 +48,9 @@ import type { MarkDefSnapshot } from './markVocabulary.ts'
 import type { RowGroup } from './rowGroups.ts'
 import type { StepChannels } from './stepChannels.ts'
 import type {
-  FacetSpec,
   LayerRequest,
   MarkEncoding,
+  PlotRequest,
   TransformStep,
 } from '@jbrowse/core/util/markEncoding'
 import type { RowStep } from '@jbrowse/core/util/resolveRowHeight'
@@ -606,17 +606,6 @@ export function markRowsViews(self: MarkEntryHost) {
 
 /** What {@link markRequestViews} reads. */
 export type MarkRowsHost = MarkEntryHost & ReturnType<typeof markRowsViews>
-
-/**
- * The plot a fetch sends, beside the adapter and the region: one layer per
- * mark, the steps shared ahead of them all, and the field the features are
- * split by.
- */
-export interface PlotRequest {
-  layers: LayerRequest[]
-  transform: TransformStep[]
-  facet?: FacetSpec
-}
 
 /** The plot as the worker reads it. */
 export function markRequestViews(self: MarkRowsHost) {

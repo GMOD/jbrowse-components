@@ -97,6 +97,7 @@ export type {
   LaneName,
   LayerRequest,
   MarkEncoding,
+  PlotRequest,
   ScaleTable,
   ThresholdRef,
   TransformStep,

@@ -534,6 +534,18 @@ export interface LayerRequest {
 
 /**
  * #api
+ * The plot a `CoreGetEncodedLayers` fetch sends, beside the adapter and the
+ * region: one layer per mark, the steps shared ahead of them all, and the
+ * field the features are split by.
+ */
+export interface PlotRequest {
+  layers: LayerRequest[]
+  transform: TransformStep[]
+  facet?: FacetSpec
+}
+
+/**
+ * #api
  * A path's series, as Vega-Lite draws a line: one per row and, within a row,
  * one per distinct value of `by`, a categorical color's field, each in start
  * order. `gapBp` breaks a series where the next instance's middle lies further

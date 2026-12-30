@@ -131,7 +131,6 @@ import type {
 import type { DrawnPlot } from './drawnFeatureRows.ts'
 import type { MarkHitInfo } from './findMarkHit.ts'
 import type { ColorSource, HiddenCategory } from './markColor.ts'
-import type { PlotRequest } from './markConfigViews.ts'
 import type { MarkRegionData, MarkRenderState } from './markList.ts'
 import type { MarkPlot, MarkPlotSettings } from './markPlot.ts'
 import type { MarkProblem } from './markProblems.ts'
@@ -149,7 +148,10 @@ import type { MenuItem } from '@jbrowse/core/ui'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { Feature } from '@jbrowse/core/util'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
-import type { EncodedLayersResult } from '@jbrowse/core/util/markEncoding'
+import type {
+  EncodedLayersResult,
+  PlotRequest,
+} from '@jbrowse/core/util/markEncoding'
 import type { JunctionRecord, JunctionSource } from '@jbrowse/core/util/svAlt'
 import type { Region } from '@jbrowse/core/util/types/data'
 import type { SkippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
