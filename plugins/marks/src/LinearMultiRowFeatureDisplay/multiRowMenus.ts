@@ -13,6 +13,8 @@ import type { MenuItem } from '@jbrowse/core/ui'
 export interface MultiRowMenuModel {
   /** A facet splitting the features into sections, which draw in the rows' place. */
   facet?: object
+  /** Whether a rows field would make that facet band the rows instead. */
+  facetWouldBand: boolean
   rowsField: string
   setRowsField: (field: string) => void
   openRowsFieldDialog: () => void
@@ -33,13 +35,14 @@ function customExpressionItems(field: string | undefined): MenuItem[] {
     : []
 }
 
-// Offered while the display draws rows or one lane. A facet's sections take the
-// rows' place only while a rows field is in force; with one row written the
-// picker is the only way back to rows, so it stays. Type is the default, None an
-// explicit one row, and Attribute... any other field.
+// Offered while a pick reaches the rows: with no facet, and where the facet
+// would band a rows field rather than section the features in its place, which
+// covers the one row written under a banding facet, whose picker is the only
+// way back. Type is the default, None an explicit one row, and Attribute...
+// any other field.
 function rowsFieldMenuItems(self: MultiRowMenuModel): MenuItem[] {
   const current = self.rowsField
-  return self.facet === undefined || current === ''
+  return self.facet === undefined || self.facetWouldBand
     ? [
         {
           label: 'One row per',

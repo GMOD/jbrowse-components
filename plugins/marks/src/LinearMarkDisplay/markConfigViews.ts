@@ -291,6 +291,15 @@ export function markChannelViews(self: MarkConfigHost) {
     },
     /**
      * #getter
+     * Whether a rows field would make the facet band rather than section, so
+     * a pick of one reaches the rows. True while the facet bands, and while
+     * one row is written under a facet that would band.
+     */
+    get facetWouldBand(): boolean {
+      return this.plotSplit.facetWouldBand
+    },
+    /**
+     * #getter
      * The steps that run before each mark's encode, in order: the
      * display's, the facet's, then the mark's own.
      */

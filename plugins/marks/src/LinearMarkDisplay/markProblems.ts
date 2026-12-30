@@ -1151,7 +1151,9 @@ function fieldNamed(field: unknown) {
 }
 
 /**
- * How a plot splits its features: `bandsRows` where `rows` draws and the
+ * How a plot splits its features: `facetWouldBand` where some rows field
+ * would make the facet band rather than section, so a pick of one reaches the
+ * rows; `bandsRows` where `rows` draws and the
  * facet's field is a row attribute, so the facet bands the rows, as any field
  * but the rows' own is read to be beside a samples table; `faceted`
  * where the facet splits the features into sections instead; `drawsRows`
@@ -1172,6 +1174,8 @@ export function plotSplitOf({
 }) {
   const facet = fieldNamed(facetField)
   const rows = fieldNamed(rowsField)
+  const facetWouldBand =
+    facet !== undefined && (rowAttributes.includes(facet) || samplesTable)
   const bandsRows =
     facet !== undefined &&
     rows !== undefined &&
@@ -1179,6 +1183,7 @@ export function plotSplitOf({
   const faceted = facet !== undefined && !bandsRows
   const drawsRows = rows !== undefined && !faceted
   return {
+    facetWouldBand,
     bandsRows,
     faceted,
     drawsRows,

@@ -476,17 +476,34 @@ test("One row per goes while a facet's sections draw in the rows' place", () => 
   expect(labels(multiRowMenuItems(model))).not.toContain('One row per')
 })
 
-test('One row per stays after a pick of one row under a facet, so the rows come back', () => {
+// A facet on a row attribute bands a rows field rather than sectioning the
+// features, so One row per reaches the rows from either state and the radio
+// that writes one row keeps the way back.
+test('clicking One row per None under a banding facet keeps the picker, and Type brings the rows back', () => {
   const model = display({
     rows: { field: 'sample', groups: [{ match: '^A', group: 'Wolf' }] },
     facet: 'group',
   })
   expect(model.drawsRows).toBe(true)
-  model.setRowsField('')
+  clickMenuItem(
+    menuSubItems(multiRowMenuItems(model), 'One row per'),
+    'None (one row)',
+  )
   expect(model.drawsRows).toBe(false)
-  expect(labels(multiRowMenuItems(model))).toContain('One row per')
-  model.setRowsField('sample')
+  clickMenuItem(menuSubItems(multiRowMenuItems(model), 'One row per'), 'Type')
+  expect(model.rowsField).toBe('type')
   expect(model.drawsRows).toBe(true)
+})
+
+// A facet no rows field could band sections the features whatever rows says,
+// so a pick could not reach the rows and One row per is not offered.
+test('One row per goes under a facet that would not band, one row written included', () => {
+  const sectioned = display({ rows: 'sample', facet: 'name' })
+  expect(sectioned.facetWouldBand).toBe(false)
+  expect(labels(multiRowMenuItems(sectioned))).not.toContain('One row per')
+  const one = display({ rows: '', facet: 'name' })
+  expect(one.facetWouldBand).toBe(false)
+  expect(labels(multiRowMenuItems(one))).not.toContain('One row per')
 })
 
 test('Color by a `jexl:` field ticks nothing and names it a custom expression', () => {
