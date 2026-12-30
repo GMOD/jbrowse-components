@@ -172,13 +172,22 @@ export function tableReader(
 }
 
 // A step reads a name or a dotted path, never an expression of its own: a
-// computed field is a `formula` step's to make.
-export function stepReader(table: FeatureTable, ref: string, step: string) {
-  if (isJexl(ref) && plainFieldName(ref) === undefined) {
+// computed field is a `formula` step's to make. Every `jexl:` spelling is
+// refused, the plain `jexl:feature.score` included, because the display's
+// `step-field-expression` notice and `jbrowse validate` refuse that one and
+// cannot do otherwise: @jbrowse/cli carries the rule list with no jexl parser,
+// so it has no `plainFieldName` to narrow the rule with. A reader that ran what
+// the notice called an error left a config working with an error on the track.
+function refuseExpression(ref: string, step: string) {
+  if (isJexl(ref)) {
     throw new Error(
       `${step} field is a name or a dotted path, and a formula step in front computes one (${ref})`,
     )
   }
+}
+
+export function stepReader(table: FeatureTable, ref: string, step: string) {
+  refuseExpression(ref, step)
   return tableReader(table, ref, undefined)
 }
 
@@ -187,6 +196,7 @@ export function stepNumberReader(
   ref: string,
   step: string,
 ) {
+  refuseExpression(ref, step)
   const name = plainFieldName(ref)
   if (name !== undefined) {
     return numberReaderOf(table.column(name))

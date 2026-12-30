@@ -1229,7 +1229,13 @@ test('a jexl: field on a step names the step and points at formula', () => {
       jexl,
     ),
   ).toThrow(/an aggregate field is a name or a dotted path.*formula/)
-  expect(
+  // `jexl:feature.score` is a spelling of the plain name `score`, and the
+  // readers resolved it as one while the display's `step-field-expression`
+  // notice and `jbrowse validate` both called it an error — a config that drew
+  // its plot with an error on the track. The notice cannot narrow: the CLI
+  // carries the rule list with no jexl parser. So the reader refuses what the
+  // notice refuses, which is also what 299b7d7f34 said it did.
+  expect(() =>
     runTransforms(
       VARIANTS,
       [
@@ -1239,8 +1245,30 @@ test('a jexl: field on a step names the step and points at formula', () => {
         },
       ],
       jexl,
+    ),
+  ).toThrow(/an aggregate field is a name or a dotted path.*formula/)
+  // the same name, read as a name
+  expect(
+    runTransforms(
+      VARIANTS,
+      [{ type: 'aggregate', ops: [{ op: 'mean', field: 'score' }] }],
+      jexl,
     ).length,
   ).toBe(1)
+  // a filter, a facet and a channel do read that spelling, off the rows the
+  // steps made
+  expect(
+    runTransforms(
+      VARIANTS,
+      [
+        {
+          type: 'filter',
+          predicates: [{ field: 'jexl:feature.svend', gte: 0 }],
+        },
+      ],
+      jexl,
+    ).length,
+  ).toBe(VARIANTS.length)
   expect(() =>
     runTransforms(VARIANTS, [{ type: 'bin', step: 10, field: 'jexl:1' }], jexl),
   ).toThrow(/a bin field is a name or a dotted path.*formula/)
