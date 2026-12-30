@@ -136,11 +136,14 @@ export function noValueAbgr(invalid: string | undefined) {
   return invalid ? cssColorToABGR(invalid) : NO_VALUE_ABGR
 }
 
-const FALLBACK_COLOR = MISCONFIGURED_ABGR
-
 const DEFAULT_MARK_ABGR = cssColorToABGR(DEFAULT_MARK_COLOR)
 
-const INVALID_COLOR_ABGR = cssColorToABGR('')
+// `cssColorToABGR` answers its magenta for a string that is no color, which is
+// what a scale kind this encoder has no branch for gets: not a misconfigured
+// color but a mark it cannot paint at all, which the closed `MarkValueScaleType`
+// union says cannot happen. Magenta, not the misconfiguration grey beside it,
+// so the two are told apart on sight rather than by which name was reached for.
+const UNKNOWN_SCALE_ABGR = cssColorToABGR('')
 
 /**
  * #api
@@ -999,7 +1002,7 @@ function scaledColorLanes(
         ? rampColors(walk, colorEncoding, wants, yLane)
         : undefined
     default:
-      return wants.color ? { color: INVALID_COLOR_ABGR } : undefined
+      return wants.color ? { color: UNKNOWN_SCALE_ABGR } : undefined
   }
 }
 
@@ -1245,7 +1248,7 @@ function thresholdColors(
         color[k] = noValue
         missingMet = true
       } else {
-        color[k] = FALLBACK_COLOR
+        color[k] = MISCONFIGURED_ABGR
         notNumberMet = true
       }
     }
@@ -1470,7 +1473,7 @@ export function continuousColorScale(
     midNorm,
     colorOf: (value: number) =>
       Number.isNaN(value)
-        ? FALLBACK_COLOR
+        ? MISCONFIGURED_ABGR
         : lutColorAt(
             lut,
             rampMidT(
@@ -1527,7 +1530,7 @@ export function colorEvaluator(
     return feature => {
       const v = expr.eval(buildJexlContext({ feature }))
       if (typeof v !== 'string') {
-        return FALLBACK_COLOR
+        return MISCONFIGURED_ABGR
       }
       let c = packed.get(v)
       if (c === undefined) {
@@ -1546,7 +1549,7 @@ function constantColor(color: string, jexl: JexlInstance | undefined) {
     return cssColorToABGR(color)
   }
   const v = jexlExpression(color, jexl).eval()
-  return typeof v === 'string' ? cssColorToABGR(v) : FALLBACK_COLOR
+  return typeof v === 'string' ? cssColorToABGR(v) : MISCONFIGURED_ABGR
 }
 
 function unscaledColor(

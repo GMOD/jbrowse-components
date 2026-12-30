@@ -72,11 +72,6 @@ export function isRetrotransposonBody(type: string) {
   return type.toLowerCase().endsWith('_retrotransposon')
 }
 
-// A per-feature color expression that throws or answers nothing paints its
-// box the misconfiguration grey, as the mark encoder paints one, rather than
-// failing the whole track render.
-const INVALID_COLOR = MISCONFIGURED_COLOR
-
 // The gene glyph draws one box per subfeature, and a subfeature has no color
 // of its own, so this reads the nearest ancestor that has one. That is not
 // always the top-level feature: BigBedAdapter's `aggregateField` puts
@@ -166,7 +161,10 @@ export function boxColor(
           slot === 'color' ? ['color', 'value'] : slot,
           feature,
           jexl,
-          INVALID_COLOR,
+          // a per-feature color expression that throws or answers nothing
+          // paints its box the misconfiguration grey, as the mark encoder
+          // paints one, rather than failing the whole track render
+          MISCONFIGURED_COLOR,
         )
 
   const featureStrand = feature.get('strand')
