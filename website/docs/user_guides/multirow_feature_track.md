@@ -32,9 +32,11 @@ a row:
 
 <Video src="/media/repeats/painting_display_switch.mp4" caption="A RepeatMasker track switched from one packed row to a labelled row per class." />
 
-To change the column later, use **One row per** in the track menu, or the **One
-row per...** chip on a track still in one row. JBrowse keeps the order, labels
-and colors you gave the rows of each column, for when you switch back.
+To change the column later, use **One row per** in the track menu. The **One row
+per...** chip appears only while the column in force is one no feature in view
+carries, so once you have answered the dialog the track menu is the way in.
+JBrowse keeps the order, labels and colors you gave the rows of each column, for
+when you switch back.
 
 To fix the column in config, set
 [`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) in the track

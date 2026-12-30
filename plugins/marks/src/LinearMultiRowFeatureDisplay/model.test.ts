@@ -476,6 +476,19 @@ test("One row per goes while a facet's sections draw in the rows' place", () => 
   expect(labels(multiRowMenuItems(model))).not.toContain('One row per')
 })
 
+test('One row per stays after a pick of one row under a facet, so the rows come back', () => {
+  const model = display({
+    rows: { field: 'sample', groups: [{ match: '^A', group: 'Wolf' }] },
+    facet: 'group',
+  })
+  expect(model.drawsRows).toBe(true)
+  model.setRowsField('')
+  expect(model.drawsRows).toBe(false)
+  expect(labels(multiRowMenuItems(model))).toContain('One row per')
+  model.setRowsField('sample')
+  expect(model.drawsRows).toBe(true)
+})
+
 test('Color by a `jexl:` field ticks nothing and names it a custom expression', () => {
   const expr = 'jexl:get(feature,"tint")'
   const model = display({

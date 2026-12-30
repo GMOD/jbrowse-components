@@ -33,12 +33,13 @@ function customExpressionItems(field: string | undefined): MenuItem[] {
     : []
 }
 
-// Offered while the display draws rows or one lane; a facet's sections take
-// the rows' place, where a pick would change nothing on screen. Type is the
-// default, None an explicit one row, and Attribute... any other field.
+// Offered while the display draws rows or one lane. A facet's sections take the
+// rows' place only while a rows field is in force; with one row written the
+// picker is the only way back to rows, so it stays. Type is the default, None an
+// explicit one row, and Attribute... any other field.
 function rowsFieldMenuItems(self: MultiRowMenuModel): MenuItem[] {
   const current = self.rowsField
-  return self.facet === undefined
+  return self.facet === undefined || current === ''
     ? [
         {
           label: 'One row per',
