@@ -236,6 +236,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dtu/
 - https://www.encodeproject.org/files/ENCFF641ADT/@@download/ENCFF641ADT.tsv
 - https://www.encodeproject.org/files/ENCFF996LRE/@@download/ENCFF996LRE.tsv
 
+## Synteny from gene names in bacterial annotations (E. coli)
+
+Join bacterial RefSeq annotations on their gene names, with no alignment, and compare the O-antigen genes of eight E. coli and Shigella strains
+
+Page: https://jbrowse.org/jb2/docs/tutorials/ecoli_orthologs_synteny/
+
+- https://jbrowse.org/demos/ecoli_orthologs/config.json
+
 ## Put a genome browser in your web page
 
 Add JBrowse's linear genome view to an HTML page with one script tag, point it at your own files, and use the same component in a React app
@@ -498,12 +506,13 @@ Join annotations that share gene ids into one synteny track, and see which of 27
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 
-- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_$id.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6069.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
+- https://jbrowse.org/demos/arabidopsis_pangenes/$name.chrom.sizes
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
+- https://jbrowse.org/demos/arabidopsis_pangenome/1001genomes/annotations/genes_v05_$id.gff.gz
 
 ## Build a pangenome from your own assemblies (Minigraph-Cactus)
 
@@ -712,18 +721,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeqCurated.gff.gz.csi
 - https://resources.aertslab.org/DGRP2/NCSU/final/dm6/DGRP2.source_NCSU.dm6.final.SNPs_only.vcf.gz
 
-## Synteny from gene symbols in RefSeq annotations (primates, E. coli)
+## Synteny from gene symbols in RefSeq annotations (primates)
 
-Stack the great apes, a gibbon and a macaque under a human locus by joining their RefSeq annotations on the gene symbol, then run the same join over E. coli genomes
+Stack the great apes, a gibbon and a macaque under a human locus by joining their RefSeq annotations on the gene symbol, with no alignment
 
 Page: https://jbrowse.org/jb2/docs/tutorials/primate_orthologs_synteny/
 
-- https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit
-- https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb
-- https://jbrowse.org/demos/ecoli_orthologs/config.json
 - https://jbrowse.org/demos/primate_orthologs/config.json
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/config.json
 
 ## A bacterial genome annotated by Prokka
 
