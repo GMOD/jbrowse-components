@@ -46,7 +46,7 @@ cd "$OUTDIR"
 # our copy of UCSC's gbdb/hg38/1000Genomes/trio/HG02024_VN049_KHV file
 VCF_URL="https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz"
 HAPIBD_JAR="https://faculty.washington.edu/browning/hap-ibd.jar"
-MAPZIP="https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip"
+MAPZIP="https://jbrowse.org/demos/beagle/plink.GRCh38.map.zip"
 # GRCh38 sequence whose refnames are 1..22 (no "chr"), matching the trio VCF.
 HG38_FA="https://jbrowse.org/genomes/GRCh38/fasta/GRCh38.fa.gz"
 # names chromosome 1 "chr1" too, as the tutorial's locations write it

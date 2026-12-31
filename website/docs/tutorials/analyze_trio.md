@@ -56,7 +56,7 @@ Download the trio's VCF, the hap-ibd program and its GRCh38 genetic map:
 ```bash
 wget -c https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz # 7 MB
 wget -c https://faculty.washington.edu/browning/hap-ibd.jar # 270 KB
-wget -c https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip # 47 MB
+wget -c https://jbrowse.org/demos/beagle/plink.GRCh38.map.zip # 47 MB
 ```
 
 <details>

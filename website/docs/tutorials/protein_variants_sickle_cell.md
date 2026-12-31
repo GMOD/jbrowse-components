@@ -230,7 +230,7 @@ tabix -p vcf dog10k_sod1.vcf.gz
 The sample table lists each animal's category:
 
 ```bash
-curl -o sample-table.txt https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt
+curl -o sample-table.txt https://jbrowse.org/demos/dog10k/dog10K-alignment-sample-table.2022-02-23-v7.txt
 ```
 
 JBrowse reads a sample sheet as a TSV. Its first column, `name`, matches the

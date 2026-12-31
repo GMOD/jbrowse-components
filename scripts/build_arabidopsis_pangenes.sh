@@ -36,9 +36,8 @@ OUT="${1:-arabidopsis_pangenes}"
 mkdir -p "$OUT"
 cd "$OUT"
 
-PORTAL=https://1001genomes.org/data/1001Gp/27genomes/releases/current
-# our copies of the portal's annotations, which lack 10015's, and of its
-# chromosome lengths
+# our copies of the annotations and chromosome lengths at
+# https://1001genomes.org/data/1001Gp/27genomes/releases/current
 MIRROR=https://jbrowse.org/demos/arabidopsis_pangenome/1001genomes/annotations
 SIZES=https://jbrowse.org/demos/arabidopsis_pangenes
 
@@ -75,8 +74,7 @@ echo "== the consensus gene annotation of every accession, and its assembly's si
 GENOMES=()
 while read -r id name; do
   [ -s "genes_v05_$id.gff.gz" ] || {
-    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$MIRROR/genes_v05_$id.gff.gz" ||
-      curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz"
+    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$MIRROR/genes_v05_$id.gff.gz"
     mv "genes_v05_$id.gff.gz.part" "genes_v05_$id.gff.gz"
   }
   GENOMES+=("$name=genes_v05_$id.gff.gz")

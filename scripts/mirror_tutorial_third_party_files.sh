@@ -84,6 +84,13 @@ files=(
   # gn1.genenetwork.org stopped answering, and R/qtl2's copy of its phenotypes
   "https://web.archive.org/web/20261004105554id_/https://gn1.genenetwork.org/genotypes/BXD.geno bxd/BXD.geno"
   "https://raw.githubusercontent.com/rqtl/qtl2data/e4965ff0e9f8c34efe007e2664b4bc12af811ee4/BXD/bxd_pheno.csv bxd/bxd_pheno.csv"
+  # analyze_trio.md: Beagle's GRCh38 genetic maps
+  "https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip beagle/plink.GRCh38.map.zip"
+  # protein_variants_sickle_cell.md: the breed of each Dog10K animal
+  "https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt dog10k/dog10K-alignment-sample-table.2022-02-23-v7.txt"
+  # build_arabidopsis_pangenes.sh: the one annotation of the 27 that the
+  # arabidopsis_pangenome demo has no use for
+  "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10015.gff.gz arabidopsis_pangenome/1001genomes/annotations/genes_v05_10015.gff.gz"
 )
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
