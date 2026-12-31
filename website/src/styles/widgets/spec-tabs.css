@@ -70,4 +70,52 @@
   .spec-tabs .desktop-steps > *:last-child {
     margin-bottom: 0;
   }
+
+  /* A long block on a tutorial, cut to its first lines until its label is
+     clicked (remark-config-cli-tabs.ts). */
+  .code-fold {
+    position: relative;
+  }
+  .code-fold-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .code-fold-body {
+    max-height: 14rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+  .code-fold-input:checked + .code-fold-body {
+    max-height: none;
+    mask-image: none;
+  }
+  .code-fold-label {
+    display: block;
+    padding: 0.35rem 0;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .code-fold-input:focus-visible ~ .code-fold-label {
+    outline: 2px solid var(--color-accent);
+  }
+  .code-fold-less,
+  .code-fold-input:checked ~ .code-fold-label > .code-fold-more {
+    display: none;
+  }
+  .code-fold-input:checked ~ .code-fold-label > .code-fold-less {
+    display: inline;
+  }
+  @media print {
+    .code-fold-body {
+      max-height: none;
+      mask-image: none;
+    }
+    .code-fold-label {
+      display: none;
+    }
+  }
 }

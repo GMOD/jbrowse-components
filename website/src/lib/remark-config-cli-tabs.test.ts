@@ -80,7 +80,44 @@ test('each tab input carries its kind', () => {
         ],
       },
     }).kinds,
-  ).toEqual(['config', 'cli', 'live'])
+  ).toEqual(['live', 'config', 'cli'])
+})
+
+test('a session fence with a link opens on it, and one without on its JSON', () => {
+  const session = {
+    defaultSession: {
+      views: [{ type: 'LinearGenomeView', assembly: 'volvox', tracks: ['a'] }],
+    },
+  }
+  expect(
+    render('session config=test_data/volvox/config.json', session).html,
+  ).toMatch(/data-tab-kind="live" checked/)
+  expect(render('session', session).html).toMatch(
+    /data-tab-kind="config" checked/,
+  )
+})
+
+test('a fold cuts a block of over 20 lines and keeps all of it in the page', () => {
+  const widget = (value: string, fold: boolean) => {
+    const tree: Root = {
+      type: 'root',
+      children: [{ type: 'code', lang: 'json', meta: 'addtrack', value }],
+    }
+    configCliTabs(tree, () => {}, { fold })
+    return tree.children.map(flatten).join('\n')
+  }
+  const long = JSON.stringify(
+    { ...TRACK, metadata: Array.from({ length: 20 }, (_, i) => i) },
+    null,
+    2,
+  )
+  const lines = long.split('\n').length
+  expect(widget(long, true)).toContain(`Show all ${lines} lines`)
+  expect(widget(long, true)).toContain(long)
+  expect(widget(long, false)).not.toContain('code-fold')
+  expect(widget(JSON.stringify(TRACK, null, 2), true)).not.toContain(
+    'code-fold',
+  )
 })
 
 test('the Config file tab says where the JSON goes', () => {

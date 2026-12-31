@@ -41,13 +41,16 @@ import type { Plugin } from 'unified'
 // A `live` fence, a `session` fence carrying `config=<url>` and an `addtrack`
 // fence carrying `config=` or `loc=` get an "Open in JBrowse" tab, and an
 // `addassembly` fence carrying `genome=` leads with a Hosted tab
-// (hosted-genome.ts). When that
-// link is a `spec-` session, the figure recipe's tabs the fence has no
+// (hosted-genome.ts). A `session` fence leads with its "Open in JBrowse" tab.
+// When that link is a `spec-` session, the figure recipe's tabs the fence has no
 // equivalent of (Notebook, Image) follow it.
 //
 // Invalid JSON degrades to a plain block with a build-time warning, as does an
 // `addassembly` or `session` config no command can express (unlike tracks,
 // neither has a verbatim-JSON fallback command).
+//
+// On a tutorial, a block of more than FOLD_LINES lines is cut to its first few,
+// with a button for the rest. A guide's JSON is its subject and shows whole.
 //
 // Each radio input carries `data-tab-kind`, which TabMemory.astro matches to
 // check the same kind of tab in every widget once a reader picks one.
@@ -221,6 +224,34 @@ function cliPlacement(parts: (string | { code: string })[]) {
   })
 }
 
+const FOLD_LINES = 20
+
+// A checkbox and its label, so the fold needs no JS. The whole block stays in
+// the page for find-in-page and the copy button.
+function folded(id: string, node: Code): RootContent[] {
+  const lines = node.value.split('\n').length
+  return lines > FOLD_LINES
+    ? [
+        raw(
+          `<div class="code-fold"><input class="code-fold-input" type="checkbox" id="${id}"/><div class="code-fold-body">`,
+        ),
+        node,
+        raw(
+          `</div><label class="code-fold-label" for="${id}"><span class="code-fold-more">Show all ${lines} lines</span><span class="code-fold-less">Show fewer lines</span></label></div>`,
+        ),
+      ]
+    : [node]
+}
+
+function foldTab(gid: string, tab: Tab): Tab {
+  return {
+    ...tab,
+    nodes: tab.nodes.flatMap(node =>
+      node.type === 'code' ? folded(`${gid}-${tab.kind}-fold`, node) : [node],
+    ),
+  }
+}
+
 // Reuses the JS-free radio-tab classes the figure recipe uses, styled in
 // src/styles/widgets/spec-tabs.css — shared by both callers precisely because
 // neither one's context appears in a selector there. A rule that did name one
@@ -277,6 +308,8 @@ interface TagEntry {
   // none; `warn` reports one left out
   live?: {
     noun: string
+    // the tab comes first, checked when the page loads
+    leads?: boolean
     links: (
       config: Record<string, unknown>,
       meta: string | null | undefined,
@@ -372,6 +405,7 @@ const TAGS: TagEntry[] = [
     // an illustrative block, and the CLI tab still applies.
     live: {
       noun: 'session',
+      leads: true,
       links: (config, meta) => {
         const url = deriveSessionUrl(config, meta)
         return url === undefined ? undefined : liveLinks(url)
@@ -404,6 +438,7 @@ const TAGS: TagEntry[] = [
 export function configCliTabs(
   tree: Root,
   report: (message: string, node: Code) => void,
+  { fold = false }: { fold?: boolean } = {},
 ) {
   let widgets = 0
   const sessionTrackIds = new Set<string>()
@@ -440,7 +475,7 @@ export function configCliTabs(
       report(`${entry.tag} block is not valid JSON: ${config.message}`, node)
       return undefined
     }
-    const tabs = entry.build(
+    const applyTabs = entry.build(
       config,
       node.value,
       sessionTrackIds,
@@ -449,7 +484,7 @@ export function configCliTabs(
     if (entry.tag === 'addtrack') {
       addedTrackIds.add(config.trackId)
     }
-    if (tabs === undefined) {
+    if (applyTabs === undefined) {
       report(`${entry.tag} block ${entry.refusal}`, node)
       return undefined
     }
@@ -465,25 +500,22 @@ export function configCliTabs(
           node,
         ],
       },
-      ...tabs,
+      ...applyTabs,
     ]
     const live = entry.live
     const links = live?.links(config, meta, message => {
       report(`${entry.tag} block ${message}`, node)
     })
-    return tabWidget(
-      gid,
-      live && links
-        ? [
-            ...fenceTabs,
-            liveTab(live.noun, links),
-            ...recipeTabs(links.webUrl, gid, [
-              ...fenceTabs.map(t => t.kind),
-              'live',
-            ]),
-          ]
-        : fenceTabs,
-    )
+    const opened = live && links ? [liveTab(live.noun, links)] : []
+    const tabs = [
+      ...(live?.leads ? opened : []),
+      ...fenceTabs,
+      ...(live?.leads ? [] : opened),
+      ...(links
+        ? recipeTabs(links.webUrl, gid, [...fenceTabs.map(t => t.kind), 'live'])
+        : []),
+    ]
+    return tabWidget(gid, fold ? tabs.map(tab => foldTab(gid, tab)) : tabs)
   }
   const walk = (parent: Parent) => {
     for (let i = 0; i < parent.children.length; i++) {
@@ -502,9 +534,13 @@ export function configCliTabs(
 
 const remarkConfigCliTabs: Plugin<[], Root> = () => {
   return (tree, file) => {
-    configCliTabs(tree, (message, node) => {
-      file.message(message, node)
-    })
+    configCliTabs(
+      tree,
+      (message, node) => {
+        file.message(message, node)
+      },
+      { fold: String(file.data.id).startsWith('tutorials/') },
+    )
   }
 }
 
