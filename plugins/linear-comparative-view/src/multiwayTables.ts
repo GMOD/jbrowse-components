@@ -1339,6 +1339,7 @@ export async function multiwayTables(
     rowsVsAnchor,
     indels,
     assemblyGaps: fetched.assemblyGaps,
+    width,
   })
 
   const onAnchor = (px: number, hint: number) =>

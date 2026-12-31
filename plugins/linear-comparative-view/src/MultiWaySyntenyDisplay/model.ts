@@ -2744,6 +2744,7 @@ export function stateModelFactory(
           rowsVsAnchor: self.rowsVsAnchor,
           indels: self.ribbonIndels,
           assemblyGaps: self.assemblyGaps,
+          width: self.canvasWidthPx,
         })
       },
       /**

@@ -2,11 +2,16 @@ import { CIGAR_D, CIGAR_I, CIGAR_M, CIGAR_X } from '@jbrowse/cigar-utils'
 import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { testAssembly } from '@jbrowse/display-test-utils'
+import { SyntenyFeature, clipFeatureToRegion } from '@jbrowse/synteny-core'
 import { when } from 'mobx'
 
+import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
+import { SPLIT_AT_GAP_BP } from './layoutMultiWay.ts'
 import { keyRowsOf } from './legend.ts'
 import { ANCHOR_RULE_KEY } from './multiwayGeometry.ts'
 import { createDisplayWithSession, indelRecords } from './testEnv.ts'
+
+import type { Feature } from '@jbrowse/core/util'
 
 async function displayOn({
   lanesReadAgainstAnchor,
@@ -254,5 +259,136 @@ describe('the key’s lines', () => {
     display.setFeatures(features)
     expect(labels(display)).not.toContain('Adds sequence')
     expect(display.keyRows).toBe(keyRows)
+  })
+})
+
+const NO_CORNERS = { bp1: [-1], bp2: [-1], bp3: [-1], bp4: [-1] }
+
+describe('over records read a window at a time', () => {
+  function record(cg: string, id = 'r1', at = 0, mateAt = at) {
+    const bp = (ops: string) =>
+      [...cg.matchAll(/(\d+)([MID])/g)]
+        .filter(([, , op]) => ops.includes(op!))
+        .reduce((sum, [, length]) => sum + Number(length), 0)
+    return new SyntenyFeature({
+      uniqueId: id,
+      refName: 'ctgA',
+      start: at,
+      end: at + bp('MD'),
+      strand: 1,
+      assemblyName: 'volvox',
+      CIGAR: cg,
+      mate: {
+        assemblyName: 'volvox_random',
+        refName: 'ctgB',
+        start: mateAt,
+        end: mateAt + bp('MI'),
+      },
+    })
+  }
+
+  async function displayOver(
+    records: Feature[],
+    { start, end }: { start: number; end: number },
+    laneField: 'assembly' | 'refName' | 'piece' = 'assembly',
+  ) {
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', 'volvox_random'],
+      geneTracks: [],
+      laneField,
+      rpc: async (name, args) =>
+        name === 'MultiWayGetFeatures'
+          ? multiWayFeaturesOf(
+              liftAlignmentOps(
+                (args.regions as { start: number; end: number }[]).flatMap(
+                  window =>
+                    records.flatMap(r =>
+                      clipFeatureToRegion(r, window, SPLIT_AT_GAP_BP, true),
+                    ),
+                ),
+              ),
+            )
+          : [],
+    })
+    const view = display.lgv
+    view.setDisplayedRegions([
+      { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 60_000 },
+    ])
+    view.setNewView((end - start) / 800, (start * 800) / (end - start))
+    view.settleCoarseBlocks()
+    await when(() => display.svgReady && display.features.length > 0, {
+      timeout: 8000,
+    })
+    display.setAdapterHeader({
+      adapterConfig: display.adapterConfig,
+      value: { anchorAssemblyName: 'volvox', lanesReadAgainstAnchor: true },
+    })
+    await when(() => display.svgReady, { timeout: 8000 })
+    return display
+  }
+
+  const shownOn = (display: Awaited<ReturnType<typeof displayOver>>) => ({
+    frames: [...display.rowFrames],
+    headers: display.laneHeaderRows.map(({ y: _y, ...row }) => row),
+    indels: display.laneStack.lanes.map(({ assemblyName, frame }) =>
+      frame
+        ? [
+            display.laneOpenings(assemblyName, frame.refName, frame.flipped),
+            display.laneChanges(assemblyName, frame.refName, frame.flipped),
+          ]
+        : [],
+    ),
+  })
+
+  test('a lane stands, and says of itself, what it did before its record stated the skip at its end', async () => {
+    const view = { start: 18_000, end: 24_000 }
+    const cut = await displayOver([record('20000M')], view)
+    const stated = await displayOver([record('20000M30000D')], view)
+    expect(cut.paintedIndels).toEqual([])
+    expect(
+      stated.paintedIndels.map(({ op, mate }) => [op, mate.start]),
+    ).toEqual([['D', 20_000]])
+    expect(stated.ribbonInk.indels).toBeGreaterThan(0)
+    expect(shownOn(stated)).toEqual(shownOn(cut))
+  })
+
+  test('an op cut out between two runs is painted on a lane per copy and a lane per piece', async () => {
+    for (const [laneField, lane] of [
+      ['refName', '{volvox_random}ctgB'],
+      ['piece', '{volvox_random}ctgB[0]'],
+    ] as const) {
+      const display = await displayOver(
+        [record('20000M12000D20000M')],
+        { start: 0, end: 60_000 },
+        laneField,
+      )
+      expect(
+        display.paintedIndels.map(({ op, lane, anchor }) => [
+          op,
+          lane,
+          anchor.start,
+          anchor.end,
+        ]),
+      ).toEqual([['D', lane, 20_000, 32_000]])
+    }
+  })
+
+  test('a screen inside a skip whose ends the window holds, or one of them, is painted across a lane with no place', async () => {
+    // 6 kb of view in the 12 kb, and in 30 kb the window reaches one end of
+    for (const cg of ['20000M12000D20000M', '20000M30000D5000M']) {
+      const display = await displayOver([record(cg)], {
+        start: 21_500,
+        end: 27_500,
+      })
+      expect(display.rowFrames.get('volvox_random')).toBeUndefined()
+      expect(display.paintedIndels.map(({ op }) => op)).toEqual(['D'])
+      expect(display.ribbonInk.indels).toBeGreaterThan(0)
+      const cell = display.ribbonGeometry.cells.get('indels:0')
+      const { bp1, bp2, bp3, bp4 } =
+        cell?.kind === 'ribbons' ? cell.data : NO_CORNERS
+      expect(bp1[0]).toBeLessThanOrEqual(0)
+      expect(bp2[0]).toBeGreaterThanOrEqual(display.canvasWidthPx)
+      expect([bp4[0], bp3[0]]).toEqual([bp1[0], bp2[0]])
+    }
   })
 })

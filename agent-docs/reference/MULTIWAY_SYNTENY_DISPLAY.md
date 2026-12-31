@@ -91,9 +91,16 @@ alignment empties one lane.
 - Indels with no matched base between them are one change. Where either lane's
   stretch of a change holds or touches an `AssemblyGap`, whose length is
   unknown, none of it is painted.
-- An op of 10 kb or more is painted only where the fetch reached both its ends.
-  Past that the window cuts the record at the op, and what arrives says no more
-  than `recordCut`, so a lane purple at 28 kb over CYP2D6 is blank at 3 kb.
+- An op the fetched window's edge cuts is painted up to the edge and no further.
+  The fetch keeps the part inside on the piece beside it (`clipFeatureToRegion`),
+  as a source can state it too, and `liftAlignmentOps` takes it off the run as
+  `indelsBefore` or `indelsAfter`. So a run still ends at its last matched base,
+  and an op whose far side is unknown opens no hole, moves no lane and states no
+  change.
+- A genome's lane with no base on screen has no frame. An op that skips all the
+  anchor on screen is painted across its gutter, straight down. A lane whose
+  record passes over the whole fetched window (`spansWindow`) is blank, and its
+  header says that it has no step there.
 - The key names an indel's color only while one is on screen. For a source
   declaring `lanePairsOnAnchor` it says "Skips part of" the anchor and "Adds
   sequence", never "deletion" or "insertion": a walk that passes over a stretch

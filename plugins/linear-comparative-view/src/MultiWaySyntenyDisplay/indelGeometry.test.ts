@@ -109,6 +109,7 @@ function draw(
     frame = {},
     anchorSpan,
     links = [],
+    placed = true,
   }: {
     openings?: LaneOpening[]
     gaps?: AssemblyGap[]
@@ -118,6 +119,8 @@ function draw(
     lanes?: string[]
     frame?: Partial<RowFrame>
     anchorSpan?: Interval
+    /** whether the lanes have a base on screen */
+    placed?: boolean
     /** peach's own records against cacao, the lane pair's */
     links?: Feature[]
   } = {},
@@ -145,18 +148,22 @@ function draw(
         assemblyNames: lanes,
         anchorRow: lanes.indexOf('grape'),
         groups: groupFeatures(features),
-        rowFrames: new Map([
-          [
-            'peach',
-            rowFrame('Pp1', {
-              min,
-              max,
-              ...(openings ? { openings } : {}),
-              ...frame,
-            }),
-          ],
-          ['cacao', rowFrame('Tc1')],
-        ]),
+        rowFrames: new Map(
+          !placed
+            ? []
+            : [
+                [
+                  'peach',
+                  rowFrame('Pp1', {
+                    min,
+                    max,
+                    ...(openings ? { openings } : {}),
+                    ...frame,
+                  }),
+                ],
+                ['cacao', rowFrame('Tc1')],
+              ],
+        ),
         contigOf: () => undefined,
         refNameAliasOf: () => undefined,
         geometry: laneGeometry(240, lanes.length),
@@ -182,6 +189,7 @@ function draw(
     rowsVsAnchor: links.length === 0,
     indels,
     assemblyGaps: gaps,
+    width: WIDTH,
   })
   const shapes = (key: string) => {
     const cell = geometry.cells.get(key)
@@ -345,15 +353,23 @@ describe('an alignment’s own indels', () => {
     }
   })
 
-  test('the gap between one record’s runs in two fetch windows is left blank', () => {
-    const { ribbons, indels } = draw([record('10000M12000D10000M')], {
-      windows: [
-        { start: 0, end: 15_000 },
-        { start: 20_000, end: SPAN },
-      ],
-    })
-    expect(ribbons).toHaveLength(2)
-    expect(indels).toEqual([])
+  test('an op over the edges of two fetch windows is painted inside each, and blank between them', () => {
+    for (const [cg, end] of [
+      ['10000M12000D10000M', 22_000],
+      ['10000M9000D10000M', 19_000],
+    ] as const) {
+      const { ribbons, painted } = draw([record(cg)], {
+        windows: [
+          { start: 0, end: 15_000 },
+          { start: 17_000, end: SPAN },
+        ],
+      })
+      expect(ribbons).toHaveLength(2)
+      expect(painted).toEqual([
+        { op: 'D', anchor: [10_000, 15_000], mate: [10_000, 10_000] },
+        { op: 'D', anchor: [17_000, end], mate: [10_000, 10_000] },
+      ])
+    }
   })
 
   test.each([
@@ -461,6 +477,152 @@ describe('an alignment’s own indels', () => {
       { op: 'D', anchor: [10_000, 22_500], mate: [10_000, 10_000] },
       { op: 'I', anchor: [22_500, 22_500], mate: [10_000, 10_300] },
     ])
+  })
+})
+
+describe('an alignment that begins or ends with an indel', () => {
+  const at = (op: string, anchor: number[], mate: number[]) => ({
+    op,
+    anchor,
+    mate,
+  })
+
+  // the lane bases read down from the record's end on the reverse strand
+  test.each([
+    {
+      cg: '10000M2791D',
+      forward: [at('D', [10_000, 12_791], [10_000, 10_000])],
+      reverse: [at('D', [10_000, 12_791], [0, 0])],
+    },
+    {
+      cg: '10000M12000D',
+      forward: [at('D', [10_000, 22_000], [10_000, 10_000])],
+      reverse: [at('D', [10_000, 22_000], [0, 0])],
+    },
+    {
+      cg: '2791D10000M',
+      forward: [at('D', [0, 2791], [0, 0])],
+      reverse: [at('D', [0, 2791], [10_000, 10_000])],
+    },
+    {
+      cg: '12000D10000M',
+      forward: [at('D', [0, 12_000], [0, 0])],
+      reverse: [at('D', [0, 12_000], [10_000, 10_000])],
+    },
+    {
+      cg: '10000M500I12000D',
+      forward: [
+        at('I', [10_000, 10_000], [10_000, 10_500]),
+        at('D', [10_000, 22_000], [10_500, 10_500]),
+      ],
+      reverse: [
+        at('I', [10_000, 10_000], [0, 500]),
+        at('D', [10_000, 22_000], [0, 0]),
+      ],
+    },
+    {
+      cg: '500I2791D10000M',
+      forward: [at('I', [0, 0], [0, 500]), at('D', [0, 2791], [500, 500])],
+      reverse: [
+        at('I', [0, 0], [10_000, 10_500]),
+        at('D', [0, 2791], [10_000, 10_000]),
+      ],
+    },
+  ])('$cg is painted to its stated end, on either strand', c => {
+    expect(draw([record(c.cg)]).painted).toEqual(c.forward)
+    expect(draw([record(c.cg, { strand: -1 })]).painted).toEqual(c.reverse)
+  })
+
+  test('its ribbon is that of its matched bases, and the shape stands on the last of them', () => {
+    const { ribbons, indels } = draw([record('10000M12000D')])
+    expect(ribbons).toEqual(draw([record('10000M')]).ribbons)
+    expect(indels).toEqual([
+      { kind: KIND_CIGAR_D, top: [200, 440], foot: [200, 200] },
+    ])
+  })
+
+  test('the window’s edge cuts an op at any size, on either strand', () => {
+    const cut = (cg: string, strand: number, start: number, end: number) =>
+      draw([record(cg, { strand })], { windows: [{ start, end }] }).painted
+    for (const [cg, to] of [
+      ['10000M1000I8000D10000M', 18_000],
+      ['10000M1000I12000D10000M', 22_000],
+    ] as const) {
+      expect(cut(cg, 1, 0, 14_000)).toEqual([
+        at('I', [10_000, 10_000], [10_000, 11_000]),
+        at('D', [10_000, 14_000], [11_000, 11_000]),
+      ])
+      expect(cut(cg, -1, 0, 14_000)).toEqual([
+        at('I', [10_000, 10_000], [10_000, 11_000]),
+        at('D', [10_000, 14_000], [10_000, 10_000]),
+      ])
+      // the inserted bases stand where the deletion starts, off this window
+      expect(cut(cg, 1, 14_000, SPAN)).toEqual([
+        at('D', [14_000, to], [11_000, 11_000]),
+      ])
+      expect(cut(cg, -1, 14_000, SPAN)).toEqual([
+        at('D', [14_000, to], [10_000, 10_000]),
+      ])
+    }
+  })
+
+  test('one at a gap in the assembly is left blank', () => {
+    expect(
+      draw([record('10000M12000D')], {
+        gaps: [
+          {
+            assemblyName: 'peach',
+            refName: 'Pp1',
+            start: 10_000,
+            end: 10_100,
+            n: 100,
+            anchor: { refName: 'chr1', start: 10_000, end: 22_000 },
+          },
+        ],
+      }).painted,
+    ).toEqual([])
+  })
+})
+
+describe('a lane with no base on screen', () => {
+  const inside = { region: { start: 14_000, end: 16_000 }, placed: false }
+
+  test.each([
+    ['between two runs', '10000M12000D10000M', WHOLE],
+    [
+      'up to the edge of the window',
+      '10000M12000D10000M',
+      { start: 9000, end: 17_000 },
+    ],
+  ])(
+    'is painted straight down by an op across the screen %s',
+    (_, cg, window) => {
+      const { indels, ribbons, geometry } = draw([record(cg)], {
+        ...inside,
+        windows: [window],
+      })
+      expect(ribbons).toEqual([])
+      expect(indels).toHaveLength(1)
+      expect(indels[0]!.foot).toEqual(indels[0]!.top)
+      expect(indels[0]!.top[0]).toBeLessThanOrEqual(0)
+      expect(indels[0]!.top[1]).toBeGreaterThanOrEqual(WIDTH)
+      expect(geometry.targets[0]!.feature.get('recordId')).toBe('r1')
+    },
+  )
+
+  test('stays blank where the op ends on screen, or no one record skips it all', () => {
+    expect(draw([record('3000M12000D10000M')], inside).geometry.indels).toEqual(
+      [],
+    )
+    expect(
+      draw(
+        [
+          record('10000M'),
+          record('10000M', { id: 'r2', at: 22_000, mateAt: 10_000 }),
+        ],
+        inside,
+      ).geometry.indels,
+    ).toEqual([])
   })
 })
 

@@ -280,6 +280,44 @@ test('splitAtGapBp: a window inside a deletion under the bound yields the whole 
   expect(cut(small(), 6800, 6900)).toEqual([])
 })
 
+test('splitAtGapBp with keepAlignment: a gap over the window’s edge stays on the piece beside it, up to the edge', () => {
+  const unpack = (f: Feature) =>
+    [...(f.get('alignmentOps') as Uint32Array)]
+      .map(w => `${w >>> 4}${'MIDNSHP=X'[w & 0xf]}`)
+      .join('')
+  const over = (start: number, end: number, strand = 1) =>
+    clipFeatureToRegion(
+      gapped({
+        strand,
+        end: 127_500,
+        CIGAR: '1000M200I25000D1500M',
+        mate: {
+          refName: 'mchr1',
+          assemblyName: 'mate',
+          start: 5000,
+          end: 7700,
+        },
+      }),
+      { start, end },
+      10_000,
+      true,
+    ).map(f => [f.id(), ...extents(f), unpack(f)])
+  expect(over(0, 110_000)).toEqual([
+    ['r1/0', 100_000, 110_000, 5000, 6200, '1000M200I9000D'],
+  ])
+  expect(over(0, 110_000, -1)).toEqual([
+    ['r1/0', 100_000, 110_000, 6500, 7700, '1000M200I9000D'],
+  ])
+  expect(over(110_000, 1_000_000)).toEqual([
+    ['r1/1', 110_000, 127_500, 6200, 7700, '16000D1500M'],
+  ])
+  // both sides in the window, so the gap lies between two pieces
+  expect(over(0, 1_000_000).map(piece => piece.at(-1))).toEqual([
+    '1000M',
+    '1500M',
+  ])
+})
+
 test('splitAtGapBp: a record with no alignment string is one run', () => {
   expect(
     clipFeatureToRegion(record(), { start: 0, end: 5000 }, 10_000).map(extents),

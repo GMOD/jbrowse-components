@@ -2,7 +2,10 @@ import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeature
 import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { rpcResult, unwrapRpcResult } from '@jbrowse/core/util/librpc'
-import { splitSyntenyFeatureAtGaps } from '@jbrowse/synteny-core'
+import {
+  clipSyntenyFeature,
+  splitSyntenyFeatureAtGaps,
+} from '@jbrowse/synteny-core'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
@@ -165,6 +168,46 @@ export function multiWayFeaturesOf({
 }
 
 /**
+ * The indels an alignment begins or ends with, which are no part of a run: a
+ * source states there what it skips up to the edge of the window. The run
+ * keeps its matched ends, so they place and move no lane, and carries them as
+ * `indelsBefore` and `indelsAfter`, from `own` and `mate` in the record's
+ * order.
+ */
+export interface IndelChange {
+  own: number
+  mate: number
+  /** packed CIGAR ops */
+  ops: number[]
+}
+
+function edgeIndels(
+  ops: Uint32Array,
+  { start, mate, strand }: SimpleFeatureSerialized,
+  from: number,
+  to: number,
+): IndelChange | undefined {
+  const cut =
+    mate &&
+    clipSyntenyFeature(
+      ops,
+      start,
+      mate.start,
+      mate.end,
+      strand === -1 ? -1 : 1,
+      from,
+      to,
+    )
+  return (
+    cut && {
+      own: cut.start,
+      mate: strand === -1 ? cut.mateEnd : cut.mateStart,
+      ops: [...cut.cigar],
+    }
+  )
+}
+
+/**
  * A piece cut again by this build's splitter, since a source bundling an
  * older one leaves an indel beside a cut on the run next to it: `13I 13267D`
  * arrived as a run ending in 13I and read as a 13 kb deletion. One run keeps
@@ -187,6 +230,12 @@ function recutAtGaps(
         SPLIT_AT_GAP_BP,
       ).map(({ start, end, mateStart, mateEnd, cigar }, i, runs) => {
         const suffix = runs.length > 1 ? `/${i}` : ''
+        const before =
+          i === 0 ? edgeIndels(ops, data, data.start, start) : undefined
+        const after =
+          i === runs.length - 1
+            ? edgeIndels(ops, data, end, data.end)
+            : undefined
         return {
           id: `${id}${suffix}`,
           ops: cigar,
@@ -199,6 +248,8 @@ function recutAtGaps(
             ...(data.syntenyId === undefined
               ? {}
               : { syntenyId: `${String(data.syntenyId)}${suffix}` }),
+            ...(before ? { indelsBefore: before } : {}),
+            ...(after ? { indelsAfter: after } : {}),
           },
         }
       })

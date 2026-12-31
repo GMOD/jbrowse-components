@@ -7,6 +7,7 @@ import {
 } from './clipSyntenyFeature.ts'
 import { getAlignmentOps } from './featureAlignmentOps.ts'
 
+import type { ClippedSyntenyFeature } from './clipSyntenyFeature.ts'
 import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
 
 interface Interval {
@@ -68,6 +69,22 @@ function pairsBases(ops: Uint32Array) {
   return ops.some(packed => ((1 << (packed & 0xf)) & CIGAR_INDEL_MASK) === 0)
 }
 
+/** consecutive stretches of one alignment as one */
+function joined(
+  stretches: (ClippedSyntenyFeature | undefined)[],
+): ClippedSyntenyFeature {
+  const all = stretches.filter(s => s !== undefined)
+  return all.length === 1
+    ? all[0]!
+    : {
+        start: all[0]!.start,
+        end: all.at(-1)!.end,
+        mateStart: Math.min(...all.map(s => s.mateStart)),
+        mateEnd: Math.max(...all.map(s => s.mateEnd)),
+        cigar: Uint32Array.from(all.flatMap(s => [...s.cigar])),
+      }
+}
+
 interface Piece extends ClippedIntervals {
   suffix: string
   cigar?: Uint32Array
@@ -110,6 +127,21 @@ function clipIntervals(
       splitAtGapBp === undefined
         ? [{ ...own, mateStart: mate.start, mateEnd: mate.end, cigar: ops }]
         : runsAt(splitAtGapBp)
+    const opsOver = (start: number, end: number) =>
+      clipSyntenyFeature(
+        ops,
+        own.start,
+        mate.start,
+        mate.end,
+        strand,
+        start,
+        end,
+      )
+    // the runs whose outermost keep the gap past them as far as the edge
+    const held =
+      splitAtGapBp !== undefined && keepAlignment
+        ? runs.filter(run => run.end > window.start && run.start < window.end)
+        : []
     const pieces = runs.flatMap((run, i) => {
       const clipped = clipSyntenyFeature(
         run.cigar,
@@ -127,8 +159,20 @@ function clipIntervals(
         return []
       }
       const numbered = runs.length > 1 ? `/${i}` : ''
+      const suffix = `${holds(run) ? '' : windowSuffix}${numbered}`
       return [
-        { ...clipped, suffix: `${holds(run) ? '' : windowSuffix}${numbered}` },
+        {
+          ...joined([
+            run === held[0] && run.start >= window.start
+              ? opsOver(window.start, run.start)
+              : undefined,
+            clipped,
+            run === held.at(-1) && run.end <= window.end
+              ? opsOver(run.end, window.end)
+              : undefined,
+          ]),
+          suffix,
+        },
       ]
     })
     const paired =
@@ -210,7 +254,9 @@ function clippedFeature(
  * reads as the deletion the alignment states, and the record's uncut bp in
  * `recordBp`, which a `length` filter tests. `clipWindow` names the window it
  * was cut in, since a gap between two windows is no part of the record, and
- * `recordCut` says that the record goes on past that window. With
+ * `recordCut` says that the record goes on past that window. With both
+ * `splitAtGapBp` and `keepAlignment`, a gap that runs over the window's edge
+ * stays, up to the edge, on the piece beside it. With
  * `splitAtGapBp`, a record pairing no base inside the window, a deletion of any
  * size holding it whole, yields that gap alone, marked `spansWindow`: its own
  * extent the deleted stretch, its mate's the lane bp across it. A feature with

@@ -79,8 +79,10 @@ test("a piece ending on an indel beside its gap leaves without it, so the gap ho
       start: 1000,
       end: 1100,
       mate: { assemblyName: 'HG02055.1', refName: 'c', start: 500, end: 600 },
+      indelsAfter: { own: 1100, mate: 600, ops: [op(13, CIGAR_I)] },
     }),
   ])
+  expect(features[0]).not.toHaveProperty('indelsBefore')
   expect(ops.map(([id, packed]) => [id, [...packed]])).toEqual([
     ['r/0', [op(100, CIGAR_M)]],
   ])
@@ -122,4 +124,53 @@ test('a piece holding a gap the lanes open leaves as one piece per run, numbered
     },
   ])
   expect(ops.map(([id]) => id)).toEqual(['r/0', 'r/1'])
+})
+
+test('the indels a piece begins and ends with go with its outer runs, read down the lane on the reverse strand', () => {
+  const { features } = liftAlignmentOps([
+    new SimpleFeature({
+      uniqueId: 'r',
+      refName: 'chr7',
+      start: 1000,
+      end: 41_200,
+      strand: -1,
+      mate: { assemblyName: 'HG02055.1', refName: 'c', start: 0, end: 240 },
+      alignmentOps: Uint32Array.from([
+        op(15_000, CIGAR_D),
+        op(100, CIGAR_M),
+        op(20_000, CIGAR_D),
+        op(100, CIGAR_M),
+        op(40, CIGAR_I),
+        op(5000, CIGAR_D),
+      ]),
+    }),
+  ])
+  expect(
+    features.map(({ start, end, mate, indelsBefore, indelsAfter }) => ({
+      start,
+      end,
+      mate: mate && [mate.start, mate.end],
+      indelsBefore,
+      indelsAfter,
+    })),
+  ).toEqual([
+    {
+      start: 16_000,
+      end: 16_100,
+      mate: [140, 240],
+      indelsBefore: { own: 1000, mate: 240, ops: [op(15_000, CIGAR_D)] },
+      indelsAfter: undefined,
+    },
+    {
+      start: 36_100,
+      end: 36_200,
+      mate: [40, 140],
+      indelsBefore: undefined,
+      indelsAfter: {
+        own: 36_200,
+        mate: 40,
+        ops: [op(40, CIGAR_I), op(5000, CIGAR_D)],
+      },
+    },
+  ])
 })
