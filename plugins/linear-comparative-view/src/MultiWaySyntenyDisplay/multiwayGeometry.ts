@@ -19,6 +19,10 @@ import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import { RECT_FLAG_INSET, getFeatureName } from '@jbrowse/plugin-features'
 import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
 import {
+  CIGAR_OP_D,
+  CIGAR_OP_I,
+  CIGAR_OP_N,
+  NO_CIGAR_OPS,
   attributeTooltipLines,
   colorSchemes,
   isAttributeLabels,
@@ -84,6 +88,7 @@ import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type {
   AttributeRange,
+  CigarOpMask,
   IndelsDrawing,
   SyntenyColorPaint,
   SyntenyOpacitySnapshot,
@@ -543,10 +548,16 @@ export interface RibbonGeometry {
   indels: PaintedIndel[]
 }
 
+const INDEL_BITS = new Map<number, CigarOpMask>([
+  [KIND_CIGAR_I, CIGAR_OP_I],
+  [KIND_CIGAR_D, CIGAR_OP_D],
+  [KIND_CIGAR_N, CIGAR_OP_N],
+])
+
 /**
  * What the ribbons meeting the screen, `width` px from the stack's origin,
- * paint: each color, its alpha left out, and whether one draws a stretch
- * differing from its mate over equal length
+ * paint: each color, its alpha left out, whether one draws a stretch differing
+ * from its mate over equal length, and the indel ops painted
  */
 export function ribbonInkOnScreen(
   cells: RibbonGeometry['cells'],
@@ -554,6 +565,7 @@ export function ribbonInkOnScreen(
 ) {
   const colors = new Set<number>()
   let mismatches = false
+  let indels: CigarOpMask = NO_CIGAR_OPS
   for (const cell of cells.values()) {
     if (cell.kind === 'ribbons') {
       const { bp1, bp2, bp3, bp4, kinds, colors: fills } = cell.data
@@ -564,6 +576,8 @@ export function ribbonInkOnScreen(
         ) {
           if (kinds[i] === KIND_CIGAR_X) {
             mismatches = true
+          } else if (INDEL_BITS.has(kinds[i]!)) {
+            indels |= INDEL_BITS.get(kinds[i]!)!
           } else {
             colors.add(fills[i]! & 0xffffff)
           }
@@ -571,7 +585,7 @@ export function ribbonInkOnScreen(
       }
     }
   }
-  return { colors, mismatches }
+  return { colors, mismatches, indels }
 }
 
 /** the 1-based feature id the passes compare for `ref`, or 0 for none */

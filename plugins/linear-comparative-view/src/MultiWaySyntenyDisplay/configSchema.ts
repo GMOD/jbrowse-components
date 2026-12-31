@@ -129,7 +129,8 @@ export function configSchemaFactory() {
        * The color key: every lane's drawn gene colors, or the anchor lane's
        * alone where every lane's are too many to list, and what
        * `ribbons.encoding.color` paints — the strand colors, the identity
-       * ramp, or a column's labels. Derived from what is on screen, so an
+       * ramp, or a column's labels — with each indel color `ribbons.indels`
+       * paints. Derived from what is on screen, so an
        * `encoding.color` resolving to one color and a ribbon scale painting
        * nothing key nothing.
        */

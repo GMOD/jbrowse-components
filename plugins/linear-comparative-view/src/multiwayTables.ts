@@ -1532,6 +1532,7 @@ export async function multiwayTables(
             mismatch: ribbonInk.mismatches
               ? mismatchCss(ribbon.field)
               : undefined,
+            indels: ribbonInk.indels,
           }).concat(
             laneSequenceKey(
               stack.lanes.some(l => drawsSequenceBar(l) && !hasGenes(l)),

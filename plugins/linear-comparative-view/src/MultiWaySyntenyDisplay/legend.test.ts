@@ -12,8 +12,12 @@ import {
   colorSnapshotOf,
 } from '@jbrowse/display-kit/colorConfigSchema'
 import {
+  CIGAR_OP_D,
+  CIGAR_OP_I,
+  CIGAR_OP_N,
   LEGEND_CHIP_ALPHA_FLOOR,
   bandGroundColor,
+  colorSchemes,
   legendChipColor,
 } from '@jbrowse/synteny-core'
 
@@ -264,6 +268,74 @@ test('the ribbon key names a drawn mismatch, and only while one is drawn', () =>
   })
   expect(ribbonColorKey(undefined, {}, { mismatch: 'brown' })).toHaveLength(1)
   expect(ribbonColorKey('strand', {}, { against: 'hg38' })).toHaveLength(2)
+})
+
+describe('the painted indels’ entries', () => {
+  const { D, I, N } = colorSchemes.strand.cigarColors
+  const ALL = CIGAR_OP_I | CIGAR_OP_D | CIGAR_OP_N
+
+  test('a graph source says what its walks do, and never deletion or insertion', () => {
+    const key = (indels: number) =>
+      ribbonColorKey(
+        'strand',
+        {},
+        { against: 'hg38', graphNodes: true, indels },
+      ).slice(2)
+    expect(key(CIGAR_OP_I | CIGAR_OP_D)).toEqual([
+      { value: 'indel:D', label: 'Skips part of hg38', color: D },
+      { value: 'indel:I', label: 'Adds sequence', color: I },
+    ])
+    expect(key(CIGAR_OP_N).map(e => e.label)).toEqual(['Skips part of hg38'])
+    expect(key(0)).toEqual([])
+    for (const field of ['strand', 'identity', undefined]) {
+      const words = ribbonColorScales(
+        field,
+        { identity: { min: 0, max: 1 } },
+        { graphNodes: true, indels: ALL },
+      ).flatMap(scale =>
+        scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
+      )
+      expect(words).toContain('Adds sequence')
+      expect(words.filter(w => w.startsWith('Skips'))).toHaveLength(1)
+      expect(words.join(' ')).not.toMatch(/deletion|insertion/i)
+    }
+  })
+
+  test('any other source keeps the two-way view’s words, one entry per op drawn', () => {
+    const key = (indels: number) =>
+      ribbonColorKey('strand', {}, { against: 'hg38', indels }).slice(2)
+    expect(key(ALL)).toEqual([
+      { value: 'indel:D', label: 'deletion', color: D },
+      { value: 'indel:N', label: 'skip', color: N },
+      { value: 'indel:I', label: 'insertion', color: I },
+    ])
+    expect(key(CIGAR_OP_I).map(e => e.label)).toEqual(['insertion'])
+  })
+
+  test('they stay beside the drawn fills, at the ribbons’ opacity, on a ramp’s key too', () => {
+    const drawn = (field: string) =>
+      fadedRibbonScales(
+        drawnRibbonScales(
+          ribbonColorScales(
+            field,
+            { identity: { min: 0, max: 1 } },
+            { graphNodes: true, against: 'hg38', indels: CIGAR_OP_D },
+          ),
+          new Set([
+            cssColorToABGR(UNIVERSAL_FIELD_PRESETS.strand.scale.range[0]) &
+              0xffffff,
+          ]),
+        ),
+        0.7,
+      ).flatMap(scale => (scale.kind === 'categorical' ? scale.entries : []))
+    expect(drawn('strand').map(e => e.label)).toEqual([
+      'Same graph node as hg38',
+      'Skips part of hg38',
+    ])
+    const purple = legendChipColor(D, 0.7, bandGroundColor())
+    expect(drawn('strand')[1]!.color).toBe(purple)
+    expect(drawn('identity').map(e => e.color)).toEqual([purple])
+  })
 })
 
 test('the strand key takes the colors range writes and the names it gives', () => {

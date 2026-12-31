@@ -157,7 +157,7 @@ const { cigarColors: strandCigar } = colorSchemes.strand
 // default/strand draw block colors plus the CIGAR indel ops present on screen.
 // One chip per set op bit, drawn from the active scheme's colors so they can't
 // drift from the renderer.
-function indelChips(
+export function indelChips(
   cigar: { I: string; D: string; N: string },
   ops: CigarOpMask,
 ): ColorChip[] {

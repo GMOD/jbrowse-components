@@ -16,6 +16,8 @@ import {
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { RECT_FLAG_INSET } from '@jbrowse/plugin-features'
 import {
+  CIGAR_OP_D,
+  CIGAR_OP_I,
   SyntenyFeature,
   attributeTooltipLines,
   clipFeatureToRegion,
@@ -1853,6 +1855,28 @@ describe('an alignment’s own indels', () => {
     expect(gaps.ribbons).toEqual(full.ribbons)
     expect([...gaps.geometry.cells.keys()]).toEqual(['ribbons:0'])
     expect(gaps.painted).toEqual([])
+  })
+
+  test('the ink on screen names the ops painted there, and gives no indel’s color as a ribbon’s', () => {
+    const { geometry } = draw([record('10000M2791D5000M5000I10000M')])
+    const { mismatches, indels, colors } = ribbonInkOnScreen(
+      geometry.cells,
+      WIDTH,
+    )
+    expect(indels).toBe(CIGAR_OP_D | CIGAR_OP_I)
+    expect(mismatches).toBe(false)
+    expect([...colors]).toEqual([
+      ribbonData(geometry.cells, 'ribbons:0').colors[0]! & 0xffffff,
+    ])
+    // the insertion starts at 300 px
+    expect(ribbonInkOnScreen(geometry.cells, 290).indels).toBe(CIGAR_OP_D)
+    expect(
+      ribbonInkOnScreen(
+        draw([record('10000M2791D10000M')], { indels: 'matches' }).geometry
+          .cells,
+        WIDTH,
+      ).indels,
+    ).toBe(0)
   })
 
   test('off, each run draws one ribbon over its indels', () => {

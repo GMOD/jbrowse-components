@@ -91,6 +91,10 @@ alignment empties one lane.
   Past that the window cuts the record at the op, and what arrives says no more
   than `recordCut`, so a lane purple at 28 kb over CYP2D6 is blank at 3 kb. A
   cut-out `N` reads as a `D`, since the runs do not say which op parted them.
+- The key names an indel's color only while one is on screen. For a source
+  declaring `lanePairsOnAnchor` it says "Skips part of" the anchor and "Adds
+  sequence", never "deletion" or "insertion": a walk that passes over a stretch
+  can hold it elsewhere. An alignment keeps the two-way view's words.
 - `paintedIndels` lists each shape's op, lane and both spans, from the pass that
   draws them.
 - A gene draws the one transcript the feature track's `representative` draws, so

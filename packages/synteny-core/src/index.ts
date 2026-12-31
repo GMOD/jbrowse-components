@@ -326,6 +326,7 @@ export {
   CIGAR_OP_I,
   CIGAR_OP_N,
   NO_CIGAR_OPS,
+  indelChips,
   chipEntries,
   colorByFallbackNote,
   colorByShortLabel,

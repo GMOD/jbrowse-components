@@ -3213,6 +3213,7 @@ export function stateModelFactory(
               mismatch: self.ribbonInk.mismatches
                 ? mismatchCss(self.ribbonColorField)
                 : undefined,
+              indels: self.ribbonInk.indels,
             },
           ),
         ]

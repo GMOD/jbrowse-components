@@ -12,12 +12,18 @@ import { measureText } from '@jbrowse/core/util/measureText'
 import { colorFieldOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { FEATURE_NAME_FIELD, getFeatureName } from '@jbrowse/plugin-features'
 import {
+  CIGAR_OP_D,
+  CIGAR_OP_I,
+  CIGAR_OP_N,
+  NO_CIGAR_OPS,
   bandGroundColor,
   bandInk,
   chipEntries,
   colorByScales,
   colorByShortLabel,
+  colorSchemes,
   getColorBySwatch,
+  indelChips,
   legendChipAlpha,
   legendChipColor,
   noStrandLevel,
@@ -40,7 +46,11 @@ import type {
   FieldColorEncoding,
 } from '@jbrowse/display-kit/colorConfigSchema'
 import type { ValueRamp } from '@jbrowse/display-kit/valueRamp'
-import type { AttributeRange, SyntenyColorPaint } from '@jbrowse/synteny-core'
+import type {
+  AttributeRange,
+  CigarOpMask,
+  SyntenyColorPaint,
+} from '@jbrowse/synteny-core'
 
 /** what a gene key reads of a drawn gene */
 export type KeyedGene = Pick<
@@ -195,29 +205,76 @@ export function geneColorKey({
   })
 }
 
+const INDEL_ENTRIES: [value: string, op: CigarOpMask][] = [
+  ['indel:D', CIGAR_OP_D],
+  ['indel:N', CIGAR_OP_N],
+  ['indel:I', CIGAR_OP_I],
+]
+
+/**
+ * An entry per indel op painted. A graph's walk that passes over a stretch of
+ * the anchor can hold it elsewhere, so there the words say what the walk does
+ * and never `deletion` or `insertion`, and a skipped stretch has one entry
+ * whichever op states it.
+ */
+function indelEntries(
+  ops: CigarOpMask,
+  graphNodes: boolean,
+  against: string,
+): CategoricalEntry[] {
+  const listed =
+    graphNodes && ops & CIGAR_OP_N ? (ops & ~CIGAR_OP_N) | CIGAR_OP_D : ops
+  return INDEL_ENTRIES.flatMap(([value, op]) =>
+    indelChips(colorSchemes.strand.cigarColors, listed & op).map(
+      ({ color, label }) => ({
+        value,
+        color,
+        label: !graphNodes
+          ? label
+          : op === CIGAR_OP_I
+            ? 'Adds sequence'
+            : `Skips part of ${against}`,
+      }),
+    ),
+  )
+}
+
+/** The entries of what a ribbon draws beside its own color, where it is drawn */
+function detailEntries({
+  against = 'lane above',
+  mismatch,
+  indels = NO_CIGAR_OPS,
+  graphNodes = false,
+}: RibbonKeyOptions): CategoricalEntry[] {
+  return [
+    ...indelEntries(indels, graphNodes, against),
+    ...(mismatch
+      ? [
+          {
+            value: 'mismatch',
+            label: `Differs from ${against}, same length`,
+            color: mismatch,
+          },
+        ]
+      : []),
+  ]
+}
+
 export function ribbonColorKey(
   field: string | undefined,
   attributeRanges: Record<string, AttributeRange> = {},
-  {
+  options: RibbonKeyOptions = {},
+): CategoricalEntry[] {
+  const {
     hideUnlabelled = false,
     slotColor,
     names,
     against = 'lane above',
     paint = {},
     repeats = false,
-    mismatch,
     graphNodes = false,
-  }: RibbonKeyOptions = {},
-): CategoricalEntry[] {
-  const detail = mismatch
-    ? [
-        {
-          value: 'mismatch',
-          label: `Differs from ${against}, same length`,
-          color: mismatch,
-        },
-      ]
-    : []
+  } = options
+  const detail = detailEntries(options)
   if (field === 'strand') {
     const [same, inverted] = strandLevels(paint, names)
     const repeat = noStrandLevel(paint, names)
@@ -277,6 +334,8 @@ interface RibbonKeyOptions {
   repeats?: boolean
   /** the color of the stretches a ribbon draws differing from its mate over equal length, where one is drawn */
   mismatch?: string
+  /** the indel ops painted on screen */
+  indels?: CigarOpMask
   /** whether the ribbons join walks through shared graph nodes, as a walk file's do, rather than alignments */
   graphNodes?: boolean
 }
@@ -311,6 +370,7 @@ export function ribbonColorScales(
       missingColor: paint?.invalid || keyOptions.slotColor,
     })
     const ground = bandGroundColor()
+    const detail = detailEntries(keyOptions)
     return [
       {
         ...key!,
@@ -332,19 +392,12 @@ export function ribbonColorScales(
             }
           : scale,
       ),
-      ...(keyOptions.mismatch
+      ...(detail.length > 0
         ? [
             {
               kind: 'categorical' as const,
               id: 'ribbon-detail',
-              entries: ribbonColorKey(
-                undefined,
-                {},
-                {
-                  mismatch: keyOptions.mismatch,
-                  against: keyOptions.against,
-                },
-              ),
+              entries: detail,
             },
           ]
         : []),
@@ -435,13 +488,17 @@ export function keyRowsOf(labels: readonly string[], width: number) {
   ).rows
 }
 
-// entries that key what a ribbon draws, not a value of its field: an array
-// record's copies and a mismatch tile
-const KEYED_APART = new Set(['repeat', 'mismatch'])
+// entries a scale holds only where their ink is drawn: a mismatch tile, and
+// each indel op painted
+const DETAIL = new Set(['mismatch', ...INDEL_ENTRIES.map(([value]) => value)])
+
+// entries that key what a ribbon draws, not a value of its field: those, and
+// an array record's copies
+const KEYED_APART = new Set(['repeat', ...DETAIL])
 
 /**
  * the ribbon section listing only the fills `drawn` holds, alpha left out, and
- * the mismatch tile's, which its scale holds only where one is drawn
+ * the detail its scale holds
  */
 export function drawnRibbonScales(
   scales: readonly ColorScale[],
@@ -457,7 +514,7 @@ export function drawnRibbonScales(
 function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
   const entries = scale.entries.filter(
     entry =>
-      entry.value === 'mismatch' ||
+      DETAIL.has(entry.value) ||
       (entry.color !== undefined &&
         drawn.has(cssColorToABGR(entry.color) & 0xffffff)),
   )
@@ -477,7 +534,7 @@ export function fadedRibbonScales(
 ) {
   const ground = bandGroundColor()
   return scales.map(scale =>
-    scale.id !== 'ribbons'
+    scale.id !== 'ribbons' && scale.id !== 'ribbon-detail'
       ? scale
       : scale.kind === 'ramp'
         ? {
