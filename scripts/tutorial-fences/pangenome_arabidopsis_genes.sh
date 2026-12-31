@@ -31,6 +31,6 @@ check_pangenes() {
   [ "$(awk '$1 == "AT1Gr10000615" && $3 == "absent" { print $2 }' mine)" = Nyl-7 ]
   zcat Col-0.6909.pangenes.gff3.gz | grep 'Name=AT1G12220;.*pangene=dispensable'
   run_fence 'jbrowse add-assembly'
-  [ "$(grep -c '"BgzipFastaAdapter"' config.json)" = 4 ]
-  grep -qx '6909_Chr1	Chr1' Col-0.6909.aliases.txt
+  [ "$(grep -c '"ChromSizesAdapter"' config.json)" = 4 ]
+  grep -qx 'Chr1	6909_Chr1' Col-0.6909.aliases.txt
 }

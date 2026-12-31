@@ -37,6 +37,10 @@ mkdir -p "$OUT"
 cd "$OUT"
 
 PORTAL=https://1001genomes.org/data/1001Gp/27genomes/releases/current
+# our copies of the portal's annotations, which lack 10015's, and of its
+# chromosome lengths
+MIRROR=https://jbrowse.org/demos/arabidopsis_pangenome/1001genomes/annotations
+SIZES=https://jbrowse.org/demos/arabidopsis_pangenes
 
 ROWS="6909 Col-0.6909
 1741 KBS-Mac-74
@@ -71,15 +75,15 @@ echo "== the consensus gene annotation of every accession, and its assembly's si
 GENOMES=()
 while read -r id name; do
   [ -s "genes_v05_$id.gff.gz" ] || {
-    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz";
-      mv "genes_v05_$id.gff.gz.part" "genes_v05_$id.gff.gz"
+    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$MIRROR/genes_v05_$id.gff.gz" ||
+      curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz"
+    mv "genes_v05_$id.gff.gz.part" "genes_v05_$id.gff.gz"
   }
   GENOMES+=("$name=genes_v05_$id.gff.gz")
   # the assembly names its chromosomes <id>_Chr1 to <id>_Chr5; they become Chr1
   # to Chr5, and the aliases map back to whatever prefix the annotation writes
   # (85-3's, on the corrected assembly 22001f, writes 220011_Chr1)
-  curl -fsSL "$PORTAL/assemblies/$id.scaffolds_corrected.v2.1.fasta.gz.fai" |
-    awk -v OFS='\t' '{sub(/^.*_/, "", $1); print $1, $2}' >"$name.chrom.sizes"
+  curl -fsSL -o "$name.chrom.sizes" "$SIZES/$name.chrom.sizes"
   gzip -dc "genes_v05_$id.gff.gz" | awk -F'\t' -v OFS='\t' '!/^#/ && !seen[$1]++ {c=$1; sub(/^.*_/, "", c); print c, $1}' >"$name.aliases.txt"
 done <accessions.tsv
 

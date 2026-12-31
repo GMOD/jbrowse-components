@@ -69,11 +69,11 @@ For assemblies of your own, [Liftoff](https://github.com/agshumate/Liftoff)
 copies one annotation onto each and keeps its ids. A gene that annotation lacks
 is then missing from the table.
 
-Download the four annotations, about 2.6 MB each:
+Download our copies of the four annotations, about 2.6 MB each:
 
 ```bash
 for id in 6909 6966 6069 10024; do
-  curl -fO "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_$id.gff.gz"
+  curl -fO "https://jbrowse.org/demos/arabidopsis_pangenome/1001genomes/annotations/genes_v05_$id.gff.gz"
 done
 ```
 
@@ -124,19 +124,21 @@ gzip *.bed
 
 ## Load the gene tracks and the pan-gene table
 
-Add each genome as an assembly, named as in the command above. The files call
-Col-0's chromosomes `6909_Chr1` to `6909_Chr5`, so an alias file lets you type
-`Chr1`:
+Add each genome as an assembly, named as in the command above. A lane draws no
+sequence, so the names and lengths of its chromosomes are enough. The GFF3s call
+Col-0's chromosomes `6909_Chr1` to `6909_Chr5`, which an alias file matches to
+`Chr1` to `Chr5`. If you are loading your own data, give `jbrowse add-assembly`
+each genome's FASTA, and leave out the alias file where its names match the
+GFF3's:
 
 ```bash
-assemblies=https://1001genomes.org/data/1001Gp/27genomes/releases/current/assemblies
-for genome in 6909:Col-0.6909 6966:Sq-1 6069:Nyl-7 10024:Tnz-1; do
-  id=${genome%%:*} name=${genome##*:}
-  fasta="$assemblies/$id.scaffolds_corrected.v2.1.fasta.gz"
-  # each line pairs a name in the FASTA with its alias: 6909_Chr1, Chr1
-  curl -f "$fasta.fai" | awk '{ print $1 "\t" substr($1, index($1, "_") + 1) }' >"$name.aliases.txt"
-  # the sequence is read from its URL
-  jbrowse add-assembly "$fasta" --name "$name" --refNameAliases "$name.aliases.txt"
+for name in Col-0.6909 Sq-1 Nyl-7 Tnz-1; do
+  # <name>.chrom.sizes: a chromosome and its length per line
+  # <name>.aliases.txt: a chromosome and its other name per line
+  curl -fO "https://jbrowse.org/demos/arabidopsis_pangenes/$name.chrom.sizes"
+  curl -fO "https://jbrowse.org/demos/arabidopsis_pangenes/$name.aliases.txt"
+  jbrowse add-assembly "$name.chrom.sizes" --name "$name" \
+    --refNameAliases "$name.aliases.txt" --load inPlace
 done
 ```
 
