@@ -73,28 +73,6 @@ export const tourSpecs: TourSpec[] = [
     ],
   },
   {
-    name: 'hg38_vertebrates/chr2_fusion_copies',
-    url: syntenyTourFixtures.apes.url,
-    goal: 'See the two ape chromosomes that fused into human chr2',
-    steps: [
-      {
-        type: 'click',
-        selector: trackMenu(syntenyTourFixtures.apes.trackId),
-        say: 'Give each ape a lane for each chromosome that matches this window',
-      },
-      { type: 'click', text: 'Lanes' },
-      { type: 'click', text: 'One lane per copy' },
-      // the menu grows, which puts a lane's submenu under the pointer
-      { type: 'press', key: 'Escape' },
-      ...leaveSubmenu,
-      {
-        type: 'delay',
-        ms: 0,
-        say: 'Each ape has one chromosome that matches left of the fusion and another that matches right of it',
-      },
-    ],
-  },
-  {
     name: 'chipseq_peaks/chip_over_input',
     url: chipseqTourFixtures.rowPerFile,
     goal: 'Lay each ChIP over its input at PER1',

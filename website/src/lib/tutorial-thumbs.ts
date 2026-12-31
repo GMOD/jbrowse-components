@@ -413,13 +413,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     fit: 'contain',
   },
   hg38_vertebrates_synteny: {
-    // The gorilla and orangutan lanes, where the matching side alternates, below
-    // the callouts on the chimpanzee's.
-    src: 'multiway_synteny/hg38_vertebrates_chr2_copies.png',
+    // The gorilla and orangutan lanes, blue where the two run opposite ways,
+    // clear of both callouts.
+    src: 'multiway_synteny/t2t_apes_cactus_mapt.png',
     caption:
-      'The human chromosome 2 fusion site over the two chromosomes each great ape has there, from UCSC liftOver chains.',
-    band: [0.575, 0.943],
-    xband: [0.283, 0.717],
+      'The region around MAPT in human and six other apes, each compared with the one above it.',
+    band: [0.53, 0.77],
+    xband: [0.28, 0.66],
     position: 'center',
   },
   syri_synteny: {

@@ -9,16 +9,16 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments
 ---
 
-Human chromosome 2 formed when two ancestral chromosomes fused end to end, and
-the other great apes still have them as two
-([IJdo et al. 1991](https://doi.org/10.1073/pnas.88.20.9051)). We look at the
-fusion site through published whole-genome alignments.
+The stretch of human chromosome 17 around the gene _MAPT_ has flipped more than
+once during great ape evolution
+([Zody et al. 2008](https://doi.org/10.1038/ng.193)). We see which apes have it
+flipped, through published whole-genome alignments.
 
 UCSC has a chain file, which lists the stretches two genomes share, for human
 against more than 200 other genomes. A chain of your own, from UCSC's tools or a
 Cactus alignment, loads the same way.
 
-<Figure caption="The chromosome 2 fusion site on hg38, with a lane for each ape chromosome that aligns there. Chromosome 2A lies left of the fusion site and 2B right of it." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
+<Figure caption="MAPT on hg38 over the T2T ape lanes, each compared with the lane above. The block over MAPT changes color against its flanks at chimpanzee and again at siamang." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Prerequisites
 
@@ -204,34 +204,25 @@ To add a genome of your own:
 }
 ```
 
-## Open the stack at the chromosome 2 fusion
+## Open the stack at TNNT3
 
-We open the track on hg38 across the fusion site. JBrowse draws a lane per
-genome under the human axis, fitted to the stretch that aligns to the window.
-
-- `rows.field` splits each ape into a lane per chromosome, since a lane shows
-  one chromosome
-- `rows.kept` picks the three apes
+Open the track on hg38 around the gene _TNNT3_. JBrowse draws a lane per genome
+under the human axis, fitted to the stretch that aligns to the window:
 
 ```json session config=https://jbrowse.org/demos/hg38_vertebrates/config.json
 {
   "defaultSession": {
-    "name": "Chromosome 2 fusion across the apes",
+    "name": "TNNT3 across vertebrates",
     "views": [
       {
         "type": "LinearGenomeView",
         "assembly": "hg38",
-        "loc": "chr2:112,100,000-115,100,000",
+        "loc": "chr11:1,822,626-2,024,102",
         "tracks": [
           "hg38-ncbiRefSeq",
           {
             "trackId": "hg38_liftover_multiway",
             "type": "MultiWaySyntenyDisplay",
-            "rows": {
-              "field": "refName",
-              "kept": ["panTro6", "gorGor6", "ponAbe3"],
-              "sort": ["panTro6", "gorGor6", "ponAbe3"]
-            },
             "height": 700
           }
         ]
@@ -241,14 +232,9 @@ genome under the human axis, fitted to the stretch that aligns to the window.
 }
 ```
 
-In the track menu, **Lanes → One lane per copy** makes the same split and
-**Lanes → Choose lanes...** picks the genomes.
-
-<Tour name="hg38_vertebrates/chr2_fusion_copies" caption="Split the apes into their chromosomes yourself, with each menu pointed out in JBrowse." />
-
-Every ribbon joins a lane to hg38, red where the ape chromosome runs the same
-way and blue where it runs the other way. JBrowse draws a reversed lane flipped,
-so its ribbons stay straight
+Every ribbon joins a lane to hg38, red where that genome runs the same way and
+blue where it runs the other way. JBrowse draws a reversed lane flipped, so its
+ribbons stay straight
 ([reading a lane header](/docs/user_guides/multiway_synteny_display#reading-a-lane-header)).
 
 ## Stack each genome against its neighbour
@@ -330,9 +316,8 @@ in tree order:
 }
 ```
 
-We open the track at _MAPT_ on 17q21.31, a region that has flipped more than
-once during great ape evolution
-([Zody et al. 2008](https://doi.org/10.1038/ng.193)):
+We open the track at _MAPT_, on 17q21.31, which draws the figure at the top of
+the page:
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {
@@ -356,8 +341,6 @@ once during great ape evolution
   }
 }
 ```
-
-<Figure caption="MAPT on hg38 over the T2T ape lanes, each compared with the lane above. The block over MAPT changes color against its flanks at chimpanzee and again at siamang." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 - **Blue ribbon:** the lane runs against the lane above it. Flipping a lane does
   not change its colors.
@@ -414,8 +397,6 @@ bash build_t2t_apes_cactus_multiway.sh   # writes ./t2t_apes_cactus_build/config
 
 - Armstrong et al. (2020).
   [Progressive Cactus is a multiple-genome aligner for the thousand-genome era](https://doi.org/10.1038/s41586-020-2871-y)
-- IJdo et al. (1991).
-  [Origin of human chromosome 2: an ancestral telomere-telomere fusion](https://doi.org/10.1073/pnas.88.20.9051)
 - Kent et al. (2003).
   [Evolution's cauldron: duplication, deletion, and rearrangement in the mouse and human genomes](https://doi.org/10.1073/pnas.1932072100)
 - Yoo et al. (2025).

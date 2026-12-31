@@ -33,20 +33,6 @@ const ECOLI_SEROTYPE_LANES = [
   'Sflexneri_301',
 ]
 // wide enough to hold the apes' 2A left of the fusion and 2B right of it
-const HG38_CHR2_FUSION = 'chr2:112,100,000-115,100,000'
-// Between the chimp chr2A chain's end (113,404,812) and its chr2B chain's
-// start (113,624,423) on hg38; the fusion site (IJdo et al. 1991) is inside.
-const HG38_CHR2_FUSION_HIGHLIGHT = [
-  {
-    refName: 'chr2',
-    assemblyName: 'hg38',
-    start: 113_404_812,
-    end: 113_624_423,
-    label: 'Fusion site',
-    color: 'rgba(120,120,120,0.12)',
-  },
-]
-
 export const DOTPLOT_CONFIG = 'test_data/config_dotplot.json'
 // scripts/build_grape_peach_cacao_synteny.sh, which also hosts the pairwise
 // grape-peach anchors that mcscan_synteny_grape_peach.md loads
@@ -1369,70 +1355,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  {
-    mode: 'url',
-    name: 'multiway_synteny/hg38_vertebrates_chr2_copies',
-    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: HG38_CHR2_FUSION,
-          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
-          tracks: [
-            'hg38-ncbiRefSeq',
-            {
-              trackId: 'hg38_liftover_multiway',
-              ribbons: { encoding: { color: 'strand' } },
-              rows: {
-                field: 'refName',
-                kept: ['panTro6', 'gorGor6', 'ponAbe3'],
-                sort: ['panTro6', 'gorGor6', 'ponAbe3'],
-              },
-              height: 700,
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportHeight: 1060,
-    // chimp's chr2A chain ends at 113,404,812 and its chr2B one starts at
-    // 113,624,423; each pill sits in the empty side of the band above its
-    // lane, clear of the lane's header and genes
-    annotations: [
-      {
-        type: 'text',
-        text: 'chimp 2B: right of the fusion',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          trackId: 'hg38_liftover_multiway',
-          lane: '{panTro6}chr2B',
-          loc: 'chr2:113,700,000',
-          fracY: 0,
-        },
-        dx: -380,
-        dy: -30,
-      },
-      {
-        type: 'text',
-        text: 'chimp 2A: left of it',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          trackId: 'hg38_liftover_multiway',
-          lane: '{panTro6}chr2A',
-          loc: 'chr2:113,300,000',
-          fracY: 0,
-        },
-        dx: 380,
-        dy: -30,
-      },
-    ],
-  },
-
   // built by scripts/build_t2t_apes_cactus_multiway.sh
   // The window reaches past the MAPT inversion (Zody et al. 2008) on both
   // sides, so each lane's frame follows its flanks and the header names the
@@ -2725,8 +2647,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
   ...launchMenuStills(),
 ]
 
-// What tour-specs.ts opens: gamma_copies before its display is switched, and
-// hg38_vertebrates_chr2_copies with a lane per genome.
+// What tour-specs.ts opens: gamma_copies before its display is switched
 export const syntenyTourFixtures = {
   genePairs: {
     trackId: 'grape_peach_anchors',
@@ -2737,30 +2658,6 @@ export const syntenyTourFixtures = {
           assembly: PEACH,
           loc: 'chrG7:18,290,000-18,660,000',
           tracks: [{ trackId: 'grape_peach_anchors', height: 420 }],
-        },
-      ],
-    }),
-  },
-  apes: {
-    trackId: 'hg38_liftover_multiway',
-    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: HG38_CHR2_FUSION,
-          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
-          tracks: [
-            {
-              trackId: 'hg38_liftover_multiway',
-              ribbons: { encoding: { color: 'strand' } },
-              rows: {
-                kept: ['panTro6', 'gorGor6', 'ponAbe3'],
-                sort: ['panTro6', 'gorGor6', 'ponAbe3'],
-              },
-              height: 560,
-            },
-          ],
         },
       ],
     }),
