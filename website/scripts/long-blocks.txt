@@ -22,6 +22,7 @@ troubleshooting.md 1
 tutorials/bisulfite.md 1
 tutorials/chipseq_peaks.md 1
 tutorials/new_genome.md 1
+tutorials/pangenome_arabidopsis_genes.md 1
 tutorials/synteny_visualization.md 1
 tutorials/variant_interpretation.md 1
 urlparams.md 2

@@ -29,6 +29,21 @@ that build a strain's surface sugar chain.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,datasets,orthologs2jbrowse,node,jbrowse-cli -->
 
+```bash
+# Debian/Ubuntu
+sudo apt install tabix nodejs
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge htslib ncbi-datasets-cli nodejs
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
+chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
+# any platform
+pip install git+https://github.com/cmdcolin/orthologs2jbrowse
+npm install -g @jbrowse/cli@next
+```
+
 <!-- END GENERATED TUTORIAL_INSTALL htslib,datasets,orthologs2jbrowse,node,jbrowse-cli -->
 
 ## The data
