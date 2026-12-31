@@ -64,9 +64,10 @@ in the dialog.
 Highlights replace the bookmarks of JBrowse 4, and JBrowse 5 does not read the
 old list. Move it over with a file:
 
-- **Before you upgrade:** open **Tools → Bookmarks/highlights** in JBrowse 4,
-  choose **Export** in the list's menu, and pick TSV. After the upgrade, open
-  **Tools → Highlights** and **Import** that file.
+- **Before you upgrade:** open **Tools → Bookmarks** in JBrowse 4
+  (**Bookmarks/highlights** in 4.3), choose **Export** in the list's menu, and
+  pick TSV. After the upgrade, open **Tools → Highlights** and **Import** that
+  file.
 - **After you upgrade:** the old bookmarks are still stored in your browser.
   Open JBrowse at the address you used before, open the developer tools console
   (F12, in JBrowse Desktop too) and run the code below. It copies every bookmark
@@ -76,20 +77,30 @@ old list. Move it over with a file:
 ```js
 copy(
   [
-    'chrom\tstart\tend\tlabel\tassembly_name',
+    'chrom\tstart\tend\tlabel\tassembly_name\tcolor',
     ...Object.keys(localStorage)
       .filter(key => key.startsWith('bookmarks-'))
       .flatMap(key => JSON.parse(localStorage[key]))
       .map(b =>
-        [b.refName, b.start + 1, b.end, b.label || '.', b.assemblyName].join(
-          '\t',
-        ),
+        [
+          b.refName,
+          b.start + 1,
+          b.end,
+          b.label || '.',
+          b.assemblyName,
+          b.highlight || '.',
+        ].join('\t'),
       ),
   ].join('\n'),
 )
 ```
 
-Bookmarks inside a JBrowse 4 share link are not read either.
+- A browser may ask you to type `allow pasting` before the console takes the
+  code.
+- The code keeps each bookmark's color, and JBrowse 4's **Export** does not.
+- Bookmarks showed in every session, and highlights belong to one. Keep the file
+  to import into another session.
+- Bookmarks inside a JBrowse 4 share link are not read either.
 
 ## Setting highlights in code
 

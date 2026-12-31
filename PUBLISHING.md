@@ -245,6 +245,10 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    `lastStableVersion` in `website/src/config.ts`, which the download page shows
    beside any later release candidate.
 
+   When main then moves to the next major's first prerelease, archive the docs
+   of the one it leaves: `agent-docs/reference/HOSTING.md` §"Docs of past
+   majors".
+
 6. **Re-point the ABI fixture** at what you just shipped, so
    `scripts/check-published-plugins.ts` reports plugin breakage against this
    release rather than a stale one:

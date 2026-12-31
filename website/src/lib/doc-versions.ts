@@ -1,5 +1,5 @@
 // The docs of each past major, at its last release. The version menu on every
-// docs page lists these, and scripts/build-docs-archive.ts builds them.
+// docs page lists these, newest first, and scripts/build-docs-archive.ts builds them.
 export const archivedDocs = [
   { major: 'v4', tag: 'v4.3.1' },
   { major: 'v3', tag: 'v3.7.0' },

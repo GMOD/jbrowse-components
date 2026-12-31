@@ -63,6 +63,25 @@ function edit(file: string, edits: [string | RegExp, string][]) {
 
 function installRenderer() {
   gitArchive(RENDERER_TAG, dirname(rendererDir), ['website'])
+  // v4.3.1's site drew no tables, and kept one figure of several in a row
+  edit(join(rendererDir, 'package.json'), [
+    ['"rehype-raw"', '"remark-gfm": "^4.0.1",\n    "rehype-raw"'],
+  ])
+  edit(join(rendererDir, 'src/lib/markdown.ts'), [
+    [
+      "import remarkParse from 'remark-parse'",
+      "import remarkGfm from 'remark-gfm'\nimport remarkParse from 'remark-parse'",
+    ],
+    ['.use(remarkParse)', '.use(remarkParse)\n  .use(remarkGfm)'],
+  ])
+  edit(join(rendererDir, 'src/lib/remark-figure.ts'), [
+    ['\\s*\\/>/', '\\s*\\/>/g'],
+    [
+      /const match = figureRe[\s\S]*?parseAttrs\(match\[1\]\)/g,
+      'node.value = node.value.replace(figureRe, (_, text) => {\n      const attrs = parseAttrs(text)',
+    ],
+    [/node\.value = `(<figure>.*)`/g, 'return `$1`\n      })'],
+  ])
   copyFileSync(join(rendererDir, 'package.json'), join(workDir, 'package.json'))
   writeFileSync(
     join(workDir, 'pnpm-workspace.yaml'),
@@ -75,6 +94,7 @@ function installRenderer() {
 }
 
 function rewriteDoc(text: string, base: string, tag: string) {
+  const major = tag.slice(1).split('.')[0]
   return text
     .replaceAll(
       /https?:\/\/jbrowse\.org\/code\/jb2\/(latest|main)\//g,
@@ -90,10 +110,15 @@ function rewriteDoc(text: string, base: string, tag: string) {
     )
     .replaceAll(/href=\{(winDL|macDL|linDL)\}/g, 'href="/jb2/download/"')
     .replaceAll('](localhost:', '](http://localhost:')
-    // unpinned, an old page's install command fetches today's CLI
+    // unpinned, an old page's install command installs today's JBrowse
     .replaceAll(
       /((?:npm install|yarn global add|npx) (?:-g )?@jbrowse\/cli)(?![\w@/-])/g,
-      `$1@${tag.slice(1).split('.')[0]}`,
+      `$1@${major}`,
+    )
+    .replaceAll(/(unpkg\.com\/@jbrowse\/[\w-]+)\//g, `$1@${major}/`)
+    .replaceAll(
+      /^((?:sudo )?(?:npx @jbrowse\/cli\S*|jbrowse) create \S+)$/gm,
+      `$1 --tag ${tag}`,
     )
 }
 
@@ -176,9 +201,23 @@ function check(site: string, base: string) {
   if (pages.length !== sources.length) {
     problems.add(`${sources.length} markdown files, ${pages.length} pages`)
   }
+  const figures = sources
+    .map(file => readFileSync(file, 'utf8').replaceAll(/```[\s\S]*?```/g, ''))
+    .join('\n')
+    .split('<Figure').length
+  const drawn = pages
+    .map(file => readFileSync(file, 'utf8'))
+    .join('\n')
+    .split('<figure').length
+  if (drawn !== figures) {
+    problems.add(`${figures - 1} figures in the markdown, ${drawn - 1} drawn`)
+  }
   for (const page of pages) {
     const html = readFileSync(page, 'utf8')
     const here = `${base}${dirname(page).slice(dist.length)}/`
+    if (/\| ?:?---/.test(html.replaceAll(/<pre[\s\S]*?<\/pre>/g, ''))) {
+      problems.add(`${here} has a table drawn as text`)
+    }
     if (!html.includes('name="robots" content="noindex')) {
       problems.add(`${here} has no noindex tag`)
     }
@@ -222,12 +261,14 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { deploy: { type: 'boolean', default: false } },
 })
+const known = archivedDocs.map(({ major }) => major)
+const unknown = positionals.filter(name => !known.includes(name))
+if (unknown.length > 0) {
+  throw new Error(`no version ${unknown}; have ${known}`)
+}
 const wanted = archivedDocs.filter(
   ({ major }) => positionals.length === 0 || positionals.includes(major),
 )
-if (wanted.length === 0) {
-  throw new Error(`no such version; have ${archivedDocs.map(d => d.major)}`)
-}
 installRenderer()
 const built = await Promise.all(
   wanted.map(({ major, tag }) => build(major, tag)),

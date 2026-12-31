@@ -113,8 +113,13 @@ which the docs sidebar's version menu also reads.
   `<major>` prefix at a time.
 - Every page is `noindex`, so a search engine offers only the current docs.
   Blocking them in `robots.txt` instead would hide that tag from the crawler.
-- **When a major ships, add the outgoing one to the list and deploy the archive
-  before the site**, or the menu links to a page that is not there.
+- **Archive the outgoing major when main moves to the next one's first
+  prerelease**, since the site deploys from main and the app's `?v=` links offer
+  a reader only the versions in the list. Deploy the archive before the site, or
+  the menu links to a page that is not there.
+- **v5 needs its own site as the renderer.** The script renders with v4.3.1's,
+  which does not know `<Video>`, `<Tour>` or the tagged fences, and v5's figures
+  come from the store (`figures:pull`), not the tag.
 
 ## Hosted PIFs and the coarse tier
 
