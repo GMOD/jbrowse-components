@@ -817,7 +817,10 @@ test('the header and the contigs are read with the sequence the anchor fetch car
       .filter(([, , config]) => config?.type === type)
       .map(([, , , sequence]) => JSON.stringify(sequence))
     expect(sequences.length).toBeGreaterThan(2)
-    expect(sequences.filter(s => !/volvox(_ins)?\.fa"/.test(s))).toEqual([])
+    // as text, since toEqual takes [undefined] for []
+    expect(
+      sequences.map(s => /volvox(_ins)?\.fa(?=")/.exec(s ?? '')?.[0] ?? 'none'),
+    ).not.toContain('none')
   } finally {
     reads.mockRestore()
   }

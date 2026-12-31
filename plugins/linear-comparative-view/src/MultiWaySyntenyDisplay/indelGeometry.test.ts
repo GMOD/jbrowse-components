@@ -747,6 +747,25 @@ describe('a stretch one record of a genome skips and another pairs', () => {
     ).toEqual(expect.arrayContaining(both))
   })
 
+  test('is no skip where the other record states no alignment, which pairs all of it', () => {
+    const bare = new SyntenyFeature({
+      uniqueId: 'r2',
+      refName: 'chr1',
+      start: 15_000,
+      end: 20_000,
+      strand: 1,
+      assemblyName: 'grape',
+      mate: { assemblyName: 'peach', refName: 'Pp2', start: 0, end: 5000 },
+    })
+    expect(shapes(bare)).toEqual([])
+  })
+
+  test('is none on a lane above the anchor either', () => {
+    const above = { lanes: ['peach', 'grape'] }
+    expect(shapes(on('4000M', 16_000), above)).toEqual(both)
+    expect(shapes(on('20000M', 0), above)).toEqual([])
+  })
+
   test('is one in an alignment’s own words', () => {
     expect(shapes(on('20000M', 0), { graphNodes: false })).toEqual(both)
   })

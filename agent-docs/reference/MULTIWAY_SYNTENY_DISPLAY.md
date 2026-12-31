@@ -98,6 +98,8 @@ alignment empties one lane.
   bases in its place, where another record of the lane pairs any of the stretch: a
   genome's lane asks the genome's records on every contig, a contig's lane those on
   the contig, a piece's lane its own.
+  It asks the records and the part of a skip that the fetched window holds, so a
+  wider view can find a copy that a closer one does not reach.
   The rule has no size in it. Over 18 human gene windows, all HPRC haplotypes, it
   takes 9 skips of 50 bp or more, at SMN, KIR and PRAMEF, each over 95% paired in
   another record. At the beta-defensins it takes 4, two of them under 10% paired.

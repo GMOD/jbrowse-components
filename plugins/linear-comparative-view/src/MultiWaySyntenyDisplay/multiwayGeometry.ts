@@ -15,6 +15,7 @@ import {
   doesIntersect2,
   getBpRangeDisplayStr,
 } from '@jbrowse/core/util'
+import { upperBound } from '@jbrowse/core/util/binarySearch'
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import { RECT_FLAG_INSET, getFeatureName } from '@jbrowse/plugin-features'
 import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
@@ -704,40 +705,67 @@ interface IndelPainter {
 const NOWHERE = () => false
 
 /**
- * Whether one of `records` other than the one given pairs a base of the anchor
- * between `start` and `end`
+ * The stretches of its own lane a record pairs, in order: where each starts and
+ * where it ends. All of a record that states no alignment
  */
-function pairedByAnother(records: readonly Feature[], ops?: AlignmentOpsById) {
-  const pairs = (record: Feature, start: number, end: number) => {
-    const alignment = ops?.get(record.id())
-    let bp: number = record.get('start')
-    for (let k = 0; k < (alignment?.length ?? 0); k++) {
-      const packed = alignment![k]!
-      const op = packed & 0xf
-      const isRun = op === CIGAR_RUN
-      // a coarse run's second word is its length on the lane
-      k += isRun ? 1 : 0
+function pairedStretches(record: Feature, ops: Uint32Array | undefined) {
+  let bp: number = record.get('start')
+  if (!ops) {
+    return { starts: [bp], ends: [record.get('end')] }
+  }
+  const starts: number[] = []
+  const ends: number[] = []
+  for (let k = 0; k < ops.length; k++) {
+    const packed = ops[k]!
+    const op = packed & 0xf
+    const isRun = op === CIGAR_RUN
+    // a coarse run's second word is its length on the lane
+    k += isRun ? 1 : 0
+    if (isRun || OWN_OPS.has(op)) {
       const from = bp
-      bp += isRun || OWN_OPS.has(op) ? packed >>> 4 : 0
-      if (
-        from < end &&
-        bp > start &&
-        (isRun || (OWN_OPS.has(op) && MATE_OPS.has(op)))
-      ) {
-        return true
+      bp += packed >>> 4
+      if (bp > from && (isRun || MATE_OPS.has(op))) {
+        starts.push(from)
+        ends.push(bp)
       }
     }
-    return alignment === undefined
   }
-  return (record: Feature, start: number, end: number) =>
-    records.some(
-      other =>
-        other !== record &&
-        other.get('refName') === record.get('refName') &&
-        other.get('start') < end &&
-        other.get('end') > start &&
-        pairs(other, start, end),
-    )
+  return { starts, ends }
+}
+
+/**
+ * Whether one of `records` other than the one given pairs a base of the anchor
+ * between `start` and `end`. Each record's alignment is read once, whatever
+ * number of skips asks
+ */
+function pairedByAnother(records: readonly Feature[], ops?: AlignmentOpsById) {
+  const others = records.map(record => ({
+    record,
+    refName: record.get('refName'),
+    start: record.get('start'),
+    end: record.get('end'),
+    stretches: undefined as ReturnType<typeof pairedStretches> | undefined,
+  }))
+  return (record: Feature, start: number, end: number) => {
+    const refName = record.get('refName')
+    return others.some(other => {
+      if (
+        other.start >= end ||
+        other.end <= start ||
+        other.refName !== refName ||
+        other.record === record
+      ) {
+        return false
+      }
+      other.stretches ??= pairedStretches(
+        other.record,
+        ops?.get(other.record.id()),
+      )
+      const { starts, ends } = other.stretches
+      const next = upperBound(ends, start)
+      return next < ends.length && starts[next]! < end
+    })
+  }
 }
 
 /**
