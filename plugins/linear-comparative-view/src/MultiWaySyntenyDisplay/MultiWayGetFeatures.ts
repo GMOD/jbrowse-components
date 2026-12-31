@@ -15,12 +15,7 @@ import { SPLIT_AT_GAP_BP } from './layoutMultiWay.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type {
-  RegionLike,
-  RpcArgs,
-  RpcCallContext,
-  RpcExecuteArgs,
-} from '@jbrowse/core/rpc/RpcRegistry'
+import type { RegionLike, RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Feature, SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { RpcResult } from '@jbrowse/core/util/librpc'
 import type { ComparativeOptions } from '@jbrowse/synteny-core'
@@ -88,22 +83,13 @@ export default class MultiWayGetFeatures extends RpcMethodTypeWithRenameRegions<
  * The features a multi-way fetch reads, each alignment carrying its
  * `alignmentOps`, clipped to the regions and split at the gaps a lane opens.
  */
-export async function executeMultiWayFeatures({
-  pluginManager,
-  sessionId,
-  adapterConfig,
-  regions,
-  haplotypes,
-  opts,
-  statusCallback,
-  signal,
-}: RpcArgs<'MultiWayGetFeatures'> &
-  RpcCallContext & { pluginManager: PluginManager }) {
-  const dataAdapter = await getFeatureAdapterOrThrow({
-    pluginManager,
-    sessionId,
-    adapterConfig,
-  })
+export async function executeMultiWayFeatures(
+  args: RpcExecuteArgs<'MultiWayGetFeatures'> & {
+    pluginManager: PluginManager
+  },
+) {
+  const { regions, haplotypes, opts, statusCallback, signal } = args
+  const dataAdapter = await getFeatureAdapterOrThrow(args)
   const withOps: ComparativeOptions = {
     ...opts,
     haplotypes,

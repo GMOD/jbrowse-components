@@ -1,7 +1,18 @@
 import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
+import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { READS_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
-import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
+import MultiWayGetFeatures, {
+  liftAlignmentOps,
+  multiWayFeaturesOf,
+} from './MultiWayGetFeatures.ts'
+
+import type { Feature } from '@jbrowse/core/util'
 
 test('a record passing over the whole window names its lane and is no placement', () => {
   const { features, skippers } = multiWayFeaturesOf(
@@ -173,4 +184,65 @@ test('the indels a piece begins and ends with go with its outer runs, read down 
       },
     },
   ])
+})
+
+test('an adapter that reads the reference is built with the one the call carries, and any other without', async () => {
+  // answers one record naming the reference it was built with
+  class LaneAdapter extends BaseFeatureDataAdapter {
+    async getRefNames() {
+      return ['chr1']
+    }
+
+    getFeatures() {
+      return ObservableCreate<Feature>(observer => {
+        observer.next(
+          new SimpleFeature({
+            uniqueId: 'r',
+            refName: 'chr1',
+            start: 0,
+            end: 10,
+            reference: this.sequenceAdapterConfig?.type ?? 'none',
+          }),
+        )
+        observer.complete()
+      })
+    }
+  }
+  const pluginManager = new PluginManager()
+  for (const [name, adapterCapabilities] of [
+    ['ReadsReferenceAdapter', [READS_REFERENCE]],
+    ['LaneAdapter', []],
+  ] as const) {
+    pluginManager.addAdapterType(
+      () =>
+        new AdapterType({
+          name,
+          configSchema: ConfigurationSchema(
+            name,
+            {},
+            { explicitlyTyped: true },
+          ),
+          getAdapterClass: () => Promise.resolve(LaneAdapter),
+          adapterCapabilities: [...adapterCapabilities],
+        }),
+    )
+  }
+  pluginManager.createPluggableElements()
+  pluginManager.configure()
+  const method = new MultiWayGetFeatures(pluginManager)
+  const referenceOf = async (type: string) => {
+    const { features } = await method.deserializeReturn(
+      await method.execute({
+        sessionId: 'test',
+        adapterConfig: { type },
+        sequenceAdapter: { type: 'Hg38SequenceAdapter' },
+        regions: [{ assemblyName: 'hg38', refName: 'chr1', start: 0, end: 10 }],
+      }),
+    )
+    return features.map(f => f.get('reference'))
+  }
+  expect(await referenceOf('ReadsReferenceAdapter')).toEqual([
+    'Hg38SequenceAdapter',
+  ])
+  expect(await referenceOf('LaneAdapter')).toEqual(['none'])
 })
