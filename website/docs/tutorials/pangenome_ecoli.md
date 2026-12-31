@@ -606,7 +606,7 @@ square of their number:
 - [](/docs/user_guides/maf_track)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/tutorials/synteny_visualization)
-- [](/docs/tutorials/primate_orthologs_synteny)
+- [](/docs/tutorials/ecoli_orthologs_synteny)
 
 ## External links
 

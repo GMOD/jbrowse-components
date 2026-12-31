@@ -93,6 +93,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/primate_orthologs_synteny)
+- [](/docs/tutorials/ecoli_orthologs_synteny)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
 - [](/docs/tutorials/brassica_ancestral_blocks_synteny)

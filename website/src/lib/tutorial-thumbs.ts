@@ -377,6 +377,16 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.483, 0.85],
     position: 'center',
   },
+  ecoli_orthologs_synteny: {
+    // Three strains from ugd into the cluster: matching genes in color with
+    // ribbons on the left, each serotype's own genes in grey on the right.
+    src: 'multiway_synteny/ecoli_symbol_oantigen.png',
+    caption:
+      'The O-antigen genes of E. coli strains, with ribbons between genes of the same name.',
+    band: [0.375, 0.68],
+    xband: [0.12, 0.62],
+    position: 'center',
+  },
   organelle_map: {
     // the whole ring: the circle is what the page draws
     src: 'organelle_map/mito_ring.png',

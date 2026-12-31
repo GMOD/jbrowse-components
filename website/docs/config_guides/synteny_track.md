@@ -107,7 +107,8 @@ naming `chr1` as an alias of `HG002#1#chr1`.
 | MCScan `.anchors` or `.blocks`, or MCScanX output      | [](/docs/tutorials/mcscan_synteny_grape_peach)        |
 | OrthoFinder results, or a protein FASTA per genome     | [](/docs/tutorials/orthofinder_synteny)               |
 | A list of matching genes from anywhere else            | [](/docs/tutorials/brassica_ancestral_blocks_synteny) |
-| RefSeq annotations and no alignment                    | [](/docs/tutorials/primate_orthologs_synteny)         |
+| RefSeq annotations of animals                          | [](/docs/tutorials/primate_orthologs_synteny)         |
+| RefSeq annotations of bacteria                         | [](/docs/tutorials/ecoli_orthologs_synteny)           |
 | Annotations that give a gene the same id               | [](/docs/tutorials/pangenome_arabidopsis_genes)       |
 | An odp `.rbh` table                                    | [](/docs/tutorials/odp_linkage_groups_synteny)        |
 | One polyploid genome                                   | [](/docs/tutorials/homoeolog_synteny)                 |
@@ -559,9 +560,10 @@ orthologs2jbrowse symbols --anchor human -o primates.blocks \
   human=human.gff.gz chimp=chimp.gff.gz macaque=macaque.gff.gz
 ```
 
-[](/docs/tutorials/primate_orthologs_synteny) runs it on eukaryotic annotations,
-and closes on the flags bacterial (PGAP) annotations need, for genes named by
-locus tag and genes renamed between releases.
+[](/docs/tutorials/primate_orthologs_synteny) runs it on eukaryotic annotations.
+[](/docs/tutorials/ecoli_orthologs_synteny) has the flags bacterial (PGAP)
+annotations need, for genes named by locus tag and genes renamed between
+releases.
 
 ### From odp
 

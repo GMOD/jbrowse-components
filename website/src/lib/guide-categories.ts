@@ -110,6 +110,7 @@ export const TUTORIAL_ORDER = [
   'mcscan_synteny_grape_peach',
   'orthofinder_synteny',
   'primate_orthologs_synteny',
+  'ecoli_orthologs_synteny',
   'pangenome_arabidopsis_genes',
   'odp_linkage_groups_synteny',
   'brassica_ancestral_blocks_synteny',
