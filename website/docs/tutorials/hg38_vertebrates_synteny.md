@@ -48,8 +48,7 @@ npm install -g @jbrowse/cli@next
 
 We use UCSC's liftOver chains from hg38 (Kent et al. 2003), and chains from the
 Progressive Cactus alignment (Armstrong et al. 2020) of the telomere-to-telomere
-ape genomes (Yoo et al. 2025). Assemblies and gene tracks come from each
-genome's hub on [genomes.jbrowse.org](https://genomes.jbrowse.org).
+ape genomes (Yoo et al. 2025).
 
 You don't need to download these files, because the track configs read copies we
 have indexed.
@@ -85,6 +84,19 @@ have indexed.
 </details>
 
 ## Load one chain
+
+:::note If you are loading your own data
+
+Index your chain ([Index a chain of your own](#index-a-chain-of-your-own)), load
+each genome from its FASTA, and put your genomes' names in the configs
+([how](#composing-the-chains-into-one-track)).
+
+If you are following along with our genomes, names such as `panTro6` and
+`GCF_028858775.2` are hubs: ready-made assemblies with gene tracks, which
+[genomes.jbrowse.org](https://genomes.jbrowse.org) has for many published
+genomes.
+
+:::
 
 JBrowse opens a chain file without converting it. A UCSC file name gives the
 target genome first and the query second. `assemblyNames` lists the query first:

@@ -151,13 +151,18 @@ beside it:
 { "name": "myGenome", "uri": "myGenome.fa" }
 ```
 
-We take each assembly and its RefSeq genes from the genome's hub on
-[genomes.jbrowse.org](https://genomes.jbrowse.org), which names it by accession:
+:::note If you are loading your own data
 
-- the hub calls chromosomes `chr9` or `chrG3`, and its alias table matches the
-  `NC_` names in the BEDs
-- an assembly loaded from the NCBI FASTA has only the `NC_` names, so type those
-  in a location box
+Load each genome from its FASTA as above, and put its name where the configs
+below have an accession such as `GCF_030704535.1`.
+
+If you are following along with our genomes, those accessions are hubs:
+ready-made assemblies with gene tracks, which
+[genomes.jbrowse.org](https://genomes.jbrowse.org) has for many published
+genomes. A hub's chromosomes have names such as `chr9`. An assembly loaded from
+the NCBI FASTA has only the `NC_` names, so type those instead.
+
+:::
 
 The track lists the genomes in the order of the anchor columns, grape first. The
 files load plain, or gzipped as here:

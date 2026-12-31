@@ -145,9 +145,19 @@ The FASTA's sequence names have to be the ones in the BED:
 { "name": "myGenome", "uri": "myGenome.fa" }
 ```
 
-Our two assemblies come from their hubs on
-[genomes.jbrowse.org](https://genomes.jbrowse.org), which name them by
-accession. In the track:
+:::note If you are loading your own data
+
+Put your genomes' names where the config below has an accession such as
+`GCF_000001735.4`.
+
+If you are following along with our genomes, those accessions are hubs:
+ready-made assemblies with gene tracks, which
+[genomes.jbrowse.org](https://genomes.jbrowse.org) has for many published
+genomes.
+
+:::
+
+In the track:
 
 - `uri` and each `bedLocation` are our files; put your `pairs.blocks.gz`,
   `genomeA.bed.gz` and `genomeB.bed.gz` there

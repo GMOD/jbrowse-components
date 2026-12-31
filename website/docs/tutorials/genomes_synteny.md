@@ -14,6 +14,10 @@ can compare two species without running an aligner. We compare one gene in two
 human assemblies, then whole chromosomes of cattle and sheep, then many genomes
 at once.
 
+If you are loading your own data, start from
+[which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)
+instead.
+
 <Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 over cattle, colored by strand. Each sheep chromosome lines up with two cattle chromosomes." />
 
 ## Turn on a liftOver track
@@ -146,8 +150,10 @@ other genomes share it:
 
 Every chain here aligns to hg38. A ribbon is red where its lane runs the same
 way as hg38 and blue where it is inverted, whichever lane is drawn above it.
+Chimp, orangutan and rhesus have the segment the same way round as hs1, so hg38
+is the one that differs.
 
-<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The chimp, orangutan and rhesus lanes have a blue ribbon left of TNNT3, as hs1 does." />
+<Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The blue ribbon that starts left of TNNT3 is the segment inverted against hg38." />
 
 The hosted track also draws GC content in each lane, which these figures leave
 out.
