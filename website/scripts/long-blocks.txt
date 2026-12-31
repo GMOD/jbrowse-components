@@ -18,7 +18,6 @@ developer_guides/configuration_schema.md 1
 developer_guides/creating_gpu_display.md 1
 developer_guides/optimizations.md 2
 developer_guides/pif_format.md 2
-developer_guides/upgrading_v5.md 1
 troubleshooting.md 1
 tutorials/bisulfite.md 1
 tutorials/chipseq_peaks.md 1
