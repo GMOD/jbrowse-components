@@ -78,6 +78,10 @@ import {
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import {
+  CIGAR_OP_D,
+  CIGAR_OP_I,
+  CIGAR_OP_N,
+  NO_CIGAR_OPS,
   PRESET_ATTRIBUTES,
   bandGroundColor,
   bandInk,
@@ -1298,8 +1302,9 @@ export function stateModelFactory(
        * #getter
        * the lines the key row takes: the marks every lane source draws alike,
        * whose longest list is known before a draw (the ribbons' orientation,
-       * a mismatch and a lane's sequence), laid across the canvas. None where
-       * no lane is placed, so a pan that draws more or less moves no lane
+       * each indel color where `ribbons.indels` paints them, a mismatch and a
+       * lane's sequence), laid across the canvas. None where no lane is placed,
+       * so a pan that draws more or less moves no lane
        */
       get keyRows(): number {
         const noun = headerDeclaresHaplotypeLanes(self.adapterHeader)
@@ -1310,6 +1315,10 @@ export function stateModelFactory(
             ? ribbonColorScales('strand', self.ribbonAttributeRanges, {
                 ...self.ribbonKeyOptions,
                 mismatch: bandInk().sequence,
+                indels:
+                  self.ribbonIndels === 'full'
+                    ? CIGAR_OP_I | CIGAR_OP_D | CIGAR_OP_N
+                    : NO_CIGAR_OPS,
               })
             : []),
           ...laneSequenceKey(true, noun),
@@ -2739,10 +2748,14 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * each insertion and deletion the ribbons paint, over the canvas and a
-       * screen either side: the op, its lane, and its stretch on the lane and
-       * on the anchor. Built with the drawing, so a check can hold what is
-       * painted to a file's own alignments without reading pixels
+       * each insertion and deletion shape the ribbons paint: the op, its lane,
+       * and its stretch on the lane and on the anchor, in bases and not cut to
+       * the screen. Between two runs of one alignment, cut apart at an op of
+       * 10 kb or more, it lists what is painted: all the skipped anchor bases as
+       * one entry and all the added ones as another, and not each op. Two fetch
+       * windows that overlap list a shape twice. Built with the drawing, so a
+       * check can hold what is painted to a file's own alignments without
+       * reading pixels
        */
       get paintedIndels(): readonly PaintedIndel[] {
         return this.ribbonGeometry.indels

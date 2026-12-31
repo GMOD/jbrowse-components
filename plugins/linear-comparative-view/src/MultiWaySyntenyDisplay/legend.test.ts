@@ -332,7 +332,8 @@ describe('the painted indels’ entries', () => {
       'Same graph node as hg38',
       'Skips part of hg38',
     ])
-    const purple = legendChipColor(D, 0.7, bandGroundColor())
+    // #a020f0 at 0.7 over white
+    const purple = 'rgb(189,99,245)'
     expect(drawn('strand')[1]!.color).toBe(purple)
     expect(drawn('identity').map(e => e.color)).toEqual([purple])
   })

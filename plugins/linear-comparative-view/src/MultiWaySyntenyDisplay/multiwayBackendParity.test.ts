@@ -17,8 +17,8 @@ import {
   PX_ORIGIN,
   ribbonPickState,
 } from './multiwayRenderTypes.ts'
+import { polygonPickCtx } from './testEnv.ts'
 
-import type { PickCanvasLike } from '../LinearSyntenyDisplay/syntenyPickEngine.ts'
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type {
   LaneGlyphData,
@@ -243,49 +243,6 @@ test('a drawCurves toggle draws the other fill pass off the same buffer', () => 
       .find(a => a[0] === 'fillCurve'),
   ).toEqual(['fillCurve', RIBBON_KEY, 'fillStraight'])
 })
-
-function polygonPickCtx(): PickCanvasLike {
-  let pts: [number, number][] = []
-  const inside = (x: number, y: number) => {
-    let hit = false
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i]!
-      const [xj, yj] = pts[j]!
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
-        hit = !hit
-      }
-    }
-    return hit
-  }
-  return {
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-    beginPath() {
-      pts = []
-    },
-    closePath() {},
-    moveTo(x: number, y: number) {
-      pts.push([x, y])
-    },
-    lineTo(x: number, y: number) {
-      pts.push([x, y])
-    },
-    bezierCurveTo(
-      _a: number,
-      _b: number,
-      _c: number,
-      _d: number,
-      x: number,
-      y: number,
-    ) {
-      pts.push([x, y])
-    },
-    fill() {},
-    stroke() {},
-    isPointInPath: inside,
-  }
-}
 
 describe('a scrolled stack shifts every layer by the same offset', () => {
   const SCROLL = 50

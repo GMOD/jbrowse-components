@@ -10758,7 +10758,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "x-closed": true,
           "properties": {
             "value": {
-              "description": "0 leaves each indel a gap and any other value paints it in its operation's color; unset, the synteny view leaves gaps, the dotplot draws each indel's line and the multi-way display goes by its source.",
+              "description": "0 leaves each indel a gap and any other number paints it in its operation's color, as opaque as its alignment; unset, the synteny view leaves gaps, the dotplot draws each indel's line and the multi-way display goes by its source.",
               "if": {
                 "type": "null"
               },

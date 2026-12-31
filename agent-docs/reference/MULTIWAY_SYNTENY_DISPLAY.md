@@ -80,23 +80,28 @@ alignment empties one lane.
   chose everywhere else. The shapes lie in a layer of their own under the
   ribbons, so a wide one hides no alignment that crosses it. Where a lane has a
   hole at the point, the shape fills the hole, whose edges are one lane base.
-- Only a record's own ops are painted: those its CIGAR still holds, and the one
-  of 10 kb or more the worker cut out between two runs (`neighbouringRuns`: one
-  `recordId`, one `clipWindow`). A deletion beside an insertion is two shapes
-  and never their difference. Left blank: the gap between two records, which no
-  record states (ADR-137); an op that meets an `AssemblyGap`, whose length is
-  unknown; and whatever `laneIndelsOf` alone finds, since it tells an allele
-  from a copy elsewhere by tuned cut-offs.
+- Only what one alignment states is painted: the ops its CIGAR still holds, and
+  between two runs the worker cut it into at an op of 10 kb or more (one
+  `recordId`, one `clipWindow`), all the anchor's bases there as one deletion
+  and all the lane's as one insertion beside it. A deletion beside an insertion
+  is two shapes and never their difference. A cut-out `N` reads as a `D`, since
+  the runs do not say which op parted them. Left blank: the gap between two
+  records, which no record states (ADR-137), and whatever `laneIndelsOf` alone
+  finds, since it tells an allele from a copy elsewhere by tuned cut-offs.
+- Indels with no matched base between them are one change. Where either lane's
+  stretch of a change holds or touches an `AssemblyGap`, whose length is
+  unknown, none of it is painted.
 - An op of 10 kb or more is painted only where the fetch reached both its ends.
   Past that the window cuts the record at the op, and what arrives says no more
-  than `recordCut`, so a lane purple at 28 kb over CYP2D6 is blank at 3 kb. A
-  cut-out `N` reads as a `D`, since the runs do not say which op parted them.
+  than `recordCut`, so a lane purple at 28 kb over CYP2D6 is blank at 3 kb.
 - The key names an indel's color only while one is on screen. For a source
   declaring `lanePairsOnAnchor` it says "Skips part of" the anchor and "Adds
   sequence", never "deletion" or "insertion": a walk that passes over a stretch
   can hold it elsewhere. An alignment keeps the two-way view's words.
-- `paintedIndels` lists each shape's op, lane and both spans, from the pass that
-  draws them.
+- `paintedIndels` lists what is painted from the pass that draws it, in bases and
+  not cut to the screen: between two runs, one entry for the sum of what is
+  skipped and one for what is added, not one per op. Two fetch windows that
+  overlap list a shape twice, as they draw its ribbons twice.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
 - Strand is the record's, never the drawn twist.

@@ -1,3 +1,7 @@
+import { upperBound } from '@jbrowse/core/util/binarySearch'
+
+import { laneGenome } from './copyLane.ts'
+
 /** A stretch of one lane contig and the anchor stretch it aligns to */
 export interface LanePiece {
   lane: { start: number; end: number; orientation: number }
@@ -17,6 +21,45 @@ export interface AssemblyGap {
   end: number
   n: number
   anchor: { refName: string; start: number; end: number }
+}
+
+/**
+ * For a lane, whether bp `a` to `b` of one of its contigs, either way round,
+ * holds or touches a gap in its assembly. Each lane's gaps are sorted once, so
+ * an answer is one search
+ */
+export function assemblyGapTest(gaps: readonly AssemblyGap[]) {
+  const byGenome = Map.groupBy(gaps, gap => gap.assemblyName)
+  return ({
+    assemblyName,
+    canon,
+  }: {
+    assemblyName: string
+    canon: (refName: string) => string
+  }) => {
+    const own = byGenome.get(laneGenome(assemblyName)) ?? []
+    const byRef = Map.groupBy(
+      own.toSorted((a, b) => a.start - b.start),
+      gap => canon(gap.refName),
+    )
+    const index = new Map(
+      [...byRef].map(([refName, sorted]) => {
+        let reach = Number.NEGATIVE_INFINITY
+        return [
+          refName,
+          {
+            starts: sorted.map(gap => gap.start),
+            reach: sorted.map(gap => (reach = Math.max(reach, gap.end))),
+          },
+        ]
+      }),
+    )
+    return (refName: string, a: number, b: number) => {
+      const on = index.size > 0 ? index.get(canon(refName)) : undefined
+      const upTo = on ? upperBound(on.starts, Math.max(a, b)) : 0
+      return upTo > 0 && on!.reach[upTo - 1]! >= Math.min(a, b)
+    }
+  }
 }
 
 /** whether one of `gaps`, all on one lane contig, lies between two pieces of it */
