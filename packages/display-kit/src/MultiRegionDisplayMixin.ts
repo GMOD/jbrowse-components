@@ -139,11 +139,15 @@ export default function MultiRegionDisplayMixin() {
        * #getter
        * The visible blocks on the track's own assemblies, the ones this
        * display fetches and is judged against. A view of several genomes
-       * leaves a single-genome track's other regions blank.
+       * leaves a single-genome track's other regions blank. None before the
+       * view has a width, which a reloaded session's autoruns run ahead of.
        */
       get trackVisibleRegions() {
+        const { host } = this
         const onTrack = onTrackAssembly(self)
-        return this.host.visibleBlocks.filter(b => onTrack(b.assemblyName))
+        return host.initialized
+          ? host.visibleBlocks.filter(b => onTrack(b.assemblyName))
+          : []
       },
 
       /**

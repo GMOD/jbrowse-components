@@ -407,11 +407,17 @@ export function markRegionViews(self: MarkKeySpaceHost) {
     },
     /**
      * #getter
-     * Whether a chip names each section, at the left over its first row.
+     * Whether a chip names each section, at the left over its first row. A
+     * facet left over from banded rows, whose field no feature carries, makes
+     * one section of no value, which has nothing to name.
      */
     get showsGroupLabels(): boolean {
       const { rows, sections } = this.facetLayout
-      return !rows && sections.length > 0
+      return (
+        !rows &&
+        sections.length > 0 &&
+        !(self.facetWouldBand && sections.every(s => s.key === ''))
+      )
     },
     /**
      * #getter

@@ -225,10 +225,12 @@ const useStyles = makeStyles()(theme => ({
   gradientLabels: {
     display: 'flex',
     justifyContent: 'space-between',
-    width: GRADIENT_BAR_WIDTH,
+    columnGap: 6,
+    width: 'max-content',
+    minWidth: GRADIENT_BAR_WIDTH,
   },
   wedgeLabels: {
-    width: LEGEND_WEDGE_WIDTH,
+    minWidth: LEGEND_WEDGE_WIDTH,
   },
   // was `<Link component="button" underline="hover">`, which is the same
   // element with Material's typography on it — see `closeButton` above for why

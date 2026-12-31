@@ -1,3 +1,4 @@
+import { TrackOverlayPortal } from '@jbrowse/display-ui'
 import { SidebarHintChip } from '@jbrowse/tree-sidebar'
 import { observer } from 'mobx-react'
 
@@ -14,7 +15,8 @@ type MultiRowDisplayModel = MarkDisplayModel &
 
 /**
  * The mark display's plot, with a chip at the head of the rows while no
- * attribute splits them, which opens the One row per picker.
+ * attribute splits them, which opens the One row per picker. Portaled as the
+ * row labels are, which paint over anything left in the plot.
  */
 const LinearMultiRowFeatureDisplayComponent = observer(
   function LinearMultiRowFeatureDisplayComponent({
@@ -24,14 +26,16 @@ const LinearMultiRowFeatureDisplayComponent = observer(
   }) {
     return (
       <LinearMarkDisplayComponent model={model}>
-        <SidebarHintChip
-          top={model.plotBox.yTop}
-          testId="rows_field_hint"
-          hint={model.rowsHint}
-          onClick={() => {
-            model.openRowsFieldDialog()
-          }}
-        />
+        <TrackOverlayPortal>
+          <SidebarHintChip
+            top={model.plotBox.yTop}
+            testId="rows_field_hint"
+            hint={model.rowsHint}
+            onClick={() => {
+              model.openRowsFieldDialog()
+            }}
+          />
+        </TrackOverlayPortal>
       </LinearMarkDisplayComponent>
     )
   },

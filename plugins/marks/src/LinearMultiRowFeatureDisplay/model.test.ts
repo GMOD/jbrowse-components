@@ -7,7 +7,13 @@ import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { DEFAULT_MARK_COLOR, colorAt } from '@jbrowse/core/util/markEncoding'
 import { colorSettingOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
-import { applySnapshot, getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
+import {
+  applySnapshot,
+  getRoot,
+  getSnapshot,
+  onPatch,
+  unprotect,
+} from '@jbrowse/mobx-state-tree'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { paintedColorNode } from '../LinearMarkDisplay/inheritedColor.ts'
@@ -784,4 +790,26 @@ test("a rect floors at 2px, and 3px in a row whose rects leave room at this zoom
   expect([...one.renderState.rowTable!.sparse]).toEqual([1])
   const crowded = loaded(display({ rows: '' }), features(dense))
   expect(crowded.renderState.rowTable).toBeUndefined()
+})
+
+test('one row under a banding facet draws no chip for the group no feature names', () => {
+  const model = display({
+    rows: { field: 'sample', groups: [{ match: '^m', group: 'Parent' }] },
+    facet: 'group',
+  })
+  model.setRowsField('')
+  loaded(model)
+  expect(model.facetLayout.sections.map(s => s.key)).toEqual([''])
+  expect(model.showsGroupLabels).toBe(false)
+})
+
+test('the rows are read before the view has a width without throwing', () => {
+  const { display: model, view } = createTestEnvironment({
+    rows: 'sample',
+  }).createDisplay()
+  unprotect(getRoot(view))
+  view.volatileWidth = undefined
+  expect(view.initialized).toBe(false)
+  expect(model.trackVisibleRegions).toEqual([])
+  expect(model.discoveredRows).toEqual([])
 })
