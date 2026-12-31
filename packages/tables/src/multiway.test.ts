@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import * as adapterCache from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
 import { cssColorToHex } from '@jbrowse/core/util/colorBits'
 import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
@@ -801,5 +802,23 @@ test('each fetch carries the sequence of the assembly its regions lie on, and no
     ])
   } finally {
     fetches.mockRestore()
+  }
+})
+
+test('the header and the contigs are read with the sequence the anchor fetch carries, so one instance of a source serves all three', async () => {
+  const reads = jest.spyOn(adapterCache, 'getAdapter')
+  try {
+    await engine.multiway({
+      ...ALL_VS_ALL,
+      assemblies: ['volvox', 'volvox_ins', 'volvox_del'].map(fasta),
+    })
+    const { type } = ALL_VS_ALL.adapterConfig
+    const sequences = reads.mock.calls
+      .filter(([, , config]) => config?.type === type)
+      .map(([, , , sequence]) => JSON.stringify(sequence))
+    expect(sequences.length).toBeGreaterThan(2)
+    expect(sequences.filter(s => !/volvox(_ins)?\.fa"/.test(s))).toEqual([])
+  } finally {
+    reads.mockRestore()
   }
 })

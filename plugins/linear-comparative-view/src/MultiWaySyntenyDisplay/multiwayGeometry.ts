@@ -711,14 +711,20 @@ function pairedByAnother(records: readonly Feature[], ops?: AlignmentOpsById) {
   const pairs = (record: Feature, start: number, end: number) => {
     const alignment = ops?.get(record.id())
     let bp: number = record.get('start')
-    for (const packed of alignment ?? []) {
+    for (let k = 0; k < (alignment?.length ?? 0); k++) {
+      const packed = alignment![k]!
       const op = packed & 0xf
-      if (OWN_OPS.has(op)) {
-        const from = bp
-        bp += packed >>> 4
-        if (from < end && bp > start && MATE_OPS.has(op)) {
-          return true
-        }
+      const isRun = op === CIGAR_RUN
+      // a coarse run's second word is its length on the lane
+      k += isRun ? 1 : 0
+      const from = bp
+      bp += isRun || OWN_OPS.has(op) ? packed >>> 4 : 0
+      if (
+        from < end &&
+        bp > start &&
+        (isRun || (OWN_OPS.has(op) && MATE_OPS.has(op)))
+      ) {
+        return true
       }
     }
     return alignment === undefined

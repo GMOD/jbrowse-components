@@ -1864,18 +1864,24 @@ export function stateModelFactory(
        */
       get lanesDecided(): boolean {
         const { laneDecisions, laneDecisionsFrom: previous } = self
+        if (previous === undefined) {
+          return true
+        }
+        if (!self.lgv.initialized) {
+          return false
+        }
+        const now = self.settledLaneDecisions({
+          previous,
+          frozen: self.frozenDecisions,
+        })
+        // by lane, since a move of the rows alone leaves the held map as it was
         return (
-          previous === undefined ||
-          (self.lgv.initialized &&
-            deepEqual(
-              [...laneDecisions],
-              [
-                ...self.settledLaneDecisions({
-                  previous,
-                  frozen: self.frozenDecisions,
-                }),
-              ],
-            ))
+          now.size === laneDecisions.size &&
+          [...now].every(
+            ([lane, decision]) =>
+              laneDecisions.has(lane) &&
+              deepEqual(laneDecisions.get(lane), decision),
+          )
         )
       },
     }))

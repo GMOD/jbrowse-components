@@ -1,4 +1,11 @@
-import { CIGAR_I, CIGAR_INDEL_MASK } from '@jbrowse/cigar-utils'
+import {
+  CIGAR_EQ,
+  CIGAR_I,
+  CIGAR_INDEL_MASK,
+  CIGAR_M,
+  CIGAR_RUN,
+  CIGAR_X,
+} from '@jbrowse/cigar-utils'
 
 import SyntenyFeature from './SyntenyFeature.ts'
 import {
@@ -87,10 +94,53 @@ function joined(
       }
 }
 
+const PAIRS =
+  (1 << CIGAR_M) | (1 << CIGAR_EQ) | (1 << CIGAR_X) | (1 << CIGAR_RUN)
+
+/**
+ * The indels between the runs `splitSyntenyFeatureAtGaps` cut `ops` into: those
+ * before each run and those past the last, in one walk of the record. Clipping
+ * the record to each gap would walk it again for every run.
+ */
+function gapsBetween(
+  ops: Uint32Array,
+  start: number,
+  runs: readonly ClippedSyntenyFeature[],
+) {
+  const gaps: number[][] = [[]]
+  let bp = start
+  let inRun = false
+  for (let k = 0; k < ops.length; k++) {
+    const packed = ops[k]!
+    const len = packed >>> 4
+    const bit = 1 << (packed & 0xf)
+    const run = runs[gaps.length - 1]
+    if ((bit & PAIRS) !== 0) {
+      inRun ||= len > 0 && bp === run?.start
+      // a coarse run's second word is its length on the mate
+      const mateBp = bit === 1 << CIGAR_RUN ? ops[++k]! >>> 4 : len
+      if (!inRun) {
+        gaps.at(-1)!.push((mateBp << 4) | CIGAR_I)
+      }
+      bp += len
+    } else if ((bit & CIGAR_INDEL_MASK) !== 0) {
+      if (!inRun) {
+        gaps.at(-1)!.push(packed)
+      }
+      bp += bit === 1 << CIGAR_I ? 0 : len
+    }
+    if (inRun && bp >= run!.end) {
+      inRun = false
+      gaps.push([])
+    }
+  }
+  return gaps
+}
+
 /**
  * `piece` less the insertions it ends with at `edge`. A point on the edge two
- * windows share is the second's, so one that a record goes on past is left to
- * the window that starts there.
+ * windows share is for the window that starts there to state, so one that a
+ * record goes on past is left out here, though no such window be read.
  */
 function withoutInsertionAt(
   piece: ClippedSyntenyFeature,
@@ -154,20 +204,26 @@ function clipIntervals(
       splitAtGapBp === undefined
         ? [{ ...own, mateStart: mate.start, mateEnd: mate.end, cigar: ops }]
         : runsAt(splitAtGapBp)
-    const opsOver = (start: number, end: number) =>
-      clipSyntenyFeature(
-        ops,
-        own.start,
-        mate.start,
-        mate.end,
-        strand,
-        start,
-        end,
-      )
     // the ops a run is parted from its neighbours by, as far as the window goes
     const statesGaps = splitAtGapBp !== undefined && keepAlignment
-    const gapOver = (start: number, end: number) =>
-      statesGaps && end >= start ? opsOver(start, end) : undefined
+    const gaps = statesGaps ? gapsBetween(ops, own.start, runs) : []
+    const gapBefore = (i: number) => {
+      const left = runs[i - 1]
+      const right = runs[i]
+      const [low, high] =
+        strand === -1
+          ? [right?.mateEnd, left?.mateStart]
+          : [left?.mateEnd, right?.mateStart]
+      return clipSyntenyFeature(
+        Uint32Array.from(gaps[i] ?? []),
+        left?.end ?? own.start,
+        low ?? mate.start,
+        high ?? mate.end,
+        strand,
+        window.start,
+        window.end,
+      )
+    }
     const pieces = runs.flatMap((run, i) => {
       const clipped = clipSyntenyFeature(
         run.cigar,
@@ -187,12 +243,9 @@ function clipIntervals(
       const numbered = runs.length > 1 ? `/${i}` : ''
       const suffix = `${holds(run) ? '' : windowSuffix}${numbered}`
       const piece = joined([
-        gapOver(
-          Math.max(window.start, runs[i - 1]?.end ?? own.start),
-          run.start,
-        ),
+        run.start >= window.start ? gapBefore(i) : undefined,
         clipped,
-        gapOver(run.end, Math.min(window.end, runs[i + 1]?.start ?? own.end)),
+        run.end <= window.end ? gapBefore(i + 1) : undefined,
       ])
       return [
         {

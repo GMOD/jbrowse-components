@@ -363,7 +363,7 @@ describe('over records read a window at a time', () => {
       release = resolve
     })
     const { display } = createDisplayWithSession({
-      trackAssemblyNames: ['volvox', 'volvox_random'],
+      trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
       geneTracks: [],
       laneField,
       ...(graph ? { syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' } } : {}),
@@ -463,6 +463,45 @@ describe('over records read a window at a time', () => {
     expect(states.filter(({ drawn }) => drawn > 0)).toEqual([
       { placed: false, decided: false, drawn: 1, listed: 0 },
     ])
+  })
+
+  test('the shapes are still listed once two settled lanes change places', async () => {
+    const other = new SyntenyFeature({
+      ...record('6000M12000D5000M', 'r2').toJSON(),
+      mate: {
+        assemblyName: 'volvox_ins',
+        refName: 'ctgC',
+        start: 0,
+        end: 11_000,
+      },
+    })
+    const display = await displayOver([record('5000M3000D15000M'), other], {
+      start: 0,
+      end: 25_000,
+    })
+    const listed = () => display.paintedIndels.map(({ lane }) => lane).sort()
+    expect(listed()).toEqual(['volvox_ins', 'volvox_random'])
+    display.moveLanes([...display.rowAssemblies].reverse())
+    await when(() => display.svgReady, { timeout: 8000 })
+    expect(display.lanesDecided).toBe(true)
+    expect(listed()).toEqual(['volvox_ins', 'volvox_random'])
+  })
+
+  test('a lane held where it is lists its shapes, though the view would place it anew', async () => {
+    const display = await displayOver([record('5000M3000D15000M')], {
+      start: 0,
+      end: 25_000,
+    })
+    display.setLanesFrozen(true)
+    display.nudgeLane('volvox_random', 30)
+    const nudged = display.laneDecisions.get('volvox_random')
+    display.lgv.horizontalScroll(20)
+    display.lgv.settleCoarseBlocks()
+    await when(() => display.svgReady, { timeout: 8000 })
+    expect(display.laneDecisionsFrom).toBeDefined()
+    expect(display.laneDecisions.get('volvox_random')).toEqual(nudged)
+    expect(display.lanesDecided).toBe(true)
+    expect(display.paintedIndels).toHaveLength(1)
   })
 
   test('an op cut out between two runs is painted on a lane per copy and a lane per piece', async () => {

@@ -325,6 +325,33 @@ test('splitAtGapBp with keepAlignment: a gap over the window’s edge stays on t
   ])
 })
 
+test('splitAtGapBp with keepAlignment: the gap beside a coarse run, a match with a length on each axis, is as beside any other', () => {
+  const pieces = (strand: number) =>
+    clipFeatureToRegion(
+      new SyntenyFeature({
+        uniqueId: 'r1',
+        refName: 'chr1',
+        assemblyName: 'query',
+        start: 0,
+        end: 27_000,
+        strand,
+        coarseCigar: '1000:900M20I25000D1000:1100M',
+        mate: { refName: 'm', assemblyName: 'mate', start: 0, end: 2020 },
+      }),
+      { start: 0, end: 27_000 },
+      10_000,
+      true,
+    ).map(extents)
+  expect(pieces(1)).toEqual([
+    [0, 26_000, 0, 920],
+    [1000, 27_000, 900, 2020],
+  ])
+  expect(pieces(-1)).toEqual([
+    [0, 26_000, 1100, 2020],
+    [1000, 27_000, 0, 1120],
+  ])
+})
+
 test('splitAtGapBp: a record with no alignment string is one run', () => {
   expect(
     clipFeatureToRegion(record(), { start: 0, end: 5000 }, 10_000).map(extents),

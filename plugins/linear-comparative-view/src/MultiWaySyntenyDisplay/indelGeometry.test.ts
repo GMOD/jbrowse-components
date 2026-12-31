@@ -1,4 +1,4 @@
-import { CIGAR_M } from '@jbrowse/cigar-utils'
+import { CIGAR_D, CIGAR_M, CIGAR_RUN } from '@jbrowse/cigar-utils'
 import { dedupe } from '@jbrowse/core/util'
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
@@ -724,6 +724,29 @@ describe('a stretch one record of a genome skips and another pairs', () => {
     expect(shapes(on('20000M', 0, 'chr2'))).toEqual(both)
   })
 
+  test('is read off a coarse alignment too, whose matches are two words each', () => {
+    const run = (bp: number) => [
+      (bp << 4) | CIGAR_RUN,
+      ((bp - 10) << 4) | CIGAR_RUN,
+    ]
+    const coarse = (at: number, ...ops: number[][]) =>
+      new SyntenyFeature({
+        uniqueId: 'r2',
+        refName: 'chr1',
+        start: at,
+        end: 20_000,
+        strand: 1,
+        assemblyName: 'grape',
+        alignmentOps: Uint32Array.from(ops.flat()),
+        mate: { assemblyName: 'peach', refName: 'Pp2', start: 0, end: 50_000 },
+      })
+    expect(shapes(coarse(0, run(20_000)))).toEqual([])
+    // matched up to where the skip starts and from where it ends
+    expect(
+      shapes(coarse(0, run(5000), [(11_000 << 4) | CIGAR_D], run(4000))),
+    ).toEqual(expect.arrayContaining(both))
+  })
+
   test('is one in an alignment’s own words', () => {
     expect(shapes(on('20000M', 0), { graphNodes: false })).toEqual(both)
   })
@@ -794,6 +817,12 @@ describe('runs of one alignment read through two windows', () => {
     const { ribbons, painted } = draw([], { given })
     expect(ribbons).toHaveLength(2)
     expect(painted).toEqual([])
+  })
+
+  test('a gap between two runs that is spliced is an N, and one part deleted a D', () => {
+    const op = (cg: string) => draw([record(cg)]).geometry.indels.map(i => i.op)
+    expect(op('5000M11000N5000M')).toEqual(['N'])
+    expect(op('5000M11000N20D5000M')).toEqual(['D'])
   })
 
   test('two records with the same gap at the same bases of two chromosomes each paint it', () => {

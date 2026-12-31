@@ -91,7 +91,7 @@ export function LodTierInfoMixin() {
  * in `run` with the adapter config, so the tier info is the chosen lanes'.
  * `assemblyName` is the genome the display's records are fetched on: the call
  * carries its reference, so a source that reads one is the instance that
- * answers the fetches.
+ * answers the fetches, until the display is anchored on another genome.
  */
 export function installLodTierInfoFetch(
   self: LodTierInfoHost,
