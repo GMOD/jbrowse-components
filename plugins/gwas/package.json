@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/plugin-gwas",
-  "version": "5.0.0-rc.3",
+  "version": "5.0.0-rc.4",
   "type": "module",
   "description": "JBrowse 2 GWAS adapters, tracks, and Manhattan plot displays",
   "keywords": [
