@@ -1,7 +1,11 @@
 import {
   legendEntries,
+  legendGradientCss,
+  legendLabelsWidth,
   legendSummary,
   legendSwatchColumns,
+  legendWedgeHeight,
+  legendWedgePoints,
 } from './legendSpec.ts'
 
 const READS = { id: 'reads', title: 'Read colors', items: [{ label: 'A' }] }
@@ -142,4 +146,56 @@ test('a key of het/hom pairs keeps a two-box column beside its single rows', () 
   expect(
     legendSwatchColumns([boxes(2), boxes(2), boxes(2), { color: 'grey' }]),
   ).toBe(2)
+})
+
+// The wedge a width ramp draws in place of a color band: both renderers take
+// its outline from here, so a figure and the screen agree.
+test('a wedge tapers from the thin end to the thick one, centred in its box', () => {
+  const wedge = { minPx: 1, maxPx: 9 }
+  expect(legendWedgeHeight(wedge)).toBe(9)
+  const points = legendWedgePoints(wedge, 60)
+    .split(' ')
+    .map(pair => pair.split(',').map(Number))
+  expect(points).toEqual([
+    [0, 4],
+    [60, 0],
+    [60, 9],
+    [0, 5],
+  ])
+})
+
+test('a wedge is never thinner than a hairline, however small the range', () => {
+  expect(legendWedgeHeight({ minPx: 0, maxPx: 0 })).toBe(1)
+  const [first] = legendWedgePoints({ minPx: 0, maxPx: 0 }, 10).split(' ')
+  expect(first).toBe('0,0')
+})
+
+// A key's height budget is a running sum compared against the space it has,
+// and every comparison against NaN is false: one NaN row height and the budget
+// stops holding at all, so the key draws every row it has and runs off the
+// figure. `range` is a stringArray slot whose rule is only a warning, so a
+// typo reaches here.
+test('a wedge end that is not a number reads as a hairline, never NaN', () => {
+  expect(legendWedgeHeight({ minPx: 1, maxPx: Number.NaN })).toBe(1)
+  expect(legendWedgeHeight({ minPx: Number.NaN, maxPx: 8 })).toBe(8)
+  expect(legendWedgeHeight({ minPx: Number.NaN, maxPx: Number.NaN })).toBe(1)
+  expect(
+    legendWedgePoints({ minPx: Number.NaN, maxPx: Number.NaN }, 10),
+  ).not.toContain('NaN')
+})
+
+// The wedge is narrow on purpose; its labels are not, and two wide numbers
+// printed at its ends would meet in the middle.
+test('a ramp row is as wide as its two labels need, past the bar', () => {
+  expect(legendLabelsWidth(60, 10, 12)).toBe(60)
+  expect(legendLabelsWidth(60, 31, 37)).toBe(74)
+})
+
+// An empty ramp is a blank bar said on purpose: `linear-gradient(to right, )`
+// is not CSS, so the declaration is dropped and the box shows whatever is
+// behind it.
+test('a ramp with no stops asks for no gradient rather than a broken one', () => {
+  expect(
+    legendGradientCss({ stops: [], minLabel: '', maxLabel: '' }, '#fff'),
+  ).toBe('none')
 })

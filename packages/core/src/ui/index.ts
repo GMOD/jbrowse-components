@@ -147,11 +147,14 @@ export type { ColorLegendEntry } from './SvgColorLegend.tsx'
 export { measureLegendText } from './measureLegendText.ts'
 export { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 export {
+  LEGEND_WEDGE_WIDTH,
   MAX_LEGEND_ITEMS,
   legendDistinguishesColors,
   legendEntries,
   legendSummary,
   legendSwatches,
+  legendWedgeHeight,
+  legendWedgePoints,
   nonEmptyLegendSections,
 } from './legendSpec.ts'
 export type {
@@ -160,6 +163,7 @@ export type {
   LegendSection,
   LegendSpec,
   LegendSwatch,
+  LegendWedge,
 } from './legendSpec.ts'
 export { colorScaleIsEmpty, legendSpecOf } from './colorScale.ts'
 export type {

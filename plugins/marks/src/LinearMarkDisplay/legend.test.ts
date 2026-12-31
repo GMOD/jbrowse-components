@@ -22,6 +22,7 @@ import {
   markColorScales,
   paintScaleOf,
   shapeLabel,
+  sizeKeyScales,
   valueRow,
 } from './legend.ts'
 
@@ -815,4 +816,53 @@ test('a shape key draws its shapes in the one color its mark paints, and in the 
     [{ color: 'red', shape: 'diamond' }],
     [{ color: 'blue', shape: 'diamond' }],
   ])
+})
+
+// `strokeWidth` was the one scaled channel the key never listed, though the
+// guide's own Links example encodes a junction's read count as link width. It
+// keys as a ramp, since the widths are continuous: one wedge over the scale's
+// own domain rather than a row per sampled value.
+test('a scaled strokeWidth keys as a width ramp over the scale the marks stroke', () => {
+  const marks = [
+    { encoding: { strokeWidth: { field: 'score' } } },
+    { encoding: { strokeWidth: 4 } },
+  ] as unknown as Parameters<typeof sizeKeyScales>[0]
+  const scales = [
+    {
+      domain: [5, 1339] as [number, number],
+      scale: 'log' as const,
+      range: [1, 8] as [number, number],
+    },
+    undefined,
+  ]
+  expect(sizeKeyScales(marks, scales, () => true)).toEqual([
+    {
+      kind: 'ramp',
+      id: 'strokeWidth-0',
+      title: 'score',
+      domain: [5, 1339],
+      stops: [],
+      wedge: { minPx: 1, maxPx: 8 },
+    },
+  ])
+  // a mark whose width names no field, and one the view hides, key nothing
+  expect(sizeKeyScales(marks, [undefined, undefined], () => true)).toEqual([])
+  expect(sizeKeyScales(marks, scales, () => false)).toEqual([])
+})
+
+// `range` is a stringArray slot and its rule is a warning, so `['1', 'eight']`
+// renders. Keying it would put NaN into the row heights a key's own height
+// budget is summed from, and the key would draw every row it has.
+test('a width scale whose ends are not numbers keys nothing', () => {
+  const marks = [
+    { encoding: { strokeWidth: { field: 'score' } } },
+  ] as unknown as Parameters<typeof sizeKeyScales>[0]
+  const broken = [
+    {
+      domain: [5, 1339] as [number, number],
+      scale: 'log' as const,
+      range: [1, Number.NaN] as [number, number],
+    },
+  ]
+  expect(sizeKeyScales(marks, broken, () => true)).toEqual([])
 })

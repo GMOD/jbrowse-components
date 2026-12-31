@@ -103,6 +103,40 @@ test('a ramp row draws a gradient bar under its caption, labelled at both ends',
   expect(gradient.querySelectorAll('stop')).toHaveLength(2)
 })
 
+// A `strokeWidth` channel's ramp varies width, not color, so its bar is a
+// wedge and no gradient is defined for it. The export draws the same wedge the
+// floating key does, from `legendWedgePoints`.
+test('a width ramp draws a wedge, not a gradient bar', () => {
+  const { getByText, container } = renderSvg(
+    <SvgColorLegend
+      canvasWidth={500}
+      entries={[
+        {
+          key: 'score',
+          label: 'score',
+          gradient: {
+            stops: [],
+            minLabel: '5',
+            maxLabel: '1339',
+            wedge: { minPx: 1, maxPx: 8 },
+          },
+        },
+      ]}
+    />,
+  )
+  expect(getByText('score')).toBeTruthy()
+  expect(getByText('5')).toBeTruthy()
+  expect(getByText('1339').getAttribute('text-anchor')).toBe('end')
+  expect(container.querySelector('linearGradient')).toBeNull()
+  const wedge = container.querySelector('polygon')!
+  // thin at the low end, thick at the high one
+  const [first, second] = wedge.getAttribute('points')!.split(' ')
+  expect(Number(first!.split(',')[1])).toBeGreaterThan(
+    Number(second!.split(',')[1]),
+  )
+  expect(wedge.getAttribute('fill')).toBeTruthy()
+})
+
 test('a strip stacks over its label, and the single-box labels keep their column', () => {
   const { getByText, container } = renderSvg(
     <SvgColorLegend

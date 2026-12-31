@@ -7,8 +7,12 @@ import { LegendSwatchGlyph } from './LegendSwatchGlyph.tsx'
 import { usePalette } from './PaletteContext.tsx'
 import {
   HIDDEN_LEGEND_ROW_OPACITY,
+  LEGEND_WEDGE_WIDTH,
+  legendLabelsWidth,
   legendSwatchColumns,
   legendSwatches,
+  legendWedgeHeight,
+  legendWedgePoints,
 } from './legendSpec.ts'
 import { measureLegendText } from './measureLegendText.ts'
 import { alpha } from './palette.ts'
@@ -32,7 +36,36 @@ const HEADING_WIDTH_RATIO = 1.08
 const GRADIENT_BAR_WIDTH = 100
 const GRADIENT_BAR_HEIGHT = 10
 // the bar plus the row of domain labels under it
-const GRADIENT_ROW_HEIGHT = GRADIENT_BAR_HEIGHT + 4 + LEGEND_ROW_HEIGHT
+// The gap between a ramp's bar and the labels under it.
+const GRADIENT_LABEL_GAP = 4
+
+// A ramp row's labels take their own width, so a narrow wedge under a wide
+// pair of numbers still prints them apart.
+function labelsWidth(
+  entry: ColorLegendEntry,
+  fontSize: number,
+  fontFamily: string | undefined,
+) {
+  const { minLabel = '', maxLabel = '' } = entry.gradient ?? {}
+  return legendLabelsWidth(
+    barWidth(entry),
+    measureLegendText(minLabel, fontSize, fontFamily),
+    measureLegendText(maxLabel, fontSize, fontFamily),
+  )
+}
+
+// A width ramp's wedge: narrower than the color band, and as tall as its thick
+// end where that runs past the band's height.
+function barWidth(entry: ColorLegendEntry) {
+  return entry.gradient?.wedge ? LEGEND_WEDGE_WIDTH : GRADIENT_BAR_WIDTH
+}
+
+function barHeight(entry: ColorLegendEntry) {
+  const wedge = entry.gradient?.wedge
+  return wedge
+    ? Math.max(GRADIENT_BAR_HEIGHT, legendWedgeHeight(wedge))
+    : GRADIENT_BAR_HEIGHT
+}
 
 // The key's paper and inks, translucent over whatever the display drew
 function useLegendInks() {
@@ -59,7 +92,10 @@ function stacks(entry: ColorLegendEntry, columns: number) {
 // A ramp row is the bar and its labels, captioned when the entry has a label.
 function rowHeight(entry: ColorLegendEntry, columns: number) {
   return entry.gradient
-    ? GRADIENT_ROW_HEIGHT + (entry.label ? LEGEND_ROW_HEIGHT : 0)
+    ? barHeight(entry) +
+        GRADIENT_LABEL_GAP +
+        LEGEND_ROW_HEIGHT +
+        (entry.label ? LEGEND_ROW_HEIGHT : 0)
     : stacks(entry, columns)
       ? 2 * LEGEND_ROW_HEIGHT
       : LEGEND_ROW_HEIGHT
@@ -110,11 +146,16 @@ function GradientRow({
   width: number
   gradientId: string
 }) {
-  const { stops, minLabel, maxLabel } = entry.gradient!
+  const { stops, minLabel, maxLabel, wedge } = entry.gradient!
   const inks = useLegendInks()
+  const fontFamily = useExportFontFamily()
   const barTop = (entry.label ? LEGEND_ROW_HEIGHT : 0) + 2
-  const height = GRADIENT_ROW_HEIGHT + (entry.label ? LEGEND_ROW_HEIGHT : 0)
-  const labelY = barTop + GRADIENT_BAR_HEIGHT + 2 + FONT_SIZE
+  const bar = barHeight(entry)
+  // one source for the row's height, so what this draws and what the key
+  // budgets for it cannot drift
+  const height = rowHeight(entry, 1)
+  const labelY = barTop + bar + 2 + FONT_SIZE
+  const labels = labelsWidth(entry, FONT_SIZE, fontFamily)
   return (
     <>
       <rect x={0} y={0} width={width} height={height} fill={inks.paper} />
@@ -123,31 +164,48 @@ function GradientRow({
           {entry.label}
         </text>
       ) : null}
-      <defs>
-        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-          {stops.map(stop => (
-            <stop
-              key={stop.offset}
-              offset={stop.offset}
-              stopColor={stop.color}
-              stopOpacity={stop.opacity ?? 1}
-            />
-          ))}
-        </linearGradient>
-      </defs>
-      <rect
-        x={SWATCH_LEFT}
-        y={barTop}
-        width={GRADIENT_BAR_WIDTH}
-        height={GRADIENT_BAR_HEIGHT}
-        fill={`url(#${gradientId})`}
-        rx={2}
-      />
+      {wedge ? (
+        // centred in the slot the row reserved, which is the color bar's
+        // height wherever the wedge is thinner than one
+        <g
+          transform={`translate(${SWATCH_LEFT} ${
+            barTop + (bar - legendWedgeHeight(wedge)) / 2
+          })`}
+        >
+          <polygon
+            points={legendWedgePoints(wedge, barWidth(entry))}
+            fill={wedge.color ?? inks.text}
+          />
+        </g>
+      ) : (
+        <>
+          <defs>
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+              {stops.map(stop => (
+                <stop
+                  key={stop.offset}
+                  offset={stop.offset}
+                  stopColor={stop.color}
+                  stopOpacity={stop.opacity ?? 1}
+                />
+              ))}
+            </linearGradient>
+          </defs>
+          <rect
+            x={SWATCH_LEFT}
+            y={barTop}
+            width={barWidth(entry)}
+            height={bar}
+            fill={`url(#${gradientId})`}
+            rx={2}
+          />
+        </>
+      )}
       <text x={SWATCH_LEFT} y={labelY} fontSize={FONT_SIZE} fill={inks.text}>
         {minLabel}
       </text>
       <text
-        x={SWATCH_LEFT + GRADIENT_BAR_WIDTH}
+        x={SWATCH_LEFT + labels}
         y={labelY}
         fontSize={FONT_SIZE}
         fill={inks.text}
@@ -182,7 +240,7 @@ function legendBox(
       entry.gradient
         ? SWATCH_LEFT +
             Math.max(
-              GRADIENT_BAR_WIDTH,
+              labelsWidth(entry, FONT_SIZE, fontFamily),
               measureLegendText(entry.label, FONT_SIZE, fontFamily),
             )
         : entry.role === 'heading'

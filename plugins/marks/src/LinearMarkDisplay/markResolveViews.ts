@@ -42,6 +42,7 @@ import {
   buildMarkLegend,
   colorSection,
   constantKeyScales,
+  sizeKeyScales,
   keySettingOf,
   markColorScales,
   paintScaleOf,
@@ -992,6 +993,11 @@ export function markKeyViews(self: MarkDomainHost) {
                   domain: self.arrangedRows.map(row => row.name),
                 })
               : undefined,
+        ),
+        ...sizeKeyScales(
+          self.configuration.marks,
+          self.sizeScales,
+          i => !!self.markView.visible[i],
         ),
         ...constantKeyScales(
           self.configuration.marks,

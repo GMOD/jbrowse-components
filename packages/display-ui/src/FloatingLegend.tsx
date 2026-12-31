@@ -7,7 +7,10 @@ import { use, useLayoutEffect, useState } from 'react'
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
   HIDDEN_LEGEND_ROW_OPACITY,
+  LEGEND_WEDGE_WIDTH,
   legendGradientCss,
+  legendWedgeHeight,
+  legendWedgePoints,
   legendSwatchColumns,
   legendSwatches,
   nonEmptyLegendSections,
@@ -216,10 +219,16 @@ const useStyles = makeStyles()(theme => ({
     // gradient's end and the edge renders a dark sliver
     backgroundClip: 'padding-box',
   },
+  wedgeBar: {
+    display: 'block',
+  },
   gradientLabels: {
     display: 'flex',
     justifyContent: 'space-between',
     width: GRADIENT_BAR_WIDTH,
+  },
+  wedgeLabels: {
+    width: LEGEND_WEDGE_WIDTH,
   },
   // was `<Link component="button" underline="hover">`, which is the same
   // element with Material's typography on it — see `closeButton` above for why
@@ -265,19 +274,38 @@ const GradientRow = observer(function GradientRow({
   return (
     <div className={cx(classes.gradientRow, className)} data-legend-count={1}>
       {label ? <div className={classes.label}>{label}</div> : null}
+      {gradient.wedge ? (
+        <svg
+          className={classes.wedgeBar}
+          width={LEGEND_WEDGE_WIDTH}
+          height={legendWedgeHeight(gradient.wedge)}
+          aria-hidden="true"
+        >
+          <polygon
+            points={legendWedgePoints(gradient.wedge)}
+            fill={gradient.wedge.color ?? 'currentColor'}
+          />
+        </svg>
+      ) : (
+        <div
+          className={classes.gradientBar}
+          // backgroundImage (longhand), not the `background` shorthand: the
+          // shorthand resets background-clip back to border-box, undoing the
+          // padding-box clip
+          style={{
+            backgroundImage: legendGradientCss(
+              gradient,
+              theme.palette.background.paper,
+            ),
+          }}
+        />
+      )}
       <div
-        className={classes.gradientBar}
-        // backgroundImage (longhand), not the `background` shorthand: the
-        // shorthand resets background-clip back to border-box, undoing the
-        // padding-box clip
-        style={{
-          backgroundImage: legendGradientCss(
-            gradient,
-            theme.palette.background.paper,
-          ),
-        }}
-      />
-      <div className={classes.gradientLabels}>
+        className={cx(
+          classes.gradientLabels,
+          gradient.wedge ? classes.wedgeLabels : undefined,
+        )}
+      >
         <span>{gradient.minLabel}</span>
         <span>{gradient.maxLabel}</span>
       </div>

@@ -18,6 +18,15 @@ export interface LegendGradient {
   stops: RampStop[]
   minLabel: string
   maxLabel: string
+  /**
+   * The bar is a wedge rather than a band of colors: the key of a
+   * `strokeWidth` channel, where what the ramp varies is width. It thickens
+   * from `minPx` to `maxPx` across the bar, so the reader matches a stroke on
+   * screen to a place along it. `color` left out draws in the key's own ink,
+   * which is what a width ramp wants: the widths are the message, and a link
+   * whose color is its own scale has no one color to borrow.
+   */
+  wedge?: LegendWedge
 }
 
 export interface ColorLegendEntry {
@@ -60,6 +69,73 @@ export interface LegendItem {
   // the other sections' rows and the section titles, on a label collision the
   // reader has no way to undo.
   hidden?: boolean
+}
+
+export interface LegendWedge {
+  minPx: number
+  maxPx: number
+  color?: string
+}
+
+/**
+ * How wide a width ramp's wedge draws, narrower than the color bar beside it:
+ * a wedge is read by its ends, where a color band is read along its length, so
+ * it needs only the room its two labels take. The labels keep their own width
+ * ({@link legendLabelsWidth}), since a wide pair of numbers must not print over
+ * each other to keep the glyph narrow.
+ */
+export const LEGEND_WEDGE_WIDTH = 60
+
+/** The least gap between a ramp's two domain labels. */
+const LEGEND_LABEL_GAP = 6
+
+/**
+ * How wide a ramp's row of labels stands: its bar's width, or the two numbers
+ * and a gap where they are wider. The caller measures, so one rule serves the
+ * export's text metrics and the screen's.
+ */
+export function legendLabelsWidth(
+  barWidth: number,
+  minWidth: number,
+  maxWidth: number,
+) {
+  return Math.max(barWidth, minWidth + LEGEND_LABEL_GAP + maxWidth)
+}
+
+/**
+ * The wedge's outline: thin at the domain's low end, thick at its high one,
+ * centered so both edges taper. The one place its shape is decided, so the
+ * floating key and the SVG export draw the same one.
+ */
+export function legendWedgePoints(
+  { minPx, maxPx }: LegendWedge,
+  width = LEGEND_WEDGE_WIDTH,
+) {
+  const height = legendWedgeHeight({ minPx, maxPx })
+  const mid = height / 2
+  const lo = hairline(minPx) / 2
+  const hi = hairline(maxPx) / 2
+  return [
+    `0,${mid - lo}`,
+    `${width},${mid - hi}`,
+    `${width},${mid + hi}`,
+    `0,${mid + lo}`,
+  ].join(' ')
+}
+
+/**
+ * One end's px, at least a hairline. A non-finite end reads as a hairline
+ * rather than spreading `NaN` into the row heights a key's height budget is
+ * summed from, where every comparison against `NaN` is false and the budget
+ * stops holding at all.
+ */
+function hairline(px: number) {
+  return Number.isFinite(px) ? Math.max(1, px) : 1
+}
+
+/** The px a wedge needs: its thick end, and never less than a hairline. */
+export function legendWedgeHeight({ minPx, maxPx }: LegendWedge) {
+  return Math.max(hairline(minPx), hairline(maxPx))
 }
 
 // The boxes a row draws: its explicit list, else its single color, else nothing
@@ -109,7 +185,12 @@ export function legendGradientCss({ stops }: LegendGradient, under: string) {
         : `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, ${under})`
     return `${flat} ${offset * 100}%`
   })
-  return `linear-gradient(to right, ${list.join(', ')})`
+  // A gradient of no stops is not CSS: the declaration is dropped and the box
+  // paints whatever is behind it, which reads as a bar the renderer forgot.
+  // `none` is the same blank, said on purpose.
+  return list.length > 0
+    ? `linear-gradient(to right, ${list.join(', ')})`
+    : 'none'
 }
 
 // One color vocabulary. A display that colors by several at once (genotype

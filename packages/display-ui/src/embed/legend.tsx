@@ -1,9 +1,12 @@
 import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
 import {
   HIDDEN_LEGEND_ROW_OPACITY,
+  LEGEND_WEDGE_WIDTH,
   legendEntries,
   legendGradientCss,
   legendSwatches,
+  legendWedgeHeight,
+  legendWedgePoints,
   nonEmptyLegendSections,
 } from '@jbrowse/core/ui/legendSpec'
 import { observer } from 'mobx-react'
@@ -23,13 +26,27 @@ const Row = observer(function Row({ entry }: { entry: ColorLegendEntry }) {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
       {label}
       <span>{gradient.minLabel}</span>
-      <span
-        style={{
-          width: 80,
-          height: SWATCH,
-          backgroundImage: legendGradientCss(gradient, 'Canvas'),
-        }}
-      />
+      {gradient.wedge ? (
+        // a width ramp varies width, not color: there is no gradient to paint
+        <svg
+          width={LEGEND_WEDGE_WIDTH}
+          height={legendWedgeHeight(gradient.wedge)}
+          aria-hidden="true"
+        >
+          <polygon
+            points={legendWedgePoints(gradient.wedge)}
+            fill={gradient.wedge.color ?? 'currentColor'}
+          />
+        </svg>
+      ) : (
+        <span
+          style={{
+            width: 80,
+            height: SWATCH,
+            backgroundImage: legendGradientCss(gradient, 'Canvas'),
+          }}
+        />
+      )}
       <span>{gradient.maxLabel}</span>
     </span>
   ) : (

@@ -22,6 +22,37 @@ describe('FloatingLegend', () => {
     expect(container.firstChild).toBeNull()
   })
 
+  // A `strokeWidth` channel keys as a ramp whose bar is a wedge: it varies
+  // width, not color, so there is no gradient to paint and no color to borrow
+  // from a mark whose own color is a scale.
+  it('draws a width ramp as a wedge in the key ink, labelled at both ends', () => {
+    const { getByText, container } = render(
+      <FloatingLegend
+        sections={[
+          {
+            id: 'score',
+            items: [
+              {
+                label: 'score',
+                gradient: {
+                  stops: [],
+                  minLabel: '5',
+                  maxLabel: '1339',
+                  wedge: { minPx: 1, maxPx: 8 },
+                },
+              },
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(getByText('5')).toBeTruthy()
+    expect(getByText('1339')).toBeTruthy()
+    const wedge = container.querySelector('polygon')!
+    expect(wedge.getAttribute('fill')).toBe('currentColor')
+    expect(wedge.getAttribute('points')).toBe('0,3.5 60,0 60,8 0,4.5')
+  })
+
   it('shows every item and no toggle when at or under the limit', () => {
     const { queryByText, getByText } = render(
       <FloatingLegend sections={one(items(12))} maxItems={12} />,

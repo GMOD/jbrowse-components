@@ -12,6 +12,7 @@ import type {
   LegendSection,
   LegendSpec,
   LegendSwatch,
+  LegendWedge,
 } from './legendSpec.ts'
 
 /**
@@ -106,6 +107,11 @@ export interface RampScale {
    * its end's number.
    */
   names?: readonly string[]
+  /**
+   * Draw the bar as a wedge of stroke widths, not a band of colors: a
+   * `strokeWidth` channel's key — see {@link LegendGradient.wedge}.
+   */
+  wedge?: LegendWedge
 }
 
 /**
@@ -145,7 +151,11 @@ export function rampLabels({
 function rampItem(scale: RampScale, lone: boolean): LegendItem {
   return {
     label: lone ? (scale.title ?? '') : '',
-    gradient: { stops: scale.stops, ...rampLabels(scale) },
+    gradient: {
+      stops: scale.stops,
+      ...rampLabels(scale),
+      ...(scale.wedge ? { wedge: scale.wedge } : {}),
+    },
   }
 }
 

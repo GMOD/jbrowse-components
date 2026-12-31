@@ -44,7 +44,7 @@ import type {
   ShapeScaleTable,
   ScaleTable,
 } from '@jbrowse/core/util/markEncoding'
-import type { MarkColorScale } from '@jbrowse/render-core/marks'
+import type { LinkSizeScale, MarkColorScale } from '@jbrowse/render-core/marks'
 
 const RAMP_STOPS = 8
 
@@ -64,6 +64,46 @@ export function constantColorOf(
     : typeof encoding === 'string' && !isJexl(encoding)
       ? encoding
       : undefined
+}
+
+/**
+ * The key a scaled `strokeWidth` draws: a ramp, as its color siblings are, so
+ * one wedge thickens across the scale's own domain with the domain's ends
+ * under it. Widths are continuous, so sampling them into rows would print
+ * values the field never holds and grow a row as the domain does.
+ */
+export function sizeKeyScales(
+  marks: readonly MarkConfig[],
+  sizeScales: readonly (LinkSizeScale | undefined)[],
+  showsMark: (markIndex: number) => boolean,
+): ColorScale[] {
+  return sizeScales.flatMap((size, i) => {
+    const encoding = marks[i]?.encoding.strokeWidth
+    const field =
+      encoding && typeof encoding === 'object' ? encoding.field : undefined
+    if (!size || !field || !showsMark(i)) {
+      return []
+    }
+    const [minPx, maxPx] = size.range
+    // `range` is a `stringArray` slot and its rule is a warning, so a typo
+    // (`['1', 'eight']`) reaches here as NaN and renders. A scale with no
+    // readable ends keys nothing.
+    if (!Number.isFinite(minPx) || !Number.isFinite(maxPx)) {
+      return []
+    }
+    return [
+      {
+        kind: 'ramp' as const,
+        id: `strokeWidth-${i}`,
+        title: field,
+        domain: size.domain,
+        // No stops: the ramp varies width, not color, and the wedge is what
+        // draws, in the key's own ink.
+        stops: [],
+        wedge: { minPx, maxPx },
+      },
+    ]
+  })
 }
 
 /**
