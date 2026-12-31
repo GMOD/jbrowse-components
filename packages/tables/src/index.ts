@@ -846,6 +846,10 @@ export function createTablesEngine() {
           ...tables,
           missingContigs: await missingContigs(pluginManager, {
             adapterConfig: args.adapterConfig,
+            sequenceAdapter:
+              anchorName === undefined
+                ? undefined
+                : lanes.get(anchorName)?.sequenceAdapter,
             assemblyName: tables.lanes.assembly[0],
             regions: args.anchor.regions,
           }),

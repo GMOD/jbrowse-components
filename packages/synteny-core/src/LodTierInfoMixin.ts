@@ -89,16 +89,21 @@ export function LodTierInfoMixin() {
 /**
  * `lanes` is the selection a lane-declaring source reads its header for, read
  * in `run` with the adapter config, so the tier info is the chosen lanes'.
+ * `assemblyName` is the genome the display's records are fetched on: the call
+ * carries its reference, so a source that reads one is the instance that
+ * answers the fetches.
  */
 export function installLodTierInfoFetch(
   self: LodTierInfoHost,
   {
     alsoWhen = () => false,
     lanes,
+    assemblyName,
     readsLanesAgainstAnchor,
   }: {
     alsoWhen?: () => boolean
     lanes?: () => string[] | undefined
+    assemblyName?: () => string | undefined
     readsLanesAgainstAnchor?: true
   } = {},
 ) {
@@ -111,6 +116,7 @@ export function installLodTierInfoFetch(
       ctx.callRpc('CoreGetInfo', {
         adapterConfig,
         ...(lanes === undefined ? {} : { haplotypes: lanes() }),
+        ...(assemblyName === undefined ? {} : { assemblyName: assemblyName() }),
         ...(readsLanesAgainstAnchor ? { readsLanesAgainstAnchor } : {}),
       }),
     commit: read => {

@@ -624,6 +624,7 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
   installLodTierInfoFetch(self, {
     alsoWhen: () => true,
     lanes: () => self.fetchLaneSelection,
+    assemblyName: () => self.anchorAssemblyName,
     readsLanesAgainstAnchor: true,
   })
   installGlobalFetchAutorun(self, {

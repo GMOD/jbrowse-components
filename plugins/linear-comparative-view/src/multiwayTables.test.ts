@@ -16,6 +16,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { registerComparativeAdapters } from '@jbrowse/plugin-comparative-adapters/tables'
 
+import CoreGetInfo from '../../../packages/core/src/rpc/methods/CoreGetInfo.ts'
 import * as getFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
 import { getMate } from './syntenyMate.ts'
 import { multiwayTables } from './tables.ts'
@@ -527,7 +528,13 @@ function pafOf(...lines: string[]) {
 test('an adapter that reads the reference has it from the tables as from the display, and answers both the same records', async () => {
   const sequence = { type: 'AnchorSequenceAdapter' }
   // skips 6 kb, which it leaves out where it can see that they are N
+  let built = 0
   class CutAtNAdapter extends BaseFeatureDataAdapter {
+    constructor(...args: ConstructorParameters<typeof BaseFeatureDataAdapter>) {
+      super(...args)
+      built++
+    }
+
     async getRefNames() {
       return ['chr1']
     }
@@ -589,6 +596,7 @@ test('an adapter that reads the reference has it from the tables as from the dis
   const fetches = jest.spyOn(getFeatures, 'executeMultiWayFeatures')
   const spansOf = async (capabilities: string[]) => {
     clearAdapterCache()
+    built = 0
     fetches.mockClear()
     const pluginManager = pluginManagerOf(capabilities)
     const { alignments } = await multiwayTables(pluginManager, {
@@ -627,7 +635,17 @@ test('an adapter that reads the reference has it from the tables as from the dis
         },
       },
     } as unknown as typeof pluginManager.rootModel
+    const builtByTables = built
     clearAdapterCache()
+    built = 0
+    const header = new CoreGetInfo(pluginManager)
+    await header.execute(
+      (await header.serializeArguments({
+        sessionId: 'display',
+        adapterConfig,
+        assemblyName: 'anchor',
+      })) as unknown as Parameters<typeof header.execute>[0],
+    )
     const method = new getFeatures.default(pluginManager)
     const { features } = await method.deserializeReturn(
       await method.execute(
@@ -639,6 +657,8 @@ test('an adapter that reads the reference has it from the tables as from the dis
       ),
     )
     const drawn = features.map(f => [f.get('start'), f.get('end')])
+    // the header and the records from one instance, whichever asks
+    expect([builtByTables, built]).toEqual([1, 1])
     return { exported, drawn }
   }
   try {

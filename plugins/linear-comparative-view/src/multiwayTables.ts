@@ -1048,6 +1048,7 @@ export async function multiwayTables(
     pluginManager,
     SESSION,
     adapterConfig,
+    laneAssemblyOf(anchor)?.sequenceAdapter,
   )
   const headerOpts: ComparativeOptions = { readsLanesAgainstAnchor: true }
   const header: unknown =

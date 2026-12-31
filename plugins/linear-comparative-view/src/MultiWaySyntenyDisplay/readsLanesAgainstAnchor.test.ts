@@ -33,6 +33,14 @@ test('the header read says the display reads lanes against the anchor when the h
   ).toBe(true)
 })
 
+test('the header read names the genome the records are fetched on, whose reference the call then carries', async () => {
+  const calls = recordedCalls()
+  await until(() => calls.some(c => c.name === 'CoreGetInfo'))
+  expect(calls.find(c => c.name === 'CoreGetInfo')!.args.assemblyName).toBe(
+    'volvox',
+  )
+})
+
 test('every anchor fetch says the display reads lanes against the anchor when the header asks', async () => {
   const calls = recordedCalls()
   const anchorFetches = () =>
