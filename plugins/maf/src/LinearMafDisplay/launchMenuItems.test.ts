@@ -165,7 +165,9 @@ function subsequenceEntryOver(
   regions: { refName: string; start: number; end: number }[],
   assemblyNames: string[],
 ) {
-  const { display, view } = createMafTestEnvironment().createDisplay({
+  const { display, view } = createMafTestEnvironment({
+    extraAssemblyNames: ['other'],
+  }).createDisplay({
     regions: regions.map((r, i) => ({ ...r, assemblyName: assemblyNames[i]! })),
   })
   display.setSamples({

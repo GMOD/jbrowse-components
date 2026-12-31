@@ -24,6 +24,7 @@ export function createMafTestEnvironment({
   viewRegionEnd = assemblyEnd,
   displayConfig,
   assemblyAliases,
+  extraAssemblyNames,
 }: {
   // Adapter-level `summaryAdapter` snapshot; the zoom-out summary path is off
   // when it is null.
@@ -39,6 +40,7 @@ export function createMafTestEnvironment({
   // Display config slots, for the ones with no setter (`rows`).
   displayConfig?: Record<string, unknown>
   assemblyAliases?: Record<string, string>
+  extraAssemblyNames?: string[]
 } = {}) {
   const env = createDisplayTestEnvironment<LinearMafDisplayModel>({
     plugins: [new LinearGenomeViewPlugin()],
@@ -60,6 +62,7 @@ export function createMafTestEnvironment({
     viewRegionEnd,
     displayConfig,
     assemblyAliases,
+    extraAssemblyNames,
   })
 
   return {
