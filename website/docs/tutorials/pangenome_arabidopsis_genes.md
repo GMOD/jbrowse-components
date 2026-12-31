@@ -124,12 +124,14 @@ gzip *.bed
 
 ## Load the gene tracks and the pan-gene table
 
-Add each genome as an assembly, named as in the command above. A lane draws no
-sequence, so the names and lengths of its chromosomes are enough. The GFF3s call
-Col-0's chromosomes `6909_Chr1` to `6909_Chr5`, which an alias file matches to
-`Chr1` to `Chr5`. If you are loading your own data, give `jbrowse add-assembly`
-each genome's FASTA, and leave out the alias file where its names match the
-GFF3's:
+Add each genome as an assembly, named as in the command above:
+
+- A lane draws no sequence, so the names and lengths of its chromosomes are
+  enough.
+- The GFF3s call Col-0's chromosomes `6909_Chr1` to `6909_Chr5`, which an alias
+  file matches to `Chr1` to `Chr5`.
+- If you are loading your own data, give `jbrowse add-assembly` each genome's
+  FASTA. It needs no alias file where its names match the GFF3's.
 
 ```bash
 for name in Col-0.6909 Sq-1 Nyl-7 Tnz-1; do
