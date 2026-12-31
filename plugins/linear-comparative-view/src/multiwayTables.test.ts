@@ -483,10 +483,13 @@ test('a header that reads lanes against the anchor only when asked exports each 
 })
 
 test('a graph source’s indel rows say what a walk does, in the color painted, where an alignment’s say deletion and insertion', async () => {
-  const kinds = async (graph: boolean) => {
+  const kinds = async (graph: boolean, ...more: string[]) => {
     const pluginManager = engine(graph ? ['lanePairsOnAnchor'] : [])
     const { ribbons } = await multiwayTables(pluginManager, {
-      ...twoGenomes({ ribbons: { indels: { encoding: { opacity: 1 } } } }),
+      ...twoGenomes({
+        rows: { field: 'assembly' },
+        ribbons: { indels: { encoding: { opacity: 1 } } },
+      }),
       adapterConfig: {
         type: 'PAFAdapter',
         assemblyNames: ['mate', 'anchor'],
@@ -494,6 +497,7 @@ test('a graph source’s indel rows say what a walk does, in the color painted, 
           uri: pathToFileURL(
             pafOf(
               'm1\t20000\t0\t18000\t+\tchr1\t1000000\t0\t17000\t15000\t20000\t60\tcg:Z:5000M2000D5000M3000I5000M',
+              ...more,
             ),
           ).href,
           locationType: 'UriLocation',
@@ -512,11 +516,16 @@ test('a graph source’s indel rows say what a walk does, in the color painted, 
   // #a020f0 and #ffff00 at the ribbons' 0.3 over white, drawn opaque
   expect(graph.get('skips')).toEqual(['#e2bcfa', 1])
   expect(graph.get('adds')).toEqual(['#ffffb2', 1])
-  expect([...(await kinds(false)).keys()].sort()).toEqual([
-    'deletion',
-    'insertion',
+  const alignment = ['deletion', 'insertion', 'match']
+  expect([...(await kinds(false)).keys()].sort()).toEqual(alignment)
+  // what another contig pairs is no skip of the genome's, and still a deletion
+  const other =
+    'm2\t9000\t0\t9000\t+\tchr1\t1000000\t1000\t10000\t9000\t9000\t60\tcg:Z:9000M'
+  expect([...(await kinds(true, other)).keys()].sort()).toEqual([
+    'adds',
     'match',
   ])
+  expect([...(await kinds(false, other)).keys()].sort()).toEqual(alignment)
 })
 
 test('an indel long enough to cut a record at has its rows, as the picture has its shapes', async () => {

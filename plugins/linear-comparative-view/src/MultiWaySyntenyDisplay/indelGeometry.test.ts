@@ -119,6 +119,7 @@ function draw(
     displayed = [region],
     opacity,
     filter,
+    graphNodes,
   }: {
     openings?: LaneOpening[]
     gaps?: AssemblyGap[]
@@ -136,6 +137,7 @@ function draw(
     displayed?: (Interval & { refName?: string })[]
     opacity?: SyntenyOpacitySnapshot
     filter?: FieldPredicate[]
+    graphNodes?: boolean
     /** peach's own records against cacao, the lane pair's */
     links?: Feature[]
   } = {},
@@ -216,6 +218,7 @@ function draw(
     indels,
     assemblyGaps: gaps,
     gapsBeside,
+    ...(graphNodes ? { graphNodes } : {}),
     width: WIDTH,
   })
   const shapes = (key: string) => {
@@ -690,6 +693,48 @@ describe('a lane with no base on screen', () => {
         inside,
       ).geometry.indels,
     ).toEqual([])
+  })
+})
+
+describe('a stretch one record of a genome skips and another pairs', () => {
+  const skips = record('5000M11000D3000I5000M')
+  const on = (cg: string, at: number, onRef = 'chr1') =>
+    record(cg, { id: 'r2', at, onRef, mateRef: 'Pp2' })
+  const shapes = (other: Feature, more: Parameters<typeof draw>[1] = {}) =>
+    draw([skips, other], { graphNodes: true, ...more }).painted.filter(
+      ({ anchor }) => anchor[0] === 5000 || anchor[0] === 16_000,
+    )
+  const both = [
+    { op: 'D', anchor: [5000, 16_000], mate: [5000, 5000] },
+    { op: 'I', anchor: [16_000, 16_000], mate: [5000, 8000] },
+  ]
+
+  test('is no skip of the genome’s, whole or in part, nor are the bases in its place an addition', () => {
+    expect(shapes(on('20000M', 0))).toEqual([])
+    expect(shapes(on('1M', 15_999))).toEqual([])
+    expect(shapes(on('1M', 5000))).toEqual([])
+  })
+
+  test('is one where the other record ends beside it, skips it too, or lies on another chromosome', () => {
+    expect(shapes(on('4000M', 1000))).toEqual(both)
+    expect(shapes(on('4000M', 16_000))).toEqual(both)
+    expect(shapes(on('2000M9000D500I2000D2000M', 3000)).length).toBeGreaterThan(
+      0,
+    )
+    expect(shapes(on('20000M', 0, 'chr2'))).toEqual(both)
+  })
+
+  test('is one in an alignment’s own words', () => {
+    expect(shapes(on('20000M', 0), { graphNodes: false })).toEqual(both)
+  })
+
+  test('leaves an insertion that skips nothing', () => {
+    const { painted } = draw([record('9000M3000I9000M'), on('18000M', 0)], {
+      graphNodes: true,
+    })
+    expect(painted).toEqual([
+      { op: 'I', anchor: [9000, 9000], mate: [9000, 12_000] },
+    ])
   })
 })
 

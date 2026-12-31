@@ -1350,6 +1350,7 @@ export async function multiwayTables(
     indels,
     assemblyGaps: fetched.assemblyGaps,
     gapsBeside: fetched.gapsBeside,
+    graphNodes: keyOptions.graphNodes,
     width,
   })
 

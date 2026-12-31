@@ -42,7 +42,7 @@ import {
 import { statedBlock } from '../statedBlock.ts'
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { NO_GAPS_BESIDE, lanePairKey } from './alignmentOps.ts'
-import { isCopyLane, laneGenome } from './copyLane.ts'
+import { isCopyLane, laneGenome, laneOf } from './copyLane.ts'
 import {
   annotatedSpans,
   geneGlyphGeometry,
@@ -697,6 +697,41 @@ interface IndelPainter {
   /** whether a stretch of `lane1` or `lane2` meets a gap in its assembly */
   meetsGap1: ReturnType<ReturnType<typeof assemblyGapTest>>
   meetsGap2: ReturnType<ReturnType<typeof assemblyGapTest>>
+  /** whether the lane pairs any of the anchor a record of it skips */
+  pairsElsewhere: (record: Feature, start: number, end: number) => boolean
+}
+
+const NOWHERE = () => false
+
+/**
+ * Whether one of `records` other than the one given pairs a base of the anchor
+ * between `start` and `end`
+ */
+function pairedByAnother(records: readonly Feature[], ops?: AlignmentOpsById) {
+  const pairs = (record: Feature, start: number, end: number) => {
+    const alignment = ops?.get(record.id())
+    let bp: number = record.get('start')
+    for (const packed of alignment ?? []) {
+      const op = packed & 0xf
+      if (OWN_OPS.has(op)) {
+        const from = bp
+        bp += packed >>> 4
+        if (from < end && bp > start && MATE_OPS.has(op)) {
+          return true
+        }
+      }
+    }
+    return alignment === undefined
+  }
+  return (record: Feature, start: number, end: number) =>
+    records.some(
+      other =>
+        other !== record &&
+        other.get('refName') === record.get('refName') &&
+        other.get('start') < end &&
+        other.get('end') > start &&
+        pairs(other, start, end),
+    )
 }
 
 /**
@@ -831,8 +866,8 @@ function sumsOf({ ops }: IndelChange, dir2: number) {
  * The indels of `record` that share a point, with no matched base between
  * them: packed `ops` in the record's order, from `own` on its lane and `mate`
  * on the other. They are one change, so where either lane's stretch of it
- * meets a gap in that lane's assembly none is painted, and else each a pixel
- * wide is.
+ * meets a gap in that lane's assembly none is painted, nor where the lane has
+ * the anchor's stretch elsewhere, and else each a pixel wide is.
  */
 function addIndelChange(
   painter: IndelPainter,
@@ -842,7 +877,7 @@ function addIndelChange(
   betweenRuns = false,
 ) {
   const { own, mate } = change
-  const { lane1, lane2, meetsGap1, meetsGap2 } = painter
+  const { lane1, lane2, meetsGap1, meetsGap2, pairsElsewhere } = painter
   const dir2 = record.get('strand') === -1 ? -1 : 1
   const ops = betweenRuns ? sumsOf(change, dir2) : change.ops
   const indels: { op: IndelOp; own: Span; mate: Span }[] = []
@@ -868,7 +903,8 @@ function addIndelChange(
   if (
     indels.length > 0 &&
     !meetsGap1(record.get('refName'), own, bp1) &&
-    !meetsGap2(getMate(record)!.refName, mate, bp2)
+    !meetsGap2(getMate(record)!.refName, mate, bp2) &&
+    !(bp1 > own && pairsElsewhere(record, own, bp1))
   ) {
     for (const indel of indels) {
       addIndel(painter, indel.op, record, indel.own, indel.mate, ink)
@@ -1088,6 +1124,7 @@ export function buildRibbonGeometry({
   indels = 'matches',
   assemblyGaps = [],
   gapsBeside = NO_GAPS_BESIDE,
+  graphNodes = false,
   width = Number.POSITIVE_INFINITY,
 }: {
   stack: LaneStack
@@ -1116,6 +1153,11 @@ export function buildRibbonGeometry({
   assemblyGaps?: readonly AssemblyGap[]
   /** what the alignments of `anchorRecords` have either side of their runs */
   gapsBeside?: GapsBesideById
+  /**
+   * the records join walks of a graph, whose key says what a genome skips and
+   * not what an alignment deletes
+   */
+  graphNodes?: boolean
   /** px of the canvas, from the stack's origin */
   width?: number
 }): RibbonGeometry {
@@ -1129,6 +1171,18 @@ export function buildRibbonGeometry({
     paintsIndels ? new Set([...anchorRecords, ...laneRecords(lanes)]) : [],
     r => getMate(r)?.assemblyName,
   )
+  // all that a lane stands for: a genome on every contig, a contig wherever the
+  // window finds it, and of a piece what it places
+  const recordsReadFor = (lane: Lane) => {
+    const { assemblyName, refName, piece } = laneOf(lane.assemblyName)
+    return piece === undefined
+      ? (recordsOf.get(assemblyName) ?? []).filter(
+          r =>
+            refName === undefined ||
+            lane.canon(getMate(r)!.refName) === lane.canon(refName),
+        )
+      : [...laneRecords([lane])]
+  }
   const gapTestOf = assemblyGapTest(assemblyGaps)
   const alignmentOf = (held: AlignmentOpsById | undefined, record: Feature) =>
     indels === 'off' ? undefined : held?.get(record.id())
@@ -1220,15 +1274,20 @@ export function buildRibbonGeometry({
     const underlay = new RibbonBuilder()
     const underlaid = new Set<Feature>()
     // its own cell under the ribbons, so one crossing an indel stays whole
+    const mateLane = lower.isAnchor ? upper : lower
     const indelPainter = paintsIndels
       ? {
           builder: new RibbonBuilder(),
           painted: paintedIndels,
           lane1: lower.isAnchor ? lower : upper,
-          lane2: lower.isAnchor ? upper : lower,
+          lane2: mateLane,
           lane1Below: lower.isAnchor,
           meetsGap1: gapTestOf(lower.isAnchor ? lower : upper),
-          meetsGap2: gapTestOf(lower.isAnchor ? upper : lower),
+          meetsGap2: gapTestOf(mateLane),
+          pairsElsewhere:
+            graphNodes && (upper.isAnchor || lower.isAnchor)
+              ? pairedByAnother(recordsReadFor(mateLane), anchorOps)
+              : NOWHERE,
         }
       : undefined
     const tiledInks = new Map<Feature, RibbonInk>()

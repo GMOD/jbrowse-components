@@ -321,7 +321,13 @@ describe('the key’s lines', () => {
 const NO_CORNERS = { bp1: [-1], bp2: [-1], bp3: [-1], bp4: [-1] }
 
 describe('over records read a window at a time', () => {
-  function record(cg: string, id = 'r1', at = 0, mateAt = at) {
+  function record(
+    cg: string,
+    id = 'r1',
+    at = 0,
+    mateAt = at,
+    mateRef = 'ctgB',
+  ) {
     const bp = (ops: string) =>
       [...cg.matchAll(/(\d+)([MID])/g)]
         .filter(([, , op]) => ops.includes(op!))
@@ -336,7 +342,7 @@ describe('over records read a window at a time', () => {
       CIGAR: cg,
       mate: {
         assemblyName: 'volvox_random',
-        refName: 'ctgB',
+        refName: mateRef,
         start: mateAt,
         end: mateAt + bp('MI'),
       },
@@ -349,6 +355,8 @@ describe('over records read a window at a time', () => {
     laneField: 'assembly' | 'refName' | 'piece' = 'assembly',
     /** sees the display with its header, before a record lands */
     watch?: (display: MultiWaySyntenyDisplayModel) => void,
+    /** a source declaring that its records join walks through shared nodes */
+    graph = false,
   ) {
     let release = () => {}
     const watched = new Promise<void>(resolve => {
@@ -358,6 +366,7 @@ describe('over records read a window at a time', () => {
       trackAssemblyNames: ['volvox', 'volvox_random'],
       geneTracks: [],
       laneField,
+      ...(graph ? { syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' } } : {}),
       rpc: async (name, args) => {
         if (name === 'CoreGetInfo') {
           return { anchorAssemblyName: 'volvox', lanesReadAgainstAnchor: true }
@@ -475,6 +484,40 @@ describe('over records read a window at a time', () => {
         ]),
       ).toEqual([['D', lane, 20_000, 32_000]])
     }
+  })
+
+  test('a graph’s skip is painted on no lane that has the stretch in another record: a genome’s on any contig, a contig’s on its own', async () => {
+    const skips = record('20000M12000D20000M')
+    const lanesPainted = async (
+      other: Feature,
+      laneField: 'assembly' | 'refName' | 'piece',
+    ) => {
+      const display = await displayOver(
+        [skips, other],
+        { start: 0, end: 60_000 },
+        laneField,
+        undefined,
+        true,
+      )
+      return display.paintedIndels.map(({ op, lane }) => [op, lane])
+    }
+    const onAnother = record('30000M', 'r2', 10_000, 0, 'ctgC')
+    expect(await lanesPainted(onAnother, 'assembly')).toEqual([])
+    expect(await lanesPainted(onAnother, 'refName')).toEqual([
+      ['D', '{volvox_random}ctgB'],
+    ])
+    expect(await lanesPainted(onAnother, 'piece')).toEqual([
+      ['D', '{volvox_random}ctgB[0]'],
+    ])
+    // a second pass 100 kb on is on the contig's lane, and in the one piece
+    const again = record('30000M', 'r2', 10_000, 100_000)
+    expect(await lanesPainted(again, 'refName')).toEqual([])
+    expect(await lanesPainted(again, 'piece')).toEqual([])
+    const far = record('30000M', 'r2', 10_000, 5_000_000)
+    expect(await lanesPainted(far, 'refName')).toEqual([])
+    expect(await lanesPainted(far, 'piece')).toEqual([
+      ['D', '{volvox_random}ctgB[0]'],
+    ])
   })
 
   test('a screen inside a skip whose ends the window holds, or one of them, is painted across a lane with no place', async () => {

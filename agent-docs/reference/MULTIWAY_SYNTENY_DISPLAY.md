@@ -93,6 +93,14 @@ alignment empties one lane.
 - Indels with no matched base between them are one change. Where either lane's
   stretch of a change holds or touches an `AssemblyGap`, whose length is
   unknown, none of it is painted.
+- A graph source's skip is a claim about the lane, "Skips part of hg38", where an
+  alignment's deletion is one about the alignment. So it is not painted, nor the
+  bases in its place, where another record of the lane pairs any of the stretch: a
+  genome's lane asks the genome's records on every contig, a contig's lane those on
+  the contig, a piece's lane its own.
+  The rule has no size in it. Over 18 human gene windows, all HPRC haplotypes, it
+  takes 9 skips of 50 bp or more, at SMN, KIR and PRAMEF, each over 95% paired in
+  another record. At the beta-defensins it takes 4, two of them under 10% paired.
 - An op the fetched window's edge cuts is painted up to the edge and no further.
   The fetch keeps the part inside on the piece beside it (`clipFeatureToRegion`),
   as a source can state it too, and `liftAlignmentOps` takes it off the run into

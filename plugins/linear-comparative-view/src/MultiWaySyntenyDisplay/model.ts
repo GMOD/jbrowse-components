@@ -2789,6 +2789,7 @@ export function stateModelFactory(
           indels: self.ribbonIndels,
           assemblyGaps: self.assemblyGaps,
           gapsBeside: self.currentFetch.gapsBeside,
+          graphNodes: self.adapterPairsOnAnchor,
           width: self.canvasWidthPx,
         })
       },
