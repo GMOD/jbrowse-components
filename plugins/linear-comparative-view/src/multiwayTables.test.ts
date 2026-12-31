@@ -471,6 +471,49 @@ test('a header that reads lanes against the anchor only when asked exports each 
   }
 })
 
+test('a graph source’s indel rows say what a walk does, in the color painted, where an alignment’s say deletion and insertion', async () => {
+  const kinds = async (graph: boolean) => {
+    const pluginManager = engine(graph ? ['lanePairsOnAnchor'] : [])
+    const { ribbons } = await multiwayTables(pluginManager, {
+      ...twoGenomes({ ribbons: { indels: { encoding: { opacity: 1 } } } }),
+      adapterConfig: {
+        type: 'PAFAdapter',
+        assemblyNames: ['mate', 'anchor'],
+        pafLocation: {
+          uri: pathToFileURL(
+            pafOf(
+              'm1\t20000\t0\t18000\t+\tchr1\t1000000\t0\t17000\t15000\t20000\t60\tcg:Z:5000M2000D5000M3000I5000M',
+            ),
+          ).href,
+          locationType: 'UriLocation',
+        },
+      },
+    })
+    return new Map(
+      ribbons.kind.map((kind, i) => [
+        kind,
+        [ribbons.color[i], ribbons.alpha[i]],
+      ]),
+    )
+  }
+  const graph = await kinds(true)
+  expect([...graph.keys()].sort()).toEqual(['adds', 'match', 'skips'])
+  // #a020f0 and #ffff00 at the ribbons' 0.3 over white, drawn opaque
+  expect(graph.get('skips')).toEqual(['#e2bcfa', 1])
+  expect(graph.get('adds')).toEqual(['#ffffb2', 1])
+  expect([...(await kinds(false)).keys()].sort()).toEqual([
+    'deletion',
+    'insertion',
+    'match',
+  ])
+})
+
+function pafOf(...lines: string[]) {
+  const paf = path.join(mkdtempSync(path.join(tmpdir(), 'paf-')), 'records.paf')
+  writeFileSync(paf, `${lines.join('\n')}\n`)
+  return paf
+}
+
 // a mate genome holding two copies of the window, on m1 and m2
 function twoGenomes(
   display: Parameters<typeof multiwayTables>[1]['display'] = {},

@@ -49,6 +49,8 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 type MultiwayCase = Pick<MultiWayTablesArgs, 'display' | 'pins' | 'hidden'>
 type MultiwayModel = Awaited<ReturnType<typeof standUpMultiway>>
 
+const INDELS = new Set<number>([KIND_CIGAR_I, KIND_CIGAR_D])
+
 const KIND_WORDS = new Map([
   [KIND_CIGAR_X, 'mismatch'],
   [KIND_CIGAR_I, 'insertion'],
@@ -245,7 +247,16 @@ function multiwayParity(
               kind,
               MULTIWAY_FADE_THIN,
             )
-            const { color, alpha } = unpack(packed)
+            // an indel draws opaque, blended with the band's ground
+            const ink = unpack(packed)
+            const { color, alpha } = INDELS.has(kind)
+              ? {
+                  color: cssColorToHex(
+                    blendOverGround(ink.color, ink.alpha, bandGroundColor()),
+                  ),
+                  alpha: 1,
+                }
+              : ink
             const target = geometry.targets[d.instanceFeatureIdx[i] ?? 0]
             return isInstanceInvisible(packed, 1)
               ? []

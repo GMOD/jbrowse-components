@@ -12,8 +12,11 @@ import calculateStaticBlocks, {
   MINIMUM_BLOCK_WIDTH,
 } from '@jbrowse/core/util/calculateStaticBlocks'
 import {
+  abgrToHex,
   cssColorToHex,
   cssColorToNormalizedRgba,
+  cssColorToRgb,
+  packAbgr,
 } from '@jbrowse/core/util/colorBits'
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
@@ -38,6 +41,8 @@ import {
 } from '@jbrowse/synteny-core'
 import { runInAction } from 'mobx'
 
+import { resolveInstanceFill } from './LinearSyntenyDisplay/drawSyntenyTrack.ts'
+import { isCigarKind } from './LinearSyntenyDisplay/shaders/syntenyTypes.js.generated.ts'
 import { ribbonThinFade } from './LinearSyntenyDisplay/syntenyRibbonPath.ts'
 import {
   KIND_CIGAR_D,
@@ -190,6 +195,7 @@ import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type {
+  IndelsArg,
   AttributeRange,
   AxisArgs,
   ColorArg,
@@ -236,6 +242,7 @@ export interface MultiWayTablesArgs {
     ribbons?: {
       encoding?: { color?: ColorArg; opacity?: number | SyntenyOpacitySnapshot }
       mark?: { interpolate?: RibbonInterpolation }
+      indels?: IndelsArg
       filter?: FieldPredicate[]
     }
     encoding?: { color?: ColorArg }
@@ -1394,6 +1401,7 @@ export async function multiwayTables(
     bridge: [] as boolean[],
   }
   const corners = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
+  const ground = cssColorToRgb(bandGroundColor())
   const kindNames = keyOptions.graphNodes ? WALK_KIND_NAMES : KIND_NAMES
   for (const layer of geometry.layers) {
     const cell = geometry.cells.get(layer.key)
@@ -1422,7 +1430,14 @@ export async function multiwayTables(
         kind,
         MULTIWAY_FADE_THIN,
       )
-      const { color, alpha } = unpack(packed)
+      // as painted: an indel or a mismatch is opaque over the band's ground
+      const { r, g, b, a } = resolveInstanceFill(
+        packed,
+        isCigarKind(kind),
+        0,
+        1,
+        ground,
+      )
       const target = instanceFeatureIdx[i] ?? 0
       const top = footOn(upper, corners.sx1, corners.sx2)
       const bottom = footOn(lower, corners.sx4, corners.sx3)
@@ -1447,8 +1462,8 @@ export async function multiwayTables(
       ribbons.lowerX2.push(corners.sx3)
       ribbons.yTop.push(layer.yTop)
       ribbons.yBottom.push(layer.yTop + layer.height)
-      ribbons.color.push(color)
-      ribbons.alpha.push(alpha * fade)
+      ribbons.color.push(abgrToHex(packAbgr(r, g, b, 255)))
+      ribbons.alpha.push(a * fade)
       ribbons.thin.push(thin)
       ribbons.bridge.push(toRow !== gutter + 1)
     }
