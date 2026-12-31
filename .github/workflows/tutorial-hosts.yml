@@ -1,0 +1,46 @@
+# Asks the outside servers the tutorials download from whether they answer, and
+# publishes the ones that do not, which puts a note on their pages.
+# scripts/check-tutorial-hosts.ts has the rules.
+#
+# Red means a server has been gone for 30 days: copy its files to jbrowse.org or
+# retire the page.
+name: Tutorial hosts
+
+on:
+  schedule:
+    - cron: '20 8 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    name: The servers tutorials download from
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      # install: false: the script needs node alone, nothing from node_modules
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - run: node scripts/check-tutorial-hosts.ts --out hosts.json
+      - name: Configure AWS credentials
+        if: ${{ !cancelled() && hashFiles('hosts.json') != '' }}
+        uses: aws-actions/configure-aws-credentials@517a711dbcd0e402f90c77e7e2f81e849156e31d # v6.2.2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      # after a red check too, since that is when a page needs its note most
+      - name: Publish the status
+        if: ${{ !cancelled() && hashFiles('hosts.json') != '' }}
+        run: >-
+          aws s3 cp hosts.json s3://jbrowse.org/demos/tutorial-status/hosts.json
+          --cache-control no-cache --content-type application/json

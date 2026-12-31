@@ -1,0 +1,49 @@
+---
+interface Props {
+  // the page's id in the docs collection
+  id: string
+}
+const { id } = Astro.props
+---
+
+{/* scripts/check-tutorial-hosts.ts writes the status file daily. A server gets
+     a note after three checks, since most outages are over sooner. */}
+<p class="tutorial-host-notice" data-page={id} data-pagefind-ignore hidden></p>
+
+<script>
+  import type { HostStatus } from '../../../scripts/tutorialHosts.ts'
+
+  const MISSES = 3
+  const notice = document.querySelector<HTMLElement>('.tutorial-host-notice')
+  if (notice) {
+    fetch('https://jbrowse.org/demos/tutorial-status/hosts.json')
+      .then(response =>
+        response.ok ? (response.json() as Promise<HostStatus>) : undefined,
+      )
+      .then(status => {
+        const down = Object.entries(status?.hosts ?? {}).filter(
+          ([, { misses, pages }]) =>
+            misses >= MISSES && pages.includes(notice.dataset.page ?? ''),
+        )
+        if (down.length > 0) {
+          const servers = down.map(
+            ([host, { since }]) =>
+              `${host} (since ${new Date(since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })})`,
+          )
+          notice.textContent = `Some commands on this page download from a server that is not answering: ${servers.join(', ')}. They will fail until it is back.`
+          notice.hidden = false
+        }
+      })
+      // the note is an extra, so a page without it is whole
+      .catch(() => {})
+  }
+</script>
+
+<style>
+  .tutorial-host-notice {
+    background: #fff3cd;
+    color: #533f03;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+  }
+</style>

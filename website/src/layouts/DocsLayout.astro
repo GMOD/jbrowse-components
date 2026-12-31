@@ -7,6 +7,7 @@ import DocsSidebarNav from '../components/DocsSidebarNav.astro'
 import DocsVersionMenu from '../components/DocsVersionMenu.astro'
 import DocsVersionNotice from '../components/DocsVersionNotice.astro'
 import TableOfContents from '../components/TableOfContents.astro'
+import TutorialHostNotice from '../components/TutorialHostNotice.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import { entrySlug } from '../lib/docs-sidebar.ts'
 import prose from '../styles/prose.module.css'
@@ -69,6 +70,7 @@ const tourCount = clips.filter(video => video.tourUrl).length
     <DocsVersionNotice />
     <Breadcrumbs currentSlug={currentSlug} />
     <h1>{title}</h1>
+    {isTutorial && <TutorialHostNotice id={currentSlug} />}
     {firstVideo && (
       <nav
         class="video-jump"

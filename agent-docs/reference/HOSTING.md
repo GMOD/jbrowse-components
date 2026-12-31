@@ -162,6 +162,11 @@ the key existed repointed a working track at an empty object. Require a nonzero
   copied hub URIs 404s silently; in MultiWaySyntenyDisplay a lane whose gene
   track 404s draws tan boxes and reads as a rendering change. `curl -I` the URIs
   and list the hub directory for a renamed sibling.
+- **`tutorial-hosts.yml` asks daily whether each server the tutorials download
+  from answers** (`scripts/check-tutorial-hosts.ts`), and writes those that do
+  not to `demos/tutorial-status/hosts.json`. A tutorial shows a note after three
+  missed checks. The run is red once a server has been gone 30 days: copy its
+  files with `mirror_tutorial_third_party_files.sh`, or retire the page.
 
 ## A saved Desktop session follows a moved file only if it is listed
 
