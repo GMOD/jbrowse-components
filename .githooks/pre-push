@@ -3,8 +3,10 @@
 # lint, format and the ESM build — over what you are about to push, so main does
 # not go red on something a local check would have caught. `pnpm install` points
 # core.hooksPath here; skip with SKIP_DOCS_CHECK=1 or `git push --no-verify`.
-# It also refuses a push onto a main that is red on CI; PUSH_ONTO_RED=1 is the
-# fix's way through, and SKIP_DOCS_CHECK does not skip that check.
+# WORK IS PUSHED TO `next`: `git push origin HEAD:refs/heads/next`. push.yml
+# moves main there once every job passes, so this refuses a push to main itself
+# (PUSH_TO_MAIN=1 goes through). It also refuses a push onto a next that is red;
+# PUSH_ONTO_RED=1 is the fix's way through. SKIP_DOCS_CHECK skips neither.
 #
 # IT FIXES RATHER THAN REPORTS. Where a gate has an autofixer, this runs the
 # fixer: `pnpm autogen --fix-stale` when its check says anything
@@ -27,7 +29,7 @@
 # they write. It still runs, but every path that was dirty when the run started
 # is copied aside first and put back afterwards if a generator overwrote it —
 # the artifact stays stale on disk, which is reported, and the other agent's
-# edit stays theirs. A push to main whose commit is then stale in that file is
+# edit stays theirs. A push to next whose commit is then stale in that file is
 # refused. Only a run that rewrote something puts anything back: on
 # the ordinary push the check finds nothing stale and writes nothing, so a
 # dirty path that moved during it was saved by whoever is editing it, and
@@ -54,9 +56,10 @@
 # pass. They read the whole working tree, so from a shared checkout they can
 # report on someone else's uncommitted edit; the fixers cannot.
 #
-# CI's format check (`pnpm check-format`, whole tree, a step in the Lint job)
-# is not reproduced here any more: the scoped format covers the pushed paths, and a mis-formatted
-# file nobody pushed is CI's to name.
+# CI's whole-tree format check (`pnpm check-format`) runs here only when the push
+# edits a package.json or the lockfile: a new oxfmt lays out files nobody pushed
+# differently, which is how 0.85 turned main red over 15 of them. Otherwise the
+# scoped format covers the pushed paths.
 #
 # WHY PRE-PUSH AND NOT PRE-COMMIT. The read-only gates read the whole tree —
 # there is no staged-paths version of "is this generated artifact current",
@@ -110,6 +113,7 @@ set -eu
 # hook's own push reuses it so the autoheal goes exactly where the push it
 # interrupted was going.
 remote=${1:-origin}
+remote_url=${2:-}
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
@@ -148,11 +152,22 @@ manifest_edited=
 imports_added=
 refspecs=
 found=
-to_main=
+to_next=
 while read -r localref localsha remoteref remotesha; do
   [ "$localsha" = "$zero" ] && continue
   found=1
-  [ "$remoteref" = refs/heads/main ] && to_main=1
+  [ "$remoteref" = refs/heads/next ] && to_next=1
+  # by URL, so a contributor can still push their own fork's main
+  if [ "$remoteref" = refs/heads/main ] && [ "${PUSH_TO_MAIN:-}" != 1 ]; then
+    case $remote_url in
+      *GMOD/jbrowse-components*)
+        echo "pre-push: main moves only when CI passes on next. Push there:" >&2
+        echo "  git push $remote $localsha:refs/heads/next" >&2
+        echo "PUSH_TO_MAIN=1 git push goes straight to main." >&2
+        exit 1
+        ;;
+    esac
+  fi
   pushed_sha=$localsha
   pushed_dst=$remoteref
   refspecs=$refspecs$localref:$remoteref'
@@ -183,13 +198,13 @@ if [ -z "$(printf '%s' "$range_files" | tr -d '[:space:]')" ]; then
   exit 0
 fi
 
-# A push to main waits for main to be green on CI, so one break gets fixed
+# A push to next waits for next to be green on CI, so one break gets fixed
 # instead of carried by the next fifteen pushes. The hook reads the latest Push
 # run that passed or failed, skipping cancelled ones. A fix sets
 # PUSH_ONTO_RED=1. When gh is missing or silent for 10s, the push goes ahead.
-if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
+if [ -n "$to_next" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
   command -v gh >/dev/null 2>&1; then
-  runs=$(GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run list --branch main --workflow Push --limit 20 \
+  runs=$(GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run list --branch next --workflow Push --limit 20 \
     --json databaseId,status,conclusion,headSha \
     --jq '.[] | "\(.status) \(.conclusion) \(.databaseId) \(.headSha)"' \
     2>/dev/null </dev/null || true)
@@ -208,22 +223,22 @@ if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     red_steps=$(printf '%s\n' "$red_steps" | grep -v "$(printf '\tnever got a runner')\$" || true)
     red_jobs=$(printf '%s\n' "$red_steps" | cut -f1)
     # A red that is only stale generated files is fixed by this push's own
-    # autogen below, so blocking it would leave main red for everyone.
+    # autogen below, so blocking it would leave next red for everyone.
     if [ -z "$red_steps" ] && [ -n "$no_runner" ]; then
-      echo "pre-push: main is red on CI only because no runner picked up $(printf '%s' "$no_runner" | paste -sd, -) (run $red_id)" >&2
+      echo "pre-push: next is red on CI only because no runner picked up $(printf '%s' "$no_runner" | paste -sd, -) (run $red_id)" >&2
     elif [ -n "$red_steps" ] && [ "${SKIP_DOCS_CHECK:-}" != 1 ] &&
       ! printf '%s\n' "$red_steps" |
       grep -vqxF "$(printf 'Generated files up to date\tCheck generated artifacts are up to date')"; then
-      echo "pre-push: main is red on CI only for stale generated files (run $red_id); this push regenerates them" >&2
+      echo "pre-push: next is red on CI only for stale generated files (run $red_id); this push regenerates them" >&2
     else
     echo >&2
-    echo "pre-push: main is red on CI, at ${red_sha%"${red_sha#?????????}"} (run $red_id):" >&2
+    echo "pre-push: next is red on CI, at ${red_sha%"${red_sha#?????????}"} (run $red_id):" >&2
     printf '%s\n' "$red_jobs" | sed '/^$/d; s/^/  /' >&2
     if printf '%s\n' "$runs" | awk '$1 != "completed"' | grep -q .; then
       echo "A newer run is still going; if it carries a fix, wait for it." >&2
     fi
     echo >&2
-    echo "Fix main first: 'gh run view $red_id --log-failed' says what broke." >&2
+    echo "Fix it first: 'gh run view $red_id --log-failed' says what broke." >&2
     echo "The push that fixes it goes out with PUSH_ONTO_RED=1 git push." >&2
     exit 1
     fi
@@ -361,6 +376,22 @@ else
   echo "pre-push: no typos on PATH, so CI's Spell check job is the first to read spelling (cargo install typos-cli)" >&2
 fi
 
+# CI's source-only checks, under a second for all of them. Run as node, for the
+# reason above; package.json has each as `pnpm <name>`.
+(
+  qstatus=0
+  for check in check-doc-coverage check-gated-adapter-budgets \
+    check-shell-pipefail check-mcp-text-caps check-case-collisions \
+    check-typescript-pin check-core-plugin-sets; do
+    node "scripts/$check.ts" >"$tmp/$check.log" 2>&1 || {
+      cat "$tmp/$check.log"
+      qstatus=1
+    }
+  done
+  exit "$qstatus"
+) >"$tmp/quick.log" 2>&1 &
+quick_pid=$!
+
 # Report-only, never `-u`: a slot default that moved is a line someone reads
 # before it lands, which an autofix would skip.
 slot_defaults=products/jbrowse-web/src/schemaTests/ConfigSlotDefaults.test.ts
@@ -463,7 +494,7 @@ fi
 # `--fix-stale` prints its "Rewriting" line only when it rewrites, and a run
 # without one wrote nothing to undo. When the regenerated text also differs
 # from HEAD's, the commit is stale too and CI's generated job will fail, so a
-# push to main stops here rather than turning main red for everyone after it.
+# push to next stops here rather than turning it red for everyone after it.
 restored=
 stale_in_head=
 if grep -q '^Checked in [0-9]*ms\. Rewriting ' "$tmp/autogen.log"; then
@@ -485,7 +516,7 @@ if [ -n "$restored" ]; then
   printf '%s' "$restored" | sed 's/^/  /' >&2
   echo "Their generated content is stale on disk until whoever is editing them regenerates." >&2
 fi
-if [ -n "$stale_in_head" ] && [ -n "$to_main" ]; then
+if [ -n "$stale_in_head" ] && [ -n "$to_next" ]; then
   echo >&2
   echo "pre-push: the commit is stale in these generated files, which someone has open:" >&2
   printf '%s' "$stale_in_head" | sed 's/^/  /' >&2
@@ -497,7 +528,7 @@ fi
 # and uncommitted, a rewritten artifact can list names that exist only in that
 # edit (d53200253a committed SCROLL_ZOOM_TIP a commit before it existed, and CI
 # failed on a clean checkout). The clean paths it rewrote go back to HEAD and a
-# push to main stops, rather than committing output the pushed tree cannot
+# push to next stops, rather than committing output the pushed tree cannot
 # reproduce.
 if [ -s "$tmp/tracked-dirty" ] &&
   grep -q '^Checked in [0-9]*ms\. Rewriting ' "$tmp/autogen.log"; then
@@ -511,7 +542,7 @@ if [ -s "$tmp/tracked-dirty" ] &&
     printf '%s\n' "$contaminated" | sed 's/^/  /' >&2
     echo "Edited and uncommitted:" >&2
     sed 's/^/  /' "$tmp/tracked-dirty" >&2
-    if [ -n "$to_main" ]; then
+    if [ -n "$to_next" ]; then
       echo "Commit or put those edits aside, then push again." >&2
       status=1
     fi
@@ -626,6 +657,26 @@ if [ "$fstatus" != 0 ]; then
 fi
 
 # --- gates, no fixer --------------------------------------------------------
+
+if [ -n "$manifest_edited" ]; then
+  wstatus=0
+  { oxfmt --check && prettier --check "**/*.astro"; } >"$tmp/format-all.log" 2>&1 || wstatus=$?
+  if [ "$wstatus" != 0 ]; then
+    echo >&2
+    echo "pre-push: a dependency edit left files the formatter lays out differently; 'pnpm format' and commit:" >&2
+    cat "$tmp/format-all.log" >&2
+    status=$wstatus
+  fi
+fi
+
+qstatus=0
+wait "$quick_pid" || qstatus=$?
+if [ "$qstatus" != 0 ]; then
+  echo >&2
+  echo "pre-push: a source-only CI check failed" >&2
+  cat "$tmp/quick.log" >&2
+  status=$qstatus
+fi
 
 # The config validator's suite reads the GENERATED manifest, not the schemas,
 # so a schema change passes it until autogen rewrites the manifest, and then
@@ -757,7 +808,7 @@ IFS=$oldifs
 
 # Committing needs somewhere to commit to: the autoheal writes onto HEAD, which
 # is only the right place when HEAD's commit is what is being pushed, under
-# whatever remote name (a worktree branch pushed as `HEAD:main`, or `main`
+# whatever remote name (a worktree branch pushed as `HEAD:next`, or `main`
 # pushed from a worktree sitting on the same commit). A push of some other
 # commit, a detached HEAD, or several refs at once falls back to reporting.
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
@@ -808,7 +859,7 @@ fi
 if [ -n "$unpushed" ]; then
   echo >&2
   echo "pre-push: the fixers changed these, but this push is not of HEAD's commit, so" >&2
-  echo "they are left uncommitted. Commit them and push again, or main goes out stale:" >&2
+  echo "they are left uncommitted. Commit them and push again, or they go out stale:" >&2
   printf '%s' "$unpushed" | sed 's/^/  /' >&2
 fi
 

@@ -191,16 +191,17 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    which matters when several people or agents share one.
 
    The commit you're releasing has to be pushed and have a **finished** run.
-   `push.yml` does not cancel a run on `main`, but GitHub keeps one pending run
-   per branch and cancels the older pending one when another push arrives, and a
-   cancelled run is not a green one. On a busy day, push and then leave `main`
-   alone until the run completes.
+   `push.yml` runs on `next` and moves `main` to a commit that passes. It does
+   not cancel a run on `next`, but GitHub keeps one pending run per branch and
+   cancels the older pending one when another push arrives, and a cancelled run
+   is not a green one. On a busy day, push and then leave `next` alone until the
+   run completes.
 
    Everything that can fail is checked before the first file is written — the
    tag is free locally and on origin, the draft exists and validates, `gh` can
    generate the changelog — because the write half runs straight into a commit,
    tag and push with no chance to intervene. If the **push** at the end fails
-   anyway (someone landed on `main` during the install), the commit is local and
+   anyway (someone pushed to `next` during the install), the commit is local and
    untagged: follow the recovery it prints, don't re-run, which would cut a
    second release commit on top of the first. A push that failed only because
    the pre-push hook pushed an autofix commit on top has landed; the release

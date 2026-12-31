@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - main
+  # push.yml's start_main_workflows, when a commit it moved main to asks for a
+  # docs deploy
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -30,9 +33,10 @@ jobs:
     # draft. event_name is checked first because github.event.release is null on
     # a push, and GitHub coerces null and false alike to 0.
     if: >-
-      (github.event_name == 'push' && contains(github.event.head_commit.message,
-      'update docs')) || (github.event_name == 'release' &&
-      github.event.release.prerelease == false)
+      github.event_name == 'workflow_dispatch' || (github.event_name == 'push'
+      && contains(github.event.head_commit.message, 'update docs')) ||
+      (github.event_name == 'release' && github.event.release.prerelease ==
+      false)
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:

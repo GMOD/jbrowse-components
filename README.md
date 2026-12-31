@@ -1,6 +1,6 @@
 # JBrowse 2
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/GMOD/jbrowse-components/push.yml?branch=main&logo=github&style=for-the-badge)](https://github.com/GMOD/jbrowse-components/actions)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/GMOD/jbrowse-components/push.yml?branch=next&logo=github&style=for-the-badge)](https://github.com/GMOD/jbrowse-components/actions)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
 
 An open-source genome browser for the web, the desktop, and your own app.

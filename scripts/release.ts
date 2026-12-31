@@ -244,11 +244,11 @@ function jobsOfRun(id: string) {
 
 // A failed `git push` can still have landed: when the pre-push hook's fixers
 // change anything, it commits that on top and pushes it itself, and the outer
-// push then fails as a non-fast-forward. HEAD on origin/main is the test.
+// push then fails as a non-fast-forward. HEAD on origin/next is the test.
 function landedOnOrigin() {
   try {
-    run('git', ['fetch', 'origin', 'main'])
-    run('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/main'])
+    run('git', ['fetch', 'origin', 'next'])
+    run('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/next'])
     return true
   } catch {
     return false
@@ -523,7 +523,7 @@ function reportDryRun({
     console.log(`  - ${file}`)
   }
   console.log(
-    `\nWould then push the commit, ${skipCiCheck ? '' : 'wait for Push to go green on it, '}tag ${releaseTag} and push the tag.`,
+    `\nWould then push the commit to next, ${skipCiCheck ? '' : 'wait for Push to go green on it, '}tag ${releaseTag} and push the tag.`,
   )
   console.log(`Rendered tree left at ${destDir} — nothing in the repo changed.`)
 }
@@ -690,7 +690,7 @@ function main() {
   run('git', ['add', '--', ...written, ...deleted])
   run('git', ['commit', '--message', releaseTag, '--', ...written, ...deleted])
   try {
-    run('git', ['push'])
+    run('git', ['push', 'origin', 'HEAD:refs/heads/next'])
   } catch (e) {
     if (landedOnOrigin()) {
       console.log(
@@ -701,7 +701,7 @@ function main() {
         `Push failed (${e instanceof Error ? e.message : e}).\n` +
           `${releaseTag} is committed LOCALLY and untagged. Do not re-run pnpm release.\n` +
           'Rebase onto whatever landed and push:\n' +
-          '  git pull --rebase && git push\n' +
+          '  git fetch origin next && git rebase origin/next && git push origin HEAD:refs/heads/next\n' +
           `then, once Push is green, tag it: git tag -a ${releaseTag} -m ${releaseTag} && git push origin ${releaseTag}\n` +
           'To abandon instead: git reset --hard origin/main',
         { cause: e },

@@ -95,8 +95,8 @@ into issues and papers. There is deliberately no `gc`.
 - **`latest` and a bare `jbrowse create` are the release; `main` is main.**
   `jbrowse create <dir>` installs the newest release of the CLI's major and
   `https://jbrowse.org/code/jb2/latest/` is the release (`release.yml`);
-  `https://jbrowse.org/code/jb2/main/` is main (`push.yml`, as
-  `code/jb2/<ref>`), and `jbrowse create --branch <name>` (`--nightly` is main)
+  `https://jbrowse.org/code/jb2/main/` is main (`push.yml`,
+  whose run on `next` deploys it; another ref goes to `code/jb2/<ref>`), and `jbrowse create --branch <name>` (`--nightly` is main)
   fetches `code/jb2/<name>/jbrowse-web-<name>.zip`. A portal or capture showing
   an unshipped feature on `latest` renders it missing, which reads as broken.
   For unpushed work, bundle a local `products/jbrowse-web/build`.

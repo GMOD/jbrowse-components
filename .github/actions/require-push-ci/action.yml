@@ -39,13 +39,14 @@ runs:
         set -euo pipefail
         deadline=$(( $(date +%s) + TIMEOUT_MINUTES * 60 ))
         while :; do
-          # main's run counts: pnpm release only tags a commit once Push is
-          # green on it there, and the same sha is the same code. The tag's own
+          # next's run counts, and main's for a commit pushed straight there:
+          # pnpm release only tags a commit once Push is green on it, and the
+          # same sha is the same code. The tag's own
           # run still deploys code/jb2/<tag>, so it keeps running, but nothing
-          # waits ten more minutes for it to re-test what main already passed.
+          # waits ten more minutes for it to re-test what already passed.
           info=$(gh run list --workflow push.yml --commit "$SHA" \
             --json status,conclusion,headBranch \
-            --jq '[.[] | select(.headBranch == env.TAG or .headBranch == "main")] as $runs
+            --jq '[.[] | select(.headBranch == env.TAG or .headBranch == "next" or .headBranch == "main")] as $runs
                   | ($runs | map(select(.conclusion == "success")) | length > 0) as $green
                   | ($runs | map(select(.headBranch == env.TAG))[0] // {}) as $tag
                   | "\($green) \($tag.status // "not-started") \($tag.conclusion // "none")"')

@@ -128,16 +128,23 @@ follows is what nothing refuses.
   `chore: pre-push autofix`, so a file edited in the primary briefly reaches
   `origin`. Run full suites in your worktree too; one in the primary spans
   other landings.
-- **Landing is publishing.** Any session's `git push origin main` carries every
-  commit on local `main`, so finish verification first. Before a push, read
-  `git log origin/main..main`; the pusher owns the red it carries.
+- **Landing is publishing.** Any session's push carries every commit on local
+  `main`, so finish verification first. Before a push, read `git log
+  origin/main..main`; the pusher owns the red it carries.
 
 ## Pushing
 
-- **Push from your clean worktree** (`git push origin HEAD:main`, or `git push
-  origin main` after landing). In a checkout with tracked edits open, even
-  another session's, pre-push puts autogen's rewrites back to HEAD and blocks a
-  push to `main`.
+- **Push to `next`, from your clean worktree** (`git push origin
+  HEAD:refs/heads/next`). `push.yml` runs there, and its `promote` job
+  fast-forwards `origin/main` once every job passes, then deploys; `origin/main`
+  stays put until then. In a checkout with tracked edits open, even another
+  session's, pre-push puts autogen's rewrites back to HEAD and blocks the push.
+- **When `next` is red, `main` has not moved.** Push the fix on top of `next`
+  with `PUSH_ONTO_RED=1`, or re-run a flaked job: `gh run rerun <id> --failed`
+  runs `promote` again too.
+- **`promote` may be refused for a commit that edits `.github/workflows`**,
+  which the token GitHub gives a run may not push. Its error names the push to
+  make by hand; that one starts a full run on `main` as well.
 - **A long pre-push drops the GitHub SSH connection** ("Connection to github.com
   closed by remote host", exit 141, nothing pushed), since git connects before
   the hook runs. Push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o
