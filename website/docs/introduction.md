@@ -75,6 +75,9 @@ Points of reference:
 - [IGV](https://igv.org/) and [igv.js](https://github.com/igvteam/igv.js): how
   we color read pairs and modBAM base modifications, along with view as pairs
   and link supplementary alignments
+- [Biodalliance](https://www.biodalliance.org/) by Thomas Down: for early work
+  on reading BigWig and BAM files directly in the browser, which our own parsers
+  adapted code from
 - [UCSC genome browser](https://genome.ucsc.edu/): for their genome browser and
   open data sharing, enabling
   [genomes.jbrowse.org](https://genomes.jbrowse.org/)
