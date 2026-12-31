@@ -7,6 +7,7 @@ import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
 import { cssColorToHex } from '@jbrowse/core/util/colorBits'
 import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
 
+import * as getFeatures from '../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
 import { RIBBON_OPACITY } from '../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/ribbonPaint.ts'
 import { createTablesEngine } from './index.ts'
 import { ALL_VS_ALL, GENE_BLOCKS, STAR, SYRI } from './synteny.fixture.ts'
@@ -776,4 +777,29 @@ test('the anchor lane rows.spans fixes ends its line at its span, as a mate lane
     Math.round(20_000 / t.lanes.bpPerPx[0]!),
   ])
   expect(ends.volvox_ins![0]).toBe(30_000)
+})
+
+test('each fetch carries the sequence of the assembly its regions lie on, and none where the caller gives none', async () => {
+  const fetches = jest.spyOn(getFeatures, 'executeMultiWayFeatures')
+  const carried = async (args: Parameters<typeof engine.multiway>[0]) => {
+    fetches.mockClear()
+    await engine.multiway(args)
+    return fetches.mock.calls.map(([{ regions, sequenceAdapter }]) => [
+      regions[0]!.assemblyName,
+      /[^/]+\.fa(?=")/.exec(JSON.stringify(sequenceAdapter ?? {}))?.[0],
+    ])
+  }
+  try {
+    const assemblies = ['volvox', 'volvox_ins', 'volvox_del'].map(fasta)
+    expect(await carried({ ...ALL_VS_ALL, assemblies })).toEqual([
+      ['volvox', 'volvox.fa'],
+      ['volvox_ins', 'volvox_ins.fa'],
+    ])
+    expect(await carried(ALL_VS_ALL)).toEqual([
+      ['volvox', undefined],
+      ['volvox_ins', undefined],
+    ])
+  } finally {
+    fetches.mockRestore()
+  }
 })

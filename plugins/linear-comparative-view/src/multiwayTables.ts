@@ -282,6 +282,8 @@ export interface LaneAssembly {
   regions: { refName: string; start: number; end: number }[]
   canonical: (refName: string) => string
   displayName?: string
+  /** its sequence's adapter config, for an adapter that reads the reference */
+  sequenceAdapter?: Record<string, unknown>
 }
 
 const SESSION = 'tables'
@@ -1077,6 +1079,9 @@ export async function multiwayTables(
           pluginManager,
           sessionId: SESSION,
           adapterConfig,
+          // of the genome the regions lie on, as a display's call carries it
+          sequenceAdapter: laneAssemblyOf(regions[0]?.assemblyName ?? anchor)
+            ?.sequenceAdapter,
           regions,
           ...(haplotypes === undefined ? {} : { haplotypes }),
           opts,

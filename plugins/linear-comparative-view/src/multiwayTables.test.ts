@@ -5,12 +5,22 @@ import { pathToFileURL } from 'node:url'
 
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
+import {
+  READS_REFERENCE,
+  clearAdapterCache,
+} from '@jbrowse/core/data_adapters/dataAdapterCache'
+import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 import { registerComparativeAdapters } from '@jbrowse/plugin-comparative-adapters/tables'
 
 import * as getFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
 import { getMate } from './syntenyMate.ts'
 import { multiwayTables } from './tables.ts'
+
+import type { Feature } from '@jbrowse/core/util'
 
 function engine(capabilities: string[]) {
   class Adapters extends Plugin {
@@ -512,6 +522,147 @@ function pafOf(...lines: string[]) {
   const paf = path.join(mkdtempSync(path.join(tmpdir(), 'paf-')), 'records.paf')
   writeFileSync(paf, `${lines.join('\n')}\n`)
   return paf
+}
+
+test('an adapter that reads the reference has it from the tables as from the display, and answers both the same records', async () => {
+  const sequence = { type: 'AnchorSequenceAdapter' }
+  // skips 6 kb, which it leaves out where it can see that they are N
+  class CutAtNAdapter extends BaseFeatureDataAdapter {
+    async getRefNames() {
+      return ['chr1']
+    }
+
+    getFeatures() {
+      return ObservableCreate<Feature>(observer => {
+        const record = (start: number, end: number, CIGAR: string) => {
+          const bp = CIGAR.includes('D') ? end - start - 6000 : end - start
+          const mateStart = start > 0 ? 5000 : 0
+          observer.next(
+            new SimpleFeature({
+              uniqueId: `r${start}-${end}`,
+              refName: 'chr1',
+              assemblyName: 'anchor',
+              start,
+              end,
+              strand: 1,
+              CIGAR,
+              mate: {
+                assemblyName: 'mate',
+                refName: 'm1',
+                start: mateStart,
+                end: mateStart + bp,
+              },
+            }),
+          )
+        }
+        if (this.sequenceAdapterConfig?.type === sequence.type) {
+          record(0, 5000, '5000M')
+          record(11_000, 20_000, '9000M')
+        } else {
+          record(0, 20_000, '5000M6000D9000M')
+        }
+        observer.complete()
+      })
+    }
+  }
+  const pluginManagerOf = (capabilities: string[]) => {
+    const pluginManager = new PluginManager()
+    pluginManager.addAdapterType(
+      () =>
+        new AdapterType({
+          name: 'CutAtNAdapter',
+          configSchema: ConfigurationSchema(
+            'CutAtNAdapter',
+            {},
+            { explicitlyTyped: true },
+          ),
+          getAdapterClass: () => Promise.resolve(CutAtNAdapter),
+          adapterCapabilities: capabilities,
+        }),
+    )
+    pluginManager.createPluggableElements()
+    pluginManager.configure()
+    return pluginManager
+  }
+  const { anchor } = twoGenomes()
+  const adapterConfig = { type: 'CutAtNAdapter' }
+  const fetches = jest.spyOn(getFeatures, 'executeMultiWayFeatures')
+  const spansOf = async (capabilities: string[]) => {
+    clearAdapterCache()
+    fetches.mockClear()
+    const pluginManager = pluginManagerOf(capabilities)
+    const { alignments } = await multiwayTables(pluginManager, {
+      adapterConfig,
+      anchor,
+      laneAssemblyOf: name =>
+        name === 'anchor'
+          ? {
+              regions: [],
+              canonical: refName => refName,
+              sequenceAdapter: sequence,
+            }
+          : undefined,
+    })
+    const exported = alignments.start.map((start, i) => [
+      start,
+      alignments.end[i],
+    ])
+    // the display's call, its reference attached as the session holds it
+    const assembly = {
+      name: 'anchor',
+      getRefNamesForAdapter: async () => ({ refNameMap: {} }),
+      getSeqAdapterRefName: (refName: string) => refName,
+    }
+    pluginManager.rootModel = {
+      session: {
+        assemblyManager: {
+          requireAssembly: async () => assembly,
+          getCanonicalAssemblyName: (name: string) => name,
+          confByName: new Map([
+            [
+              'anchor',
+              { sequence: { adapter: anchorSequenceConf(sequence.type) } },
+            ],
+          ]),
+        },
+      },
+    } as unknown as typeof pluginManager.rootModel
+    clearAdapterCache()
+    const method = new getFeatures.default(pluginManager)
+    const { features } = await method.deserializeReturn(
+      await method.execute(
+        (await method.serializeArguments({
+          sessionId: 'display',
+          adapterConfig,
+          regions: fetches.mock.calls[0]![0].regions,
+        })) as unknown as Parameters<typeof method.execute>[0],
+      ),
+    )
+    const drawn = features.map(f => [f.get('start'), f.get('end')])
+    return { exported, drawn }
+  }
+  try {
+    const cut = [
+      [0, 5000],
+      [11_000, 20_000],
+    ]
+    expect(await spansOf([READS_REFERENCE])).toEqual({
+      exported: cut,
+      drawn: cut,
+    })
+    expect(await spansOf([])).toEqual({
+      exported: [[0, 20_000]],
+      drawn: [[0, 20_000]],
+    })
+  } finally {
+    fetches.mockRestore()
+  }
+})
+
+function anchorSequenceConf(name: string) {
+  return ConfigurationSchema(name, {}, { explicitlyTyped: true }).create({
+    type: name,
+  })
 }
 
 // a mate genome holding two copies of the window, on m1 and m2
