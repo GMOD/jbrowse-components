@@ -101,8 +101,9 @@ Points of reference:
 - [Bandage](https://github.com/rrwick/Bandage),
   [PangyPlot](https://github.com/strug-hub/pangyplot) and other tools: for
   paving the way to graph genome viewing
-- [GenomeSpy](https://genomespy.app/): for proving GPU powered rendering (and
-  grammar-of-graphics techniques)
+- [GenomeSpy](https://genomespy.app/): for proving GPU powered rendering, the
+  way we split genomic coordinates for the GPU, and several of the mark and
+  transform names in our [mark display](/docs/config_guides/mark_display)
 - [gosling.js](https://gosling-lang.org/): for proving grammar-of-graphics
   techniques
 - [samtools](https://www.htslib.org/) and the
@@ -110,8 +111,8 @@ Points of reference:
   substrate for complex bioinformatics formats like BAM, CRAM and VCF
 - [ReactJS](https://react.dev/), [TypeScript](https://www.typescriptlang.org/),
   [mobx-state-tree](https://mobx-state-tree.js.org/) and the JavaScript
-  community: building a bioinformatics ecosystem on the web is hard when most of
-  the field works in other languages
+  community: for making it possible to build a bioinformatics ecosystem on the
+  web, when most of the field works in other languages
 
 [...and all the other awesome genome visualization developers](https://cmdcolin.github.io/awesome-genome-visualization/?latest=true).
 Thank you!
