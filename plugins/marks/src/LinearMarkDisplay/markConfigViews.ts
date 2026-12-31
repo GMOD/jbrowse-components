@@ -1,5 +1,4 @@
 import { getConf } from '@jbrowse/core/configuration'
-import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { IDENTITY_SCALE } from '@jbrowse/core/util/colorScale'
 import { groupKeySpaceOf } from '@jbrowse/core/util/groupKeys'
 import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
@@ -28,12 +27,7 @@ import {
   withRootLane,
 } from './markRequest.ts'
 import { markSizePx, pxChannelOf } from './markSpecs.ts'
-import {
-  DEFAULT_HEIGHT_BAND,
-  DEFAULT_POINT_DIAMETER_PX,
-  markDefOf,
-  markTypeOf,
-} from './markVocabulary.ts'
+import { DEFAULT_POINT_DIAMETER_PX } from './markVocabulary.ts'
 import { compileRowGroups, tagRowGroups } from './rowGroups.ts'
 
 import type {
@@ -44,7 +38,6 @@ import type {
 } from './configSchema.ts'
 import type { ColorSource, HiddenCategory } from './markColor.ts'
 import type { MarkEntry, TextMarkEntry } from './markList.ts'
-import type { MarkDefSnapshot } from './markVocabulary.ts'
 import type { RowGroup } from './rowGroups.ts'
 import type { StepChannels } from './stepChannels.ts'
 import type {
@@ -164,22 +157,6 @@ export function markConfigViews(self: MarkConfHost) {
         .filter(isSizedRect)
         .map(m => m.mark.height.band)
       return bands.length > 0 ? Math.max(...bands) : undefined
-    },
-    /**
-     * #getter
-     * `rowProportion` as the config states it, before any Row height preset:
-     * the menu's Fit returns to it.
-     */
-    get baseRowProportion(): number {
-      const { marks = [] } = baseDisplayConfig(self) as {
-        marks?: { mark?: MarkDefSnapshot }[]
-      }
-      const tallest = Math.max(
-        ...marks
-          .filter(entry => markTypeOf(entry) === 'rect')
-          .map(entry => markDefOf(entry).height?.band ?? DEFAULT_HEIGHT_BAND),
-      )
-      return tallest > 0 ? tallest : DEFAULT_HEIGHT_BAND
     },
     /**
      * #getter

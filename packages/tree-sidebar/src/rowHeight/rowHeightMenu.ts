@@ -2,6 +2,9 @@ import { lazy } from 'react'
 
 import { getDialogHost } from '@jbrowse/core/util'
 import { FIT_ROWS } from '@jbrowse/core/util/resolveRowHeight'
+
+/** A row band with no gap: what Fit gives every row it fits. */
+export const FULL_ROW_PROPORTION = 1
 import { heightModeLabel } from '@jbrowse/display-kit/heightMode'
 import HeightIcon from '@mui/icons-material/Height'
 
@@ -26,8 +29,6 @@ export interface RowHeightModel extends IStateTreeNode {
   setFitToHeight: () => void
   rowProportion?: number
   setRowProportion?: (n: number) => void
-  /** The proportion the config states, which Fit puts back over a preset's. */
-  baseRowProportion?: number
 }
 
 /**
@@ -100,16 +101,13 @@ export function rowHeightMenuItem(
         type: 'radio',
         checked: isFit,
         onClick: () => {
-          // read first: any other proportion is one the user chose
-          const isPresets = presets.some(
-            p =>
-              p.rowHeight === model.rowStep &&
-              p.rowProportion === model.rowProportion,
-          )
           model.setFitToHeight()
-          if (isPresets && model.baseRowProportion !== undefined) {
-            model.setRowProportion?.(model.baseRowProportion)
-          }
+          // Fit fills the track, so it fills each row's band with it. This
+          // used to put back the band the *base* config stated, which a saved
+          // display edit is not: the same visible plot came back at 0.8 when
+          // its marks were in config.json and at 1 when a reader had written
+          // them, and nothing on screen said why.
+          model.setRowProportion?.(FULL_ROW_PROPORTION)
         },
       },
     ],

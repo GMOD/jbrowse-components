@@ -49,18 +49,27 @@ function checkedLabel(items: MenuItem[]) {
     .map(i => ('label' in i ? i.label : undefined))
 }
 
+// Fit fills the track, and each row's band with it. It used to put back the
+// band the *base* config stated instead, which a saved display edit is not: one
+// visible plot came back at two bands depending on where its marks were
+// written, with nothing on screen saying why.
 test.each([
-  ["a preset's proportion", 0.8, [[1]]],
-  ['one the user chose', 0.5, []],
-])('Fit to track height over %s', (_, rowProportion, writes) => {
+  ["a preset's proportion", 0.8],
+  ['one the user chose', 0.5],
+])('Fit to track height over %s fills the band', (_, rowProportion) => {
   const setRowProportion = jest.fn()
-  const model = makeModel(15, {
-    rowProportion,
-    setRowProportion,
-    baseRowProportion: 1,
-  })
+  const model = makeModel(15, { rowProportion, setRowProportion })
   row(subMenu(model), 'Fit to track height').onClick()
-  expect(setRowProportion.mock.calls).toEqual(writes)
+  expect(model.setFitToHeight).toHaveBeenCalled()
+  expect(setRowProportion.mock.calls).toEqual([[1]])
+})
+
+test('a display with no band is not asked for one', () => {
+  const plain = makeModel(15)
+  expect(() => {
+    row(subMenu(plain), 'Fit to track height').onClick()
+  }).not.toThrow()
+  expect(plain.setFitToHeight).toHaveBeenCalled()
 })
 
 // The one coupled axis: 'fit' is fit, a preset value is that preset, anything
