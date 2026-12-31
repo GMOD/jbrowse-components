@@ -990,9 +990,9 @@ jobs:
   # Moves main to this commit, once every other job here has passed on `next`.
   # Runs no code from the checkout, since its token can write to the repo.
   #
-  # The ref update is refused unless it is a fast-forward. It can also be refused
-  # for a commit that edits .github/workflows, which GITHUB_TOKEN may not push;
-  # the message below then names the push to make by hand.
+  # The ref update is refused unless it is a fast-forward. GITHUB_TOKEN did move
+  # main to a commit that edits .github/workflows (7a7b1c457b), which it may not
+  # push to a branch that lacks them.
   promote:
     name: Move main to this commit
     needs:
@@ -1071,7 +1071,7 @@ jobs:
 
           if [ "$status" = ahead ] &&
             ! gh api -X PATCH "repos/$REPO/git/refs/heads/main" -f sha="$SHA" -F force=false; then
-            echo "::error::Could not move main. If any commit main lacks edits .github/workflows, move it by hand: PUSH_TO_MAIN=1 git push origin $SHA:refs/heads/main, then re-run this job."
+            echo "::error::Could not move main; GitHub's answer is above. By hand: PUSH_TO_MAIN=1 git push origin $SHA:refs/heads/main, then re-run this job."
             exit 1
           fi
 

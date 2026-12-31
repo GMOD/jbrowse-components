@@ -147,10 +147,6 @@ follows is what nothing refuses.
 - **`[update docs only]` anywhere in the last commit's message, its body
   included, skips every job.** `promote` then refuses to move `main` over
   anything but docs. Describe the marker in other words in a commit message.
-- **`promote` may be refused while a commit `main` lacks edits
-  `.github/workflows`**,
-  which the token GitHub gives a run may not push. Its error names the push to
-  make by hand; that one starts a full run on `main` as well.
 - **A long pre-push drops the GitHub SSH connection** ("Connection to github.com
   closed by remote host", exit 141, nothing pushed), since git connects before
   the hook runs. Push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o
