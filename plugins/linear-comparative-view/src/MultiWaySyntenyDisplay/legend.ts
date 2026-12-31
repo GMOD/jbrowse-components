@@ -33,6 +33,7 @@ import {
 } from '@jbrowse/synteny-core'
 
 import type { Span } from './layoutMultiWay.ts'
+import type { AnchorLineSide } from './multiwayGeometry.ts'
 import type { GlyphHit, LaneLocus } from './multiwayRenderTypes.ts'
 import type {
   CategoricalEntry,
@@ -413,6 +414,33 @@ export function ribbonColorScales(
       domain: textColumn ? domain : undefined,
     },
   ]
+}
+
+/**
+ * The key to the line each lane is read against, `side` of it, where the
+ * display draws one
+ */
+export function anchorLineKey(
+  anchor: string | undefined,
+  side: AnchorLineSide | undefined,
+): ColorScale[] {
+  const color = bandInk().text
+  return anchor !== undefined && side !== undefined
+    ? [
+        {
+          kind: 'categorical',
+          id: 'anchor-line',
+          entries: [
+            {
+              value: 'anchor-line',
+              label: `${anchor}, ${side} each lane`,
+              color,
+              swatches: [{ color: 'transparent', line: color }],
+            },
+          ],
+        },
+      ]
+    : []
 }
 
 /** The key to an alignment lane's sequence bar, `noun` naming what a lane is */

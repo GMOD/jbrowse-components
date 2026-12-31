@@ -214,9 +214,9 @@ describe('the key’s lines', () => {
     )
 
   test.each([
-    { graph: true, width: 700, lines: 2 },
-    { graph: false, width: 600, lines: 2 },
-    { graph: true, width: 400, lines: 3 },
+    { graph: true, width: 800, lines: 2 },
+    { graph: false, width: 700, lines: 2 },
+    { graph: true, width: 440, lines: 3 },
   ])(
     'hold every entry, graph source $graph at $width px',
     async ({ graph, width, lines }) => {
@@ -246,6 +246,61 @@ describe('the key’s lines', () => {
       }
     },
   )
+
+  // two lanes on ctgA, `anchored` where the source states each against volvox
+  async function twoLanes(anchored: boolean, width = 800) {
+    const { display } = createDisplayWithSession({
+      trackAssemblyNames: ['volvox', 'volvox_random', 'volvox_ins'],
+      geneTracks: [],
+    })
+    display.lgv.setWidth(width)
+    await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+    display.setFeatures(
+      ['volvox_random', 'volvox_ins'].map(
+        assemblyName =>
+          new SimpleFeature({
+            uniqueId: assemblyName,
+            refName: 'ctgA',
+            start: 100,
+            end: 700,
+            strand: 1,
+            mate: { assemblyName, refName: 'ctgB', start: 100, end: 700 },
+          }),
+      ),
+    )
+    if (anchored) {
+      display.setAdapterHeader({
+        adapterConfig: display.adapterConfig,
+        value: { anchorAssemblyName: 'volvox' },
+      })
+    }
+    await when(() => display.rowFrames.get('volvox_ins') !== undefined, {
+      timeout: 5000,
+    })
+    return display
+  }
+
+  test('open with the anchor’s line where lanes are read against it, and never where they join their neighbours', async () => {
+    const star = await twoLanes(true)
+    expect(star.rowsVsAnchor).toBe(true)
+    expect(labels(star)[0]).toBe('volvox, above each lane')
+    const chain = await twoLanes(false)
+    expect(chain.rowsVsAnchor).toBe(false)
+    expect(labels(chain).filter(l => l.includes('each lane'))).toEqual([])
+  })
+
+  test('have room for the anchor’s line, whether or not it is drawn', async () => {
+    const star = await twoLanes(true, 600)
+    const { keyRows } = star
+    expect(keyRows).toBe((await twoLanes(false, 600)).keyRows + 1)
+    expect(keyRows).toBeGreaterThanOrEqual(
+      keyRowsOf(labels(star), star.canvasWidthPx - 16),
+    )
+    // the one lane left stands under the anchor's own, with no line between
+    star.setSelectedLanes(['volvox_random'])
+    expect(labels(star)).not.toContain('volvox, above each lane')
+    expect(star.keyRows).toBe(keyRows)
+  })
 
   test('are as many whether or not an indel is on screen', async () => {
     const display = await displayOn({

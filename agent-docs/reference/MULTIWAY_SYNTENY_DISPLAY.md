@@ -105,6 +105,9 @@ alignment empties one lane.
   declaring `lanePairsOnAnchor` it says "Skips part of" the anchor and "Adds
   sequence", never "deletion" or "insertion": a walk that passes over a stretch
   can hold it elsewhere. An alignment keeps the two-way view's words.
+- Where `rowsVsAnchor` holds, the key opens with the anchor's line, "hg38, above
+  each lane" (`below` or `beside` where lanes stand over the anchor). Without it
+  first-time readers took each band for a comparison with the row above.
 - `paintedIndels` lists what is painted from the pass that draws it, in bases and
   not cut to the screen: between two runs, one entry for the sum of what is
   skipped and one for what is added, not one per op. Two fetch windows that

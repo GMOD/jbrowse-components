@@ -17,12 +17,14 @@ import {
   CIGAR_OP_N,
   LEGEND_CHIP_ALPHA_FLOOR,
   bandGroundColor,
+  bandInk,
   colorSchemes,
   legendChipColor,
 } from '@jbrowse/synteny-core'
 
 import { geneColorConfigSchema } from './geneColorConfigSchema.ts'
 import {
+  anchorLineKey,
   declaresOneKey,
   drawnRibbonScales,
   fadedRibbonScales,
@@ -247,6 +249,21 @@ test('a graph source names the shared graph node, and a configured name still wi
       { graphNodes: true, names: ['Forward', 'Flipped'] },
     ).map(e => e.label),
   ).toEqual(['Forward', 'Flipped'])
+})
+
+test('the key to the anchor’s line is a line in its ink, named for the side of the lanes it lies on, and none where none is drawn', () => {
+  const [scale] = anchorLineKey('hg38', 'above')
+  expect(scale?.kind === 'categorical' && scale.entries).toEqual([
+    {
+      value: 'anchor-line',
+      label: 'hg38, above each lane',
+      color: bandInk().text,
+      swatches: [{ color: 'transparent', line: bandInk().text }],
+    },
+  ])
+  expect(anchorLineKey('hg38', undefined)).toEqual([])
+  // lanes that join their neighbours are read against no one name
+  expect(anchorLineKey(undefined, 'above')).toEqual([])
 })
 
 test('the lane key names the sequence bar, where one is drawn', () => {

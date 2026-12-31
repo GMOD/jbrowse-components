@@ -361,24 +361,27 @@ function multiwayParity(
           .sort(),
         key: (() => {
           const { legend, legendTitle, ramps } = colorKeyTables(
-            display.colorScales.map(scale =>
-              scale.kind === 'categorical'
-                ? {
-                    ...scale,
-                    entries: scale.entries.map(entry => ({
-                      ...entry,
-                      color:
-                        entry.color === undefined
-                          ? undefined
-                          : blendOverGround(
-                              entry.color,
-                              cssColorToNormalizedRgba(entry.color)[3],
-                              bandGroundColor(),
-                            ),
-                    })),
-                  }
-                : scale,
-            ),
+            // the tables hold no line for the anchor beside the lanes, nor its key
+            display.colorScales
+              .filter(s => s.id !== 'anchor-line')
+              .map(scale =>
+                scale.kind === 'categorical'
+                  ? {
+                      ...scale,
+                      entries: scale.entries.map(entry => ({
+                        ...entry,
+                        color:
+                          entry.color === undefined
+                            ? undefined
+                            : blendOverGround(
+                                entry.color,
+                                cssColorToNormalizedRgba(entry.color)[3],
+                                bandGroundColor(),
+                              ),
+                      })),
+                    }
+                  : scale,
+              ),
           )
           return {
             title: legendTitle,

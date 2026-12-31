@@ -1982,6 +1982,9 @@ function geneSubRows(lane: Lane, glyphHeight: number, genes: DrawnGene[]) {
 
 export const ANCHOR_RULE_KEY = 'anchorRule'
 
+/** where the anchor's line lies from every lane it is drawn for */
+export type AnchorLineSide = 'above' | 'below' | 'beside'
+
 /**
  * The anchor's axis beside each lane whose gutter away from the anchor reads
  * it, on the anchor's map, so a lane's nudge or flip leaves it where the anchor
@@ -2003,17 +2006,16 @@ export function buildAnchorRule({
   const xs = anchor ? onBaseline(anchor, ticks) : []
   const color = cssColorToABGR(stroke)
   const glyphs = new GlyphBuilder()
-  const rules = [
-    ...lanes.slice(1, anchorRow).map(lane => ({
-      y: anchorRuleAboveY(lane),
-      tickTop: anchorRuleAboveY(lane),
-    })),
-    ...lanes.slice(anchorRow + 1, -1).map(lane => {
-      const y = anchorRuleY(lane, bandHeight)
-      return { y, tickTop: y - ANCHOR_RULE_TICK_PX }
-    }),
-  ]
-  for (const { y, tickTop } of rules) {
+  // the anchor lane is itself beside its two neighbours
+  const below = lanes.slice(1, anchorRow).map(lane => ({
+    y: anchorRuleAboveY(lane),
+    tickTop: anchorRuleAboveY(lane),
+  }))
+  const above = lanes.slice(anchorRow + 1, -1).map(lane => {
+    const y = anchorRuleY(lane, bandHeight)
+    return { y, tickTop: y - ANCHOR_RULE_TICK_PX }
+  })
+  for (const { y, tickTop } of [...below, ...above]) {
     for (const [x1, x2] of spans) {
       glyphs.line(x1, x2, y, 0, 0, color)
     }
@@ -2029,7 +2031,15 @@ export function buildAnchorRule({
     key: ANCHOR_RULE_KEY,
     row: anchorRow,
   }
-  return { cells, layer }
+  const side: AnchorLineSide | undefined =
+    spans.length === 0 || below.length + above.length === 0
+      ? undefined
+      : below.length === 0
+        ? 'above'
+        : above.length === 0
+          ? 'below'
+          : 'beside'
+  return { cells, layer, side }
 }
 
 /** the genes a lane draws, clipped to its reach, each in its sub-row */

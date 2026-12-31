@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { LegendSwatchGlyph } from '@jbrowse/core/ui/LegendSwatchGlyph'
+import { legendSwatches } from '@jbrowse/core/ui/legendSpec'
 import { bandInk, bandPalette } from '@jbrowse/synteny-core'
 import HelpIcon from '@mui/icons-material/Help'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
@@ -63,16 +65,23 @@ const LaneKeyRow = observer(function LaneKeyRow({
           }}
         >
           {entry.color === undefined ? null : (
-            <span
+            <svg
+              width={KEY_SWATCH_PX}
+              height={KEY_SWATCH_PX}
               style={{
                 flex: 'none',
-                width: KEY_SWATCH_PX,
-                height: KEY_SWATCH_PX,
                 marginTop: (KEY_LINE_PX - KEY_SWATCH_PX) / 2,
                 marginRight: KEY_SWATCH_GAP_PX,
-                background: entry.color,
               }}
-            />
+            >
+              {legendSwatches(entry).map(swatch => (
+                <LegendSwatchGlyph
+                  key={swatch.color}
+                  swatch={swatch}
+                  size={KEY_SWATCH_PX}
+                />
+              ))}
+            </svg>
           )}
           <span style={{ overflowWrap: 'anywhere' }}>{entry.label}</span>
         </span>

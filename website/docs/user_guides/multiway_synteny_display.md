@@ -98,7 +98,9 @@ both.
 ### Which lanes a ribbon joins {#ribbon-endpoints-by-source}
 
 This depends on the track's source, and changes what blue means: inverted
-against the anchor, or against the lane above. The key says which.
+against the anchor, or against the lane above. The key says which. Where lanes
+are read against the anchor, the black line above each lane is the anchor again,
+and the key names it.
 
 | Source                                                                 | A ribbon joins                                                                                    | Worked through in                                                                                                                                                                                     |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

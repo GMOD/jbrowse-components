@@ -246,6 +246,7 @@ import {
 import {
   geneColorKey,
   ribbonColorScales,
+  anchorLineKey,
   laneSequenceKey,
   KEY_LINE_PX,
   drawnRibbonScales,
@@ -1301,7 +1302,8 @@ export function stateModelFactory(
       /**
        * #getter
        * the lines the key row takes: the marks every lane source draws alike,
-       * whose longest list is known before a draw (the ribbons' orientation,
+       * whose longest list is known before a draw (the anchor's line where the
+       * lanes are read against it, the ribbons' orientation,
        * each indel color where `ribbons.indels` paints them, a mismatch and a
        * lane's sequence), laid across the canvas. None where no lane is placed,
        * so a pan that draws more or less moves no lane
@@ -1311,6 +1313,7 @@ export function stateModelFactory(
           ? 'haplotype'
           : 'lane'
         const marks = [
+          ...anchorLineKey(self.againstAnchor, 'beside'),
           ...(self.ribbonColorField === 'strand'
             ? ribbonColorScales('strand', self.ribbonAttributeRanges, {
                 ...self.ribbonKeyOptions,
@@ -3240,6 +3243,7 @@ export function stateModelFactory(
           self.configuration.ribbons.encoding.color,
         )
         return [
+          ...anchorLineKey(self.againstAnchor, self.anchorRule?.side),
           ...fadedRibbonScales(
             declaresOneKey(geneColor, ribbonColor)
               ? mergeSharedFieldKey(
@@ -3291,6 +3295,7 @@ export function stateModelFactory(
         const orientation = self.ribbonColorField === 'strand'
         return this.colorScales.filter(
           scale =>
+            scale.id === 'anchor-line' ||
             scale.id === 'lane-sequence' ||
             (orientation && scale.id === 'ribbons'),
         )
