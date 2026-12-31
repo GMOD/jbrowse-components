@@ -68,7 +68,7 @@ exports[`<HelpWidget /> renders 1`] = `
       <li>
         <a
           class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-HASH-MuiTypography-root-MuiLink-root"
-          href="https://jbrowse.org/jb2/docs/user_guide"
+          href="https://jbrowse.org/jb2/docs/user_guide/"
           rel="noopener noreferrer"
           target="_blank"
         >

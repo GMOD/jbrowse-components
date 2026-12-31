@@ -1,7 +1,10 @@
 ---
 title: Highlights
-description: Marking genomic regions and returning to them
+description:
+  Marking genomic regions and returning to them, and bringing over the bookmarks
+  of JBrowse 4
 guide_category: General usage
+search_tags: bookmark bookmarks
 ---
 
 A highlight is a colored band over a region. It shows in every linear genome
@@ -55,6 +58,38 @@ Export writes the ticked highlights, or all of them:
 
 Import reads either and adds to the list; a BED file takes the assembly picked
 in the dialog.
+
+## Bringing over bookmarks from JBrowse 4
+
+Highlights replace the bookmarks of JBrowse 4, and JBrowse 5 does not read the
+old list. Move it over with a file:
+
+- **Before you upgrade:** open **Tools → Bookmarks/highlights** in JBrowse 4,
+  choose **Export** in the list's menu, and pick TSV. After the upgrade, open
+  **Tools → Highlights** and **Import** that file.
+- **After you upgrade:** the old bookmarks are still stored in your browser.
+  Open JBrowse at the address you used before, open the developer tools console
+  (F12, in JBrowse Desktop too) and run the code below. It copies every bookmark
+  to the clipboard. Paste them into a text file named `bookmarks.tsv` and
+  **Import** it.
+
+```js
+copy(
+  [
+    'chrom\tstart\tend\tlabel\tassembly_name',
+    ...Object.keys(localStorage)
+      .filter(key => key.startsWith('bookmarks-'))
+      .flatMap(key => JSON.parse(localStorage[key]))
+      .map(b =>
+        [b.refName, b.start + 1, b.end, b.label || '.', b.assemblyName].join(
+          '\t',
+        ),
+      ),
+  ].join('\n'),
+)
+```
+
+Bookmarks inside a JBrowse 4 share link are not read either.
 
 ## Setting highlights in code
 

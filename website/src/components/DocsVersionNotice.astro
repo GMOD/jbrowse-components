@@ -1,0 +1,33 @@
+---
+import { archivePath, archivedDocs } from '../lib/doc-versions.ts'
+---
+
+{/* The app's Help links end in ?v=<its version>. A reader from an older major
+     gets that major's docs offered at the top of the page. */}
+{archivedDocs.map(({ major }) => (
+  <p class="docs-version-notice" data-major={major} data-pagefind-ignore hidden>
+    You are using JBrowse {major}, and this page is for a newer version.{' '}
+    <a href={`https://jbrowse.org${archivePath(major)}/docs/`}>
+      Read the {major} docs
+    </a>
+  </p>
+))}
+
+<script>
+  const version = new URLSearchParams(location.search).get('v')
+  const major = version && `v${version.split('.')[0]}`
+  for (const notice of document.querySelectorAll<HTMLElement>(
+    '.docs-version-notice',
+  )) {
+    notice.hidden = notice.dataset.major !== major
+  }
+</script>
+
+<style>
+  .docs-version-notice {
+    background: #fff3cd;
+    color: #533f03;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+  }
+</style>

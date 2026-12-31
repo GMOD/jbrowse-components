@@ -90,6 +90,11 @@ function rewriteDoc(text: string, base: string, tag: string) {
     )
     .replaceAll(/href=\{(winDL|macDL|linDL)\}/g, 'href="/jb2/download/"')
     .replaceAll('](localhost:', '](http://localhost:')
+    // unpinned, an old page's install command fetches today's CLI
+    .replaceAll(
+      /((?:npm install|yarn global add|npx) (?:-g )?@jbrowse\/cli)(?![\w@/-])/g,
+      `$1@${tag.slice(1).split('.')[0]}`,
+    )
 }
 
 function prepare(major: string, tag: string) {

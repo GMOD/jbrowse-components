@@ -5,6 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CopyMarkdown from '../components/CopyMarkdown.astro'
 import DocsSidebarNav from '../components/DocsSidebarNav.astro'
 import DocsVersionMenu from '../components/DocsVersionMenu.astro'
+import DocsVersionNotice from '../components/DocsVersionNotice.astro'
 import TableOfContents from '../components/TableOfContents.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import { entrySlug } from '../lib/docs-sidebar.ts'
@@ -65,6 +66,7 @@ const tourCount = clips.filter(video => video.tourUrl).length
     class:list={['docs-content', { wide }, prose.prose, prose.quietLinks]}
     data-pagefind-body
   >
+    <DocsVersionNotice />
     <Breadcrumbs currentSlug={currentSlug} />
     <h1>{title}</h1>
     {firstVideo && (

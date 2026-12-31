@@ -53,7 +53,7 @@ const HelpWidget = observer(function Help({
         Here are some resources to get help. Please report the version number
         above when asking questions. Thanks!
       </Typography>
-      <HelpLinks />
+      <HelpLinks version={root.version} />
 
       {views.length > 0 ? (
         <div className={classes.section}>

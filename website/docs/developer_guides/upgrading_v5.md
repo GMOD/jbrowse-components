@@ -627,12 +627,9 @@ A view whose only key is a typo opens on its import form.
   `session.highlights`, drawn by every view on a matching assembly. A v4 view's
   `highlight` list loads onto it.
 - **Bookmarks in localStorage, and the `sharedBookmarks` in a v4 share link, are
-  not read.** v5 leaves them in the browser, under a key starting `bookmarks-`
-  followed by the page's host and path, as a JSON list of
-  `{ refName, start, end, assemblyName, label }`. Copy it from the developer
-  tools console (F12, in Desktop too) and save it as BED, or as a TSV with
-  chrom, start, end and assembly_name columns. The highlight list's **Import**
-  reads either.
+  not read.** Users bring them over by exporting them from v4, or from the
+  browser's storage after the upgrade
+  ([how](/docs/user_guides/highlights#bringing-over-bookmarks-from-jbrowse-4)).
 - **A dismissed highlight band reappears.** Visibility is now per session, and
   `highlightsVisible`, `labelsVisible` and `bookmarkHighlightsVisible` are
   dropped on load. Turn the bands off again with **Show highlights in all

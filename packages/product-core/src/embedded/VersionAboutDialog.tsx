@@ -32,7 +32,7 @@ const AboutDialog = observer(function AboutDialog({
           Here are some resources and documentation. Please report the version
           number above when asking questions. Thanks!
         </Typography>
-        <HelpLinks />
+        <HelpLinks version={version} />
       </div>
     </InfoDialog>
   )

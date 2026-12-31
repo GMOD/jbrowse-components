@@ -13,9 +13,15 @@ export function jbrowseCopyright() {
 
 /**
  * Where to ask a question, report a bug or read the docs: the list Help and
- * the embedded version dialog both show.
+ * the embedded version dialog both show. The docs site reads `v` to offer the
+ * docs of an older major.
  */
-const HelpLinks = observer(function HelpLinks() {
+const HelpLinks = observer(function HelpLinks({
+  version,
+}: {
+  version?: string
+}) {
+  const query = version ? `?v=${version}` : ''
   return (
     <ul>
       <li>
@@ -29,12 +35,12 @@ const HelpLinks = observer(function HelpLinks() {
         </ExternalLink>
       </li>
       <li>
-        <ExternalLink href="https://jbrowse.org/jb2/docs/user_guide">
+        <ExternalLink href={`https://jbrowse.org/jb2/docs/user_guide/${query}`}>
           User guide
         </ExternalLink>
       </li>
       <li>
-        <ExternalLink href="https://jbrowse.org/jb2/docs/">
+        <ExternalLink href={`https://jbrowse.org/jb2/docs/${query}`}>
           Documentation
         </ExternalLink>
       </li>

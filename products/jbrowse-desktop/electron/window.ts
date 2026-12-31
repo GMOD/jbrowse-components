@@ -145,7 +145,11 @@ function createMenu(autoUpdater: Updater, connectAgent: () => void) {
         {
           label: 'Documentation',
           click: () => {
-            shell.openExternal('https://jbrowse.org/jb2/docs/').catch(logError)
+            shell
+              .openExternal(
+                `https://jbrowse.org/jb2/docs/?v=${app.getVersion()}`,
+              )
+              .catch(logError)
           },
         },
         {

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
+import packageJSON from '../../../package.json' with { type: 'json' }
 import { invokeIpc } from '../../ipc.ts'
 import { NotifyContext } from '../NotifyContext.ts'
 import factoryReset from '../factoryReset.ts'
@@ -182,7 +183,7 @@ test.each([
 })
 
 test.each([
-  ['Documentation', 'https://jbrowse.org/jb2/docs/'],
+  ['Documentation', `https://jbrowse.org/jb2/docs/?v=${packageJSON.version}`],
   [
     'Report an issue',
     'https://github.com/GMOD/jbrowse-components/issues/new/choose',

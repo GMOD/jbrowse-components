@@ -7,6 +7,7 @@ import RefreshIcon from '@mui/icons-material/Refresh'
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore'
 import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 
+import packageJSON from '../../../package.json' with { type: 'json' }
 import {
   desktopHelpMenuItems,
   exitMenuItem,
@@ -110,7 +111,10 @@ export function startScreenMenus({
           label: 'Documentation',
           icon: MenuBookIcon,
           onClick: () => {
-            window.open('https://jbrowse.org/jb2/docs/', '_blank')
+            window.open(
+              `https://jbrowse.org/jb2/docs/?v=${packageJSON.version}`,
+              '_blank',
+            )
           },
         },
         {
