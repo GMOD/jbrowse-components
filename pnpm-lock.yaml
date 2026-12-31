@@ -57,8 +57,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@8.1.1))
       '@gmod/bbi':
-        specifier: ^12.4.0
-        version: 12.4.0
+        specifier: ^12.6.0
+        version: 12.6.0
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
         version: 7.0.2(mobx@7.1.9)
@@ -449,8 +449,8 @@ importers:
         specifier: ^1.4.2
         version: 1.4.2
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.8
-        version: 6.8.8
+        specifier: ^6.9.0
+        version: 6.9.0
       '@gmod/range-cache-filehandle':
         specifier: ^2.1.4
         version: 2.1.4
@@ -1014,8 +1014,8 @@ importers:
   plugins/bed:
     dependencies:
       '@gmod/bbi':
-        specifier: ^12.4.0
-        version: 12.4.0
+        specifier: ^12.6.0
+        version: 12.6.0
       '@gmod/bed':
         specifier: ^3.0.0
         version: 3.0.0
@@ -2103,8 +2103,8 @@ importers:
   plugins/wiggle:
     dependencies:
       '@gmod/bbi':
-        specifier: ^12.4.0
-        version: 12.4.0
+        specifier: ^12.6.0
+        version: 12.6.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
@@ -4630,8 +4630,8 @@ packages:
   '@gmod/bam@11.0.0':
     resolution: {integrity: sha512-JSEPJyVaph0iEzPGNs4KpcDY/8WoZYGWmgYUYUJ0jTQrlpw+sIyCVKgKuXJh/xmPJCyU36RZ9lqQ7f4f2dlMmw==}
 
-  '@gmod/bbi@12.4.0':
-    resolution: {integrity: sha512-5JHVrg9wM8oyze8OJhHiC45aIv1wj2514aIJPn6Xo7/z1SKsrNFHbE/sR1c9Qk/KlcsBVNTd6gHpwPVxp8vF6A==}
+  '@gmod/bbi@12.6.0':
+    resolution: {integrity: sha512-EdgrRD6/wPE32/poGawHvu+kNVuesKcZA+1KXO1fEoSxw4OAcEAeL6l+8NH6RwrkGKEOFhGnYdDNMEs6NqCiig==}
 
   '@gmod/bcf@2.1.1':
     resolution: {integrity: sha512-GjxVMmQFLikTCDPwYZHflkOsmOQ/A621Hhsovv4muqJLXhLVoSdZFvjF4Gyr5lp2bR21zkbiUEc/hkAHgHSSUQ==}
@@ -4639,8 +4639,8 @@ packages:
   '@gmod/bed@3.0.0':
     resolution: {integrity: sha512-yo/w4tdCVpCPxW8IIyUqjpjKp2qUdH115ClEV0D8dbm1abUf+UDAnf72znLLBvU5GFNQnWKp28/cld9ioOaGzw==}
 
-  '@gmod/bgzf-filehandle@6.8.8':
-    resolution: {integrity: sha512-hAoM5i0awi970D6SzyCbFdB3K29AsFHqhDNyz1N5t/Mu5FfHMhS1PXzZb2PXFyx5y7gI2q34ydpp8MDoMP70Yg==}
+  '@gmod/bgzf-filehandle@6.9.0':
+    resolution: {integrity: sha512-m9DlsG4f+JAIZZaevvSf8INuRJyLA5BdToX5r5FjCUMuZUA+oF60Ki9uhlP9n/k99yMfCbw6cj+rXYulGb7zwA==}
 
   '@gmod/cram@16.0.0':
     resolution: {integrity: sha512-Ah62sdRnUaShUklWOoyHD5t9QrSMzD1dTDw8pZooosewftvXl0ZVaYpPXPcV2tPDxY1aTtWY3uQCSB2Y1aeo8g==}
@@ -4663,8 +4663,8 @@ packages:
   '@gmod/indexedfasta@5.0.15':
     resolution: {integrity: sha512-NfeLjmGyiENoHXZ0JbV0mpmGaOZgjY3G++zgGOwMN1HazMkbd6ywb0SiI9hJDo5/AJCbC07SA3aIRl/Y3Zrmrw==}
 
-  '@gmod/inflate@1.0.1':
-    resolution: {integrity: sha512-3K3TCElJ+jzbdiH3FPRK6DQ173fLpk5ImUaokWkyRVdUVdilrvvHKKX0IwDL91aSUOnhjoDOEAMMO6U/QUFaiA==}
+  '@gmod/inflate@1.1.0':
+    resolution: {integrity: sha512-PQ2EucKg7qiET4+0fvXvtLngSaq8O+q7us1ME1glNCWRKy+vjG3k0DaND/77dSJJHF2AqdshrZv8X4G7XoJZrg==}
 
   '@gmod/nclist@3.0.16':
     resolution: {integrity: sha512-365PtJEFE5GLtNd3Ad02U3pWqQSBeCx2HPJcefEYyfcrrm+We1G6ydb6aQzIzNqfy20jVldiKwT/svIEFi/Fzw==}
@@ -12734,12 +12734,12 @@ snapshots:
 
   '@gmod/bam@11.0.0':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.8
+      '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.8.0
 
-  '@gmod/bbi@12.4.0':
+  '@gmod/bbi@12.6.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.1
       generic-filehandle2: 2.8.0
@@ -12747,14 +12747,14 @@ snapshots:
   '@gmod/bcf@2.1.1':
     dependencies:
       '@gmod/bam': 11.0.0
-      '@gmod/bgzf-filehandle': 6.8.8
+      '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
       '@gmod/vcf': 7.5.0
       generic-filehandle2: 2.8.0
 
   '@gmod/bed@3.0.0': {}
 
-  '@gmod/bgzf-filehandle@6.8.8':
+  '@gmod/bgzf-filehandle@6.9.0':
     dependencies:
       generic-filehandle2: 2.8.0
       pako-esm2: 2.0.2
@@ -12776,17 +12776,17 @@ snapshots:
 
   '@gmod/hic@3.1.1':
     dependencies:
-      '@gmod/inflate': 1.0.1
+      '@gmod/inflate': 1.1.0
       '@gmod/shared-read-cache': 2.1.1
       generic-filehandle2: 2.8.0
 
   '@gmod/indexedfasta@5.0.15':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.8
+      '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
       generic-filehandle2: 2.8.0
 
-  '@gmod/inflate@1.0.1': {}
+  '@gmod/inflate@1.1.0': {}
 
   '@gmod/nclist@3.0.16':
     dependencies:
@@ -12803,14 +12803,14 @@ snapshots:
 
   '@gmod/tabix@3.13.4':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.8
+      '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.8.0
 
   '@gmod/taffy@1.0.0':
     dependencies:
-      '@gmod/bgzf-filehandle': 6.8.8
+      '@gmod/bgzf-filehandle': 6.9.0
       generic-filehandle2: 2.8.0
 
   '@gmod/trix@3.2.4': {}
