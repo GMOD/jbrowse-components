@@ -151,7 +151,8 @@ export function keepReason({
     return 'a running process or Claude session is in it'
   }
   const ignored = status.map(line => line.slice(3).replace(/\/$/, ''))
-  const hours = (now - lastUse(worktree, ignored)) / 3_600_000
+  // a file time has a fraction of a millisecond, so it can be past `now`
+  const hours = Math.max(0, now - lastUse(worktree, ignored)) / 3_600_000
   if (hours < quietHours) {
     return `used ${hours.toFixed(1)} hours ago`
   }
