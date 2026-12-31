@@ -76,6 +76,8 @@ list's menu, and pick TSV.
   code below, which copies every bookmark to the clipboard.
 - Paste them into a text file named `bookmarks.tsv`.
 
+<!-- include: packages/app-core/src/AppWidgets/GridBookmarkWidget/utils.test.ts#v4-bookmarks -->
+
 ```js
 copy(
   [

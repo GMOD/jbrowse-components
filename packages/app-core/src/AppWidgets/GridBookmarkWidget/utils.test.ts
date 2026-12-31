@@ -187,3 +187,43 @@ test('a TSV whose header follows a comment line is still read as TSV', () => {
     },
   ])
 })
+
+test('the code the highlights guide gives for JBrowse 4 bookmarks writes a file Import reads', () => {
+  let text = ''
+  const copy = (s: string) => {
+    text = s
+  }
+  const region = { refName: 'chr1', start: 99, end: 200, assemblyName: 'hg38' }
+  localStorage.setItem(
+    'bookmarks-host/path/',
+    JSON.stringify([
+      { ...region, label: 'my region', highlight: 'rgba(1, 2, 3, 0.35)' },
+      { ...region, label: '' },
+    ]),
+  )
+  // #region v4-bookmarks
+  copy(
+    [
+      'chrom\tstart\tend\tlabel\tassembly_name\tcolor',
+      ...Object.keys(localStorage)
+        .filter(key => key.startsWith('bookmarks-'))
+        .flatMap(key => JSON.parse(localStorage[key]))
+        .map(b =>
+          [
+            b.refName,
+            b.start + 1,
+            b.end,
+            b.label || '.',
+            b.assemblyName,
+            b.highlight || '.',
+          ].join('\t'),
+        ),
+    ].join('\n'),
+  )
+  // #endregion
+  localStorage.clear()
+  expect(parseHighlights(text, 'unused')).toEqual([
+    { ...region, label: 'my region', color: 'rgba(1, 2, 3, 0.35)' },
+    { ...region, label: undefined, color: undefined },
+  ])
+})
