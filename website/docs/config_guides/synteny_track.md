@@ -540,10 +540,11 @@ orthologs2jbrowse compara Compara.116.protein_default.homologies.tsv.gz \
   --bed sorghum=sorghum.bed --bed wheat=wheat.bed
 ```
 
-`attributeColumns` can name `identity`, `homology_identity` and `goc_score` the
-way the scored table above names `score`. For a partner species the export
-lacks, it writes no table and exits without an error, so check each `--species`
-name against the `homology_species` column in the file.
+The command prints the names of the seven columns after the gene ids:
+`identity homology_identity dn ds goc_score wga_coverage copies`. List all seven
+in `attributeColumns`, in that order, since it names columns by position.
+Compara leaves `dn`, `ds` and `wga_coverage` empty, and `goc_score` too for
+plants.
 
 ### From gene symbols
 

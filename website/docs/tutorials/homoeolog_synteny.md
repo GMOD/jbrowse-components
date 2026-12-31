@@ -47,7 +47,8 @@ npm install -g @jbrowse/cli@next
 <!-- END GENERATED TUTORIAL_INSTALL gffread,diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
 If `pip install jcvi` fails to compile on your Python version, run
-`uv venv --python 3.12` and then `uv pip install jcvi biopython`.
+`uv venv --python 3.12` and then
+`uv pip install jcvi biopython git+https://github.com/cmdcolin/orthologs2jbrowse`.
 
 ## The data
 

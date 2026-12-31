@@ -46,8 +46,7 @@ Reproduce
 ---------
 
   bash scripts/build_arabidopsis_pangenes.sh   (GMOD/jbrowse-components)
-  orthologs2jbrowse pangenes (github.com/cmdcolin/orthologs2jbrowse, branch
-  pangenes-presence-absence until it lands)
+  orthologs2jbrowse pangenes (github.com/cmdcolin/orthologs2jbrowse)
 
 Terms
 -----
