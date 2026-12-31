@@ -718,6 +718,7 @@ describe('getOverviewRegionPxSpan', () => {
     refName: 'chr1',
     start: 0,
     end: widthPx,
+    reversed: false,
     displayedRegionIndex: 0,
   })
   const elided = (offsetPx: number, widthPx: number) => ({

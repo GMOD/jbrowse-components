@@ -66,9 +66,7 @@ function layoutBands(
   overview: ViewLayout,
   block: ContentBlock,
 ) {
-  const { displayedRegionIndex } = block
-  // absent on a region straight off the assembly
-  const reversed = !!block.reversed
+  const { displayedRegionIndex, reversed } = block
   const firstAcenIdx = cytobands.findIndex(({ stain }) => stain === 'acen')
   const oneAcen =
     cytobands.findLastIndex(({ stain }) => stain === 'acen') === firstAcenIdx

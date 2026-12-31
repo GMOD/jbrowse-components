@@ -55,13 +55,9 @@ export default function calculateStaticBlocks(
     if (regionBpOffset > windowRightBp) {
       break
     }
-    const {
-      assemblyName,
-      refName,
-      start: regionStart,
-      end: regionEnd,
-      reversed,
-    } = displayedRegions[displayedRegionIndex]!
+    const region = displayedRegions[displayedRegionIndex]!
+    const { assemblyName, refName, start: regionStart, end: regionEnd } = region
+    const reversed = !!region.reversed
 
     const regionBlockCount = Math.ceil(
       (regionEnd - regionStart) * invBlockSizeBp,

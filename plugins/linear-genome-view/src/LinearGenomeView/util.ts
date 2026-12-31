@@ -210,7 +210,7 @@ function refNameRuns(blocks: BaseBlock[]) {
         key: block.key,
         assemblyName: block.assemblyName,
         refName: block.refName,
-        reversed: !!block.reversed,
+        reversed: block.reversed,
         offsetPx: block.offsetPx,
         endPx: block.offsetPx + block.widthPx,
         firstRegionIndex: block.displayedRegionIndex,
@@ -519,7 +519,7 @@ export function groupContiguousBlocks(blocks: BaseBlock[]) {
         current.start = Math.min(current.start, block.start)
         current.end = Math.max(current.end, block.end)
       } else {
-        const reversed = !!block.reversed
+        const { reversed } = block
         current = {
           offsetPx: block.offsetPx,
           widthPx: block.widthPx,

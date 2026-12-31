@@ -36,7 +36,8 @@ export default function calculateDynamicBlocks(
       break
     }
     const region = displayedRegions[displayedRegionIndex]!
-    const { start: regionStart, end: regionEnd, reversed } = region
+    const { start: regionStart, end: regionEnd } = region
+    const reversed = !!region.reversed
     const regionWidthPx = (regionEnd - regionStart) * invBpPerPx
     const displayedRegionRightPx = displayedRegionLeftPx + regionWidthPx
     const [leftPx, rightPx] = intersection2(

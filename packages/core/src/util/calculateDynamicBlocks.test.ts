@@ -158,6 +158,22 @@ function makeRegions(count: number, size = 1000) {
   }))
 }
 
+test('a block of a region that states no orientation is not reversed', () => {
+  const view = {
+    offsetPx: 0,
+    width: 200,
+    displayedRegions: [ctgA],
+    bpPerPx: 1,
+    minimumBlockWidth: 20,
+  }
+  for (const { contentBlocks } of [
+    calculateDynamicBlocks(view),
+    calculateStaticBlocks(view),
+  ]) {
+    expect(contentBlocks.map(b => b.reversed)).toEqual([false])
+  }
+})
+
 describe('static and dynamic blocks produce equivalent positions', () => {
   it('single region fully visible', () => {
     const params = makeParams(makeRegions(1))

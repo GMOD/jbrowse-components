@@ -1,4 +1,5 @@
 import { createOverviewLayout } from '@jbrowse/core/util/Base1DUtils'
+import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import { render } from '@testing-library/react'
 
 import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
@@ -83,9 +84,23 @@ test('centromere halves meet at the centromere pointing at each other', () => {
 })
 
 test('centromere halves point at each other on a region that states no orientation', () => {
+  const overview = createOverviewLayout({
+    displayedRegions: [
+      { assemblyName: 'hg19', refName: '1', start: 0, end: 249250621 },
+    ],
+    width: 800,
+  })
+  const [block] = calculateDynamicBlocks(overview).contentBlocks
+  const { container } = render(
+    <svg>
+      <Cytobands overview={overview} cytobands={cytobands} block={block!} />
+    </svg>,
+  )
   expect(
-    acenPoints([{ start: 0, end: 249250621, reversed: undefined }]),
-  ).toEqual(acenPoints([{ start: 0, end: 249250621, reversed: false }]))
+    [...container.querySelectorAll('polygon')].map(
+      p => describeTriangle(p.getAttribute('points')!).dir,
+    ),
+  ).toEqual(['>', '<'])
 })
 
 test('centromere halves still point at each other when reversed', () => {

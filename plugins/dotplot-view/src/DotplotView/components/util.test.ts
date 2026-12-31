@@ -56,6 +56,7 @@ function staticBlock(
     refName: 'ctgA',
     start,
     end,
+    reversed: false,
     isLeftEndOfDisplayedRegion,
     displayedRegionIndex,
   }
@@ -73,6 +74,7 @@ function posBlock(key: string, offsetPx: number, len: number): ContentBlock {
     refName: key,
     start: 0,
     end: len,
+    reversed: false,
   }
 }
 

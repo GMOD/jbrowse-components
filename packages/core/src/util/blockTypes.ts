@@ -19,6 +19,9 @@ export interface ContentBlock extends BlockData {
   refName: string
   start: number
   end: number
+  // required, where a region may leave it out: a comparison against an absent
+  // `reversed` is wrong both ways
+  reversed: boolean
 }
 
 export interface ElidedBlock extends BlockData {

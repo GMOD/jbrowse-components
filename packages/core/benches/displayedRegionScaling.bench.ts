@@ -307,7 +307,8 @@ function emitRegionBlock(
   minimumBlockWidth: number,
   regionCount: number,
 ) {
-  const { assemblyName, refName, reversed } = r
+  const { assemblyName, refName } = r
+  const reversed = !!r.reversed
   const isLeftEndOfDisplayedRegion = leftPx <= displayedRegionLeftPx
   const isRightEndOfDisplayedRegion = rightPx >= displayedRegionRightPx
   const blockOffsetPx = leftPx

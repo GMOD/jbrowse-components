@@ -1464,7 +1464,13 @@ describe('bufferedVisibleRegions — the fetch-path contract', () => {
     // contig end is the failure this prevents.
     const model = viewOn([{ refName: 'ctgA', start: 1000, end: 2000 }], 'buf-1')
     expect(model.bufferedVisibleRegions.map(b => b.region)).toEqual([
-      { refName: 'ctgA', start: 1000, end: 2000, assemblyName: 'volvox' },
+      {
+        refName: 'ctgA',
+        start: 1000,
+        end: 2000,
+        assemblyName: 'volvox',
+        reversed: false,
+      },
     ])
   })
 

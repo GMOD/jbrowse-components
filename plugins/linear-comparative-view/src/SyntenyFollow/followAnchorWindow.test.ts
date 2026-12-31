@@ -26,6 +26,7 @@ function block({
     refName,
     start,
     end,
+    reversed: false,
   }
 }
 
