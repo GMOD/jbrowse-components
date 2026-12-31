@@ -65,66 +65,56 @@ See the [tutorials](/docs/tutorials/), or hosted genomes at
 ## Prior art, credit, inspiration, and more
 
 JBrowse 2 stands on the shoulders of many great scientists that came before us.
+Points of reference:
 
-Genome browsers and read visualization:
-
-- [UCSC Genome Browser](https://genome.ucsc.edu/): their genome browser, and the
-  open data sharing that makes
-  [genomes.jbrowse.org](https://genomes.jbrowse.org/) possible
-- [NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/): hosting fundamental
-  datasets, and genome browsers including the
-  [Comparative Genome Viewer](https://www.ncbi.nlm.nih.gov/cgv/)
-- [IGV](https://igv.org/) and [igv.js](https://github.com/igvteam/igv.js): much
-  of our alignments track, particularly the read pairing and modBAM color
-  schemes, view as pairs, and linking supplementary alignments
-- [Savant](https://doi.org/10.1093/bioinformatics/btq332): genome arcs
-- [Gap5](https://doi.org/10.1093/bioinformatics/btq268) and
+- [Savant genome browser](https://doi.org/10.1093/bioinformatics/btq332): genome
+  arcs
+- [Gap5](https://doi.org/10.1093/bioinformatics/btq268) genome browser,
   [samplot](https://github.com/ryanlayer/samplot): the "read cloud", a cousin of
   genome arcs
-- [CGView.js](https://js.cgview.ca/): intuitive circular genome browsing
-
-Synteny and dotplots:
-
+- [IGV](https://igv.org/) and [igv.js](https://github.com/igvteam/igv.js): much
+  of the alignments track, particularly read pairing and modBAM color schemes,
+  view as pairs, and link supplementary alignments
+- [UCSC genome browser](https://genome.ucsc.edu/): for their genome browser and
+  open data sharing, enabling
+  [genomes.jbrowse.org](https://genomes.jbrowse.org/)
+- [NCBI genomes](https://www.ncbi.nlm.nih.gov/datasets/genome/): for hosting
+  fundamental datasets, and creating genome browsers including the comparative
+  [CGV](https://www.ncbi.nlm.nih.gov/cgv/)
+- [cgview.js](https://js.cgview.ca/): for intuitive circular genome browsing
 - [minimap2](https://github.com/lh3/minimap2) and the
-  [PAF format](https://github.com/lh3/miniasm/blob/master/PAF.md): the basis of
-  our synteny visualizations, along with the tools that grew up around PAF, such
-  as paftools.js and [chain2paf](https://github.com/AndreaGuarracino/chain2paf)
+  [PAF format](https://github.com/lh3/miniasm/blob/master/PAF.md): the basis our
+  synteny visualizations are built on
+- [chain2paf](https://github.com/AndreaGuarracino/chain2paf), paftools.js and
+  the rest of the ecosystem that grew around PAF
 - [jcvi/MCScan](https://github.com/tanghaibao/jcvi): the easy protein-alignment
   synteny workflow we standardized around, whose `.anchors` and `.blocks`
-  formats are also used by other programs, including the OrthoFinder workflow
-- [D-GENIES](https://github.com/genotoul-bioinfo/dgenies): a very high quality,
-  easy to use dotplot viewer
-- [Mummerplots with ggplot2](https://jmonlong.github.io/Hippocamplus/2017/09/19/mummerplots-with-ggplot2/):
+  formats other programs (the OrthoFinder workflow among them) use to this day
+- [D-GENIES](https://github.com/genotoul-bioinfo/dgenies): for establishing a
+  very high quality, easy to use dotplot viewer
+- [Mummerplots](https://jmonlong.github.io/Hippocamplus/2017/09/19/mummerplots-with-ggplot2/):
   auto-diagonalization routines for better synteny figures
-
-Pangenomes:
-
 - [pggb](https://github.com/pangenome/pggb),
   [Cactus](https://github.com/ComparativeGenomicsToolkit/cactus),
   [vgteam](https://github.com/vgteam) and the other pangenome tool developers:
-  proving that pangenomics works
-- [Bandage](https://github.com/rrwick/Bandage) and
-  [PangyPlot](https://github.com/strug-hub/pangyplot): paving the way for genome
-  graph viewing
-
-Grammar of graphics and GPU rendering:
-
-- [GenomeSpy](https://genomespy.app/): proving GPU-powered rendering and
-  grammar-of-graphics techniques
-- [Gosling](https://gosling-lang.org/): proving grammar-of-graphics techniques
-
-Formats and software we build on:
-
+  for proving pangenomics works
+- [Bandage](https://github.com/rrwick/Bandage),
+  [PangyPlot](https://github.com/strug-hub/pangyplot) and other tools: for
+  paving the way to graph genome viewing
+- [GenomeSpy](https://genomespy.app/): for proving GPU powered rendering (and
+  grammar-of-graphics techniques)
+- [gosling.js](https://gosling-lang.org/): for proving grammar-of-graphics
+  techniques
 - [samtools](https://www.htslib.org/) and the
   [hts-specs](https://samtools.github.io/hts-specs/) community: a continued
   substrate for complex bioinformatics formats like BAM, CRAM and VCF
-- [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/),
+- [ReactJS](https://react.dev/), [TypeScript](https://www.typescriptlang.org/),
   [mobx-state-tree](https://mobx-state-tree.js.org/) and the JavaScript
   community: building a bioinformatics ecosystem on the web is hard when most of
   the field works in other languages
 
-Thank you to them, and to
-[all the other awesome genome visualization developers](https://cmdcolin.github.io/awesome-genome-visualization/?latest=true)!
+[...and all the other awesome genome visualization developers](https://cmdcolin.github.io/awesome-genome-visualization/?latest=true).
+Thank you!
 
 ## Contact
 
