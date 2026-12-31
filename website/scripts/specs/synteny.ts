@@ -32,7 +32,6 @@ const ECOLI_SEROTYPE_LANES = [
   'IAI39',
   'Sflexneri_301',
 ]
-// wide enough to hold the apes' 2A left of the fusion and 2B right of it
 export const DOTPLOT_CONFIG = 'test_data/config_dotplot.json'
 // scripts/build_grape_peach_cacao_synteny.sh, which also hosts the pairwise
 // grape-peach anchors that mcscan_synteny_grape_peach.md loads
