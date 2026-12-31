@@ -1,4 +1,4 @@
-import { CIGAR_INDEL_MASK } from '@jbrowse/cigar-utils'
+import { CIGAR_I, CIGAR_INDEL_MASK } from '@jbrowse/cigar-utils'
 
 import SyntenyFeature from './SyntenyFeature.ts'
 import {
@@ -74,15 +74,42 @@ function joined(
   stretches: (ClippedSyntenyFeature | undefined)[],
 ): ClippedSyntenyFeature {
   const all = stretches.filter(s => s !== undefined)
+  const first = all[0]!
+  const last = all.at(-1)!
   return all.length === 1
-    ? all[0]!
+    ? first
     : {
-        start: all[0]!.start,
-        end: all.at(-1)!.end,
-        mateStart: Math.min(...all.map(s => s.mateStart)),
-        mateEnd: Math.max(...all.map(s => s.mateEnd)),
+        start: first.start,
+        end: last.end,
+        mateStart: Math.min(first.mateStart, last.mateStart),
+        mateEnd: Math.max(first.mateEnd, last.mateEnd),
         cigar: Uint32Array.from(all.flatMap(s => [...s.cigar])),
       }
+}
+
+/**
+ * `piece` less the insertions it ends with at `edge`. A point on the edge two
+ * windows share is the second's, so one that a record goes on past is left to
+ * the window that starts there.
+ */
+function withoutInsertionAt(
+  piece: ClippedSyntenyFeature,
+  edge: number,
+  strand: number,
+) {
+  const { cigar } = piece
+  const last = cigar.findLastIndex(packed => (packed & 0xf) !== CIGAR_I)
+  if (piece.end !== edge || last === cigar.length - 1) {
+    return piece
+  }
+  const bp = cigar.subarray(last + 1).reduce((sum, w) => sum + (w >>> 4), 0)
+  return {
+    ...piece,
+    ...(strand === -1
+      ? { mateStart: piece.mateStart + bp }
+      : { mateEnd: piece.mateEnd - bp }),
+    cigar: cigar.slice(0, last + 1),
+  }
 }
 
 interface Piece extends ClippedIntervals {
@@ -137,11 +164,10 @@ function clipIntervals(
         start,
         end,
       )
-    // the runs whose outermost keep the gap past them as far as the edge
-    const held =
-      splitAtGapBp !== undefined && keepAlignment
-        ? runs.filter(run => run.end > window.start && run.start < window.end)
-        : []
+    // the ops a run is parted from its neighbours by, as far as the window goes
+    const statesGaps = splitAtGapBp !== undefined && keepAlignment
+    const gapOver = (start: number, end: number) =>
+      statesGaps && end >= start ? opsOver(start, end) : undefined
     const pieces = runs.flatMap((run, i) => {
       const clipped = clipSyntenyFeature(
         run.cigar,
@@ -160,17 +186,19 @@ function clipIntervals(
       }
       const numbered = runs.length > 1 ? `/${i}` : ''
       const suffix = `${holds(run) ? '' : windowSuffix}${numbered}`
+      const piece = joined([
+        gapOver(
+          Math.max(window.start, runs[i - 1]?.end ?? own.start),
+          run.start,
+        ),
+        clipped,
+        gapOver(run.end, Math.min(window.end, runs[i + 1]?.start ?? own.end)),
+      ])
       return [
         {
-          ...joined([
-            run === held[0] && run.start >= window.start
-              ? opsOver(window.start, run.start)
-              : undefined,
-            clipped,
-            run === held.at(-1) && run.end <= window.end
-              ? opsOver(run.end, window.end)
-              : undefined,
-          ]),
+          ...(statesGaps && own.end > window.end
+            ? withoutInsertionAt(piece, window.end, strand)
+            : piece),
           suffix,
         },
       ]
@@ -255,8 +283,10 @@ function clippedFeature(
  * `recordBp`, which a `length` filter tests. `clipWindow` names the window it
  * was cut in, since a gap between two windows is no part of the record, and
  * `recordCut` says that the record goes on past that window. With both
- * `splitAtGapBp` and `keepAlignment`, a gap that runs over the window's edge
- * stays, up to the edge, on the piece beside it. With
+ * `splitAtGapBp` and `keepAlignment`, a piece's `alignmentOps` and extents go on
+ * over the gaps either side of its run, to the runs next to it or the window's
+ * edge, so a gap is stated by the pieces beside it and is never read off how two
+ * of them lie. An insertion on the edge two windows share is the second's. With
  * `splitAtGapBp`, a record pairing no base inside the window, a deletion of any
  * size holding it whole, yields that gap alone, marked `spansWindow`: its own
  * extent the deleted stretch, its mate's the lane bp across it. A feature with

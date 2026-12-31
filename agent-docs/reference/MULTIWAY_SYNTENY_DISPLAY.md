@@ -81,24 +81,29 @@ alignment empties one lane.
   ribbons, so a wide one hides no alignment that crosses it. Where a lane has a
   hole at the point, the shape fills the hole, whose edges are one lane base.
 - Only what one alignment states is painted: the ops its CIGAR still holds, and
-  between two runs the worker cut it into at an op of 10 kb or more (one
-  `recordId`, one `clipWindow`), all the anchor's bases there as one deletion
-  and all the lane's as one insertion beside it. A deletion beside an insertion
-  is two shapes and never their difference. A cut-out `N` reads as a `D`, since
-  the runs do not say which op parted them. Left blank: the gap between two
-  records, which no record states (ADR-137), and whatever `laneIndelsOf` alone
-  finds, since it tells an allele from a copy elsewhere by tuned cut-offs.
+  the gap either side of a run that the worker cut it into at an op of 10 kb or
+  more. The gap goes with the run (`GapsBeside`), so it is never read off where
+  two runs lie, and a run that is missing, dropped as a repeat or out of order
+  makes no shape. Between two runs, all the anchor's bases are one deletion and
+  all the lane's one insertion beside it. A deletion beside an insertion is two
+  shapes and never their difference. Left blank: the gap between two records,
+  which no record states (ADR-137), and whatever `laneIndelsOf` alone finds,
+  since it tells an allele from a copy elsewhere by tuned cut-offs. A source that
+  bundles its own clip must state the gaps too, or its large ones stay blank.
 - Indels with no matched base between them are one change. Where either lane's
   stretch of a change holds or touches an `AssemblyGap`, whose length is
   unknown, none of it is painted.
 - An op the fetched window's edge cuts is painted up to the edge and no further.
   The fetch keeps the part inside on the piece beside it (`clipFeatureToRegion`),
-  as a source can state it too, and `liftAlignmentOps` takes it off the run as
-  `indelsBefore` or `indelsAfter`. So a run still ends at its last matched base,
-  and an op whose far side is unknown opens no hole, moves no lane and states no
-  change.
+  as a source can state it too, and `liftAlignmentOps` takes it off the run into
+  `gapsBeside`, which goes beside the features by run id, so no panel, tooltip or
+  table shows it. So a run still ends at its last matched base, and an op whose
+  far side is unknown opens no hole, moves no lane and states no change. An
+  insertion on the base where two windows meet is the second's.
 - A genome's lane with no base on screen has no frame. An op that skips all the
-  anchor on screen is painted across its gutter, straight down. A lane whose
+  anchor on screen is painted across its gutter, straight down, and the bases
+  the lane has in its place are not: they attach at a point off screen, as
+  zooming into the wide picture would show. A lane whose
   record passes over the whole fetched window (`spansWindow`) is blank, and its
   header says that it has no step there.
 - The key names an indel's color only while one is on screen. For a source
@@ -110,8 +115,9 @@ alignment empties one lane.
   first-time readers took each band for a comparison with the row above.
 - `paintedIndels` lists what is painted from the pass that draws it, in bases and
   not cut to the screen: between two runs, one entry for the sum of what is
-  skipped and one for what is added, not one per op. Two fetch windows that
-  overlap list a shape twice, as they draw its ribbons twice.
+  skipped and one for what is added, not one per op. It is empty until the lanes
+  are decided on the records and the view as they are. Two fetch windows that
+  overlap can list a shape twice, as they draw its ribbons twice.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
 - Strand is the record's, never the drawn twist.

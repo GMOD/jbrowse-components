@@ -12,7 +12,12 @@ import { toArray } from 'rxjs/operators'
 import { getMate } from '../syntenyMate.ts'
 import { SPLIT_AT_GAP_BP } from './layoutMultiWay.ts'
 
-import type { AlignmentOpsById } from './alignmentOps.ts'
+import type {
+  AlignmentOpsById,
+  GapsBeside,
+  GapsBesideById,
+  IndelChange,
+} from './alignmentOps.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RegionLike, RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -26,11 +31,13 @@ export interface MultiWayFeatures {
   /** the lanes that pass over the whole fetched window with no step in it */
   skippers: string[]
   assemblyGaps: AssemblyGap[]
+  gapsBeside: GapsBesideById
 }
 
 interface MultiWayFeaturesWire {
   features: SimpleFeatureSerialized[]
   ops: [string, Uint32Array][]
+  gapsBeside: [string, GapsBeside][]
 }
 
 declare module '@jbrowse/core/rpc/RpcRegistry' {
@@ -115,6 +122,7 @@ export async function executeMultiWayFeatures(
 export function multiWayFeaturesOf({
   features,
   ops,
+  gapsBeside,
 }: MultiWayFeaturesWire): MultiWayFeatures {
   const placed: Feature[] = []
   const skippers: string[] = []
@@ -150,24 +158,12 @@ export function multiWayFeaturesOf({
     ops: new Map(ops),
     skippers,
     assemblyGaps: [...assemblyGaps.values()],
+    gapsBeside: gapsById(gapsBeside),
   }
 }
 
-/**
- * The indels an alignment begins or ends with, which are no part of a run: a
- * source states there what it skips up to the edge of the window. The run
- * keeps its matched ends, so they place and move no lane, and carries them as
- * `indelsBefore` and `indelsAfter`, from `own` and `mate` in the record's
- * order.
- */
-export interface IndelChange {
-  own: number
-  mate: number
-  /** packed CIGAR ops */
-  ops: number[]
-}
-
-function edgeIndels(
+/** the indels between two matched bases of an alignment, at `from` and `to` */
+function indelsOver(
   ops: Uint32Array,
   { start, mate, strand }: SimpleFeatureSerialized,
   from: number,
@@ -197,7 +193,9 @@ function edgeIndels(
  * A piece cut again by this build's splitter, since a source bundling an
  * older one leaves an indel beside a cut on the run next to it: `13I 13267D`
  * arrived as a run ending in 13I and read as a 13 kb deletion. One run keeps
- * the piece's id; several are numbered as a record's runs are.
+ * the piece's id; several are numbered as a record's runs are. A run ends at its
+ * matched bases, which place its lane, and the indels either side of it go with
+ * it as `gaps`, stated by the alignment and not read off where the runs lie.
  */
 function recutAtGaps(
   id: string,
@@ -206,7 +204,7 @@ function recutAtGaps(
 ) {
   const { mate } = data
   return mate === undefined
-    ? [{ id, ops: ops.slice(), data }]
+    ? [{ id, ops: ops.slice(), data, gaps: {} as GapsBeside }]
     : splitSyntenyFeatureAtGaps(
         ops,
         data.start,
@@ -216,15 +214,18 @@ function recutAtGaps(
         SPLIT_AT_GAP_BP,
       ).map(({ start, end, mateStart, mateEnd, cigar }, i, runs) => {
         const suffix = runs.length > 1 ? `/${i}` : ''
-        const before =
-          i === 0 ? edgeIndels(ops, data, data.start, start) : undefined
-        const after =
-          i === runs.length - 1
-            ? edgeIndels(ops, data, end, data.end)
-            : undefined
         return {
           id: `${id}${suffix}`,
           ops: cigar,
+          gaps: {
+            before: indelsOver(
+              ops,
+              data,
+              runs[i - 1]?.end ?? data.start,
+              start,
+            ),
+            after: indelsOver(ops, data, end, runs[i + 1]?.start ?? data.end),
+          },
           data: {
             ...data,
             uniqueId: `${id}${suffix}`,
@@ -234,8 +235,6 @@ function recutAtGaps(
             ...(data.syntenyId === undefined
               ? {}
               : { syntenyId: `${String(data.syntenyId)}${suffix}` }),
-            ...(before ? { indelsBefore: before } : {}),
-            ...(after ? { indelsAfter: after } : {}),
           },
         }
       })
@@ -243,14 +242,36 @@ function recutAtGaps(
 
 export function liftAlignmentOps(found: Feature[]): MultiWayFeaturesWire {
   const ops: [string, Uint32Array][] = []
+  const gapsBeside: [string, GapsBeside][] = []
   const features = found.flatMap(feature => {
     const { alignmentOps, ...data } = feature.toJSON()
     return alignmentOps instanceof Uint32Array
       ? recutAtGaps(feature.id(), data, alignmentOps).map(run => {
           ops.push([run.id, run.ops])
+          if (run.gaps.before ?? run.gaps.after) {
+            gapsBeside.push([run.id, run.gaps])
+          }
           return run.data
         })
       : [data]
   })
-  return { features, ops }
+  return { features, ops, gapsBeside }
+}
+
+const changeBp = (change: IndelChange | undefined) =>
+  change?.ops.reduce((bp, packed) => bp + (packed >>> 4), 0) ?? 0
+
+/**
+ * The gaps by run. A run whole in two windows that overlap comes twice under one
+ * id, each stating as much of its gaps as its window holds: the most is kept
+ */
+function gapsById(wire: readonly [string, GapsBeside][]): GapsBesideById {
+  const out = new Map<string, GapsBeside>()
+  for (const [id, gaps] of wire) {
+    const held = out.get(id)
+    const longer = (side: 'before' | 'after') =>
+      changeBp(held?.[side]) > changeBp(gaps[side]) ? held![side] : gaps[side]
+    out.set(id, { before: longer('before'), after: longer('after') })
+  }
+  return out
 }

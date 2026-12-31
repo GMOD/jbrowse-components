@@ -210,8 +210,8 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
 
 const INS = 'volvox_ins'
 
-function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
-  const records = [MATE, INS].map(
+const twoLanes = () =>
+  [MATE, INS].map(
     mate =>
       new SimpleFeature({
         uniqueId: mate,
@@ -222,6 +222,9 @@ function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
         mate: { assemblyName: mate, refName: 'ctgA', start: 1600, end: 1800 },
       }),
   )
+
+function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
+  const records = twoLanes()
   const anchorGenes: string[] = []
   const mateGenes: string[] = []
   const ribbonCalls: unknown[] = []
@@ -268,6 +271,33 @@ function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
     },
   }
 }
+
+test.each([
+  ['each pair in its own call', 'MCScanBlocksAdapter'],
+  ['every pair in one call', 'BatchingGraphAdapter'],
+])(
+  'the gaps two lower lanes’ alignments state are held with their records, %s',
+  async (_how, type) => {
+    const gapsBeside = new Map([
+      ['pair', { after: { own: 1800, mate: 1800, ops: [(12_000 << 4) | 2] } }],
+    ])
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type },
+      trackAssemblyNames: ['volvox', MATE, INS],
+      geneTracks: [],
+      rpc: async (name, { opts }) =>
+        name !== 'MultiWayGetFeatures'
+          ? []
+          : isObject(opts) && (opts.targetAssemblyName ?? opts.lanePairs)
+            ? { features: [], ops: new Map(), gapsBeside }
+            : twoLanes(),
+    })
+    await until(() => display.laneLinks.held.size > 0)
+    expect(
+      [...display.laneLinks.held.values()].map(pair => pair.gapsBeside),
+    ).toEqual([gapsBeside])
+  },
+)
 
 test('mate lane genes wait for the lane pair ribbons', async () => {
   const { display, mateGenes, ribbonCalls, releaseRibbons } =

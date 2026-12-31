@@ -25,7 +25,7 @@ import {
 } from 'mobx'
 
 import { getMate } from '../syntenyMate.ts'
-import { lanePairKey } from './alignmentOps.ts'
+import { NO_GAPS_BESIDE, lanePairKey } from './alignmentOps.ts'
 import {
   inFlightAnswers,
   keptUnderLaneSpecs,
@@ -164,7 +164,7 @@ function fetchPhases(
       return { features: dedupe(features, r => r.id()), ...rest }
     },
     commit: (
-      { features, ops, skippers, assemblyGaps },
+      { features, ops, skippers, assemblyGaps, gapsBeside },
       { regions, anchor, haplotypes },
     ) => {
       self.setFeatures(
@@ -174,6 +174,7 @@ function fetchPhases(
         ops,
         skippers,
         assemblyGaps,
+        gapsBeside,
       )
       self.holdLaneOrder(regions, self.lgv.dynamicBlocks.contentBlocks)
     },
@@ -245,11 +246,13 @@ async function fetchLanePairBatch(
         key: spec.key,
         links: [] as Feature[],
         ops: new Map<string, Uint32Array>(),
+        // by run id, so every pair can hold the whole batch's
+        gapsBeside: NO_GAPS_BESIDE,
       },
     ]),
   )
   try {
-    const { features, ops } = await callSyntenyAdapter(self, ctx, {
+    const { features, ops, gapsBeside } = await callSyntenyAdapter(self, ctx, {
       regions: first.regions,
       opts: {
         lanePairs: specs.map(spec => ({
@@ -259,6 +262,9 @@ async function fetchLanePairBatch(
         lodTier: first.lodTier,
       },
     })
+    for (const pair of held.values()) {
+      pair.gapsBeside = gapsBeside
+    }
     for (const feature of features) {
       const mate = getMate(feature)
       const pair =
@@ -384,6 +390,7 @@ function installLaneFrameDecision(self: MultiWaySyntenyDisplayModel) {
             previous,
             frozen: self.frozenDecisions,
           }),
+          previous,
         )
       },
       { name: 'MultiWayLaneFrames' },
@@ -652,7 +659,11 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
     state: () => self.laneLinks,
     ready: () => anchorRecordsCurrent(self),
     fetchOne: async (spec, ctx) => {
-      const { features: links, ops } = await callSyntenyAdapter(self, ctx, {
+      const {
+        features: links,
+        ops,
+        gapsBeside,
+      } = await callSyntenyAdapter(self, ctx, {
         regions: spec.onAnchor
           ? spec.regions
           : await laneRegions(
@@ -666,7 +677,7 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
           lodTier: spec.lodTier,
         },
       })
-      return { key: spec.key, links, ops }
+      return { key: spec.key, links, ops, gapsBeside }
     },
     fetchMany: ([first, ...rest], ctx) =>
       first && self.adapterBatchesLanePairs && self.adapterPairsOnAnchor

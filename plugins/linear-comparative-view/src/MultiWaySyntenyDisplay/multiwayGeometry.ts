@@ -41,7 +41,7 @@ import {
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { statedBlock } from '../statedBlock.ts'
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
-import { lanePairKey } from './alignmentOps.ts'
+import { NO_GAPS_BESIDE, lanePairKey } from './alignmentOps.ts'
 import { isCopyLane, laneGenome } from './copyLane.ts'
 import {
   annotatedSpans,
@@ -63,8 +63,12 @@ import { isWithoutRibbonRecord } from './repeatNotice.ts'
 import { ribbonPaintOf } from './ribbonPaint.ts'
 
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
-import type { IndelChange } from './MultiWayGetFeatures.ts'
-import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
+import type {
+  AlignmentOpsById,
+  GapsBesideById,
+  IndelChange,
+  LaneLinks,
+} from './alignmentOps.ts'
 import type { GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
 import type { AssemblyGap } from './laneGaps.ts'
@@ -359,8 +363,8 @@ function addAcrossHoles(
       : lane1.spanOf(refName1, a.bp1, b.bp1)
     const s2 = !cut.crossing2
       ? lane2.spanOf(refName2, a.bp2, b.bp2)
-      : // a lane placed nowhere on screen has no point there, so the shape
-        // comes straight down
+      : // a lane with no frame on the contig has no point, and the shape comes
+        // straight down
         point
         ? ([acrossPoint(a.bp1), acrossPoint(b.bp1)] as const)
         : s1
@@ -528,10 +532,10 @@ interface IndelEnd {
 
 /**
  * A shape a gutter paints, in whole bases and not cut to the screen: an op of
- * an alignment, or where the worker cut one of `SPLIT_AT_GAP_BP` or more out,
- * all that the alignment has between the two runs it left, the anchor's bases
- * as one `D` (an `N` too) and the lane's as one `I`. One side is a point,
- * `start` and `end` alike: the lane's for `D` and `N`, the anchor's for `I`.
+ * an alignment, or, between two runs the worker cut it into, all that it skips
+ * there as one `D` (`N` where every op is) and all that it adds as one `I`.
+ * One side is a point, `start` and `end` alike: the lane's for `D` and `N`, the
+ * anchor's for `I`.
  */
 export interface PaintedIndel {
   op: 'I' | 'D' | 'N'
@@ -783,7 +787,7 @@ function* indelChanges(record: Feature, ops: Uint32Array = new Uint32Array()) {
   const dir2 = record.get('strand') === -1 ? -1 : 1
   let bp1: number = record.get('start')
   let bp2 = dir2 === -1 ? mate.end : mate.start
-  let change: IndelChange | undefined
+  let change: (IndelChange & { ops: number[] }) | undefined
   for (let k = 0; k < ops.length; k++) {
     const packed = ops[k]!
     const len = packed >>> 4
@@ -809,6 +813,21 @@ function* indelChanges(record: Feature, ops: Uint32Array = new Uint32Array()) {
 }
 
 /**
+ * All that is skipped as one op and all that is added as one, the skipped at
+ * the low end of the lane's bases there. In one change the order is no fact, and
+ * the low end is where `laneGapsOf` opens the lane's hole between two runs.
+ */
+function sumsOf({ ops }: IndelChange, dir2: number) {
+  const skipped = ops.filter(packed => (packed & 0xf) !== CIGAR_I)
+  const op = skipped.every(p => (p & 0xf) === CIGAR_N) ? CIGAR_N : CIGAR_D
+  const total = (words: readonly number[]) =>
+    words.reduce((bp, packed) => bp + (packed >>> 4), 0)
+  const added = total(ops) - total(skipped)
+  const sums = [(total(skipped) << 4) | op, (added << 4) | CIGAR_I]
+  return dir2 === -1 ? sums.toReversed() : sums
+}
+
+/**
  * The indels of `record` that share a point, with no matched base between
  * them: packed `ops` in the record's order, from `own` on its lane and `mate`
  * on the other. They are one change, so where either lane's stretch of it
@@ -818,11 +837,14 @@ function* indelChanges(record: Feature, ops: Uint32Array = new Uint32Array()) {
 function addIndelChange(
   painter: IndelPainter,
   record: Feature,
-  { ops, own, mate }: IndelChange,
+  change: IndelChange,
   ink: RibbonInk,
+  betweenRuns = false,
 ) {
+  const { own, mate } = change
   const { lane1, lane2, meetsGap1, meetsGap2 } = painter
   const dir2 = record.get('strand') === -1 ? -1 : 1
+  const ops = betweenRuns ? sumsOf(change, dir2) : change.ops
   const indels: { op: IndelOp; own: Span; mate: Span }[] = []
   let bp1 = own
   let bp2 = mate
@@ -854,75 +876,10 @@ function addIndelChange(
   }
 }
 
-/** A change no run holds: the runs beside it, and its ops from there on */
-interface ChangePastRuns extends IndelChange {
-  runs: readonly Feature[]
-}
-
-/**
- * What one alignment has between two of its runs: all the anchor bases there as
- * one deletion and all the lane's as one insertion beside it. The deletion
- * draws at the low end of the lane's bases, where `laneGapsOf` opens the lane's
- * hole.
- */
-function betweenRuns(left: Feature, right: Feature): ChangePastRuns[] {
-  const reversed = left.get('strand') === -1
-  const [a, b] = [getMate(left)!, getMate(right)!]
-  const own: number = left.get('end')
-  const skippedBp = right.get('start') - own
-  const addedBp = reversed ? a.start - b.end : b.start - a.end
-  const skipped = (skippedBp << 4) | CIGAR_D
-  const added = (addedBp << 4) | CIGAR_I
-  return skippedBp < 0 || addedBp < 0
-    ? []
-    : [
-        {
-          runs: [left, right],
-          own,
-          mate: reversed ? a.start : a.end,
-          ops: reversed ? [added, skipped] : [skipped, added],
-        },
-      ]
-}
-
-/**
- * The changes each alignment states past its runs: between two, and before the
- * first and after the last, up to the edge of the fetched window. Two records
- * have none in common, nor two fetch windows, so nothing between them is taken
- * for an indel.
- */
-function changesPastRuns(records: Iterable<Feature>) {
-  const byRecord = Map.groupBy(
-    [...records].filter(r => getMate(r)),
-    r => {
-      const { assemblyName, refName } = getMate(r)!
-      return JSON.stringify([
-        r.get('recordId') ?? r.id(),
-        r.get('clipWindow'),
-        r.get('refName'),
-        r.get('strand'),
-        assemblyName,
-        refName,
-      ])
-    },
-  )
-  return [...byRecord.values()].flatMap((runs): ChangePastRuns[] => {
-    runs.sort((a, b) => a.get('start') - b.get('start'))
-    const first = runs[0]!
-    const last = runs.at(-1)!
-    const before = first.get('indelsBefore') as IndelChange | undefined
-    const after = last.get('indelsAfter') as IndelChange | undefined
-    return [
-      ...(before ? [{ ...before, runs: [first] }] : []),
-      ...runs.slice(1).flatMap((run, i) => betweenRuns(runs[i]!, run)),
-      ...(after ? [{ ...after, runs: [last] }] : []),
-    ]
-  })
-}
-
 /** Whether a change skips all of the anchor that `width` px of canvas show */
 function skipsAcross(
-  { runs, ops, own }: ChangePastRuns,
+  record: Feature,
+  { ops, own }: IndelChange,
   anchor: Lane,
   width: number,
 ) {
@@ -930,7 +887,7 @@ function skipsAcross(
     (bp, packed) => ((packed & 0xf) === CIGAR_I ? bp : bp + (packed >>> 4)),
     0,
   )
-  const span = anchor.spanOf(runs[0]!.get('refName'), own, own + skipped)
+  const span = anchor.spanOf(record.get('refName'), own, own + skipped)
   const [lo, hi] = span ? ascending(span) : [0, 0]
   const shown = anchor.baseline.map(line => {
     const [a, b] = ascending(line)
@@ -1130,6 +1087,7 @@ export function buildRibbonGeometry({
   anchorRecords = [],
   indels = 'matches',
   assemblyGaps = [],
+  gapsBeside = NO_GAPS_BESIDE,
   width = Number.POSITIVE_INFINITY,
 }: {
   stack: LaneStack
@@ -1156,6 +1114,8 @@ export function buildRibbonGeometry({
   indels?: IndelsDrawing
   /** the gaps in the lanes' assemblies, which no indel is painted across */
   assemblyGaps?: readonly AssemblyGap[]
+  /** what the alignments of `anchorRecords` have either side of their runs */
+  gapsBeside?: GapsBesideById
   /** px of the canvas, from the stack's origin */
   width?: number
 }): RibbonGeometry {
@@ -1492,15 +1452,35 @@ export function buildRibbonGeometry({
       // and still skips what one of its records skips from edge to edge
       const unplaced =
         lane1.isAnchor && !lane2.frame && !isCopyLane(lane2.assemblyName)
-      for (const change of changesPastRuns(own)) {
-        const run = change.runs.find(r => tiledInks.has(r)) ?? change.runs[0]!
-        const ink =
-          tiledInks.get(run) ??
-          (unplaced && skipsAcross(change, lane1, width)
-            ? unplacedInk(run)
-            : undefined)
-        if (ink) {
-          addIndelChange(indelPainter, run, change, ink)
+      const gapsOf = (run: Feature) =>
+        (lane1.isAnchor ? gapsBeside : pairLinks?.gapsBeside)?.get(run.id())
+      const keyOf = (run: Feature, change: IndelChange) =>
+        JSON.stringify([run.get('recordId') ?? run.id(), change])
+      const keysOn = (side: 'before' | 'after') =>
+        new Set(
+          own.flatMap(run => {
+            const change = gapsOf(run)?.[side]
+            return change ? [keyOf(run, change)] : []
+          }),
+        )
+      // the gap between two runs is stated by both
+      const befores = keysOn('before')
+      const between = new Set([...keysOn('after')].filter(k => befores.has(k)))
+      const seen = new Set<string>()
+      for (const run of own) {
+        const { before, after } = gapsOf(run) ?? {}
+        for (const change of [before, after]) {
+          const ink =
+            change &&
+            (tiledInks.get(run) ??
+              (unplaced && skipsAcross(run, change, lane1, width)
+                ? unplacedInk(run)
+                : undefined))
+          const key = ink && keyOf(run, change)
+          if (key && !seen.has(key)) {
+            seen.add(key)
+            addIndelChange(indelPainter, run, change, ink, between.has(key))
+          }
         }
       }
     }

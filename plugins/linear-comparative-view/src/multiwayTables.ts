@@ -1271,7 +1271,11 @@ export async function multiwayTables(
           targetAssemblyName: spec.lowerAssembly,
         })
         if (pair.features.length) {
-          laneLinks.set(spec.lane, { links: pair.features, ops: pair.ops })
+          laneLinks.set(spec.lane, {
+            links: pair.features,
+            ops: pair.ops,
+            gapsBeside: pair.gapsBeside,
+          })
         }
       }),
     )
@@ -1345,6 +1349,7 @@ export async function multiwayTables(
     rowsVsAnchor,
     indels,
     assemblyGaps: fetched.assemblyGaps,
+    gapsBeside: fetched.gapsBeside,
     width,
   })
 

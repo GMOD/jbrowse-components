@@ -3,7 +3,7 @@ import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { testAssembly } from '@jbrowse/display-test-utils'
 import { SyntenyFeature, clipFeatureToRegion } from '@jbrowse/synteny-core'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 
 import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
 import { SPLIT_AT_GAP_BP } from './layoutMultiWay.ts'
@@ -11,6 +11,7 @@ import { keyRowsOf } from './legend.ts'
 import { ANCHOR_RULE_KEY } from './multiwayGeometry.ts'
 import { createDisplayWithSession, indelRecords } from './testEnv.ts'
 
+import type { MultiWaySyntenyDisplayModel } from './model.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 async function displayOn({
@@ -346,13 +347,23 @@ describe('over records read a window at a time', () => {
     records: Feature[],
     { start, end }: { start: number; end: number },
     laneField: 'assembly' | 'refName' | 'piece' = 'assembly',
+    /** sees the display with its header, before a record lands */
+    watch?: (display: MultiWaySyntenyDisplayModel) => void,
   ) {
+    let release = () => {}
+    const watched = new Promise<void>(resolve => {
+      release = resolve
+    })
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],
       geneTracks: [],
       laneField,
-      rpc: async (name, args) =>
-        name === 'MultiWayGetFeatures'
+      rpc: async (name, args) => {
+        if (name === 'CoreGetInfo') {
+          return { anchorAssemblyName: 'volvox', lanesReadAgainstAnchor: true }
+        }
+        await (watch ? watched : undefined)
+        return name === 'MultiWayGetFeatures'
           ? multiWayFeaturesOf(
               liftAlignmentOps(
                 (args.regions as { start: number; end: number }[]).flatMap(
@@ -363,7 +374,8 @@ describe('over records read a window at a time', () => {
                 ),
               ),
             )
-          : [],
+          : []
+      },
     })
     const view = display.lgv
     view.setDisplayedRegions([
@@ -371,14 +383,14 @@ describe('over records read a window at a time', () => {
     ])
     view.setNewView((end - start) / 800, (start * 800) / (end - start))
     view.settleCoarseBlocks()
+    await when(() => display.rowsVsAnchor && display.ribbonIndels === 'full', {
+      timeout: 8000,
+    })
+    watch?.(display)
+    release()
     await when(() => display.svgReady && display.features.length > 0, {
       timeout: 8000,
     })
-    display.setAdapterHeader({
-      adapterConfig: display.adapterConfig,
-      value: { anchorAssemblyName: 'volvox', lanesReadAgainstAnchor: true },
-    })
-    await when(() => display.svgReady, { timeout: 8000 })
     return display
   }
 
@@ -405,6 +417,43 @@ describe('over records read a window at a time', () => {
     ).toEqual([['D', 20_000]])
     expect(stated.ribbonInk.indels).toBeGreaterThan(0)
     expect(shownOn(stated)).toEqual(shownOn(cut))
+  })
+
+  test('nothing is listed between the records landing and the lanes deciding on them', async () => {
+    // the skip crosses the screen, and a second record puts the lane there
+    const states: {
+      placed: boolean
+      decided: boolean
+      drawn: number
+      listed: number
+    }[] = []
+    let stop = () => {}
+    const display = await displayOver(
+      [record('20000M30000D5000M'), record('3000M', 'r2', 23_000, 100_000)],
+      { start: 21_500, end: 27_500 },
+      'assembly',
+      watched => {
+        stop = autorun(() => {
+          states.push({
+            placed: watched.rowFrames.get('volvox_random') !== undefined,
+            decided: watched.lanesDecided,
+            drawn: watched.ribbonGeometry.indels.length,
+            listed: watched.paintedIndels.length,
+          })
+        })
+      },
+    )
+    stop()
+    expect(states.at(-1)).toEqual({
+      placed: true,
+      decided: true,
+      drawn: 0,
+      listed: 0,
+    })
+    // with no place yet the lane is drawn a skip from edge to edge
+    expect(states.filter(({ drawn }) => drawn > 0)).toEqual([
+      { placed: false, decided: false, drawn: 1, listed: 0 },
+    ])
   })
 
   test('an op cut out between two runs is painted on a lane per copy and a lane per piece', async () => {

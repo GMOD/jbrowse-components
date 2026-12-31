@@ -1,3 +1,5 @@
+import { CIGAR_M } from '@jbrowse/cigar-utils'
+import { dedupe } from '@jbrowse/core/util'
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 import {
@@ -24,9 +26,12 @@ import { buildRibbonGeometry, ribbonInkOnScreen } from './multiwayGeometry.ts'
 import { NO_LANE_TRACKS, ribbonPickState } from './multiwayRenderTypes.ts'
 import { polygonPickCtx } from './testEnv.ts'
 
+import type { MultiWayFeatures } from './MultiWayGetFeatures.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type { LaneOpening, RowFrame } from './layoutMultiWay.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
+import type { SyntenyOpacitySnapshot } from '@jbrowse/synteny-core'
 
 // every row at 50 bp/px over 40 kb, the records as the worker cuts them
 const SPAN = 40_000
@@ -109,7 +114,11 @@ function draw(
     frame = {},
     anchorSpan,
     links = [],
+    given,
     placed = true,
+    displayed = [region],
+    opacity,
+    filter,
   }: {
     openings?: LaneOpening[]
     gaps?: AssemblyGap[]
@@ -119,23 +128,34 @@ function draw(
     lanes?: string[]
     frame?: Partial<RowFrame>
     anchorSpan?: Interval
+    /** records as a display holds them, in place of `records` */
+    given?: Pick<MultiWayFeatures, 'features' | 'ops' | 'gapsBeside'>
     /** whether the lanes have a base on screen */
     placed?: boolean
+    /** the anchor's displayed regions, the canvas over them all */
+    displayed?: (Interval & { refName?: string })[]
+    opacity?: SyntenyOpacitySnapshot
+    filter?: FieldPredicate[]
     /** peach's own records against cacao, the lane pair's */
     links?: Feature[]
   } = {},
 ) {
-  const { features, ops: anchorOps } = fetched(records, windows)
+  const fetchedAll = given ?? fetched(records, windows)
+  const { ops: anchorOps, gapsBeside } = fetchedAll
+  // as the display keeps one record of an id
+  const features = dedupe(fetchedAll.features, f => f.id())
   const pair = fetched(links)
   const { start: min, end: max } = region
   const geometry = buildRibbonGeometry({
     stack: laneStackOn(
       {
         layout: {
-          displayedRegions: [
-            { assemblyName: 'grape', refName: 'chr1', ...region },
-          ],
-          bpPerPx: (max - min) / WIDTH,
+          displayedRegions: displayed.map(r => ({
+            assemblyName: 'grape',
+            refName: 'chr1',
+            ...r,
+          })),
+          bpPerPx: displayed.reduce((bp, r) => bp + r.end - r.start, 0) / WIDTH,
           offsetPx: 0,
           wholePx: false,
         },
@@ -179,16 +199,23 @@ function draw(
         ? new Map([
             [
               lanePairKey('peach', 'cacao'),
-              { links: pair.features, ops: pair.ops },
+              {
+                links: pair.features,
+                ops: pair.ops,
+                gapsBeside: pair.gapsBeside,
+              },
             ],
           ])
         : undefined,
     ribbonColor: 'grey',
     ribbonColorField: 'strand',
     drawCurves: false,
+    ...(opacity ? { opacity } : {}),
+    ...(filter ? { filter } : {}),
     rowsVsAnchor: links.length === 0,
     indels,
     assemblyGaps: gaps,
+    gapsBeside,
     width: WIDTH,
   })
   const shapes = (key: string) => {
@@ -610,6 +637,46 @@ describe('a lane with no base on screen', () => {
     },
   )
 
+  test('stays blank on a copy’s lane, which another copy’s record could be read for', () => {
+    expect(
+      draw([record('10000M12000D10000M')], {
+        ...inside,
+        lanes: ['grape', '{peach}Pp1'],
+      }).geometry.indels,
+    ).toEqual([])
+  })
+
+  test('is as faint as a ribbon of its record, and gone with one', () => {
+    const over = (more: Parameters<typeof draw>[1]) =>
+      draw([record('10000M12000D10000M')], { ...inside, ...more }).geometry
+    expect(
+      over({ filter: [{ field: 'length', gte: 1000 }] }).indels,
+    ).toHaveLength(1)
+    expect(
+      over({ filter: [{ field: 'length', gte: 1_000_000 }] }).indels,
+    ).toEqual([])
+    expect(over({ opacity: { value: 0 } }).indels).toEqual([])
+    const [ink] = colorsOf(over({ opacity: { value: 0.5 } }), 'indels:0')
+    expect(ink! >>> 24).toBe(128)
+  })
+
+  test('counts no added base as skipped', () => {
+    // skips 1 kb of the 2 kb on screen, and adds 12 kb there
+    const { painted } = draw([record('14000M12000I1000D10000M')], inside)
+    expect(painted).toEqual([])
+  })
+
+  test('stays blank where the op skips one of two displayed regions', () => {
+    const cg = '10000M12000D10000M'
+    const across = (second: Interval) =>
+      draw([record(cg)], {
+        ...inside,
+        displayed: [{ start: 12_000, end: 14_000 }, second],
+      }).geometry.indels.length
+    expect(across({ start: 24_000, end: 26_000 })).toBe(0)
+    expect(across({ start: 16_000, end: 18_000 })).toBe(1)
+  })
+
   test('stays blank where the op ends on screen, or no one record skips it all', () => {
     expect(draw([record('3000M12000D10000M')], inside).geometry.indels).toEqual(
       [],
@@ -623,6 +690,114 @@ describe('a lane with no base on screen', () => {
         inside,
       ).geometry.indels,
     ).toEqual([])
+  })
+})
+
+describe('runs of one alignment read through two windows', () => {
+  const three = record('5000M11000D4000M11000D5000M')
+
+  test('that overlap paint what the alignment states and nothing over its matched bases', () => {
+    // the middle run is whole in both, so one of its two copies is dropped
+    const { painted } = draw([three], {
+      windows: [
+        { start: 0, end: 22_000 },
+        { start: 2000, end: SPAN },
+      ],
+    })
+    expect(painted).toEqual([
+      { op: 'D', anchor: [5000, 16_000], mate: [5000, 5000] },
+      { op: 'D', anchor: [20_000, 31_000], mate: [9000, 9000] },
+    ])
+  })
+
+  test('with a run missing between two others paint no skip over it', () => {
+    const { features, ops, gapsBeside } = fetched([three])
+    const [first, , last] = features
+    const stated = draw([], {
+      given: { features: [last!, first!], ops, gapsBeside },
+    }).painted
+    expect(stated).toEqual([
+      { op: 'D', anchor: [20_000, 31_000], mate: [9000, 9000] },
+      { op: 'D', anchor: [5000, 16_000], mate: [5000, 5000] },
+    ])
+  })
+
+  test('two records without a recordId are two alignments, whatever lies between', () => {
+    const bare = (id: string, at: number) =>
+      new SyntenyFeature({
+        uniqueId: id,
+        refName: 'chr1',
+        start: at,
+        end: at + 5000,
+        strand: 1,
+        assemblyName: 'grape',
+        alignmentOps: Uint32Array.of((5000 << 4) | CIGAR_M),
+        mate: {
+          assemblyName: 'peach',
+          refName: 'Pp1',
+          start: at === 0 ? 0 : 5000,
+          end: at === 0 ? 5000 : 10_000,
+        },
+      })
+    const given = multiWayFeaturesOf(
+      liftAlignmentOps([bare('a', 0), bare('b', 17_000)]),
+    )
+    expect(given.features.map(f => f.get('recordId'))).toEqual([
+      undefined,
+      undefined,
+    ])
+    const { ribbons, painted } = draw([], { given })
+    expect(ribbons).toHaveLength(2)
+    expect(painted).toEqual([])
+  })
+
+  test('two records with the same gap at the same bases of two chromosomes each paint it', () => {
+    const cg = '4000M11000D4000M'
+    const { geometry } = draw(
+      [record(cg), record(cg, { id: 'r2', onRef: 'chr2' })],
+      {
+        displayed: [
+          { start: 0, end: 20_000 },
+          { refName: 'chr2', start: 0, end: 20_000 },
+        ],
+      },
+    )
+    expect(
+      geometry.indels.map(({ op, anchor }) => [op, anchor.refName]),
+    ).toEqual([
+      ['D', 'chr1'],
+      ['D', 'chr2'],
+    ])
+  })
+
+  test('that touch give an insertion on the base they meet at to the second, at either size', () => {
+    for (const [cg, bp] of [
+      ['10000M5000D3000I7000D10000M', 3000],
+      ['10000M5000D12000I7000D10000M', 12_000],
+      ['15000M3000I10000M', 3000],
+      ['15000M12000I10000M', 12_000],
+    ] as const) {
+      for (const strand of [1, -1]) {
+        const { geometry } = draw([record(cg, { strand })], {
+          windows: [
+            { start: 0, end: 15_000 },
+            { start: 15_000, end: SPAN },
+          ],
+        })
+        const added = geometry.indels.filter(({ op }) => op === 'I')
+        expect(
+          added.map(({ anchor, mate }) => [
+            anchor.start,
+            mate.end - mate.start,
+          ]),
+        ).toEqual([[15_000, bp]])
+      }
+    }
+    // one that a record ends with is its own window's
+    expect(
+      draw([record('15000M3000I')], { windows: [{ start: 0, end: 15_000 }] })
+        .painted,
+    ).toEqual([{ op: 'I', anchor: [15_000, 15_000], mate: [15_000, 18_000] }])
   })
 })
 

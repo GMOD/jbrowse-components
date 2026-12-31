@@ -519,6 +519,62 @@ test('a graph source’s indel rows say what a walk does, in the color painted, 
   ])
 })
 
+test('an indel long enough to cut a record at has its rows, as the picture has its shapes', async () => {
+  const { ribbons } = await multiwayTables(engine([]), {
+    ...twoGenomes({ ribbons: { indels: { encoding: { opacity: 1 } } } }),
+    adapterConfig: {
+      type: 'PAFAdapter',
+      assemblyNames: ['mate', 'anchor'],
+      pafLocation: {
+        uri: pathToFileURL(
+          pafOf(
+            'm1\t20000\t0\t13000\t+\tchr1\t1000000\t0\t22000\t10000\t25000\t60\tcg:Z:5000M12000D3000I5000M',
+          ),
+        ).href,
+        locationType: 'UriLocation',
+      },
+    },
+  })
+  expect([...ribbons.kind].sort()).toEqual([
+    'deletion',
+    'insertion',
+    'match',
+    'match',
+  ])
+})
+
+test('and one between two lower lanes has its row', async () => {
+  const paf = pafOf(
+    'B#1#c\t22000\t0\t22000\t+\tA#1#c\t22000\t0\t22000\t22000\t22000\t60\tcg:Z:22000M',
+    'C#1#c\t10000\t0\t10000\t+\tB#1#c\t22000\t0\t22000\t10000\t22000\t60\tcg:Z:5000M12000D5000M',
+  )
+  const { ribbons } = await multiwayTables(engine([]), {
+    adapterConfig: {
+      type: 'PAFAdapter',
+      assemblyNames: ['A', 'B', 'C'],
+      pafLocation: {
+        uri: pathToFileURL(paf).href,
+        locationType: 'UriLocation',
+      },
+    },
+    anchor: {
+      assemblyName: 'A',
+      regions: [{ refName: 'c', start: 0, end: 22_000 }],
+      width: 800,
+    },
+    display: {
+      rows: {
+        kept: ['B', 'C'],
+        spans: { A: 'c:1-22000', B: 'c:1-22000', C: 'c:1-10000' },
+      },
+      ribbons: { indels: { encoding: { opacity: 1 } } },
+    },
+  })
+  expect(
+    ribbons.kind.map((kind, i) => [kind, ribbons.gutter[i]]),
+  ).toContainEqual(['deletion', 1])
+})
+
 function pafOf(...lines: string[]) {
   const paf = path.join(mkdtempSync(path.join(tmpdir(), 'paf-')), 'records.paf')
   writeFileSync(paf, `${lines.join('\n')}\n`)

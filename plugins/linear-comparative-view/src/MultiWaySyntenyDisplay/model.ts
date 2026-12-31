@@ -23,6 +23,7 @@ import {
   persistTrackConfigNow,
   selectedFeatureIdFor,
 } from '@jbrowse/core/util'
+import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import {
   fieldTextReader,
   mayReadSubfeatures,
@@ -111,7 +112,7 @@ import {
 import { createSyntenyPicker } from '../LinearSyntenyDisplay/syntenyPickEngine.ts'
 import { captureStackViewports } from '../SyntenyFollow/stackMove.ts'
 import { isNamedRecord } from '../syntenyMate.ts'
-import { NO_OPS } from './alignmentOps.ts'
+import { NO_GAPS_BESIDE, NO_OPS } from './alignmentOps.ts'
 import { axisTickXs } from './anchorAxis.ts'
 import LaneSelectionDialog from './components/LaneSelectionDialog.tsx'
 import {
@@ -307,7 +308,11 @@ import {
 
 import type { SyntenyRenderState } from '../LinearSyntenyDisplay/syntenyRenderingBackendTypes.ts'
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
-import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
+import type {
+  AlignmentOpsById,
+  GapsBesideById,
+  LaneLinks,
+} from './alignmentOps.ts'
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
 import type { FiledPiece, LaneAssemblies, LaneRowsSetting } from './copyLane.ts'
 import type { ColoredRecord, GeneColors } from './geneColor.ts'
@@ -433,6 +438,7 @@ interface AnchorFetch {
   lanes?: string[]
   skippers: readonly string[]
   assemblyGaps: readonly AssemblyGap[]
+  gapsBeside: GapsBesideById
 }
 
 const NO_FETCH: AnchorFetch = {
@@ -441,6 +447,7 @@ const NO_FETCH: AnchorFetch = {
   ops: NO_OPS,
   skippers: [],
   assemblyGaps: [],
+  gapsBeside: NO_GAPS_BESIDE,
 }
 
 interface MultiWayVolatiles {
@@ -458,6 +465,8 @@ interface MultiWayVolatiles {
   hoverTarget: HoverTarget | undefined
   clickedTarget: RibbonRef | undefined
   laneDecisions: Map<string, LaneDecision | undefined>
+  /** the decisions those were made from; undefined where they were set by hand */
+  laneDecisionsFrom: Map<string, LaneDecision | undefined> | undefined
   renderOriginPx: number
   renderBpPerPx: number
   laneTransitions: Map<string, LaneTransition>
@@ -497,6 +506,7 @@ const SCALE_COLUMN_PX = Math.ceil(measureText('8.88Mbp', LABEL_FONT_SIZE)) + 4
 const KEY_CLOSE_PX = 16
 
 const NO_INK: HighlightRect[] = []
+const NO_INDELS: readonly PaintedIndel[] = []
 const NO_GUTTER_YS: number[] = []
 const NO_FAILED_GUTTERS: { y: number; error: unknown }[] = []
 const NO_FETCH_ERRORS: ReadonlyMap<string, unknown> = new Map()
@@ -602,6 +612,7 @@ export function stateModelFactory(
       clickedTarget: undefined,
       /** #volatile */
       laneDecisions: new Map(),
+      laneDecisionsFrom: undefined,
       /**
        * #volatile
        * the view's `offsetPx` the stack was last laid out against
@@ -653,6 +664,7 @@ export function stateModelFactory(
           ops: AlignmentOpsById = NO_OPS,
           skippers: readonly string[] = [],
           assemblyGaps: readonly AssemblyGap[] = [],
+          gapsBeside: GapsBesideById = NO_GAPS_BESIDE,
         ) {
           self.fetchedFeatures = {
             anchor,
@@ -661,6 +673,7 @@ export function stateModelFactory(
             lanes,
             skippers,
             assemblyGaps,
+            gapsBeside,
           }
           observeRibbonFeatures(features)
         },
@@ -1842,6 +1855,30 @@ export function stateModelFactory(
         )
       },
     }))
+    .views(self => ({
+      /**
+       * #getter
+       * whether the lanes stand where the records and the view as they are now
+       * put them, which a landing or a settled view leaves behind until
+       * `setLaneFrames` has decided again
+       */
+      get lanesDecided(): boolean {
+        const { laneDecisions, laneDecisionsFrom: previous } = self
+        return (
+          previous === undefined ||
+          (self.lgv.initialized &&
+            deepEqual(
+              [...laneDecisions],
+              [
+                ...self.settledLaneDecisions({
+                  previous,
+                  frozen: self.frozenDecisions,
+                }),
+              ],
+            ))
+        )
+      },
+    }))
     .actions(self => {
       function setFrozenDecision(
         assemblyName: string,
@@ -2021,8 +2058,12 @@ export function stateModelFactory(
          * view moved or the decisions changed, so a fetch landing mid-pan
          * builds no extra stack
          */
-        setLaneFrames(decisions: Map<string, LaneDecision | undefined>) {
+        setLaneFrames(
+          decisions: Map<string, LaneDecision | undefined>,
+          from?: Map<string, LaneDecision | undefined>,
+        ) {
           const previous = self.laneDecisions
+          self.laneDecisionsFrom = from
           const { coarseOffsetPx, coarseBpPerPx } = self.lgv
           if (
             coarseOffsetPx !== stampedCoarse.offsetPx ||
@@ -2747,6 +2788,7 @@ export function stateModelFactory(
           rowsVsAnchor: self.rowsVsAnchor,
           indels: self.ribbonIndels,
           assemblyGaps: self.assemblyGaps,
+          gapsBeside: self.currentFetch.gapsBeside,
           width: self.canvasWidthPx,
         })
       },
@@ -2759,10 +2801,11 @@ export function stateModelFactory(
        * one entry and all the added ones as another, and not each op. Two fetch
        * windows that overlap list a shape twice. Built with the drawing, so a
        * check can hold what is painted to a file's own alignments without
-       * reading pixels
+       * reading pixels. Empty while the records or the view have moved on and
+       * the lanes are not decided on them yet
        */
       get paintedIndels(): readonly PaintedIndel[] {
-        return this.ribbonGeometry.indels
+        return self.lanesDecided ? this.ribbonGeometry.indels : NO_INDELS
       },
       /**
        * #getter

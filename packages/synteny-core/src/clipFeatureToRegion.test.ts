@@ -311,10 +311,17 @@ test('splitAtGapBp with keepAlignment: a gap over the window’s edge stays on t
   expect(over(110_000, 1_000_000)).toEqual([
     ['r1/1', 110_000, 127_500, 6200, 7700, '16000D1500M'],
   ])
-  // both sides in the window, so the gap lies between two pieces
+  // the gap between two pieces is on both
   expect(over(0, 1_000_000).map(piece => piece.at(-1))).toEqual([
-    '1000M',
-    '1500M',
+    '1000M200I25000D',
+    '200I25000D1500M',
+  ])
+  // an insertion on the edge two windows share is the second's
+  expect(over(0, 101_000)).toEqual([
+    ['r1/0', 100_000, 101_000, 5000, 6000, '1000M'],
+  ])
+  expect(over(0, 101_000, -1)).toEqual([
+    ['r1/0', 100_000, 101_000, 6700, 7700, '1000M'],
   ])
 })
 
