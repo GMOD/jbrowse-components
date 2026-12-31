@@ -129,6 +129,12 @@ unsafe options (3 KB); `unzip`, bgzf and pako (28 KB, but most sessions load zip
 data); async menu items (24.6 KB, a plugin-facing change); stripping slot
 `description` strings (12 KB, and "Edit plot", `jb.describeSlots` and desktop's MCP
 read them). `splitChunks: { chunks: 'all' }` is on: 41 KB off a load, no time.
+Its `ui` group shares the small MUI modules that fall under webpack's 20 KB split
+minimum and were copied into each lazy chunk: 25 KB off the empty page and 64 KB
+off the four-track one, about the same at any threshold from 5 to 14 chunks.
+Declined beside it: a lower minimum and a higher request limit (12 KB at most, for
+more requests), and a group for our own `packages/` (12 KB more on the empty page,
+32 KB less on the four-track one).
 
 **A cold load to a first alignments paint**, at 80 ms RTT. Boot CPU is diffuse (no
 app function above about 20 ms), and on a hub the cost is round trips.

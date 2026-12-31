@@ -38,7 +38,23 @@ export default function webpackConfig(config: Configuration) {
             // per realm, a module they use differently cannot be shared, and each
             // downloads its own copy: 159 KB gzipped on the empty volvox page.
             usedExports: 'global',
-            splitChunks: { chunks: 'all' },
+            splitChunks: {
+              chunks: 'all',
+              cacheGroups: {
+                // Modules under the 20 KB minSize are otherwise copied into
+                // every lazy chunk using them: the four-track page downloaded
+                // MenuItem six times. Declined: the same for our own
+                // packages, which made the empty page larger
+                // (agent-docs/reference/EAGER_BUNDLE.md).
+                ui: {
+                  name: 'ui',
+                  test: /[\\/]node_modules[\\/](@mui|react-dom|react-transition-group)[\\/]/,
+                  minChunks: 14,
+                  enforce: true,
+                  priority: 20,
+                },
+              },
+            },
           }
         : config.optimization,
     plugins: [
