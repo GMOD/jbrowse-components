@@ -252,14 +252,25 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         )
       },
     }))
+    .views(() => ({
+      /**
+       * #getter
+       * Overridable hook: what a declarative `runClustering` run needs beyond
+       * its rows — a row listing, a scale, the samples. The data wait is each
+       * display's to state, since the variant and MAF runs fetch a matrix of
+       * their own and wait for no payload.
+       */
+      get clusterInputsReady(): boolean {
+        return true
+      },
+    }))
     .views(self => ({
       /**
        * #getter
-       * Overridable hook: whether the declarative `runClustering` run may
-       * start, two or more `shownRows` by default.
+       * Whether the declarative `runClustering` run may start.
        */
       get autoClusterReady(): boolean {
-        return self.shownRows.length > 1
+        return self.shownRows.length > 1 && self.clusterInputsReady
       },
     }))
     .views(self => rowsContentHeightViews(host(self)))

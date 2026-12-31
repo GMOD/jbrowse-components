@@ -67,7 +67,8 @@ const GETTERS = {
   svgReady: ['computeSvgReady'],
 }
 
-// And no display's `autoClusterReady` reads `svgReady`, which waits on it.
+// And no display's clustering gate — `autoClusterReady` or the
+// `clusterInputsReady` hook under it — reads `svgReady`, which waits on it.
 //
 // `TreeSidebarMixin.awaitingDependentData` is `runClustering && autoClusterReady`
 // and the foundations' `svgReady` waits on `awaitingDependentData`, so a gate
@@ -81,14 +82,15 @@ test('no clustering gate reads the export gate that waits for it', () => {
   const offenders: string[] = []
   for (const file of pluginSources()) {
     const source = readFileSync(path.join(root, file), 'utf8')
-    const declared = /^\s*get autoClusterReady\(\)[^{]*\{/gm
+    const declared =
+      /^\s*get (?:autoClusterReady|clusterInputsReady)\(\)[^{]*\{/gm
     for (const match of source.matchAll(declared)) {
       const body = withoutComments(
         bodyFrom(source, match.index + match[0].length - 1),
       )
       if (body.includes('svgReady')) {
         const line = source.slice(0, match.index).split('\n').length
-        offenders.push(`${file}:${line} autoClusterReady reads svgReady`)
+        offenders.push(`${file}:${line} ${match[1]} reads svgReady`)
       }
     }
   }

@@ -272,9 +272,10 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
 
     /**
      * #getter
-     * Two or more display rows, so a hidden reference row does not count.
+     * `TreeSidebarMixin`'s hook: two or more display rows, so a hidden
+     * reference row does not count.
      */
-    get autoClusterReady(): boolean {
+    get clusterInputsReady(): boolean {
       return this.drawnRows.length > 1
     },
 

@@ -1088,16 +1088,14 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * Whether the declarative `runClustering: true` path may fire: the row
-       * listing has settled, the display's data is as complete as it is going
-       * to get, two or more rows are on screen, and a mark is there to compare
-       * them on.
+       * `TreeSidebarMixin`'s hook: the row listing has settled, the data is as
+       * complete as it is going to get, and a mark is there to compare the
+       * rows on.
        */
-      get autoClusterReady(): boolean {
+      get clusterInputsReady(): boolean {
         return (
           self.rowListingSettled &&
           self.dataSettled &&
-          self.shownRows.length > 1 &&
           this.rowCompare !== undefined
         )
       },

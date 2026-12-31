@@ -68,11 +68,11 @@ describe('haplotype rows across a settings refetch', () => {
 
   it('opens clustering only on the payload on screen', () => {
     const display = phasedDisplay()
-    expect(display.clusteringReady).toBe(true)
+    expect(display.clusterInputsReady).toBe(true)
 
     display.setMaxMissingness(0.5)
 
-    expect(display.clusteringReady).toBe(false)
+    expect(display.clusterInputsReady).toBe(false)
   })
 
   it('takes the ploidy of the payload that lands', () => {

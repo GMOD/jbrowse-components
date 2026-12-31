@@ -1178,20 +1178,12 @@ export function stateModelFactory(
        * needs the `samplePloidy` a fetch brings, from the payload on
        * screen rather than one held across a refetch.
        */
-      get clusteringReady() {
+      get clusterInputsReady(): boolean {
         return (
           !!self.adapterSamples &&
           (self.rowsField !== 'haplotype' ||
             (!!self.cellData && !!self.samplePloidy))
         )
-      },
-      /**
-       * #getter
-       * Whether the declarative `runClustering: true` path may fire: the fetched
-       * inputs have landed and two or more rows are on screen.
-       */
-      get autoClusterReady() {
-        return this.clusteringReady && self.shownRows.length > 1
       },
     }))
     .views(self => cellHueInputViews(self))

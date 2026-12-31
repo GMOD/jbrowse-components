@@ -28,7 +28,7 @@ async function clusterPhased() {
   display.setSources(SOURCES)
   display.setRowsField('haplotype')
   // samplePloidy reaches the model only through cellData, which is what
-  // `clusteringReady` waits for in phased mode
+  // `clusterInputsReady` waits for in phased mode
   display.setCellData({
     samplePloidy: SAMPLE_PLOIDY,
     rowNames: ['S0 HP1', 'S0 HP2', 'S1 HP1', 'S1 HP2', 'S2 HP1', 'S2 HP2'],
@@ -53,13 +53,13 @@ test('phased mode reports itself ready to cluster once samplePloidy lands', () =
   }).createDisplay()
   display.setSources(SOURCES)
   display.setRowsField('haplotype')
-  expect(display.clusteringReady).toBe(false)
+  expect(display.clusterInputsReady).toBe(false)
 
   display.setCellData({
     samplePloidy: SAMPLE_PLOIDY,
     rowNames: [],
   } as unknown as Parameters<typeof display.setCellData>[0])
-  expect(display.clusteringReady).toBe(true)
+  expect(display.clusterInputsReady).toBe(true)
 })
 
 test('a phased clustering run leaves a drawable dendrogram', async () => {

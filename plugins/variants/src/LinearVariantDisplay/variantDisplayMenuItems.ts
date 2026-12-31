@@ -485,7 +485,7 @@ export function variantTrackMenuItems(
     ...recordsHeightMenuItems(self),
     ...(self.drawsGenotypeRows
       ? rowOrderMenuItems(self, {
-          ready: self.clusteringReady,
+          ready: self.clusterInputsReady,
           cluster: {
             runItem: {
               label: 'Cluster rows by genotype...',

@@ -3,7 +3,7 @@ import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
 // What decides whether clustering may run, and the menu row that reports it.
-// `autoClusterReady` is two or more rows on screen AND `clusteringReady` (the
+// `autoClusterReady` is two or more rows on screen AND `clusterInputsReady` (the
 // fetched inputs are here); the dialog's button and the declarative
 // `runClustering: true` autorun both gate on it. The run itself is pinned in
 // LinearVariantDisplay/clusterAutorunGate.test.ts.
@@ -24,20 +24,20 @@ function display(sources?: { name: string }[]) {
 const one = [{ name: 'HG001' }]
 const two = [{ name: 'HG001' }, { name: 'HG002' }]
 
-// `clusteringReady` is "have the fetched inputs landed", and in allele-count
+// `clusterInputsReady` is "have the fetched inputs landed", and in allele-count
 // mode the sample list alone satisfies it — so these rows also fix which half
 // of the conjunction each case is failing on.
 test('the auto path needs the inputs AND the rows', () => {
-  expect(display().clusteringReady).toBe(false)
+  expect(display().clusterInputsReady).toBe(false)
   expect(display().autoClusterReady).toBe(false)
 
   // inputs, no rows
   expect(display([]).autoClusterReady).toBe(false)
-  expect(display(one).clusteringReady).toBe(true)
+  expect(display(one).clusterInputsReady).toBe(true)
   expect(display(one).autoClusterReady).toBe(false)
 
   // both
-  expect(display(two).clusteringReady).toBe(true)
+  expect(display(two).clusterInputsReady).toBe(true)
   expect(display(two).autoClusterReady).toBe(true)
 })
 
@@ -62,7 +62,7 @@ test('phased mode holds the auto path back until the ploidy lands', () => {
   const d = display(two)
   d.setRowsField('haplotype')
 
-  expect(d.clusteringReady).toBe(false)
+  expect(d.clusterInputsReady).toBe(false)
   expect(d.autoClusterReady).toBe(false)
 })
 

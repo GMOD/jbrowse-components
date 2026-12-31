@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-the-mark-grammar
-description: "What two passes over this shelf left: a jexl member access on a made row's flat field, a held payload read by the current plot's indices, four displays answering one clustering gate four ways, and a 1 px link that answers a hover."
+description: "What two passes over this shelf left: a jexl member access on a made row's flat field, a held payload read by the current plot's indices, and a 1 px link that answers a hover."
 ---
 
 # Small fixes in the mark grammar
@@ -34,21 +34,6 @@ GPU hull all collapse, while `curveBox` still returns a box a stroke wide and
 Left alone deliberately: a floor on the span changes how every sub-pixel mark
 inks, which wants before-and-after captures rather than a quiet fix, and the
 phantom target is at least how a reader finds a 1 bp insertion today.
-
-## Four displays answer one clustering gate four ways
-
-`TreeSidebarMixin`'s `autoClusterReady` hook is overridden by each display that
-has rows, and no two agree on what a declared run waits for: the mark display
-reads `rowListingSettled && dataSettled && shownRows > 1 && rowCompare`, the
-wiggle display `shownRows > 1 && dataSettled && matrixScaleSettled`, the variant
-display `clusteringReady && shownRows > 1`, and the MAF display the base hook's
-`drawnRows.length > 1` alone — no data wait and no terminal. MAF is sound as it
-stands, for two facts neither stated nor tested: its run fetches its own matrix
-(`LinearMafClusterIdentityMatrix` takes the adapter config and the regions), and
-`drawnRows` comes from the adapter's species list in one write rather than
-growing as regions land, which is exactly what `discoveredRows` does and what
-two of the mark display's fixes were about. The call is whether the base hook
-should carry the data wait, which would reach all four at once.
 
 ## A held payload is read by the indices of the plot that replaced it
 

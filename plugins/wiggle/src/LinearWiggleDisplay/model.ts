@@ -504,9 +504,8 @@ export default function stateModelFactory(
        * `TreeSidebarMixin`'s hook: a log track clusters on the heights it
        * draws (`toAxisSpace`), so a domain that is coming is waited for.
        */
-      get autoClusterReady(): boolean {
+      get clusterInputsReady(): boolean {
         return (
-          self.shownRows.length > 1 &&
           self.dataSettled &&
           matrixScaleSettled(self, () => this.drawnScoresLoaded)
         )
