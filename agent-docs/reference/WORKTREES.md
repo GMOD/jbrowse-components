@@ -144,6 +144,9 @@ follows is what nothing refuses.
   runs `promote` again too. Re-run only the newest run: re-running an older one
   cancels a newer run that is still pending, and its commit then waits for the
   next push.
+- **`[update docs only]` anywhere in the last commit's message, its body
+  included, skips every job.** `promote` then refuses to move `main` over
+  anything but docs. Describe the marker in other words in a commit message.
 - **`promote` may be refused while a commit `main` lacks edits
   `.github/workflows`**,
   which the token GitHub gives a run may not push. Its error names the push to

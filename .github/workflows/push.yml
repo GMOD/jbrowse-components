@@ -1062,7 +1062,7 @@ jobs:
             untested=$(grep -vE '^(website|agent-docs)/|\.md$' files.txt || true)
             if [ "$listed_all" = false ] || [ -n "$untested" ] ||
               ! jq -e '.total_commits == (.commits | length) and
-                all(.commits[]; .commit.message | test("\\[update docs only\\]"; "i"))' compare.json >/dev/null; then
+                all(.commits[]; .commit.message | split("\n")[0] | test("\\[update docs only\\]"; "i"))' compare.json >/dev/null; then
               echo "::error::'[update docs only]' skipped the tests, but main lacks commits that are not docs or do not carry it. Push again without it."
               printf '%s\n' "$untested" | head -20 || true
               exit 1
@@ -1078,9 +1078,10 @@ jobs:
           {
             echo "on_main=true"
             # any commit in the range, since the run for the one that asked may
-            # have been superseded while it was pending
-            if grep -qi 'update docs' <<<"$HEAD_MESSAGE" ||
-              jq -e 'any(.commits[]; .commit.message | test("\\[update docs( only)?\\]"; "i"))' compare.json >/dev/null; then
+            # have been superseded while it was pending. First lines only: a body
+            # may be describing the marker.
+            if grep -qi 'update docs' <<<"${HEAD_MESSAGE%%$'\n'*}" ||
+              jq -e 'any(.commits[]; .commit.message | split("\n")[0] | test("\\[update docs( only)?\\]"; "i"))' compare.json >/dev/null; then
               echo "docs=true"
             fi
             # identical is a re-run after main moved, whose file list is empty
