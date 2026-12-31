@@ -324,7 +324,7 @@ jobs:
   # cannot see at all (pngDiffFraction returns null on a size mismatch).
   #
   # No install and no build — figures.ts imports nothing but node builtins, so
-  # this is a checkout and ~15 seconds. Never a gate: it reports, it does not
+  # this is a checkout and ~15 seconds. It reports, it does not
   # judge. Whether a moved figure is right is a question for a person.
   figures:
     name: Figures moved
@@ -544,6 +544,8 @@ jobs:
       !startsWith(github.ref_name, 'dependabot/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -572,6 +574,7 @@ jobs:
         with:
           filename: jbrowse-web-${{ env.REF_NAME }}.zip
       - name: Hand the build to deploy_main
+        id: artifact
         if: github.ref == 'refs/heads/next'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -621,6 +624,11 @@ jobs:
           - site: byo-examples-site
             dir: jbrowse-build-your-own
             prefix: byo
+    outputs:
+      lgv: ${{ steps.site.outputs.lgv }}
+      app: ${{ steps.site.outputs.app }}
+      cgv: ${{ steps.site.outputs.cgv }}
+      byo: ${{ steps.site.outputs.byo }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -655,6 +663,7 @@ jobs:
       - name: Smoke-test examples-site
         run: pnpm --filter ${{ matrix.site }} smoke
       - name: Hand the built site to deploy_examples_sites
+        id: artifact
         if:
           github.ref == 'refs/heads/next' || github.ref == 'refs/heads/main' ||
           (startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name,
@@ -665,6 +674,12 @@ jobs:
           path: products/${{ matrix.dir }}/examples-site/dist/
           retention-days: 3
           if-no-files-found: error
+      - name: Name this leg's artifact id for deploy_examples_sites
+        if: steps.artifact.outputs.artifact-id
+        id: site
+        run:
+          echo "${{ matrix.prefix }}=${{ steps.artifact.outputs.artifact-id }}"
+          >>"$GITHUB_OUTPUT"
 
   # Differential render test: build jbrowse-web, then render the CI_GATE_SUITES
   # views with both the canvas2d and (swiftshader) webgl backends and diff the
@@ -1033,7 +1048,7 @@ jobs:
               exit 0
               ;;
             *)
-              echo "::error::main has commits $SHA lacks. Rebase onto origin/main and push to next again."
+              echo "::error::main has commits $SHA lacks. Run: git fetch origin && git merge --no-ff origin/main, then push to next again."
               exit 1
               ;;
           esac
@@ -1045,8 +1060,10 @@ jobs:
           # last commit alone, so commits under it may never have been tested.
           if [ "$GATES_SKIPPED" = true ]; then
             untested=$(grep -vE '^(website|agent-docs)/|\.md$' files.txt || true)
-            if [ "$listed_all" = false ] || [ -n "$untested" ]; then
-              echo "::error::'[update docs only]' skipped the tests, but these are not docs. Push again without it."
+            if [ "$listed_all" = false ] || [ -n "$untested" ] ||
+              ! jq -e '.total_commits == (.commits | length) and
+                all(.commits[]; .commit.message | test("\\[update docs only\\]"; "i"))' compare.json >/dev/null; then
+              echo "::error::'[update docs only]' skipped the tests, but main lacks commits that are not docs or do not carry it. Push again without it."
               printf '%s\n' "$untested" | head -20 || true
               exit 1
             fi
@@ -1054,7 +1071,7 @@ jobs:
 
           if [ "$status" = ahead ] &&
             ! gh api -X PATCH "repos/$REPO/git/refs/heads/main" -f sha="$SHA" -F force=false; then
-            echo "::error::Could not move main. If this commit edits .github/workflows, move it by hand: PUSH_TO_MAIN=1 git push origin $SHA:refs/heads/main, then re-run this job."
+            echo "::error::Could not move main. If any commit main lacks edits .github/workflows, move it by hand: PUSH_TO_MAIN=1 git push origin $SHA:refs/heads/main, then re-run this job."
             exit 1
           fi
 
@@ -1066,7 +1083,8 @@ jobs:
               jq -e 'any(.commits[]; .commit.message | test("\\[update docs( only)?\\]"; "i"))' compare.json >/dev/null; then
               echo "docs=true"
             fi
-            if [ "$listed_all" = false ] ||
+            # identical is a re-run after main moved, whose file list is empty
+            if [ "$status" = identical ] || [ "$listed_all" = false ] ||
               grep -qE '^(\.claude/skills/|scripts/sync-skills-repo\.ts$|\.github/workflows/sync-skills\.yml$)' files.txt; then
               echo "skills=true"
             fi
@@ -1091,6 +1109,10 @@ jobs:
       - if: ${{ !cancelled() && needs.promote.outputs.skills == 'true' }}
         run: gh workflow run sync-skills.yml --ref main
 
+  # Both deploys take their artifact by id, not name: component_tests installs npm
+  # packages without a lockfile in this run, and an artifact can be replaced by
+  # name. Both also stop when main has moved on, since a re-run of an old run's
+  # failed deploy would put that build back over a newer one.
   deploy_main:
     name: Deploy jbrowse-web to code/jb2/main
     needs: [deploy, promote]
@@ -1103,17 +1125,31 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
+      - name: Check main is still at this commit
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has moved to $tip, whose own run deploys; leaving the site alone."
+          fi
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: steps.main.outputs.current == 'true'
         with:
-          name: jbrowse-web-build
+          artifact-ids: ${{ needs.deploy.outputs.artifact-id }}
           path: products/jbrowse-web/build
       - name: Configure AWS credentials
+        if: steps.main.outputs.current == 'true'
         uses: aws-actions/configure-aws-credentials@517a711dbcd0e402f90c77e7e2f81e849156e31d # v6.2.2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
       - name: Deploy to S3
+        if: steps.main.outputs.current == 'true'
         uses: ./.github/actions/deploy-jbrowse-web
         with:
           prefix: code/jb2/main
@@ -1154,17 +1190,37 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
+      - name: Check main is still at this commit
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has moved to $tip, whose own run deploys; leaving the site alone."
+          fi
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if:
+          startsWith(github.ref, 'refs/tags/') || steps.main.outputs.current ==
+          'true'
         with:
-          name: examples-site-${{ matrix.prefix }}
+          artifact-ids: ${{ needs.examples_site_smoke.outputs[matrix.prefix] }}
           path: products/${{ matrix.dir }}/examples-site/dist
       - name: Configure AWS credentials
+        if:
+          startsWith(github.ref, 'refs/tags/') || steps.main.outputs.current ==
+          'true'
         uses: aws-actions/configure-aws-credentials@517a711dbcd0e402f90c77e7e2f81e849156e31d # v6.2.2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
       - name: Deploy examples-site
+        if:
+          startsWith(github.ref, 'refs/tags/') || steps.main.outputs.current ==
+          'true'
         run: |
           DIST=products/${{ matrix.dir }}/examples-site/dist
           DEST=s3://jbrowse.org/storybook/${{ matrix.prefix }}
@@ -1192,6 +1248,9 @@ jobs:
           fi
           aws s3 cp --quiet "$work/shipped.txt" "$DEST/.deployed-pages.txt"
       - name: Prune examples-site chunks no recent deploy shipped
+        if:
+          startsWith(github.ref, 'refs/tags/') || steps.main.outputs.current ==
+          'true'
         uses: ./.github/actions/prune-s3-chunks
         with:
           dir: products/${{ matrix.dir }}/examples-site/dist/_astro

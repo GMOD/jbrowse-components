@@ -141,8 +141,11 @@ follows is what nothing refuses.
   session's, pre-push puts autogen's rewrites back to HEAD and blocks the push.
 - **When `next` is red, `main` has not moved.** Push the fix on top of `next`
   with `PUSH_ONTO_RED=1`, or re-run a flaked job: `gh run rerun <id> --failed`
-  runs `promote` again too.
-- **`promote` may be refused for a commit that edits `.github/workflows`**,
+  runs `promote` again too. Re-run only the newest run: re-running an older one
+  cancels a newer run that is still pending, and its commit then waits for the
+  next push.
+- **`promote` may be refused while a commit `main` lacks edits
+  `.github/workflows`**,
   which the token GitHub gives a run may not push. Its error names the push to
   make by hand; that one starts a full run on `main` as well.
 - **A long pre-push drops the GitHub SSH connection** ("Connection to github.com

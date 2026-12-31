@@ -245,6 +245,16 @@ if [ -n "$to_next" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
   fi
 fi
 
+# promote can only fast-forward main, so a push that lacks one of main's commits
+# (a pull request merged on GitHub) would spend a whole run to find that out.
+if [ -n "$to_next" ] &&
+  timeout -k 2 20 git fetch -q "$remote" main 2>/dev/null </dev/null &&
+  ! git merge-base --is-ancestor FETCH_HEAD "$pushed_sha"; then
+  echo "pre-push: main has commits this push lacks, so CI could not move main to it. Bring them in and push again:" >&2
+  echo "  git fetch $remote && git merge --no-ff $remote/main" >&2
+  exit 1
+fi
+
 if [ "${SKIP_DOCS_CHECK:-}" = 1 ]; then
   exit 0
 fi
@@ -376,12 +386,13 @@ else
   echo "pre-push: no typos on PATH, so CI's Spell check job is the first to read spelling (cargo install typos-cli)" >&2
 fi
 
-# CI's source-only checks, under a second for all of them. Run as node, for the
+# CI's source-only checks, under a second for all of them. check-doc-coverage is
+# below instead, since it reads a list autogen rewrites. Run as node, for the
 # reason above; package.json has each as `pnpm <name>`.
 (
   qstatus=0
-  for check in check-doc-coverage check-gated-adapter-budgets \
-    check-shell-pipefail check-mcp-text-caps check-case-collisions \
+  for check in check-gated-adapter-budgets check-shell-pipefail \
+    check-mcp-text-caps check-case-collisions \
     check-typescript-pin check-core-plugin-sets; do
     node "scripts/$check.ts" >"$tmp/$check.log" 2>&1 || {
       cat "$tmp/$check.log"
@@ -671,6 +682,7 @@ fi
 
 qstatus=0
 wait "$quick_pid" || qstatus=$?
+node scripts/check-doc-coverage.ts >>"$tmp/quick.log" 2>&1 || qstatus=1
 if [ "$qstatus" != 0 ]; then
   echo >&2
   echo "pre-push: a source-only CI check failed" >&2

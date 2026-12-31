@@ -74,7 +74,7 @@ function assertReleasableTree() {
   // previous release tag's commit, so that tag has to be in this checkout.
   // Auto-follow would usually bring it along with main, but "usually" is not
   // something to discover halfway through a release.
-  run('git', ['fetch', '--tags', 'origin', 'main'])
+  run('git', ['fetch', '--tags', 'origin', 'main', 'next'])
   const behind = capture('git', [
     'rev-list',
     '--left-only',
@@ -84,6 +84,13 @@ function assertReleasableTree() {
   if (behind !== '0') {
     throw new Error(
       'main is not up to date with origin/main. Please pull and try again',
+    )
+  }
+  // The release commit is pushed to next, which refuses it if next is ahead.
+  const unmerged = capture('git', ['rev-list', '--count', 'main..origin/next'])
+  if (unmerged !== '0') {
+    throw new Error(
+      `origin/next has ${unmerged} commit(s) main lacks. Wait for its Push run to move main, pull, and try again`,
     )
   }
   assertReleasePathsClean()
@@ -249,6 +256,15 @@ function landedOnOrigin() {
   try {
     run('git', ['fetch', 'origin', 'next'])
     run('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/next'])
+    return true
+  } catch {
+    return false
+  }
+}
+
+function isOnOriginMain(sha: string) {
+  try {
+    run('git', ['merge-base', '--is-ancestor', sha, 'origin/main'])
     return true
   } catch {
     return false
@@ -712,6 +728,12 @@ function main() {
   if (!skipCiCheck) {
     try {
       waitForPushCi(releaseSha, waitMs)
+      // A run that failed only for want of a runner passes the wait above, but
+      // it leaves main where it was.
+      run('git', ['fetch', 'origin', 'main'])
+      if (!isOnOriginMain(releaseSha)) {
+        throw new Error('Push did not move main to the release commit.')
+      }
     } catch (e) {
       throw new Error(
         `${e instanceof Error ? e.message : e}\n` +
