@@ -1,10 +1,13 @@
 import { getConf } from '@jbrowse/core/configuration'
+import { indelsDrawingOf } from '@jbrowse/synteny-core'
 
 import { isArrayRecord } from '../syntenyMate.ts'
+import { headerReadsAgainstAnchor } from './sourceShape.ts'
 
 import type { ConfigSlotSelf, configSlotViews } from './configSlotViews.ts'
 import type { ribbonColorScales } from './legend.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { IndelsDrawing } from '@jbrowse/synteny-core'
 
 export function adapterShapeViews(self: {
   adapterCapabilities: readonly string[]
@@ -22,6 +25,7 @@ export interface RibbonKeyHost extends Pick<
   'ribbonColor' | 'ribbonColorDomain' | 'ribbonPaint' | 'hideUnlabelled'
 > {
   configuration: ConfigSlotSelf['configuration']
+  adapterHeader: unknown
   adapterPairsOnAnchor: boolean
   againstAnchor: string | undefined
   features: readonly Feature[]
@@ -29,6 +33,17 @@ export interface RibbonKeyHost extends Pick<
 
 export function ribbonKeyViews(self: RibbonKeyHost) {
   return {
+    /**
+     * #getter
+     * how `ribbons.indels` draws: unset, painted (`full`) for a source whose
+     * header sets `lanesReadAgainstAnchor` and as gaps (`matches`) for others
+     */
+    get ribbonIndels(): IndelsDrawing {
+      return indelsDrawingOf(
+        self.configuration.ribbons.indels,
+        headerReadsAgainstAnchor(self.adapterHeader) ? 'full' : 'matches',
+      )
+    },
     /**
      * #getter
      * what the ribbon key says of the ribbons, whatever draws them: the

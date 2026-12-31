@@ -6,6 +6,7 @@ import {
   CIGAR_N,
   CIGAR_RUN,
   CIGAR_X,
+  MIN_INDEL_PX,
   visitCigarRenderedSegments,
 } from '@jbrowse/cigar-utils'
 import {
@@ -28,6 +29,9 @@ import {
 
 import {
   KIND_BASE,
+  KIND_CIGAR_D,
+  KIND_CIGAR_I,
+  KIND_CIGAR_N,
   KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
@@ -57,6 +61,7 @@ import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeomet
 import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
 import type { GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
+import type { AssemblyGap } from './laneGaps.ts'
 import type { NamedSpan } from './laneLabels.ts'
 import type { Lane, LaneBand, LaneStack } from './laneStack.ts'
 import type {
@@ -79,6 +84,7 @@ import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type {
   AttributeRange,
+  IndelsDrawing,
   SyntenyColorPaint,
   SyntenyOpacitySnapshot,
 } from '@jbrowse/synteny-core'
@@ -95,6 +101,9 @@ function underlayKey(row: number) {
 
 export function ribbonsKey(row: number, toRow = row + 1) {
   return toRow === row + 1 ? `ribbons:${row}` : `ribbons:${row}>${toRow}`
+}
+export function indelsKey(row: number) {
+  return `indels:${row}`
 }
 export function ticksKey(row: number) {
   return `ticks:${row}`
@@ -142,6 +151,11 @@ interface AlignedPiece {
   to2: number
   /** the one displayed piece of `lane1` it draws on */
   segment1?: LaneSegment
+  /**
+   * set where `from2` and `to2` are one bp, the lane's side of an indel, which
+   * draws as wide as the hole open there: the way the piece crosses that hole
+   */
+  crossing2?: 1 | -1
 }
 
 /** how a ribbon instance draws, and what a hover on it names */
@@ -321,13 +335,21 @@ function addAcrossHoles(
     ...at1.map((bp1, i) => ({ bp1, bp2: at2[i]! })),
     { bp1: end1, bp2: to2 },
   ]
+  const point = cut.crossing2 && lane2.pointOf(refName2, from2)
+  const acrossPoint = (bp1: number) => {
+    const [before, after] = point!
+    const t = (bp1 - start1) / length1
+    return before + (cut.crossing2 === 1 ? t : 1 - t) * (after - before)
+  }
   for (let i = 1; i < bounds.length; i++) {
     const a = bounds[i - 1]!
     const b = bounds[i]!
     const s1 = piece.segment1
       ? pxWithin(piece.segment1, a.bp1, b.bp1)
       : lane1.spanOf(refName1, a.bp1, b.bp1)
-    const s2 = lane2.spanOf(refName2, a.bp2, b.bp2)
+    const s2 = !cut.crossing2
+      ? lane2.spanOf(refName2, a.bp2, b.bp2)
+      : point && ([acrossPoint(a.bp1), acrossPoint(b.bp1)] as const)
     if (s1 && s2) {
       if (lane1Below) {
         builder.add(s2, s1, ink)
@@ -483,6 +505,28 @@ export function ribbonTooltip(
     .join('\n')
 }
 
+interface IndelEnd {
+  assemblyName: string
+  refName: string
+  start: number
+  end: number
+}
+
+/**
+ * An insertion or deletion a gutter paints. One side is a point, `start` and
+ * `end` alike: the lane's for `D` and `N`, the anchor's for `I`.
+ */
+export interface PaintedIndel {
+  /** the record's op; one of `SPLIT_AT_GAP_BP` or more reads `D` for an `N` */
+  op: 'I' | 'D' | 'N'
+  /** the lane read against the anchor, a copy lane by its own name */
+  lane: string
+  /** the lane's side, on its genome */
+  mate: IndelEnd
+  /** the side it is read against: the anchor's, or the lane above's in a lane pair */
+  anchor: IndelEnd
+}
+
 export interface RibbonGeometry {
   cells: Map<string, MultiWayCell>
   layers: RibbonLayer[]
@@ -495,6 +539,8 @@ export interface RibbonGeometry {
    * record a click opens over the target's
    */
   pairs: Map<string, readonly (RibbonPair | undefined)[]>
+  /** each insertion and deletion painted, within a screen of the canvas */
+  indels: PaintedIndel[]
 }
 
 /**
@@ -602,10 +648,190 @@ export function mismatchColor(field: string | undefined) {
   return cssColorToABGR(mismatchCss(field))
 }
 
+const INDEL_INKS = {
+  [CIGAR_I]: { op: 'I', kind: KIND_CIGAR_I },
+  [CIGAR_D]: { op: 'D', kind: KIND_CIGAR_D },
+  [CIGAR_N]: { op: 'N', kind: KIND_CIGAR_N },
+} as const
+
+type IndelOp = keyof typeof INDEL_INKS
+
+/** What one gutter paints indels into, and what it may not paint across */
+interface IndelPainter {
+  builder: RibbonBuilder
+  painted: PaintedIndel[]
+  assemblyGaps: readonly AssemblyGap[]
+  /** holds the records */
+  lane1: Lane
+  /** holds their mates */
+  lane2: Lane
+  lane1Below: boolean
+}
+
+/** Whether `a` to `b` of a lane holds or touches a gap in its assembly */
+function meetsAssemblyGap(
+  gaps: readonly AssemblyGap[],
+  lane: Lane,
+  refName: string,
+  a: number,
+  b: number,
+) {
+  return gaps.some(
+    gap =>
+      gap.assemblyName === laneGenome(lane.assemblyName) &&
+      lane.canon(gap.refName) === lane.canon(refName) &&
+      gap.start <= Math.max(a, b) &&
+      gap.end >= Math.min(a, b),
+  )
+}
+
+/**
+ * One indel of `record`: `own` against `mate`, each in the record's order and
+ * one of them a point. It joins the stretch the one lane has to that point on
+ * the other, at `ink`'s opacity.
+ */
+function addIndel(
+  painter: IndelPainter,
+  op: IndelOp,
+  record: Feature,
+  own: Span,
+  mate: Span,
+  ink: RibbonInk,
+) {
+  const { builder, painted, assemblyGaps, lane1, lane2, lane1Below } = painter
+  const refName1: string = record.get('refName')
+  const refName2 = getMate(record)!.refName
+  if (
+    meetsAssemblyGap(assemblyGaps, lane1, refName1, ...own) ||
+    meetsAssemblyGap(assemblyGaps, lane2, refName2, ...mate)
+  ) {
+    return
+  }
+  const crossing2 = record.get('strand') === -1 ? -1 : 1
+  const name = INDEL_INKS[op].op
+  const before = builder.count
+  const [start, end] = ascending(mate)
+  addAcrossHoles(
+    builder,
+    op === CIGAR_I
+      ? {
+          lane1: lane2,
+          refName1: refName2,
+          start1: start,
+          end1: end,
+          lane2: lane1,
+          refName2: refName1,
+          from2: own[0],
+          to2: own[0],
+          crossing2,
+        }
+      : {
+          lane1,
+          refName1,
+          start1: own[0],
+          end1: own[1],
+          lane2,
+          refName2,
+          from2: start,
+          to2: start,
+          crossing2,
+        },
+    {
+      ...ink,
+      kind: INDEL_INKS[op].kind,
+      color: withAbgrAlpha(
+        cssColorToABGR(colorSchemes.strand.cigarColors[name]),
+        ink.color >>> 24,
+      ),
+    },
+    op === CIGAR_I ? !lane1Below : lane1Below,
+  )
+  if (builder.count > before) {
+    painted.push({
+      op: name,
+      lane: lane2.assemblyName,
+      mate: {
+        assemblyName: laneGenome(lane2.assemblyName),
+        refName: refName2,
+        start,
+        end,
+      },
+      anchor: {
+        assemblyName: laneGenome(lane1.assemblyName),
+        refName: refName1,
+        start: own[0],
+        end: own[1],
+      },
+    })
+  }
+}
+
+/**
+ * By record, the runs either side of it in the alignment they were cut from
+ * (`SPLIT_AT_GAP_BP`). Two records have none in common, nor two fetch windows,
+ * so nothing between them is taken for an indel.
+ */
+function neighbouringRuns(records: Iterable<Feature>) {
+  const before = new Map<Feature, Feature>()
+  const after = new Map<Feature, Feature>()
+  const runsOf = Map.groupBy(
+    [...records].filter(r => r.get('recordId') !== undefined && getMate(r)),
+    r => {
+      const { assemblyName, refName } = getMate(r)!
+      return JSON.stringify([
+        r.get('recordId'),
+        r.get('clipWindow'),
+        r.get('refName'),
+        r.get('strand'),
+        assemblyName,
+        refName,
+      ])
+    },
+  )
+  for (const runs of runsOf.values()) {
+    runs.sort((a, b) => a.get('start') - b.get('start'))
+    for (let i = 1; i < runs.length; i++) {
+      before.set(runs[i]!, runs[i - 1]!)
+      after.set(runs[i - 1]!, runs[i]!)
+    }
+  }
+  return { before, after }
+}
+
+/**
+ * The op cut out between two runs of one alignment. Where both lanes have
+ * bases there, the lane's stand beside the deletion, which draws at their low
+ * end, where `laneGapsOf` opens the lane's hole.
+ */
+function addCutOutIndels(
+  painter: IndelPainter,
+  left: Feature,
+  right: Feature,
+  ink: RibbonInk,
+) {
+  const { assemblyGaps, lane1, lane2 } = painter
+  const reversed = left.get('strand') === -1
+  const [a, b] = [getMate(left)!, getMate(right)!]
+  const own: Span = [left.get('end'), right.get('start')]
+  const mate: Span = reversed ? [a.start, b.end] : [a.end, b.start]
+  const [low, high] = reversed ? [mate[1], mate[0]] : mate
+  if (meetsAssemblyGap(assemblyGaps, lane2, a.refName, low, high)) {
+    return
+  }
+  if (own[1] - own[0] >= lane1.bpPerPx * MIN_INDEL_PX) {
+    addIndel(painter, CIGAR_D, left, own, [low, low], ink)
+  }
+  if (high - low >= lane2.bpPerPx * MIN_INDEL_PX) {
+    const at = reversed ? own[0] : own[1]
+    addIndel(painter, CIGAR_I, left, [at, at], mate, ink)
+  }
+}
+
 /**
  * False where the record carries no alignment, so the caller draws the
  * ribbon. `lane1` holds the record and `lane2` its mate (`addAcrossHoles`);
- * `ink` draws its matches and `mismatch` its mismatch tiles.
+ * `ink` draws its matches and `mismatch` its mismatch tiles, and each indel a
+ * pixel wide goes to `indels`, or is left a gap without it.
  */
 function addAlignmentDetail(
   builder: RibbonBuilder,
@@ -615,6 +841,7 @@ function addAlignmentDetail(
   lane2: Lane,
   ink: RibbonInk,
   mismatch: number,
+  indels: IndelPainter | undefined,
   lane1Below = false,
 ) {
   const mate = feature.get('mate') as LinkMate | undefined
@@ -675,6 +902,16 @@ function addAlignmentDetail(
             : [bp1Start, bp1End, bp2Start, bp2End]
         } else {
           flushMatch()
+          if (indels) {
+            addIndel(
+              indels,
+              op,
+              feature,
+              [bp1Start, bp1End],
+              [bp2Start, bp2End],
+              ink,
+            )
+          }
         }
       },
     )
@@ -780,6 +1017,8 @@ export function buildRibbonGeometry({
   drawCurves,
   rowsVsAnchor = false,
   anchorRecords = [],
+  indels = 'matches',
+  assemblyGaps = [],
 }: {
   stack: LaneStack
   /** every record the anchor's window fetched, on screen or not */
@@ -797,11 +1036,25 @@ export function buildRibbonGeometry({
   drawCurves: boolean
   /** each gutter draws its lower lane against the anchor, as a star source states it */
   rowsVsAnchor?: boolean
+  /**
+   * `ribbons.indels` resolved: the indels inside each alignment in their op's
+   * color (`full`), left as gaps (`matches`), or drawn over by one ribbon a
+   * run (`off`)
+   */
+  indels?: IndelsDrawing
+  /** the gaps in the lanes' assemblies, which no indel is painted across */
+  assemblyGaps?: readonly AssemblyGap[]
 }): RibbonGeometry {
   const { lanes, glyphHeight } = stack
-  const sourceBlocks = sourceBlocksOf(
-    new Set([...ribbonRecords(lanes, laneLinks), ...anchorRecords]),
-  )
+  const records = new Set([
+    ...ribbonRecords(lanes, laneLinks),
+    ...anchorRecords,
+  ])
+  const sourceBlocks = sourceBlocksOf(records)
+  const paintedIndels: PaintedIndel[] = []
+  const runs = indels === 'full' ? neighbouringRuns(records) : undefined
+  const alignmentOf = (held: AlignmentOpsById | undefined, record: Feature) =>
+    indels === 'off' ? undefined : held?.get(record.id())
   const pairsOf = Map.groupBy(sourceBlocks.keys(), pair =>
     sourceBlocks.get(pair),
   )
@@ -870,6 +1123,16 @@ export function buildRibbonGeometry({
     const bridges = new Map<number, RibbonBuilder>()
     const underlay = new RibbonBuilder()
     const underlaid = new Set<Feature>()
+    // its own cell under the ribbons, so one crossing an indel stays whole
+    const indelPainter = runs && {
+      builder: new RibbonBuilder(),
+      painted: paintedIndels,
+      assemblyGaps,
+      lane1: lower.isAnchor ? lower : upper,
+      lane2: lower.isAnchor ? upper : lower,
+      lane1Below: lower.isAnchor,
+    }
+    const tiledInks = new Map<Feature, RibbonInk>()
     for (const [
       key,
       { group, spans, orientations, intervals, features },
@@ -981,13 +1244,17 @@ export function buildRibbonGeometry({
               addAlignmentDetail(
                 builder,
                 record,
-                anchorOps.get(record.id()),
+                alignmentOf(anchorOps, record),
                 farLane.isAnchor ? farLane : upper,
                 farLane.isAnchor ? upper : farLane,
                 ink,
                 mismatch,
+                indelPainter,
                 farLane.isAnchor,
               )
+            if (tiled) {
+              tiledInks.set(record, ink)
+            }
             const cut = tiled
               ? undefined
               : upper.span || farLane.span
@@ -1049,13 +1316,16 @@ export function buildRibbonGeometry({
           addAlignmentDetail(
             ribbons,
             link,
-            pairLinks?.ops.get(link.id()),
+            alignmentOf(pairLinks?.ops, link),
             upper,
             lower,
             ink,
             mismatch,
+            indelPainter,
           )
-        if (!tiled) {
+        if (tiled) {
+          tiledInks.set(link, ink)
+        } else {
           const reversed = link.get('strand') === -1
           addAcrossHoles(
             ribbons,
@@ -1074,11 +1344,37 @@ export function buildRibbonGeometry({
         }
       }
     }
+    if (indelPainter) {
+      for (const [run, ink] of tiledInks) {
+        const before = runs.before.get(run)
+        const after = runs.after.get(run)
+        // a run off the canvas draws no ribbon, and the indel up to it does
+        if (before && !tiledInks.has(before)) {
+          addCutOutIndels(indelPainter, before, run, ink)
+        }
+        if (after) {
+          addCutOutIndels(indelPainter, run, after, ink)
+        }
+      }
+    }
     if (underlay.count > 0) {
       underlayCells.set(underlayKey(row), underlay.build())
       underlayLayers.push({
         kind: 'ribbons',
         key: underlayKey(row),
+        yTop: y1,
+        height: y2 - y1,
+        curves: drawCurves,
+        rows: [belowAnchor ? anchorRow : row, lowerRow],
+      })
+    }
+    if (indelPainter && indelPainter.builder.count > 0) {
+      const { builder } = indelPainter
+      underlayCells.set(indelsKey(row), builder.build())
+      pairs.set(indelsKey(row), builder.pairs)
+      underlayLayers.push({
+        kind: 'ribbons',
+        key: indelsKey(row),
         yTop: y1,
         height: y2 - y1,
         curves: drawCurves,
@@ -1117,6 +1413,7 @@ export function buildRibbonGeometry({
     groupTarget,
     linkTarget,
     pairs,
+    indels: paintedIndels,
   }
 }
 

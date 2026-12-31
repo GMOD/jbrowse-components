@@ -16,7 +16,10 @@ import {
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { RECT_FLAG_INSET } from '@jbrowse/plugin-features'
 import {
+  SyntenyFeature,
   attributeTooltipLines,
+  clipFeatureToRegion,
+  colorSchemes,
   comparativeFilter,
   createAttributeChannels,
   createComparativeColorFunction,
@@ -34,14 +37,17 @@ import {
 } from '../LinearSyntenyDisplay/shaders/syntenyFillStraight.iface.generated.ts'
 import {
   KIND_BASE,
+  KIND_CIGAR_D,
+  KIND_CIGAR_I,
   KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import { liftAlignmentOps, multiWayFeaturesOf } from './MultiWayGetFeatures.ts'
 import { NO_OPS } from './alignmentOps.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { buildLanes, laneGeometry } from './laneStack.ts'
 import { laneStackOn } from './laneStage.ts'
-import { frameSpan, groupFeatures } from './layoutMultiWay.ts'
+import { SPLIT_AT_GAP_BP, frameSpan, groupFeatures } from './layoutMultiWay.ts'
 import {
   anchorRuleY,
   buildAnchorRule,
@@ -65,8 +71,9 @@ import {
 } from './multiwayRenderTypes.ts'
 import { paintedRibbonColor } from './ribbonColorConfigSchema.ts'
 
+import type { AssemblyGap } from './laneGaps.ts'
 import type { BuildLanesOpts } from './laneStack.ts'
-import type { RowFrame, Span } from './layoutMultiWay.ts'
+import type { LaneOpening, RowFrame, Span } from './layoutMultiWay.ts'
 import type { MultiWayCell } from './multiwayRenderTypes.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
@@ -1551,6 +1558,312 @@ test('the runs of one clipped record draw one ribbon each', () => {
   expect([data.bp1[1], data.bp2[1], data.bp4[1], data.bp3[1]]).toEqual([
     240, 320, 160, 240,
   ])
+})
+
+describe('an alignment’s own indels', () => {
+  // both rows at 50 bp/px over 40 kb, the records as the worker cuts them
+  const SPAN = 40_000
+
+  function record(
+    cg: string,
+    { id = 'r1', at = 0, mateAt = 0, strand = 1 } = {},
+  ) {
+    const bp = (ops: string) =>
+      [...cg.matchAll(/(\d+)([MIDN])/g)]
+        .filter(([, , op]) => ops.includes(op!))
+        .reduce((sum, [, length]) => sum + Number(length), 0)
+    return new SyntenyFeature({
+      uniqueId: id,
+      refName: 'chr1',
+      start: at,
+      end: at + bp('MDN'),
+      strand,
+      assemblyName: 'grape',
+      CIGAR: cg,
+      mate: {
+        assemblyName: 'peach',
+        refName: 'Pp1',
+        start: mateAt,
+        end: mateAt + bp('MI'),
+      },
+    })
+  }
+
+  function draw(
+    records: Feature[],
+    {
+      openings,
+      gaps = [],
+      indels = 'full' as const,
+      windows = [{ start: 0, end: SPAN }],
+      region = { start: 0, end: SPAN },
+    }: {
+      openings?: LaneOpening[]
+      gaps?: AssemblyGap[]
+      indels?: 'full' | 'matches' | 'off'
+      windows?: { start: number; end: number }[]
+      region?: { start: number; end: number }
+    } = {},
+  ) {
+    const { features, ops: anchorOps } = multiWayFeaturesOf(
+      liftAlignmentOps(
+        windows.flatMap(window =>
+          records.flatMap(r =>
+            clipFeatureToRegion(r, window, SPLIT_AT_GAP_BP, true),
+          ),
+        ),
+      ),
+    )
+    const geometry = buildRibbonGeometry({
+      stack: regionStack({
+        features,
+        regions: [region],
+        peach: {
+          ...peachFrame,
+          min: region.start,
+          max: region.end,
+          ...(openings ? { openings } : {}),
+        },
+      }),
+      anchorRecords: features,
+      anchorOps,
+      laneLinks: undefined,
+      ribbonColor: 'grey',
+      ribbonColorField: 'strand',
+      drawCurves: false,
+      rowsVsAnchor: true,
+      indels,
+      assemblyGaps: gaps,
+    })
+    const shapes = (key: string) => {
+      const cell = geometry.cells.get(key)
+      return cell?.kind === 'ribbons'
+        ? Array.from({ length: cell.data.instanceCount }, (_, i) => ({
+            kind: cell.data.kinds[i],
+            anchor: [cell.data.bp1[i]!, cell.data.bp2[i]!].map(Math.round),
+            lane: [cell.data.bp4[i]!, cell.data.bp3[i]!].map(Math.round),
+          }))
+        : []
+    }
+    return {
+      geometry,
+      ribbons: shapes('ribbons:0'),
+      indels: shapes('indels:0'),
+      painted: geometry.indels.map(({ op, anchor, mate }) => ({
+        op,
+        anchor: [anchor.start, anchor.end],
+        mate: [mate.start, mate.end],
+      })),
+    }
+  }
+
+  test('a deletion inside one record joins its anchor stretch to the lane’s one point', () => {
+    const { ribbons, indels, geometry } = draw([record('10000M2791D10000M')])
+    expect(ribbons).toEqual([
+      { kind: KIND_BASE, anchor: [0, 200], lane: [0, 200] },
+      { kind: KIND_BASE, anchor: [256, 456], lane: [200, 400] },
+    ])
+    expect(indels).toEqual([
+      { kind: KIND_CIGAR_D, anchor: [200, 256], lane: [200, 200] },
+    ])
+    expect(geometry.indels).toEqual([
+      {
+        op: 'D',
+        lane: 'peach',
+        mate: {
+          assemblyName: 'peach',
+          refName: 'Pp1',
+          start: 10_000,
+          end: 10_000,
+        },
+        anchor: {
+          assemblyName: 'grape',
+          refName: 'chr1',
+          start: 10_000,
+          end: 12_791,
+        },
+      },
+    ])
+  })
+
+  test('an insertion inside one record joins the anchor’s one point to its lane stretch, on either strand', () => {
+    const forward = draw([record('10000M5000I10000M')])
+    expect(forward.indels).toEqual([
+      { kind: KIND_CIGAR_I, anchor: [200, 200], lane: [200, 300] },
+    ])
+    const reverse = draw([record('5000M5000I10000M', { strand: -1 })])
+    expect(reverse.indels).toEqual([
+      { kind: KIND_CIGAR_I, anchor: [100, 100], lane: [200, 300] },
+    ])
+    expect(reverse.painted).toEqual([
+      { op: 'I', anchor: [5000, 5000], mate: [10_000, 15_000] },
+    ])
+  })
+
+  test('they take the strand scheme’s colors at the ribbons’ own opacity, in a layer under the ribbons', () => {
+    const { geometry } = draw([record('10000M2791D5000M5000I10000M')])
+    const { D, I } = colorSchemes.strand.cigarColors
+    const alpha = Math.round(0.3 * 255)
+    expect([...ribbonData(geometry.cells, 'indels:0').colors]).toEqual(
+      [D, I].map(css => withAbgrAlpha(cssColorToABGR(css), alpha)),
+    )
+    expect(geometry.layers.map(l => l.key)).toEqual(['indels:0', 'ribbons:0'])
+    expect(geometry.pairs.get('indels:0')).toHaveLength(2)
+  })
+
+  test('a deletion the splitter cut out joins the two sides of the hole it opens', () => {
+    const { ribbons, indels, painted } = draw([record('10000M12000D10000M')], {
+      openings: [{ at: 10_000, bp: 12_000 }],
+    })
+    expect(ribbons).toHaveLength(2)
+    expect(indels).toEqual([
+      { kind: KIND_CIGAR_D, anchor: [200, 440], lane: [200, 440] },
+    ])
+    expect(painted).toEqual([
+      { op: 'D', anchor: [10_000, 22_000], mate: [10_000, 10_000] },
+    ])
+  })
+
+  test('an insertion the splitter cut out joins the anchor’s point to the lane stretch', () => {
+    const { indels } = draw([record('10000M12000I10000M')])
+    expect(indels).toEqual([
+      { kind: KIND_CIGAR_I, anchor: [200, 200], lane: [200, 440] },
+    ])
+  })
+
+  // the hole opens at the lane's low end of the gap, on either strand
+  test.each([
+    {
+      strand: 1,
+      shapes: [
+        { kind: KIND_CIGAR_D, anchor: [200, 440], lane: [200, 420] },
+        { kind: KIND_CIGAR_I, anchor: [440, 440], lane: [420, 440] },
+      ],
+    },
+    {
+      strand: -1,
+      shapes: [
+        { kind: KIND_CIGAR_D, anchor: [200, 440], lane: [420, 200] },
+        { kind: KIND_CIGAR_I, anchor: [200, 200], lane: [420, 440] },
+      ],
+    },
+  ])(
+    'a replacement on strand $strand is painted as both ops, side by side',
+    ({ strand, shapes }) => {
+      const { indels, painted } = draw(
+        [record('10000M1000I12000D10000M', { strand })],
+        { openings: [{ at: 10_000, bp: 11_000 }] },
+      )
+      expect(indels).toEqual(shapes)
+      expect(painted).toEqual([
+        { op: 'D', anchor: [10_000, 22_000], mate: [10_000, 10_000] },
+        {
+          op: 'I',
+          anchor: strand === 1 ? [22_000, 22_000] : [10_000, 10_000],
+          mate: [10_000, 11_000],
+        },
+      ])
+    },
+  )
+
+  test('a cut-out deletion is painted up to the edge where only one of its runs is drawn', () => {
+    // a 1 kb window over the start of a 30 kb deletion, whose far run lies
+    // past the reach of the lane
+    const { ribbons, painted } = draw([record('5000M30000D5000M')], {
+      region: { start: 4500, end: 5500 },
+      openings: [{ at: 5000, bp: 30_000 }],
+    })
+    expect(ribbons).toHaveLength(1)
+    expect(painted).toEqual([
+      { op: 'D', anchor: [5000, 35_000], mate: [5000, 5000] },
+    ])
+  })
+
+  test('the gap between two records is left blank, whichever sizes its sides have', () => {
+    for (const [at, mateAt] of [
+      [22_000, 10_000],
+      [10_000, 22_000],
+      [22_000, 11_000],
+      [12_791, 10_000],
+    ] as const) {
+      const { ribbons, indels, painted } = draw([
+        record('10000M'),
+        record('10000M', { id: 'r2', at, mateAt }),
+      ])
+      expect(ribbons).toHaveLength(2)
+      expect(indels).toEqual([])
+      expect(painted).toEqual([])
+    }
+  })
+
+  test('the gap between one record’s runs in two fetch windows is left blank', () => {
+    const { ribbons, indels } = draw([record('10000M12000D10000M')], {
+      windows: [
+        { start: 0, end: 15_000 },
+        { start: 20_000, end: SPAN },
+      ],
+    })
+    expect(ribbons).toHaveLength(2)
+    expect(indels).toEqual([])
+  })
+
+  test.each([
+    ['inside one record', '10000M2791D10000M', 10_000, 10_000],
+    ['inside one record, of N', '10000M5000I10000M', 12_000, 12_100],
+    ['cut out between two runs', '10000M12000D10000M', 10_000, 10_000],
+    ['cut out, beside bases', '10000M1000I12000D10000M', 10_400, 10_500],
+  ])(
+    'an op %s is left blank over a gap in the lane’s assembly',
+    (_, cg, start, end) => {
+      const gap = {
+        assemblyName: 'peach',
+        refName: 'Pp1',
+        start,
+        end,
+        n: 100,
+        anchor: { refName: 'chr1', start: 10_000, end: 12_000 },
+      }
+      expect(draw([record(cg)]).indels.length).toBeGreaterThan(0)
+      expect(draw([record(cg)], { gaps: [gap] }).indels).toEqual([])
+      for (const elsewhere of [
+        { ...gap, assemblyName: 'cacao' },
+        { ...gap, refName: 'Pp2' },
+        { ...gap, start: 18_000, end: 18_100 },
+      ]) {
+        expect(
+          draw([record(cg)], { gaps: [elsewhere] }).indels.length,
+        ).toBeGreaterThan(0)
+      }
+    },
+  )
+
+  test('an op under a pixel is not painted, nor is a cut-out gap’s side under one', () => {
+    expect(draw([record('10000M49D10000M')]).indels).toEqual([])
+    expect(draw([record('10000M50D10000M')]).indels).toHaveLength(1)
+    expect(
+      draw([record('10000M49I12000D10000M')]).painted.map(p => p.op),
+    ).toEqual(['D'])
+  })
+
+  test('left as gaps, the ribbons draw as they do painted, and nothing else', () => {
+    const records = [record('10000M2791D5000M12000I10000M')]
+    const full = draw(records)
+    const gaps = draw(records, { indels: 'matches' })
+    expect(full.indels).toHaveLength(2)
+    expect(gaps.ribbons).toEqual(full.ribbons)
+    expect([...gaps.geometry.cells.keys()]).toEqual(['ribbons:0'])
+    expect(gaps.painted).toEqual([])
+  })
+
+  test('off, each run draws one ribbon over its indels', () => {
+    const { ribbons, geometry } = draw([record('10000M2791D10000M')], {
+      indels: 'off',
+    })
+    expect(ribbons).toEqual([
+      { kind: KIND_BASE, anchor: [0, 456], lane: [0, 400] },
+    ])
+    expect([...geometry.cells.keys()]).toEqual(['ribbons:0'])
+  })
 })
 
 test('the ticks are zero-width markers in each framed lane’s band', () => {

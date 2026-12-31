@@ -19,6 +19,7 @@ import { REPEAT_NOTICE } from './repeatNotice.ts'
 import {
   createDisplay,
   createDisplayWithSession,
+  indelRecords,
   repeatNoticeDisplay,
 } from './testEnv.ts'
 
@@ -527,6 +528,31 @@ test('the export of a capped stack counts the lanes it leaves out', async () => 
 
   setConf(display, ['rows', 'kept'], mates)
   expect(await exported()).not.toContain('more lanes')
+})
+
+test('the export paints each indel a graph’s walks state, under the ribbons', async () => {
+  const display = createDisplay()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  const { features, ops } = indelRecords()
+  display.setFeatures(features, undefined, undefined, ops)
+  await when(() => display.svgReady, { timeout: 5000 })
+  const fills = async () => {
+    const { container } = render(<svg>{await display.renderSvg()}</svg>)
+    return [...container.querySelectorAll('path')].map(path =>
+      path.getAttribute('fill'),
+    )
+  }
+  const [purple, yellow] = ['rgb(226,188,250)', 'rgb(255,255,178)']
+  const gaps = await fills()
+  expect(gaps).toContain('rgb(255,99,71)')
+
+  display.setAdapterHeader({
+    adapterConfig: display.adapterConfig,
+    value: { anchorAssemblyName: 'volvox', lanesReadAgainstAnchor: true },
+  })
+  const painted = await fills()
+  const inked = (all: typeof gaps) => all.filter(f => f?.startsWith('rgb'))
+  expect(inked(painted)).toEqual([purple, yellow, ...inked(gaps)])
 })
 
 test('the export says that no lane has sequence placed in the window', async () => {

@@ -10462,6 +10462,83 @@
       },
       "additionalProperties": false
     },
+    "SyntenyIndelsOpacity": {
+      "title": "SyntenyIndelsOpacity",
+      "anyOf": [
+        {
+          "description": "Shorthand for `{ \"value\": ... }`.",
+          "type": "number"
+        },
+        {
+          "title": "SyntenyIndelsOpacity",
+          "type": "object",
+          "x-closed": true,
+          "properties": {
+            "value": {
+              "description": "0 leaves each indel a gap and any other value paints it in its operation's color; unset, the synteny view leaves gaps, the dotplot draws each indel's line and the multi-way display goes by its source.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "number"
+              }
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SyntenyIndelsEncoding": {
+      "title": "SyntenyIndelsEncoding",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "opacity": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/SyntenyIndelsOpacity"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "SyntenyIndels": {
+      "title": "SyntenyIndels",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the indels inside each alignment; off draws each alignment as one block.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "encoding": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/SyntenyIndelsEncoding"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "MultiWayRibbons": {
       "title": "MultiWayRibbons",
       "type": "object",
@@ -10481,6 +10558,14 @@
           },
           "else": {
             "$ref": "#/$defs/SyntenyMark"
+          }
+        },
+        "indels": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/SyntenyIndels"
           }
         },
         "filter": {
@@ -10506,7 +10591,7 @@
       "x-closed": true,
       "properties": {
         "show": {
-          "description": "draw each lane's coordinate ticks; with this off, a hover on a lane's name is what gives the scale it is drawn at.",
+          "description": "draw each lane's coordinate ticks, and the anchor's on its line beside each lane read against it; with this off, a hover on a lane's name is what gives the scale it is drawn at.",
           "default": true,
           "if": {
             "type": "null"
@@ -30586,83 +30671,6 @@
         "^_+comment": {}
       },
       "unevaluatedProperties": false
-    },
-    "SyntenyIndelsOpacity": {
-      "title": "SyntenyIndelsOpacity",
-      "anyOf": [
-        {
-          "description": "Shorthand for `{ \"value\": ... }`.",
-          "type": "number"
-        },
-        {
-          "title": "SyntenyIndelsOpacity",
-          "type": "object",
-          "x-closed": true,
-          "properties": {
-            "value": {
-              "description": "0 leaves each indel a gap and any other value paints it in its operation's color; unset, the synteny view leaves gaps and the dotplot draws each indel's line.",
-              "if": {
-                "type": "null"
-              },
-              "else": {
-                "type": "number"
-              }
-            }
-          },
-          "patternProperties": {
-            "^_+comment": {}
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
-    "SyntenyIndelsEncoding": {
-      "title": "SyntenyIndelsEncoding",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "opacity": {
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/SyntenyIndelsOpacity"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
-    },
-    "SyntenyIndels": {
-      "title": "SyntenyIndels",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "show": {
-          "description": "draw the indels inside each alignment; off draws each alignment as one block.",
-          "default": true,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
-        "encoding": {
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "$ref": "#/$defs/SyntenyIndelsEncoding"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
     },
     "DotplotAxis": {
       "title": "DotplotAxis",

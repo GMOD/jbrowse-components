@@ -5,9 +5,11 @@ import { recordingContext } from '@jbrowse/render-core/marks/drawAgainstHit'
 import { sharedBackendKey } from '@jbrowse/render-core/sharedBackendKey'
 
 import { rectShader as featureGlyphShader } from '../../../features/src/LinearBasicDisplay/passes/index.ts'
+import { interleaveInstances } from '../LinearSyntenyDisplay/instanceInterleave.ts'
 import { UNIFORM_OFFSET_F32 as SYNTENY_U } from '../LinearSyntenyDisplay/shaders/syntenyFillStraight.generated.ts'
+import { INSTANCE_OFFSET_F32 } from '../LinearSyntenyDisplay/shaders/syntenyFillStraight.iface.generated.ts'
 import { createSyntenyPicker } from '../LinearSyntenyDisplay/syntenyPickEngine.ts'
-import { KIND_BASE } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import { KIND_BASE, KIND_CIGAR_D } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { MULTIWAY_MARKS, multiwayBlocks } from './multiwayMarks.ts'
 import {
   MULTIWAY_OVERDRAW_PX,
@@ -165,6 +167,52 @@ test('a ribbon projects through the same pan on both backends', () => {
   expect(u[SYNTENY_U.bpPerPxInv0]).toBe(1)
   expect(u[SYNTENY_U.yTop]).toBe(30)
   expect(u[SYNTENY_U.height]).toBe(80)
+})
+
+test('a deletion’s triangle has the same corners on both backends, opaque over the gutter’s ground', () => {
+  const triangle: SyntenyInstanceData = {
+    ...ribbon,
+    bp3: Float32Array.of(150),
+    bp4: Float32Array.of(150),
+    kinds: Uint8Array.of(KIND_CIGAR_D),
+    // #a020f0 at alpha 77, the ribbons' 0.3
+    colors: Uint32Array.of(0x4df020a0),
+  }
+  const { ctx, ops } = recordingContext()
+  paintMarkBlocks(
+    ctx,
+    MULTIWAY_MARKS,
+    new Map<number, MultiWayCell>([
+      [RIBBON_KEY, { kind: 'ribbons', data: triangle }],
+    ]),
+    multiwayBlocks(state).slice(0, 1),
+    state,
+  )
+  const points = ops.flatMap(o =>
+    o.op === 'moveTo' || o.op === 'lineTo' ? [o.args] : [],
+  )
+  expect(points).toEqual([
+    [100 + DRAG, 30],
+    [150 + DRAG, 110],
+    [150 + DRAG, 110],
+    [200 + DRAG, 30],
+  ])
+  expect(ops.find(o => o.op === 'fill')!.fillStyle).toBe('rgba(226,188,250,1)')
+
+  const packed = new Float32Array(interleaveInstances(triangle))
+  const { hal } = gpuFrame()
+  const u = hal.uniformsOf(hal.draws().find(d => d.passId === 'fillStraight')!)!
+  const top = (px: number) =>
+    px * u[SYNTENY_U.bpPerPxInv0]! + u[SYNTENY_U.panPx0]!
+  const foot = (px: number) =>
+    px * u[SYNTENY_U.bpPerPxInv1]! + u[SYNTENY_U.panPx1]!
+  expect([
+    top(packed[INSTANCE_OFFSET_F32.bp1]!),
+    foot(packed[INSTANCE_OFFSET_F32.bp4]!),
+    foot(packed[INSTANCE_OFFSET_F32.bp3]!),
+    top(packed[INSTANCE_OFFSET_F32.bp2]!),
+  ]).toEqual(points.map(([x]) => x))
+  expect(packed[INSTANCE_OFFSET_F32.kind]).toBe(KIND_CIGAR_D)
 })
 
 test('the GPU frame draws the layers in the order the state lists them, ribbons under glyphs', () => {

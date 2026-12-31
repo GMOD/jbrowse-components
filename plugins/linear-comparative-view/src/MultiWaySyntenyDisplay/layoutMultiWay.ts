@@ -1582,6 +1582,29 @@ export function frameSpan(
   return start <= end ? [a, b] : [b, a]
 }
 
+/**
+ * The px either side of one bp of the lane: the edges of the hole open there,
+ * in lane order, and one px twice where none is. A gap in the lane's assembly
+ * is no such hole, and the point stays on the side before it.
+ */
+export function framePoint(
+  frame: RowFrame,
+  bp: number,
+  width: number,
+): Span | undefined {
+  const { min, max } = frameReach(frame)
+  const openings = frameOpenings(frame)
+  const lo = openedBp(openings, bp)
+  const hole = openings.find(o => o.at === bp && o.to === undefined)
+  const hi = lo + (hole?.bp ?? 0)
+  return hi < min || lo > max
+    ? undefined
+    : [
+        openedX(frame, clamp(lo, min, max), width),
+        openedX(frame, clamp(hi, min, max), width),
+      ]
+}
+
 /** an ascending interval cut at every opening, less what an assembly gap closes */
 function cutAtOpenings(
   openings: readonly LaneOpening[],

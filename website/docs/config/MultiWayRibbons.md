@@ -35,6 +35,13 @@ synteny view's `encoding.opacity` and `filter` write them:
 }
 ```
 
+Each alignment's insertions and deletions painted, the linear synteny
+view's `indels` spelled the same:
+
+```js
+{ type: 'MultiWaySyntenyDisplay', ribbons: { indels: { encoding: { opacity: 1 } } } }
+```
+
 ## Related links
 
 - **Used by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay), as `ribbons`
@@ -50,4 +57,5 @@ A setting written to it names members one by one: a member left out stays as it 
 | <span id="slot-encodingcolor">**encoding.color**</span><br>[RibbonColor](../ribboncolor) | `{ value }` paints every ribbon; `"strand"` the record's strand, `"identity"` a preset ramp and `"group"` a declared column. |
 | <span id="slot-encodingopacity">**encoding.opacity**</span><br>[SyntenyOpacity](../syntenyopacity) | A [](/docs/config/syntenyopacity) object: `0.6` draws every ribbon at that opacity, a field fades each by its value; unset, 0.3. |
 | <span id="slot-mark">**mark**</span><br>[SyntenyMark](../syntenymark) | How each ribbon draws: `interpolate` picks straight or S-curved sides. |
+| <span id="slot-indels">**indels**</span><br>[SyntenyIndels](../syntenyindels) | A [](/docs/config/syntenyindels) object: the insertions and deletions a pixel wide inside each alignment. Unset, they paint for a source whose lanes are read against the anchor at its own asking, as a graph's haplotype walks are, and stay gaps for every other. A gap between two alignments is never painted. |
 | <span id="slot-filter">**filter**</span><br>[list of FieldPredicate entries](../fieldpredicate) | The ribbons drawn, a list of [](/docs/config/fieldpredicate) entries a ribbon must all pass. A field is any field `color` takes, or `length`, the record's bp. "Hide unlabelled rows" writes `{ field, valid: true }` for the field the ribbons paint by. |

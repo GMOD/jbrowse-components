@@ -129,6 +129,7 @@ export interface AgainstAnchorHost extends Pick<LaneNames, 'laneLabel'> {
   anchorAssemblyName: string
   rowsVsAnchor: boolean
   laneField: LaneRowsField
+  laneAssemblies: Pick<LaneAssemblies, 'getDisplayName'>
 }
 
 export function againstAnchorViews(self: AgainstAnchorHost) {
@@ -137,7 +138,7 @@ export function againstAnchorViews(self: AgainstAnchorHost) {
      * #getter
      * the anchor's name in a lane's `vs` badge and the legend where the
      * lanes read against it: its label beside copy lanes, which name their
-     * genome's label, else its assembly name
+     * genome's label, else its assembly's display name
      */
     get againstAnchor(): string | undefined {
       return againstAnchorName(
@@ -145,6 +146,7 @@ export function againstAnchorViews(self: AgainstAnchorHost) {
         self.laneField,
         self.anchorAssemblyName,
         lane => self.laneLabel(lane),
+        name => self.laneAssemblies.getDisplayName(name),
       )
     },
   }

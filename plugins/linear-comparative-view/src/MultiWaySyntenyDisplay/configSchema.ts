@@ -150,7 +150,7 @@ export function configSchemaFactory() {
             type: 'boolean',
             defaultValue: true,
             description:
-              "draw each lane's coordinate ticks; with this off, a hover on a lane's name is what gives the scale it is drawn at",
+              "draw each lane's coordinate ticks, and the anchor's on its line beside each lane read against it; with this off, a hover on a lane's name is what gives the scale it is drawn at",
           },
         },
         { closed: true },

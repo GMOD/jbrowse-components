@@ -1,3 +1,4 @@
+import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
 import PluginManager from '@jbrowse/core/PluginManager'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -495,4 +496,38 @@ export async function repeatNoticeDisplay() {
     display.anchorAssemblyName,
   )
   return display
+}
+
+/** one volvox_random record on ctgA:100-650, with a 50 bp deletion and a 60 bp insertion */
+export function indelRecords() {
+  const op = (length: number, code: number) => (length << 4) | code
+  return {
+    features: [
+      new SimpleFeature({
+        uniqueId: 'walk',
+        refName: 'ctgA',
+        start: 100,
+        end: 650,
+        strand: 1,
+        mate: {
+          assemblyName: 'volvox_random',
+          refName: 'ctgB',
+          start: 100,
+          end: 660,
+        },
+      }),
+    ],
+    ops: new Map([
+      [
+        'walk',
+        Uint32Array.of(
+          op(100, CIGAR_M),
+          op(50, CIGAR_D),
+          op(200, CIGAR_M),
+          op(60, CIGAR_I),
+          op(200, CIGAR_M),
+        ),
+      ],
+    ]),
+  }
 }

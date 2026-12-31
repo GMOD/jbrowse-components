@@ -346,6 +346,7 @@ import type {
 } from './layoutMultiWay.ts'
 import type {
   LaneGlyphColors,
+  PaintedIndel,
   RibbonPair,
   TickGeometry,
 } from './multiwayGeometry.ts'
@@ -2732,7 +2733,19 @@ export function stateModelFactory(
           paint: self.ribbonPaint,
           drawCurves: self.interpolate === 'bump',
           rowsVsAnchor: self.rowsVsAnchor,
+          indels: self.ribbonIndels,
+          assemblyGaps: self.assemblyGaps,
         })
+      },
+      /**
+       * #getter
+       * each insertion and deletion the ribbons paint, over the canvas and a
+       * screen either side: the op, its lane, and its stretch on the lane and
+       * on the anchor. Built with the drawing, so a check can hold what is
+       * painted to a file's own alignments without reading pixels
+       */
+      get paintedIndels(): readonly PaintedIndel[] {
+        return this.ribbonGeometry.indels
       },
       /**
        * #getter
@@ -2798,12 +2811,16 @@ export function stateModelFactory(
             )
           : []
       },
-      /** #getter */
+      /**
+       * #getter
+       * the anchor's axis beside each lane read against it, ticked where
+       * `axis.show` ticks the lanes
+       */
       get anchorRule() {
         return self.rowsVsAnchor
           ? buildAnchorRule({
               stack: self.laneStack,
-              ticks: this.anchorTickXs,
+              ticks: self.showLaneTicks ? this.anchorTickXs : [],
               stroke: bandInk().text,
             })
           : undefined

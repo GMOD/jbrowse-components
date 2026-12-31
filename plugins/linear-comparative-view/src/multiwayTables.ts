@@ -39,7 +39,12 @@ import {
 import { runInAction } from 'mobx'
 
 import { ribbonThinFade } from './LinearSyntenyDisplay/syntenyRibbonPath.ts'
-import { KIND_CIGAR_X } from './LinearSyntenyRPC/syntenyKinds.ts'
+import {
+  KIND_CIGAR_D,
+  KIND_CIGAR_I,
+  KIND_CIGAR_N,
+  KIND_CIGAR_X,
+} from './LinearSyntenyRPC/syntenyKinds.ts'
 import {
   executeMultiWayFeatures,
   liftAlignmentOps,
@@ -217,7 +222,7 @@ export interface MultiWayTablesArgs {
    * The display's settings, as a `MultiWaySyntenyDisplay` config writes
    * them: `ribbons.encoding.color` (a field such as `'strand'`, or the color
    * channel's slots such as `{ value: 'grey' }`), `ribbons.encoding.opacity`,
-   * `ribbons.mark.interpolate`, `ribbons.filter`, `encoding.color`, the lanes'
+   * `ribbons.mark.interpolate`, `ribbons.indels`, `ribbons.filter`, `encoding.color`, the lanes'
    * genes', `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
    * copy where the adapter and its header name at most one genome besides the
@@ -279,6 +284,17 @@ const wholeBp = (bp: number) => Math.round(bp) || 0
 
 const KIND_NAMES: Record<number, string> = {
   [KIND_CIGAR_X]: 'mismatch',
+  [KIND_CIGAR_I]: 'insertion',
+  [KIND_CIGAR_D]: 'deletion',
+  [KIND_CIGAR_N]: 'skip',
+}
+
+// a walk that passes over a stretch of the anchor can hold it elsewhere
+const WALK_KIND_NAMES: Record<number, string> = {
+  ...KIND_NAMES,
+  [KIND_CIGAR_I]: 'adds',
+  [KIND_CIGAR_D]: 'skips',
+  [KIND_CIGAR_N]: 'skips',
 }
 
 /**
@@ -1103,6 +1119,7 @@ export async function multiwayTables(
     anchorSpan,
     declared,
     keyOptions,
+    indels,
     ribbon,
   } = runInAction(() => ({
     field: host.laneField,
@@ -1119,6 +1136,7 @@ export async function multiwayTables(
     anchorSpan: host.anchorSpan,
     declared: host.declaredLanes,
     keyOptions: host.ribbonKeyOptions,
+    indels: host.ribbonIndels,
     ribbon: {
       value: host.ribbonColor,
       field: host.ribbonColorField,
@@ -1312,6 +1330,8 @@ export async function multiwayTables(
     paint: ribbon.paint,
     drawCurves: ribbon.curves,
     rowsVsAnchor,
+    indels,
+    assemblyGaps: fetched.assemblyGaps,
   })
 
   const onAnchor = (px: number, hint: number) =>
@@ -1374,6 +1394,7 @@ export async function multiwayTables(
     bridge: [] as boolean[],
   }
   const corners = { sx1: 0, sx2: 0, sx3: 0, sx4: 0 }
+  const kindNames = keyOptions.graphNodes ? WALK_KIND_NAMES : KIND_NAMES
   for (const layer of geometry.layers) {
     const cell = geometry.cells.get(layer.key)
     if (cell?.kind !== 'ribbons') {
@@ -1408,7 +1429,7 @@ export async function multiwayTables(
       const ref = geometry.targets[target]
       ribbons.alignment.push(target)
       ribbons.group.push(ref?.groupKey ?? ref?.linkId ?? '')
-      ribbons.kind.push(KIND_NAMES[kind] ?? 'match')
+      ribbons.kind.push(kindNames[kind] ?? 'match')
       ribbons.gutter.push(gutter)
       ribbons.upperLane.push(upperRow)
       ribbons.lowerLane.push(toRow)

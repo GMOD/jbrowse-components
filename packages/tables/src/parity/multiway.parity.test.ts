@@ -13,7 +13,11 @@ import {
 } from '@jbrowse/synteny-core'
 
 import { ribbonThinFade } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/syntenyRibbonPath.ts'
-import { KIND_CIGAR_X } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
+import {
+  KIND_CIGAR_D,
+  KIND_CIGAR_I,
+  KIND_CIGAR_X,
+} from '../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
 import { glyphsKey } from '../../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import {
   MULTIWAY_FADE_THIN,
@@ -44,6 +48,12 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 type MultiwayCase = Pick<MultiWayTablesArgs, 'display' | 'pins' | 'hidden'>
 type MultiwayModel = Awaited<ReturnType<typeof standUpMultiway>>
+
+const KIND_WORDS = new Map([
+  [KIND_CIGAR_X, 'mismatch'],
+  [KIND_CIGAR_I, 'insertion'],
+  [KIND_CIGAR_D, 'deletion'],
+])
 
 const MULTIWAY_DECISIONS = [
   'lanes',
@@ -245,7 +255,7 @@ function multiwayParity(
                     gutter: display.rowsVsAnchor ? toRow - 1 : row,
                     upperLane: row,
                     lowerLane: toRow,
-                    kind: kind === KIND_CIGAR_X ? 'mismatch' : 'match',
+                    kind: KIND_WORDS.get(kind) ?? 'match',
                     corners: [
                       corners.sx1,
                       corners.sx2,
@@ -557,7 +567,37 @@ describe('volvox, an insertion and a deletion, all against all', () => {
   ])
 })
 
+const INDELS_PAINTED = {
+  name: 'indels painted',
+  config: {
+    display: {
+      ribbons: {
+        encoding: { color: { field: 'strand' } },
+        indels: { encoding: { opacity: 1 } },
+      },
+    },
+  },
+}
+
 describe('4 kb around the insertion', () => {
+  test('the export paints indels only where it is asked to', async () => {
+    const kinds = async (display = {}) => {
+      const { adapterConfig, anchor, assemblies } = ALL_VS_ALL_ZOOMED
+      const t = await engine.multiway({
+        adapterConfig,
+        anchor,
+        assemblies,
+        display,
+      })
+      return [...new Set(t.ribbons.kind)]
+    }
+    expect(await kinds()).toEqual(['match'])
+    expect(await kinds(INDELS_PAINTED.config.display)).toEqual([
+      'insertion',
+      'deletion',
+      'match',
+    ])
+  })
   parityCases(multiwayParity(ALL_VS_ALL_ZOOMED), [
     { name: 'defaults', config: {} },
     {
@@ -572,12 +612,14 @@ describe('4 kb around the insertion', () => {
         display: { ribbons: { encoding: { opacity: { field: 'identity' } } } },
       },
     },
+    INDELS_PAINTED,
   ])
 })
 
 describe('4 kb just past the deletion', () => {
   parityCases(multiwayParity(ALL_VS_ALL_PAST_DELETION), [
     { name: 'defaults', config: {} },
+    INDELS_PAINTED,
   ])
 })
 

@@ -9,11 +9,13 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 /**
  * #config SyntenyIndels
  * #category view
- * The linear synteny and dotplot views' `indels` part: the insertions and
- * deletions inside each alignment, read from its CIGAR. `show: false` draws
- * each alignment as one block or one straight segment. An opacity of 0 leaves
- * each indel a gap and any other opacity paints it in its operation's color;
- * unset, the synteny view leaves gaps and the dotplot draws each indel's line.
+ * The linear synteny and dotplot views' `indels` part, and the multi-way
+ * synteny display's `ribbons.indels`: the insertions and deletions inside each
+ * alignment, read from its CIGAR. `show: false` draws each alignment as one
+ * block or one straight segment. An opacity of 0 leaves each indel a gap and
+ * any other opacity paints it in its operation's color; unset, the synteny view
+ * leaves gaps, the dotplot draws each indel's line and the multi-way display
+ * goes by its source ([](/docs/config/multiwayribbons)).
  *
  * #example
  * ```js
@@ -45,8 +47,8 @@ export const syntenyIndelsConfigSchema = ConfigurationSchema(
         /**
          * #slot encoding.opacity
          * `0` leaves each indel a gap and any other value paints it in its
-         * operation's color. Unset, the synteny view leaves gaps and the
-         * dotplot draws each indel's line.
+         * operation's color. Unset, the synteny view leaves gaps, the dotplot
+         * draws each indel's line and the multi-way display goes by its source.
          */
         opacity: ConfigurationSchema(
           'SyntenyIndelsOpacity',
@@ -57,7 +59,7 @@ export const syntenyIndelsConfigSchema = ConfigurationSchema(
             value: {
               type: 'maybeNumber',
               description:
-                "0 leaves each indel a gap and any other value paints it in its operation's color; unset, the synteny view leaves gaps and the dotplot draws each indel's line",
+                "0 leaves each indel a gap and any other value paints it in its operation's color; unset, the synteny view leaves gaps, the dotplot draws each indel's line and the multi-way display goes by its source",
             },
           },
           { shorthand: 'value', writes: 'whole', closed: true },

@@ -2,6 +2,7 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { encodingOptions } from '@jbrowse/display-kit/colorConfigSchema'
 import { fieldPredicateList } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 import {
+  syntenyIndelsConfigSchema,
   syntenyMarkConfigSchema,
   syntenyOpacityConfigSchema,
 } from '@jbrowse/synteny-core'
@@ -35,6 +36,12 @@ import { ribbonColorConfigSchema } from './ribbonColorConfigSchema.ts'
  *   },
  * }
  * ```
+ *
+ * Each alignment's insertions and deletions painted, the linear synteny
+ * view's `indels` spelled the same:
+ * ```js
+ * { type: 'MultiWaySyntenyDisplay', ribbons: { indels: { encoding: { opacity: 1 } } } }
+ * ```
  */
 export const ribbonsConfigSchema = ConfigurationSchema(
   'MultiWayRibbons',
@@ -66,6 +73,15 @@ export const ribbonsConfigSchema = ConfigurationSchema(
      * How each ribbon draws: `interpolate` picks straight or S-curved sides.
      */
     mark: syntenyMarkConfigSchema,
+    /**
+     * #slot indels
+     * A [](/docs/config/syntenyindels) object: the insertions and deletions a
+     * pixel wide inside each alignment. Unset, they paint for a source whose
+     * lanes are read against the anchor at its own asking, as a graph's
+     * haplotype walks are, and stay gaps for every other. A gap between two
+     * alignments is never painted.
+     */
+    indels: syntenyIndelsConfigSchema,
     /**
      * #slot filter
      * The ribbons drawn, a list of [](/docs/config/fieldpredicate) entries a

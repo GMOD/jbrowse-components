@@ -555,6 +555,7 @@ ribbons.encoding.opacity.scale.range: list of (string or number)
 ribbons.encoding.opacity.scale.domainMin: number
 ribbons.encoding.opacity.scale.domainMax: number
 ribbons.mark.interpolate: linear|bump = "linear"
+ribbons.indels: SyntenyIndels
 ribbons.filter: list of FieldPredicate
 laneGeneTracks: list of string
 legend: Legend
@@ -1187,9 +1188,7 @@ data: SyntenyData
 legend: Legend
 height: number
 assemblyNames: list of string
-indels.show: boolean = true
-indels.encoding.opacity: number or object
-indels.encoding.opacity.value: number
+indels: SyntenyIndels
 axis.grid: boolean = true
 axis.labels: boolean = true
 coord.ratio: 1
@@ -1229,9 +1228,7 @@ trackColors: map of string
 data: SyntenyData
 legend: Legend
 render.antialias: boolean
-indels.show: boolean = true
-indels.encoding.opacity: number or object
-indels.encoding.opacity.value: number
+indels: SyntenyIndels
 mark.interpolate: linear|bump = "linear"
 axis.grid: boolean = false
 offscreen.show: boolean = true
@@ -2832,6 +2829,14 @@ opacity.scale.domain: list of (string or number)
 opacity.scale.range: list of (string or number)
 opacity.scale.domainMin: number
 opacity.scale.domainMax: number
+```
+
+### SyntenyIndels
+
+```text
+show: boolean = true
+encoding.opacity: number or object
+encoding.opacity.value: number
 ```
 
 ### TabixIndex

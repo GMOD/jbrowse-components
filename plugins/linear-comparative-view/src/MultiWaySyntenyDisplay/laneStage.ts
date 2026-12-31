@@ -123,7 +123,10 @@ export interface AnchorSpan {
   end: number
 }
 
-/** `[start, end)` cut to `span`, undefined where nothing is left */
+/**
+ * `[start, end)` cut to `span`, undefined where nothing is left; a point
+ * inside it stays
+ */
 function cutTo(
   span: AnchorSpan | undefined,
   refName: string,
@@ -135,7 +138,7 @@ function cutTo(
   }
   const lo = Math.max(start, span.start)
   const hi = Math.min(end, span.end)
-  return refName === span.refName && lo < hi
+  return refName === span.refName && (lo < hi || (start === end && lo === hi))
     ? { start: lo, end: hi }
     : undefined
 }

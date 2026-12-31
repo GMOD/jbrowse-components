@@ -33,6 +33,7 @@ const laneDefaults = {
   canon: (ref: string) => ref,
   placements: new Map(),
   spanOf: () => undefined,
+  pointOf: () => undefined,
   spansOf: () => [],
   segmentsOf: () => [],
   bpPerPx: 1,

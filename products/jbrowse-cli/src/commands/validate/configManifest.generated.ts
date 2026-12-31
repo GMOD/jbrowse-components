@@ -7324,6 +7324,41 @@ export const configManifest: ConfigManifest = {
               "writes": "members"
             },
             {
+              "name": "indels",
+              "type": "SyntenyIndelsConfigurationSchema",
+              "subSlots": [
+                {
+                  "name": "show",
+                  "type": "boolean"
+                },
+                {
+                  "name": "encoding",
+                  "type": "SyntenyIndelsEncodingConfigurationSchema",
+                  "subSlots": [
+                    {
+                      "name": "opacity",
+                      "type": "SyntenyIndelsOpacityConfigurationSchema",
+                      "subSlots": [
+                        {
+                          "name": "value",
+                          "type": "(number | undefined)"
+                        }
+                      ],
+                      "schema": "SyntenyIndelsOpacity",
+                      "writes": "whole",
+                      "shorthand": {
+                        "number": "value"
+                      }
+                    }
+                  ],
+                  "schema": "SyntenyIndelsEncoding",
+                  "writes": "members"
+                }
+              ],
+              "schema": "SyntenyIndels",
+              "writes": "members"
+            },
+            {
               "name": "filter",
               "type": "FieldPredicateConfigurationSchema[]",
               "subSlots": [

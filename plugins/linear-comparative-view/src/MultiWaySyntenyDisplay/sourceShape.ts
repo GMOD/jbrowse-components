@@ -109,17 +109,18 @@ export function laneOrderingOf(
 /**
  * The anchor's name in a lane's `vs` badge and the legend where the lanes
  * read against it: its label beside copy lanes, whose labels name their
- * genome's, else its assembly name
+ * genome's, else the assembly's display name
  */
 export function againstAnchorName(
   rowsVsAnchor: boolean,
   field: LaneRowsField,
   anchor: string,
   labelOf: (lane: string) => string,
+  displayNameOf: (assemblyName: string) => string,
 ) {
   return rowsVsAnchor
     ? readsCopies(field)
       ? labelOf(anchor)
-      : anchor
+      : displayNameOf(anchor)
     : undefined
 }

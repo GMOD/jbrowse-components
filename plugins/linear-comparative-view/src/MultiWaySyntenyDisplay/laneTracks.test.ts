@@ -146,6 +146,7 @@ function laneAt(assemblyName: string, overrides: Partial<Lane> = {}): Lane {
     frame: undefined,
     placements: new Map(),
     spanOf: () => undefined,
+    pointOf: () => undefined,
     spansOf: () => [],
     segmentsOf: () => [],
     bpPerPx: 1,

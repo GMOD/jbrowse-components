@@ -8,6 +8,7 @@ import {
   frameOpenings,
   frameReachPx,
   frameBpPerPx,
+  framePoint,
   frameSegments,
   frameSpan,
   frameSpans,
@@ -195,6 +196,11 @@ export interface Lane {
    * clipped, or undefined where it misses
    */
   spanOf: (refName: string, start: number, end: number) => Span | undefined
+  /**
+   * the px either side of one bp: the edges of the hole open there, and one px
+   * twice where none is
+   */
+  pointOf: (refName: string, bp: number) => Span | undefined
   /** `spanOf` of each piece of an ascending interval, cut at every hole */
   spansOf: (refName: string, start: number, end: number) => Span[]
   /**
@@ -560,6 +566,12 @@ export function buildLanes({
           : (refName: string, start: number, end: number) => {
               const f = frameOn(refName)
               return f && frameSpan(f, start, end, width)
+            },
+        pointOf: isAnchor
+          ? (refName: string, bp: number) => axisSpanOf(canon(refName), bp, bp)
+          : (refName: string, bp: number) => {
+              const f = frameOn(refName)
+              return f && framePoint(f, bp, width)
             },
         spansOf,
         segmentsOf,

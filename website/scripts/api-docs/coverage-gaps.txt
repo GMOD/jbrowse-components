@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1204)
+# model members with no description (1203)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -931,7 +931,6 @@ MultiWaySyntenyDisplay.anchorKey
 MultiWaySyntenyDisplay.anchorLocString
 MultiWaySyntenyDisplay.anchorRecordsLoaded
 MultiWaySyntenyDisplay.anchorReversed
-MultiWaySyntenyDisplay.anchorRule
 MultiWaySyntenyDisplay.anchorlessGroups
 MultiWaySyntenyDisplay.animating
 MultiWaySyntenyDisplay.awaitingDependentData
