@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CopyMarkdown from '../components/CopyMarkdown.astro'
 import DocsSidebarNav from '../components/DocsSidebarNav.astro'
+import DocsVersionMenu from '../components/DocsVersionMenu.astro'
 import TableOfContents from '../components/TableOfContents.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import { entrySlug } from '../lib/docs-sidebar.ts'
@@ -58,6 +59,7 @@ const tourCount = clips.filter(video => video.tourUrl).length
   navLabel="Documentation navigation"
   mdHref={mdHref}
 >
+  <DocsVersionMenu slot="nav" />
   <DocsSidebarNav slot="nav" currentSlug={currentSlug} />
   <article
     class:list={['docs-content', { wide }, prose.prose, prose.quietLinks]}

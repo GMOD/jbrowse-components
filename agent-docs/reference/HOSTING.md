@@ -101,6 +101,21 @@ into issues and papers. There is deliberately no `gc`.
   an unshipped feature on `latest` renders it missing, which reads as broken.
   For unpushed work, bundle a local `products/jbrowse-web/build`.
 
+## Docs of past majors
+
+`https://jbrowse.org/archive/jb2/<major>/docs/` holds each past major's docs at
+its last release. `node website/scripts/build-docs-archive.ts --deploy` rebuilds
+and uploads them from the tags listed in `website/src/lib/doc-versions.ts`,
+which the docs sidebar's version menu also reads.
+
+- They sit outside `/jb2` because its deploy deletes whatever the current site
+  does not carry. The rest of `/archive` is retired demo data, so sync one
+  `<major>` prefix at a time.
+- Every page is `noindex`, so a search engine offers only the current docs.
+  Blocking them in `robots.txt` instead would hide that tag from the crawler.
+- **When a major ships, add the outgoing one to the list and deploy the archive
+  before the site**, or the menu links to a page that is not there.
+
 ## Hosted PIFs and the coarse tier
 
 - **A file with no `#pif` header predates the coarse CIGAR.** Its coarse rows lack

@@ -1,0 +1,29 @@
+---
+import { currentVersion, isPrerelease, lastStableVersion } from '../config.ts'
+import { archivePath, archivedDocs } from '../lib/doc-versions.ts'
+
+const major = currentVersion.split('.')[0]
+---
+
+<details class="docs-version">
+  <summary>
+    Docs for {major}
+    {isPrerelease && ' (release candidate)'}
+  </summary>
+  <ul>
+    {archivedDocs.map(({ major, tag }) => (
+      <li>
+        <a href={`https://jbrowse.org${archivePath(major)}/docs/`}>
+          {major}
+          {isPrerelease && tag === lastStableVersion && ' (stable release)'}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .docs-version {
+    margin-bottom: 0.25rem;
+  }
+</style>
