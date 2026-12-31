@@ -1,5 +1,5 @@
 import { clamp } from '@jbrowse/core/util'
-import { pxToBp } from '@jbrowse/core/util/Base1DUtils'
+import { basePaintedAt, pxToBp } from '@jbrowse/core/util/Base1DUtils'
 
 import type { Assembly, Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
@@ -29,14 +29,18 @@ export function cytobandAt(bands: readonly Cytoband[], coord0: number) {
 }
 
 /**
- * clamped: a press on the chromosome-name gutter would extrapolate before the genome
+ * clamped: a press on the chromosome-name gutter would extrapolate before the
+ * genome. `offset` reaches the last region's end, so a drag can select it, while
+ * `coord` and `coord0` stay on a base that exists
  */
 export function overviewPxToBp(
   overview: ViewLayout,
   px: number,
   cytobandOffset: number,
 ) {
-  return pxToBp(overview, clamp(px - cytobandOffset, 0, overview.width - 1))
+  const at = pxToBp(overview, clamp(px - cytobandOffset, 0, overview.width))
+  const coord0 = clamp(basePaintedAt(at, at.offset), at.start, at.end - 1)
+  return { ...at, coord0, coord: coord0 + 1, oob: false }
 }
 
 export function overviewHoverAt(

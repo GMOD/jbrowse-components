@@ -82,6 +82,12 @@ test('centromere halves meet at the centromere pointing at each other', () => {
   ])
 })
 
+test('centromere halves point at each other on a region that states no orientation', () => {
+  expect(
+    acenPoints([{ start: 0, end: 249250621, reversed: undefined }]),
+  ).toEqual(acenPoints([{ start: 0, end: 249250621, reversed: false }]))
+})
+
 test('centromere halves still point at each other when reversed', () => {
   expect(acenPoints([{ start: 0, end: 249250621, reversed: true }])).toEqual([
     [

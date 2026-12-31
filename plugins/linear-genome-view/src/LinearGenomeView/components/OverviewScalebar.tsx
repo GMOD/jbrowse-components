@@ -47,9 +47,9 @@ const useStyles = makeStyles()(theme => ({
     // clip, not hidden: never a scroll container
     overflow: 'clip',
   },
-  // fixed light backdrop in both themes: the Giemsa greys run to black
+  // the ideogram paints its own backdrop, inside its rounded ends
   scalebarContigCytoband: {
-    backgroundColor: theme.palette.common.white,
+    backgroundColor: 'transparent',
   },
   scalebarContigForward: {
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 9'%3E%3Cpath d='M-.1 0L6 4.5L-.1 9' fill='none' stroke='${theme.palette.divider}'/%3E%3C/svg%3E")`,
@@ -112,7 +112,7 @@ const OverviewBox = observer(function OverviewBox({
   showRefName: boolean
   showColorRule: boolean
 }) {
-  const { classes, theme } = useStyles()
+  const { classes } = useStyles()
   const {
     cytobandOffset,
     displayedRegionsOrientation,
@@ -134,8 +134,6 @@ const OverviewBox = observer(function OverviewBox({
         {showRefName ? (
           <Typography
             style={{
-              // fixed dark: the cytoband strip is always white
-              color: theme.palette.common.black,
               transform: `translateX(${block.offsetPx + 3}px)`,
             }}
             className={classes.scalebarRefName}

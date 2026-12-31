@@ -40,9 +40,30 @@ describe('overviewPxToBp', () => {
       overviewPxToBp(overview, CYTOBAND_OFFSET + 100, CYTOBAND_OFFSET),
     ).toMatchObject({
       refName: 'ctgA',
-      coord: 991,
+      coord: 1000,
+      offset: 1000,
       oob: false,
     })
+  })
+
+  test('a reversed region reads its last base at the left and its first at the right', () => {
+    const reversed = createOverviewLayout({
+      displayedRegions: [
+        {
+          assemblyName: 'volvox',
+          refName: 'ctgA',
+          start: 0,
+          end: 1000,
+          reversed: true,
+        },
+      ],
+      width: 100,
+    })
+    expect(
+      [0, CYTOBAND_OFFSET, CYTOBAND_OFFSET + 100].map(
+        x => overviewPxToBp(reversed, x, CYTOBAND_OFFSET).coord,
+      ),
+    ).toEqual([1000, 1000, 1])
   })
 })
 

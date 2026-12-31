@@ -1,7 +1,7 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 
 import { overviewRefNameLabel } from '../util.ts'
 import OverviewScalebar from './OverviewScalebar.tsx'
@@ -149,4 +149,29 @@ describe('OverviewScalebar "you are here" trapezoid', () => {
       topEdgeWidth(renderModel(overviewAt(2_500_000)).container),
     ).toBeCloseTo(8, 0)
   })
+})
+
+describe('OverviewScalebar drag', () => {
+  it.each([false, true])(
+    'across the whole bar shows the whole region (reversed: %s)',
+    reversed => {
+      const model = overview(1)
+      model.setDisplayedRegions([
+        {
+          assemblyName: 'volvox',
+          refName: 'ctg0',
+          start: 0,
+          end: 250_000_000,
+          reversed,
+        },
+      ])
+      model.setWindow(1_000_000, 100_000_000)
+      const { getByText } = renderModel(model)
+      fireEvent.mouseDown(getByText('ctg0'), { clientX: 0, button: 0 })
+      fireEvent.mouseMove(window, { clientX: 800 })
+      fireEvent.mouseUp(window, { clientX: 800, button: 0 })
+      const [block] = model.dynamicBlocks.contentBlocks
+      expect([block.start, block.end]).toEqual([0, 250_000_000])
+    },
+  )
 })

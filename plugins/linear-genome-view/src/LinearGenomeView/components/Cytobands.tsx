@@ -66,7 +66,9 @@ function layoutBands(
   overview: ViewLayout,
   block: ContentBlock,
 ) {
-  const { displayedRegionIndex, reversed } = block
+  const { displayedRegionIndex } = block
+  // absent on a region straight off the assembly
+  const reversed = !!block.reversed
   const firstAcenIdx = cytobands.findIndex(({ stain }) => stain === 'acen')
   const oneAcen =
     cytobands.findLastIndex(({ stain }) => stain === 'acen') === firstAcenIdx
@@ -130,6 +132,8 @@ const Cytobands = observer(function Cytobands({
         height={h}
         rx={8}
       >
+        {/* light in both themes: the Giemsa greys run to black */}
+        <rect x={left} y={0} width={right - left} height={h} fill="white" />
         {bands.map(({ key, color, left, width, acenShape }) =>
           acenShape ? (
             <polygon
