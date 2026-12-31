@@ -440,7 +440,6 @@ export function buildRubberbandClickMenuItems(
   if (refName === undefined || start === undefined || end === undefined) {
     return []
   }
-  // `basePaintedAt`, not `coord`, which is off by one on reversed regions
   const coord0 = basePaintedAt({ start, end, reversed }, offset)
   const locString = `${refName}:${toLocale(coord0 + 1)}`
   return [

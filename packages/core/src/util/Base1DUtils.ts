@@ -187,17 +187,20 @@ export function bpIntoPaintedBase(
   return r.reversed ? Math.ceil(coord) - coord : coord - Math.floor(coord)
 }
 
-// 1-based display coord: regionBase0 + 1. Use for showing a genomic position to
-// a user, not for arithmetic — round-tripping through bpToPx loses up to 1 bp
-// because bpToPx accepts 0-based BED-style coords. For arithmetic use `coord0`
-// (0-based) or pair `offset` with offsetBpToPx.
-function regionCoord(r: RegionSnap, bp: number) {
-  return regionBase0(r, bp) + 1
+// 1-based display coord: the base painted at the pixel, or past a region's end,
+// where none is, the extrapolated `regionBase0`. Use for showing a genomic
+// position to a user, not for arithmetic — round-tripping through bpToPx loses
+// up to 1 bp because bpToPx accepts 0-based BED-style coords. For arithmetic use
+// `coord0` (0-based) or pair `offset` with offsetBpToPx.
+function regionCoord(r: RegionSnap, bp: number, oob: boolean) {
+  return (oob ? regionBase0(r, bp) : basePaintedAt(r, bp)) + 1
 }
 
-// `coord` is 1-based for display; `coord0` is its 0-based (BED/interbase)
-// sibling, both by the point convention (see regionBase0 — on a reversed region
-// neither names the base actually painted at the pixel; `basePaintedAt` does).
+// `coord` is 1-based, for display, and names the base painted at the pixel.
+// `coord0` is a 0-based (BED/interbase) coordinate by the point convention (see
+// regionBase0), so it is NOT always `coord - 1`: on a reversed region a pixel
+// exactly on a base edge has the edge's coordinate there, one more than the base
+// painted to its right.
 // `offset` is the raw 0-based float bp within the region — pair it with
 // offsetBpToPx for an exact pixel round-trip, or with basePaintedAt for the
 // base on screen.
@@ -220,7 +223,7 @@ function pxToBpResult(
     oob,
     offset,
     index,
-    coord: regionCoord(r, offset),
+    coord: regionCoord(r, offset, oob),
     coord0: regionBase0(r, offset),
   }
 }

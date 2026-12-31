@@ -103,6 +103,24 @@ test('each displayed region starts on the strip where its slice does', () => {
   expect(offsets[3]).toBeCloseTo(elided.offsetPx + 2 / 0.1)
 })
 
+test('a strip pixel on a base edge names the base drawn there, either way round', () => {
+  const coordsOf = (reversed: boolean) => {
+    const host = RingHost.create({})
+    host.setView({
+      staticSlices: layoutSlices(
+        buildChordAxis([{ ...region('ctgA', 10), reversed }]),
+        { radiansPerBp: 1 / 10, gapRadians: 0 },
+      ),
+      radiusPx: 100,
+      circumferencePx: TWO_PI * 100,
+      bpPerPx: 0.1,
+    } as unknown as RingHostView)
+    return [0, 9, 10].map(px => host.pxToBp(px).coord)
+  }
+  expect(coordsOf(false)).toEqual([1, 1, 2])
+  expect(coordsOf(true)).toEqual([10, 10, 9])
+})
+
 // A display's density gate and per-base bin read coarseBpPerPx, so a circle
 // left at the placeholder 1 bp/px gates and bins a whole genome as base level
 test('the coarse scale is the strip scale as soon as the view is initialized', () => {

@@ -1,4 +1,5 @@
 import { scheduleDetachedDestroy } from '@jbrowse/core/util'
+import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
 import { BlockSet, wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
 import {
   installCoarseBlocks,
@@ -629,7 +630,7 @@ export const RingHost = types
         index: block.displayedRegionIndex!,
         offset,
         oob,
-        coord: base0 + 1,
+        coord: (oob ? base0 : basePaintedAt(block, offset)) + 1,
         coord0: base0,
       }
     },

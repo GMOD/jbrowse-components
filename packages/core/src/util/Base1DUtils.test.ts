@@ -171,12 +171,37 @@ describe('pxToBp', () => {
     expect(back!.offsetPx).toBe(500)
   })
 
-  it('coord0 tracks coord on reversed regions', () => {
-    const self = makeSnap([
-      { refName: 'ctgA', start: 0, end: 1000, reversed: true },
-    ])
-    const result = pxToBp(self, 300)
-    expect(result.coord0).toBe(result.coord - 1)
+  // 10bp across 100px, so px 0 and px 10 fall exactly on a base edge
+  it.each([
+    { reversed: false, px: 0, coord: 1001 },
+    { reversed: false, px: 10, coord: 1002 },
+    { reversed: false, px: 99, coord: 1010 },
+    { reversed: true, px: 0, coord: 1010 },
+    { reversed: true, px: 9, coord: 1010 },
+    { reversed: true, px: 10, coord: 1009 },
+    { reversed: true, px: 99, coord: 1001 },
+  ])(
+    'coord names the base painted at px $px (reversed: $reversed)',
+    ({ reversed, px, coord }) => {
+      const self = makeSnap(
+        [{ refName: 'ctgA', start: 1000, end: 1010, reversed }],
+        { bpPerPx: 0.1 },
+      )
+      expect(pxToBp(self, px).coord).toBe(coord)
+    },
+  )
+
+  it('coord extrapolates with coord0 where no base is painted', () => {
+    for (const reversed of [false, true]) {
+      const self = makeSnap([
+        { refName: 'ctgA', start: 0, end: 1000, reversed },
+      ])
+      for (const px of [-100, 1000, 1500]) {
+        const { coord, coord0, oob } = pxToBp(self, px)
+        expect(oob).toBe(true)
+        expect(coord).toBe(coord0 + 1)
+      }
+    }
   })
 
   it('handles oob before first region', () => {

@@ -74,16 +74,15 @@ function tickRegion(tick: Tick) {
 // `(end - start) - 2*offset`, so the tooltip named a mirrored position inside
 // the right contig. pxToBp already applies that reflection; read its answer.
 //
-// `coord`, its 1-BASED field, not `coord0`. The ruler this tooltip reads
-// against is 1-based (`tickLabel` re-adds the 1 `makeTicks` took off), so on
-// coord0 the two disagreed by one: hovering the tick labelled 1,000 reported
-// 999. Every other coordinate a user reads in JBrowse is 1-based too, this
-// being the only place that printed the interbase one.
+// The ruler this tooltip reads against is 1-based (`tickLabel` re-adds the 1
+// `makeTicks` took off), so on a bare `coord0` hovering the tick labelled 1,000
+// reported 999. `coord` is 1-based but names the painted base, which on a
+// reversed axis is one less than the tick at that pixel.
 export function locstr(px: number, view: Dotplot1DViewModel) {
-  const { assemblyName, refName, coord, oob } = view.pxToBp(px)
+  const { assemblyName, refName, coord0, oob } = view.pxToBp(px)
   return oob
     ? 'out of bounds'
-    : `${assemblyName} ${refName}:${getBpPositionDisplayStr(coord, view.bpPerPx)}`
+    : `${assemblyName} ${refName}:${getBpPositionDisplayStr(coord0 + 1, view.bpPerPx)}`
 }
 
 // One source of truth for the axis label/tick font, imported by both the

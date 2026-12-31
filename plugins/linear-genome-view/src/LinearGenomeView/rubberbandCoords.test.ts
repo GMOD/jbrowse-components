@@ -96,6 +96,14 @@ test('the clicked base is the one the copied coordinate names', () => {
   )
 })
 
+test('on a reversed region the hovered coordinate is the one a click copies', () => {
+  const { view } = setup([{ ...WHOLE_CONTIG[0]!, reversed: true }])
+  expect(view.pxToBp(0).coord).toBe(10_000)
+  expect(labelOf(clickAt(view, 0), 'Copy coordinate')).toBe(
+    'Copy coordinate (ctgA:10,000)',
+  )
+})
+
 test('"Center view here" centers the base that was clicked', () => {
   const { view } = setup()
   const clicked = view.pxToBp(500).coord

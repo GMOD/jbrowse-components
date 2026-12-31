@@ -74,7 +74,7 @@ export function mafPointerAt(
 
 /**
  * The 1-based position a tooltip caption names: the base painted under the
- * pointer, which on a reversed region is not `pos.coord`.
+ * pointer.
  */
 export function pointerLocation({
   pos,
