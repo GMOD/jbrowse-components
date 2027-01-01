@@ -700,6 +700,8 @@ interface IndelPainter {
   meetsGap2: ReturnType<ReturnType<typeof assemblyGapTest>>
   /** whether the lane pairs any of the anchor a record of it skips */
   pairsElsewhere: (record: Feature, start: number, end: number) => boolean
+  /** whether the records are a graph's (`differenceOf`) */
+  graphNodes: boolean
 }
 
 const NOWHERE = () => false
@@ -897,6 +899,20 @@ function sumsOf({ ops }: IndelChange, dir2: number) {
 }
 
 /**
+ * What a graph's lane is sure to skip or to add in one change: the difference.
+ * The graph has the lane's bases there on nodes of their own and does not say
+ * whether they are other sequence. Of hg38's 16,409 bases at SIGLEC14 that
+ * HG00097.1 passes by, the 16,412 it has in their place are 99.8% alike. So as
+ * many bases as both have step over both lanes, and nothing is painted on them.
+ */
+function differenceOf(change: IndelChange, dir2: number) {
+  const [skip, add] = sumsOf(change, 1) as [number, number]
+  const both = Math.min(skip >>> 4, add >>> 4)
+  const words = [skip - (both << 4), (both << 4) | CIGAR_M, add - (both << 4)]
+  return dir2 === -1 ? words.toReversed() : words
+}
+
+/**
  * The indels of `record` that share a point, with no matched base between
  * them: packed `ops` in the record's order, from `own` on its lane and `mate`
  * on the other. They are one change, so where either lane's stretch of it
@@ -911,9 +927,14 @@ function addIndelChange(
   betweenRuns = false,
 ) {
   const { own, mate } = change
-  const { lane1, lane2, meetsGap1, meetsGap2, pairsElsewhere } = painter
+  const { lane1, lane2, meetsGap1, meetsGap2, pairsElsewhere, graphNodes } =
+    painter
   const dir2 = record.get('strand') === -1 ? -1 : 1
-  const ops = betweenRuns ? sumsOf(change, dir2) : change.ops
+  const ops = graphNodes
+    ? differenceOf(change, dir2)
+    : betweenRuns
+      ? sumsOf(change, dir2)
+      : change.ops
   const indels: { op: IndelOp; own: Span; mate: Span }[] = []
   let bp1 = own
   let bp2 = mate
@@ -921,12 +942,12 @@ function addIndelChange(
     const len = packed >>> 4
     const op = packed & 0xf
     const from: Span = [bp1, bp2]
-    if (op === CIGAR_I) {
-      bp2 += len * dir2
-    } else {
-      bp1 += len
-    }
-    if (len >= (op === CIGAR_I ? lane2 : lane1).bpPerPx * MIN_INDEL_PX) {
+    bp1 += op === CIGAR_I ? 0 : len
+    bp2 += op === CIGAR_I || op === CIGAR_M ? len * dir2 : 0
+    if (
+      op !== CIGAR_M &&
+      len >= (op === CIGAR_I ? lane2 : lane1).bpPerPx * MIN_INDEL_PX
+    ) {
       indels.push({
         op: op === CIGAR_I ? CIGAR_I : op === CIGAR_N ? CIGAR_N : CIGAR_D,
         own: [from[0], bp1],
@@ -1322,6 +1343,7 @@ export function buildRibbonGeometry({
             graphNodes && (upper.isAnchor || lower.isAnchor)
               ? pairedByAnother(recordsReadFor(mateLane), anchorOps)
               : NOWHERE,
+          graphNodes,
         }
       : undefined
     const tiledInks = new Map<Feature, RibbonInk>()

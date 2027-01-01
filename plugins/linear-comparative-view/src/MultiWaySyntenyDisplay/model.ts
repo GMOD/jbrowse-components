@@ -2809,7 +2809,9 @@ export function stateModelFactory(
        * and its stretch on the lane and on the anchor, in bases and not cut to
        * the screen. Between two runs of one alignment, cut apart at an op of
        * 10 kb or more, it lists what is painted: all the skipped anchor bases as
-       * one entry and all the added ones as another, and not each op. Two fetch
+       * one entry and all the added ones as another, and not each op. For a graph's
+       * lanes it is one entry a change, by how many bases the lane has more or
+       * fewer there. Two fetch
        * windows that overlap list a shape twice. Built with the drawing, so a
        * check can hold what is painted to a file's own alignments without
        * reading pixels. Empty while the records or the view have moved on and

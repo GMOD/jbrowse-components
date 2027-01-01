@@ -708,6 +708,8 @@ describe('a stretch one record of a genome skips and another pairs', () => {
     { op: 'D', anchor: [5000, 16_000], mate: [5000, 5000] },
     { op: 'I', anchor: [16_000, 16_000], mate: [5000, 8000] },
   ]
+  // of a graph's, what is skipped past the bases in its place
+  const shorter = [{ op: 'D', anchor: [5000, 13_000], mate: [5000, 5000] }]
 
   test('is no skip of the genome’s, whole or in part, nor are the bases in its place an addition', () => {
     expect(shapes(on('20000M', 0))).toEqual([])
@@ -716,12 +718,12 @@ describe('a stretch one record of a genome skips and another pairs', () => {
   })
 
   test('is one where the other record ends beside it, skips it too, or lies on another chromosome', () => {
-    expect(shapes(on('4000M', 1000))).toEqual(both)
-    expect(shapes(on('4000M', 16_000))).toEqual(both)
+    expect(shapes(on('4000M', 1000))).toEqual(shorter)
+    expect(shapes(on('4000M', 16_000))).toEqual(shorter)
     expect(shapes(on('2000M9000D500I2000D2000M', 3000)).length).toBeGreaterThan(
       0,
     )
-    expect(shapes(on('20000M', 0, 'chr2'))).toEqual(both)
+    expect(shapes(on('20000M', 0, 'chr2'))).toEqual(shorter)
   })
 
   test('is read off a coarse alignment too, whose matches are two words each', () => {
@@ -744,7 +746,7 @@ describe('a stretch one record of a genome skips and another pairs', () => {
     // matched up to where the skip starts and from where it ends
     expect(
       shapes(coarse(0, run(5000), [(11_000 << 4) | CIGAR_D], run(4000))),
-    ).toEqual(expect.arrayContaining(both))
+    ).toEqual(expect.arrayContaining(shorter))
   })
 
   test('is no skip where the other record states no alignment, which pairs all of it', () => {
@@ -762,7 +764,7 @@ describe('a stretch one record of a genome skips and another pairs', () => {
 
   test('is none on a lane above the anchor either', () => {
     const above = { lanes: ['peach', 'grape'] }
-    expect(shapes(on('4000M', 16_000), above)).toEqual(both)
+    expect(shapes(on('4000M', 16_000), above)).toEqual(shorter)
     expect(shapes(on('20000M', 0), above)).toEqual([])
   })
 
@@ -777,6 +779,58 @@ describe('a stretch one record of a genome skips and another pairs', () => {
     expect(painted).toEqual([
       { op: 'I', anchor: [9000, 9000], mate: [9000, 12_000] },
     ])
+  })
+})
+
+describe('bases a lane has in the place of what it skips', () => {
+  const painted = (cg: string, more: Parameters<typeof draw>[1] = {}) =>
+    draw([record(cg)], { graphNodes: true, ...more }).painted
+
+  test('leave a graph’s lane only the difference, since its nodes do not say that they are other sequence', () => {
+    expect(painted('5000M2000D2000I5000M')).toEqual([])
+    expect(painted('5000M2000I2000D5000M')).toEqual([])
+    expect(painted('5000M3000D1000I5000M')).toEqual([
+      { op: 'D', anchor: [5000, 7000], mate: [5000, 5000] },
+    ])
+    expect(painted('5000M1000D3000I5000M')).toEqual([
+      { op: 'I', anchor: [6000, 6000], mate: [6000, 8000] },
+    ])
+    // however many ops state them
+    expect(painted('5000M500D1000I2500D5000M')).toEqual([
+      { op: 'D', anchor: [5000, 7000], mate: [5000, 5000] },
+    ])
+  })
+
+  test('leave it at the low end of the lane’s bases there, where the lane’s hole opens', () => {
+    const turned = { strand: -1 as const, mateAt: 0 }
+    const { painted: shown } = draw([record('5000M3000D1000I5000M', turned)], {
+      graphNodes: true,
+    })
+    expect(shown).toEqual([
+      { op: 'D', anchor: [6000, 8000], mate: [5000, 5000] },
+    ])
+    expect(painted('5000M16000D4000I5000M')).toEqual([
+      { op: 'D', anchor: [5000, 17_000], mate: [5000, 5000] },
+    ])
+  })
+
+  test('are an addition beside the skip in an alignment’s own words', () => {
+    expect(painted('5000M2000D2000I5000M', { graphNodes: false })).toEqual([
+      { op: 'D', anchor: [5000, 7000], mate: [5000, 5000] },
+      { op: 'I', anchor: [7000, 7000], mate: [5000, 7000] },
+    ])
+  })
+
+  test('are judged with the whole skip, where a gap in an assembly is in what is not painted', () => {
+    const gap = {
+      assemblyName: 'peach',
+      refName: 'Pp1',
+      start: 5500,
+      end: 5600,
+      n: 100,
+      anchor: { refName: 'chr1', start: 6000, end: 6000 },
+    }
+    expect(painted('5000M3000D1000I5000M', { gaps: [gap] })).toEqual([])
   })
 })
 
