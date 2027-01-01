@@ -316,12 +316,17 @@ A sample's name in `sort`, `labels`, `colors`, `tree`, `kept` or `hidden` stands
 for its haplotype rows, a sample's label showing on them as `'Mother HP1'`.
 `sort`, `labels`, `colors`, `tree`, `kept` and `hidden` are keyed: a write
 changing `field` clears those it does not state, and the rest stay, but a switch
-between `'sample'` and `'haplotype'` clears nothing. Clustering runs once with
-no dialog when a display's `runClustering` is true
-(`activeDisplay.setRunClustering(true)`, `clusterRegion` naming the locus), and
-writes `rows.tree` and `rows.sort`. The multi-way lanes' `rows` takes `sort`,
-`labels` and `kept`, by assembly name, where `kept` selects the lanes drawn, and
-no `field` or `tree`.
+between `'sample'` and `'haplotype'` clears nothing. A multi-way display's rows
+are its lanes, named by assembly. `jb.describeSlots(conf, 'rows')` lists the
+members a display takes.
+
+Clustering runs once with no dialog when a track entry sets
+`runClustering: true`, over the region in view or the one `clusterRegion` names,
+and writes `rows.tree` and `rows.sort`. On an open track, call
+`activeDisplay.setClusterRegion(loc)` and then
+`activeDisplay.setRunClustering(true)`. `clusterRegion` alone runs nothing. To
+order rows by a method JBrowse lacks, read the data with `jb.getFeatures`,
+compute the order or tree, and write it to `rows.sort` or `rows.tree`.
 
 "Advanced → Edit plot..." in the track menu shows a display's plot as text.
 

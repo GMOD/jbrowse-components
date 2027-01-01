@@ -60,7 +60,9 @@ clustering with average linkage (UPGMA) on your own computer, over the rows and
 window on screen, then reorders the rows and draws the dendrogram.
 
 To use an order or a tree from another program, put it in the display's
-[`rows` setting](#encoding-a-clustering-result-in-a-session-url).
+[`rows` setting](#encoding-a-clustering-result-in-a-session-url). To have a link
+or session run the clustering itself, see
+[Running a clustering from a session](#running-a-clustering-from-a-session).
 
 The multi-row feature display clusters on what colors its blocks, binned across
 the window:
@@ -70,6 +72,23 @@ the window:
 - any other field, or each feature's own color, is compared bin by bin as a
   category
 - with one color for everything, only which bins each row covers counts
+
+### Describing it in a methods section
+
+Rows are compared by the Euclidean distance between their values over the
+window, then joined by average linkage. The values depend on the track:
+
+| Track type           | Values compared                                                                                    | Missing data                                          |
+| -------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Multi-sample variant | copies of each ALT allele a sample carries, or with a row per haplotype, whether it carries an ALT | a no-call takes the site's mean                       |
+| Quantitative         | the mean score in each bin, on the log scale where the axis is log                                 | an empty bin takes the other rows' mean               |
+| Multiple alignment   | the share of each bin's aligned reference bases that the species matches                           | where a species does not align counts as 0            |
+| Multi-row feature    | the color field in each bin                                                                        | an empty bin counts as 0, or as a category of its own |
+
+Give the region as well, which the **Clustering** submenu names. On a
+quantitative track the bins are about a pixel wide, so a wider or narrower
+browser window can order similar rows differently. To show someone the same
+order, share the finished result instead of asking them to run it again.
 
 ## Reading and using the dendrogram
 
@@ -92,6 +111,28 @@ the window:
 - A tree your config supplies stays: it turns to follow the new order, or hides
   while the order splits one of its clades.
 
+## Running a clustering from a session
+
+`runClustering` on a track entry runs the clustering once when the track opens,
+with no dialog. `clusterRegion` names the region to compare, which can be
+narrower than the one shown:
+
+```json
+{
+  "trackId": "my_vcf",
+  "runClustering": true,
+  "clusterRegion": "chr2:135,787,850-135,876,467"
+}
+```
+
+Without `clusterRegion` it compares the region in view, and `clusterRegion`
+without `runClustering` does nothing. Once the run finishes, both keys are
+cleared and the order and tree are saved in `rows`.
+
+On a `MultiQuantitativeTrack` each source has its own row by default. If you
+have set `rows` to overlay them, set it back to `"source"` first, since an
+overlay has no rows to draw a tree beside.
+
 ## Encoding a clustering result in a session URL
 
 A shared link or session can hold a finished clustering, in the display's `rows`
@@ -101,7 +142,7 @@ On a quantitative track the order, tree and focus are the display's
 [`rows`](/docs/config/linearwiggledisplay/#slot-rows) setting, written on the
 track entry the way
 [URL parameters → advanced track configuration](/docs/urlparams#advanced-track-configuration)
-describes. `rows` replaces the display's setting whole, so name `field` too:
+describes. Members you leave out keep their values:
 
 ```json
 {

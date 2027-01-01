@@ -146,6 +146,9 @@ Declined: track- or view-level facets, and a free y per section.
   in one display. The multi-way display's lanes already read a source per layer
   (ADR-180): the row facet's value, `{assembly}`, picks each lane's track.
   ADR-245 declines drawing one track's rows on another's transcripts.
+- **No clustering step or clustering recipe.** `rows.sort` and `rows.tree` hold
+  an arrangement, and a clustering run, R or an agent computes it
+  ([ADR-309](../architecture-decision-records/adr-309-the-grammar-holds-a-row-arrangement-and-an-operation-computes-it.md)).
 - **Fewer channels.** `opacity` and `angle` are uniforms, not channels, because
   shapes compile from hand-written Slang (ADR-095); `opacity` also breaks the
   Canvas2D painters' color batching. The alignments quality fade is

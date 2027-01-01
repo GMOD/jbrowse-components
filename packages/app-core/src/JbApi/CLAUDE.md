@@ -7,6 +7,9 @@ JBrowse Web.
   MCP docs tool, only `jb.help` (every topic joined) and `jb.docs(topic)`, so a
   route missing there is one it never takes; trim inside a topic rather than
   dropping routes.
+- **Never say which members one display takes or lacks; name
+  `jb.describeSlots(conf, slot)`.** Nothing checks this prose against the
+  schemas, and a stated absence goes false when the slot is added.
 - **Before cutting a helper, drive the route you would name instead.**
   `view.launchTrack(trackId, { settings })` rejects a key outside its record, so
   settings written bare throw rather than drop; `readConfObject` handed a model
