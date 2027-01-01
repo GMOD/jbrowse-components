@@ -291,9 +291,6 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
       [landmarkLane('PAT'), CHAIN_BLOCKS],
     ),
     viewportHeight: 660,
-    // The caption says which colour is which strand, and the key sat on the
-    // ribbons.
-    hideSelectors: ['[data-testid="floating-legend"]'],
     annotations: [
       {
         type: 'text',

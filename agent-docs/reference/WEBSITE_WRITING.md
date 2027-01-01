@@ -30,6 +30,9 @@ path spelling and caption length; this doc is the rest.
   callout restating a small chip, track name or legend row in plain words stays
   ("Reads without SA tag" beside the "Not split" chip): app text reaches the
   reader at about 7 px in the docs column.
+- **Ribbons in two directions keep their key**, even where the caption names the
+  colors. If a gene color box covers the data, hide that box alone
+  (`hideSelectors`, `floating-legend`): a multi-way ribbon key has its own row.
 - **Put something negative in the frame**: a reader cannot see "dense" without
   sparse beside it. Narrowing or widening the window usually supplies one.
 - **Say the thing**, not what it isn't ("X rather than Y"), and never argue with

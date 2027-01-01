@@ -52,8 +52,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           tracks: [
             {
               trackId: 'ecoli_cactus_rows',
-              // the genes print their names, and the caption names blue
-              legend: { show: false },
               axis: { show: false },
               height: 510,
             },

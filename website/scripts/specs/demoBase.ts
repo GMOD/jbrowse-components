@@ -37,8 +37,6 @@ export function ecoliAvaStack(trackId: string) {
     mark: { interpolate: 'linear' },
     // blue is the inversion each caption names
     encoding: { color: 'strand' },
-    // the callout decodes blue; the key sat on the K12-Sakai ribbons
-    legend: { show: false },
     filter: [{ field: 'length', gte: 10000 }],
     levelHeights: [110, 110, 110, 110],
     collapseEmptyRows: true,

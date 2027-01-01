@@ -119,8 +119,6 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
             { field: 'mapq', gte: 30 },
           ],
           indels: { show: false },
-          // the caption and callout decode blue; the key sat on the ribbons
-          legend: { show: false },
         }),
       ],
     }),
@@ -156,8 +154,6 @@ export const agentSyntenySpecs: ScreenshotSpec[] = [
         flySynteny('chrX:8,100,000-8,950,000', 'chrX:8,330,000-9,180,000', {
           filter: [{ field: 'mapq', gte: 30 }],
           indels: { show: false },
-          // the caption decodes blue; the key sat on the forward ribbons
-          legend: { show: false },
         }),
       ],
     }),

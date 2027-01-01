@@ -155,8 +155,6 @@ function tnnt3Session(view: Record<string, unknown> = {}) {
         tracks: [['hg38_hs1_synteny']],
         // shown, the alt-contig mate labels sit on the ribbons compared
         offscreen: { show: false },
-        // the caption decodes blue; the key sat on the ribbons
-        legend: { show: false },
         ...view,
         views: [
           {
@@ -375,6 +373,7 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
     name: string,
     ribbons: Record<string, unknown>,
     annotations: SessionUrlSpec['annotations'] = [],
+    extra: Record<string, unknown> = {},
   ): SessionUrlSpec => ({
     mode: 'url',
     name,
@@ -390,9 +389,8 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
               type: 'MultiWaySyntenyDisplay',
               rows: { kept: [`{${GRAPE}}chr8`] },
               height: 300,
-              // the caption decodes the colors; the keys sat on the ribbons
-              legend: { show: false },
               ribbons,
+              ...extra,
             },
           ],
         },
@@ -422,33 +420,39 @@ function mcscanBlockPartSpecs(): ScreenshotSpec[] {
     // The six blocks of 30 or more genes in this window, from
     // grape.peach.anchors (block0 is the file's first); the default palette
     // gave block250 and block252, side by side, two near-identical browns.
-    part('mcscan_synteny/blocks_by_block', {
-      encoding: {
-        color: {
-          field: 'block',
-          scale: {
-            domain: [
-              'block249',
-              'block252',
-              'block250',
-              'block243',
-              'block246',
-              'block247',
-            ],
-            range: [
-              '#1b9e77',
-              '#d95f02',
-              '#7570b3',
-              '#e7298a',
-              '#66a61e',
-              '#e6ab02',
-            ],
+    part(
+      'mcscan_synteny/blocks_by_block',
+      {
+        encoding: {
+          color: {
+            field: 'block',
+            scale: {
+              domain: [
+                'block249',
+                'block252',
+                'block250',
+                'block243',
+                'block246',
+                'block247',
+              ],
+              range: [
+                '#1b9e77',
+                '#d95f02',
+                '#7570b3',
+                '#e7298a',
+                '#66a61e',
+                '#e6ab02',
+              ],
+            },
           },
+          opacity: 0.6,
         },
-        opacity: 0.6,
+        filter: [{ field: 'blockSpan', gte: 30 }],
       },
-      filter: [{ field: 'blockSpan', gte: 30 }],
-    }),
+      [],
+      // a key of block numbers names nothing a reader looks up
+      { legend: { show: false } },
+    ),
   ]
 }
 
@@ -1215,9 +1219,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'primate_orthologs',
                 ribbons: { encoding: { color: 'strand' } },
-                // the caption decodes the two colors; the key sat on the
-                // chimp-bonobo ribbons
-                legend: { show: false },
                 height: 620,
               },
             ],
@@ -1225,6 +1226,9 @@ export const syntenySpecs: ScreenshotSpec[] = [
         ],
       },
     ),
+    // the ribbons' key has a row of its own; the genes' box sat on TP53,
+    // and each gene prints its name
+    hideSelectors: ['[data-testid="floating-legend"]'],
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 833,
@@ -1316,7 +1320,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
               {
                 trackId: 'primate_orthologs',
                 ribbons: { encoding: { color: 'strand' } },
-                legend: { show: false },
                 height: 620,
               },
             ],
@@ -1324,6 +1327,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
         ],
       },
     ),
+    // each gene prints its name, so only the ribbons need their key
+    hideSelectors: ['[data-testid="floating-legend"]'],
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 860,
@@ -2035,7 +2040,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'multiway_synteny/ecoli_one_vs_all_whole_genome',
-    url: ecoliOneVsAllUrl(150, { stacked: ['IAI39'], legend: false }),
+    url: ecoliOneVsAllUrl(150, { stacked: ['IAI39'] }),
     viewportHeight: 520,
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
@@ -2120,8 +2125,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
                 sort: [`{${GRAPE}}chr9`, PEACH, `{${GRAPE}}chr11`],
                 kept: [`{${GRAPE}}chr9`, `{${GRAPE}}chr11`],
               },
-              // the caption names the one color; the key sat on the ribbons
-              legend: { show: false },
               height: 420,
             },
           ],
@@ -2395,8 +2398,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
           mark: { interpolate: 'bump' },
           filter: [{ field: 'length', gte: 100_000 }],
           levelHeights: [320],
-          // the caption decodes the two colors; the key sat on the ribbons
-          legend: { show: false },
           views: [
             {
               assembly: 'GCF_016772045.2',
