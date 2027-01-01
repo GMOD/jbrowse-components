@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom'
 
+import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { act, render, waitFor } from '@testing-library/react'
 
@@ -106,6 +107,49 @@ test('a pan does not re-render the location box per frame', async () => {
     })
     expect(mockCount.renders).toBe(1)
     expect(model.coarseVisibleLocStrings).toBe(model.visibleLocStrings)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+// The summary and the exact locations settle together. Read off the live
+// position, a zoom in from the whole genome named every chromosome, most of them
+// off screen, until the settled regions caught up
+test('the summary of a whole genome holds until the location settles', async () => {
+  const session = createTestSession() as any
+  const names = Array.from({ length: 24 }, (_, i) => `chr${i + 1}`)
+  session.addAssemblyConf(
+    sequenceAssembly(
+      'genome',
+      Object.fromEntries(names.map(name => [name, 1000])),
+    ),
+  )
+  const model = await session.launchView('LinearGenomeView', {
+    assembly: 'genome',
+    loc: 'chr1',
+  })
+  model.setWidth(1200)
+  await waitFor(() => {
+    expect(model.initialized && !model.pendingLaunch).toBe(true)
+  })
+  model.showAllRegionsInAssembly('genome')
+  await waitFor(() => {
+    expect(model.locationSummary).toBe('Whole genome')
+  })
+  // let the settling this navigation started run out on the real clock
+  await new Promise(resolve => {
+    setTimeout(resolve, 600)
+  })
+  jest.useFakeTimers()
+  try {
+    act(() => {
+      model.zoomTo(model.bpPerPx / 2)
+    })
+    expect(model.locationSummary).toBe('Whole genome')
+    act(() => {
+      jest.advanceTimersByTime(600)
+    })
+    expect(model.locationSummary).toMatch(/^1\d regions: chr/)
   } finally {
     jest.useRealTimers()
   }

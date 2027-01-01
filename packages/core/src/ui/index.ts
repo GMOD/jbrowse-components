@@ -42,6 +42,7 @@ export {
 } from './RefNameAutocomplete/index.tsx'
 export {
   adornmentReservePx,
+  fitsInput,
   getInputWidth,
 } from './RefNameAutocomplete/util.ts'
 export { default as CascadingMenu } from './CascadingMenu.tsx'

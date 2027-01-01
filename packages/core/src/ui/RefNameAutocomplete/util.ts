@@ -258,6 +258,14 @@ export function adornmentReservePx({
   )
 }
 
+export function fitsInput(
+  value: string,
+  maxWidth: number,
+  adornmentWidth: number,
+) {
+  return measureText(value, INPUT_FONT_SIZE) + adornmentWidth <= maxWidth
+}
+
 // sized to the committed locstring, not the in-progress typed text, so the box
 // doesn't jitter while typing a long query. Quantized to WIDTH_STEP_PX so small
 // length changes during navigation don't continuously reflow the box.

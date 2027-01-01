@@ -98,6 +98,7 @@ import { planFlight } from './flyTo.ts'
 import { linearGenomeViewHeaderConfigSchema } from './headerConfigSchema.ts'
 import { setupKeyboardHandler } from './keyboardHandler.ts'
 import { lgvLaunchKeys } from './launchKeys.ts'
+import { coversGenome, locationSummary } from './locationSummary.ts'
 import {
   buildHighlightsSubMenuItems,
   buildMenuItems,
@@ -2262,6 +2263,27 @@ export function stateModelFactory(pluginManager: PluginManager) {
             : this.dynamicBlocks.contentBlocks
         },
 
+        /**
+         * #getter
+         * The visible regions in a few words, or undefined for a view of one.
+         * Updated every 500ms, as `coarseVisibleLocStrings` is: read off the
+         * live position it would say what the settled regions do not.
+         */
+        get locationSummary() {
+          const { assemblyManager } = getSession(self)
+          const { coarseOffsetPx, coarseBpPerPx, assemblyNames } = self
+          const [name] = assemblyNames
+          const assembly = name ? assemblyManager.get(name) : undefined
+          return locationSummary(
+            self.coarseDynamicBlocks,
+            coarseOffsetPx <= 1 &&
+              coarseOffsetPx + self.width >= self.totalBp / coarseBpPerPx - 1 &&
+              coversGenome(
+                self.displayedRegions,
+                assembly?.wholeGenomeRegions ?? [],
+              ),
+          )
+        },
         /**
          * #getter
          * same as visibleLocStrings, but only updated every 500ms

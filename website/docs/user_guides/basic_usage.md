@@ -54,6 +54,9 @@ Type a gene name or a place in the box at the top of the view:
 
 <Figure caption="Matches listed while a gene name is typed." src="/img/searching_lgv.png" />
 
+- **A view of many regions is summed up**, as `Whole genome` or
+  `9 pieces of 10:87,863,525..87,972,030`, where the exact locations do not fit
+  the box. Click it to see and edit them.
 - **Names need a text index.** On a site, whoever runs it
   [builds one](/docs/config_guides/text_searching). In JBrowse Desktop you
   [index a track](/docs/user_guides/desktop#search-a-tracks-names).

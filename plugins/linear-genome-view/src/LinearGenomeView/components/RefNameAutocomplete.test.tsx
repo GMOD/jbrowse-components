@@ -836,3 +836,53 @@ it('SearchBox replaces its location with what is typed after a search', async ()
   await user.keyboard('gene')
   expect(input).toHaveValue('gene')
 })
+
+describe('a summary in place of a value too long to read', () => {
+  const exact = 'ctgA:1..100 ctgB:1..100'
+  function Summarized({ onSelect }: { onSelect: () => void }) {
+    const [session] = useState(() => setupWithChromosome().session)
+    return (
+      <RefNameAutocomplete
+        valueIsLocation
+        session={session}
+        assemblyName="volvox"
+        value={exact}
+        summary="Whole genome"
+        fetchResults={async () => []}
+        onSelect={onSelect}
+        endAdornment={<button>more</button>}
+      />
+    )
+  }
+
+  it('gives way to the exact value, selected, while the input has focus', async () => {
+    const user = userEvent.setup()
+    render(<Summarized onSelect={jest.fn()} />)
+    const input = screen.getByRole<HTMLInputElement>('combobox')
+    expect(input).toHaveValue('Whole genome')
+    await user.click(input)
+    expect(input).toHaveValue(exact)
+    expect(input.selectionStart).toBe(0)
+    expect(input.selectionEnd).toBe(exact.length)
+    await user.keyboard('{Escape}')
+    act(() => {
+      input.blur()
+    })
+    expect(input).toHaveValue('Whole genome')
+  })
+
+  it('stays up for a button beside it, and is never searched', async () => {
+    const user = userEvent.setup()
+    const onSelect = jest.fn()
+    render(<Summarized onSelect={onSelect} />)
+    const input = screen.getByRole('combobox')
+    act(() => {
+      screen.getByText('more').focus()
+    })
+    expect(input).toHaveValue('Whole genome')
+    await user.keyboard('{Enter}')
+    await user.click(input)
+    await user.keyboard('{Enter}')
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})

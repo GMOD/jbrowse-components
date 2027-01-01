@@ -1618,6 +1618,7 @@
         "createJBrowseTheme",
         "createJBrowseThemeFromArgs",
         "defaultThemes",
+        "fitsInput",
         "getInputWidth",
         "jbrowseCopyright",
         "launchTargetsMenuItem",

@@ -2,6 +2,7 @@ import {
   RefNameAutocomplete,
   RefNameAutocompleteEndAdornment,
   adornmentReservePx,
+  fitsInput,
   getInputWidth,
   useRecentLocations,
 } from '@jbrowse/core/ui'
@@ -36,6 +37,24 @@ export function searchBoxWidth(value: string) {
       adornmentReservePx({ showHelp: true }),
     ) +
     2 * SPACING
+  )
+}
+
+// the summary, where the exact locations are wider than the box can grow
+function summaryFor(
+  { coarseVisibleLocStrings, locationSummary }: LinearGenomeViewModel,
+  maxWidth: number,
+  adornmentWidth: number,
+) {
+  return fitsInput(coarseVisibleLocStrings, maxWidth, adornmentWidth)
+    ? undefined
+    : locationSummary
+}
+
+export function searchBoxText(model: LinearGenomeViewModel) {
+  return (
+    summaryFor(model, MAX_WIDTH, adornmentReservePx({ showHelp: true })) ??
+    model.coarseVisibleLocStrings
   )
 }
 
@@ -79,9 +98,15 @@ const SearchBox = observer(function SearchBox({
     onClear: clearRecentLocations,
   })
 
+  const adornmentWidth = adornmentReservePx({
+    showHelp,
+    menuItemCount: recentMenuItems.length,
+  })
+
   return (
     <RefNameAutocomplete
       valueIsLocation
+      summary={summaryFor(model, maxWidth, adornmentWidth)}
       onSelect={navigate}
       assemblyName={assemblyName}
       fetchResults={(queryString, signal) =>
@@ -91,10 +116,7 @@ const SearchBox = observer(function SearchBox({
       value={model.coarseVisibleLocStrings}
       minWidth={minWidth}
       maxWidth={maxWidth}
-      adornmentWidth={adornmentReservePx({
-        showHelp,
-        menuItemCount: recentMenuItems.length,
-      })}
+      adornmentWidth={adornmentWidth}
       style={style}
       endAdornment={
         <RefNameAutocompleteEndAdornment

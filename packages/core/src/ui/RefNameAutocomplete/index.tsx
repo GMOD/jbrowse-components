@@ -18,7 +18,7 @@ import {
 import type BaseResult from '../../TextSearch/BaseResults.ts'
 import type { AbstractSessionModel } from '../../util/index.ts'
 import type { Option } from './util.ts'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, FocusEvent, ReactNode } from 'react'
 
 const RefNameAutocomplete = observer(function RefNameAutocomplete({
   session,
@@ -35,6 +35,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   helperText,
   inputStyle,
   valueIsLocation = false,
+  summary,
 }: {
   session: AbstractSessionModel
   assemblyName?: string
@@ -61,11 +62,15 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
   // `value` is where a view is, not text to add to: it stays selected while the
   // box has focus, so the next thing typed replaces it
   valueIsLocation?: boolean
+  // drawn in place of `value` until the input has focus, for a `value` too long
+  // to read in it. The Autocomplete is never given it, so it cannot be searched
+  summary?: string
 }) {
   const { assemblyManager } = session
   const externalValue = value ?? ''
   // what the user has typed, undefined while the box shows `value`
   const [typed, setTyped] = useState<string>()
+  const [focused, setFocused] = useState(false)
   const searchQuery = typed?.trim() ?? ''
   const inputRef = useRef<HTMLInputElement>(null)
   // `:focus` rather than document.activeElement, which stops at a shadow root
@@ -74,7 +79,7 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
     if (valueIsLocation && typed === undefined && isFocused()) {
       inputRef.current?.select()
     }
-  }, [valueIsLocation, typed, externalValue])
+  }, [valueIsLocation, typed, externalValue, focused])
   const debouncedSearch = useDebounce(searchQuery, 50)
   const assembly = assemblyName ? assemblyManager.get(assemblyName) : undefined
 
@@ -123,7 +128,13 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
     }
   }
 
-  const width = getInputWidth(externalValue, minWidth, maxWidth, adornmentWidth)
+  // sized to the summary with focus too, or a click would shift the header
+  const width = getInputWidth(
+    summary ?? externalValue,
+    minWidth,
+    maxWidth,
+    adornmentWidth,
+  )
 
   return (
     <Autocomplete
@@ -157,7 +168,10 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
       // the rows arrive already matched, some on a description MUI's own filter
       // would not see, so only cap them
       filterOptions={cap}
-      renderInput={({ slotProps: paramSlotProps, ...restParams }) => (
+      renderInput={({
+        slotProps: { htmlInput, ...paramSlotProps },
+        ...restParams
+      }) => (
         <TextField
           {...restParams}
           inputRef={inputRef}
@@ -169,6 +183,22 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
           helperText={helperText}
           slotProps={{
             ...paramSlotProps,
+            htmlInput: {
+              ...htmlInput,
+              ...(summary !== undefined && typed === undefined && !focused
+                ? { value: summary }
+                : {}),
+              // the input's own focus: the adornment's buttons sit in the same
+              // root, and theirs bubbles to it
+              onFocus: (event: FocusEvent<HTMLInputElement>) => {
+                setFocused(true)
+                htmlInput.onFocus?.(event)
+              },
+              onBlur: (event: FocusEvent<HTMLInputElement>) => {
+                setFocused(false)
+                htmlInput.onBlur?.(event)
+              },
+            },
             input: {
               ...paramSlotProps.input,
               style: inputStyle,
@@ -200,4 +230,4 @@ const RefNameAutocomplete = observer(function RefNameAutocomplete({
 
 export default RefNameAutocomplete
 export { default as RefNameAutocompleteEndAdornment } from './EndAdornment.tsx'
-export { adornmentReservePx, getInputWidth } from './util.ts'
+export { adornmentReservePx, fitsInput, getInputWidth } from './util.ts'
