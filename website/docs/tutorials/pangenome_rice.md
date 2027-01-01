@@ -194,6 +194,11 @@ first. The display config:
   are two alleles, like the two 39 bp alleles at _Pup1_ below.
 - **Build order matters.** Each assembly is aligned to the graph built so far,
   so another order can split a bubble differently.
+- **Alleles have a length and no sequence or type.** For those, load the
+  [Minigraph-Cactus callset](https://jbrowse.org/pangenome/rice-agis1/sv-callset/rice-agis1-mc.sv.v6.vcf.gz)
+  of the same panel, which the rice graph page reads. It has one allele per
+  record, which JBrowse colors as a deletion or an insertion, so the three
+  _qSW5_ alleles below are split over two records there.
 
 :::
 
