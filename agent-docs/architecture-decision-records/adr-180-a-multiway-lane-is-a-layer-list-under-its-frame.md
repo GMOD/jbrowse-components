@@ -184,6 +184,18 @@ for that per-lane lookup:
   template that reads the lane's sequence, and a file path spells the host's
   name for a genome, not the lane's.
 
+Declined for strips (2027-01-01), after three reviews of what a row can hold:
+
+- **Collapsing a strip in the lanes with nothing for it.** Every lane has one
+  pitch, which the lane capacity is worked out from, and no figure asked. The
+  band says why it is empty.
+- **The lane's name as a field marks filter on.** It was meant to split a cohort
+  VCF over haplotype lanes, whose records are in the anchor's bases and need
+  lifting first. A mark can already filter on `refName`.
+- **A y scale per lane, two files in one strip, strips under the genes.** The
+  first defeats the comparison, `MultiWiggleAdapter` covers the second for
+  numbers, and nothing needed the third.
+
 Declined for the slot's name (2026-11-17), which became `laneTracks` at
 v5.0.0's freeze (2026-12-14) after being `laneLayers` in the betas. An entry is
 one track drawn in every lane, named per genome by trackId, so `laneTracks` says

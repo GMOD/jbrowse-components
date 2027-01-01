@@ -1,6 +1,6 @@
 ---
 name: multiway-synteny-lgv-track
-description: Small unbuilt follow-ups to `MultiWaySyntenyDisplay`: telling a purposeful self-comparison from a repeat hit for copy lanes, a Match anchor scale mode, and collapsing lanes that place nothing.
+description: Small unbuilt follow-ups to `MultiWaySyntenyDisplay`: telling a purposeful self-comparison from a repeat hit for copy lanes, a Match anchor scale mode, collapsing lanes that place nothing, and a strip's off-page bins in the SVG export.
 ---
 
 # Multi-way synteny LGV track follow-ups
@@ -21,3 +21,7 @@ Background:
 - **Collapse lanes that place nothing.** `collapseEmptyRows` has no lane
   counterpart; a stability walk showed 33 of 259 steps empty per lane. A lane
   `rows.kept` names stays through any collapse.
+- **A strip's off-page bins in the SVG export.** A strip reads up to four screens
+  and the export writes every bin of them: one GC strip over four lanes was 26,000
+  rects and 2.3 MB, half of them off the page. Painting only the instances in the
+  block would help the mark display's export too.
