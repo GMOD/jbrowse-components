@@ -437,7 +437,7 @@ describe('over records read a window at a time', () => {
       listed: number
     }[] = []
     let stop = () => {}
-    const display = await displayOver(
+    await displayOver(
       [record('20000M30000D5000M'), record('3000M', 'r2', 23_000, 100_000)],
       { start: 21_500, end: 27_500 },
       'assembly',

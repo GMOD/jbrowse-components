@@ -815,11 +815,11 @@ test('the header and the contigs are read with the sequence the anchor fetch car
     const { type } = ALL_VS_ALL.adapterConfig
     const sequences = reads.mock.calls
       .filter(([, , config]) => config?.type === type)
-      .map(([, , , sequence]) => JSON.stringify(sequence))
+      .map(([, , , sequence]) => JSON.stringify(sequence ?? null))
     expect(sequences.length).toBeGreaterThan(2)
     // as text, since toEqual takes [undefined] for []
     expect(
-      sequences.map(s => /volvox(_ins)?\.fa(?=")/.exec(s ?? '')?.[0] ?? 'none'),
+      sequences.map(s => /volvox(_ins)?\.fa(?=")/.exec(s)?.[0] ?? 'none'),
     ).not.toContain('none')
   } finally {
     reads.mockRestore()

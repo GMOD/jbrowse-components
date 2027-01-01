@@ -612,6 +612,10 @@ export function stateModelFactory(
       clickedTarget: undefined,
       /** #volatile */
       laneDecisions: new Map(),
+      /**
+       * #volatile
+       * the decisions `laneDecisions` were made from
+       */
       laneDecisionsFrom: undefined,
       /**
        * #volatile

@@ -1557,8 +1557,8 @@ export function buildRibbonGeometry({
           }),
         )
       // the gap between two runs is stated by both
-      const befores = keysOn('before')
-      const between = new Set([...keysOn('after')].filter(k => befores.has(k)))
+      const stated = keysOn('before')
+      const between = new Set([...keysOn('after')].filter(k => stated.has(k)))
       const seen = new Set<string>()
       for (const run of own) {
         const { before, after } = gapsOf(run) ?? {}
