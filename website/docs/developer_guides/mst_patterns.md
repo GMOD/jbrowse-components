@@ -102,9 +102,6 @@ returning a model type:
 )
 ```
 
-A compose of more than eleven parts loses the type of every property with no
-error, so nest some in an inner `types.compose`, as here.
-
 `.views()`, `.actions()` and `.volatile()` chain onto the result. Keep a model's
 chain in one file, so the order is readable.
 

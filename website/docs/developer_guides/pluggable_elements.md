@@ -109,7 +109,7 @@ the displays of each track type.
   the error banner, the "region too large" message and the retry after a render
   error, from one getter,
   [`displayPhase`](/docs/models/multiregiondisplaymixin#getter-displayphase):
-  `loading`, `error`, `tooLarge`, `renderError` or `ready`.
+  `loading`, `canceled`, `error`, `tooLarge`, `renderError` or `ready`.
 
 A new display gets that getter from the
 [foundation mixin](/docs/developer_guides/creating_display#display-foundations)

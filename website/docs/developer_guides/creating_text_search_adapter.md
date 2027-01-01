@@ -68,9 +68,9 @@ ranks on its `label`.
 
 ## Implementing the adapter
 
-`JBrowse1TextSearchAdapter` is the smaller of the two built-ins and shows the
-whole structure: a constructor that reads its config, a `searchIndex` that
-returns `BaseResult[]`, and handling of `searchType === 'exact'`.
+`JBrowse1TextSearchAdapter` is the smallest built-in and shows the whole
+structure: a constructor that reads its config, a `searchIndex` that returns
+`BaseResult[]`, and handling of `searchType === 'exact'`.
 
 <!-- include: plugins/legacy-jbrowse/src/JBrowse1TextSearchAdapter/JBrowse1TextSearchAdapter.ts -->
 
@@ -247,8 +247,9 @@ export interface JBrowse1TextSearchAdapterConfig extends Instance<
 export default JBrowse1TextSearchAdapter
 ````
 
-`assemblyNames` is required, since the search box asks only the adapters that
-list the assembly on screen.
+An aggregate index needs `assemblyNames`, since the search box asks only the
+adapters that list the assembly on screen. A track's own index defaults to the
+track's assemblies.
 
 The `#config` / `#slot` JSDoc tags generate the published config page for the
 adapter; they are optional.
@@ -324,6 +325,7 @@ Per-track:
 
 - [](/docs/developer_guides/creating_adapter)
 - [](/docs/developer_guides/configuration_schema)
-- Built-in adapter configs: [](/docs/config/trixtextsearchadapter) and
-  [](/docs/config/jbrowse1textsearchadapter)
+- Built-in adapter configs: [](/docs/config/trixtextsearchadapter),
+  [](/docs/config/jbrowse1textsearchadapter) and
+  [](/docs/config/bigbedtextsearchadapter)
 - [](/docs/developer_guides/pluggable_elements)

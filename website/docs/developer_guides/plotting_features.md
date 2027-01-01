@@ -499,14 +499,15 @@ export interface ScoreRenderState {
 A shape holds the drawing and the hit test, so a display that names one of these
 from `@jbrowse/render-core/marks` in place of `scoreMark` writes neither:
 
-| Shape           | Draws                                                           | Needs beside `x` and `x2` |
-| --------------- | --------------------------------------------------------------- | ------------------------- |
-| `barMark`       | a box from a baseline (`origin`) to a value                     | `y`                       |
-| `pointMark`     | a disc, triangle or diamond at the middle of `x` to `x2`        | `y`                       |
-| `ruleMark`      | a line from `x` to `x2` at a value                              | `y`                       |
-| `spanMark`      | a box on a row: laid-out features, alignment cells              | `row`                     |
-| `linkMark`      | an arc or line between two loci, which may cross regions        | the second locus          |
-| `connectorMark` | a curve between two rows, such as a split read's two alignments | both rows                 |
+| Shape                            | Draws                                                            | Needs beside `x` and `x2` |
+| -------------------------------- | ---------------------------------------------------------------- | ------------------------- |
+| `barMark`                        | a box from a baseline (`origin`) to a value                      | `y`                       |
+| `pointMark`                      | a disc, triangle, diamond or square at the middle of `x` to `x2` | `y`                       |
+| `lineStepMark`, `lineCenterMark` | a stepped or straight line through the values                    | `y`                       |
+| `ruleMark`                       | a line from `x` to `x2` at a value                               | `y`                       |
+| `spanMark`                       | a box on a row: laid-out features, alignment cells               | `row`                     |
+| `linkMark`                       | an arc or line between two loci, which may cross regions         | the second locus          |
+| `connectorMark`                  | a curve between two rows, such as a split read's two alignments  | both rows                 |
 
 These shapes read the color as a channel, which `encodeFeatures` fills when you
 ask it for the `color` lane. Each shape's file in

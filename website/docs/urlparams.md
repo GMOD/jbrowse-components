@@ -659,9 +659,9 @@ feature" item and a feature search write
 - **By name**, `{"refName": "ctgA", "name": "EDEN"}`, matched exactly and
   case-insensitively within that refName. Prefer this. A name that is ambiguous
   (a gene and its same-named transcript) boxes both.
-- **By span**, `{"refName": "ctgA", "start": 1049, "end": 9000}`, matched within
-  one base of the track's record. `start` is 0-based, so take one off the
-  `ctgA:1,050-9,000` a location box shows. An entry with both forms falls back
+- **By span**, `{"refName": "ctgA", "start": 1049, "end": 9000}`, matched on the
+  record's exact `end`. `start` is 0-based, and the 1050 a location box shows
+  for it (`ctgA:1,050-9,000`) matches too. An entry with both forms falls back
   to `name` when the span misses.
 - A span that resolves to nothing logs a console warning once data covering it
   has loaded; a name that resolves to nothing logs no warning. The

@@ -355,7 +355,8 @@ Reaches the RPC web workers from the main thread.
 
 Supplies an assembly that a view or track names and the session does not have.
 
-- **Fires**: once per name and session, when the lookup fails.
+- **Fires**: when the lookup fails, once per name until a view opens or an undo
+  asks again.
 - **Receives**: `{ assemblyName, session }`. `session` is typed `unknown`.
 - **Returns**: nothing. Add the assembly to the session yourself. Return a
   promise, and whatever waits for the assembly stops waiting when it settles.
@@ -665,8 +666,10 @@ export interface FolderDialogProps {
 }
 ```
 
-`categoryId` is `Tracks-` and then the track's `category` joined with commas, so
-`"category": ["Wiggle", "My Subcategory"]` gives `Tracks-Wiggle,My Subcategory`.
+`categoryId` is the group's id, a hyphen, then the track's `category` joined
+with commas. The group is `Tracks` for the config's own tracks, and a connection
+has its own id. So `"category": ["Wiggle", "My Subcategory"]` gives
+`Tracks-Wiggle,My Subcategory`.
 
 ## Widgets and dialogs
 

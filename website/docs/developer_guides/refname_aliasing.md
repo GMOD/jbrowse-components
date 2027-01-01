@@ -135,7 +135,9 @@ assembly, or the `datasets` CLI.
 ```
 
 - The file must have the columns `GenBank seq accession`, `RefSeq seq accession`
-  and `UCSC style name`, in any order. `Sequence name` is optional.
+  and `UCSC style name`, in any order. `Sequence name` is optional. An
+  `_assembly_report.txt` works too, with its `GenBank-Accn`, `RefSeq-Accn` and
+  `UCSC-style-name`.
 - The primary name is the `UCSC style name`, or the `Sequence name` where that
   is blank. A row with neither is skipped.
 - Each of the four columns a row fills becomes an alias.
@@ -166,9 +168,9 @@ by the alias file, and a missing row is a sequence the FASTA does not have.
   [SAM-spec refName](https://samtools.github.io/hts-specs/SAMv1.pdf) set (e.g.
   stray whitespace or quoting). Clean the offending row.
 - **NCBI adapter throws about the header line.** The error names the missing
-  column. The first line must have the three required headers spelled exactly as
-  above; a renamed column reads as an absent one. `Sequence name` is not
-  required, so a file without it parses.
+  column. The header is the last `#` line, or the first line where there is
+  none, and must spell the three required columns as above. `Sequence name` is
+  not required, so a file without it parses.
 
 ## See also
 

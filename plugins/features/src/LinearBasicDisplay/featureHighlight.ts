@@ -153,7 +153,7 @@ export function warnUnresolvedHighlights(
           `featureHighlight matched no rendered feature: ` +
             `${h.refName}:${h.start}-${h.end}` +
             `${h.name ? ` (${h.name})` : ''}. A highlight matches a feature's span ` +
-            `exactly (±1bp), falling back to an exact name match` +
+            `exactly (start may be 1-based), falling back to an exact name match` +
             `${h.name ? '' : ' — but this one supplied no name'}.`,
         )
       }

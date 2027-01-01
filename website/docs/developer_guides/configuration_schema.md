@@ -327,9 +327,9 @@ reference.
 
 JBrowse keeps `config.json` tracks as plain objects, since a config can list
 thousands, and builds the config node of a track when it is opened. So
-`session.getTrackById(id)` returns a plain object for a track nobody has opened,
-and the live node of a sequence track or a connection's track. `getTracksById()`
-is deprecated: reading it subscribes the caller to every track.
+`session.getTrackById(id)` returns a plain object, for a sequence track or a
+connection's track too. `getTracksById()` is deprecated: reading it subscribes
+the caller to every track.
 
 ## Config callbacks (jexl)
 

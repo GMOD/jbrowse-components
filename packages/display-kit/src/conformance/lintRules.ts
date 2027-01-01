@@ -171,19 +171,6 @@ export const noTrackHeightBesideHeightMode = {
     'HeightModeMixin() already composes TrackHeightMixin(), so keep HeightModeMixin() alone in this types.compose. A TrackHeightMixin() written after it takes back the `height` getter and `resizeHeight` action HeightModeMixin overrides, since types.compose gives a collision to the later argument: the track height stops following the laid-out content in grow mode and a drag-resize no longer leaves grow, with nothing erroring.',
 }
 
-// The MST fork types `types.compose` for eleven model parts after the optional
-// name. A twelfth compiles against no overload, and what a reader sees is not
-// a ceiling but the composed model losing every prop: ~150 "property X does
-// not exist" errors across every consumer of the display. The selector counts
-// arguments including the name string, so twelve arguments is eleven parts
-// plus a name, and thirteen is the first that fails.
-export const noTenthComposePart = {
-  selector:
-    "CallExpression[callee.object.name='types'][callee.property.name='compose'][arguments.length>12], CallExpression[callee.object.name='types'][callee.property.name='compose'][arguments.length=12]:not(:has(> Literal.arguments:first-child))",
-  message:
-    'types.compose takes at most eleven parts, and a twelfth erases every prop of the result instead of failing at this call. Nest the parts every LGV display shares — `types.compose(BaseDisplay, TrackHeightMixin(), MultiRegionDisplayMixin())` — as one part, the way LinearMarkDisplay does.',
-}
-
 // React 19.2's dev-only component performance track diffs a changed prop by
 // walking it, and `Object.prototype.toString` puts a typed array on neither the
 // Array nor the plain-object path — so react-dom's `addObjectToProperties`
@@ -229,6 +216,5 @@ export const displayRestrictedSyntax = [
   noFetchHookInActions,
   noGateMixinComposedFirst,
   noTrackHeightBesideHeightMode,
-  noTenthComposePart,
   noPayloadThroughAProp,
 ]

@@ -39,8 +39,9 @@ over eight windows with only the per-file 1 GB limits, kept climbing:
 The caches also drop data left idle, but nothing is idle while someone browses.
 Each JS context therefore shares **one budget** across its files, in
 `packages/core/src/util/cacheBudgets.ts`. An adapter opening one of these
-readers joins it by passing `chunkCacheBudget: decompressedBytesBudget`,
-imported from `@jbrowse/core/util/cacheBudgets`.
+readers joins it by passing `decompressedBytesBudget` as `cacheBudget`
+(`@gmod/bam`, `@gmod/cram`) or `chunkCacheBudget` (`@gmod/tabix`), imported from
+`@jbrowse/core/util/cacheBudgets`.
 
 ### Splitting a budget by track count
 

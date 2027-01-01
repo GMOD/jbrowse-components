@@ -421,7 +421,7 @@ poorly mapped ones. In the sample file, the reads with an `HP` tag are near
 A `value` in `encoding.color` paints every bar; with no `value`, a wiggle splits
 at its `origin` and colors the two sides differently.
 [`mark`](/docs/config/linearwiggledisplay/#slot-mark) picks `bar`, `line`,
-`point`, or `span`.
+`point`, or `rect`.
 
 ```json addtrack
 {

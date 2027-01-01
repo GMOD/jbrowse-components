@@ -499,6 +499,9 @@ Optional members, none needed by a first shape:
 - `hitNearest`, for ink that is not a box, such as an arc
 - `paintsBlock(block, frame, params)`, which returns false to skip a block, for
   a setting that turns a layer off
+- `spansView`, to draw once over the whole canvas, as a link crossing regions
+  does
+- `verticesPerInstance`, for a pass whose vertex count per instance varies
 - `textures(params)`, for a color ramp or lookup table the pass samples
 - `valueWindow`, the values that can paint near the cursor, for a display that
   searches a spatial index

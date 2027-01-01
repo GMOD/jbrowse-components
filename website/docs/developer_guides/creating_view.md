@@ -87,7 +87,8 @@ The rest are optional:
 ## Opening the view
 
 Call `await session.launchView('DotplotView', { ... })`. `addView` is
-synchronous, and throws for a view whose `stateModel` is a function.
+synchronous, and throws for a view whose `stateModel` is a function that has not
+loaded yet.
 
 To have TypeScript check the settings you pass, add your view to
 [`ViewTypeRegistry`](/docs/developer_guides/extension_points#typescript-types-for-extension-points).
