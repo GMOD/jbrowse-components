@@ -5,6 +5,7 @@ import { ROW_ARRANGEMENT_MEMBERS } from '@jbrowse/display-kit/rowArrangementConf
 import { types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
+import { clusteringRequested } from './clustering/runClusteringAutorun.ts'
 import {
   liftRowColor,
   rowColorMembers,
@@ -150,7 +151,7 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       /**
        * #property
        * Where that run reads from, as a locstring (whitespace-separated for
-       * several). Clustering is region-scoped, so naming the locus lets a
+       * several). Naming one starts the run by itself. Clustering is region-scoped, so naming the locus lets a
        * session cluster on the signal and then show it against its context.
        * Cleared with `runClustering`, since it is that flag's argument.
        */
@@ -296,7 +297,7 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * clears the flag when it settles, failed or not.
        */
       get awaitingDependentData(): boolean {
-        return !!self.runClustering && self.autoClusterReady
+        return clusteringRequested(self) && self.autoClusterReady
       },
       /**
        * #getter

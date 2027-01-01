@@ -70,7 +70,8 @@ the window:
 - a numeric field is averaged per bin, and rows with similar values sort closer
   together
 - any other field, or each feature's own color, is compared bin by bin as a
-  category
+  category, up to 64 distinct values; with more, only which bins each row covers
+  counts
 - with one color for everything, only which bins each row covers counts
 
 ### Describing it in a methods section
@@ -83,7 +84,7 @@ window, then joined by average linkage. The values depend on the track:
 | Multi-sample variant | each ALT allele's share of the sample's called alleles, scaled 0 to 2, or with a row per haplotype, whether it carries an ALT | a no-call, or with a row per haplotype an unphased genotype, takes the site's mean |
 | Quantitative         | the mean score in each bin, on the log scale where the axis is log                                                            | an empty bin takes the other rows' mean                                            |
 | Multiple alignment   | the share of each bin's aligned reference bases that the species matches                                                      | where a species does not align counts as 0                                         |
-| Multi-row feature    | the color field in each bin                                                                                                   | an empty bin counts as 0, or as a category of its own                              |
+| Multi-row feature    | the color field in each bin, or past 64 categories whether the row covers it                                                  | an empty bin counts as 0, or as a category of its own                              |
 
 Give the region as well, which the **Clustering** submenu names.
 
@@ -115,21 +116,23 @@ share the finished result instead of asking them to run it again.
 
 ## Running a clustering from a session
 
-`runClustering` on a track entry runs the clustering once when the track opens,
-with no dialog. `clusterRegion` names the region to compare, which can be
-narrower than the one shown:
+`clusterRegion` on a track entry runs the clustering once when the track opens,
+with no dialog. It names the region to compare, which can be narrower than the
+one shown:
 
 ```json
 {
   "trackId": "my_vcf",
-  "runClustering": true,
   "clusterRegion": "chr2:135,787,850-135,876,467"
 }
 ```
 
-Without `clusterRegion` it compares the region in view, and `clusterRegion`
-without `runClustering` does nothing. Once the run finishes, both keys are
-cleared and the order and tree are saved in `rows`.
+To compare the region in view, write `"runClustering": true` instead. Once the
+run finishes, the key is cleared and the order and tree are saved in `rows`.
+
+A screenshot or [`jb2export`](/docs/jbrowse-img) image waits for the run, and on
+`jb2export` the same key goes after the file, as in
+`clusterRegion=chr2:135,787,850-135,876,467`.
 
 On a `MultiQuantitativeTrack` each source has its own row by default. If you
 have set `rows` to overlay them, set it back to `"source"` first, since an

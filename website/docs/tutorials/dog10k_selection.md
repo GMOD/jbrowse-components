@@ -324,7 +324,6 @@ opens that view, with `clusterRegion` as the region to cluster on:
           {
             "trackId": "dog10k_igf1_haplotype",
             "variantLayout": "columns",
-            "runClustering": true,
             "clusterRegion": "chr15:41,440,000-41,580,000"
           }
         ]

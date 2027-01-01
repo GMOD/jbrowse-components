@@ -327,10 +327,9 @@ multi-way display's rows are its lanes, named by assembly.
 
 Clustering runs once, with no dialog, and writes `rows.tree` and `rows.sort`:
 
-- On a track entry, set `runClustering: true`. It compares the rows over the
-  region in view, or over the one `clusterRegion` names, which alone runs
-  nothing.
-- On an open track, call `activeDisplay.setClusterRegion(loc)`, then
+- On a track entry, set `clusterRegion` to the region to compare the rows over,
+  or `runClustering: true` for the region in view.
+- On an open track, call `activeDisplay.setClusterRegion(loc)` or
   `activeDisplay.setRunClustering(true)`.
 - For a method JBrowse lacks, read the data with `jb.getFeatures`, compute the
   order or tree, and write it to `rows.sort` or `rows.tree`. With a tree, write

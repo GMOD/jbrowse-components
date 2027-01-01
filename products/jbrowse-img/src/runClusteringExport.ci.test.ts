@@ -64,6 +64,15 @@ test('runClustering=true waits for the run, so the export draws the dendrogram',
   expect(clustered).not.toBe(plain)
 }, 120000)
 
+test('a clusterRegion alone runs the clustering before the export', async () => {
+  const [both, alone] = await Promise.all([
+    render('runClustering=true', 'clusterRegion=ctgA:1-8000'),
+    render('clusterRegion=ctgA:1-8000'),
+  ])
+  expect(alone).toBe(both)
+  expect(alone).not.toBe(await render())
+}, 120000)
+
 test('runClustering=true with a clusterRegion that names no contig fails the export', async () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
   await expect(

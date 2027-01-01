@@ -16,13 +16,24 @@ import type { ClusterRunArgs } from './dialog/types.ts'
 import type { Region, StatusStream } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
+/**
+ * Whether a session asks for a clustering run: naming a `clusterRegion` is
+ * enough, unless `runClustering` is false.
+ */
+export function clusteringRequested(self: {
+  runClustering?: boolean
+  clusterRegion?: string
+}) {
+  return self.runClustering ?? !!self.clusterRegion
+}
+
 // Declarative counterpart to a "Cluster ..." -> "Run clustering" dialog,
 // following the same transient-launch-spec pattern as LinearGenomeView's
-// `init`: a session/config sets `runClustering: true` on the display, the real
+// `init`: a session sets `runClustering: true` or a `clusterRegion`, the real
 // clustering RPC runs once automatically as soon as the display is ready, and
-// the flag clears itself afterward (setRunClustering(undefined)) so a saved
-// session never re-triggers it. Shared by every row display: each supplies its
-// own `run` (the actual RPC) and may override `autoClusterReady`, while this
+// both clear themselves afterward so a saved session never re-triggers it.
+// Shared by every row display: each supplies its own `run` (the actual RPC) and
+// may override `autoClusterReady`, while this
 // owns the re-entrancy guard, the view.initialized gate, the signal lifecycle,
 // and the status channel. Only the reads before the first await are tracked —
 // the trigger, `autoClusterReady`, `view.initialized` and what `clusterRegions`
@@ -94,7 +105,11 @@ export function setupRunClusteringAutorun(
     self,
     autorun(
       async () => {
-        if (!self.runClustering || inFlight.get() || !self.autoClusterReady) {
+        if (
+          !clusteringRequested(self) ||
+          inFlight.get() ||
+          !self.autoClusterReady
+        ) {
           return
         }
         const view = containingLgv(self)

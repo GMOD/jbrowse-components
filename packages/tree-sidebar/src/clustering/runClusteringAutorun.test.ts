@@ -81,8 +81,11 @@ const settle = (ms = 600) =>
     setTimeout(resolve, ms)
   })
 
-function setup(run: Parameters<typeof setupRunClusteringAutorun>[1]['run']) {
-  const model = Display.create({ runClustering: true })
+function setup(
+  run: Parameters<typeof setupRunClusteringAutorun>[1]['run'],
+  snapshot: Parameters<typeof Display.create>[0] = { runClustering: true },
+) {
+  const model = Display.create(snapshot)
   setupRunClusteringAutorun(model, { name: 'Test', run })
   return model
 }
@@ -98,6 +101,30 @@ test('clears the trigger once the run finishes', async () => {
 
   expect(model.runClustering).toBeUndefined()
   expect(model.clusterRegion).toBeUndefined()
+})
+
+test('a region alone starts the run', async () => {
+  const ran: (string | undefined)[] = []
+  const model = setup(
+    async () => {
+      ran.push(model.clusterRegion)
+    },
+    { clusterRegion: 'ctgA:1-100' },
+  )
+
+  await settle()
+
+  expect(ran).toEqual(['ctgA:1-100'])
+  expect(model.clusterRegion).toBeUndefined()
+})
+
+test('a region beside runClustering: false starts nothing', async () => {
+  const run = jest.fn(() => Promise.resolve())
+  setup(run, { runClustering: false, clusterRegion: 'ctgA:1-100' })
+
+  await settle()
+
+  expect(run).not.toHaveBeenCalled()
 })
 
 test('aborts the in-flight signal when the display is destroyed mid-run', async () => {

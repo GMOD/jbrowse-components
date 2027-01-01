@@ -22,6 +22,9 @@ whether a general programmable layer such as jexl should compute it.
 - **The arrangement is grammar, and computing it is an operation.** An operation
   reads the rows and writes `rows.sort`, and `rows.tree` with its provenance, as
   one edit.
+- **A session declares a run with one key.** `clusterRegion` names where, and
+  `runClustering: true` takes the region in view. The key clears when the run
+  ends, and a screenshot or export waits for it.
 - **The programmable layer is outside the app.** A method JBrowse lacks (another
   distance or linkage, a PCA order) is computed in R, Python or by an agent over
   `jb.getFeatures`, and written to the same two members. An outside order stands

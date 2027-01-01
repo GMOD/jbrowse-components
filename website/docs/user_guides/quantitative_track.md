@@ -175,7 +175,9 @@ score here**. The rows reorder by their score at that base, highest at the top.
   sources that lead; the rest keep the adapter's order, and the reset returns to
   that order.
 - **In a session:** [`sortRowsBy`](/docs/models/linearwiggledisplay) stores the
-  sort, and `runClustering` a clustering run.
+  sort, and
+  [`clusterRegion`](/docs/user_guides/clustering#running-a-clustering-from-a-session)
+  a clustering run.
 
 ## Viewing whole-genome coverage for CNV profiling
 

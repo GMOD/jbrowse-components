@@ -2,7 +2,7 @@
   "name": "@jbrowse/plugin-marks",
   "version": "5.0.0-rc.5",
   "type": "module",
-  "description": "JBrowse 2 config-authored mark display: bars, points and spans drawn from a declared encoding over any feature track",
+  "description": "JBrowse 2 config-authored mark display: marks such as bars, points and rects drawn from a declared encoding over any feature track",
   "keywords": [
     "jbrowse",
     "jbrowse2"
