@@ -185,6 +185,14 @@ test('stripImages drops figure lines and closes the gap they leave', () => {
   ).toBe('one\n\ntwo')
 })
 
+test('stripImages drops the italic caption under a figure, and no other text', () => {
+  expect(
+    stripImages(
+      'one\n\n![a](/img/a.png)\n\n_a caption with\n[a_link](/x_y)_\n\n_kept_\n\n![b](/img/b.png)\n\n_two_ stays\n',
+    ),
+  ).toBe('one\n\n_kept_\n\n_two_ stays')
+})
+
 test('stripImages drops a gallery table whole and keeps a table of text', () => {
   const text = '| a | b |\n| --- | --- |\n| 1 | 2 |'
   expect(

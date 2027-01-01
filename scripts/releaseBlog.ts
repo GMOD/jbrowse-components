@@ -167,12 +167,16 @@ export function absolutizeImages(md: string) {
 // would arrive as a line of literal markdown, and a figure-heavy post would
 // arrive as dozens of them — the mail links out to the full post anyway. A table
 // with a figure in it is a gallery, so its captions go with it.
+// An italic paragraph right after a figure is its caption and goes too.
 export function stripImages(md: string) {
   return md
     .replaceAll(/(?:^\|.*(?:\n|$))+/gm, table =>
       table.includes('![') ? '' : table,
     )
-    .replaceAll(/^!\[[^\]]*\]\([^)]*\)[^\S\n]*\n?/gm, '')
+    .replaceAll(
+      /^!\[[^\]]*\]\([^)]*\)[^\S\n]*(?:\n\n_(?:(?!\n\n)[\s\S])*_(?=\n\n|\s*$))?\n?/gm,
+      '',
+    )
     .replaceAll(/\n{3,}/g, '\n\n')
     .trim()
 }
