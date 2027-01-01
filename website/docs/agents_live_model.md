@@ -92,8 +92,8 @@ Reading:
   default. It runs `renameRegionsIfNeeded`, so a file that spells "ctgA" as
   "contigA" still returns features. It takes one object: a key it does not take
   throws, as do `loc` and `regions` together, a bare trackId, and arguments
-  after the object. Over the visible region with several views open, it throws
-  naming each: pass `viewId`. See
+  after the object. Over the visible region, when more than one open view could
+  answer, it throws naming them: pass `viewId`. See
   [Reading data directly](#reading-data-directly-fast-path).
 - `jb.waitReady(timeoutMs?)` resolves when views and tracks finish loading and
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
@@ -210,6 +210,7 @@ view.hideTrack('mytrack')
 // view.tracks is every shown track; activeDisplay is the one being drawn
 const display = view.getTrack('mytrack').activeDisplay
 // open the feature-details panel on a feature you read, as a click would
+// (feature, alignments and variant displays)
 display.selectFeature(feature)
 // the same track drawn by another of its display types, shown or not; a type
 // this view cannot draw is refused, naming `compatibleDisplays`, the ones it can
@@ -245,7 +246,7 @@ load) clears the history, and `history.canUndo` says whether there is a step.
 - The `drawer` in `jb.sessionSummary()` is the widget panel, and it reports the
   width that panel takes off every view; `jb.session.hideAllWidgets()` closes
   it. `jb.session.trackCatalog` covers connection and hub tracks as well as the
-  session's own, where `jb.session.tracks` holds only the session's.
+  session's own, where `jb.session.tracks` holds the session's and the config's.
 - The catalog is plain JSON: `jb.session.tracks` and
   `jb.rootModel.jbrowse.tracks` hold plain objects, so read `t.adapter` or
   `JSON.stringify(t)` directly; `jb.mst.getSnapshot(t)` throws that it is no MST
@@ -267,8 +268,10 @@ alignments display adds `unit` (`read` or `chain`), and a mark display adds
 
 The draft patches the plot: a setting left out stays, and `null` resets one.
 
-- An object binding a field (`encoding.color`, `rows.color`, `pileup.bases`,
-  `facet`, `sort`, a mark's encodings) is replaced whole.
+- An object binding a field (`encoding.color`, `rows.color`,
+  `pileup.bases.encoding.color`, `sort`, a mark's encodings) is replaced whole.
+- `facet` takes the members written, and a new `field` clears its `sort` and
+  `hidden`.
 - `rows` takes the members written, as below. So does any other object
   (`encoding`, `encoding.y`, a band), and a `null` member resets that member.
 - A string is the one-value form, the facet's field or the color's field, and an
@@ -298,35 +301,39 @@ written member by member, `null` resetting one:
 - `annotations`: attributes drawn as color columns beside the labels, each a
   field or `{ field, scale }`
 - `subtitle`: the attribute written after each label in smaller text
-- `axis`: `{ tree, labels, width, grid }` (no `grid` on MAF), what the sidebar
-  draws
+- `axis`: `{ tree, branchLength, labels, width, grid }` (no `grid` on MAF), what
+  the sidebar draws
 - `tree`: newick, or `{ newick, provenance }`
 - `kept`: the row names shown; `[]` shows every row, a list naming none shows
   none
 - `filter`: predicates over row attributes, ANDed,
   `[{ field: 'population', oneOf: ['EUR', 'AFR'] }]`; the attribute is a
-  samplesTsv column on the variant display and MAF, a subtrack's field such as
-  `group` on wiggle, and `group` on the mark family; a row's name goes in `kept`
+  samplesTsv column, a subtrack's field such as `group` on wiggle, or `group` on
+  the mark family; a row's name goes in `kept`
 - `hidden`: the row names hidden, whatever `kept` and `filter` say; on MAF a
   species that `hidden`, `filter` or `kept` drops leaves the coverage and
   conservation numbers too
 - `groups` (mark family): `[{ match, group }]`, deriving the `group` attribute
+- `sites` (variant): `[{ field, locus }]`, each sample's genotype at a record as
+  a row attribute
 
 A sample's name in `sort`, `labels`, `colors`, `tree`, `kept` or `hidden` stands
 for its haplotype rows, a sample's label showing on them as `'Mother HP1'`.
 `sort`, `labels`, `colors`, `tree`, `kept` and `hidden` are keyed: a write
-changing `field` clears those it does not state, and the rest stay, but a switch
-between `'sample'` and `'haplotype'` clears nothing. A multi-way display's rows
-are its lanes, named by assembly. `jb.describeSlots(conf, 'rows')` lists the
-members a display takes.
+changing `field` clears those it does not state, and the rest stay. A switch
+between `'sample'` and `'haplotype'` clears nothing, nor does one on wiggle. A
+multi-way display's rows are its lanes, named by assembly.
+`jb.describeSlots(conf, 'rows')` lists the members a display takes.
 
-Clustering runs once with no dialog when a track entry sets
-`runClustering: true`, over the region in view or the one `clusterRegion` names,
-and writes `rows.tree` and `rows.sort`. On an open track, call
-`activeDisplay.setClusterRegion(loc)` and then
-`activeDisplay.setRunClustering(true)`. `clusterRegion` alone runs nothing. To
-order rows by a method JBrowse lacks, read the data with `jb.getFeatures`,
-compute the order or tree, and write it to `rows.sort` or `rows.tree`.
+Clustering runs once, with no dialog, and writes `rows.tree` and `rows.sort`:
+
+- On a track entry, set `runClustering: true`. It compares the rows over the
+  region in view, or over the one `clusterRegion` names, which alone runs
+  nothing.
+- On an open track, call `activeDisplay.setClusterRegion(loc)`, then
+  `activeDisplay.setRunClustering(true)`.
+- For a method JBrowse lacks, read the data with `jb.getFeatures`, compute the
+  order or tree, and write it to `rows.sort` or `rows.tree`.
 
 "Advanced → Edit plot..." in the track menu shows a display's plot as text.
 
@@ -584,7 +591,7 @@ return jb.waitReady(60000)
 ```
 
 - `addSessionTrackConf` is the destination for a track you stood up on the
-  user's behalf; `jb.session.tracks` is the site's catalog.
+  user's behalf; `jb.rootModel.jbrowse.tracks` is the site's catalog.
 - **Recomputed the values? Delete, then re-add.** `addSessionTrackConf` refuses
   a known trackId whose content differs (the same content is idempotent); where
   the site's catalog holds that trackId, pick another. The adapter cache is
