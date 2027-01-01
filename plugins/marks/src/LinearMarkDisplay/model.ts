@@ -83,7 +83,8 @@ import {
 } from './markConfigViews.ts'
 import { rowValuesAt, storedRegionData } from './markList.ts'
 import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
-import { markPlotProblems, markPlotSettingsOf } from './markPlot.ts'
+import { markPlotSettingsOf } from './markPlot.ts'
+import { markPlotProblems } from './markPlotProblems.ts'
 import { markProblems } from './markProblems.ts'
 import {
   binsByEnd,

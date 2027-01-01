@@ -47,7 +47,7 @@ export {
   visibleLayersDomain,
 } from './LinearMarkDisplay/markAutoscale.ts'
 export { markSizeOf } from './LinearMarkDisplay/markConfigViews.ts'
-export { markPlotProblems } from './LinearMarkDisplay/markPlot.ts'
+export { markPlotProblems } from './LinearMarkDisplay/markPlotProblems.ts'
 export { stepChannels } from './LinearMarkDisplay/stepChannels.ts'
 export type {
   LinearMarkDisplayConfigModel,
