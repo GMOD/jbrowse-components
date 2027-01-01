@@ -119,6 +119,11 @@ Files
                                                ALEN lists each allele's length,
                                                the reference's first
 
+  rice-agis1-minigraph.sv.vcf.gz (+ .tbi)      the same callset with each <X:n>
+                                               allele named <DEL> or <INS> by
+                                               its length, and SVLEN
+                                               (minigraph_sv_alleles.awk)
+
   rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz
       (+ .idx) 1,764,099 and 878 bytes. Each assembly's path in
       rice-agis1-minigraph.parted.Nipponbare.walks.gz

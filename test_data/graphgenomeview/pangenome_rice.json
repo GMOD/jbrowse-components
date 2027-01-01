@@ -128,7 +128,7 @@
       "assemblyNames": ["GCF_034140825.1"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz"
+        "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.sv.vcf.gz"
       },
       "displays": [
         {
@@ -136,17 +136,6 @@
           "displayId": "rice_pangenome_vcf-LinearVariantDisplay",
           "rows": {
             "field": "haplotype"
-          },
-          "encoding": {
-            "color": {
-              "field": "jexl:feature.ALT[1] ? '' : feature.INFO.ALEN[1] < feature.INFO.ALEN[0] ? '#ff7f00' : '#800080'",
-              "scale": {
-                "type": "identity",
-                "domain": ["#ff7f00", "#800080"],
-                "names": ["Deletion", "Insertion"]
-              },
-              "legend": { "title": "Against AGIS-1.0" }
-            }
           },
           "records": {
             "labels": {

@@ -84,7 +84,7 @@ files by URL.
 | What it is                                                             | File                                                                                                                                                                      |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ce11 (WBcel235), as 2bit                                               | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                                                                    |
-| Each strain's allele at every variant                                  | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                                             |
+| Each strain's allele at every variant                                  | [celegans-ce11-minigraph.sv.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.sv.vcf.gz)                                                       |
 | Each strain's route through the graph                                  | [celegans-ce11-minigraph.parted.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz)                                 |
 | Each strain's route without its changes under 1,000 bp, for wide views | [celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz) |
 | ce11 and three strains, each aligned to the others                     | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                                                                            |
@@ -202,7 +202,13 @@ paste ce11.call.bed CB4856.call.bed KR314.call.bed \
   | sed 's/^ce11#1#//' | cat header.txt - > merged.bed
 ```
 
-Convert the merged calls to VCF:
+Convert the merged calls to VCF. `merge2vcf` names every allele but the
+reference's `<X:1>`, `<X:2>` and so on, so a short script of ours compares the
+lengths and renames them `<DEL>` and `<INS>`, the VCF standard's names:
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/minigraph_sv_alleles.awk
+```
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -210,10 +216,12 @@ Convert the merged calls to VCF:
 # -r0: the first column is the reference
 # -a: the most alternate alleles a record lists, here one per assembly; a
 #   smaller cap merges the rarer alleles into the last one
+# minigraph_sv_alleles.awk: <X:1> becomes <DEL> or <INS>, by its length
 # annotate --set-id: the bubble's end segments as the record ID
 # view -i: keep the records where the reference's own call is allele 0
 # view -s ^ce11: drop the reference's own column
 k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
+  | awk -f minigraph_sv_alleles.awk \
   | bcftools annotate --set-id '%INFO/VS%INFO/VE' -Ou \
   | bcftools view -i 'GT[0]="ref"' -Ou \
   | bcftools view -s ^ce11 -Ou \
@@ -280,10 +288,9 @@ We load the genome and its RefSeq genes as the
 }
 ```
 
-In the callset, `ALEN` lists the length of each allele, N2's first. The label
-below prints them, and `encoding.color` compares them: a variant is orange, a
-deletion, where no allele is longer than N2's, and purple, an insertion, where
-none is shorter:
+In the callset, an allele shorter than N2's is a `<DEL>` and a longer one an
+`<INS>`, and JBrowse colors each variant by that type. `ALEN` lists the length
+of each allele, N2's first, and the label below prints them:
 
 ```json addtrack loc=chrI:2,334,601-2,358,800
 {
@@ -293,23 +300,12 @@ none is shorter:
   "assemblyNames": ["ce11"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz"
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.sv.vcf.gz"
   },
   "displays": [
     {
       "type": "LinearVariantDisplay",
       "rows": { "field": "sample" },
-      "encoding": {
-        "color": {
-          "field": "jexl:max(feature.INFO.ALEN) <= feature.INFO.ALEN[0] ? '#ff7f00' : min(feature.INFO.ALEN) >= feature.INFO.ALEN[0] ? '#800080' : ''",
-          "scale": {
-            "type": "identity",
-            "domain": ["#ff7f00", "#800080"],
-            "names": ["Deletion", "Insertion"]
-          },
-          "legend": { "title": "Against N2" }
-        }
-      },
       "records": {
         "labels": {
           "name": { "show": false },
@@ -365,12 +361,12 @@ the antidote (Seidel et al. 2011).
 3. Type `chrI:2,334,601-2,358,800` in the location box.
 4. Turn on **NCBI RefSeq genes (ce11)**, **C. elegans pangenome callset** and
    **C. elegans pangenome, read from the walk file**.
-5. Right-click the long orange bar under the two genes and pick **Sort rows by
+5. Right-click the long red bar under the two genes and pick **Sort rows by
    genotype here**.
 6. In the graph track's menu, open **Graph settings...** and set **Bubble
    spread** to **Compress lengths**, so that long and short segments both fit.
 
-<Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Orange rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Teal rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
 
 - Sixteen of the 39 strains lack the two genes. The minimap2 alignments and the
   lifted genes [below](#lane-genes) agree for every strain.

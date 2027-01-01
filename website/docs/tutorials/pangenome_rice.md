@@ -117,7 +117,7 @@ your own scan or panel, each grain-width step gives the file format it reads.
 | Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.parted.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz)                                 |
 | Each assembly's walk without its changes under 1,000 bp, for wide views                       | [rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz) |
 | Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                                                         |
-| The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                                                         |
+| The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.sv.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.sv.vcf.gz)                                                                   |
 | The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                                                       |
 | Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz)                                   |
 | The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz)                                                                                     |
@@ -146,17 +146,14 @@ start from it:
 - Add the callset below to the session JBrowse opens.
 
 The callset has a record for each bubble where AGIS-1.0's own call is the
-reference allele, and one haploid genotype per assembly. Its alleles are
-symbolic (`<X:1>`, `<X:2>`), and `ALEN` lists their lengths, the reference's
-first. The display config:
+reference allele, and one haploid genotype per assembly. An allele shorter than
+the reference's is a `<DEL>` and a longer one an `<INS>`, and `ALEN` lists their
+lengths, the reference's first. JBrowse colors each record by that type. The
+display config:
 
 - `rows.field: "haplotype"` draws one row per assembly. A site's commonest
   alternate allele is blue and any other red, or each allele has its own color
   when one multiallelic site is the only one in view
-- `encoding.color` compares `ALEN`'s two lengths at a site with one alternate
-  allele, and paints a shorter allele orange, a deletion, and a longer one
-  purple, an insertion. A site with several alternate alleles returns no color
-  and keeps its blue and red
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` labels each record with its allele lengths. The
@@ -170,23 +167,12 @@ first. The display config:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz"
+    "uri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.sv.vcf.gz"
   },
   "displays": [
     {
       "type": "LinearVariantDisplay",
       "rows": { "field": "haplotype" },
-      "encoding": {
-        "color": {
-          "field": "jexl:feature.ALT[1] ? '' : feature.INFO.ALEN[1] < feature.INFO.ALEN[0] ? '#ff7f00' : '#800080'",
-          "scale": {
-            "type": "identity",
-            "domain": ["#ff7f00", "#800080"],
-            "names": ["Deletion", "Insertion"]
-          },
-          "legend": { "title": "Against AGIS-1.0" }
-        }
-      },
       "records": {
         "labels": {
           "name": { "show": false },
@@ -224,7 +210,7 @@ _SD1_ by its gene ID, LOC4325003:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Orange rows at the top have the sd1-d deletion. The taller orange column at the left is another deletion, of 237 bp. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Blue rows at the top have the sd1-d deletion. The taller blue column at the left is another deletion, of 237 bp. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -840,8 +826,14 @@ paste Nipponbare.call.bed IR64.call.bed Kasalath.call.bed \
   | sed 's/^Nipponbare#1#//' | cat header.txt - > merged.bed
 ```
 
-`mgutils-es6.js merge2vcf` turns that into the VCF, with the reference's column
-as allele 0:
+`mgutils-es6.js merge2vcf` turns that into a VCF, with the reference's column as
+allele 0. It names every other allele `<X:1>`, `<X:2>` and so on, so a short
+script of ours compares the lengths and renames them `<DEL>` and `<INS>`, the
+VCF standard's names:
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/minigraph_sv_alleles.awk
+```
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -849,10 +841,12 @@ as allele 0:
 # -r0: the first column is the reference
 # -a: the most alternate alleles a record lists, here one per assembly; a
 #   smaller cap merges the rarer alleles into the last one
+# minigraph_sv_alleles.awk: <X:1> becomes <DEL> or <INS>, by its length
 # annotate --set-id: the bubble's end segments as the record ID
 # view -i: keep the records where the reference's own call is allele 0
 # view -s ^Nipponbare: drop the reference's own column
 k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
+  | awk -f minigraph_sv_alleles.awk \
   | bcftools annotate --set-id '%INFO/VS%INFO/VE' -Ou \
   | bcftools view -i 'GT[0]="ref"' -Ou \
   | bcftools view -s ^Nipponbare -Ou \

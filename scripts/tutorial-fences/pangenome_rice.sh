@@ -67,12 +67,13 @@ check_callset() {
   run_fence '} > header.txt'
   printf '%s\n' Nipponbare IR64 Kasalath >samples.txt
   run_fence 'k8 mgutils.js merge'
+  run_fence 'curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/minigraph_sv_alleles.awk'
   run_fence 'merge2vcf -r0' 2>stderr
   cat stderr
   [ "$(grep -ciE 'error|warn|undefined' stderr)" = 0 ]
   [ "$(bcftools query -l rice.vcf.gz | paste -sd,)" = IR64,Kasalath ]
   changes rice.vcf.gz chr5:5280000-5540000 IR64,Kasalath 200 >mine
-  changes "${RICE}_pangenome/rice-agis1-minigraph.vcf.gz" chr5:5280000-5540000 IR64,Kasalath 200 >published
+  changes "${RICE}_pangenome/rice-agis1-minigraph.sv.vcf.gz" chr5:5280000-5540000 IR64,Kasalath 200 >published
   same_changes mine published
   # neither has the 1,212 bp deletion upstream of qSW5
   grep -P '^53[78]\d{4}\t121\d\t121\d$' mine

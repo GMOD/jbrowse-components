@@ -58,12 +58,13 @@ check_callset() {
   run_fence '} > header.txt'
   run_fence '> samples.txt'
   run_fence 'k8 mgutils.js merge'
+  run_fence 'curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/minigraph_sv_alleles.awk'
   run_fence 'merge2vcf -r0' 2>stderr
   cat stderr
   [ "$(grep -ciE 'error|warn|undefined' stderr)" = 0 ]
   [ "$(bcftools query -l worm.vcf.gz | paste -sd,)" = CB4856,KR314 ]
   changes worm.vcf.gz chrI:2050000-2650000 CB4856,KR314 1000 >mine
-  changes "$CELEGANS/celegans-ce11-minigraph.vcf.gz" chrI:2050000-2650000 CB4856,KR314 1000 >published
+  changes "$CELEGANS/celegans-ce11-minigraph.sv.vcf.gz" chrI:2050000-2650000 CB4856,KR314 1000 >published
   same_changes mine published
   # N2's 19 kb over peel-1 and zeel-1
   grep -P '^2338603\t-16...\t-16...$' mine

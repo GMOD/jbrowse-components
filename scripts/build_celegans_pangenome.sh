@@ -29,7 +29,7 @@
 # nothing about which strain carries which allele, and a segment's rank is
 # construction order. The callset stage recovers carriage per bubble by
 # mapping each assembly back with `minigraph --call` and merging the calls into
-# celegans-ce11-minigraph.vcf.gz, one haploid column per strain.
+# celegans-ce11-minigraph.sv.vcf.gz, one haploid column per strain.
 #
 # Sequence names: an assembly with assembled molecules (ce11, CB4856, DL226)
 # keeps those, renamed <name>#1#chr<chrName>, MT becoming chrM, UCSC's
@@ -51,6 +51,8 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 for tool in datasets unzip python3 awk sort gzip curl bgzip tabix minimap2 fasterq-dump pbcstat calcuts split_fa purge_dups get_seqs minigraph gfatools gfa-to-tabix seqtk k8 bcftools liftoff; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
@@ -65,6 +67,10 @@ elif [[ "$(jbrowse --version 2>/dev/null)" == *"version "[5-9].* ]]; then
 else
   jb() { npx -y @jbrowse/cli@next "$@"; }
 fi
+
+h=minigraph_sv_alleles.awk
+[ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
+  "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
 
 OUT="${1:-celegans_pangenome}"
 mkdir -p "$OUT"
@@ -432,7 +438,7 @@ if [ "$(for f in "${CALLS[@]}"; do wc -l <"$f"; done | sort -u | wc -l)" -ne 1 ]
   echo "error: the call files differ in line count, so their bubbles do not line up" >&2
   exit 1
 fi
-if [ ! -s "$GRAPH.vcf.gz" ]; then
+if [ ! -s "$GRAPH.sv.vcf.gz" ]; then
   {
     awk '{ printf "##contig=<ID=%s,length=%d>\n", $1, $2 }' ce11.chrom.sizes
     echo '##INFO=<ID=END,Number=1,Type=Integer,Description="End of the bubble">'
@@ -444,12 +450,13 @@ if [ ! -s "$GRAPH.vcf.gz" ]; then
   # assembly. The ID is the bubble's end segments, a record whose reference
   # call is not allele 0 is dropped, and so is the reference's own column.
   k8 calls/mgutils-es6.js merge2vcf -r0 -a "${#CALLS[@]}" calls/merged.bed |
+    awk -f "$SCRIPT_DIR/minigraph_sv_alleles.awk" |
     bcftools annotate --set-id '%INFO/VS%INFO/VE' -Ou |
     bcftools view -i 'GT[0]="ref"' -Ou |
     bcftools view -s "^$REF" -Ou |
-    bcftools sort -Oz -o "$GRAPH.vcf.gz.tmp"
-  mv "$GRAPH.vcf.gz.tmp" "$GRAPH.vcf.gz"
-  tabix -f -p vcf "$GRAPH.vcf.gz"
+    bcftools sort -Oz -o "$GRAPH.sv.vcf.gz.tmp"
+  mv "$GRAPH.sv.vcf.gz.tmp" "$GRAPH.sv.vcf.gz"
+  tabix -f -p vcf "$GRAPH.sv.vcf.gz"
   rm calls/merged.bed
 fi
 
