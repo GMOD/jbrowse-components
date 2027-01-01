@@ -252,7 +252,7 @@ Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene,
 bubble and graph tracks. The graph opens in its force-directed layout, with
 Micro-Tom as a straight line and each variant as a loop off it.
 
-<Figure caption="CSR (LOC101262990) on the graph. The colored line is Micro-Tom's path. The bracket marks the 1,464 bp at CSR's 3' end that the CSR-D assemblies skip, holding 22 bp in its place. A thicker line has more walks along it." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) on the graph. The colored line is Micro-Tom's path. The dotted arc passes over the 1,464 bp at CSR's 3' end that the CSR-D assemblies skip, holding 22 bp in its place. A thicker line has more walks along it." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 

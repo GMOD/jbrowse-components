@@ -196,7 +196,7 @@ export const pangenomeVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 2400,
-        say: "CFT073's path takes the arc under K12's elfA to ycbF",
+        say: "CFT073's path takes the arc past K12's elfA to ycbF",
       },
       {
         type: 'click',

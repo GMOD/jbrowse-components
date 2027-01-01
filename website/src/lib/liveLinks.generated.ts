@@ -2819,7 +2819,7 @@ export const figureFrames: Record<
   },
   "pangenome/pggb_bubble_tier": {
     "width": 1000,
-    "height": 735,
+    "height": 830,
     "timeout": 120000
   },
   "pangenome/pggb_locus_sample_rows": {
@@ -2839,13 +2839,13 @@ export const figureFrames: Record<
   },
   "pangenome/graph_context_none": {
     "width": 750,
-    "height": 572,
+    "height": 650,
     "timeout": 180000,
     "allowUnsettled": true
   },
   "pangenome/graph_context_hop1": {
     "width": 750,
-    "height": 572,
+    "height": 650,
     "timeout": 180000,
     "allowUnsettled": true
   },
@@ -3028,7 +3028,7 @@ export const figureFrames: Record<
   },
   "pangenome/tomato_csr_graph": {
     "width": 1400,
-    "height": 740,
+    "height": 752,
     "timeout": 300000
   },
   "multiway_synteny/tomato_csr_stack": {
@@ -3269,7 +3269,7 @@ export const figureCallouts: Record<string, object[]> = {
   "paper/sv_junction_scaffold": [{"type":"text","text":"hap1","fontSize":18,"anchor":{"selector":"[data-testid=\"refLabel-prefix\"]","view":[0,1],"alignX":"left","alignY":"bottom","dx":4,"dy":25}},{"type":"text","text":"chr13 breakend","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"]","view":[0,0],"alignY":"top","dy":40},"dx":130,"dy":-2,"maxWidth":90,"strokeWidth":3},{"type":"text","text":"chr3 breakend","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"] ~ [data-testid=\"highlight-band\"]","view":[0,0],"alignY":"top","dy":40},"dx":-50,"dy":-2,"maxWidth":90,"strokeWidth":3},{"type":"text","text":"junction","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"]","view":[0,1],"alignY":"center"},"dx":170,"dy":8,"maxWidth":90,"strokeWidth":3},{"type":"text","text":"SV calls","fontSize":18,"anchor":{"text":"draft benchmark somatic SVs","alignX":"left","alignY":"bottom","dx":-50,"dy":30}},{"type":"text","text":"aggregate\nread links","fontSize":18,"anchor":{"text":"HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3","alignX":"left","alignY":"bottom","dx":-50,"dy":56}},{"type":"text","text":"per-read\nlinks","fontSize":18,"anchor":{"text":"HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3","alignX":"left","alignY":"bottom","dx":-50,"dy":122}},{"type":"text","text":"split reads","fontSize":18,"anchor":{"text":"HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3","alignX":"left","alignY":"bottom","dx":-50,"dy":185}},{"type":"text","text":"unsplit reads","fontSize":18,"anchor":{"text":"HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3","alignX":"left","alignY":"bottom","dx":-50,"dy":278}}],
   "paper/sv_scaffold_overview": [{"type":"text","text":"hap2","fontSize":18,"anchor":{"selector":"[data-testid=\"refLabel-prefix\"]","view":[0,0],"alignX":"left","alignY":"bottom","dx":4,"dy":25}},{"type":"text","text":"GRCh38","fontSize":18,"anchor":{"selector":"[data-testid=\"refLabel-prefix\"]","view":[0,1],"alignX":"left","alignY":"bottom","dx":4,"dy":25}},{"type":"text","text":"hap1","fontSize":18,"anchor":{"selector":"[data-testid=\"refLabel-prefix\"]","view":[0,2],"alignX":"left","alignY":"bottom","dx":4,"dy":25}},{"type":"text","text":"chr13 breakend","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"]","view":[0,1],"alignY":"top"},"dx":-40,"dy":30,"strokeWidth":3},{"type":"text","text":"chr3 breakend","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"] ~ [data-testid=\"highlight-band\"]","view":[0,1],"alignY":"top"},"dx":-50,"dy":30,"strokeWidth":3},{"type":"text","text":"junction","fontSize":18,"color":"#1f77b4","background":"#dceaf6","leader":true,"anchor":{"selector":"[data-testid=\"highlight-band\"]","view":[0,2],"alignY":"center"},"dx":170,"dy":8,"maxWidth":90,"strokeWidth":3}],
   "pangenome/pggb_bubble_tier": [{"type":"text","text":"insH21: K12 only","leader":true,"fontSize":16,"anchor":{"trackId":"ecoli_pggb_walks","graphNode":"75955+"},"dx":75,"dy":95},{"type":"text","text":"three strains lack insZ","leader":true,"fontSize":14,"anchor":{"trackId":"ecoli_pggb_maf","loc":"chr:1,295,130","fracY":0.88},"dx":95,"dy":102}],
-  "pangenome/pggb_locus_sample_rows": [{"type":"text","text":"CFT073 skips this K12 span, and more off the left edge","fontSize":16,"maxWidth":260,"leader":true,"anchor":{"selector":"[data-testid=\"graph-row-label\"] + [data-testid=\"graph-row-label\"]","alignX":"right","dx":136},"dx":0,"dy":62}],
+  "pangenome/pggb_locus_sample_rows": [{"type":"text","text":"CFT073 skips this K12 span, and more off the left edge","fontSize":16,"maxWidth":260,"leader":true,"anchor":{"selector":"[data-testid=\"graph-row-label\"] + [data-testid=\"graph-row-label\"]","alignX":"right","dx":252},"dx":100,"dy":74}],
   "pangenome/rgfa_subgraph_launch": [{"type":"box","color":"#1565c0","strokeWidth":3,"pad":11,"anchor":{"view":0,"trackId":"ecoli_minigraph_rgfa_segments","feature":"s1278"}},{"type":"box","color":"#1565c0","strokeWidth":3,"pad":8,"anchor":{"view":1,"graphNode":"s1278"}},{"type":"circle","anchor":{"view":1,"graphNode":"s2272"},"radius":20,"strokeWidth":3},{"type":"text","text":"CFT073 only, not in K12","fontSize":15,"maxWidth":260,"leader":true,"anchor":{"view":1,"graphNode":"s2272"},"dx":90,"dy":40}],
   "pangenome/graph_context_none": [{"type":"box","anchor":{"graphNode":"s2093+"},"strokeWidth":3,"color":"#1a56db","fillOpacity":0.1,"pad":6},{"type":"box","anchor":{"graphNode":"s2095+"},"strokeWidth":3,"color":"#e8710a","fillOpacity":0.1,"pad":6},{"type":"text","text":"Hops: None","anchor":{"selector":"[data-testid=\"graph-genome-canvas\"]","alignX":"left","alignY":"top"},"dx":12,"dy":44,"fontSize":18,"color":"#37474f"}],
   "pangenome/graph_context_hop1": [{"type":"box","anchor":{"graphNode":"s2093+"},"strokeWidth":3,"color":"#1a56db","fillOpacity":0.1,"pad":6},{"type":"box","anchor":{"graphNode":"s2095+"},"strokeWidth":3,"color":"#e8710a","fillOpacity":0.1,"pad":6},{"type":"text","text":"Hops: 1 hop","anchor":{"selector":"[data-testid=\"graph-genome-canvas\"]","alignX":"left","alignY":"top"},"dx":12,"dy":44,"fontSize":18,"color":"#37474f"},{"type":"box","anchor":{"graphNode":"s2094+"},"fromAnchor":{"graphNode":"s2633+"},"strokeWidth":3,"color":"#e3242b","pad":6}],
@@ -3289,7 +3289,7 @@ export const figureCallouts: Record<string, object[]> = {
   "pangenome/rice_qsw5": [{"type":"text","text":"qSW5","fontSize":18,"leader":true,"anchor":{"trackId":"GCF_034140825.1-ncbiRefSeq","feature":"LOC4338011"},"dx":150,"dy":35},{"type":"text","text":"no deletion","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"Kasalath"},"dx":300,"dy":0},{"type":"text","text":"950 bp deletion","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"CX20"},"dx":300,"dy":0},{"type":"text","text":"1,212 bp deletion, AGIS-1.0's","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"Balilla"},"dx":300,"dy":0},{"type":"text","text":"950 bp deletion: this 766 bp path","fontSize":18,"leader":true,"anchor":{"trackId":"rice_minigraph_walks","graphNode":"ins:98372:766:98374","alignY":"bottom","dx":-14},"dx":20,"dy":100}],
   "pangenome/rice_pup1": [{"type":"text","text":"PSTOL1, in Kasalath's own sequence","fontSize":18,"leader":true,"anchor":{"trackId":"rice_lanes","lane":"Kasalath","loc":"chr12:15,862,900"},"dx":220,"dy":-40},{"type":"text","text":"PI653432's PSTOL1","fontSize":18,"leader":true,"anchor":{"trackId":"rice_lanes","lane":"PI653432","loc":"chr12:15,843,000"},"dx":220,"dy":-30}],
   "pangenome/worm_peel1": [{"type":"text","text":"strains without it","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrI:2,348,000","row":"CB4856"},"dx":300,"dy":0},{"type":"text","text":"strains with N2's element","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrI:2,348,000","row":"AB1"},"dx":300,"dy":0},{"type":"text","text":"N2's 19 kb element","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"3558~221943+","dx":236},"dx":0,"dy":50},{"type":"text","text":"the short paths in its place","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"ins:3557:1530:3559+","dx":-80},"dx":-290,"dy":-75}],
-  "pangenome/tomato_csr_graph": [{"type":"text","text":"Micro-Tom's sequence at CSR's 3' end","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"863865+"},"dx":0,"dy":-60},{"type":"text","text":"CSR-D: 22 bp in place of 1,464 bp","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"954918+"},"dx":0,"dy":90}],
+  "pangenome/tomato_csr_graph": [{"type":"text","text":"Micro-Tom's sequence at CSR's 3' end","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"863865+"},"dx":0,"dy":72},{"type":"text","text":"CSR-D: 22 bp in place of 1,464 bp","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"954918+"},"dx":250,"dy":-14}],
   "multiway_synteny/tomato_csr_stack": [{"type":"text","text":"CSR-D, a 1.4 kb deletion","fontSize":18,"leader":true,"anchor":{"view":[0,1],"trackId":"tomato_liftoff_TS-623","loc":"chr11:59,001,300-59,002,760","fracY":1},"dx":160,"dy":60}],
   "multiway_synteny/tomato_sb1_stack": [{"type":"text","text":"1 copy","fontSize":16,"leader":true,"anchor":{"view":[0,1],"trackId":"tomato_liftoff_TS-60","feature":"STM3"},"dx":55,"dy":14},{"type":"text","text":"2 copies","fontSize":16,"leader":true,"anchor":{"view":[0,2],"trackId":"tomato_liftoff_M82","feature":"STM3","loc":"chr1:80,049,700"},"dx":55,"dy":0},{"type":"text","text":"3 copies","fontSize":16,"leader":true,"anchor":{"view":[0,3],"trackId":"tomato_liftoff_Heinz1706","feature":"STM3","loc":"chr1:80,788,400"},"dx":55,"dy":0}],
   "pangenome/graph_kiv2_walks": [{"type":"box","pad":2,"anchor":{"selector":"[data-testid=\"graph-haplotype-switch\"]"}},{"type":"text","text":"HG00133 alone: 105 kb","fontSize":16,"leader":true,"anchor":{"graphNode":"ins:165804416:105375+"},"dx":110,"dy":0},{"type":"text","text":"HG00097 alone: 22 kb","fontSize":16,"leader":true,"anchor":{"graphNode":"ins:165802075:22201+"},"dx":-200,"dy":80}],
@@ -3767,7 +3767,7 @@ export const videoSteps: Record<string, string[]> = {
     "At IS5 the graph re-cuts: strains without the element take the arc past it"
   ],
   "pangenome/pggb_out_to_strain": [
-    "CFT073's path takes the arc under K12's elfA to ycbF",
+    "CFT073's path takes the arc past K12's elfA to ycbF",
     "Draw the arc's node and open it on CFT073",
     "Close the K12 view",
     "Turn on the strains as rows",

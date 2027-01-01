@@ -477,7 +477,7 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
     // half the composed width each
     viewportWidth: 750,
     // the key sets this; re-measure at the reshoot
-    viewportHeight: 572,
+    viewportHeight: 650,
     annotations: [
       ...(
         [
@@ -599,7 +599,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 735,
+    viewportHeight: 830,
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
     // tier's 1,199 bp insH21 segment (probe-graph-nodes.ts). Block
@@ -612,7 +612,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         leader: true,
         fontSize: 16,
         anchor: { trackId: PGGB_GRAPH_TRACK, graphNode: '75955+' },
-        // left of the key
+        // above the key
         dx: 75,
         dy: 95,
       },
@@ -666,10 +666,11 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           selector:
             '[data-testid="graph-row-label"] + [data-testid="graph-row-label"]',
           alignX: 'right',
-          dx: 136,
+          // past IAI39's first label, short of its second change
+          dx: 252,
         },
-        dx: 0,
-        dy: 62,
+        dx: 100,
+        dy: 74,
       },
     ],
   },
@@ -799,7 +800,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
       {
         // the gene lane over a force drawing at the display's 300 px default;
         // re-measure at the reshoot
-        viewportHeight: 820,
+        viewportHeight: 962,
         closeMenusAfter: true,
         actions: [
           {
@@ -997,7 +998,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         // Reloaded at its own height, since the synteny click launched nothing
         // at the first frame's height (below ~430)
         url: LAUNCH_OUT_URL,
-        viewportHeight: 1180,
+        viewportHeight: 1214,
         actions: [
           {
             type: 'click',

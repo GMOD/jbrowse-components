@@ -434,14 +434,13 @@ gfa-to-tabix events ecoli_cactus.K12.walks.gz
    name.
 3. Turn on **Minigraph-Cactus graph (by locus)**.
 
-<Figure caption="K12, CFT073 and Sakai as rows, above the graph of all five strains, with the genes in the same colors. An arc skips part of K12, and a dark loop is sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
+<Figure caption="K12, CFT073 and Sakai as rows, above the graph of all five strains, with the genes in the same colors. A dotted arc skips part of K12, and a dark loop is sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
 
 - **Arcs**: CFT073 skips the _cyn_ genes on the 3.7 kb arc and the _mhp_ genes
   on the 9.1 kb arc. The routes of all five strains pass through the _lac_
   genes.
 - **Dark loops**: Sakai's two extra genes are the 1.8 kb loop between _lacI_ and
-  _mhpR_. The loop between _codA_ and _cynR_ is 1.5 kb of IAI39's, and the one
-  that leaves the frame at the right is 8.1 kb of Sakai's.
+  _mhpR_. The loop between _codA_ and _cynR_ is 1.5 kb of IAI39's.
 
 ## Map a new strain's reads through the graph {#map-a-new-isolate-through-the-graph}
 

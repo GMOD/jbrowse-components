@@ -562,8 +562,8 @@ The figure's graph is cut to the window. Yours runs past both ends of it.
 
 To open sequence that K12 lacks on a strain that has it:
 
-1. Type `chr:995,000-1,008,000`, where CFT073's route passes under K12's _elfA_
-   to _ycbF_.
+1. Type `chr:995,000-1,008,000`, where CFT073's route skips K12's _elfA_ to
+   _ycbF_.
 2. Pick **Show → Show small sites** in the graph track's menu.
 3. Right-click CFT073's 93 bp segment on the arc and pick **Open in CFT073**.
 4. In the view that opens, turn on **pggb graph: strains as rows (wfmash)**.

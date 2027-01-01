@@ -90,19 +90,19 @@ const csrGraphSpec: ScreenshotSpec = {
   readySelector: GRAPH_DRAWN,
   readyTimeout: 300000,
   viewportWidth: 1400,
-  viewportHeight: GRAPH_HEIGHT + 440,
+  viewportHeight: GRAPH_HEIGHT + 452,
   annotations: [
     csrGraphCallout(
       CSR_ARC_NODE,
       "Micro-Tom's sequence at CSR's 3' end",
       0,
-      -60,
+      72,
     ),
     // Micro-Tom's allele spans 1,464 bp of the bubble (60,716,919-60,718,383)
     // and CSR-D holds 22 bp in its place: 1.4 kb lost, as the page and the
-    // stack below say. The graph labels the skip 1.5 kb, the 1,464 rounded;
-    // the bubble's 1,526 bp is its longest allele, not Micro-Tom's.
-    csrGraphCallout(CSR_D_NODE, 'CSR-D: 22 bp in place of 1,464 bp', 0, 90),
+    // stack below say. The bubble's 1,526 bp is its longest allele, not
+    // Micro-Tom's. The 22 bp sit at the top of the dotted arc.
+    csrGraphCallout(CSR_D_NODE, 'CSR-D: 22 bp in place of 1,464 bp', 250, -14),
   ],
 }
 

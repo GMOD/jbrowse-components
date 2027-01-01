@@ -22,13 +22,13 @@ a gain or loss that isn't there. Check a gene like that against
 
 How to read the graph in the lower half:
 
-| Mark                             | What it is                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Rainbow bar                      | the reference genome, or **backbone**, colored by position, so red is the left of the window |
-| Charcoal bar                     | sequence in another genome that the reference lacks, with its length written on it           |
-| Line                             | a **link**: some genome reads straight from one end to the other                             |
-| Line with no bar, such as 5.1 kb | a genome that skips that much of the reference                                               |
-| Split that joins up again        | a **bubble**, one place where the genomes differ                                             |
+| Mark                      | What it is                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| Rainbow bar               | the reference genome, or **backbone**, colored by position, so red is the left of the window |
+| Charcoal bar              | sequence in another genome that the reference lacks, with its length written on it           |
+| Line                      | a **link**: some genome reads straight from one end to the other                             |
+| Dotted line with no bar   | a genome that skips that much of the reference, such as 5.1 kb                               |
+| Split that joins up again | a **bubble**, one place where the genomes differ                                             |
 
 - Each bar is a **node**, which the graph file calls a segment.
 - The rainbow strip along the top is the same reference nodes at their place on
