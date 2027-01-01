@@ -663,6 +663,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.chrom.sizes
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz
+- https://jbrowse.org/pangenome/rice-agis1/sv-callset/rice-agis1-mc.sv.v6.vcf.gz
 
 ## Tomato pangenome: count the gene copies behind big fruit
 
