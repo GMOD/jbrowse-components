@@ -64,6 +64,7 @@ import { pangenesSpecs } from './specs/pangenes.ts'
 import { pangenomeSpecs } from './specs/pangenome.ts'
 import { pangenomeCactusSpecs } from './specs/pangenome_cactus.ts'
 import { pangenomeCattlePolledSpecs } from './specs/pangenome_cattle_polled.ts'
+import { pangenomePrepareGraphC4Specs } from './specs/pangenome_prepare_graph_c4.ts'
 import { pangenomeTomatoSpecs } from './specs/pangenome_tomato.ts'
 import { paperCohortSpecs } from './specs/paper-cohort.ts'
 import { paperDrosophilaSpecs } from './specs/paper-drosophila.ts'
@@ -191,6 +192,7 @@ export const specs: ScreenshotSpec[] = [
   ...paperSvSpecs,
   ...ecoliGraphSpecs,
   ...hprcGraphSpecs,
+  ...pangenomePrepareGraphC4Specs,
   ...hprcHaplotypeSpecs,
   ...geneRowSpecs,
   ...mouseCattleGraphSpecs,

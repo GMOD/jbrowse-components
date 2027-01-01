@@ -12,36 +12,36 @@ sequence() {
 }
 
 # `walks <reference sample>` writes graph.rgfa and, with a W line for each
-# haplotype, graph.gfa.gz. With a second argument, HG01109's contig has a gap
+# haplotype, graph.gfa.gz. With a second argument, HG00235's contig has a gap
 # where its walk breaks, and whole.gfa.gz has that contig whole, as an unclipped
 # graph does
 walks() {
   local stops=()
   sequence K12 "$1#0#chr1" reference.fa
-  sequence Sakai 'HG01109#1#c1' HG01109.fa
-  sequence IAI39 'HG00099#1#c1' HG00099.fa
+  sequence Sakai 'HG00235#2#c1' HG00235.fa
+  sequence IAI39 'HG03050#2#c1' HG03050.fa
   if [ -n "${2:-}" ]; then
-    gapped HG01109.fa 300001 >scaffold.fa
-    mv scaffold.fa HG01109.fa
-    printf 'HG01109#1#c1\t300000\t300100\n' >gap.bed
+    gapped HG00235.fa 300001 >scaffold.fa
+    mv scaffold.fa HG00235.fa
+    printf 'HG00235#2#c1\t300000\t300100\n' >gap.bed
     stops=(--gaps gap.bed)
-    tail -n +2 HG01109.fa | tr -d '\n' | awk -v OFS='\t' '{
+    tail -n +2 HG00235.fa | tr -d '\n' | awk -v OFS='\t' '{
       print "S", 1, $0
-      print "W", "HG01109", 1, "c1", 0, length($0), ">1" }' | gzip >whole.gfa.gz
+      print "W", "HG00235", 2, "c1", 0, length($0), ">1" }' | gzip >whole.gfa.gz
   fi
-  minigraph -cxggs reference.fa HG01109.fa HG00099.fa >graph.rgfa
-  for sample in HG01109 HG00099; do
+  minigraph -cxggs reference.fa HG00235.fa HG03050.fa >graph.rgfa
+  for sample in HG00235 HG03050; do
     minigraph -cxasm --vc graph.rgfa "$sample.fa" >"$sample.gaf"
   done
-  gfa-to-tabix from-gaf graph.rgfa HG01109.gaf HG00099.gaf "${stops[@]}" -o graph.gfa.gz
+  gfa-to-tabix from-gaf graph.rgfa HG00235.gaf HG03050.gaf "${stops[@]}" -o graph.gfa.gz
 }
 
 # A walk file holds both haplotypes, against the reference the page names
 expect_walks() {
   zcat "$1.walks.gz" >walks
   [ -s "$1.walks.gz.idx" ]
-  grep -q HG01109 walks
-  grep -q HG00099 walks
+  grep -q HG00235 walks
+  grep -q HG03050 walks
 }
 
 check_downloads() {
@@ -60,15 +60,15 @@ check_walks_grch38() {
   mv graph.gfa.gz hprc-v2.1-mc-grch38.gfa.gz
   run_fence '--walks --refs GRCh38'
   expect_walks hprc-v2.1-mc-grch38.GRCh38
-  # and HG01109's gap is marked
-  grep -P '\tHG01109#1#c1\t.*\tnBp:i:100' walks
+  # and HG00235's gap is marked
+  grep -P '\tHG00235#2#c1\t.*\tnBp:i:100' walks
 }
 
 check_events() {
   walks GRCh38
   gfa-to-tabix graph.gfa.gz --walks --refs GRCh38 -o my_graph
   run_fence 'gfa-to-tabix events my_graph'
-  routes my_graph.GRCh38.walks.gz.events.gz HG00099,HG01109
+  routes my_graph.GRCh38.walks.gz.events.gz HG00235,HG03050
 }
 
 check_walks_chm13() {
@@ -77,27 +77,27 @@ check_walks_chm13() {
   mv graph.gfa.gz hprc-v2.1-mc-chm13.gfa.gz
   run_fence '--walks --refs CHM13'
   expect_walks hprc-v2.1-mc-chm13.CHM13
-  # and HG01109's gap is marked
-  grep -P '\tHG01109#1#c1\t.*\tnBp:i:100' walks
+  # and HG00235's gap is marked
+  grep -P '\tHG00235#2#c1\t.*\tnBp:i:100' walks
 }
 
 check_paf() {
   npm_tools @jbrowse/cli@next
   walks GRCh38
-  cat reference.fa HG01109.fa HG00099.fa >all.fa
+  cat reference.fa HG00235.fa HG03050.fa >all.fa
   samtools faidx all.fa
-  for name in HG01109 HG00099; do
+  for name in HG00235 HG03050; do
     samtools faidx "$name.fa"
-    mv "$name.fa.fai" "$name.1.fa.fai"
+    mv "$name.fa.fai" "$name.2.fa.fai"
   done
   run_fence 'gfa_to_pairwise_paf.py --reference'
   # the lengths are the contigs' own
   awk 'NR == FNR { size[$1] = $2; next }
     { n[substr($1, 1, 7)]++; if ($2 != size[$1] || $7 != size[$6]) exit 1 }
-    END { exit !(n["HG01109"] && n["HG00099"]) }' all.fa.fai graph.paf
+    END { exit !(n["HG00235"] && n["HG03050"]) }' all.fa.fai graph.paf
   # and so are the assemblies' chromosome sizes, under the contig names alone
-  for name in HG01109 HG00099; do
-    cmp <(sort "sizes/$name.1.chrom.sizes") <(cut -f1,2 "$name.1.fa.fai" | sed 's/^.*#//' | sort)
+  for name in HG00235 HG03050; do
+    cmp <(sort "sizes/$name.2.chrom.sizes") <(cut -f1,2 "$name.2.fa.fai" | sed 's/^.*#//' | sort)
   done
   # and minimap2 places the sequence a record starts on where the record does,
   # give or take the small variants minigraph leaves out of its graph
@@ -110,9 +110,26 @@ check_paf() {
         { off = (s == "+" ? $8 - $3 : $9 + $3) - to }
         END { print t, to, s, off; exit !($5 == s && off < 3000 && off > -3000) }'
   done <starts
-  run_fence 'jbrowse make-pif'
+  run_fence 'jbrowse make-pif graph.paf'
   [ -s graph.pif.gz.csi ]
   [ "$(zcat graph.pif.gz | wc -l)" -ge "$(wc -l <graph.paf)" ]
+}
+
+check_assembly_rows() {
+  npm_tools @jbrowse/cli@next
+  sequence K12 chr1 hg38.fa
+  sequence Sakai 'HG00235#2#c1' HG00235.2.fa
+  sequence IAI39 'HG03050#2#c1' HG03050.2.fa
+  run_fence 'hg38.fa > GRCh38.fa'
+  [ "$(grep '^>' GRCh38.fa)" = '>GRCh38#0#chr1' ]
+  run_fence 'minimap2 -c --eqx'
+  run_fence 'jbrowse make-pif haplotypes.paf'
+  [ -s haplotypes.pif.gz.csi ]
+  # a row for each haplotype, indexed from both sides, on the names the track maps
+  zcat haplotypes.pif.gz | grep -v '^#' | cut -f1,6 | sed 's/^[QT]//' | tr '\t' '\n' | cut -d'#' -f1,2 |
+    sort -u | tr '\n' ' ' | grep -qF 'GRCh38#0 HG00235#2 HG03050#2'
+  run_fence 'cut -f1,2 HG00235.2.fa.fai'
+  [ "$(cat HG00235.2.chrom.sizes)" = "$(printf 'c1\t%s' "$(tail -n +2 HG00235.2.fa | tr -d '\n' | wc -c)")" ]
 }
 
 check_build_rgfa() {

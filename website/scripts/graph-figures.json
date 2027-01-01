@@ -75,6 +75,10 @@
     "loaded": "latest",
     "version": "14.2.0"
   },
+  "pangenome/prepare_graph_c4_walks_minimap2": {
+    "loaded": "latest",
+    "version": "18.0.0"
+  },
   "pangenome/prepare_graph_rps5": {
     "loaded": "latest",
     "version": "14.2.0"

@@ -14,6 +14,10 @@ for the region on screen.
 Use it to see where other genomes differ from the reference, how much sequence
 they gain or lose there, and which genome to open next.
 
+Where a gene has near-identical copies, a graph can pair the wrong ones and show
+a gain or loss that isn't there. Check a gene like that against
+[the assemblies aligned with `minimap2`](/docs/tutorials/pangenome_prepare_graph#assemblies-as-rows).
+
 <Figure caption="50 kb of E. coli K12, as the reference's segments (top) and as the graph (bottom). The blue boxes mark the same stretch of K12 in both." src="/img/pangenome/rgfa_subgraph_launch.png" />
 
 How to read the graph in the lower half:

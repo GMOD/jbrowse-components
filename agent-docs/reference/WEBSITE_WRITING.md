@@ -142,8 +142,8 @@ no em-dashes.
   sentences on what the page looks at and why, in the reader's terms, before any
   JBrowse noun, display class name or grammar-of-graphics term. A page has one
   question and one main locus; a list of stages is optional.
-- Cut content rather than compress it. Each route a reader can run on their own
-  data lives on one page, and other pages link to it.
+- Cut content rather than compress it. Explain each route a reader can run on
+  their own data in full on one page.
 - Say each thing once: prose adds what the caption or fence lacks, and a flag's
   explanation goes in the comment in its fence. A sentence naming another
   tutorial needs a step that uses it, or the link goes under See also.
@@ -158,8 +158,9 @@ no em-dashes.
 
 ### Commands
 
-- **Print a command only where no other tutorial teaches that route whole**;
-  otherwise link that tutorial.
+- **Print the commands a step needs, even where another tutorial has them**, so
+  a reader can follow one page to its end. Link the other tutorial for what it
+  adds, and leave out a repeat that helps nobody follow this page.
 - **The command that produces the page's subject file goes in the prose**, in a
   form a reader runs on their own data: placeholder filenames, one command per
   fence, one line above it saying what it produces. Anything naming an

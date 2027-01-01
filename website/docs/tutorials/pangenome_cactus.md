@@ -198,7 +198,7 @@ them with [Liftoff](/docs/tutorials/pangenome_celegans#lane-genes).
 
 ## Stack the strains as rows
 
-Cactus also writes the alignment as a HAL file, from which
+Cactus also writes the graph's alignment as a HAL file, from which
 [`halSynteny`](https://github.com/ComparativeGenomicsToolkit/hal) lists the
 blocks that align between two strains. Run this for each pair of strains, to
 collect the blocks in one PAF:
@@ -288,6 +288,13 @@ JBrowse Web**. It shows this track at the _lac_ operon, with K12 as the top row.
 - **IAI39 has every gene, in reverse.** Its ribbon is blue because the stretch
   is inverted. JBrowse draws the row from right to left, so the genes line up,
   and says so beside the row's name.
+
+The ribbons are the graph's alignment, which the variants and the graph below
+also come from. Where a gene has near-identical copies, a graph can
+[pair the wrong ones](/docs/tutorials/pangenome_prepare_graph#walks-as-paf). To
+check a gene like that,
+[align the strains](/docs/tutorials/synteny_visualization#align-the-assemblies)
+with `minimap2` and load the result as a second track.
 
 Type another location in the box at the top, and each row moves to the stretch
 that aligns there. The ⋮ menu beside a row's name opens that strain on its own.
@@ -430,7 +437,8 @@ gfa-to-tabix events ecoli_cactus.K12.walks.gz
 <Figure caption="K12, CFT073 and Sakai as rows, above the graph of all five strains, with the genes in the same colors. An arc skips part of K12, and a dark loop is sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
 
 - **Arcs**: CFT073 skips the _cyn_ genes on the 3.7 kb arc and the _mhp_ genes
-  on the 9.1 kb arc. No arc skips the _lac_ genes, so every strain has them.
+  on the 9.1 kb arc. The routes of all five strains pass through the _lac_
+  genes.
 - **Dark loops**: Sakai's two extra genes are the 1.8 kb loop between _lacI_ and
   _mhpR_. The loop between _codA_ and _cynR_ is 1.5 kb of IAI39's, and the one
   that leaves the frame at the right is 8.1 kb of Sakai's.

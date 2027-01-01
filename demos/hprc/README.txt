@@ -403,6 +403,19 @@ Haplotype walks
   traces that measured them keep their numbers.
 
 
+Two haplotypes at C4, aligned two ways
+--------------------------------------
+
+  hprc_c4_walks.pif.gz{,.csi}
+  hprc_c4_minimap2.pif.gz{,.csi}
+
+  HG00235#2 and HG03050#2 against GRCh38 at chr6:31.94-32.09 Mb, built
+  2027-01-01 by scripts/build_hprc_c4_rows.sh for pangenome_prepare_graph.md.
+  The first is read from the release 2.1 graph's walks, which pair C4A and C4B
+  with the wrong copies. The second is minimap2 2.24 (-c --eqx -x asm20
+  --secondary=no) on the same stretch of HPRC's release 2 assemblies.
+
+
 RepeatMasker alignments
 -----------------------
 

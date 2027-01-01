@@ -27,7 +27,8 @@ needs input the human graph lacks. We:
 - install the GraphGenomeView plugin
 - index each haplotype's walk, its path through the graph, and load the walks as
   a graph and as one lane per haplotype, with genes
-- convert the walks to PAF for a linear synteny view
+- align the assemblies and stack them as synteny rows, beside the graph's own
+  alignment of them
 - index the bubbles, and a copy of the graph without its small variants, the
   coarse tier, for whole-chromosome views
 - show which haplotypes pass through each segment
@@ -48,24 +49,26 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - [`minigraph`](https://github.com/lh3/minigraph), for each assembly's path
   through the graph
 - [`vg`](https://github.com/vgteam/vg), for a plain GFA's bubbles
-- for [the walks as PAF](#walks-as-paf): `python3` and the
-  [JBrowse CLI](/docs/cli) for `make-pif`
+- for [the synteny rows](#assemblies-as-rows):
+  [`minimap2`](https://github.com/lh3/minimap2), `samtools` and the
+  [JBrowse CLI](/docs/cli) for `make-pif`, and `python3` for
+  [the graph's own alignment](#walks-as-paf)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,minimap2,samtools,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix bcftools
+sudo apt install tabix bcftools minimap2 samtools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
-  vg
+  vg minimap2 samtools
 # any platform
 # gfa-to-tabix 6.9.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.9.0+,gfatools,minigraph,vg,minimap2,samtools,jbrowse-cli -->
 
 ## Download the data
 
@@ -142,11 +145,14 @@ Your file decides which sections apply:
 
 | Your file                                             | What it gives                                                                                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Base-level GFA with W lines                           | the walk files below, and [whole-genome synteny](#walks-as-paf)                                                                                              |
+| Base-level GFA with W lines                           | the walk files below, and [the graph's own alignment](#walks-as-paf)                                                                                         |
 | GBZ                                                   | the same, from the GFA that `vg convert -f graph.gbz` writes                                                                                                 |
 | rGFA, from minigraph                                  | [bubbles and the coarse tier](#what-your-graph-can-produce)                                                                                                  |
 | rGFA and its assemblies                               | also [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment), and [walk files](/docs/tutorials/pangenome_celegans#make-the-walk-file) |
 | Plain GFA with paths, and a snarl VCF for the bubbles | [the `build` tracks](#what-your-graph-can-produce), and [the haplotypes on each segment](#which-haplotypes-walk-each-segment)                                |
+
+[Rows from `minimap2`](#assemblies-as-rows) need the assemblies alone, whatever
+your graph file is.
 
 A **walk** is one haplotype's route through the graph. `gfa-to-tabix --walks`
 writes every walk to one file per reference, cut into pieces by position, so
@@ -405,10 +411,102 @@ the track asks you to zoom in:
 - **`walkStepBudget`** caps the walk steps of the haplotypes drawn, so drawing
   fewer haplotypes allows a wider window.
 
-## Convert the walks to PAF for a synteny view {#walks-as-paf}
+## Stack the assemblies as synteny rows {#assemblies-as-rows}
 
-For a whole-genome synteny view, convert the walks you want to PAF against the
-reference walk. Each record is a stretch of nodes the two walks share:
+The walk track shows how the graph lines the haplotypes up. Aligning the
+assemblies themselves gives a second set of rows that does not depend on the
+graph, so use it to check a gene that has near-identical copies.
+
+You need the FASTA of the reference and of each assembly.
+[HPRC's index](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/assemblies_release2_v1.0.index.csv)
+lists its assemblies. Below, `HG00235.2.fa` and `HG03050.2.fa` are haplotype 2
+of two people, unzipped.
+
+Name every sequence `sample#haplotype#contig`, with the sample and haplotype
+names your graph uses, so the alignments can share one file. HPRC's assemblies
+have such names already. Rename the reference, and any assembly of your own that
+lacks them:
+
+```bash
+# GRCh38#0 is the reference's sample and haplotype
+sed 's/^>/>GRCh38#0#/' hg38.fa > GRCh38.fa
+```
+
+Align each assembly to the reference:
+
+<!-- from: scripts/build_bovine_lanes.sh -->
+
+```bash
+# -x asm20: the preset for assemblies up to about 5% apart
+# -c: write the base-level alignment, which JBrowse draws indels from
+# --eqx: tell matching bases from mismatches in it
+# --secondary=no: leave out a stretch's second-best matches, which would draw as
+#   extra ribbons
+# -t: each thread aligns one contig, so if memory runs out, lower it
+minimap2 -c --eqx -x asm20 --secondary=no -t 8 GRCh38.fa HG00235.2.fa > HG00235.2.paf
+minimap2 -c --eqx -x asm20 --secondary=no -t 8 GRCh38.fa HG03050.2.fa > HG03050.2.paf
+```
+
+Index the alignments, so JBrowse fetches only the region in view:
+
+<!-- from: scripts/build_rice_pangenome.sh -->
+
+```bash
+cat HG00235.2.paf HG03050.2.paf > haplotypes.paf
+jbrowse make-pif haplotypes.paf --out haplotypes.pif.gz --csi
+```
+
+JBrowse needs each haplotype's sequence names and lengths, without the sample
+and haplotype in front. Do the same for `HG03050.2`:
+
+```bash
+samtools faidx HG00235.2.fa
+cut -f1,2 HG00235.2.fa.fai | sed 's/^.*#//' > HG00235.2.chrom.sizes
+```
+
+```json addassembly
+{ "name": "HG00235.2", "uri": "HG00235.2.chrom.sizes" }
+```
+
+Then load the PIF. `assemblyNameToPanSN` gives each assembly's name in the
+alignments, and `hg38` is the reference, loaded from `hg38.fa` under its own
+sequence names:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "haplotypes_vs_grch38",
+  "name": "Haplotypes vs GRCh38 (minimap2)",
+  "assemblyNames": ["hg38", "HG00235.2", "HG03050.2"],
+  "adapter": {
+    "type": "PIFAdapter",
+    "uri": "haplotypes.pif.gz",
+    "csi": true,
+    "assemblyNames": ["hg38", "HG00235.2", "HG03050.2"],
+    "assemblyNameToPanSN": {
+      "hg38": "GRCh38#0",
+      "HG00235.2": "HG00235#2",
+      "HG03050.2": "HG03050#2"
+    }
+  },
+  "displays": [{ "type": "MultiWaySyntenyDisplay" }]
+}
+```
+
+Open `hg38` in a linear genome view and turn the track on. Each haplotype is a
+row under the reference.
+
+Where a gene has near-identical copies, `minimap2` can pair either one. To count
+copies, align the gene's sequence to each assembly, since an annotation lifted
+from GRCh38 can miss one. To compare the haplotypes with each other as well,
+[align every genome to every other](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run).
+
+### Draw the graph's own alignment {#walks-as-paf}
+
+The walk track reads one window of the graph at a time. For a whole-genome view
+of the graph's alignment, convert the walks to PAF. Each record is a stretch of
+nodes that a haplotype's walk shares with the reference's. `graph.gfa.gz` is
+your base-level GFA:
 
 <!-- from: scripts/build_hprc_multiway_synteny.sh -->
 
@@ -416,10 +514,10 @@ reference walk. Each record is a stretch of nodes the two walks share:
 curl -fO https://raw.githubusercontent.com/cmdcolin/gfa-to-pairwise-paf/v1.0.0/gfa_to_pairwise_paf.py
 # --contig-lengths: the queries' .fai files joined with cat, since walks omit
 # contig lengths
-# --chrom-sizes-dir: write sizes/HG01109.1.chrom.sizes and one for each query
-cat HG01109.1.fa.fai HG00099.1.fa.fai > contigs.fai
+# --chrom-sizes-dir: write sizes/HG00235.2.chrom.sizes and one for each query
+cat HG00235.2.fa.fai HG03050.2.fa.fai > contigs.fai
 gzip -dc graph.gfa.gz | python3 gfa_to_pairwise_paf.py --reference GRCh38#0 \
-  --queries HG01109#1,HG00099#1 --contig-lengths contigs.fai \
+  --queries HG00235#2,HG03050#2 --contig-lengths contigs.fai \
   --chrom-sizes-dir sizes > graph.paf
 ```
 
@@ -431,35 +529,20 @@ Index the PAF for JBrowse:
 jbrowse make-pif graph.paf --csi --out graph.pif.gz
 ```
 
-Load each haplotype as an assembly from its chromosome sizes:
+Copy the track above, with `graph.pif.gz` as its `uri` and a new `trackId` and
+`name`. If you skipped the `minimap2` rows, load each haplotype from `sizes/`.
 
-```json addassembly
-{ "name": "HG01109.1", "uri": "sizes/HG01109.1.chrom.sizes" }
-```
+<Figure caption="HG00235.2 (upper row) and HG03050.2 (lower row) at the C4 genes, from the graph's walks (top) and from minimap2 (bottom). The ribbons above a row join it to GRCh38, not to the row above it." src="/img/pangenome/prepare_graph_c4_walks_minimap2.png" />
 
-Then load the PIF. `assemblyNameToPanSN` gives each assembly's name in the
-graph:
+A graph can pair a gene with the wrong one of its near-identical copies, as
+HPRC's does here:
 
-```json addtrack
-{
-  "type": "SyntenyTrack",
-  "trackId": "my_graph_synteny",
-  "name": "Haplotypes vs GRCh38",
-  "assemblyNames": ["hg38", "HG01109.1", "HG00099.1"],
-  "adapter": {
-    "type": "PIFAdapter",
-    "uri": "graph.pif.gz",
-    "csi": true,
-    "assemblyNames": ["hg38", "HG01109.1", "HG00099.1"],
-    "assemblyNameToPanSN": {
-      "hg38": "GRCh38#0",
-      "HG01109.1": "HG01109#1",
-      "HG00099.1": "HG00099#1"
-    }
-  },
-  "displays": [{ "type": "MultiWaySyntenyDisplay" }]
-}
-```
+- **Top, from the walks:** both rows have wide gaps over _C4A_ and _C4B_, as if
+  each haplotype had lost one 33 kb stretch and gained another. Neither assembly
+  has such a change.
+- **Bottom, from `minimap2`:** HG00235.2 joins GRCh38 across the whole window.
+  The notch above HG03050.2 is a 6.4 kb viral insertion in GRCh38's _C4B_ that
+  this haplotype lacks.
 
 [`build_hprc_multiway_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_multiway_synteny.sh)
 runs the conversion and the indexing on the release graph for eight haplotypes.
