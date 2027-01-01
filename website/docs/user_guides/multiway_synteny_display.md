@@ -75,11 +75,14 @@ In the lanes themselves:
 - In a lane with no genes, a grey bar is the lane's sequence.
 - Ticks fall at one interval in every lane. The view's gridlines stop at the
   anchor, the one lane they fit.
-- Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. A
-  track you add yourself is used only where the config has none, unless
-  [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay) names it. With none,
-  the lane outlines the table's genes where the table has them, and its menu
-  says **No gene track for this genome**.
+- Genes come from the config's GFF3 track on the lane's assembly, then a GTF,
+  then a BigBed or BED, whichever it lists first. With none, the lane outlines
+  the table's genes where the table has them, and its menu says **No gene track
+  for this genome**.
+- A gene track you add in JBrowse Web is used only where the config has none. In
+  JBrowse Desktop it usually joins the config, so a GFF3 you add can replace
+  BigBed or BED genes. [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay)
+  names the track to draw.
 
 The row above the anchor is the key to the ribbons. Colors taken from the data,
 such as a gene color, have their key in a box under the anchor. Either × hides
@@ -156,8 +159,9 @@ name in it, and name them with `{assembly}`:
 - **Names and ranges:** the key row lists the strips from top to bottom, each
   with the range its values draw over, and hiding the key hides the names. Hover
   a strip for its name, genome and value.
-- **A blank strip** says why: no track for that genome, too much data to fetch,
-  or no feature with the field you plotted. Zoom in where it is too much data.
+- **A blank strip** says why: no track for that genome, a genome the session
+  does not have, too much data to fetch, or no feature with the field you
+  plotted. Zoom in where it is too much data.
 - **On a lane drawn turned around**, a stranded value such as GC skew keeps the
   sign of that genome's own forward strand, so it reads opposite to its
   neighbours.

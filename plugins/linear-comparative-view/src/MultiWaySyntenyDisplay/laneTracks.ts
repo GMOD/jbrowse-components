@@ -366,7 +366,7 @@ export interface LaneStripTrouble {
   text?: string
   /**
    * what the display's notices add; none for a genome the entry has no track
-   * for, which a track of a few genomes means
+   * for, which a track of a few genomes means, or the session does not hold
    */
   notices: string[]
 }
@@ -380,6 +380,8 @@ export interface LaneStripTroublesInputs {
   sources: readonly Map<string, LaneTrackSource>[]
   specs: readonly LaneTrackFetchSpec[]
   held: ReadonlyMap<string, HeldLaneTrack>
+  /** a placed lane whose genome the session does not hold, which reads nothing */
+  isMissing: (lane: string) => boolean
 }
 
 /** Each mark whose every feature was skipped, and what the features lack. */
@@ -433,8 +435,8 @@ function answerTroubles(
 
 /**
  * Every strip that draws less than it was asked to for a reason its reader can
- * act on: no track for the genome, or a read that was refused, failed or held no
- * feature a mark could place. A strip still loading, or read and empty, has
+ * act on: no track for the genome, no such genome in the session, or a read that
+ * was refused, failed or held no feature a mark could place. A strip still loading, or read and empty, has
  * none. An answer counts until the next one lands, as what it holds stays drawn.
  */
 export function laneStripTroublesOf({
@@ -443,6 +445,7 @@ export function laneStripTroublesOf({
   sources,
   specs,
   held,
+  isMissing,
 }: LaneStripTroublesInputs) {
   const answersOf = new Map<string, (HeldLaneTrack | undefined)[]>()
   for (const { lane, layer, assemblyName } of specs) {
@@ -457,6 +460,25 @@ export function laneStripTroublesOf({
             return [
               { layer, lane, text: 'No track for this genome', notices: [] },
             ]
+          }
+          if (isMissing(lane)) {
+            // a genome let go keeps the strip it had until the next fetch
+            const draws = [...held.values()].some(
+              answer =>
+                answer.layer === layer &&
+                answer.assemblyName === lane &&
+                answer.channels.some(({ count }) => count > 0),
+            )
+            return draws
+              ? []
+              : [
+                  {
+                    layer,
+                    lane,
+                    text: 'Add this genome as an assembly to draw this strip',
+                    notices: [],
+                  },
+                ]
           }
           const asked = answersOf.get(`${layer}\u0000${lane}`) ?? []
           const answers = asked.filter(answer => answer !== undefined)

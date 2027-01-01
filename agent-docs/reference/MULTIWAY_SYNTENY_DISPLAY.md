@@ -217,9 +217,11 @@ alignment empties one lane.
   gene names. A 561-pair SyRI track drew 33 lanes at the floor, each fetching
   and labelling its genes, in 51 s.
 - A lane with no gene track named takes the config's before one added to the
-  session, whatever their formats, and a track no strip draws before one a strip
-  does (`geneTrackTierOf`): adding predicted genes took TP53 off the anchor lane,
-  and a GFF3 outranks the BigBed most hubs' genes are.
+  session, whatever their formats (`addedTrackIds`): adding predicted genes took
+  TP53 off the anchor lane, and a GFF3 outranks the BigBed most hubs' genes are.
+  Desktop's Add track writes to the config, so there it still can. What a strip
+  draws does not count: passing over it put K12's alignment blocks in its gene
+  row once a strip drew its genes.
 - Mate-lane genes fetch only for lanes beside a near-screen gutter
   (`nearScreenLanes`), and only once those gutters hold their ribbons
   (`laneLinksLanded`) or the anchor fetch failed; the anchor lane's genes fetch

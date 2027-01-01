@@ -26,8 +26,8 @@ export interface LaneGeneTracksInputs {
   tracks: Iterable<AnyTrackConfig>
   namedTracks: (key: string) => AnyTrackConfig[]
   takesFallback?: (lane: string) => boolean
-  /** decides between two unnamed tracks before their rank does; lower wins */
-  tierOf?: (track: AnyTrackConfig) => number
+  /** an unnamed track taken only where no other is, whatever its format */
+  isAdded?: (track: AnyTrackConfig) => boolean
 }
 
 /**
@@ -63,31 +63,24 @@ export function laneGeneTracksOf({
   tracks,
   namedTracks,
   takesFallback = () => true,
-  tierOf = () => 0,
+  isAdded = () => false,
 }: LaneGeneTracksInputs) {
   const lanesByKey = new Map<string, string[]>()
   for (const lane of lanes) {
     const key = keyOf(lane)
     lanesByKey.set(key, [...(lanesByKey.get(key) ?? []), lane])
   }
-  const best = new Map<
-    string,
-    { tier: number; rank: number; track: AnyTrackConfig }
-  >()
+  const best = new Map<string, { rank: number; track: AnyTrackConfig }>()
   for (const track of tracks) {
     const names = getConfAssemblyNamesOrNone(track)
-    const rank = fallbackRank(track)
-    if (names.length === 1 && rank !== undefined) {
+    const formatRank = fallbackRank(track)
+    if (names.length === 1 && formatRank !== undefined) {
       const key = keyOf(names[0]!)
       const held = best.get(key)
-      const tier = tierOf(track)
-      if (
-        lanesByKey.has(key) &&
-        (held === undefined ||
-          tier < held.tier ||
-          (tier === held.tier && rank < held.rank))
-      ) {
-        best.set(key, { tier, rank, track })
+      const rank =
+        formatRank + (isAdded(track) ? ANNOTATION_ADAPTER_RANK.length : 0)
+      if (lanesByKey.has(key) && (held === undefined || rank < held.rank)) {
+        best.set(key, { rank, track })
       }
     }
   }

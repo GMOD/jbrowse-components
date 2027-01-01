@@ -2345,15 +2345,9 @@ test('a gene track a reader adds, or a strip draws, leaves the genes drawn as th
   // the one track of a genome the config has none for
   expect(trackIdOf('volvox_random')).toBe('random-predicted')
   setConf(display, 'laneTracks', [{ tracks: ['{assembly}-liftoff'] }])
+  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
+  setConf(display, 'laneGeneTracks', ['volvox-refseq'])
   expect(trackIdOf('volvox')).toBe('volvox-refseq')
-  // the genome's own genes, drawn as a strip too, over the one a reader added
-  setConf(display, 'laneTracks', [
-    { tracks: ['volvox-liftoff', 'volvox-refseq'] },
-  ])
-  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
-  setConf(display, 'laneTracks', [{ tracks: ['{assembly}-refseq'] }])
-  setConf(display, 'laneGeneTracks', ['volvox-liftoff'])
-  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
 })
 
 test('an `{assembly}` entry names each lane its own gene track, and a plain id outranks it', () => {

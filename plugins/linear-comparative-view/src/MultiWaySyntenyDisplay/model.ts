@@ -210,7 +210,7 @@ import {
   laneStackOn,
   windowGroupsOn,
 } from './laneStage.ts'
-import { laneTrackIdMatcher, laneTrackIds } from './laneTrackPattern.ts'
+import { laneTrackIds } from './laneTrackPattern.ts'
 import {
   laneGeneTrackProblems,
   laneTrackProblems,
@@ -1239,20 +1239,15 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * which of a genome's tracks an unnamed gene row falls back to first: the
-       * config's or its hubs' before one a reader added, whatever its format, so
-       * adding a track swaps no genes, and of each, one no strip draws
+       * the tracks added to the session, which an unnamed gene row takes only
+       * where the config and its hubs have none, so adding one swaps no genes. Add
+       * track writes an admin's, and JBrowse Desktop's, to the config instead
+       * where it holds the track's genome
        */
-      get geneTrackTierOf() {
-        const strips = self.configuration.laneTracks.flatMap(layer =>
-          layer.tracks.map(laneTrackIdMatcher),
-        )
-        const added = new Set(
+      get addedTrackIds(): ReadonlySet<string> {
+        return new Set(
           getSession(self).sessionTracks?.map(({ trackId }) => String(trackId)),
         )
-        return ({ trackId }: AnyTrackConfig) =>
-          (added.has(trackId) ? 2 : 0) +
-          (strips.some(draws => draws(trackId)) ? 1 : 0)
       },
       /**
        * #getter
@@ -1350,6 +1345,17 @@ export function stateModelFactory(
         const name = self.laneKey(laneGenome(assemblyName))
         return (getSession(self).temporaryAssemblies ?? []).some(
           conf => isObject(conf) && conf.name === name,
+        )
+      },
+      /**
+       * #method
+       * whether a genome is not in the session and no plugin described it
+       */
+      lacksAssembly(genome: string) {
+        return (
+          !this.holdsAssembly(genome) &&
+          self.describedLanes.has(genome) &&
+          !self.lanesBeingDescribed.has(genome)
         )
       },
     }))
@@ -1654,7 +1660,7 @@ export function stateModelFactory(
           lanes: self.laneOrder,
           keyOf: lane => self.laneKey(laneGenome(lane)),
           tracks: self.sessionTracksById.values(),
-          tierOf: self.geneTrackTierOf,
+          isAdded: ({ trackId }) => self.addedTrackIds.has(trackId),
           namedTracks: key => self.namedLaneTracks(entries, key),
           takesFallback: lane => this.laneTakesFallbackGenes(lane),
         })
@@ -2795,10 +2801,7 @@ export function stateModelFactory(
           pairs: self.lanePairs,
           rowFrames: self.rowFrames,
           onAnchor: self.adapterPairsOnAnchor,
-          isMissing: name =>
-            !self.holdsAssembly(name) &&
-            self.describedLanes.has(name) &&
-            !self.lanesBeingDescribed.has(name),
+          isMissing: name => self.lacksAssembly(name),
         }).flatMap(({ row, missing }) => {
           const y = this.gutterY(row)
           return y === undefined
@@ -2825,6 +2828,9 @@ export function stateModelFactory(
               sources: self.laneTrackSources,
               specs: self.laneTracksFetchSpecs,
               held: self.laneTrackData.held,
+              isMissing: lane =>
+                !!self.rowFrames.get(lane) &&
+                self.lacksAssembly(laneGenome(lane)),
             }),
           )
         },

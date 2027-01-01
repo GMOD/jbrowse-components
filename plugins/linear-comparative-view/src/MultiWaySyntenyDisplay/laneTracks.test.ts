@@ -679,6 +679,7 @@ describe('laneStripTroublesOf', () => {
   const trouble = (
     answers: (Partial<HeldLaneTrack> | undefined)[],
     layer: { name: string; tracks: string[]; fromSequence: unknown } = named,
+    isMissing = false,
   ) =>
     laneStripTroublesOf({
       layers: [layer],
@@ -719,10 +720,16 @@ describe('laneStripTroublesOf', () => {
             : [],
         ),
       ),
+      isMissing: () => isMissing,
     })
   const drawn = held(0, [40]).channels
   const skipped = drawn.map(channels => ({ ...channels, count: 0, skipped: 4 }))
   const refused = { refusedBytes: 7_000_000 }
+
+  test('a genome the session lacks is said only where no strip it had still draws', () => {
+    expect(trouble([], named, true)[0]!.text).toMatch(/Add this genome/)
+    expect(trouble([{ channels: drawn }], named, true)).toEqual([])
+  })
 
   test('a refusal stands until the next answer, and is written only where nothing draws', () => {
     expect(trouble([refused])[0]!.text).toMatch(/too much data/)
@@ -995,6 +1002,10 @@ describe('a template layer', () => {
   test('a lane whose genome the session lacks reads it once its temporary assembly is held', async () => {
     const display = await templateDisplay(GC, { mate: 'hg002' })
     expect(reads(display).map(read => read.lane)).toEqual(['volvox'])
+    await when(() => display.laneStripNotes.length > 0, { timeout: 5000 })
+    expect(display.laneStripNotes.map(({ key, text }) => [key, text])).toEqual([
+      ['0:hg002', 'Add this genome as an assembly to draw this strip'],
+    ])
     display.endDescribingLanes([], {
       hg002: { assembly: { name: 'hg002' } },
     })
