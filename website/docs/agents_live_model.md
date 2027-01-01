@@ -210,7 +210,7 @@ view.hideTrack('mytrack')
 // view.tracks is every shown track; activeDisplay is the one being drawn
 const display = view.getTrack('mytrack').activeDisplay
 // open the feature-details panel on a feature you read, as a click would
-// (feature, alignments and variant displays)
+// (feature, alignments, variant and multi-way synteny displays)
 display.selectFeature(feature)
 // the same track drawn by another of its display types, shown or not; a type
 // this view cannot draw is refused, naming `compatibleDisplays`, the ones it can
@@ -270,8 +270,8 @@ The draft patches the plot: a setting left out stays, and `null` resets one.
 
 - An object binding a field (`encoding.color`, `rows.color`,
   `pileup.bases.encoding.color`, `sort`, a mark's encodings) is replaced whole.
-- `facet` takes the members written, and a new `field` clears its `sort` and
-  `hidden`.
+- `facet` takes the members written. A new `field` clears the members naming its
+  old values (`sort`, `hidden`, `coverageOnly`) that the write does not state.
 - `rows` takes the members written, as below. So does any other object
   (`encoding`, `encoding.y`, a band), and a `null` member resets that member.
 - A string is the one-value form, the facet's field or the color's field, and an
@@ -333,7 +333,8 @@ Clustering runs once, with no dialog, and writes `rows.tree` and `rows.sort`:
 - On an open track, call `activeDisplay.setClusterRegion(loc)`, then
   `activeDisplay.setRunClustering(true)`.
 - For a method JBrowse lacks, read the data with `jb.getFeatures`, compute the
-  order or tree, and write it to `rows.sort` or `rows.tree`.
+  order or tree, and write it to `rows.sort` or `rows.tree`. With a tree, write
+  `sort: null` too, since an order that splits its clades hides it.
 
 "Advanced → Edit plot..." in the track menu shows a display's plot as text.
 

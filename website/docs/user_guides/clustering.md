@@ -78,17 +78,19 @@ the window:
 Rows are compared by the Euclidean distance between their values over the
 window, then joined by average linkage. The values depend on the track:
 
-| Track type           | Values compared                                                                                    | Missing data                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Multi-sample variant | copies of each ALT allele a sample carries, or with a row per haplotype, whether it carries an ALT | a no-call takes the site's mean                       |
-| Quantitative         | the mean score in each bin, on the log scale where the axis is log                                 | an empty bin takes the other rows' mean               |
-| Multiple alignment   | the share of each bin's aligned reference bases that the species matches                           | where a species does not align counts as 0            |
-| Multi-row feature    | the color field in each bin                                                                        | an empty bin counts as 0, or as a category of its own |
+| Track type           | Values compared                                                                                                               | Missing data                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Multi-sample variant | each ALT allele's share of the sample's called alleles, scaled 0 to 2, or with a row per haplotype, whether it carries an ALT | a no-call, or with a row per haplotype an unphased genotype, takes the site's mean |
+| Quantitative         | the mean score in each bin, on the log scale where the axis is log                                                            | an empty bin takes the other rows' mean                                            |
+| Multiple alignment   | the share of each bin's aligned reference bases that the species matches                                                      | where a species does not align counts as 0                                         |
+| Multi-row feature    | the color field in each bin                                                                                                   | an empty bin counts as 0, or as a category of its own                              |
 
-Give the region as well, which the **Clustering** submenu names. On a
-quantitative track the bins are about a pixel wide, so a wider or narrower
-browser window can order similar rows differently. To show someone the same
-order, share the finished result instead of asking them to run it again.
+Give the region as well, which the **Clustering** submenu names.
+
+On quantitative and multi-row feature tracks, the region is split into about one
+bin per pixel of the view's width by default. A wider or narrower browser window
+can then order similar rows differently, so to show someone the same order,
+share the finished result instead of asking them to run it again.
 
 ## Reading and using the dendrogram
 

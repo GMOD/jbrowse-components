@@ -26,7 +26,8 @@ whether a general programmable layer such as jexl should compute it.
   distance or linkage, a PCA order) is computed in R, Python or by an agent over
   `jb.getFeatures`, and written to the same two members. An outside order stands
   as a run's does. An outside tree without provenance is supplied data: it
-  outranks `rows.sort` and survives a reorder, where a run's is dropped.
+  turns towards `rows.sort`, hides while that order splits one of its clades, and
+  survives a reorder, where a run's is dropped.
 - **jexl stays per record.** It derives the field a mark plots, which a
   clustering run then compares.
 
