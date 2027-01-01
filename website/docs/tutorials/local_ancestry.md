@@ -42,8 +42,9 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,node,jbrowse-cli -->
 
-[JBrowse Desktop](/docs/quickstart_desktop) opens the painted BED by path.
-JBrowse Web needs it served.
+[JBrowse Desktop](/docs/quickstart_desktop) opens the painted BED by path, and
+JBrowse Web opens it through **File → Open track...**. The track configs below
+name it by a relative `uri`, which needs it served beside the config.
 
 ## The data
 

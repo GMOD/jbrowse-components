@@ -7,7 +7,7 @@ search_tags: codon translation cds
 
 **Show feature sequence** in the feature details panel displays the sequence
 under the selected feature. The panel's ⋮ menu copies or downloads it as FASTA,
-and reverse-complements it.
+and reverse-complements a genomic sequence.
 
 ## Gene features
 

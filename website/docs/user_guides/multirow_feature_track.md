@@ -32,9 +32,8 @@ a row:
 
 <Video src="/media/repeats/painting_display_switch.mp4" caption="A RepeatMasker track switched from one packed row to a labelled row per class." />
 
-To change the column later, use **One row per** in the track menu. JBrowse keeps
-the order, labels and colors you gave the rows of each column, for when you
-switch back.
+To change the column later, use **One row per** in the track menu. Changing it
+drops the order, labels, pinned colors and tree of the old column's rows.
 
 The **One row per...** chip opens the same dialog. It is shown while the track
 is split on a column no feature in view carries, so it comes and goes with the

@@ -181,11 +181,12 @@ remembers it.
 
 **Color by → Attribute...** in the track menu colors by a field of the file. To
 choose the scale, set [`encoding.color`](/docs/config/featurecolor) in the
-track's config to the field and one of:
+track's config to the field and a scale, such as:
 
 - **`ordinal`** gives each value a color.
 - **`threshold`** colors a number by the interval it falls in. `scale.domain`
   lists the cut points, and `scale.range` one color per interval.
+- **`linear`**, **`log`** or **`symlog`** runs a number along a color ramp.
 
 Three things to know:
 

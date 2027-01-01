@@ -172,7 +172,7 @@ inspector's chords included:
 - copy-number variable dark brown, tandem repeat pink
 - breakend or translocation green, complex cyan
 - other / mixed black, for any other type token or a record whose alleles
-  disagree
+  disagree, except that a mix of losses and gains is copy-number variable
 
 How to read the cells:
 
@@ -184,11 +184,14 @@ How to read the cells:
 The class is each record's `svType` field, which JBrowse reads from the first of
 these that gives one:
 
-1. The ALT allele: `<DEL>`, `<DUP:TANDEM>` or breakend notation. 1000 Genomes'
-   `<CN0>` counts as a deletion, `<CN1>` as copy-number variable, and `<CN2>`
-   and up as a duplication.
-2. `INFO/EVENTTYPE` or `INFO/SVTYPE`.
-3. A sequence allele 50 bp or more longer or shorter than REF.
+1. A symbolic ALT allele: `<DEL>` or `<DUP:TANDEM>`. 1000 Genomes' `<CN0>`
+   counts as a deletion, `<CN1>` as copy-number variable, and `<CN2>` and up as
+   a duplication.
+2. `INFO/EVENTTYPE`.
+3. For an ALT in breakend notation, an `INFO/SVTYPE` that names a class other
+   than BND, else breakend.
+4. A sequence allele 50 bp or more longer or shorter than REF.
+5. `INFO/SVTYPE`.
 
 <Figure caption="The SV callset colored by SV type, pale for a het and full for a hom." src="/img/multisv_svtype.png" />
 

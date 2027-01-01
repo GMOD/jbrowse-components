@@ -109,6 +109,7 @@ The track menu's **Color by** holds two choices. One fills each read:
 | Color by                                                             | What the color shows                                                                                               |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Default**                                                          | Every read grey                                                                                                    |
+| **Solid color...**                                                   | Every read in one color you pick                                                                                   |
 | [**Strand**](#strand)                                                | Forward or reverse                                                                                                 |
 | [**Mapping quality**](#read-quality-and-bases)                       | How confidently the read is placed                                                                                 |
 | [**Tag...**](#a-read-tag)                                            | The value of a BAM tag                                                                                             |

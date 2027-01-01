@@ -87,8 +87,8 @@ The palette button's menu sets what the color means:
 
 - **X-axis sequence** and **Y-axis sequence** give each chromosome on that axis
   a color, and **Strand** separates forward from inverted.
-- **Color by value** has identity, mapping quality and the table's own columns.
-  They read as
+- **Color by value** has identity, mapping quality, dN/dS, syntenic depth and
+  the table's own columns. They read as
   [the linear synteny view's](/docs/user_guides/linear_synteny_view#coloring-the-ribbons)
   do. [](/docs/tutorials/odp_linkage_groups_synteny) colors by a text column.
 - **Distinct color per track** and **Track colors** appear once the plot has

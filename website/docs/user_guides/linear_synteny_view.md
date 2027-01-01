@@ -180,6 +180,7 @@ The palette button in the header sets what the ribbon color means:
 | Mode                                    | What it shows                                                                     |
 | --------------------------------------- | --------------------------------------------------------------------------------- |
 | **Default**                             | every ribbon red                                                                  |
+| **Solid color...**                      | every ribbon in one color you pick                                                |
 | **Strand**                              | red for forward, blue for reverse, so inversions stand out                        |
 | **Distinct color per track**            | a color per synteny track, where the view has more than one                       |
 | **Query sequence**, **Target sequence** | a color per chromosome on that side                                               |
@@ -251,7 +252,7 @@ The ⋮ menu in the header acts on every row:
 - **Re-order chromosomes...** sorts and flips one row's chromosomes to line up
   with the other. On three rows or more it asks which row to keep, which
   `diagonalizeAnchorRow` sets in a config.
-- **Rows** has **Add assembly row...**, **Remove row** and **Reverse row
+- **Rows** includes **Add assembly row...**, **Remove row** and **Reverse row
   order**. Removing a middle row joins its neighbours where a synteny track
   connects them.
 
