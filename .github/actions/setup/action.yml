@@ -28,6 +28,10 @@ inputs:
 runs:
   using: composite
   steps:
+    # pnpm-workspace.yaml shares one node_modules store between local worktrees;
+    # a runner has one checkout. Set for the job, so later installs agree.
+    - shell: bash
+      run: echo "PNPM_CONFIG_VIRTUAL_STORE_TYPE=project" >>"$GITHUB_ENV"
     # No version input: action-setup reads the root packageManager field, so the
     # pnpm version lives in exactly one place.
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
