@@ -375,7 +375,8 @@ the antidote (Seidel et al. 2011).
 - Sixteen of the 39 strains lack the two genes. The minimap2 alignments and the
   lifted genes [below](#lane-genes) agree for every strain.
 - In the graph, the genes are on ce11's gray line. The routes of the sixteen
-  strains are below it in black, 1 to 4 kb long in place of N2's 19 kb.
+  strains arc over it, dotted where they skip N2's 19 kb and black for the 1 to
+  4 kb they have in its place.
 - Every variant is relative to N2, so sequence that N2 has and others lack
   appears as a deletion, even if N2 gained it.
 

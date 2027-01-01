@@ -32,6 +32,7 @@ const rice: Species = {
   vcf: 'rice_pangenome_vcf',
   graph: 'rice_minigraph_walks',
   vcfHeight: 600,
+  graphHeight: 340,
 }
 
 const worm: Species = {
@@ -383,7 +384,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       geneCallout(rice, 'LOC4325003', 'SD1'),
       rowCallout(rice, SD1_RECORD, 'IR64', 'sd1-d, a 383 bp deletion', 300),
-      graphCallout(rice, '25454', 'sd1-d: these 383 bp skipped', -260, -70),
+      graphCallout(rice, '25454', 'sd1-d: these 383 bp skipped', -260, 80),
     ],
   }),
   // ALEN 504 (AGIS-1.0's 1,212 bp deletion, node 98373), 1715 (no
@@ -418,8 +419,8 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           rice,
           'ins:98372:766:98374',
           '950 bp deletion: this 766 bp path',
-          200,
-          80,
+          20,
+          100,
         ),
         anchor: {
           trackId: rice.graph,
@@ -489,18 +490,18 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         worm,
         '3558~221943+',
         "N2's 19 kb element",
-        -86,
-        -75,
-        // the bare stretch before zeel-1, clear of its exons
-        { dx: -54 },
+        0,
+        50,
+        // the bare stretch between zeel-1 and peel-1
+        { dx: 236 },
       ),
       graphCallout(
         worm,
         'ins:3557:1530:3559+',
         'the short paths in its place',
-        -80,
-        95,
-        // its left end, clear of the path's length and the peel-1 label
+        -290,
+        -75,
+        // its left end, clear of the path's length
         { dx: -80 },
       ),
     ],
