@@ -373,7 +373,7 @@ overlap. `maxBpPerPx` stops the labels once the view is too wide to read them.
 ## Reference lines and an axis title
 
 `encoding.y` holds the guides a reader checks a plot against: `rules`, lines at
-chosen values, and `title`, the caption beside the axis.
+chosen values, and `axis.title`, the caption beside the axis.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr1:151,000,000-151,030,000
 {
@@ -653,8 +653,8 @@ axis until the rest lay flat.
 ## One row per file
 
 Over a multi-BigWig, `rows: "source"` gives each file a row on one shared axis,
-with the row labels, **Sort rows by value here** and **Cluster rows by
-similarity...** in the track menu.
+with the row labels. **Cluster rows by similarity...** is in the track menu, and
+**Sort rows by value here** in the right-click menu.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr17:36,193,000-36,198,000
 {
@@ -713,6 +713,9 @@ A MAF block is one feature with an `alignments` record keyed by species.
     "type": "BigMafAdapter",
     "bigBedLocation": {
       "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+    },
+    "treeLocation": {
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/hg38.470way.nh"
     }
   },
   "displays": [
@@ -736,8 +739,8 @@ A MAF block is one feature with an `alignments` record keyed by species.
 }
 ```
 
-- Every species the adapter lists has a row, whether or not it aligns in view,
-  in the guide tree's order with the tree beside the rows
+- Every species the `treeLocation` tree lists has a row, whether or not it
+  aligns in view, in the tree's order with the tree beside the rows
 - Each feature spans its block on the reference, and has `srcRefName`,
   `srcStart`, `strand`, `srcSize` and `seq` from the species. The color here is
   the sequence each block comes from in that species
@@ -758,6 +761,9 @@ bases once the zoom shows one:
     "type": "BigMafAdapter",
     "bigBedLocation": {
       "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+    },
+    "treeLocation": {
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/hg38.470way.nh"
     }
   },
   "displays": [

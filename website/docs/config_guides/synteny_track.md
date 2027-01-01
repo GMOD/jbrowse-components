@@ -599,7 +599,8 @@ join -t $'\t' -a1 -a2 -e . -o 0,1.2,2.2 \
 
 ### BED files
 
-The adapter reads the first six BED fields. From a GFF3:
+The adapter reads the first six BED fields, and takes a gene's span from
+`thickStart` and `thickEnd` where the file has them. From a GFF3:
 
 ```bash
 # column 3 is the feature type; only gene rows become BED features

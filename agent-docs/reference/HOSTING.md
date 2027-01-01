@@ -39,9 +39,9 @@ reflect the change before regenerating anything that reads it.
   jb2hubs' `DEVELOPERS.md` "Origin server" has how to reach, diagnose and
   reboot it (check `/proc/cmdline` still carries `kho=off` first).
 - **Its pages launch main.** `/ucsc/<db>/` and `/accession/<GCF>/` link
-  `https://jbrowse.org/code/jb2/main/?config=<hub config>`, which push.yml's
-  "Build and deploy jbrowse-web to S3" job rewrites ~20 min after each push to
-  main (a newer push cancels a pending run, so watch the newest main run). A
+  `https://jbrowse.org/code/jb2/main/?config=<hub config>`, which
+  push.yml's `deploy_main` job rewrites once a `next` run passes and moves main
+  (watch the newest `next` run). A
   rendering fix reaches the portal on push; capture the hub with
   `products/jbrowse-capture/esm/bin.js --instance
   https://jbrowse.org/code/jb2/main/ --hub <db|accession>`, once before the

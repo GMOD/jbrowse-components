@@ -126,8 +126,9 @@ route is human-in-the-loop by construction and cannot be driven headlessly.
 
 ## Door 4 — embedded
 
-`createViewState({ config, location, ... })` in `@jbrowse/react-app2` and the
-other embedded products takes the same fields as props. See
+`createViewState` in `@jbrowse/react-linear-genome-view2` takes `location`,
+`highlight` and a `view` object with these fields. `@jbrowse/react-app2` takes
+them on the views of `config.defaultSession` or `session`. See
 <https://jbrowse.org/jb2/docs/embedded_components.md>.
 
 ## Multi-view layouts

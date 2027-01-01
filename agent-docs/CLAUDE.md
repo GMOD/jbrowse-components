@@ -18,6 +18,8 @@ filed:
   delete the handoff in the same pass.
 - `todo/`: work v5.0.0 turns on (`TODO.md` is generated from it). Work for after
   the release goes to `ideas/`.
+- `measurements/` holds the records the generated tables read, and `img/` the
+  diagrams.
 - Something tried and declined gets a sentence, with the number, at the site
   that would re-try it, and no shelf of its own.
 - Git history holds what a session did, so no doc restates it; "state as of

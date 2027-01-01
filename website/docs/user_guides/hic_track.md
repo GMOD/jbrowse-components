@@ -59,6 +59,8 @@ and the reset button returns to automatic.
 - **Juicebox**, the default, runs from transparent to red.
 - **Fall** runs from white through yellow and red to black.
 - **Reds** and **Blues** run from white to red and to blue.
+- **Red-blue**, **Purple-orange**, **Red-grey-blue** and **Red-yellow-blue** run
+  from one color through a pale or grey middle to another.
 - **Viridis**, **Magma**, **Inferno** and **Cividis** are perceptually uniform,
   and cividis is the safest choice for readers with color vision deficiency.
   They run light to dark here, so a sparse long-range bin draws close to the

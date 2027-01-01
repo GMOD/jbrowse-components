@@ -28,8 +28,9 @@
 - A split multiallelic site keeps one matrix column per record; whether two of
   its alleles are one event is the data build's call.
 - `rpcProps()` sends a setting only in the layout that reads it.
-- `filter` is the only feature filter. A runtime override shadows the slot, so a
-  filter written through `applyDisplaySettings` would do nothing.
+- `filter` is the only feature filter. Add no runtime override: it would shadow
+  the slot, and a filter written through `applyDisplaySettings` would do
+  nothing.
 - Read the attached backend (`backendDrawsColumns`), not `variantLayout`, which
   changes first. A region with no records still gets an empty payload, or the
   track reads as loading.

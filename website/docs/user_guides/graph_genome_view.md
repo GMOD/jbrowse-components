@@ -283,16 +283,16 @@ matching region**.
 **Layout** in the track menu, or the buttons at the top of the key, draws the
 same graph another way:
 
-| Layout                      | What it draws                                                                                                          | Needs                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| **Force-directed (stress)** | the reference straight and each variant as a loop off it. A track opens in this                                        | any graph                 |
-| **Force-directed (FMMM)**   | Bandage's layout, which opens out tangled repeats and can turn between windows. A graph opened as a file opens in this | any graph                 |
-| **Ordered**                 | nodes in reference order, all with room, so a SNP is as easy to see as a kilobase                                      | a reference               |
-| **Anchored**                | every node at its reference position, in line with the tracks above, with a row per rank                               | a reference               |
-| **Sample rows**             | as Anchored, with a row per genome that holds that genome's differences                                                | a reference               |
-| **Walk rows**               | a bar per haplotype, as long as that haplotype's sequence                                                              | a reference and P/W lines |
-| **Tube map**                | a colored tube per haplotype through boxed nodes                                                                       | P/W lines                 |
-| **Tube map on reference**   | the tube map at reference positions                                                                                    | a reference and P/W lines |
+| Layout                                  | What it draws                                                                                                          | Needs                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| **Force-directed (Reference straight)** | the reference straight and each variant as a loop off it. A track opens in this                                        | any graph                 |
+| **Force-directed (Settled freely)**     | Bandage's layout, which opens out tangled repeats and can turn between windows. A graph opened as a file opens in this | any graph                 |
+| **Ordered**                             | nodes in reference order, all with room, so a SNP is as easy to see as a kilobase                                      | a reference               |
+| **Anchored**                            | every node at its reference position, in line with the tracks above, with a row per rank                               | a reference               |
+| **Sample rows**                         | as Anchored, with a row per genome that holds that genome's differences                                                | a reference               |
+| **Haplotype rows**                      | a bar per haplotype, as long as that haplotype's sequence                                                              | a reference and P/W lines |
+| **Tube map**                            | a colored tube per haplotype through boxed nodes                                                                       | P/W lines                 |
+| **Tube map on reference**               | the tube map at reference positions                                                                                    | a reference and P/W lines |
 
 "A reference" is rGFA tags or a reference path, and P/W lines are the paths or
 walks of a plain GFA. A layout the graph cannot draw is greyed out.

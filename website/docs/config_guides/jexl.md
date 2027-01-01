@@ -213,7 +213,8 @@ plugins that ship with JBrowse:
 
 **Template strings.** The jexl fork supports backtick template literals with
 `${...}` interpolation, so a color derived from a value is
-``"color": "jexl:`hsl(${feature.start/100000},50%,50%)`"``.
+``"color": { "value": "jexl:`hsl(${feature.start/100000},50%,50%)`" }``, inside
+`encoding`.
 
 ## Adding your own jexl function
 

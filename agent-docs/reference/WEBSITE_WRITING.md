@@ -9,7 +9,7 @@ kind: spec
 
 The house style for everything under `website/`: prose, figure captions and
 callouts, cards, hand-written doc pages and tutorials. The `check-*` scripts
-under `website/scripts/` (all run by the root `pnpm check-docs`) hold the parts
+under `website/scripts/` (most run by the root `pnpm check-docs`) hold the parts
 a grep can see, such as tutorial openings and endings, fence languages, menu
 path spelling and caption length; this doc is the rest.
 

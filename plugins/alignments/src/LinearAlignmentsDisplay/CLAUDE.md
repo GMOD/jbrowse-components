@@ -20,9 +20,10 @@
   pixels, or an empty window stays at "Loading".
 - `hiddenGroups` filters coverage stats, legend, junctions and arcs (before
   `poolArcScale`) too.
-- Read `configuredHeight`, not `height`: unset is 250 px, 100 with the pileup
-  hidden, and a `number` default would lose a written 250 to `stripDefault`. A
-  size editor reads `markHeight`; `featureHeight` is fit-squeezed.
+- Read `configuredHeight`, not `height`: unset is 250 px (less where
+  `openingHeight` sizes it from the reads), 100 with the pileup hidden, and a
+  `number` default would lose a written 250 to `stripDefault`. A size editor
+  reads `markHeight`; `featureHeight` is fit-squeezed.
 - **Two stacks.** `laneBandsInput` (stated) feeds the row budget and setters and
   keeps the pileup's floor, so hiding the pileup relays nothing. `bandHeights`
   paints. Which strips reserve reads `drawnLaneBandsInput`, never fitted

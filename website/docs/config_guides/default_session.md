@@ -101,8 +101,8 @@ hand-written view:
 
 [`preConfiguredSessions`](/docs/config/jbrowserootconfig/#slot-preconfiguredsessions)
 is a top-level list of the same session objects, each with a `name`. Visitors
-switch between them under **File → Pre-configured sessions** in JBrowse Web and
-JBrowse Desktop, so one instance can have a session for each figure of a paper:
+switch between them under **File → Pre-configured sessions** in JBrowse Web, so
+one instance can have a session for each figure of a paper:
 
 ```json
 {

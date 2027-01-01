@@ -1337,7 +1337,7 @@ const numberField =
 const GRAPH_LAYOUTS: Record<string, string> = {
   auto: 'Anchored',
   samplerows: 'Sample rows',
-  walkrows: 'Walk rows',
+  walkrows: 'Haplotype rows',
   ordered: 'Ordered',
   force: 'Force-directed layout',
 }

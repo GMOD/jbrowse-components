@@ -91,8 +91,8 @@ One value from a fixed set, listed next to the slot, e.g.
 ## stringEnumArray
 
 A list whose every entry is one value from a fixed set, listed next to the slot,
-e.g. `stringEnumArray (disc, triangle, diamond)`. An entry outside the set fails
-the load and names the slot.
+e.g. `stringEnumArray (circle, triangle-down, diamond, square)`. An entry
+outside the set fails the load and names the slot.
 
 ## color
 

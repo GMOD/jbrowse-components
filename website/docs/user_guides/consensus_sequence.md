@@ -42,7 +42,7 @@ Tick **Show options** to change how the sequence is called. Every setting is
 remembered for the next consensus you run.
 
 - **Min read depth** (default 1): a position with fewer reads is N, however well
-  they agree.
+  they agree, unless a deletion has the most votes.
 - **Min call fraction** (default 0.75): the share of the weighted vote the call
   needs.
 - **Report disagreeing positions as IUPAC ambiguity codes** (off by default):

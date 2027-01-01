@@ -35,7 +35,7 @@ stays authoritative, because it compares no bytes.
 
 - **The gate is blind to a bug both backends share.** A scene with no
   `snapshots.lock` entry passes as "Snapshot created" without comparing
-  anything, which is the state of the `Mark Display` scenes.
+  anything to a golden.
 - **Being under the threshold is not agreement.** A pair at 1.99% under a 10%
   ceiling hid a real outline bug.
 - **A hand-written canvas twin of a shader can disagree at .5 ties.** JS
