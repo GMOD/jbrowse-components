@@ -3,6 +3,7 @@ import { scaleEndsOf } from '@jbrowse/core/util/colorScale'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { confNodeAt } from '@jbrowse/wiggle-core'
 
+import { markProblems, problemText } from './markProblems.ts'
 import { NORMAL_ROW_PROPORTION } from './markVocabulary.ts'
 import { MARK_Y_PATHS } from './markYPaths.ts'
 import { ROW_GROUP_FIELD } from './rowGroups.ts'
@@ -102,6 +103,18 @@ export function markPlotSettingsOf(
     samplesTable,
     color: snapshot.encoding?.color,
   }
+}
+
+/**
+ * The rule list over a config holding a mark display's `marks` and
+ * `encoding.y`, as lines: the mark display's own, or an entry of a display
+ * that draws one plot per entry.
+ */
+export function markPlotProblems(
+  conf: AnyConfigurationModel,
+  samplesTable = false,
+) {
+  return markProblems(markPlotSettingsOf(conf, samplesTable)).map(problemText)
 }
 
 function axisOf(conf: AnyConfigurationModel): AxisSnapshot {

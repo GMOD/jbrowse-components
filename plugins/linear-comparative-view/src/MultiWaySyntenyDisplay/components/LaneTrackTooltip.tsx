@@ -36,6 +36,7 @@ const LaneTrackTooltip = observer(function LaneTrackTooltip({
     <MarkTooltip
       model={{
         hoveredFeature: hover?.hit,
+        heading: hover?.heading,
         showTooltip: true,
         encodings,
         legendSections: model.laneTrackLegendSections,

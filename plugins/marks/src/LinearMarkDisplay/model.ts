@@ -83,8 +83,8 @@ import {
 } from './markConfigViews.ts'
 import { rowValuesAt, storedRegionData } from './markList.ts'
 import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
-import { markPlotSettingsOf } from './markPlot.ts'
-import { markProblems, problemText } from './markProblems.ts'
+import { markPlotProblems, markPlotSettingsOf } from './markPlot.ts'
+import { markProblems } from './markProblems.ts'
 import {
   binsByEnd,
   drawnBinSteps,
@@ -703,9 +703,7 @@ export function stateModelFactory(
        * `encoding.y` itself.
        */
       configProblemsOf(conf: AnyConfigurationModel): string[] {
-        return markProblems(markPlotSettingsOf(conf, self.hasSamplesTable)).map(
-          problemText,
-        )
+        return markPlotProblems(conf, self.hasSamplesTable)
       },
       /**
        * #method

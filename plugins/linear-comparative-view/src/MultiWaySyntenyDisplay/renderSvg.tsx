@@ -181,17 +181,17 @@ function MultiWaySvgBody({
             {label.text}
           </SvgHaloText>
         ))}
-        {model.laneTrackTitles.map(title => (
+        {model.laneStripNotes.map(({ key, text, top, fontSize }) => (
           <SvgHaloText
-            key={`layer-${title.key}`}
-            x={4}
-            y={title.top + GENE_LABEL_FONT_PX * TEXT_BASELINE_RATIO}
-            fontSize={GENE_LABEL_FONT_PX}
-            fill={ink}
+            key={`strip-${key}`}
+            x={model.treeGutterPx + 4}
+            y={top + fontSize * TEXT_BASELINE_RATIO}
+            fontSize={fontSize}
+            fill={bandPalette.text.secondary}
             halo={halo}
             haloWidth={GENE_LABEL_HALO_PX * 2}
           >
-            {title.text}
+            {text}
           </SvgHaloText>
         ))}
       </g>

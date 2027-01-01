@@ -1,5 +1,6 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
+import { regionTooLargeConfigSchemaFields } from '@jbrowse/display-kit/regionTooLargeConfigSchemaFields'
 import { markListSchema } from '@jbrowse/plugin-marks'
 
 import { laneTrackEncodingSchema } from './laneTrackEncodingConfigSchema.ts'
@@ -95,7 +96,7 @@ export const laneTrackConfigSchema = ConfigurationSchema(
       holds: 'adapter',
       capability: COMPUTES_FROM_REFERENCE,
       description:
-        "an adapter computing its features from the sequence alone, such as `{ type: 'GCContentAdapter' }` or `MotifListAdapter`, which each lane that `tracks` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so it is read by no lane and the band's title says so. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
+        "an adapter computing its features from the sequence alone, such as `{ type: 'GCContentAdapter' }` or `MotifListAdapter`, which each lane that `tracks` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so no lane reads it and the display's notices say so",
     },
     /**
      * #slot height
@@ -132,6 +133,17 @@ export const laneTrackConfigSchema = ConfigurationSchema(
      * gate it at each lane's own zoom.
      */
     marks: markListSchema([{ mark: 'bar', encoding: { y: 'score' } }]),
+    ...regionTooLargeConfigSchemaFields,
+    /**
+     * #slot fetchSizeLimit
+     */
+    fetchSizeLimit: {
+      type: 'number',
+      defaultValue: 5_000_000,
+      description:
+        "bytes the entry may fetch for two screens of one lane before the strip says how much it asked for instead of drawing; `fromSequence` counts a byte per base, so its strips draw up to 2.5 Mb of a lane. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one",
+      advanced: true,
+    },
   },
   { closed: true },
 )

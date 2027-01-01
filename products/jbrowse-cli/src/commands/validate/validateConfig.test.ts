@@ -296,6 +296,46 @@ describe('validateConfig', () => {
     )
   })
 
+  it('warns on a lane track or gene row that names no track, and a strip nothing can draw', () => {
+    const config = baseConfig()
+    Object.assign(config.tracks[0]!, {
+      type: 'SyntenyTrack',
+      adapter: { type: 'MafTabixAdapter', uri: 'multiz.maf.gz' },
+      displays: [
+        {
+          type: 'MultiWaySyntenyDisplay',
+          displayId: 'sample_bam-MultiWaySyntenyDisplay',
+          laneGeneTracks: ['{assembly}_bam', '{assembly}_genes'],
+          laneTracks: [
+            { tracks: ['{assembly}_bam', 'sample_bam'] },
+            { tracks: ['{assembly}-rmsk', 'repeats'] },
+            { name: 'GC' },
+            { tracks: ['sample_bam'], marks: [{ mark: 'text' }] },
+          ],
+        },
+      ],
+    })
+    const at = 'tracks[0].displays[0]'
+    const named = () =>
+      warningsOf(config)
+        .filter(p => p.where.startsWith(at))
+        .map(p => p.where.slice(at.length + 1))
+    expect(named()).toEqual([
+      'laneGeneTracks',
+      'laneTracks[1].tracks',
+      'laneTracks[1].tracks',
+      'laneTracks[2].tracks',
+      'laneTracks[3].marks[0].mark',
+    ])
+    Object.assign(config, {
+      connections: [{ type: 'JB2TrackHubConnection', connectionId: 'hub' }],
+    })
+    expect(named()).toEqual([
+      'laneTracks[2].tracks',
+      'laneTracks[3].marks[0].mark',
+    ])
+  })
+
   it("warns on the v4 spellings of an assembly's alias and cytoband adapters", () => {
     const config = baseConfig()
     Object.assign(config.assemblies[0]!, {

@@ -28,6 +28,8 @@ import type { RowTable } from '@jbrowse/render-core/marks'
 
 export interface MarkTooltipModel {
   hoveredFeature: MarkHitInfo | undefined
+  /** a line over the rest, for a host drawing several plots */
+  heading?: string
   showTooltip: boolean
   encodings: MarkEncoding[]
   legendSections: MarkLegendSection[]
@@ -214,6 +216,7 @@ const MarkTooltip = observer(function MarkTooltip({
     <HoverTooltip hit={hit} mouseState={mouseState}>
       {hit ? (
         <div>
+          {model.heading ? <div>{model.heading}</div> : null}
           {hit.tooltip ? (
             <div>
               <SanitizedHTML html={hit.tooltip} />

@@ -93,6 +93,7 @@ export function createDisplayWithSession({
   trackAssemblyNames = ['volvox', 'volvox_random'],
   geneTracks = [{ trackId: 'volvox_genes', assemblyNames: ['volvox'] }],
   connectionGeneTracks = [],
+  addedGeneTracks = [],
   rpc = async () => [],
   assemblyAliases = {},
   assemblyOf = () => testAssembly(),
@@ -111,6 +112,8 @@ export function createDisplayWithSession({
   trackAssemblyNames?: string[]
   geneTracks?: GeneTrackSpec[]
   connectionGeneTracks?: GeneTrackSpec[]
+  /** gene tracks a reader added, which a session lists ahead of its config's */
+  addedGeneTracks?: GeneTrackSpec[]
   rpc?: RpcCall
   assemblyAliases?: Record<string, string>
   assemblyOf?: (assemblyName: string) => TestAssembly
@@ -307,7 +310,12 @@ export function createDisplayWithSession({
     }
     return frozen ? entry : trackSchema.create(entry, { pluginManager })
   }
-  const sessionTracks = [syntenyTrack, ...geneTracks.map(geneTrackConf)]
+  const addedTracks = addedGeneTracks.map(geneTrackConf)
+  const sessionTracks = [
+    ...addedTracks,
+    syntenyTrack,
+    ...geneTracks.map(geneTrackConf),
+  ]
   const connectionInstances = connectionGeneTracks.length
     ? [{ tracks: connectionGeneTracks.map(geneTrackConf) }]
     : []
@@ -363,6 +371,7 @@ export function createDisplayWithSession({
       .model({})
       .volatile(() => ({
         tracks: sessionTracks,
+        sessionTracks: addedTracks,
         connectionInstances,
         animationMode,
         views: [] as { id: string }[],

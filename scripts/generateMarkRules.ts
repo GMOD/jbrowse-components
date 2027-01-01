@@ -36,9 +36,9 @@ const VALIDATE_DIR = path.join(
   'products/jbrowse-cli/src/commands/validate',
 )
 
-// Each rule list the CLI carries: its entry, the seam beside it, and the
-// directory its copy goes to
-const RULE_LISTS = [
+// Each rule list the CLI carries: its entry, the seam beside it where it reads
+// anything from outside its directory, and the directory its copy goes to
+const RULE_LISTS: { entry: string; seam?: string; out: string }[] = [
   {
     entry: 'plugins/marks/src/LinearMarkDisplay/markProblems.ts',
     seam: 'markRuleFacts.ts',
@@ -53,6 +53,11 @@ const RULE_LISTS = [
     entry: 'plugins/alignments/src/shared/basesFilterRules.ts',
     seam: 'basesFilterRuleFacts.ts',
     out: 'alignmentsLayerRules',
+  },
+  {
+    entry:
+      'plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/laneTrackRules.ts',
+    out: 'laneTrackRules',
   },
 ]
 
@@ -72,33 +77,15 @@ function refuseDocTags(file: string, text: string) {
   }
 }
 
-function copyRuleList(entry: string, seamName: string, outName: string) {
-  const ENTRY = path.join(REPO_ROOT, entry)
-  const RULES_DIR = path.dirname(ENTRY)
-  const SEAM = path.join(RULES_DIR, seamName)
-  const OUT_DIR = path.join(VALIDATE_DIR, outName)
-
-  const files = [...closure(ENTRY, true).files]
-  const local = files.filter(f => path.dirname(f) === RULES_DIR && f !== SEAM)
-  const foreign = files.filter(f => path.dirname(f) !== RULES_DIR)
-
-  for (const file of local) {
-    for (const { specifier } of edgesOf(file)) {
-      if (!/^\.\/[\w.-]+\.ts$/.test(specifier)) {
-        throw new Error(
-          `${relative(file)} imports "${specifier}". The rule list stands on modules beside it, imported as "./name.ts", and reads another package through ${relative(SEAM)}`,
-        )
-      }
-    }
-  }
-
+// The seam's re-exports, each as the line its counterpart beside the copies holds
+function seamLinesOf(SEAM: string, foreign: readonly string[]) {
   const seamSource = ts.createSourceFile(
     SEAM,
     readFileSync(SEAM, 'utf8'),
     ts.ScriptTarget.ESNext,
     true,
   )
-  const seamLines = seamSource.statements.map(statement => {
+  return seamSource.statements.map(statement => {
     if (
       !ts.isExportDeclaration(statement) ||
       !statement.exportClause ||
@@ -126,18 +113,45 @@ function copyRuleList(entry: string, seamName: string, outName: string) {
       line: `export ${statement.isTypeOnly ? 'type ' : ''}${statement.exportClause.getText(seamSource)} from './${path.basename(target)}'`,
     }
   })
+}
+
+function copyRuleList(
+  entry: string,
+  seamName: string | undefined,
+  outName: string,
+) {
+  const ENTRY = path.join(REPO_ROOT, entry)
+  const RULES_DIR = path.dirname(ENTRY)
+  const SEAM = seamName && path.join(RULES_DIR, seamName)
+  const OUT_DIR = path.join(VALIDATE_DIR, outName)
+
+  const files = [...closure(ENTRY, true).files]
+  const local = files.filter(f => path.dirname(f) === RULES_DIR && f !== SEAM)
+  const foreign = files.filter(f => path.dirname(f) !== RULES_DIR)
+
+  for (const file of local) {
+    for (const { specifier } of edgesOf(file)) {
+      if (!/^\.\/[\w.-]+\.ts$/.test(specifier)) {
+        throw new Error(
+          `${relative(file)} imports "${specifier}". The rule list stands on modules beside it, imported as "./name.ts", and reads another package through ${SEAM ? relative(SEAM) : 'a seam it has yet to name'}`,
+        )
+      }
+    }
+  }
+
+  const seamLines = SEAM ? seamLinesOf(SEAM, foreign) : []
 
   const unnamed = foreign.filter(f => !seamLines.some(s => s.target === f))
   if (unnamed.length > 0) {
     throw new Error(
-      `the rule list reaches ${unnamed.map(relative).join(', ')}, which ${relative(SEAM)} does not name`,
+      `the rule list reaches ${unnamed.map(relative).join(', ')}, which ${SEAM ? relative(SEAM) : 'no seam'} names`,
     )
   }
 
   const copied = [...local, ...new Set(seamLines.map(s => s.target))]
   const names = copied.map(f => path.basename(f))
   const clash = names.find(
-    (n, i) => names.indexOf(n) !== i || n === path.basename(SEAM),
+    (n, i) => names.indexOf(n) !== i || (SEAM && n === path.basename(SEAM)),
   )
   if (clash) {
     throw new Error(`two modules the CLI would carry are both named ${clash}`)
@@ -149,13 +163,17 @@ function copyRuleList(entry: string, seamName: string, outName: string) {
       refuseDocTags(file, text)
       return [path.basename(file), header(file) + text]
     }),
-    [
-      path.basename(SEAM),
-      formatMarkdown(
-        `${header(SEAM)}${seamLines.map(s => s.line).join('\n')}\n`,
-        path.join(OUT_DIR, path.basename(SEAM)),
-      ),
-    ],
+    ...(SEAM
+      ? [
+          [
+            path.basename(SEAM),
+            formatMarkdown(
+              `${header(SEAM)}${seamLines.map(l => l.line).join('\n')}\n`,
+              path.join(OUT_DIR, path.basename(SEAM)),
+            ),
+          ] satisfies [string, string],
+        ]
+      : []),
   ])
 
   const onDisk = existsSync(OUT_DIR) ? readdirSync(OUT_DIR) : []

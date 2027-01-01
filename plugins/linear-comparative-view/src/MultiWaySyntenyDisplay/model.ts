@@ -1,9 +1,9 @@
 import {
   ConfigurationReference,
   getConf,
+  readConfObject,
   setConf,
 } from '@jbrowse/core/configuration'
-import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import {
   BaseDisplay,
   preprocessTrackConfigSnapshot,
@@ -56,6 +56,7 @@ import {
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
+import { regionTooLargeConfigViews } from '@jbrowse/display-kit/regionTooLargeViews'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
 import {
@@ -72,6 +73,7 @@ import {
   markChannelsOf,
   markColorScales,
   markColorsOf,
+  markDrawsAt,
   markSizeOf,
   paintScalesOver,
   valueInsetPxOf,
@@ -209,21 +211,31 @@ import {
   laneStackOn,
   windowGroupsOn,
 } from './laneStage.ts'
-import { laneTrackIds } from './laneTrackPattern.ts'
+import { laneTrackIdMatcher, laneTrackIds } from './laneTrackPattern.ts'
 import {
-  LANE_TEMPLATE_MAX_BP,
+  laneGeneTrackProblems,
+  laneTrackProblems,
+  laneTrackTemplateOf,
+  laneTracksOf,
+} from './laneTrackProblems.ts'
+import {
+  UNSET_STRIP_COLOR,
+  WIDEST_RANGE_TEXT,
   coloredLaneTrack,
+  constantStripColor,
   hitIndexedRegion,
   laneHitMarksOf,
   laneMarkEntriesOf,
+  laneStripNotesOf,
+  laneStripNotices,
+  laneStripTroublesOf,
   laneTrackCellsOf,
+  laneTrackFetchSpecsOf,
   laneTrackMarks,
   laneTrackPlacementsOf,
-  laneTrackProblems,
-  laneTrackReadsOf,
+  laneTrackRangeText,
   laneTrackScalesOf,
   laneTrackSourcesOf,
-  layerBandTops,
 } from './laneTracks.ts'
 import {
   laneTreeActions,
@@ -237,9 +249,8 @@ import {
   frameBpPerPx,
   groupsByLane,
   laneWindowRegion,
-  laneFetchRegionMaxBp,
   laneMatchedInterval,
-  laneWindowTemplateRegion,
+  laneStripRegion,
   rowFramesOf,
   mergeContiguousRegions,
   tickIntervalFor,
@@ -249,7 +260,10 @@ import {
   ribbonColorScales,
   anchorLineKey,
   laneSequenceKey,
+  laneTrackKeyScales,
+  keyRowEntries,
   KEY_LINE_PX,
+  LANE_TRACK_KEY_ID,
   drawnRibbonScales,
   fadedRibbonScales,
   keyRowsOf,
@@ -340,9 +354,10 @@ import type { LaneChoice } from './laneSelection.ts'
 import type { Lane, LaneStack } from './laneStack.ts'
 import type { AnchorStage } from './laneStage.ts'
 import type {
-  FromSequenceProblem,
   HeldLaneTrack,
   LaneMarkEntries,
+  LaneStripNote,
+  LaneStripTrouble,
   LaneTrackFetchSpec,
   LaneTrackScaleSetting,
   LaneTrackSource,
@@ -424,6 +439,8 @@ export interface HoverTarget extends RibbonRef {
 export interface LaneTrackHover {
   hit: MarkHitInfo
   layer: number
+  /** the strip's name and the genome of the lane it is in */
+  heading: string
   request?: Omit<CoreGetEncodedLayersArgs, 'byteLimit'>
 }
 
@@ -510,14 +527,6 @@ const NO_INDELS: readonly PaintedIndel[] = []
 const NO_GUTTER_YS: number[] = []
 const NO_FAILED_GUTTERS: { y: number; error: unknown }[] = []
 const NO_FETCH_ERRORS: ReadonlyMap<string, unknown> = new Map()
-
-interface LaneTrackTitle {
-  key: string
-  text: string
-  top: number
-}
-
-const NO_TITLES: LaneTrackTitle[] = []
 
 // how far a zoom stretches the stack before it is laid out again
 const ZOOM_RESTAMP_FACTOR = 1.25
@@ -1228,6 +1237,27 @@ export function stateModelFactory(
     }))
     .views(self => ({
       /**
+       * #getter
+       * the tracks an unnamed gene row may fall back to, best first at a tie:
+       * the config's and its hubs', then the ones a reader added, so adding a
+       * track never swaps the genes drawn. A track a strip draws is none
+       */
+      get fallbackGeneTracks(): AnyTrackConfig[] {
+        const strips = laneTracksOf(self.configuration).flatMap(layer =>
+          layer.tracks.map(laneTrackIdMatcher),
+        )
+        const added = new Set(
+          getSession(self).sessionTracks?.map(track => track.trackId),
+        )
+        const tracks = [...self.sessionTracksById.values()].filter(
+          track => !strips.some(draws => draws(track.trackId)),
+        )
+        return [
+          ...tracks.filter(track => !added.has(track.trackId)),
+          ...tracks.filter(track => added.has(track.trackId)),
+        ]
+      },
+      /**
        * #method
        * the tracks `entries` names for the lane keyed `key`, best first:
        * plain ids, then `{assembly}` entries, each in entry order
@@ -1342,14 +1372,20 @@ export function stateModelFactory(
               })
             : []),
           ...laneSequenceKey(true, noun),
+          ...laneTrackKeyScales(
+            self.configuration.laneTracks.map(({ name, marks }) => ({
+              name,
+              range: laneMarkEntriesOf([{ marks }]).entries.some(
+                mark => mark.valued,
+              )
+                ? WIDEST_RANGE_TEXT
+                : '',
+            })),
+          ),
         ]
         return self.showLegend && self.filedLanes.length > 0
           ? keyRowsOf(
-              marks.flatMap(scale =>
-                scale.kind === 'categorical'
-                  ? scale.entries.map(entry => entry.label)
-                  : [],
-              ),
+              keyRowEntries(marks).map(entry => entry.label),
               self.canvasWidthPx - self.treeReservePx - KEY_CLOSE_PX,
             )
           : 0
@@ -1439,14 +1475,21 @@ export function stateModelFactory(
         /**
          * #method
          * the schema's rules, a gene color or name whose `jexl:` does not
-         * compile, then each `rows` setting that cannot draw as written
-         * (`rowProblemsOf`)
+         * compile, each `rows` setting that cannot draw as written
+         * (`rowProblemsOf`), then what no strip or gene row can draw
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
+          const { pluginManager } = getEnv(self)
+          const trackIds = [...self.sessionTracksById.keys()]
           return [
             ...superConfigProblemsOf(conf),
-            ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
+            ...configJexlProblems(conf, pluginManager.jexl),
             ...self.rowProblemsOf(conf),
+            ...laneGeneTrackProblems(
+              readConfObject(conf, 'laneGeneTracks'),
+              trackIds,
+            ),
+            ...laneTrackProblems(laneTracksOf(conf), trackIds, pluginManager),
           ]
         },
       }
@@ -1598,7 +1641,7 @@ export function stateModelFactory(
         return laneGeneTracksOf({
           lanes: self.laneOrder,
           keyOf: lane => self.laneKey(laneGenome(lane)),
-          tracks: self.sessionTracksById.values(),
+          tracks: self.fallbackGeneTracks,
           namedTracks: key => self.namedLaneTracks(entries, key),
           takesFallback: lane => this.laneTakesFallbackGenes(lane),
         })
@@ -2158,10 +2201,8 @@ export function stateModelFactory(
         if (regions.length) {
           out.set(self.anchorAssemblyName, {
             regions,
-            templateRegions:
-              laneFetchRegionMaxBp(self.visibleBpSpan) > LANE_TEMPLATE_MAX_BP
-                ? undefined
-                : regions,
+            stripRegions: regions,
+            spanBp: self.stackBpSpan,
             bpPerPx: self.laneBpPerPx.get(self.anchorAssemblyName)!,
           })
         }
@@ -2169,11 +2210,8 @@ export function stateModelFactory(
           const region = frame && laneWindowRegion(frame)
           const [, ...beside] = rowFramesOf(frame)
           if (frame && region && self.holdsAssembly(assemblyName)) {
-            const template = laneWindowTemplateRegion(
-              frame,
-              LANE_TEMPLATE_MAX_BP,
-            )
             const genome = laneGenome(assemblyName)
+            const strip = laneStripRegion(frame)
             const besideRegions = (
               regionOf: (f: RowFrame) => ReturnType<typeof laneWindowRegion>,
             ) =>
@@ -2192,12 +2230,11 @@ export function stateModelFactory(
                 { ...region, ...named },
                 ...besideRegions(laneWindowRegion),
               ],
-              templateRegions: template && [
-                { ...template, ...named },
-                ...besideRegions(f =>
-                  laneWindowTemplateRegion(f, LANE_TEMPLATE_MAX_BP),
-                ),
+              stripRegions: [
+                ...(strip ? [{ ...strip, ...named }] : []),
+                ...besideRegions(laneStripRegion),
               ],
+              spanBp: frame.max - frame.min,
               bpPerPx: self.laneBpPerPx.get(assemblyName)!,
             })
           }
@@ -2349,40 +2386,16 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * each lane track's `fromSequence` adapter, and whether its type
-       * computes from the reference (COMPUTES_FROM_REFERENCE), so each lane
-       * reads it through its own genome
-       */
-      get laneTrackFromSequence() {
-        const { pluginManager } = getEnv(self)
-        return self.configuration.laneTracks.map(layer => {
-          const adapter: unknown = layer.fromSequence
-          const type =
-            isObject(adapter) && typeof adapter.type === 'string'
-              ? adapter.type
-              : undefined
-          const registered =
-            type !== undefined && pluginManager.hasAdapterType(type)
-          const computes =
-            registered &&
-            pluginManager
-              .getAdapterType(type)
-              .adapterCapabilities.includes(COMPUTES_FROM_REFERENCE)
-          const refused: FromSequenceProblem | undefined =
-            type === undefined || computes ? undefined : { type, registered }
-          return {
-            template: computes && isObject(adapter) ? adapter : undefined,
-            refused,
-          }
-        })
-      },
-      /**
-       * #getter
        * each lane track's `fromSequence`, where its type computes from the
-       * reference
+       * reference (COMPUTES_FROM_REFERENCE), so each lane reads it through its
+       * own genome
        */
       get laneTrackTemplates(): (Record<string, unknown> | undefined)[] {
-        return this.laneTrackFromSequence.map(source => source.template)
+        const { pluginManager } = getEnv(self)
+        return self.configuration.laneTracks.map(
+          layer =>
+            laneTrackTemplateOf(layer.fromSequence, pluginManager).template,
+        )
       },
     }))
     .views(self => ({
@@ -2398,20 +2411,17 @@ export function stateModelFactory(
           templates: self.laneTrackTemplates,
         })
       },
-      /**
-       * #getter
-       * `pastCap` flags an entry that skipped a lane past `LANE_TEMPLATE_MAX_BP`
-       */
-      get laneTrackReads() {
-        return laneTrackReadsOf({
-          layers: self.configuration.laneTracks,
+      /** #getter */
+      get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
+        const { laneTracks } = self.configuration
+        return laneTrackFetchSpecsOf({
+          layers: laneTracks,
+          gates: laneTracks.map(configuration =>
+            regionTooLargeConfigViews({ configuration }),
+          ),
           sources: this.laneTrackSources,
           windows: self.laneWindows,
         })
-      },
-      /** #getter */
-      get laneTracksFetchSpecs(): LaneTrackFetchSpec[] {
-        return this.laneTrackReads.specs
       },
       /**
        * #getter
@@ -2454,18 +2464,6 @@ export function stateModelFactory(
         })
       },
     }))
-    .views(self => {
-      const samePastCap = sameAsLast<boolean[]>()
-      return {
-        /**
-         * #getter
-         * the lane tracks that skipped a lane past `LANE_TEMPLATE_MAX_BP`
-         */
-        get laneTracksPastCap(): boolean[] {
-          return samePastCap(self.laneTrackReads.pastCap)
-        },
-      }
-    })
     .views(self => ({
       /**
        * #getter
@@ -2702,6 +2700,18 @@ export function stateModelFactory(
       },
       /**
        * #getter
+       * why each strip with nothing to draw is blank, by entry and lane
+       */
+      get laneStripTroubles(): LaneStripTrouble[] {
+        return laneStripTroublesOf({
+          lanes: self.laneStack.lanes,
+          sources: self.laneTrackSources,
+          specs: self.laneTracksFetchSpecs,
+          held: self.laneTrackData.held,
+        })
+      },
+      /**
+       * #getter
        * the error each lane's gene, group or lane track fetch failed with, by lane
        */
       get laneFetchErrors(): ReadonlyMap<string, unknown> {
@@ -2764,12 +2774,16 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * an anchor span off the displayed regions, and a `ribbons.filter` field
-       * no record carries, once every lane pair that could carry it has landed
+       * an anchor span off the displayed regions, a strip blank for what its
+       * read answered, and a `ribbons.filter` field no record carries, once
+       * every lane pair that could carry it has landed
        */
       get liveNotices(): string[] {
         return [
           ...self.anchorSpanNotices,
+          ...laneStripNotices(self.laneStripTroubles, lane =>
+            self.laneLabel(lane),
+          ),
           ...(self.loadingGutterYs.length > 0
             ? []
             : unreadRibbonNotices(self.ribbonFilter, [
@@ -3232,7 +3246,14 @@ export function stateModelFactory(
         get laneTrackColors(): ColorSource[][] {
           return sameColors(
             self.configuration.laneTracks.map(layer =>
-              markColorsOf(layer.marks, markChannelsOf(layer.marks), self),
+              markColorsOf(
+                layer.marks,
+                markChannelsOf(layer.marks),
+                self,
+                [],
+                undefined,
+                UNSET_STRIP_COLOR,
+              ),
             ),
           )
         },
@@ -3246,6 +3267,20 @@ export function stateModelFactory(
             const color = colors?.[mark]
             return color ? coloredLaneTrack(channels, color) : channels
           })
+        },
+        /**
+         * #method
+         * whether any lane's zoom is in the range a strip's mark draws at, by
+         * the mark's flat index
+         */
+        laneMarkShows(index: number) {
+          const entry = self.laneMarkEntries.entries[index]
+          return (
+            entry !== undefined &&
+            [...self.laneBpPerPx.values()].some(zoom =>
+              markDrawsAt(entry, zoom),
+            )
+          )
         },
         /**
          * #getter
@@ -3266,131 +3301,12 @@ export function stateModelFactory(
           })
           return buildMarkLegend(
             regions,
-            () => true,
+            i => this.laneMarkShows(i),
             (i, channel) => keySettingOf(marks[i], channel),
           )
         },
       }
     })
-    .views(self => ({
-      /** #getter */
-      get colorScales(): ColorScale[] {
-        const scales: ColorScale[] = [
-          ...self.geneColorScales,
-          ...ribbonColorScales(
-            self.ribbonColorField,
-            self.ribbonAttributeRanges,
-            {
-              ...self.ribbonKeyOptions,
-              alpha: self.opacityLevel,
-              mismatch: self.ribbonInk.mismatches
-                ? mismatchCss(self.ribbonColorField)
-                : undefined,
-              indels: self.ribbonInk.indels,
-            },
-          ),
-        ]
-        const drawn = drawnRibbonScales(
-          [...scales, ...this.laneSequenceScales],
-          self.ribbonInk.colors,
-        ).filter(scale => !colorScaleIsEmpty(scale))
-        const geneColor = self.geneColorSettings.color
-        const ribbonColor = colorSnapshotOf(
-          self.configuration.ribbons.encoding.color,
-        )
-        return [
-          ...anchorLineKey(self.againstAnchor, self.anchorRule?.side),
-          ...fadedRibbonScales(
-            declaresOneKey(geneColor, ribbonColor)
-              ? mergeSharedFieldKey(
-                  drawn,
-                  geneColor.legend.title ??
-                    ribbonColor.legend.title ??
-                    geneColor.field,
-                )
-              : drawn,
-            self.opacityLevel,
-          ),
-          ...constantKeyScales(
-            laneTrackMarks(self.configuration.laneTracks),
-            () => true,
-          ),
-          ...markColorScales(self.laneTrackLegendSections),
-        ]
-      },
-      /**
-       * #getter
-       * the key to an alignment lane's sequence bar
-       */
-      get laneSequenceScales(): ColorScale[] {
-        const asked = new Map(
-          self.laneGenesFetchSpecs.map(spec => [spec.lane, spec.key]),
-        )
-        const geneless = (lane: string) => {
-          const key = asked.get(lane)
-          const held = self.laneGenes.held.get(lane)
-          return (key === undefined || held?.key === key) && !held?.genes.length
-        }
-        return laneSequenceKey(
-          self.laneStack.lanes.some(
-            lane =>
-              drawsSequenceBar(lane) &&
-              self.nearScreenLanes.has(lane.assemblyName) &&
-              geneless(lane.assemblyName),
-          ),
-          headerDeclaresHaplotypeLanes(self.adapterHeader)
-            ? 'haplotype'
-            : 'lane',
-        )
-      },
-      /**
-       * #getter
-       * the scales the key row lists: the marks every lane source draws alike
-       */
-      get keyRowScales(): ColorScale[] {
-        const orientation = self.ribbonColorField === 'strand'
-        return this.colorScales.filter(
-          scale =>
-            scale.id === 'anchor-line' ||
-            scale.id === 'lane-sequence' ||
-            (orientation && scale.id === 'ribbons'),
-        )
-      },
-      /**
-       * #getter
-       * the floating key: every scale the key row leaves out, the colors data
-       * picks, such as a gene's or a ribbon field's
-       */
-      get legendSpec(): LegendSpec {
-        const row = new Set(this.keyRowScales.map(scale => scale.id))
-        return legendSpecOf(
-          this.colorScales.filter(
-            scale =>
-              !row.has(scale.id) &&
-              !self.dismissedLegendSections.includes(scale.id),
-          ),
-        )
-      },
-      /** #getter */
-      get legendRight(): number {
-        return SCALE_COLUMN_PX
-      },
-      /**
-       * #getter
-       * the anchor lane's foot, so the floating key sits in the gutter under
-       * it rather than over the genes every lane is read against
-       */
-      get legendTop(): number {
-        const { rows, glyphHeight } = self.stackGeometry
-        const anchor = rows[self.anchorRow]
-        return anchor
-          ? Math.max(
-              0,
-              anchor.glyphTop + glyphHeight + self.geneLabelPx - self.scrollTop,
-            )
-          : 0
-      },
-    }))
     .views(self => ({
       /**
        * #getter
@@ -3539,35 +3455,6 @@ export function stateModelFactory(
         }
       },
       /** #getter */
-      get laneTrackTitles(): LaneTrackTitle[] {
-        const { laneTracks } = self.configuration
-        const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
-        const heights = self.laneTrackHeights
-        const tops = anchor ? layerBandTops(anchor.layerTop, heights) : []
-        const scales = this.laneTrackScales
-        const pastCap = self.laneTracksPastCap
-        return laneTracks.length === 0
-          ? NO_TITLES
-          : laneTracks.map((layer, i) => {
-              const domain = scales[i]?.domain
-              const range = domain
-                ? ` ${Number(domain[0].toPrecision(3))}–${Number(domain[1].toPrecision(3))}`
-                : ''
-              const notes = [
-                ...(pastCap[i] ? ['zoom in'] : []),
-                ...laneTrackProblems({
-                  marks: layer.marks,
-                  source: self.laneTrackFromSequence[i]?.refused,
-                }),
-              ]
-              return {
-                key: String(i),
-                text: [`${layer.name}${range}`, ...notes].join(' · '),
-                top: tops[i]!,
-              }
-            })
-      },
-      /** #getter */
       get laneTrackCells() {
         return laneTrackCellsOf({
           placements: self.laneTrackPlacements,
@@ -3656,6 +3543,161 @@ export function stateModelFactory(
       /** #getter */
       get groundPalette() {
         return bandPalette
+      },
+    }))
+    .views(self => {
+      // a zoom step moves the fetch windows the troubles read and no word of
+      // them, and a fresh array would render every note each frame
+      const sameNotes = sameAsLast<LaneStripNote[]>()
+      return {
+        /**
+         * #getter
+         * the words each blank strip prints in its own band, in stack px
+         */
+        get laneStripNotes(): LaneStripNote[] {
+          return sameNotes(
+            laneStripNotesOf(
+              self.laneStripTroubles,
+              self.laneStack.lanes,
+              self.laneTrackHeights,
+            ),
+          )
+        },
+      }
+    })
+    .views(self => ({
+      /** #getter */
+      get colorScales(): ColorScale[] {
+        const scales: ColorScale[] = [
+          ...self.geneColorScales,
+          ...ribbonColorScales(
+            self.ribbonColorField,
+            self.ribbonAttributeRanges,
+            {
+              ...self.ribbonKeyOptions,
+              alpha: self.opacityLevel,
+              mismatch: self.ribbonInk.mismatches
+                ? mismatchCss(self.ribbonColorField)
+                : undefined,
+              indels: self.ribbonInk.indels,
+            },
+          ),
+        ]
+        const drawn = drawnRibbonScales(
+          [...scales, ...this.laneSequenceScales],
+          self.ribbonInk.colors,
+        ).filter(scale => !colorScaleIsEmpty(scale))
+        const geneColor = self.geneColorSettings.color
+        const ribbonColor = colorSnapshotOf(
+          self.configuration.ribbons.encoding.color,
+        )
+        return [
+          ...anchorLineKey(self.againstAnchor, self.anchorRule?.side),
+          ...fadedRibbonScales(
+            declaresOneKey(geneColor, ribbonColor)
+              ? mergeSharedFieldKey(
+                  drawn,
+                  geneColor.legend.title ??
+                    ribbonColor.legend.title ??
+                    geneColor.field,
+                )
+              : drawn,
+            self.opacityLevel,
+          ),
+          ...this.laneTrackKey,
+          ...constantKeyScales(
+            laneTrackMarks(self.configuration.laneTracks),
+            i => self.laneMarkShows(i),
+          ),
+          ...markColorScales(self.laneTrackLegendSections),
+        ]
+      },
+      /**
+       * #getter
+       * the strips' names in the order they stack, each with the range its
+       * values draw over, which is the one axis a strip has
+       */
+      get laneTrackKey(): ColorScale[] {
+        return laneTrackKeyScales(
+          self.configuration.laneTracks.map(({ name }, i) => ({
+            name,
+            range: laneTrackRangeText(self.laneTrackScales[i]?.domain),
+            color: constantStripColor(self.laneTrackColors[i]),
+          })),
+        )
+      },
+      /**
+       * #getter
+       * the key to an alignment lane's sequence bar
+       */
+      get laneSequenceScales(): ColorScale[] {
+        const asked = new Map(
+          self.laneGenesFetchSpecs.map(spec => [spec.lane, spec.key]),
+        )
+        const geneless = (lane: string) => {
+          const key = asked.get(lane)
+          const held = self.laneGenes.held.get(lane)
+          return (key === undefined || held?.key === key) && !held?.genes.length
+        }
+        return laneSequenceKey(
+          self.laneStack.lanes.some(
+            lane =>
+              drawsSequenceBar(lane) &&
+              self.nearScreenLanes.has(lane.assemblyName) &&
+              geneless(lane.assemblyName),
+          ),
+          headerDeclaresHaplotypeLanes(self.adapterHeader)
+            ? 'haplotype'
+            : 'lane',
+        )
+      },
+      /**
+       * #getter
+       * the scales the key row lists: the marks every lane source draws alike
+       */
+      get keyRowScales(): ColorScale[] {
+        const orientation = self.ribbonColorField === 'strand'
+        return this.colorScales.filter(
+          scale =>
+            scale.id === 'anchor-line' ||
+            scale.id === 'lane-sequence' ||
+            scale.id === LANE_TRACK_KEY_ID ||
+            (orientation && scale.id === 'ribbons'),
+        )
+      },
+      /**
+       * #getter
+       * the floating key: every scale the key row leaves out, the colors data
+       * picks, such as a gene's or a ribbon field's
+       */
+      get legendSpec(): LegendSpec {
+        const row = new Set(this.keyRowScales.map(scale => scale.id))
+        return legendSpecOf(
+          this.colorScales.filter(
+            scale =>
+              !row.has(scale.id) &&
+              !self.dismissedLegendSections.includes(scale.id),
+          ),
+        )
+      },
+      /** #getter */
+      get legendRight(): number {
+        return SCALE_COLUMN_PX
+      },
+      /**
+       * #getter
+       * the anchor lane's foot, so the floating key sits in the gutter under
+       * it rather than over the genes every lane is read against
+       */
+      get legendTop(): number {
+        const { rows, glyphHeight } = self.stackGeometry
+        const anchor = rows[self.anchorRow]
+        return anchor
+          ? Math.max(
+              0,
+              anchor.glyphTop + glyphHeight + self.geneLabelPx - self.scrollTop,
+            )
+          : 0
       },
     }))
     .views(self => ({
@@ -3909,6 +3951,7 @@ export function stateModelFactory(
           return undefined
         }
         const { block, layer } = strip
+        const lane = self.laneStack.lanes[layer.row]
         const { offsets, entries } = self.laneMarkEntries
         const hit = findMarkHit(
           x,
@@ -3929,6 +3972,12 @@ export function stateModelFactory(
           hit && {
             hit,
             layer: hit.markIndex - (offsets[layer.entry] ?? 0),
+            heading: [
+              self.configuration.laneTracks[layer.entry]?.name,
+              lane?.label,
+            ]
+              .filter(Boolean)
+              .join(', '),
             request: data.request,
           }
         )

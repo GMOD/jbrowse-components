@@ -1852,33 +1852,24 @@ export function laneWindowRegion(frame: RowFrame) {
   return cutToSpan(frame, laneFetchRegion(frame))
 }
 
-/** `laneTemplateRegion`, cut as `laneWindowRegion` cuts the lane's fetch */
-export function laneWindowTemplateRegion(frame: RowFrame, maxBp: number) {
-  return cutToSpan(frame, laneTemplateRegion(frame, maxBp))
-}
-
 /**
- * The region a lane reads a template layer over: the screen and half of it
- * either side, on the lane fetch's grid, or where that could pass `maxBp`, on
- * a finer one down to a quarter of the span, which refetches more often along
- * a pan but keeps a 1-2 Mb lane's layers; undefined past that. The bound
- * reads the span, since the snapped region doubles across a grid line and the
- * layer would blink along a pan.
+ * What a lane's strips read: the screen and half of it either side, snapped out
+ * to a grid of a quarter to half a screen, so two to three screens; cut to a
+ * spanned frame's span and undefined where the screen is far from it. A lane's
+ * genes read `laneWindowRegion`, up to eight screens of it, where a strip can
+ * be a BAM or the lane's own sequence.
  */
-export function laneTemplateRegion(frame: RowFrame, maxBp: number) {
-  const span = frame.max - frame.min
-  for (let grid = laneFetchGrid(span); grid >= span / 4; grid /= 2) {
-    if (grid * (Math.floor((2 * span) / grid) + 2) <= maxBp) {
-      return snappedFetchRegion(frame, laneScreenWindow(frame), grid)
-    }
-  }
-  return undefined
+export function laneStripRegion(frame: RowFrame) {
+  return cutToSpan(
+    frame,
+    snappedFetchRegion(
+      frame,
+      laneScreenWindow(frame),
+      Math.max(1, laneFetchGrid(frame.max - frame.min) / 8),
+    ),
+  )
 }
 
 function laneFetchGrid(spanBp: number) {
   return 2 ** Math.ceil(Math.log2(Math.max(2 * spanBp, 1)))
-}
-
-export function laneFetchRegionMaxBp(spanBp: number) {
-  return 2 * laneFetchGrid(spanBp)
 }

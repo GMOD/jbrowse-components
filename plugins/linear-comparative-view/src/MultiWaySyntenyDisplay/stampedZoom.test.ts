@@ -352,7 +352,7 @@ test('zoom steps inside the bound hand every overlay the same empty answer', asy
     display.laneFetchErrors,
     display.loadingGutterYs,
     display.failedGutters,
-    display.laneTrackTitles,
+    display.laneStripNotes,
   ]
   const before = answers()
   zoomSteps(view, 0.98, 10)
@@ -401,7 +401,7 @@ test('zoom steps inside the bound keep the lane track state, whose identity a st
   expect(display.laneTrackCells.cells.size).toBe(1)
   const states: unknown[] = []
   const dispose = autorun(() => {
-    states.push([display.laneTracksState, display.laneTrackTitles])
+    states.push([display.laneTracksState, display.laneStripNotes])
   })
   zoomSteps(view, 0.98, 10)
   expect(display.viewScale).toBeGreaterThan(1.2)

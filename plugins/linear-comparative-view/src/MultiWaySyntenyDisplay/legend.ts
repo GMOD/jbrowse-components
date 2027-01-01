@@ -462,6 +462,54 @@ export function laneSequenceKey(barred: boolean, noun: string): ColorScale[] {
     : []
 }
 
+export const LANE_TRACK_KEY_ID = 'lane-tracks'
+
+/**
+ * The strips' names, top to bottom as they stack over the genes, `range` the
+ * values one draws between and `color` the one color it paints, where it has
+ * one. An entry with neither a name nor a range is left out
+ */
+export function laneTrackKeyScales(
+  strips: readonly { name: string; range: string; color?: string }[],
+): ColorScale[] {
+  const entries = strips.flatMap(({ name, range, color }, i) => {
+    const label = [name, range].filter(Boolean).join(' ')
+    return label === '' ? [] : [{ value: `${i}`, label, color }]
+  })
+  return entries.length > 0
+    ? [
+        {
+          kind: 'categorical',
+          id: LANE_TRACK_KEY_ID,
+          title:
+            entries.length > 1
+              ? 'Above the genes, top to bottom'
+              : 'Above the genes',
+          entries,
+        },
+      ]
+    : []
+}
+
+/**
+ * What the key row prints of `scales`, in order: each entry, after the strips'
+ * title, which says what their names are
+ */
+export function keyRowEntries(
+  scales: readonly ColorScale[],
+): CategoricalEntry[] {
+  return scales.flatMap(scale =>
+    scale.kind === 'categorical'
+      ? [
+          ...(scale.id === LANE_TRACK_KEY_ID && scale.title
+            ? [{ value: scale.id, label: `${scale.title}:` }]
+            : []),
+          ...scale.entries,
+        ]
+      : [],
+  )
+}
+
 // the one-line key: its font and line, a swatch and the gap after it, and
 // the gap after an entry
 export const KEY_FONT_PX = 10

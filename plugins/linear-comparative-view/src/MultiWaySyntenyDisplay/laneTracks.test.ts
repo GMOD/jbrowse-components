@@ -6,24 +6,21 @@ import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { encodeFeatures } from '@jbrowse/core/util/markEncoding'
 import { layerColorScale } from '@jbrowse/plugin-marks'
 import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
-import { bandInk } from '@jbrowse/synteny-core'
 import { render } from '@testing-library/react'
 import { autorun, when } from 'mobx'
 
-import LaneTrackTitles from './components/LaneTrackTitles.tsx'
+import LaneStripNotes from './components/LaneStripNotes.tsx'
 import LaneTrackTooltip from './components/LaneTrackTooltip.tsx'
 import { laneGeometry } from './laneStack.ts'
 import { laneStackOn } from './laneStage.ts'
 import {
-  LANE_TEMPLATE_MAX_BP,
   hitIndexedRegion,
   laneMarkEntriesOf,
   laneTrackBlockSpan,
   laneTrackBpPerPx,
   laneTrackCellsOf,
   laneTrackPlacementsOf,
-  laneTrackProblems,
-  laneTrackReadsOf,
+  laneTrackFetchSpecsOf,
   laneTrackScalesOf,
   laneTrackSourcesOf,
   laneTracksPx,
@@ -43,6 +40,7 @@ import type { Lane } from './laneStack.ts'
 import type {
   HeldLaneTrack,
   LaneTrackFetchSpec,
+  LaneTrackGate,
   LaneTrackScaleSetting,
 } from './laneTracks.ts'
 import type { RowFrame, Span } from './layoutMultiWay.ts'
@@ -554,14 +552,46 @@ describe('an entry’s written scale', () => {
   })
 })
 
-test('what a lane track asks for that a strip cannot draw is said in its band title', () => {
-  expect(laneTrackProblems({ marks: [markOf('bar')] })).toEqual([])
-  expect(
-    laneTrackProblems({ marks: [markOf('text'), markOf('link')] }),
-  ).toEqual([
-    'text marks are not drawn in a lane',
-    'link marks are not drawn in a lane',
+test('what a strip cannot draw is in the notices and in plotProblems of a draft', () => {
+  const { display } = createDisplayWithSession({
+    geneTracks: [
+      { trackId: 'volvox-scores', assemblyNames: ['volvox'] },
+      { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
+    ],
+  })
+  const bar = [{ mark: 'bar', encoding: { y: 'score' } }]
+  const draft = {
+    laneGeneTracks: ['{assembly}_genes', '{assembly}_gens'],
+    laneTracks: [
+      { tracks: ['{assembly}-scores'], marks: bar },
+      { tracks: ['{assembly}_scores', 'volvox-score'], marks: bar },
+      { marks: bar },
+      { fromSequence: { type: 'NoSuchAdapter' }, marks: bar },
+      { fromSequence: { type: 'Gff3TabixAdapter' }, marks: bar },
+      {
+        tracks: ['volvox-scores'],
+        marks: [{ mark: 'text' }, { mark: 'bar' }],
+      },
+    ],
+  }
+  const problems = display.plotProblems({ laneTracks: draft.laneTracks })
+  expect(problems.map(line => line.replace(/:.*/, ''))).toEqual([
+    'laneTracks.1.tracks',
+    'laneTracks.1.tracks',
+    'laneTracks.2.tracks',
+    'laneTracks.3.fromSequence',
+    'laneTracks.4.fromSequence',
+    'laneTracks.5.marks.0.mark',
+    'laneTracks.5 mark 1 encoding.y',
   ])
+  setConf(display, 'laneTracks', draft.laneTracks)
+  setConf(display, 'laneGeneTracks', draft.laneGeneTracks)
+  expect(display.notices).toEqual(
+    expect.arrayContaining([
+      ...problems,
+      "laneGeneTracks: no track's id reads {assembly}_gens with a genome's name written in",
+    ]),
+  )
 })
 
 test('an entry’s y is its scale alone, which takes no share, axis or rules', () => {
@@ -608,11 +638,69 @@ test('a lane reads its layer at a power of two, so a resize inside one refetches
   expect(laneTrackBpPerPx(0.3)).toBe(0.25)
 })
 
+const GATE: LaneTrackGate = {
+  configForceLoad: false,
+  configuredFetchSizeLimit: 5_000_000,
+  writtenFetchSizeLimit: undefined,
+}
+
+test('a strip budget is for two screens: more for a region snapped out past them, and the adapter’s own where the entry writes none', () => {
+  const limitOf = (
+    region: [number, number],
+    spanBp: number,
+    gate = GATE,
+    adapterConfig: Record<string, unknown> = { type: 'BamAdapter' },
+  ) =>
+    laneTrackFetchSpecsOf({
+      layers: [{ marks: [] }],
+      gates: [gate],
+      sources: [new Map([['a', { source: 'reads', adapterConfig }]])],
+      windows: new Map([
+        [
+          'a',
+          {
+            regions: [],
+            stripRegions: [
+              {
+                assemblyName: 'a',
+                refName: 'chr1',
+                start: region[0],
+                end: region[1],
+              },
+            ],
+            spanBp,
+            bpPerPx: 1,
+          },
+        ],
+      ]),
+    })[0]!.byteLimit
+  expect(limitOf([0, 200_000], 100_000)).toBe(5_000_000)
+  expect(limitOf([0, 300_000], 100_000)).toBe(7_500_000)
+  // a contig shorter than the screen keeps the whole budget
+  expect(limitOf([0, 20_000], 100_000)).toBe(5_000_000)
+  expect(limitOf([0, 20_000], 10_000)).toBe(10_000_000)
+  expect(
+    limitOf([0, 200_000], 100_000, GATE, { fetchSizeLimit: 9_000_000 }),
+  ).toBe(9_000_000)
+  expect(
+    limitOf(
+      [0, 200_000],
+      100_000,
+      { ...GATE, writtenFetchSizeLimit: 2_000_000 },
+      { fetchSizeLimit: 9_000_000 },
+    ),
+  ).toBe(2_000_000)
+  expect(
+    limitOf([0, 200_000], 100_000, { ...GATE, configForceLoad: true }),
+  ).toBeUndefined()
+})
+
 test("a new file on a lane track's track refetches", () => {
   const region = { assemblyName: 'a', refName: 'chr1', start: 0, end: 100 }
   const keyOf = (uri: string) =>
-    laneTrackReadsOf({
+    laneTrackFetchSpecsOf({
       layers: [{ marks: [] }],
+      gates: [GATE],
       sources: laneTrackSourcesOf({
         lanes: ['a'],
         trackFor: () => ({
@@ -624,9 +712,9 @@ test("a new file on a lane track's track refetches", () => {
         templates: [undefined],
       }),
       windows: new Map([
-        ['a', { regions: [region], templateRegions: undefined, bpPerPx: 1 }],
+        ['a', { regions: [], stripRegions: [region], spanBp: 50, bpPerPx: 1 }],
       ]),
-    }).specs[0]!.key
+    })[0]!.key
   expect(keyOf('v2.bw')).not.toBe(keyOf('v1.bw'))
   expect(keyOf('v1.bw')).toBe(keyOf('v1.bw'))
 })
@@ -785,22 +873,34 @@ describe('a template layer', () => {
   })
 
   test.each(['Gff3TabixAdapter', 'TestReferenceReadingAdapter'])(
-    'a %s computes nothing from a sequence, so no lane reads it and the title says so',
+    'a %s computes nothing from a sequence, so no lane reads it',
     async type => {
       const display = await templateDisplay({ type })
       expect(reads(display)).toEqual([])
-      expect(display.laneTrackTitles[0]!.text).toBe(
-        `GC · fromSequence: ${type} computes nothing from a sequence`,
+      expect(display.configNotices.join()).toMatch(
+        `${type} computes nothing from a sequence`,
       )
     },
   )
 
-  test('a fromSequence type no plugin registers is named as none', async () => {
-    const display = await templateDisplay({ type: 'NoSuchAdapter' })
-    expect(reads(display)).toEqual([])
-    expect(display.laneTrackTitles[0]!.text).toBe(
-      'GC · fromSequence: no adapter type NoSuchAdapter',
+  test('a lane with no track says so in its own band, and the lanes with one stay clear', async () => {
+    const display = await templateDisplay(
+      {},
+      {
+        geneTracks: [
+          { trackId: 'volvox-scores', assemblyNames: ['volvox'] },
+          { trackId: 'volvox_genes', assemblyNames: ['volvox'] },
+        ],
+        tracks: ['{assembly}-scores'],
+      },
     )
+    expect(display.laneStripNotes.map(({ key, text }) => [key, text])).toEqual([
+      ['0:volvox_random', 'No track for this genome'],
+    ])
+    // a track of a few genomes is no mistake
+    expect(display.notices.join()).not.toMatch(/No track/)
+    setConf(display.configuration.laneTracks[0]!, 'height', 5)
+    expect(display.laneStripNotes).toEqual([])
   })
 
   test('a lane whose genome the session lacks reads it once its temporary assembly is held', async () => {
@@ -813,40 +913,17 @@ describe('a template layer', () => {
     expect(reads(display).map(read => read.lane)).toEqual(['volvox', 'hg002'])
   })
 
-  test('a lane wider than the cap is left out, and the title says to zoom in', async () => {
+  test('a strip asks however far out the view is, and the byte gate answers', async () => {
     const display = await templateDisplay(GC)
-    expect(reads(display)).toHaveLength(2)
-    expect(display.laneTrackTitles[0]!.text).not.toMatch(/zoom in/)
     display.lgv.setDisplayedRegions([
-      {
-        refName: 'ctgA',
-        start: 0,
-        end: 2 * LANE_TEMPLATE_MAX_BP,
-        assemblyName: 'volvox',
-      },
+      { refName: 'ctgA', start: 0, end: 10_000_000, assemblyName: 'volvox' },
     ])
     display.lgv.showAllRegions()
-    expect(reads(display)).toEqual([])
-    expect(display.laneTrackTitles[0]!.text).toMatch(/ · zoom in$/)
-  })
-
-  test('a frozen lane zoomed in far from its fit is left out once its fetch region passes the cap', async () => {
-    const display = await templateDisplay(GC)
-    const view = display.lgv
-    view.setDisplayedRegions([
-      {
-        refName: 'ctgA',
-        start: 0,
-        end: 2 * LANE_TEMPLATE_MAX_BP,
-        assemblyName: 'volvox',
-      },
-    ])
-    view.showAllRegions()
-    display.setLanesFrozen(true)
-    view.zoomTo(1)
-    view.scrollTo(1.5 * LANE_TEMPLATE_MAX_BP)
-    expect(display.lanesFrozen).toBe(true)
-    expect(reads(display).map(read => read.lane)).toEqual(['volvox'])
+    const [anchor] = display.laneTracksFetchSpecs
+    expect(anchor).toMatchObject({
+      assemblyName: 'volvox',
+      byteLimit: 5_000_000,
+    })
   })
 
   // The worker reads no color a lane track's mark declares, so the bars take
@@ -1168,6 +1245,7 @@ describe('a template layer', () => {
       const { findByText } = render(
         createElement(LaneTrackTooltip, { model: display, mouseState }),
       )
+      expect(await findByText(/volvox$/)).toBeTruthy()
       expect(await findByText('ctgA:201..250')).toBeTruthy()
       expect(await findByText('score: 2')).toBeTruthy()
     })
@@ -1206,14 +1284,23 @@ describe('a template layer', () => {
     })
   })
 
-  // The band is white in every theme, and a dark theme's palette text is white.
-  test('the title is band ink, whatever the theme', async () => {
+  test('the key row names the strips in stacking order, and nothing is written over them', async () => {
     const display = await templateDisplay(GC)
-    const { getAllByTestId } = render(
-      createElement(LaneTrackTitles, { model: display }),
+    setConf(display, 'laneTracks', [
+      { name: 'GC', fromSequence: GC },
+      { name: 'Sites', fromSequence: GC, marks: [{ mark: 'rect' }] },
+      { name: '', fromSequence: GC, marks: [{ mark: 'rect' }] },
+    ])
+    const key = display.keyRowScales.find(scale => scale.id === 'lane-tracks')
+    expect(key).toMatchObject({
+      title: 'Above the genes, top to bottom',
+      entries: [{ label: 'GC' }, { label: 'Sites' }],
+    })
+    await when(() => display.laneTrackData.held.size > 0, { timeout: 5000 })
+    const { queryAllByTestId } = render(
+      createElement(LaneStripNotes, { model: display }),
     )
-    const [title] = getAllByTestId('multiway-layer-title')
-    expect(title!.style.color).toBe(bandInk().text)
+    expect(queryAllByTestId('multiway-strip-note')).toEqual([])
   })
 })
 
@@ -1257,6 +1344,11 @@ test("a lane mark's named constant color draws its key entry", () => {
   setConf(display, 'laneTracks', [
     {
       marks: [
+        {
+          mark: 'bar',
+          encoding: { y: 'score', color: { value: 'red', name: 'Far out' } },
+          minBpPerPx: 1e6,
+        },
         {
           mark: 'bar',
           encoding: { y: 'score', color: { value: 'teal', name: 'Coverage' } },

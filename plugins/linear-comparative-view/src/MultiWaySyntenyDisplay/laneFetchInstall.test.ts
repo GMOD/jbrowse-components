@@ -3,7 +3,6 @@ import { SimpleFeature, isObject } from '@jbrowse/core/util'
 import { reaction, when } from 'mobx'
 
 import { laneFetchAwaits } from './laneFetch.ts'
-import { LANE_TEMPLATE_MAX_BP } from './laneTracks.ts'
 import { createDisplayWithSession } from './testEnv.ts'
 
 import type { RpcCall } from './testEnv.ts'
@@ -506,32 +505,38 @@ test('a retry re-issues a lane fetch still in flight', async () => {
   await until(() => issued > before)
 })
 
-test('zooming a template layer past its cap stops drawing the bars it held', async () => {
+test('a strip the byte gate refuses drops the bars it held, says why, and answers the run', async () => {
+  let refuse = false
   const display = await templateDisplay(async name =>
-    name === 'CoreGetEncodedLayers' ? { layers: [] } : orthologs,
+    name === 'CoreGetEncodedLayers'
+      ? refuse
+        ? { regionTooLarge: true, bytes: 6_000_000 }
+        : { layers: [] }
+      : orthologs,
   )
   await when(() => display.laneTrackData.held.size > 0, { timeout: 5000 })
-  const { landedFor } = display.laneTrackData
-  display.lgv.setDisplayedRegions([
-    {
-      refName: 'ctgA',
-      start: 0,
-      end: 2 * LANE_TEMPLATE_MAX_BP,
-      assemblyName: 'volvox',
-    },
-  ])
-  display.lgv.showAllRegions()
-  expect(display.laneTracksFetchSpecs).toEqual([])
-  await when(() => display.laneTrackData.held.size === 0, { timeout: 3000 })
-  expect(display.laneTrackData).toMatchObject({ landed: true, landedFor })
+  expect(display.laneStripNotes).toEqual([])
+  refuse = true
+  setConf(display.configuration.laneTracks[0]!, 'fetchSizeLimit', 1000)
+  await when(() => display.laneStripNotes.length > 0, { timeout: 5000 })
+  expect(display.laneStripNotes[0]!.text).toMatch(/too much data/)
+  expect(display.notices.join()).toMatch(
+    /laneTracks\.0: .*zoom in, or set forceLoad/,
+  )
   expect(
     laneFetchAwaits(
       display.laneTrackData,
-      [],
+      display.laneTracksFetchSpecs,
       display.anchorAssemblyName,
       false,
     ),
   ).toBe(false)
+  refuse = false
+  setConf(display.configuration.laneTracks[0]!, 'forceLoad', true)
+  expect(
+    display.laneTracksFetchSpecs.every(spec => spec.byteLimit === undefined),
+  ).toBe(true)
+  await when(() => display.laneStripNotes.length === 0, { timeout: 5000 })
 })
 
 test('pointing the synteny track at another file refetches the ribbons between two mate lanes', async () => {

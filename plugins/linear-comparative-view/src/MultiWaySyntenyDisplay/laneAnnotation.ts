@@ -1,4 +1,5 @@
 import { getConfAssemblyNamesOrNone } from '@jbrowse/core/util/tracks'
+import { isSyntenyTrack } from '@jbrowse/synteny-core'
 
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 
@@ -80,9 +81,9 @@ export function laneGeneTracksOf({
   }
   const out = new Map<string, AnyTrackConfig>()
   for (const [key, keyLanes] of lanesByKey) {
-    const named = namedTracks(key).find(
-      t => getConfAssemblyNamesOrNone(t).length === 1,
-    )
+    // one table may hold every genome's genes; a synteny track lists several
+    // genomes too, and holds none
+    const named = namedTracks(key).find(t => !isSyntenyTrack(t))
     for (const lane of keyLanes) {
       const track =
         named ?? (takesFallback(lane) ? best.get(key)?.track : undefined)

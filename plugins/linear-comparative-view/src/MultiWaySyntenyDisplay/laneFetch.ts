@@ -12,10 +12,15 @@ import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { LodTier } from '@jbrowse/synteny-core'
 
-/** `templateRegions` is what a template layer reads, none past its cap */
+/**
+ * What a lane's fetches ask for: `regions` its genes, `stripRegions` its lane
+ * tracks, and `spanBp` the lane bp the screen shows, which the strips' byte
+ * budget is for.
+ */
 export interface LaneWindow {
   regions: FetchRegion[]
-  templateRegions: FetchRegion[] | undefined
+  stripRegions: FetchRegion[]
+  spanBp: number
   bpPerPx: number
 }
 

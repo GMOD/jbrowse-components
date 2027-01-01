@@ -29,6 +29,10 @@ import {
 } from './alignmentsLayerRules/layerFilterRules.ts'
 import { configManifest } from './configManifest.generated.ts'
 import { displayDefaultsForTrackType, typeEntry } from './displayDefaultKeys.ts'
+import {
+  laneTrackRuleProblems,
+  unmatchedTrackProblems,
+} from './laneTrackRules/laneTrackRules.ts'
 import { liftToSnapshot, listOf } from './liftConfig.ts'
 import {
   colorProblems,
@@ -39,6 +43,7 @@ import {
   withImpliedField,
 } from './markRules/colorScale.ts'
 import { markProblems } from './markRules/markProblems.ts'
+import { markTypeOf } from './markRules/markVocabulary.ts'
 import {
   coreSchemaValidator,
   SEQUENCE_FROM_ASSEMBLY,
@@ -46,6 +51,7 @@ import {
 import { didYouMean, didYouMeanKey, suggest } from './suggest.ts'
 
 import type { FieldPredicate } from './alignmentsFilterRules/filterRuleFacts.ts'
+import type { LaneTrackProblem } from './laneTrackRules/laneTrackRules.ts'
 import type { ScaleProblem } from './markRules/colorScale.ts'
 import type { MarkSnapshot, StepSnapshot } from './markRules/markProblems.ts'
 import type { SchemaValidator } from './schemaValidate.ts'
@@ -1644,6 +1650,65 @@ function checkTableColumns(
   }
 }
 
+function stringsOf(value: unknown) {
+  return listOf(value).filter(item => typeof item === 'string')
+}
+
+// A multi-way synteny display's strips and gene rows, by the rules its notices
+// follow (`laneTrackRules/`): the tracks they name, and what no strip can draw.
+function checkLaneTracks(
+  tracks: readonly Record<string, unknown>[],
+  trackIds: readonly string[] | undefined,
+  report: Report,
+) {
+  for (const [i, track] of tracks.entries()) {
+    const nodes = [
+      ...[...listOf(track.displays).entries()].map(
+        ([d, node]) => [`displays[${d}]`, node] as const,
+      ),
+      ['displayDefaults', track.displayDefaults] as const,
+    ]
+    for (const [at, node] of nodes) {
+      if (!isRecord(node)) {
+        continue
+      }
+      const where = `tracks[${i}].${at}`
+      const add = (base: string, problems: readonly LaneTrackProblem[]) => {
+        for (const { slot, message } of problems) {
+          report.warn(`${base}.${slotPath(slot)}`, message)
+        }
+      }
+      if (trackIds) {
+        add(
+          where,
+          unmatchedTrackProblems(
+            'laneGeneTracks',
+            stringsOf(node.laneGeneTracks),
+            trackIds,
+          ),
+        )
+      }
+      for (const [l, entry] of listOf(node.laneTracks).entries()) {
+        if (isRecord(entry)) {
+          const named = stringsOf(entry.tracks)
+          add(`${where}.laneTracks[${l}]`, [
+            ...(trackIds
+              ? unmatchedTrackProblems('tracks', named, trackIds)
+              : []),
+            ...laneTrackRuleProblems({
+              tracks: named,
+              fromSequence: entry.fromSequence,
+              markTypes: listOf(entry.marks).map(mark =>
+                isRecord(mark) ? markTypeOf(mark) : 'bar',
+              ),
+            }),
+          ])
+        }
+      }
+    }
+  }
+}
+
 export function validateConfig(
   config: unknown,
   manifest: ConfigManifest = configManifest,
@@ -1748,6 +1813,12 @@ export function validateConfig(
     checkTrack(track, `tracks[${i}]`, manifest, report, ctx)
   }
   checkTrackAliases(tracks, 'tracks', report, ctx)
+  checkLaneTracks(
+    tracks,
+    // a hub's tracks are in its own config, so an id here may be one of them
+    listOf(config.connections).length > 0 ? undefined : [...ctx.seenTrackIds],
+    report,
+  )
   checkTableColumns(configuration, tracks, report)
 
   const pluggableLists = [

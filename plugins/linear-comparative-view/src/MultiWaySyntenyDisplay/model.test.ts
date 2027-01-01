@@ -2326,6 +2326,28 @@ test('a lane draws the gene track the display names for its genome', () => {
   ])
 })
 
+test('a gene track a reader adds, or a strip draws, leaves the genes drawn as they were', () => {
+  const { display } = createDisplayWithSession({
+    geneTracks: [
+      { trackId: 'volvox-liftoff', assemblyNames: ['volvox'] },
+      { trackId: 'volvox-refseq', assemblyNames: ['volvox'] },
+    ],
+    addedGeneTracks: [
+      { trackId: 'volvox-predicted', assemblyNames: ['volvox'] },
+      { trackId: 'random-predicted', assemblyNames: ['volvox_random'] },
+    ],
+  })
+  display.setFeatures([mateRecord('f1', 'volvox_random', 'gene1')])
+  const trackIdOf = (lane: string) => display.laneGeneTracks.get(lane)?.trackId
+  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
+  // the one track of a genome the config has none for
+  expect(trackIdOf('volvox_random')).toBe('random-predicted')
+  setConf(display, 'laneTracks', [{ tracks: ['{assembly}-liftoff'] }])
+  expect(trackIdOf('volvox')).toBe('volvox-refseq')
+  setConf(display, 'laneGeneTracks', ['volvox-liftoff'])
+  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
+})
+
 test('an `{assembly}` entry names each lane its own gene track, and a plain id outranks it', () => {
   const { display } = createDisplayWithSession({
     geneTracks: [

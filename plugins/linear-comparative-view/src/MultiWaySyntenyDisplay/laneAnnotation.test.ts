@@ -35,6 +35,7 @@ test('genes outrank repeats when one assembly declares both', () => {
 describe('laneGeneTracksOf', () => {
   const track = (trackId: string, assemblyNames: string[], type: string) =>
     ({
+      type: 'FeatureTrack',
       trackId,
       assemblyNames,
       adapter: { type },
@@ -85,6 +86,7 @@ describe('laneGeneTracksOf', () => {
     'a BED track whose blocks are not genes is no lane’s gene track (%j)',
     off => {
       const regions = {
+        type: 'FeatureTrack',
         trackId: 'regions',
         assemblyNames: ['a'],
         adapter: { type: 'BedTabixAdapter', ...off },
@@ -100,6 +102,20 @@ describe('laneGeneTracksOf', () => {
     const bam = track('bam', ['a'], 'BamAdapter')
     const both = track('both', ['a', 'b'], 'Gff3TabixAdapter')
     expect(run([bam, both]).size).toBe(0)
+  })
+
+  test('one table the config names holds every genome it lists, and a synteny track holds none', () => {
+    const genes = track('genes', ['a', 'b'], 'BedAdapter')
+    const paf = {
+      ...track('paf', ['a', 'b'], 'PAFAdapter'),
+      type: 'SyntenyTrack',
+    } as unknown as AnyTrackConfig
+    const gff = track('gff', ['b'], 'Gff3TabixAdapter')
+    expect([...run([gff], { a: [genes], b: [genes] }).values()]).toEqual([
+      genes,
+      genes,
+    ])
+    expect(run([gff], { b: [paf] }).get('b')).toBe(gff)
   })
 
   test('lanes sharing one key share the track under their own spellings', () => {

@@ -17,8 +17,7 @@ import {
   frameSpan,
   frameTickXs,
   laneFetchRegion,
-  laneFetchRegionMaxBp,
-  laneTemplateRegion,
+  laneStripRegion,
   laneFetchWindow,
   groupFeatures,
   groupRunSpansOnRow,
@@ -1447,53 +1446,26 @@ test('a lane fetches the same region as its fitted extent wobbles', () => {
   expect(laneFetchRegion(frame(68900))).toEqual(laneFetchRegion(frame(69000)))
 })
 
-test('the fetch region bound is a fact of the span alone', () => {
-  const span = 1_100_000
-  const widths = new Set<number>()
-  for (let at = 4_000_000; at < 24_000_000; at += 50_000) {
-    const { start, end } = laneFetchRegion({
-      refName: 'chr1',
-      min: at,
-      max: at + span,
-      fitMin: at,
-      fitMax: at + span,
-      flipped: false,
-      alsoOn: [],
-      alsoOnMore: 0,
-      alsoAt: [],
-    })
-    widths.add(end - start)
-    expect(end - start).toBeLessThanOrEqual(laneFetchRegionMaxBp(span))
-  }
-  expect(widths.size).toBe(2)
-})
-
-test('a template region keeps a 1-2 Mb lane under the cap at every pan, and gives up past it', () => {
-  const CAP = 5_000_000
-  const spanFrame = (at: number, span: number): RowFrame => ({
-    refName: 'chr1',
-    min: at,
-    max: at + span,
-    fitMin: at + 0.2 * span,
-    fitMax: at + 0.8 * span,
-    flipped: false,
-    alsoOn: [],
-    alsoOnMore: 0,
-    alsoAt: [],
-  })
-  const regionsAlongAPan = (span: number) => {
-    const out = []
-    for (let at = 4_000_000; at < 24_000_000; at += 50_000) {
-      out.push(laneTemplateRegion(spanFrame(at, span), CAP))
-    }
-    return out
-  }
-  for (const span of [1_000_000, 1_100_000, 1_600_000, 1_990_000]) {
-    for (const region of regionsAlongAPan(span)) {
-      expect(region!.end - region!.start).toBeLessThanOrEqual(CAP)
+test('a strip reads two to three screens of its lane at every pan, at whole bases', () => {
+  for (const span of [1, 90, 1_000, 68_900, 1_100_000, 1_990_000]) {
+    for (let at = 4_000_000; at < 9_000_000; at += 130_001) {
+      const { start, end } = laneStripRegion({
+        refName: 'chr1',
+        min: at,
+        max: at + span,
+        fitMin: at - 3 * span,
+        fitMax: at + 4 * span,
+        flipped: false,
+        alsoOn: [],
+        alsoOnMore: 0,
+        alsoAt: [],
+      })!
+      expect(Number.isInteger(start) && Number.isInteger(end)).toBe(true)
+      expect(start).toBeLessThanOrEqual(at - span / 2)
+      expect(end).toBeGreaterThanOrEqual(at + 1.5 * span)
+      expect(end - start).toBeLessThanOrEqual(Math.max(3 * span, 2 * span + 2))
     }
   }
-  expect(regionsAlongAPan(2_100_000).every(r => r === undefined)).toBe(true)
 })
 
 test('a lane whose shared order votes both ways keeps the anchor-order flip', () => {

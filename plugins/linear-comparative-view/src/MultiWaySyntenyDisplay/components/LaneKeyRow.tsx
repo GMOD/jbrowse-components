@@ -14,6 +14,7 @@ import {
   KEY_LINE_PX,
   KEY_SWATCH_GAP_PX,
   KEY_SWATCH_PX,
+  keyRowEntries,
 } from '../legend.ts'
 import { REPEAT_NOTICE_HELP } from '../repeatNotice.ts'
 
@@ -31,9 +32,7 @@ const LaneKeyRow = observer(function LaneKeyRow({
 }) {
   const { keyBandPx, canvasWidthPx, treeGutterPx, keyRowScales } = model
   const [helpOpen, setHelpOpen] = useState(false)
-  const entries = keyRowScales.flatMap(scale =>
-    scale.kind === 'categorical' ? scale.entries : [],
-  )
+  const entries = keyRowEntries(keyRowScales)
   return keyBandPx > 0 && entries.length > 0 ? (
     <div
       data-testid="multiway-key-row"

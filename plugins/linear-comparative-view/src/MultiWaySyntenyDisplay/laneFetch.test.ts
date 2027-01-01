@@ -16,7 +16,7 @@ import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 
 function windowOn(assemblyName: string): LaneWindow {
   const regions = [{ assemblyName, refName: 'chr1', start: 0, end: 100 }]
-  return { regions, templateRegions: regions, bpPerPx: 1 }
+  return { regions, stripRegions: regions, spanBp: 100, bpPerPx: 1 }
 }
 
 const windows = new Map([

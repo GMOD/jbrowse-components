@@ -724,15 +724,19 @@ export function doAfterAttach(self: MultiWaySyntenyDisplayModel) {
         layers: spec.requests,
         bpPerPx: spec.bpPerPx,
       }
-      const result = await ctx.callRpc('CoreGetEncodedLayers', request)
-      return {
+      const result = await ctx.callRpc('CoreGetEncodedLayers', {
+        ...request,
+        byteLimit: spec.byteLimit,
+      })
+      const held = {
         key: spec.key,
         assemblyName: spec.assemblyName,
         layer: spec.layer,
         region: spec.region,
-        channels: isRegionRefused(result) ? [] : result.layers,
-        request,
       }
+      return isRegionRefused(result)
+        ? { ...held, channels: [], refusedBytes: result.bytes }
+        : { ...held, channels: result.layers, request }
     },
     empty: spec => ({
       key: spec.key,
