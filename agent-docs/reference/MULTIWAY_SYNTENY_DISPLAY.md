@@ -92,15 +92,20 @@ alignment empties one lane.
   bundles its own clip must state the gaps too, or its large ones stay blank.
 - Indels with no matched base between them are one change. Where either lane's
   stretch of a change holds or touches an `AssemblyGap`, whose length is
-  unknown, none of it is painted.
+  unknown, none of it is painted. For a graph source a gap reaches, along the
+  anchor, as far to either side as it has N, since a graph can match a base or
+  two of a contig between its gap and a skip: 2 of Wolf_GW.2's stand between 100 N
+  and 24 kb of canFam4. In 28 dog windows, the changes that the walk file's own
+  reader gives no call had 1 to 29 such bases, and the rest 406 or more.
 - In a graph source's they are only the difference (`differenceOf`). The graph has
   the lane's bases on nodes of their own there and does not say whether they are
   other sequence. At SIGLEC14 HG00097.1 passes by 16,409 bases of hg38 and has
   16,412 in their place, 99.8% alike. Of the skips of 1 kb or more in HPRC release
   2, a third hold 80% of the skipped sequence in the place itself. So as many
-  bases as both sides have stay blank. Where a change runs past the fetched window
-  only the source knows how many bases are in its place, so it has to state the
-  difference itself, as the graph plugin does from 17.1.1.
+  bases as both sides have stay blank. Where a change runs past the fetched window only
+  the source knows how many bases are in its place, so of those it has to state as
+  many as leave the difference where the whole change has it. The graph plugin does
+  from 17.1.1.
 - A graph source's skip is a claim about the lane, "Skips part of hg38", where an
   alignment's deletion is one about the alignment. So it is not painted, nor the
   bases in its place, where another record of the lane pairs any of the stretch: a

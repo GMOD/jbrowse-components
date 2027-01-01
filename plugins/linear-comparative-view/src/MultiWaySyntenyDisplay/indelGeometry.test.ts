@@ -814,6 +814,58 @@ describe('bases a lane has in the place of what it skips', () => {
     ])
   })
 
+  test('leave the difference whatever the two sizes, either way round and between two runs', () => {
+    // no share of the longer is small enough to be painted
+    expect(painted('5000M5000D500I5000M')).toEqual([
+      { op: 'D', anchor: [5000, 9500], mate: [5000, 5000] },
+    ])
+    expect(painted('5000M500D5000I5000M')).toEqual([
+      { op: 'I', anchor: [5500, 5500], mate: [5500, 10_000] },
+    ])
+    const turned = (cg: string) =>
+      draw([record(cg, { strand: -1 })], { graphNodes: true }).painted
+    expect(turned('5000M500D5000I5000M')).toEqual([
+      { op: 'I', anchor: [5000, 5000], mate: [5500, 10_000] },
+    ])
+    expect(painted('5000M2000D14000I5000M')).toEqual([
+      { op: 'I', anchor: [7000, 7000], mate: [7000, 19_000] },
+    ])
+  })
+
+  test('leave it on rows that join each other too', () => {
+    const link = record('5000M3000D1000I5000M', {
+      on: 'peach',
+      onRef: 'Pp1',
+      mate: 'cacao',
+      mateRef: 'Tc1',
+    })
+    const { painted: shown } = draw([record('20000M')], {
+      graphNodes: true,
+      lanes: ['grape', 'peach', 'cacao'],
+      links: [link],
+    })
+    expect(shown).toEqual([
+      { op: 'D', anchor: [5000, 7000], mate: [5000, 5000] },
+    ])
+  })
+
+  test('do not keep a skip from being painted across a lane with no base on screen', () => {
+    const shown = (region: Interval) =>
+      draw([record('3000M14000D5000I10000M')], {
+        graphNodes: true,
+        windows: [{ start: 0, end: SPAN }],
+        region,
+        placed: false,
+      }).painted
+    expect(shown({ start: 4000, end: 8000 })).toEqual([
+      { op: 'D', anchor: [3000, 12_000], mate: [3000, 3000] },
+    ])
+    // the skip covers this screen too, and its uncolored end is what is on it
+    expect(shown({ start: 11_000, end: 16_000 })).toEqual([
+      { op: 'D', anchor: [3000, 12_000], mate: [3000, 3000] },
+    ])
+  })
+
   test('are an addition beside the skip in an alignment’s own words', () => {
     expect(painted('5000M2000D2000I5000M', { graphNodes: false })).toEqual([
       { op: 'D', anchor: [5000, 7000], mate: [5000, 5000] },
@@ -831,6 +883,62 @@ describe('bases a lane has in the place of what it skips', () => {
       anchor: { refName: 'chr1', start: 6000, end: 6000 },
     }
     expect(painted('5000M3000D1000I5000M', { gaps: [gap] })).toEqual([])
+  })
+})
+
+describe('a gap in a lane’s assembly near a change', () => {
+  // 100 N that are `before` bases of grape ahead of the change
+  const painted = (
+    change: string,
+    before: number,
+    more: Parameters<typeof draw>[1] = {},
+  ) =>
+    draw([record(`5000M${change}5000M`)], {
+      graphNodes: true,
+      gaps: [
+        {
+          assemblyName: 'peach',
+          refName: 'Pp1',
+          start: 1000,
+          end: 1100,
+          n: 100,
+          anchor: {
+            refName: 'chr1',
+            start: 5000 - before,
+            end: 5000 - before,
+          },
+        },
+      ],
+      ...more,
+    }).painted
+
+  test('can hold what a graph’s lane skips as near by as the gap is long, whatever else of the contig is between', () => {
+    expect(painted('3000D', 2)).toEqual([])
+    expect(painted('3000D', 100)).toEqual([])
+    expect(painted('3000D', 101)).toHaveLength(1)
+    expect(painted('3000D1000I', 2)).toEqual([])
+    expect(painted('3000I', 2)).toEqual([])
+    // past the change, whose far side is at 8000
+    expect(painted('3000D', -3100)).toEqual([])
+    expect(painted('3000D', -3101)).toHaveLength(1)
+  })
+
+  test('is no matter to an alignment’s own words, where the contig has the gap elsewhere', () => {
+    expect(painted('3000D', 2, { graphNodes: false })).toHaveLength(1)
+  })
+
+  test('is another lane’s own', () => {
+    const [gap] = [
+      {
+        assemblyName: 'cacao',
+        refName: 'Tc1',
+        start: 1000,
+        end: 1100,
+        n: 100,
+        anchor: { refName: 'chr1', start: 5000, end: 5000 },
+      },
+    ]
+    expect(painted('3000D', 2, { gaps: [gap] })).toHaveLength(1)
   })
 })
 

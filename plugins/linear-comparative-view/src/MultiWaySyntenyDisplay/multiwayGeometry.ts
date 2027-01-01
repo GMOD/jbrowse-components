@@ -698,6 +698,8 @@ interface IndelPainter {
   /** whether a stretch of `lane1` or `lane2` meets a gap in its assembly */
   meetsGap1: ReturnType<ReturnType<typeof assemblyGapTest>>
   meetsGap2: ReturnType<ReturnType<typeof assemblyGapTest>>
+  /** whether a stretch of the anchor is near a gap in a graph lane's assembly */
+  nearsGap: ReturnType<ReturnType<typeof assemblyGapTest>>
   /** whether the lane pairs any of the anchor a record of it skips */
   pairsElsewhere: (record: Feature, start: number, end: number) => boolean
   /** whether the records are a graph's (`differenceOf`) */
@@ -927,8 +929,8 @@ function addIndelChange(
   betweenRuns = false,
 ) {
   const { own, mate } = change
-  const { lane1, lane2, meetsGap1, meetsGap2, pairsElsewhere, graphNodes } =
-    painter
+  const { lane1, lane2, graphNodes } = painter
+  const { meetsGap1, meetsGap2, nearsGap, pairsElsewhere } = painter
   const dir2 = record.get('strand') === -1 ? -1 : 1
   const ops = graphNodes
     ? differenceOf(change, dir2)
@@ -959,6 +961,7 @@ function addIndelChange(
     indels.length > 0 &&
     !meetsGap1(record.get('refName'), own, bp1) &&
     !meetsGap2(getMate(record)!.refName, mate, bp2) &&
+    !nearsGap(record.get('refName'), own, bp1) &&
     !(bp1 > own && pairsElsewhere(record, own, bp1))
   ) {
     for (const indel of indels) {
@@ -1239,6 +1242,19 @@ export function buildRibbonGeometry({
       : [...laneRecords([lane])]
   }
   const gapTestOf = assemblyGapTest(assemblyGaps)
+  // A graph can match a few bases of a contig between a gap in it and a skip: 2
+  // of Wolf_GW.2's stand between 100 N and 24 kb of canFam4, which the gap may
+  // hold. So along the anchor a gap reaches as far to either side as it has N
+  const nearGapTestOf = assemblyGapTest(
+    assemblyGaps.map(({ assemblyName, n, anchor }) => ({
+      assemblyName,
+      n,
+      anchor,
+      refName: anchor.refName,
+      start: anchor.start - n,
+      end: anchor.end + n,
+    })),
+  )
   const alignmentOf = (held: AlignmentOpsById | undefined, record: Feature) =>
     indels === 'off' ? undefined : held?.get(record.id())
   const pairsOf = Map.groupBy(sourceBlocks.keys(), pair =>
@@ -1339,6 +1355,13 @@ export function buildRibbonGeometry({
           lane1Below: lower.isAnchor,
           meetsGap1: gapTestOf(lower.isAnchor ? lower : upper),
           meetsGap2: gapTestOf(mateLane),
+          nearsGap:
+            graphNodes && (upper.isAnchor || lower.isAnchor)
+              ? nearGapTestOf({
+                  assemblyName: mateLane.assemblyName,
+                  canon: (lower.isAnchor ? lower : upper).canon,
+                })
+              : NOWHERE,
           pairsElsewhere:
             graphNodes && (upper.isAnchor || lower.isAnchor)
               ? pairedByAnother(recordsReadFor(mateLane), anchorOps)
