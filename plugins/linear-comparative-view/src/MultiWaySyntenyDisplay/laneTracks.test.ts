@@ -1002,6 +1002,38 @@ describe('a template layer', () => {
     expect(reads(display).map(read => read.lane)).toEqual(['volvox', 'hg002'])
   })
 
+  test('the anchor reads regions that abut as the one stretch they are', async () => {
+    const display = await templateDisplay(GC)
+    const regionsOver = (spans: [number, number][]) => {
+      display.lgv.setDisplayedRegions(
+        spans.map(([start, end]) => ({
+          refName: 'ctgA',
+          start,
+          end,
+          assemblyName: 'volvox',
+        })),
+      )
+      display.lgv.showAllRegions()
+      return display.anchorStripRegions.map(({ start, end }) => [start, end])
+    }
+    expect(regionsOver([[0, 10_000]])).toEqual([[0, 10_000]])
+    expect(
+      regionsOver([
+        [0, 5_000],
+        [5_000, 10_000],
+      ]),
+    ).toEqual([[0, 10_000]])
+    expect(
+      regionsOver([
+        [0, 2_000],
+        [8_000, 10_000],
+      ]),
+    ).toEqual([
+      [0, 2_000],
+      [8_000, 10_000],
+    ])
+  })
+
   test('a strip asks however far out the view is, and the byte gate answers', async () => {
     const display = await templateDisplay(GC)
     display.lgv.setDisplayedRegions([

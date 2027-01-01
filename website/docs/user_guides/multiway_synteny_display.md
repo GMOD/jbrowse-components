@@ -75,9 +75,11 @@ In the lanes themselves:
 - In a lane with no genes, a grey bar is the lane's sequence.
 - Ticks fall at one interval in every lane. The view's gridlines stop at the
   anchor, the one lane they fit.
-- Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. With
-  none, the lane outlines the table's genes where the table has them, and its
-  menu says **No gene track for this genome**.
+- Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. A
+  track you add yourself is used only where the config has none, unless
+  [`laneGeneTracks`](/docs/config/multiwaysyntenydisplay) names it. With none,
+  the lane outlines the table's genes where the table has them, and its menu
+  says **No gene track for this genome**.
 
 The row above the anchor is the key to the ribbons. Colors taken from the data,
 such as a gene color, have their key in a box under the anchor. Either × hides
@@ -123,6 +125,8 @@ window has such copies.
 Each lane can draw strips of data above its genes: GC content, repeats,
 expression, coverage. Every lane's strip shares one scale, so the same height is
 the same value in every genome.
+
+<Figure caption="GC content and repeats above the genes at TP53 in human, chimp, mouse and dog. Chimp has nearly the same repeats as human, and mouse and dog have their own." src="/img/multiway_synteny/lane_strips.png" />
 
 Open **Advanced → Edit plot...** in the track menu and click **a strip of GC
 content above each lane's genes**. It needs no files, since JBrowse computes GC

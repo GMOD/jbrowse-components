@@ -1472,6 +1472,26 @@ test('a strip reads as much of its lane at every pan, half a screen past each ed
   }
 })
 
+test('a strip on a whole small genome reads to the end of its contig, not past it', () => {
+  const genome = 5_500_000
+  expect(
+    laneStripRegion(
+      {
+        refName: 'chr',
+        min: 0,
+        max: genome,
+        fitMin: 0,
+        fitMax: genome,
+        flipped: false,
+        alsoOn: [],
+        alsoOnMore: 0,
+        alsoAt: [],
+      },
+      { start: 0, end: genome },
+    ),
+  ).toEqual({ refName: 'chr', start: 0, end: genome })
+})
+
 test('a strip region stops at the displayed region it is for', () => {
   expect(
     stripRegionOf({ min: 500, max: 900 }, 1000, { start: 400, end: 950 }),

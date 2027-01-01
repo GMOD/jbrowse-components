@@ -292,6 +292,9 @@ function hostedStarSession(
   })
 }
 
+// The anchor, then the lanes of the strips figure
+const STRIP_GENOMES = ['hg38', 'panTro6', 'mm39', 'canFam6']
+
 // The window spans seven consecutive MCScan blocks out of .anchors.simple; a
 // one-block window draws `.anchors.simple` as a single slab.
 function mcscanFilePartSpecs(): ScreenshotSpec[] {
@@ -1243,6 +1246,59 @@ export const syntenySpecs: ScreenshotSpec[] = [
         dy: 5,
       },
     ],
+  },
+
+  {
+    mode: 'url',
+    name: 'multiway_synteny/lane_strips',
+    url: sessionSpec('test_data/multiway_lane_tracks/config.json', {
+      sessionTracks: STRIP_GENOMES.map(db => ({
+        type: 'FeatureTrack',
+        trackId: `${db}-rmsk`,
+        name: `${db} repeats`,
+        assemblyNames: [db],
+        adapter: {
+          type: 'BedTabixAdapter',
+          uri: `https://jbrowse.org/ucsc/${db}/rmsk.bed.gz`,
+          csi: true,
+        },
+      })),
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: 'chr17:7,660,000-7,700,000',
+          tracks: [
+            {
+              trackId: 'hg38_liftover_multiway',
+              rows: { kept: STRIP_GENOMES.slice(1) },
+              laneTracks: [
+                {
+                  name: 'GC',
+                  fromSequence: { type: 'GCContentAdapter', window: 500 },
+                  marks: [{ mark: 'bar', encoding: { y: 'score' } }],
+                },
+                {
+                  name: 'Repeats',
+                  tracks: ['{assembly}-rmsk'],
+                  height: 12,
+                  marks: [
+                    {
+                      mark: 'rect',
+                      encoding: { color: { field: 'repClass' } },
+                    },
+                  ],
+                },
+              ],
+              height: 560,
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: displaySettled('multiway-synteny-display'),
+    readyTimeout: 180000,
+    viewportHeight: 773,
   },
 
   {

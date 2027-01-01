@@ -1852,6 +1852,11 @@ export function laneWindowRegion(frame: RowFrame) {
   return cutToSpan(frame, laneFetchRegion(frame))
 }
 
+interface RegionBounds {
+  start: number
+  end: number
+}
+
 /**
  * What a strip reads around `window`, the bp of it a screen of `spanBp` shows:
  * half a screen either side, out to a grid of half a screen to a whole one, and
@@ -1862,7 +1867,7 @@ export function laneWindowRegion(frame: RowFrame) {
 export function stripRegionOf(
   window: { min: number; max: number },
   spanBp: number,
-  bounds: { start: number; end: number } = { start: 0, end: Infinity },
+  bounds: RegionBounds = { start: 0, end: Infinity },
 ) {
   const grid = Math.max(1, laneFetchGrid(spanBp) / 4)
   const start = Math.floor((window.min - spanBp / 2) / grid) * grid
@@ -1874,13 +1879,14 @@ export function stripRegionOf(
 }
 
 /**
- * What a lane's strips read, cut to a spanned frame's span and undefined where
- * the screen is far from it
+ * What a lane's strips read, cut to `contig`, past which a sequence has nothing
+ * the byte gate should count, and to a spanned frame's span, undefined where the
+ * screen is far from it
  */
-export function laneStripRegion(frame: RowFrame) {
+export function laneStripRegion(frame: RowFrame, contig?: RegionBounds) {
   return cutToSpan(frame, {
     refName: frame.refName,
-    ...stripRegionOf(laneScreenWindow(frame), frame.max - frame.min),
+    ...stripRegionOf(laneScreenWindow(frame), frame.max - frame.min, contig),
   })
 }
 

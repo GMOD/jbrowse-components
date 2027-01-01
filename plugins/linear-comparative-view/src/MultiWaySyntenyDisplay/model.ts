@@ -2187,29 +2187,28 @@ export function stateModelFactory(
        */
       get anchorStripRegions(): FetchRegion[] {
         const view = self.lgv
-        return view.initialized
-          ? mergeContiguousRegions(
-              view.settledDynamicBlocks.map(
-                ({
-                  assemblyName,
-                  refName,
-                  start,
-                  end,
-                  displayedRegionIndex,
-                }) => ({
-                  assemblyName,
-                  refName,
-                  ...stripRegionOf(
-                    { min: start, max: end },
-                    self.stackBpSpan,
-                    displayedRegionIndex === undefined
-                      ? undefined
-                      : view.displayedRegions[displayedRegionIndex],
-                  ),
-                }),
+        if (!view.initialized) {
+          return []
+        }
+        // regions that abut are one stretch of sequence, on screen and off
+        const displayed = mergeContiguousRegions(view.displayedRegions)
+        return mergeContiguousRegions(view.settledDynamicBlocks).map(
+          ({ assemblyName, refName, start, end }) => ({
+            assemblyName,
+            refName,
+            ...stripRegionOf(
+              { min: start, max: end },
+              self.stackBpSpan,
+              displayed.find(
+                region =>
+                  region.assemblyName === assemblyName &&
+                  region.refName === refName &&
+                  region.start <= start &&
+                  region.end >= end,
               ),
-            )
-          : []
+            ),
+          }),
+        )
       },
     }))
     .views(self => ({
@@ -2255,7 +2254,12 @@ export function stateModelFactory(
           const [, ...beside] = rowFramesOf(frame)
           if (frame && region && self.holdsAssembly(assemblyName)) {
             const genome = laneGenome(assemblyName)
-            const strip = laneStripRegion(frame)
+            const stripOf = (f: RowFrame) =>
+              laneStripRegion(
+                f,
+                self.loadedContigOf(assemblyName, f.refName) ?? undefined,
+              )
+            const strip = stripOf(frame)
             const besideRegions = (
               regionOf: (f: RowFrame) => ReturnType<typeof laneWindowRegion>,
             ) =>
@@ -2276,7 +2280,7 @@ export function stateModelFactory(
               ],
               stripRegions: [
                 ...(strip ? [{ ...strip, ...named }] : []),
-                ...besideRegions(laneStripRegion),
+                ...besideRegions(stripOf),
               ],
               spanBp: frame.max - frame.min,
               bpPerPx: self.laneBpPerPx.get(assemblyName)!,
