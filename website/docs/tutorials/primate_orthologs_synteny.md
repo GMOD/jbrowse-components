@@ -263,7 +263,7 @@ on `human`:
 }
 ```
 
-The siamang lane is drawn opposite, so its blue ribbons still run straight.
+The siamang lane is flipped, so its blue ribbons still run straight.
 
 Where a genome has the window's genes on two contigs, the lane shows the contig
 with more of them. To switch, pick **Show ⟨contig⟩ in this lane** on the header

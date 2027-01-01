@@ -70,7 +70,7 @@ by copy number, and not by ancestry.
 - **A ribbon that widens** goes from the last copy in one row to all the further
   copies below. The copies match each other about equally, so it does not show
   which ones were added.
-- **[rev]** marks the Mexican wolf's contig, which runs the other way. Its row
+- **flipped** marks the Mexican wolf's contig, which runs the other way. Its row
   is turned round to match canFam4's.
 
 Count the orange bars: one in canFam4 and the Mexican wolf, two in the Basenji,

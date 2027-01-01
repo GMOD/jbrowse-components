@@ -171,7 +171,7 @@ export const laneRowsConfigSchema = ConfigurationSchema(
     /**
      * #slot spans
      * The stretch of its contig a lane draws, by lane name, the anchor's
-     * included: a locstring, 1-based, `[rev]` drawing a mate lane reversed; a
+     * included: a locstring, 1-based, `[rev]` drawing a mate lane flipped; a
      * contig alias reads as its canonical name once the lane's assembly
      * loads. A lane with a span starts where the anchor's span starts (at the
      * displayed region's start where the anchor has none) and draws at the
@@ -192,7 +192,7 @@ export const laneRowsConfigSchema = ConfigurationSchema(
       type: 'stringMap',
       defaultValue: {},
       description:
-        "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a reversed mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change",
+        "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a flipped mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change",
     },
     /**
      * #slot kept

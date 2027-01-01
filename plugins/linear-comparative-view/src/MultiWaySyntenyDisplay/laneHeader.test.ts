@@ -207,7 +207,7 @@ describe('the label', () => {
     expect(row.label).toBe('peach  Pp1:1..1,960')
     expect(row.strand).toEqual({
       text: 'reversed vs grape',
-      title: 'Every run this lane draws reads on the other strand from grape.',
+      title: 'Every match in this lane is on the other strand from grape.',
     })
   })
 
@@ -218,6 +218,22 @@ describe('the label', () => {
     ).toBeUndefined()
   })
 
+  test('says nothing of strand where a contig drawn beside the first disagrees', () => {
+    const placements = runsOf([-1, 1])
+    placements.get('g1')!.group.mates.get('peach')![0]!.refName = 'Pp2'
+    expect(rowOf(mateLane({ placements })).strand?.text).toBe(
+      'reversed vs grape',
+    )
+    expect(
+      rowOf(
+        mateLane({
+          placements,
+          frame: { beside: [{ ...frame, refName: 'Pp2' }] },
+        }),
+      ).strand,
+    ).toBeUndefined()
+  })
+
   test('says nothing of strand where the runs disagree, however the lane is drawn', () => {
     expect(
       rowOf(mateLane({ placements: runsOf([-1, 1]), frame: { flipped: true } }))
@@ -225,14 +241,14 @@ describe('the label', () => {
     ).toBeUndefined()
   })
 
-  test('names a lane drawn against the anchor as drawn opposite to it, which says nothing of its sequence', () => {
+  test('calls a lane drawn against the anchor flipped, which says nothing of its sequence', () => {
     expect(
       rowOf(mateLane({ placements: runsOf([1]) }), 2000, laneRegion, true)
         .strand?.text,
-    ).toBe('drawn opposite to grape')
+    ).toBe('lane flipped')
   })
 
-  test('names both in one chip for a reversed lane drawn opposite to the anchor', () => {
+  test('names both in one chip for a reversed lane that is flipped', () => {
     const row = rowOf(
       mateLane({ placements: runsOf([-1, -1]) }),
       2000,
@@ -241,9 +257,9 @@ describe('the label', () => {
     )
     expect(row.label).toBe('peach  Pp1:1..1,960')
     expect(row.strand).toEqual({
-      text: 'reversed vs grape, drawn opposite',
+      text: 'reversed vs grape, lane flipped',
       title:
-        'Every run this lane draws reads on the other strand from grape, and the lane is drawn opposite to it, so its ribbons run straight.',
+        'Every match in this lane is on the other strand from grape. The lane is also turned around on screen, usually to keep its ribbons straight.',
     })
   })
 
@@ -356,15 +372,15 @@ describe('a name on the gene row', () => {
     expect(inlineRow(anchorLane, 10).label).toBe('grape')
   })
 
-  test('marks a lane drawn opposite [rev], short of the genes, and says the rest in its hover', () => {
-    const opposite = inlineRow(mateLane({}), 10, true)
-    expect(opposite.strand).toMatchObject({
-      text: '[rev]',
-      title: expect.stringContaining('drawn against'),
+  test('marks a flipped lane in one word, short of the genes, and says the rest in its hover', () => {
+    const flipped = inlineRow(mateLane({}), 10, true)
+    expect(flipped.strand).toMatchObject({
+      text: 'flipped',
+      title: expect.stringContaining('coordinates run the other way'),
     })
     const both = inlineRow(mateLane({ placements: runsOf([-1]) }), 10, true)
     expect(both.strand).toMatchObject({
-      text: '[rev]',
+      text: 'flipped',
       title: expect.stringContaining('other strand'),
     })
   })

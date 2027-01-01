@@ -356,18 +356,18 @@ test('a moving lane names the drawing it is nearer to, and Horizontally flip lan
   const header = () =>
     display.laneHeaderRows.find(r => r.assemblyName === C)!.strand?.text ?? ''
   const before = header()
-  expect(before).not.toContain('drawn opposite')
+  expect(before).not.toContain('lane flipped')
   display.flipLane(C)
   const { startMs } = display.laneTransitions.get(C)!
   expect(header()).toBe(before)
   display.advanceAnimation(startMs + MORPH_DURATION_MS * 0.45)
   expect(header()).toBe(before)
   display.advanceAnimation(startMs + MORPH_DURATION_MS * 0.55)
-  expect(header()).toContain('drawn opposite')
+  expect(header()).toContain('lane flipped')
   expect(header()).not.toContain('reversed vs')
 })
 
-test('a view flipped horizontally calls no collinear lane reversed or drawn opposite', async () => {
+test('a view flipped horizontally calls no collinear lane reversed or flipped', async () => {
   const { display } = await settledDisplay()
   display.lgv.horizontallyFlip()
   display.setFeatures(groupsOn(A))

@@ -148,7 +148,7 @@ test('a lane color draws as a swatch beside the label and tints it, the anchor i
   }
 })
 
-test('a lane drawn opposite to the anchor says so in a chip of its own beside the name, above the lane and on the gene row', () => {
+test('a flipped lane says so in a chip of its own beside the name, above the lane and on the gene row', () => {
   const display = twoLaneDisplay(['volvox_random', 'volvox_ins'])
   display.setLaneFrames(
     new Map([
@@ -165,12 +165,10 @@ test('a lane drawn opposite to the anchor says so in a chip of its own beside th
       </ThemeProvider>,
     )
     const chip = screen.getByTestId('multiway-lane-strand-volvox_random')
-    expect(chip).toHaveTextContent(
-      overlay ? '[rev]' : 'drawn opposite to volvox',
-    )
+    expect(chip.textContent).toBe(overlay ? 'flipped' : 'lane flipped')
     expect(
       screen.getByTestId('multiway-lane-label-volvox_random'),
-    ).not.toHaveTextContent('opposite')
+    ).not.toHaveTextContent('flipped')
     expect(screen.queryByTestId('multiway-lane-strand-volvox_ins')).toBeNull()
     unmount()
   }

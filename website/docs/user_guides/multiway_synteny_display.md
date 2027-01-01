@@ -40,14 +40,18 @@ have added such a track.
 
 ## Reading a lane header
 
-<Figure caption="Six apes under human chr17 at the MAPT inversion. Each header has the genome and locus on the left, a chip where the lane is drawn turned around, and the largest changes on the right." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+<Figure caption="Six apes under human chr17 at the MAPT inversion. Each header has the genome and locus on the left, a chip where the lane is flipped, and the largest changes on the right." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 - **Name and locus:** the stretch of that genome matched to the window. Hover
   the name for the lane's scale, since each lane is drawn at a scale of its own.
-- **Strand chip**, or `[rev]` where names print on the gene row:
-  - `reversed vs hg38`: everything the lane draws runs against the anchor.
-  - `drawn opposite to hg38`: JBrowse turned the lane around to fit, which says
-    nothing about its sequence. A lane can have both.
+- **Strand chip:**
+  - `reversed vs hg38`: every match in the lane is on the other strand from the
+    anchor.
+  - `lane flipped`: the lane is turned around on screen, usually to keep its
+    ribbons straight, so its coordinates run the other way from the anchor's. A
+    lane can have both.
+  - Where names print on the gene row, these shorten to `reversed` and
+    `flipped`, and a lane with both reads `flipped`.
 - **Changes chip:** inversions, insertions and deletions of 10 kb or more
   against the anchor. An insertion or a deletion shows only where the window
   holds all the file has of the lane and nothing there could undo it, so a track
@@ -82,8 +86,8 @@ both.
 ## Ribbons
 
 - **Strand** is the color at first: red where the two lanes run the same way,
-  blue where one is reversed. A lane JBrowse turned around has straight ribbons
-  that are still blue. **Color by**, under **Ribbons**, has the others.
+  blue where one is reversed. A flipped lane has straight ribbons that are still
+  blue. **Color by**, under **Ribbons**, has the others.
 - **Hover** a ribbon to light the same alignment or ortholog group in every
   lane.
 - **Click** a ribbon for its details, and empty space to clear the outline. An

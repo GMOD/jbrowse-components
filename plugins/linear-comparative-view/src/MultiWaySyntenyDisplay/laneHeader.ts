@@ -10,6 +10,7 @@ import {
   frameBpPerPx,
   frameOpenings,
   laneBpOfOpened,
+  rowFramesOf,
 } from './layoutMultiWay.ts'
 
 import type { Lane } from './laneStack.ts'
@@ -275,11 +276,11 @@ function scaleOf(lane: Lane, shown: HeaderWindow) {
 }
 
 function allReversed(lane: Lane) {
-  const refName = lane.frame?.refName
+  const refNames = new Set(rowFramesOf(lane.frame).map(f => f.refName))
   const orientations = [...lane.placements.values()].flatMap(({ group }) =>
     group.anchor
       ? (group.mates.get(lane.assemblyName) ?? [])
-          .filter(p => p.refName === refName)
+          .filter(p => refNames.has(p.refName))
           .map(p => p.orientation)
       : [],
   )
@@ -332,28 +333,27 @@ export function laneHeaderRows({
   const inline = inlineGlyphHeight !== undefined
   const anchor = lanes.find(lane => lane.isAnchor)?.label
   const anchorName = anchor ?? 'the anchor'
-  // a name on the gene row leaves its strand chip a word's room before the
-  // genes, and the chip's hover says the rest
+  // "reversed" is the sequence, "flipped" the drawing. A name on the gene row
+  // leaves its chip one word's room, and the hover says the rest
   const strandOf = (lane: Lane) => {
     const reversed = allReversed(lane)
     const flipped = drawnFlippedOf(lane)
-    return reversed
+    const otherStrand = `Every match in this lane is on the other strand from ${anchorName}.`
+    return flipped
       ? {
           text: inline
-            ? flipped
-              ? '[rev]'
-              : 'reversed'
-            : flipped
-              ? `reversed vs ${anchorName}, drawn opposite`
-              : `reversed vs ${anchorName}`,
-          title: flipped
-            ? `Every run this lane draws reads on the other strand from ${anchorName}, and the lane is drawn opposite to it, so its ribbons run straight.`
-            : `Every run this lane draws reads on the other strand from ${anchorName}.`,
+            ? 'flipped'
+            : reversed
+              ? `reversed vs ${anchorName}, lane flipped`
+              : 'lane flipped',
+          title: reversed
+            ? `${otherStrand} The lane is also turned around on screen, usually to keep its ribbons straight.`
+            : `This lane is turned around on screen, usually to keep its ribbons straight: its coordinates run the other way from ${anchorName}'s.`,
         }
-      : flipped
+      : reversed
         ? {
-            text: inline ? '[rev]' : `drawn opposite to ${anchorName}`,
-            title: `The lane is drawn against ${anchorName}'s order, which says nothing of its sequence.`,
+            text: inline ? 'reversed' : `reversed vs ${anchorName}`,
+            title: otherStrand,
           }
         : undefined
   }

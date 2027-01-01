@@ -185,7 +185,7 @@ test('the strand chip is left out where the label leaves it no room, so it never
           {
             ...row,
             label: 'mate',
-            strand: { text: 'reversed vs hg38, drawn opposite', title: '' },
+            strand: { text: 'reversed vs hg38, lane flipped', title: '' },
           },
         ]}
         width={120}

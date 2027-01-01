@@ -27,7 +27,7 @@ export interface RowSpan {
 
 /**
  * A `rows.spans` value read with the locstring parser, 1-based as everywhere
- * in JBrowse, `[rev]` marking a reversed row; a string where it cannot be
+ * in JBrowse, `[rev]` marking a flipped row; a string where it cannot be
  * read, naming what is wrong
  */
 export function parseRowSpan(locString: string): RowSpan | string {
