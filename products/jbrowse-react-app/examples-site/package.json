@@ -13,12 +13,12 @@
     "check-links": "node node_modules/@jbrowse/browser-test-utils/bin/examples-site.mjs check-links"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.11",
+    "@astrojs/react": "^7.1.13",
     "@jbrowse/core": "workspace:*",
     "@jbrowse/display-ui": "workspace:*",
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/react-app2": "workspace:*",
-    "astro": "^7.5.4",
+    "astro": "^7.5.8",
     "mobx": "catalog:",
     "mobx-react": "catalog:",
     "react": "^19.3.1",

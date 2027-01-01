@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@gmod/newick": "^1.2.0",
-    "@gmod/taffy": "^1.0.0",
+    "@gmod/taffy": "^1.1.0",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/core": "workspace:^",
     "@jbrowse/display-kit": "workspace:^",

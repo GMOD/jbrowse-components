@@ -16,8 +16,8 @@ catalogs:
       specifier: ^9.6.0
       version: 9.6.0
     mobx:
-      specifier: ^7.1.9
-      version: 7.1.9
+      specifier: ^7.1.11
+      version: 7.1.11
     mobx-react:
       specifier: ^10.0.4
       version: 10.0.4
@@ -52,7 +52,7 @@ importers:
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
       '@eslint-react/eslint-plugin':
         specifier: ^5.30.10
-        version: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+        version: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@8.1.1))
@@ -61,7 +61,7 @@ importers:
         version: 12.6.0
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/web':
         specifier: workspace:^
         version: link:products/jbrowse-web
@@ -142,7 +142,7 @@ importers:
         version: 30.5.2(@babel/core@8.1.9)(supports-color@8.1.1)
       babel-loader:
         specifier: ^10.1.1
-        version: 10.1.1(@babel/core@8.1.9)(webpack@5.114.4)
+        version: 10.1.1(@babel/core@8.1.9)(webpack@5.114.5)
       babel-plugin-react-compiler:
         specifier: ^1.0.0
         version: 1.0.0
@@ -160,10 +160,10 @@ importers:
         version: 8.0.0
       css-loader:
         specifier: ^7.1.5
-        version: 7.1.5(webpack@5.114.4)
+        version: 7.1.5(webpack@5.114.5)
       electron:
-        specifier: ^45.8.2
-        version: 45.8.2(supports-color@8.1.1)
+        specifier: ^45.8.3
+        version: 45.8.3(supports-color@8.1.1)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -172,13 +172,13 @@ importers:
         version: 10.17.0(supports-color@8.1.1)
       eslint-import-resolver-typescript:
         specifier: ^4.4.6
-        version: 4.4.6(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 4.4.6(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-astro:
         specifier: 3.2.3
-        version: 3.2.3(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))
+        version: 3.2.3(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))
       eslint-plugin-import-x:
         specifier: ^4.20.5
-        version: 4.20.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-react-refresh:
         specifier: ^0.5.8
         version: 0.5.8(eslint@10.17.0(supports-color@8.1.1))
@@ -199,7 +199,7 @@ importers:
         version: 17.15.1
       html-webpack-plugin:
         specifier: ^5.6.8
-        version: 5.6.8(webpack@5.114.4)
+        version: 5.6.8(webpack@5.114.5)
       jest:
         specifier: ^30.5.2
         version: 30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
@@ -214,16 +214,16 @@ importers:
         version: 31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@1.8.0)
       mini-css-extract-plugin:
         specifier: ^2.10.2
-        version: 2.10.2(webpack@5.114.4)
+        version: 2.10.2(webpack@5.114.5)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       oxfmt:
         specifier: ^0.85.0
-        version: 0.85.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.77.0))
+        version: 0.85.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.79.0))
       oxlint:
         specifier: ^1.100.0
         version: 1.100.0(oxlint-tsgolint@7.1.2000)
@@ -249,8 +249,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1(supports-color@8.1.1)
       rimraf:
-        specifier: ^6.1.6
-        version: 6.1.6
+        specifier: ^6.1.7
+        version: 6.1.7
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
@@ -262,22 +262,22 @@ importers:
         version: 1.6.9
       source-map-loader:
         specifier: ^5.0.0
-        version: 5.0.0(webpack@5.114.4)
+        version: 5.0.0(webpack@5.114.5)
       style-loader:
         specifier: ^4.0.0
-        version: 4.0.0(webpack@5.114.4)
+        version: 4.0.0(webpack@5.114.5)
       tslib:
         specifier: ^2.9.1
         version: 2.9.1
       tsrs:
-        specifier: 7.1.0
-        version: 7.1.0
+        specifier: 7.1.1
+        version: 7.1.1
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
       typescript-eslint:
-        specifier: ^8.77.0
-        version: 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+        specifier: ^8.79.0
+        version: 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript7:
         specifier: npm:typescript@7.1.2
         version: typescript@7.1.2
@@ -285,14 +285,14 @@ importers:
         specifier: 0.6.2
         version: 0.6.2(supports-color@8.1.1)
       webpack:
-        specifier: 5.114.4
-        version: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+        specifier: 5.114.5
+        version: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
       webpack-cli:
         specifier: ^8.0.0
-        version: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+        version: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.5)
       webpack-dev-server:
         specifier: ^6.4.1
-        version: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
+        version: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.5)
 
   example-plugins/score-example:
     dependencies:
@@ -304,7 +304,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: ^7.0.2
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -313,10 +313,10 @@ importers:
         version: link:../../packages/render-core
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: ^10.0.4
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -339,7 +339,7 @@ importers:
         version: link:../display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -348,10 +348,10 @@ importers:
         version: link:../wiggle-core
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -369,7 +369,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/product-core':
         specifier: workspace:^
         version: link:../product-core
@@ -384,10 +384,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -405,10 +405,10 @@ importers:
         version: 0.28.2
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       puppeteer:
         specifier: ^26.3.0
         version: 26.3.0(yauzl@2.10.0)
@@ -468,7 +468,7 @@ importers:
         version: 8.0.2
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/quick-lru':
         specifier: ^8.0.0
         version: 8.0.0
@@ -501,10 +501,10 @@ importers:
         version: 8.0.4
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -528,7 +528,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -540,10 +540,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -567,7 +567,7 @@ importers:
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -577,7 +577,7 @@ importers:
     devDependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
 
   packages/display-ui:
     dependencies:
@@ -586,13 +586,13 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -628,7 +628,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -640,10 +640,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -655,13 +655,13 @@ importers:
     dependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -679,7 +679,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -688,10 +688,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -719,7 +719,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -731,10 +731,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -807,7 +807,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -852,7 +852,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -867,10 +867,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -891,7 +891,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -903,10 +903,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -939,7 +939,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/modifications-utils':
         specifier: workspace:^
         version: link:../../packages/modifications-utils
@@ -966,10 +966,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -994,16 +994,16 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1033,10 +1033,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1064,7 +1064,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1079,10 +1079,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1110,7 +1110,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1128,10 +1128,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1159,7 +1159,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/synteny-core':
         specifier: workspace:^
         version: link:../../packages/synteny-core
@@ -1171,10 +1171,10 @@ importers:
         version: 2.8.0
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1192,7 +1192,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@mui/icons-material':
         specifier: 'catalog:'
         version: 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
@@ -1201,10 +1201,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1228,7 +1228,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-config':
         specifier: workspace:^
         version: link:../config
@@ -1240,10 +1240,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1283,7 +1283,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1301,10 +1301,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1329,7 +1329,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1344,10 +1344,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1369,7 +1369,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:^
         version: link:../wiggle
@@ -1381,7 +1381,7 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1412,10 +1412,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1440,10 +1440,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1480,7 +1480,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1501,10 +1501,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1538,7 +1538,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1553,10 +1553,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1587,10 +1587,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1624,7 +1624,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1657,10 +1657,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1697,7 +1697,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1709,10 +1709,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1730,8 +1730,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@gmod/taffy':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.1.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -1746,7 +1746,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1767,10 +1767,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1801,7 +1801,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1819,10 +1819,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1850,10 +1850,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1883,7 +1883,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1895,10 +1895,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1929,7 +1929,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1950,10 +1950,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -1971,7 +1971,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-circular-view':
         specifier: workspace:^
         version: link:../circular-view
@@ -1995,10 +1995,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2016,10 +2016,10 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2058,7 +2058,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-features':
         specifier: workspace:^
         version: link:../features
@@ -2082,10 +2082,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2119,7 +2119,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -2143,10 +2143,10 @@ importers:
         version: 2.8.0
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2170,8 +2170,8 @@ importers:
   products/jbrowse-build-your-own/examples-site:
     dependencies:
       '@astrojs/react':
-        specifier: ^7.1.11
-        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        specifier: ^7.1.13
+        version: 7.1.13(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@jbrowse/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -2203,14 +2203,14 @@ importers:
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^7.5.8
+        version: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2289,7 +2289,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2391,10 +2391,10 @@ importers:
         version: 6.8.11(supports-color@8.1.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2418,11 +2418,11 @@ importers:
         specifier: ^4.35.7
         version: 4.35.7
       electron:
-        specifier: ^45.8.2
-        version: 45.8.2(supports-color@8.1.1)
+        specifier: ^45.8.3
+        version: 45.8.3(supports-color@8.1.1)
       electron-chromedriver:
-        specifier: ^45.8.2
-        version: 45.8.2(supports-color@8.1.1)
+        specifier: ^45.8.3
+        version: 45.8.3(supports-color@8.1.1)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -2452,7 +2452,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-breakpoint-split-view':
         specifier: workspace:^
         version: link:../../plugins/breakpoint-split-view
@@ -2479,10 +2479,10 @@ importers:
         version: 31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@1.8.0)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2525,7 +2525,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2618,10 +2618,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2636,8 +2636,8 @@ importers:
   products/jbrowse-react-app/examples-site:
     dependencies:
       '@astrojs/react':
-        specifier: ^7.1.11
-        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        specifier: ^7.1.13
+        version: 7.1.13(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@jbrowse/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -2646,19 +2646,19 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/react-app2':
         specifier: workspace:*
         version: link:..
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^7.5.8
+        version: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2695,7 +2695,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-authentication':
         specifier: workspace:^
         version: link:../../plugins/authentication
@@ -2737,10 +2737,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2755,8 +2755,8 @@ importers:
   products/jbrowse-react-circular-genome-view/examples-site:
     dependencies:
       '@astrojs/react':
-        specifier: ^7.1.11
-        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        specifier: ^7.1.13
+        version: 7.1.13(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@jbrowse/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -2767,14 +2767,14 @@ importers:
         specifier: workspace:*
         version: link:..
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^7.5.8
+        version: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2811,7 +2811,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2877,10 +2877,10 @@ importers:
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: '>=19.0.0'
         version: 19.3.1
@@ -2895,8 +2895,8 @@ importers:
   products/jbrowse-react-linear-genome-view/examples-site:
     dependencies:
       '@astrojs/react':
-        specifier: ^7.1.11
-        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        specifier: ^7.1.13
+        version: 7.1.13(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@emotion/cache':
         specifier: ^11.14.0
         version: 11.14.0
@@ -2911,7 +2911,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:*
         version: link:../../../plugins/wiggle
@@ -2922,14 +2922,14 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^7.5.8
+        version: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2969,7 +2969,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.2(mobx@7.1.9)
+        version: 7.0.2(mobx@7.1.11)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -3068,10 +3068,10 @@ importers:
         version: 8.0.4
       mobx:
         specifier: 'catalog:'
-        version: 7.1.9
+        version: 7.1.11
       mobx-react:
         specifier: 'catalog:'
-        version: 10.0.4(mobx@7.1.9)(react@19.3.1)
+        version: 10.0.4(mobx@7.1.11)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3110,8 +3110,8 @@ importers:
         specifier: ^7.4.0
         version: 7.4.0(supports-color@8.1.1)
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^7.5.8
+        version: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       astro-icon:
         specifier: ^1.2.0
         version: 1.2.0
@@ -3140,11 +3140,11 @@ importers:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
       shiki:
-        specifier: ^4.8.2
-        version: 4.8.2
+        specifier: ^4.8.3
+        version: 4.8.3
       unified:
-        specifier: ^11.0.5
-        version: 11.0.5
+        specifier: ^11.0.6
+        version: 11.0.6
       unist-util-visit:
         specifier: ^5.2.0
         version: 5.2.0
@@ -3346,8 +3346,8 @@ packages:
     resolution: {integrity: sha512-OB7vQEBJeSg0qDokeIoDw46FZel383uu8HWC165zhZnEzD/id2fLrIlL7L57KIasGSKmNlTeiKixoWVoRvgVKg==}
     engines: {node: '>=22.12.0'}
 
-  '@astrojs/internal-helpers@0.14.1':
-    resolution: {integrity: sha512-Rwzc8NdRBQAaL+G2W9NyyT6BYrVuaBUPrjSF8hKCr3EG2W/74ALLy6hByL59t8XqJ4if9p1gYr8VITX6Cdtzxw==}
+  '@astrojs/internal-helpers@0.14.2':
+    resolution: {integrity: sha512-d/qsqQs4sg4jgWD8sRhNOYm/tLt6UNFPHR/+AL2gsZnYibPwYHeyWroPNAI+Qar5FSlsBRTFlWDQbPwZmlnpfA==}
 
   '@astrojs/language-server@2.17.5':
     resolution: {integrity: sha512-6AECEfQr5XuOz/Kv2SCO3bRUDijlUK0qrv9Ti//+st76Z7Qqx1zvM8jpz2zi+pQPZhE9MIwkuXIUp2LCsnzDjA==}
@@ -3371,16 +3371,16 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/react-renderer@0.1.6':
-    resolution: {integrity: sha512-g8b18PEW2qnt6bXXG9hNehzRflYOI1qRKMSEgBEBlu9cQh/9ZCkIPZM7VgKbuIj0rw7HtAsAzykCIYrlRHb6rQ==}
+  '@astrojs/react-renderer@0.1.8':
+    resolution: {integrity: sha512-3OFqNx3kSgaTgAmRbH1GgJnbOB5LhUfxHWdcUx3qH0IejE34tw3IliRzDeGUrMZFoRr0My+nHAMPbe3RrVfYKw==}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
       '@types/react-dom': ^17.0.17 || ^18.0.6 || ^19.0.0
       react: ^17.0.2 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.2 || ^18.0.0 || ^19.0.0
 
-  '@astrojs/react@7.1.11':
-    resolution: {integrity: sha512-1Jb+QqIj5IB+UohBYnsrnPknp6JcS9Wm/U2a/b8wDrDM9bU4zhtJ0QLRxQgqxdO89qf9WT3zLdX+V2q6baZ5SQ==}
+  '@astrojs/react@7.1.13':
+    resolution: {integrity: sha512-ihjgh6kyo6Nf5T1gDMOBwwUI4Pv+xj7IGFD3lQG60ssa1AGC+JJ02YXcxctPMEGKu1ZDJEGxsH+SDuLBbiG54Q==}
     engines: {node: '>=22.23.4'}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
@@ -3393,15 +3393,15 @@ packages:
       oxc-transform-react:
         optional: true
 
-  '@astrojs/runtime@0.1.6':
-    resolution: {integrity: sha512-2dSMqpnu3/M7bNoPtl+JsZFmPduGdjD15FGOJ7q3P/biFbTWQdhyri1UjZtsyYr/uICptB4Cwzgrwbgd6SRkDg==}
+  '@astrojs/runtime@0.1.9':
+    resolution: {integrity: sha512-c6L5YPb0fY4REeRy221KCm+YSsa+FCeEjOxOVu0yOWyiylMTLelVIzYKlFLKrXDHAR1JIO4ro6LMLCuClhQzpg==}
 
   '@astrojs/telemetry@3.4.2':
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/vite-plugin-astro@0.1.9':
-    resolution: {integrity: sha512-X3OPR5eJ4wrJYO7DmCMGBBd8BwpDJdgle25q+meh0dRl7R+UDvmasF3AWLNDZVHggFYfscOTyEm14nSF+cGzgg==}
+  '@astrojs/vite-plugin-astro@0.1.10':
+    resolution: {integrity: sha512-lgKNjQsvbKpO1kfAY99/AkqsJlBD80nE9mcDtSq61Q286kZJhd6FOCmZrN3xrpuDdc+n4F6TADMTeq+R0Okq0g==}
     peerDependencies:
       vite: ^8.3.3
 
@@ -4681,8 +4681,8 @@ packages:
   '@gmod/tabix@3.13.4':
     resolution: {integrity: sha512-obo5XW8EAn09WGM2RVZphF1D1lI5ao5Sd35sfrCjsfQccQt5+SUtz0R3LzJfVXW/nMrF6ARrYADLtFOn/1CgXA==}
 
-  '@gmod/taffy@1.0.0':
-    resolution: {integrity: sha512-AzX7xO/uZLedm1xz7/7tee+EMdfzkuXr4fxFo4qCP7XkispQzvT64BR+KMjybmcxsNglWIzr5dA8FLnAqUIS9g==}
+  '@gmod/taffy@1.1.0':
+    resolution: {integrity: sha512-fk/002/7fsLhtUVbEFgFx+3i4b6aPdnrtvOvX7KUQDaKjNQq3Qm5o6AE/OgEvM1q6FVk/ex9/ytcRiPP1n2bgw==}
 
   '@gmod/trix@3.2.4':
     resolution: {integrity: sha512-HuEE4hkm7zQl7VbYQ2z8ct+sR4jbXbqb/d4qinbEah/7FURk4t+z5aECR+RTQpQ4DekCXj/CY4XkUMSGCUJjFQ==}
@@ -4894,8 +4894,8 @@ packages:
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
 
-  '@isaacs/nonrecursive-glob-match@1.1.13':
-    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@istanbuljs/load-nyc-config@1.1.0':
     resolution: {integrity: sha512-VjeHSlIzpv/NyD3N0YuHfXOPDIixcA1q2ZV98wsMqcYlPmv2n3Yb2lYP9XMElnaFVXg5A7YLTeLu6V84uQDjmQ==}
@@ -6018,32 +6018,32 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@shikijs/core@4.8.2':
-    resolution: {integrity: sha512-rMESIYZqufQXLjyBv2L+wZyXLmzS7/GEs0+XMCbiVO9jEBSYWWXZ83HZvCMtJPyrDQ0yQgUafBGQQa2//Hd9Rg==}
+  '@shikijs/core@4.8.3':
+    resolution: {integrity: sha512-gMEJ06JRc3ENitcN/z47h/G1FhgqYmQx9CR67ByAfLW4sUXeXkMDW25N/BPSo/IhQKZpXN2ZtQ2V3JzYr8upSw==}
     engines: {node: '>=20'}
 
-  '@shikijs/engine-javascript@4.8.2':
-    resolution: {integrity: sha512-tcSrfkfTyEhDWTQfELVwN44Mnn0oDsjJ0mPEZlblkw7h+zlwusImgMnPqXHclwtoKBaClXJzgWLJj1BUPHarbQ==}
+  '@shikijs/engine-javascript@4.8.3':
+    resolution: {integrity: sha512-5vdQ1gJ8AUwMk7XHTQ0OcyxT2NhRtHTOdk/NvwEm/D28ql5bXs0toBTr6J1178rwfslWiXnA0oCNdaZEOJro6Q==}
     engines: {node: '>=20'}
 
-  '@shikijs/engine-oniguruma@4.8.2':
-    resolution: {integrity: sha512-gmzIrXk7LHQR7X8OzvLy18KKPNEPMySj9DRuwDWNJCEYCEpzBClj916FJBEPGo82tjWBiAT1LIWIvIsIbRC91Q==}
+  '@shikijs/engine-oniguruma@4.8.3':
+    resolution: {integrity: sha512-yrPs+6wtK9+5HS6nSqlK0x2S2w7KQibNlvwXOiiXEYIaxLBTHBUk5u+oxrdmaVsnoyZ1ibfoN2bEfGs2QvkI5w==}
     engines: {node: '>=20'}
 
-  '@shikijs/langs@4.8.2':
-    resolution: {integrity: sha512-DwvaeTvHw9wx3FpM6rhNWomAHaf2NdaLgip2vQPGPzisNBUdhw0M4Emg1ZxoqRRQ3KxrvEDdGcFiMgSxo6/0ow==}
+  '@shikijs/langs@4.8.3':
+    resolution: {integrity: sha512-YEcDgTu20OfqOQrSyhSs/3Q8fIUigr0H7K4csxuXAsvKV6qzPPNBdj9imCSkIRjOAhw7hBGXsI6048y4BYmhcg==}
     engines: {node: '>=20'}
 
-  '@shikijs/primitive@4.8.2':
-    resolution: {integrity: sha512-ZN7mPn4grhOTThKby24l8YcztnZ7WRxTTI3SNTGsdLN6htm6RCy4eA2EstpeMdP785lDNQUCN5AUIl/y6PJUrA==}
+  '@shikijs/primitive@4.8.3':
+    resolution: {integrity: sha512-3Hi50hRKxU4sZ90gIxTJB1WCKnYQgt8C28Q9Hmaj6smutqXd7Wk0Woo1xqOBVNsMYTz4EXoI3cOrjzein1emcw==}
     engines: {node: '>=20'}
 
-  '@shikijs/themes@4.8.2':
-    resolution: {integrity: sha512-8B2Q36LFX7PoESCpaa72sf/xjLp3rCgji2i6KYLu3rDZqQ9Y3ZZZaahWDxxLp/uT5twpigBWnzY3ld829KrLzQ==}
+  '@shikijs/themes@4.8.3':
+    resolution: {integrity: sha512-ayFNX3UPqrLTDnRh2uXZ3y4lFTUL0fsNOzvRkqtBrxyvYqaCoXNpP5p2uSHVyVw6BL2xbke4Zv1HPIIA4j+LHA==}
     engines: {node: '>=20'}
 
-  '@shikijs/types@4.8.2':
-    resolution: {integrity: sha512-j1C8J7ZlbQSzjye9hN28dYqO5NZw4D3ri8MQ8GdAThSqpk7Ib1QEKaV6s9LB3RZJfwFGeH4CGnaIWX8pBG90yA==}
+  '@shikijs/types@4.8.3':
+    resolution: {integrity: sha512-VpkobmbZgIelQbgGlfK/l9F64d671VQTA3OT9yrtyQFGABVEo2B0QJ/kKDnCjGk7CpZWOqBhodAxDP7FGFLM8Q==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -6101,54 +6101,54 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@tsrs/darwin-arm64@7.1.0':
-    resolution: {integrity: sha512-n+Wyajwi6dKXjlyUS7Qh3LVUbJTgUEi1y6C+/s0hMt+zzq/E5F0gtqC8WhUHbxhJeYFR7XFD3TzZVO/hC6n3Qg==}
+  '@tsrs/darwin-arm64@7.1.1':
+    resolution: {integrity: sha512-MA5QdopyRsvOXRvTFrbfOqTFDRh25E4VNcLu1fJ2AZxUsKLdN6Mad7CDUJ/8OPPacfXkcY3+rz5lwh8Invlp3Q==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tsrs/darwin-x64@7.1.0':
-    resolution: {integrity: sha512-wN2Rc18yxrbfIg6GEultdmr7pGNlQYFUElk/5vpqJ0lhfjgb0oUhKHlucjLkDlhP85KoNuU6ZhSBTAyi5qQB4g==}
+  '@tsrs/darwin-x64@7.1.1':
+    resolution: {integrity: sha512-6e1KBPLyCSFm892CkN53g8x0VaWuPTfmO3qx4iTTK0GIuWk9oV61cUq+5hFQH0EulUpnI/xNpkJkUBF8Jj8Adg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@tsrs/linux-arm64-gnu@7.1.0':
-    resolution: {integrity: sha512-/Ej76GLto1RIHJsQIKnkCqis0aIVi6BK0Y5WE+ZOAXCTlHiOOZFoQJP4BelIF5hM3wcO430xw/SkemjiuILPJw==}
+  '@tsrs/linux-arm64-gnu@7.1.1':
+    resolution: {integrity: sha512-kaSiV1Aa+1WjVyjNer7hswW4osHJ7BFHel78HXvBWOQykFgBrASb/nHDWI9JSNDGR+aAUHku7CzYmEbjt9L0xw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-arm64-musl@7.1.0':
-    resolution: {integrity: sha512-ZK48+7ARSUJUQyEXZIPZb0lEYJa8sBkKOMzQybIxZg64yjFTvGomKb66n8dOJ+lywCm74J7SpJ3YxeZ5JTdqxA==}
+  '@tsrs/linux-arm64-musl@7.1.1':
+    resolution: {integrity: sha512-DMGTJpDMgKBPYpRTTe51BqgLgSemuQ4q3PP6JK3ew3dZFmw6HMcU06gGISroK0OK7sTTG9xvGTv+Y6yzUKGoHw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-x64-gnu@7.1.0':
-    resolution: {integrity: sha512-V7kG7ZCcySzxBL5pGMbUhJjCkKvWqWLsnLijMHaaXMxTRl233RS2uezDWQEQPfn+fBtPSXDMCDmifLVh9G0Tvg==}
+  '@tsrs/linux-x64-gnu@7.1.1':
+    resolution: {integrity: sha512-VVP1KP20WGSSlNQWaliSjBIR0NS+QsZyYWLiZ45HKeCL5TzF15WSJrBjtU2/rQqBxbU7r2rjS+Jy+u1lzPctDA==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-x64-musl@7.1.0':
-    resolution: {integrity: sha512-dWMDccdQ+/IRiwZ11dveCcTPSxAD+p97y8cYwa8gzolhITRUonSZeiHSZV5mTaCZ80yimL3BWWPjnAyMctFTrA==}
+  '@tsrs/linux-x64-musl@7.1.1':
+    resolution: {integrity: sha512-0mp4YCECJx87O5S0902iN9J7lgBZaGSpOoQ6v0PAwupIxAoieukKM4lEmOAPo9bMLtNEdSdKEpZC3IRCSZSNjw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/win32-arm64@7.1.0':
-    resolution: {integrity: sha512-FNWE/8OiAMT/319tn12G2hPGETL9oVcJcK7E6KZg2JcQIntRaqrlhWgcSB3TRlYNN2WVqcTZPzKT3LCF/qfYPg==}
+  '@tsrs/win32-arm64@7.1.1':
+    resolution: {integrity: sha512-lb1FHiDzsYl/VSSVU1pc1W3VzaMdCpC7hTg/fPVjP+zCqXl996Y3lLpz5BppDzQbBwRLLDdP5Qn8F0ThW++zgA==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@tsrs/win32-x64@7.1.0':
-    resolution: {integrity: sha512-t8CVwCVu05ytGwcYdUv488VlPK/bOIiyO/6M/HCXVrW6vB/g8Yu2V82tpiqDzrOwb3C3BcCkEHTcIUFJfvgnKQ==}
+  '@tsrs/win32-x64@7.1.1':
+    resolution: {integrity: sha512-E7Yn1uneD6meZr/1yXgzLNOuwIuMYmdElnxTm64+HpJj8ZpVxkjZKYoigtSFn0zTv7qveOx3j33VOgGrWPO0Tw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -6352,54 +6352,58 @@ packages:
   '@types/yauzl@2.10.3':
     resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
 
-  '@typescript-eslint/eslint-plugin@8.77.0':
-    resolution: {integrity: sha512-qmuBlHsAtV301V38eoukXa5A61kTrAk3RCl0CDdoHryCo3z0Sq0+o8KqtYoLFSX5BtSYprI8BabtDa9CYXjyLA==}
+  '@typescript-eslint/eslint-plugin@8.79.0':
+    resolution: {integrity: sha512-2O31tb2mQsq50qNgGxE46m1lMtnhDVqjSaf/t68LEbBaoE7Mroc9t41NP2C5O01clGxhDSWgF9ieKQrG/Jzq0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript-eslint/parser': ^8.77.0
+      '@typescript-eslint/parser': ^8.79.0
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
+    peerDependenciesMeta:
+      '@typescript/native':
+        optional: true
 
-  '@typescript-eslint/parser@8.77.0':
-    resolution: {integrity: sha512-9M/kEOFLgqgTYZTymcJHmv/lt7+sF5dcvgr31AJkuM3aEPVpEzm7QFa+FnzbdhEAk6ZFWbMCClMwWKVUKTuKjQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/project-service@8.77.0':
-    resolution: {integrity: sha512-l12aAWXIt75NneURk/9B/QhN95eV+5Vq8uRxFIAZeaJwMZEDyMrdZCWb5ahXLigU5h4LBX6r9F2mcee45rXKnQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/scope-manager@8.77.0':
-    resolution: {integrity: sha512-XwAZH/uDu+mmfxj+8RQQPVJhAKi+sXVMB2Q2GmfhlpdBgi1EgyZikbT2UpqhUBsWryOxY36euvrTygKb/hiPpg==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/tsconfig-utils@8.77.0':
-    resolution: {integrity: sha512-0L+RQvK6DSK4OMfYilcVVbUEbNQfbNv5CNYROO/iTOZ3P2+KFP+D7aPQQIwhUovrNFQGxp4i7ZAEk7A5mmtONg==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/type-utils@8.77.0':
-    resolution: {integrity: sha512-tV7kDChuxjWu9DNege/2NLrr4KJyM3jm96QeOz+HVCnTxelpEDyGVezvUNMkfMM57Q6rHEIa07JxImQb2b6WNA==}
+  '@typescript-eslint/parser@8.79.0':
+    resolution: {integrity: sha512-A3pYyc0qZ44iO5VzXAlo0lc0D1Sd+q4pTkdUhSke2OO42Wmsg+ctW+JXk/9s1RcK3HyKj4NVroU5Gath0H3CVw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/types@8.77.0':
-    resolution: {integrity: sha512-NHEz9nEsuZ/r0TdZsix3DesI3E6RYtkg/AjvomHxMQxh0/UCmLf9Ie2SJ08gxosqbygj/GHlMl//cnaIjxb8aA==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/typescript-estree@8.77.0':
-    resolution: {integrity: sha512-vzGgZBLFLQjFSP57Zb+HD1KG+xvS6XnJWJDl7EwYFuD2onhBNOLg5cXGls/MJUedEIy/+iO8OhCijFzA1TDSFw==}
+  '@typescript-eslint/project-service@8.79.0':
+    resolution: {integrity: sha512-a+NVZXgVnsgVuFoYyvRY6ru6AkbSiLfyHL6vMjAfQamhlxJs9i+t+9GFWw9nbZW6aUthJp7W4dPU3UGLbFaqjw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
-      tsrs: '>=7.1.0-beta.tsrs2'
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/scope-manager@8.79.0':
+    resolution: {integrity: sha512-RZkSaCYDb0uwL+v+h5/oInagSXU3cp3YUXjip2dSb/n8WFTJK/MD/Os0ghSTuyXUTxA7vlSC4Uy8uxaeeHPrNQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/tsconfig-utils@8.79.0':
+    resolution: {integrity: sha512-+gIcMUnZF/eOzt5QuPlAZDufDwPN+KJXqO98ZtU3B0E7z7km2iqKDYDpblqMmF6MF+vq2odW5HMVElmqTZjXOA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/type-utils@8.79.0':
+    resolution: {integrity: sha512-HWXcoE8voPUowZ+yP+LLWuLZl4YArWZxkXF46/tnFts+lvrJq9gXhi1vI0QUyQTmkZtmALhjAu8yINjZjdv3OQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/types@8.79.0':
+    resolution: {integrity: sha512-KnPYdhIK9uHlmV8EXzRJmk707hLYo0afFcxbGSP5VakY9zJqg56DnpFmNo8Ao2KDTlvt5ZgO4fYPweq59e3uDQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/typescript-estree@8.79.0':
+    resolution: {integrity: sha512-JYzf/Ahk387oBvDUlFSbHJP7b8C9aeEjWt1jRdKO9j9/mN9pb3A/TlhsKbjLKuYj+zWYDU57dXkSurNBamErkA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
+      tsrs: '>=7.1.0 <7.2.0'
       typescript: '>=4.8.4 <6.1.0'
     peerDependenciesMeta:
       '@typescript/native':
@@ -6407,15 +6411,19 @@ packages:
       tsrs:
         optional: true
 
-  '@typescript-eslint/utils@8.77.0':
-    resolution: {integrity: sha512-KYzsvQe0SpAbLwxQr4QgCNhOl6Vq3HvcqS73GUsZbSWS2Q+XnyQkKB3PffGvMmwZabUfGBp7BVz7xSad077IOA==}
+  '@typescript-eslint/utils@8.79.0':
+    resolution: {integrity: sha512-wzuvFET5siwu9QqhkViM0MXWHcgJEsha363jqrVqb01xhMaLho77Oxe0bM3ZoIic82s1qnE3mXkGnK3dEVyHmw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
+    peerDependenciesMeta:
+      '@typescript/native':
+        optional: true
 
-  '@typescript-eslint/visitor-keys@8.77.0':
-    resolution: {integrity: sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==}
+  '@typescript-eslint/visitor-keys@8.79.0':
+    resolution: {integrity: sha512-rmJt+BMiZnms8Ls0gQtBnNP9C9+KRxe7AVk5lViNjLu68I6uPQxstQABSA2RbGSOXbZWJvOISfIzYq0sSly2+g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@typescript/typescript-aix-ppc64@7.1.2':
@@ -6887,8 +6895,8 @@ packages:
     resolution: {integrity: sha512-0848V2WZuTPhqGSqLeZimLJZ5wmamMtWYzvA2kvg8s2DrUPZ3/nrTcHJWN0eJHt62jy7uvNxgTNiUJGIr7JNxg==}
     engines: {node: '>=22.12.0'}
 
-  astro@7.5.4:
-    resolution: {integrity: sha512-q+je61ewsDfRQDfDWuK2SUetcvRPvmu93o8w89wuk7NePVxePsj9bthwViUsTmeLIdJ3rtBiPu8sAPdx/fGdaw==}
+  astro@7.5.8:
+    resolution: {integrity: sha512-JwkDjqJoAkypbviN1ogw2eeuAjn2fIQ0bfpOw213wp/gGaxnwOh7UBsgs0qSDlFaU6oymkOi1+vMy/k5zDPKyA==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -7526,19 +7534,19 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  electron-chromedriver@45.8.2:
-    resolution: {integrity: sha512-4yL3c2nJUqyz5WLDzgsq7iS7TPQL/p7lphC+R7h70nFyV1UnuYOalr2yFEptJAU4nuqpL2SQ0kOAAolvXuBB3A==}
+  electron-chromedriver@45.8.3:
+    resolution: {integrity: sha512-wF70msCvaEJOuOUrGulVM1Zk4p1ZY8SJg5PZ9Ty8dChKBunn6ng8kqFOoW7DnMFagr1tr6mG+ijiMfGQ20jjXQ==}
     engines: {node: '>=10.12.0'}
     hasBin: true
 
-  electron-to-chromium@1.5.515:
-    resolution: {integrity: sha512-WF3ablRiaduQgpJUG2CaaZE/mE9KoJJoe7vbcZ8SgxD1eo3iSEANlgo7UOl34qFxhsFjxq+/9AISR3ySEnrdqw==}
+  electron-to-chromium@1.5.517:
+    resolution: {integrity: sha512-xLabu7/GolFWpERFLb/RNIVTAsOEmMfWHcCwFnv0I5yqs9O5FMpMxrmSiceqan+qmqLP9JxM9BLVB0TCzVGAqw==}
 
   electron-updater@6.8.11:
     resolution: {integrity: sha512-12U/mbzaIKQS3Q543aQ7DjyAZMXeVJy1Wpu0qdq5ne4RXpIQDpWYm25zRjgXngAoo6swMrm4C4owGyiIipelsg==}
 
-  electron@45.8.2:
-    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
+  electron@45.8.3:
+    resolution: {integrity: sha512-Vw6IddBVwV6xCBpdLPOl7aPUUhLI7ZWbA7733YU1TXKj16d2tJ+5/6IsRA9K37Y9JtHNDE7NRn6ufcHYH8KrtA==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -8060,8 +8068,8 @@ packages:
     resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
     engines: {node: '>=18'}
 
-  get-intrinsic@1.3.1:
-    resolution: {integrity: sha512-fk1ZVEeOX9hVZ6QzoBNEC55+Ucqg4sTVwrVuigZhuRPESVFpMyXnd3sbXvPOwp7Y9riVyANiqhEuRF0G1aVSeQ==}
+  get-intrinsic@1.3.2:
+    resolution: {integrity: sha512-o5Gl5nl0wVPUgfrwuy7ALBD75jqN3BmAYUmd0+nn5OiRaJByHKuJJBh2VTqny43STuxj3UPsjXnXPzBklwpLYQ==}
     engines: {node: '>= 0.4'}
 
   get-package-type@0.1.0:
@@ -8121,8 +8129,8 @@ packages:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
-  glob@15.0.17:
-    resolution: {integrity: sha512-ZClFXPgIQl/n2mIs2fLmWdbzqW73zXTxz3woo0+UkRHC+eN3HqP/y52rWgDtjjXdTJr/lG8gbExvZBAQKWvLHw==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   global-agent@3.0.0:
@@ -8297,8 +8305,8 @@ packages:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
     engines: {node: '>=0.10.0'}
 
-  iconv-lite@0.7.3:
-    resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
+  iconv-lite@0.7.4:
+    resolution: {integrity: sha512-JIWRI772uq3lLY2dGXobofJrNapseScFiTWtnDpC4PP+QnoFjP6AFx0xgTofV5NWnK8U3ZxapTj7HV6jOumurA==}
     engines: {node: '>=0.10.0'}
 
   icss-utils@5.1.0:
@@ -8365,8 +8373,8 @@ packages:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
 
-  iron-webcrypto@1.2.1:
-    resolution: {integrity: sha512-feOM6FaSr6rEABp/eDfVseKyTMDt+KGpeB35SkVn9Tyn0CqvVsY3EwI0v5i8nMHyJnzCIQf7nsy3p41TPkJZhg==}
+  iron-webcrypto@1.2.4:
+    resolution: {integrity: sha512-8lJqWR3UxnP52SVxGKVeHJsjt7SrOL8qXWcIAIj0zv3Z2YownVBwbUs2KfxhDiklngcxf40YH2tsfSBJ74utSA==}
 
   is-alphabetical@2.0.1:
     resolution: {integrity: sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==}
@@ -8665,8 +8673,8 @@ packages:
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
 
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
+  json-schema-traverse@1.1.0:
+    resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
@@ -8856,8 +8864,8 @@ packages:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
 
-  magic-string@1.5.3:
-    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+  magic-string@1.5.4:
+    resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
@@ -9117,8 +9125,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.28:
-    resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -9208,8 +9216,8 @@ packages:
       mobx: ^7.0.0
       react: ^18 || ^19
 
-  mobx@7.1.9:
-    resolution: {integrity: sha512-c9XsyGbVX+NOni1sofdqPkdve9b6/BgZ+d+t/IobgjKpNFaEgjQ1x4xJeIpsmtMRc43dCZs6WemvNxz4p2Drhg==}
+  mobx@7.1.11:
+    resolution: {integrity: sha512-ts5uzDveff3wxkt24U0qfOcLMLAf+VJC+srrock5ByI4y6TMZJDKoearpCzquMRWIhm/mraLF7Dbm15N6x1wgg==}
 
   modern-tar@0.8.7:
     resolution: {integrity: sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg==}
@@ -9428,8 +9436,8 @@ packages:
   package-json-from-dist@1.0.1:
     resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
 
-  package-manager-detector@1.10.0:
-    resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
+  package-manager-detector@1.11.0:
+    resolution: {integrity: sha512-HiGyGKQTLCkHDhTaAMMoxs72r4UeUPJrglRSTrj8QBCFcIQFJVU2jaEt2dMnZbiDFtg/ADjTjQRoXlX2uCrLEg==}
 
   pagefind@1.6.0:
     resolution: {integrity: sha512-yeOd9EA0TUE1PUfbQIluBxzPadBG5/0BV48FAxwMVLkhZcOvwCz6TX4/a/Ofz97pF9/FwwT7CVbTC97BfmI+LQ==}
@@ -9504,8 +9512,8 @@ packages:
     resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==}
     engines: {node: 18 || 20 || >=22}
 
-  path-scurry@4.1.6:
-    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@3.3.0:
@@ -9933,8 +9941,8 @@ packages:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
 
-  rimraf@6.1.6:
-    resolution: {integrity: sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==}
+  rimraf@6.1.7:
+    resolution: {integrity: sha512-8teZyUZp1sTo/leSqn0t5ok9SxRS7Lxrdsu5J0fwu5jw4kOyzYV1LOAkO+CqmEuwvVxJPBwYsq2FCM3SiehO3w==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -10078,8 +10086,8 @@ packages:
     resolution: {integrity: sha512-sQ6hnTp4V2/qmAV5HniaAkzIuAO6BmdVkf4V98XJEXNP8PMDf5OLyPBGyia3cXuL24QSD3moZ36UFV3FgUyPZA==}
     engines: {node: '>= 0.4'}
 
-  shiki@4.8.2:
-    resolution: {integrity: sha512-2lIsVqVzjo8jWNhjCFl1RHKDtDahUz/NhiTKxbOgGb708zUXQOaZDyYl84ADhYOo8KNnRmhp9rP9dsUNCffIqA==}
+  shiki@4.8.3:
+    resolution: {integrity: sha512-mlxdAIdrGSLIfSqRIJnz5T1QTICO4YlE70AiUiPAbY9s0SfUoOC34nfBzP5tyt3CYyyT0tZOUqpISlp3w8q0OQ==}
     engines: {node: '>=20'}
 
   side-channel-list@1.0.1:
@@ -10388,8 +10396,8 @@ packages:
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
 
-  ts-api-utils@2.5.0:
-    resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
+  ts-api-utils@2.5.1:
+    resolution: {integrity: sha512-wscL7l0oyUINhMEGswuaB2APas0nnSyUDSNvesxqTYr4LApo+6f3Q7dMsDKfvKrvBb0SqBqugccb+uJYvnBESA==}
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
@@ -10400,8 +10408,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsrs@7.1.0:
-    resolution: {integrity: sha512-6jCusprYTL125HEU/mbIkbNgGSz7WUCS5Hc6hWdRMffyNhJLOp/C0g83wl6To6woL+zIc7PKpHbMWSkQU+1DFA==}
+  tsrs@7.1.1:
+    resolution: {integrity: sha512-bx1A5+8vwBFfs3ve6ZJ3pT5/A+yAipmPm0RddvA4Z7UMy20g+n6a7cW0cwYlEmR7OXBiI7qcysYBN5Bsc9XzbA==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -10437,8 +10445,8 @@ packages:
   typescript-auto-import-cache@0.3.6:
     resolution: {integrity: sha512-RpuHXrknHdVdK7wv/8ug3Fr0WNsNi5l5aB8MYYuXhq2UH5lnEB1htJ1smhtD5VeCsGr2p8mUDtd83LCQDFVgjQ==}
 
-  typescript-eslint@8.77.0:
-    resolution: {integrity: sha512-OgpdWVYhYBTY3CTyfe6Wluttp/IMRrwh3SYrn8LUVhBxOfIK/1Jcdu000NXJnEhamyzYF8qCu20VOhXAiEXhng==}
+  typescript-eslint@8.79.0:
+    resolution: {integrity: sha512-X0NgCgaj+3dIQieK/Z0d2ws/eHkrl81d6hNgjuSwh5ELU83MVDxhmwsrzgd2o5cVdKNq2FuWRgcbBT83tfsUEQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
@@ -10496,14 +10504,17 @@ packages:
     resolution: {integrity: sha512-hpbDzxUY9BFwX+UeBnxv3Sh1q7HFxj48DTmXchNgRa46lO8uj3/1iEn3MiNUYTg1g9ctIqXCCERn8gYZhHC5lQ==}
     engines: {node: '>=4'}
 
-  unified@11.0.5:
-    resolution: {integrity: sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==}
+  unified@11.0.6:
+    resolution: {integrity: sha512-lOd0yuWW8+Z9XBZBARv6Oy2ShiE6vno8aGMpDHZpoaTaaWlX1DvtkaE8y3bgxmeZQ4RBPMpN5vLNFvyO60MaaQ==}
 
   unifont@1.1.0:
     resolution: {integrity: sha512-fWARrC4E8FNwJWtoWTPiJl8+xWkTaGS7FzZtBXePKe1bVg2gpNF8xVK09565lS+HznP6fWCX0l4KRg0uexD5AA==}
 
   unist-util-is@6.0.1:
     resolution: {integrity: sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==}
+
+  unist-util-is@6.0.2:
+    resolution: {integrity: sha512-HVCAXUlyOkFxf2ep5B0ynE6lrmMpC0KJnlmc2tbmFnDyVRJF27n9LObAN+7IBI9ku+7vgiYwBOnp0666gH5RnA==}
 
   unist-util-modify-children@4.0.0:
     resolution: {integrity: sha512-+tdN5fGNddvsQdIzUF3Xx82CU9sMM+fA0dLgR9vOmT0oPT2jH+P1nd5lSqfCfXAw+93NhcXNY2qqvTUtE4cQkw==}
@@ -10641,11 +10652,11 @@ packages:
   vfile-location@5.0.3:
     resolution: {integrity: sha512-5yXvWDEgqeiYiBe1lbxYF7UMAIm/IcopxMHrMQDq3nvKcjPKIhZklUKL+AE7J7uApI4kwe2snsK+eI6UTj9EHg==}
 
-  vfile-message@4.0.3:
-    resolution: {integrity: sha512-QTHzsGd1EhbZs4AsQ20JX1rC3cOlt/IWJruk893DfLRr57lcnOeMaWG4K0JrRta4mIJZKth2Au3mM3u03/JWKw==}
+  vfile-message@4.0.4:
+    resolution: {integrity: sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg==}
 
-  vfile@6.0.3:
-    resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
+  vfile@6.0.4:
+    resolution: {integrity: sha512-bNnhcuoou15B37zccgE6qQcJBYx2mD0MRz7znHDXF7OjBMwPN3Gk5O2o3l8qMDK+7ZzjqbUme53dwhNIUklcBw==}
 
   vite@8.4.6:
     resolution: {integrity: sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==}
@@ -10849,8 +10860,8 @@ packages:
       webpack-dev-server:
         optional: true
 
-  webpack-dev-middleware@8.9.1:
-    resolution: {integrity: sha512-mhgm35HT7g1KVFMS4pIRPU3Qm83/CwPmGyetCGoJYH1FtpfAV186No2vFo3u+Tg028KNvM85yGal1cKVvIo16w==}
+  webpack-dev-middleware@8.10.0:
+    resolution: {integrity: sha512-1/C/Cm4dxnNTlAqCJCgihU+H+KJyui8fUD9B/iyfFN0/A4T8lroq1xkPiTXcgC6S3ouySqXMdkJOkadsMcL4/A==}
     engines: {node: '>= 20.9.0'}
     peerDependencies:
       webpack: ^5.101.0
@@ -10879,8 +10890,8 @@ packages:
     resolution: {integrity: sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==}
     engines: {node: '>=10.13.0'}
 
-  webpack@5.114.4:
-    resolution: {integrity: sha512-GxrIRtYblZdYnP29h0N/WMG10+2E4vqrsEJV60VPKFitXF4xfUlFF4I9KZviOe1YzNHrIME4Q2N8tIfcCAWw4g==}
+  webpack@5.114.5:
+    resolution: {integrity: sha512-F9lDJQ86MTByGPG4GBbv1h+beOVnSJ3JNNc34RJ8qviAzV9XHAqOa8UlsFIeZ/k6Og3cGDpmAa2YbHfCKUQe+w==}
     engines: {node: '>=10.13.0'}
     hasBin: true
     peerDependencies:
@@ -11022,7 +11033,7 @@ snapshots:
 
   '@antfu/install-pkg@2.1.0':
     dependencies:
-      package-manager-detector: 1.10.0
+      package-manager-detector: 1.11.0
       tinyexec: 1.6.0
 
   '@astrojs/astro2tsx@0.1.6':
@@ -11140,22 +11151,22 @@ snapshots:
     dependencies:
       '@astrojs/compiler-binding': 0.5.3
 
-  '@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.77.0)':
+  '@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.79.0)':
     dependencies:
       '@astrojs/compiler-binding': 0.6.0
-      esrap: 2.4.2(@typescript-eslint/types@8.77.0)
+      esrap: 2.4.2(@typescript-eslint/types@8.79.0)
     transitivePeerDependencies:
       - '@typescript-eslint/types'
 
-  '@astrojs/internal-helpers@0.14.1':
+  '@astrojs/internal-helpers@0.14.2':
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       picomatch: 4.0.7
       retext-smartypants: 6.2.0
-      shiki: 4.8.2
+      shiki: 4.8.3
       smol-toml: 1.9.1
-      unified: 11.0.5
+      unified: 11.0.6
       yaml: 2.9.1
 
   '@astrojs/language-server@2.17.5(prettier-plugin-astro@1.1.2(prettier@3.10.3))(prettier@3.10.3)(typescript@6.0.3)':
@@ -11185,7 +11196,7 @@ snapshots:
 
   '@astrojs/markdown-remark@7.4.0(supports-color@8.1.1)':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/prism': 4.1.2
       '@mdx-js/mdx': 3.1.1(supports-color@8.1.1)
       acorn: 8.19.2
@@ -11202,17 +11213,17 @@ snapshots:
       remark-rehype: 11.1.2
       remark-smartypants: 3.1.0
       source-map: 0.8.0
-      unified: 11.0.5
+      unified: 11.0.6
       unist-util-remove-position: 5.0.0
       unist-util-visit: 5.2.0
       unist-util-visit-parents: 6.1.0
-      vfile: 6.0.3
+      vfile: 6.0.4
     transitivePeerDependencies:
       - supports-color
 
   '@astrojs/markdown-satteri@0.5.1':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/prism': 4.1.2
       github-slugger: 2.0.0
       satteri: 0.11.7
@@ -11221,10 +11232,10 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/react-renderer@0.1.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/react-renderer@0.1.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.9
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react': 6.4.0(babel-plugin-react-compiler@1.0.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
@@ -11238,14 +11249,14 @@ snapshots:
       - oxc-transform-react
       - vite
 
-  '@astrojs/react@7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/react@7.1.13(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/react-renderer': 0.1.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/react-renderer': 0.1.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react': 6.4.0(babel-plugin-react-compiler@1.0.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
-      astro: 7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -11253,7 +11264,7 @@ snapshots:
       - babel-plugin-react-compiler
       - vite
 
-  '@astrojs/runtime@0.1.6':
+  '@astrojs/runtime@0.1.9':
     dependencies:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
@@ -11263,16 +11274,16 @@ snapshots:
       ci-info: 4.5.0
       dset: 3.1.4
       is-docker: 4.0.0
-      package-manager-detector: 1.10.0
+      package-manager-detector: 1.11.0
 
-  '@astrojs/vite-plugin-astro@0.1.9(@typescript-eslint/types@8.77.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.10(@typescript-eslint/types@8.79.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.77.0)
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.79.0)
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.9
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
-      magic-string: 1.5.3
+      magic-string: 1.5.4
       rolldown: 1.5.1
       smol-toml: 1.9.1
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
@@ -12264,7 +12275,7 @@ snapshots:
   '@electron/asar@4.3.4':
     dependencies:
       glob: 14.0.9
-      minimatch: 11.0.28
+      minimatch: 11.0.31
 
   '@electron/get@2.0.3(supports-color@8.1.1)':
     dependencies:
@@ -12583,11 +12594,11 @@ snapshots:
 
   '@eslint-community/regexpp@4.12.4': {}
 
-  '@eslint-react/ast@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/ast@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.79.0
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -12596,15 +12607,15 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/core@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/core@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
     optionalDependencies:
@@ -12614,20 +12625,20 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/eslint-plugin@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/eslint-plugin@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-dom: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-jsx: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-naming-convention: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-rsc: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-web-api: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      eslint-plugin-react-x: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-dom: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-jsx: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-naming-convention: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-rsc: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-web-api: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      eslint-plugin-react-x: 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -12636,10 +12647,10 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/eslint@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/eslint@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -12648,12 +12659,12 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/jsx@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/jsx@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -12662,10 +12673,10 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/shared@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/shared@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
       zod: 4.6.7
@@ -12676,13 +12687,13 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@eslint-react/var@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@eslint-react/var@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
     optionalDependencies:
@@ -12696,7 +12707,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@8.1.1)
-      minimatch: 11.0.28
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -12808,7 +12819,7 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.8.0
 
-  '@gmod/taffy@1.0.0':
+  '@gmod/taffy@1.1.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.9.0
       generic-filehandle2: 2.8.0
@@ -12976,7 +12987,7 @@ snapshots:
       wrap-ansi: 8.1.0
       wrap-ansi-cjs: wrap-ansi@7.0.0
 
-  '@isaacs/nonrecursive-glob-match@1.1.13': {}
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@istanbuljs/load-nyc-config@1.1.0':
     dependencies:
@@ -12990,9 +13001,9 @@ snapshots:
 
   '@jbrowse/jexl@8.0.2': {}
 
-  '@jbrowse/mobx-state-tree@7.0.2(mobx@7.1.9)':
+  '@jbrowse/mobx-state-tree@7.0.2(mobx@7.1.11)':
     dependencies:
-      mobx: 7.1.9
+      mobx: 7.1.11
 
   '@jbrowse/quick-lru@8.0.0': {}
 
@@ -13381,11 +13392,11 @@ snapshots:
       remark-parse: 11.0.0(supports-color@8.1.1)
       remark-rehype: 11.1.2
       source-map: 0.7.6
-      unified: 11.0.5
+      unified: 11.0.6
       unist-util-position-from-estree: 2.0.0
       unist-util-stringify-position: 4.0.0
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
     transitivePeerDependencies:
       - supports-color
 
@@ -13935,40 +13946,40 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@shikijs/core@4.8.2':
+  '@shikijs/core@4.8.3':
     dependencies:
-      '@shikijs/primitive': 4.8.2
-      '@shikijs/types': 4.8.2
+      '@shikijs/primitive': 4.8.3
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.7
 
-  '@shikijs/engine-javascript@4.8.2':
+  '@shikijs/engine-javascript@4.8.3':
     dependencies:
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       oniguruma-to-es: 4.3.6
 
-  '@shikijs/engine-oniguruma@4.8.2':
+  '@shikijs/engine-oniguruma@4.8.3':
     dependencies:
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
 
-  '@shikijs/langs@4.8.2':
+  '@shikijs/langs@4.8.3':
     dependencies:
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
 
-  '@shikijs/primitive@4.8.2':
+  '@shikijs/primitive@4.8.3':
     dependencies:
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  '@shikijs/themes@4.8.2':
+  '@shikijs/themes@4.8.3':
     dependencies:
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
 
-  '@shikijs/types@4.8.2':
+  '@shikijs/types@4.8.3':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
@@ -14026,28 +14037,28 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@tsrs/darwin-arm64@7.1.0':
+  '@tsrs/darwin-arm64@7.1.1':
     optional: true
 
-  '@tsrs/darwin-x64@7.1.0':
+  '@tsrs/darwin-x64@7.1.1':
     optional: true
 
-  '@tsrs/linux-arm64-gnu@7.1.0':
+  '@tsrs/linux-arm64-gnu@7.1.1':
     optional: true
 
-  '@tsrs/linux-arm64-musl@7.1.0':
+  '@tsrs/linux-arm64-musl@7.1.1':
     optional: true
 
-  '@tsrs/linux-x64-gnu@7.1.0':
+  '@tsrs/linux-x64-gnu@7.1.1':
     optional: true
 
-  '@tsrs/linux-x64-musl@7.1.0':
+  '@tsrs/linux-x64-musl@7.1.1':
     optional: true
 
-  '@tsrs/win32-arm64@7.1.0':
+  '@tsrs/win32-arm64@7.1.1':
     optional: true
 
-  '@tsrs/win32-x64@7.1.0':
+  '@tsrs/win32-x64@7.1.1':
     optional: true
 
   '@tybys/wasm-util@0.10.5':
@@ -14288,30 +14299,29 @@ snapshots:
       '@types/node': 26.6.12
     optional: true
 
-  '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.4
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/type-utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/type-utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.79.0
       eslint: 10.17.0(supports-color@8.1.1)
       ignore: 7.0.18
       natural-compare: 1.4.0
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
-      - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.79.0
       debug: 4.4.3(supports-color@8.1.1)
       eslint: 10.17.0(supports-color@8.1.1)
       typescript: 6.0.3
@@ -14320,73 +14330,72 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/project-service@8.77.0(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.79.0(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/tsconfig-utils': 8.79.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
       debug: 4.4.3(supports-color@8.1.1)
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/scope-manager@8.77.0':
+  '@typescript-eslint/scope-manager@8.79.0':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/visitor-keys': 8.79.0
 
-  '@typescript-eslint/tsconfig-utils@8.77.0(typescript@6.0.3)':
+  '@typescript-eslint/tsconfig-utils@8.79.0(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       debug: 4.4.3(supports-color@8.1.1)
       eslint: 10.17.0(supports-color@8.1.1)
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/types@8.77.0': {}
+  '@typescript-eslint/types@8.79.0': {}
 
-  '@typescript-eslint/typescript-estree@8.77.0(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.79.0(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/project-service': 8.79.0(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.79.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/visitor-keys': 8.79.0
       debug: 4.4.3(supports-color@8.1.1)
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       semver: 7.8.6
       tinyglobby: 0.2.17
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
-      tsrs: 7.1.0
+      tsrs: 7.1.1
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@8.1.1))
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       eslint: 10.17.0(supports-color@8.1.1)
       typescript: 6.0.3
     transitivePeerDependencies:
-      - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/visitor-keys@8.77.0':
+  '@typescript-eslint/visitor-keys@8.79.0':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/types': 8.79.0
       eslint-visitor-keys: 5.0.1
 
   '@typescript/typescript-aix-ppc64@7.1.2':
@@ -14709,7 +14718,7 @@ snapshots:
     dependencies:
       fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
+      json-schema-traverse: 1.1.0
       require-from-string: 2.0.2
 
   am-i-vibing@0.5.0:
@@ -14756,8 +14765,8 @@ snapshots:
   astro-eslint-parser@3.2.0(supports-color@8.1.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
       debug: 4.4.3(supports-color@8.1.1)
       eslint-scope: 9.1.3
       eslint-visitor-keys: 5.0.1
@@ -14773,14 +14782,14 @@ snapshots:
       '@iconify/types': 2.0.0
       '@iconify/utils': 3.1.8
 
-  astro@7.5.4(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1):
+  astro@7.5.8(@astrojs/markdown-remark@7.4.0(supports-color@8.1.1))(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
-      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.77.0)
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.79.0)
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.9
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(@typescript-eslint/types@8.77.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(@typescript-eslint/types@8.79.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.1
       '@oslojs/encoding': 1.1.0
@@ -14800,7 +14809,7 @@ snapshots:
       html-escaper: 3.0.3
       http-cache-semantics: 4.3.0
       jsonc-parser: 3.3.1
-      magic-string: 1.5.3
+      magic-string: 1.5.4
       magicast: 0.5.5
       mri: 1.2.0
       mrmime: 2.0.1
@@ -14808,11 +14817,11 @@ snapshots:
       obug: 3.0.0
       p-limit: 7.3.3
       p-queue: 10.0.0
-      package-manager-detector: 1.10.0
+      package-manager-detector: 1.11.0
       piccolore: 0.1.3
       picomatch: 4.0.7
       rolldown: 1.5.1
-      shiki: 4.8.2
+      shiki: 4.8.3
       smol-toml: 1.9.1
       svgo: 4.1.0
       tinyclip: 1.0.4
@@ -14896,12 +14905,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  babel-loader@10.1.1(@babel/core@8.1.9)(webpack@5.114.4):
+  babel-loader@10.1.1(@babel/core@8.1.9)(webpack@5.114.5):
     dependencies:
       '@babel/core': 8.1.9
       find-up: 5.0.0
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   babel-plugin-istanbul@8.0.0(supports-color@8.1.1):
     dependencies:
@@ -15010,7 +15019,7 @@ snapshots:
       content-type: 2.1.0
       debug: 4.4.3(supports-color@8.1.1)
       http-errors: 2.0.1
-      iconv-lite: 0.7.3
+      iconv-lite: 0.7.4
       on-finished: 2.4.2
       qs: 6.17.2
       raw-body: 3.0.2
@@ -15049,7 +15058,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001835
-      electron-to-chromium: 1.5.515
+      electron-to-chromium: 1.5.517
       node-releases: 2.0.71
       update-browserslist-db: 1.4.1(browserslist@4.30.0)
 
@@ -15112,7 +15121,7 @@ snapshots:
   call-bound@1.0.4:
     dependencies:
       call-bind-apply-helpers: 1.0.2
-      get-intrinsic: 1.3.1
+      get-intrinsic: 1.3.2
 
   callsites@3.1.0: {}
 
@@ -15310,7 +15319,7 @@ snapshots:
     dependencies:
       uncrypto: 0.1.3
 
-  css-loader@7.1.5(webpack@5.114.4):
+  css-loader@7.1.5(webpack@5.114.5):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.35)
       postcss: 8.5.35
@@ -15321,7 +15330,7 @@ snapshots:
       postcss-value-parser: 4.2.0
       semver: 7.8.6
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   css-select@4.3.0:
     dependencies:
@@ -15529,14 +15538,14 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electron-chromedriver@45.8.2(supports-color@8.1.1):
+  electron-chromedriver@45.8.3(supports-color@8.1.1):
     dependencies:
       '@electron/get': 2.0.3(supports-color@8.1.1)
       extract-zip: 2.0.1(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
-  electron-to-chromium@1.5.515: {}
+  electron-to-chromium@1.5.517: {}
 
   electron-updater@6.8.11(supports-color@8.1.1):
     dependencies:
@@ -15551,7 +15560,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.8.2(supports-color@8.1.1):
+  electron@45.8.3(supports-color@8.1.1):
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
       '@electron/get': 5.1.1(supports-color@8.1.1)
@@ -15632,7 +15641,7 @@ snapshots:
       '@types/estree-jsx': 1.0.5
       acorn: 8.19.2
       esast-util-from-estree: 2.0.0
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   esbuild@0.28.2:
     optionalDependencies:
@@ -15673,35 +15682,35 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-import-context@0.2.2(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(unrs-resolver@1.13.0):
+  eslint-import-context@0.2.2(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(unrs-resolver@1.13.0):
     dependencies:
       get-tsconfig: 4.14.8
       stable-hash-x: 0.2.0
     optionalDependencies:
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       unrs-resolver: 1.13.0
 
-  eslint-import-resolver-typescript@4.4.6(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1):
+  eslint-import-resolver-typescript@4.4.6(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       eslint: 10.17.0(supports-color@8.1.1)
-      eslint-import-context: 0.2.2(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(unrs-resolver@1.13.0)
+      eslint-import-context: 0.2.2(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(unrs-resolver@1.13.0)
       get-tsconfig: 4.14.8
       is-bun-module: 2.0.0
       stable-hash-x: 0.2.0
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import-x: 4.20.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
+      eslint-plugin-import-x: 4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@typescript-eslint/utils'
       - supports-color
 
-  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)):
+  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@8.1.1))
       '@jridgewell/sourcemap-codec': 1.6.0
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/types': 8.79.0
       astro-eslint-parser: 3.2.0(supports-color@8.1.1)
       eslint: 10.17.0(supports-color@8.1.1)
       espree: 11.2.0
@@ -15710,39 +15719,39 @@ snapshots:
       postcss-selector-parser: 7.2.1
       synckit: 0.12.6
     optionalDependencies:
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      typescript-eslint: 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      typescript-eslint: 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1):
+  eslint-plugin-import-x@4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       cjs-module-lexer: 2.3.0
       comment-parser: 1.5.0
       debug: 4.4.3(supports-color@8.1.1)
       es-module-lexer: 3.0.6
       eslint: 10.17.0(supports-color@8.1.1)
-      eslint-import-context: 0.2.2(@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(unrs-resolver@1.13.0)
+      eslint-import-context: 0.2.2(@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(unrs-resolver@1.13.0)
       is-glob: 4.0.3
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       semver: 7.8.6
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-react-dom@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-dom@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       compare-versions: 6.1.1
       ts-pattern: 5.9.2
       typescript: 6.0.3
@@ -15753,15 +15762,15 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-plugin-react-jsx@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-jsx@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -15770,15 +15779,15 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-plugin-react-naming-convention@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-naming-convention@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
     optionalDependencies:
@@ -15792,15 +15801,15 @@ snapshots:
     dependencies:
       eslint: 10.17.0(supports-color@8.1.1)
 
-  eslint-plugin-react-rsc@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-rsc@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       typescript: 6.0.3
     optionalDependencies:
       eslint: 10.17.0(supports-color@8.1.1)
@@ -15809,15 +15818,15 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-plugin-react-web-api@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-web-api@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
     optionalDependencies:
@@ -15827,20 +15836,20 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-plugin-react-x@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  eslint-plugin-react-x@5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@eslint-react/ast': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/core': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/eslint': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/jsx': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/shared': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@eslint-react/var': 5.30.10(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       compare-versions: 6.1.1
       string-ts: 3.0.0
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       ts-pattern: 5.9.2
       typescript: 6.0.3
     optionalDependencies:
@@ -15867,7 +15876,7 @@ snapshots:
       identifier-regex: 1.1.0
       indent-string: 5.0.0
       is-builtin-module: 5.0.0
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       parse5: 8.1.1
       pluralize: 8.0.0
       quote-js-string: 0.1.0
@@ -15917,7 +15926,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     transitivePeerDependencies:
@@ -15935,11 +15944,11 @@ snapshots:
     dependencies:
       estraverse: 5.3.0
 
-  esrap@2.4.2(@typescript-eslint/types@8.77.0):
+  esrap@2.4.2(@typescript-eslint/types@8.79.0):
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
     optionalDependencies:
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/types': 8.79.0
 
   estraverse@5.3.0: {}
 
@@ -16200,7 +16209,7 @@ snapshots:
 
   get-east-asian-width@1.7.0: {}
 
-  get-intrinsic@1.3.1:
+  get-intrinsic@1.3.2:
     dependencies:
       async-function: 1.0.0
       async-generator-function: 1.0.0
@@ -16269,14 +16278,14 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       minipass: 7.1.3
       path-scurry: 3.0.3
 
-  glob@15.0.17:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.28
-      path-scurry: 4.1.6
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   global-agent@3.0.0:
     dependencies:
@@ -16322,7 +16331,7 @@ snapshots:
       crossws: 0.3.5
       defu: 6.1.7
       destr: 2.0.5
-      iron-webcrypto: 1.2.1
+      iron-webcrypto: 1.2.4
       node-mock-http: 1.0.5
       radix3: 1.1.2
       ufo: 1.6.4
@@ -16355,8 +16364,8 @@ snapshots:
       devlop: 1.1.0
       hast-util-from-parse5: 8.0.4
       parse5: 8.1.1
-      vfile: 6.0.3
-      vfile-message: 4.0.3
+      vfile: 6.0.4
+      vfile-message: 4.0.4
 
   hast-util-from-parse5@8.0.4:
     dependencies:
@@ -16365,7 +16374,7 @@ snapshots:
       devlop: 1.1.0
       hastscript: 9.0.3
       property-information: 7.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
       vfile-location: 5.0.3
       web-namespaces: 2.0.1
 
@@ -16389,7 +16398,7 @@ snapshots:
       parse5: 8.1.1
       unist-util-position: 5.0.0
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
       web-namespaces: 2.0.1
       zwitch: 2.0.4
 
@@ -16444,7 +16453,7 @@ snapshots:
       space-separated-tokens: 2.0.2
       style-to-js: 1.1.21
       unist-util-position: 5.0.0
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
     transitivePeerDependencies:
       - supports-color
 
@@ -16510,7 +16519,7 @@ snapshots:
 
   html-void-elements@3.0.0: {}
 
-  html-webpack-plugin@5.6.8(webpack@5.114.4):
+  html-webpack-plugin@5.6.8(webpack@5.114.5):
     dependencies:
       '@types/html-minifier-terser': 6.1.0
       html-minifier-terser: 6.1.0
@@ -16518,7 +16527,7 @@ snapshots:
       pretty-error: 4.0.0
       tapable: 2.3.6
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   htmlparser2@6.1.0:
     dependencies:
@@ -16570,7 +16579,7 @@ snapshots:
     dependencies:
       safer-buffer: 2.1.2
 
-  iconv-lite@0.7.3:
+  iconv-lite@0.7.4:
     dependencies:
       safer-buffer: 2.1.2
 
@@ -16620,7 +16629,7 @@ snapshots:
 
   ipaddr.js@1.9.1: {}
 
-  iron-webcrypto@1.2.1: {}
+  iron-webcrypto@1.2.4: {}
 
   is-alphabetical@2.0.1: {}
 
@@ -17105,7 +17114,7 @@ snapshots:
 
   json-schema-traverse@0.4.1: {}
 
-  json-schema-traverse@1.0.0: {}
+  json-schema-traverse@1.1.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
@@ -17256,7 +17265,7 @@ snapshots:
 
   lz-string@1.5.0: {}
 
-  magic-string@1.5.3:
+  magic-string@1.5.4:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -17291,7 +17300,7 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       escape-string-regexp: 5.0.0
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
       unist-util-visit-parents: 6.1.0
 
   mdast-util-from-markdown@2.1.0(supports-color@8.1.1):
@@ -17394,7 +17403,7 @@ snapshots:
       parse-entities: 4.0.2
       stringify-entities: 4.0.4
       unist-util-stringify-position: 4.0.0
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
     transitivePeerDependencies:
       - supports-color
 
@@ -17422,7 +17431,7 @@ snapshots:
   mdast-util-phrasing@4.1.0:
     dependencies:
       '@types/mdast': 4.0.4
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
 
   mdast-util-to-hast@13.2.2:
     dependencies:
@@ -17434,7 +17443,7 @@ snapshots:
       trim-lines: 3.0.1
       unist-util-position: 5.0.0
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   mdast-util-to-markdown@2.2.6:
     dependencies:
@@ -17583,7 +17592,7 @@ snapshots:
       micromark-util-events-to-acorn: 2.0.3
       micromark-util-symbol: 2.0.1
       micromark-util-types: 2.0.3
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   micromark-extension-mdx-md@2.0.0:
     dependencies:
@@ -17599,7 +17608,7 @@ snapshots:
       micromark-util-symbol: 2.0.1
       micromark-util-types: 2.0.3
       unist-util-position-from-estree: 2.0.0
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   micromark-extension-mdxjs@3.0.0:
     dependencies:
@@ -17635,7 +17644,7 @@ snapshots:
       micromark-util-symbol: 2.0.1
       micromark-util-types: 2.0.3
       unist-util-position-from-estree: 2.0.0
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   micromark-factory-space@2.1.0:
     dependencies:
@@ -17701,7 +17710,7 @@ snapshots:
       estree-util-visit: 2.0.0
       micromark-util-symbol: 2.0.1
       micromark-util-types: 2.0.3
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   micromark-util-html-tag-name@2.0.1: {}
 
@@ -17784,19 +17793,19 @@ snapshots:
 
   min-indent@1.0.1: {}
 
-  mini-css-extract-plugin@2.10.2(webpack@5.114.4):
+  mini-css-extract-plugin@2.10.2(webpack@5.114.5):
     dependencies:
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
       tapable: 2.3.6
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   minimatch@10.2.6:
     dependencies:
       brace-expansion: 5.1.6
 
-  minimatch@11.0.28:
+  minimatch@11.0.31:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.13
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
   minimatch@3.1.5:
@@ -17810,12 +17819,12 @@ snapshots:
   minimist@1.2.8:
     optional: true
 
-  minimizer-webpack-plugin@5.16.3(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack@5.114.4):
+  minimizer-webpack-plugin@5.16.3(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack@5.114.5):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
       terser: 5.51.4
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
     optionalDependencies:
       clean-css: 5.3.3
       csso: 5.0.5
@@ -17833,18 +17842,18 @@ snapshots:
   mkdirp-classic@0.5.3:
     optional: true
 
-  mobx-react-lite@5.1.4(mobx@7.1.9)(react@19.3.1):
+  mobx-react-lite@5.1.4(mobx@7.1.11)(react@19.3.1):
     dependencies:
-      mobx: 7.1.9
+      mobx: 7.1.11
       react: 19.3.1
 
-  mobx-react@10.0.4(mobx@7.1.9)(react@19.3.1):
+  mobx-react@10.0.4(mobx@7.1.11)(react@19.3.1):
     dependencies:
-      mobx: 7.1.9
-      mobx-react-lite: 5.1.4(mobx@7.1.9)(react@19.3.1)
+      mobx: 7.1.11
+      mobx-react-lite: 5.1.4(mobx@7.1.11)(react@19.3.1)
       react: 19.3.1
 
-  mobx@7.1.9: {}
+  mobx@7.1.11: {}
 
   modern-tar@0.8.7: {}
 
@@ -17974,11 +17983,11 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  oxfmt@0.85.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.77.0)):
+  oxfmt@0.85.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.79.0)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
-      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.77.0)
+      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.79.0)
       '@oxfmt/binding-android-arm-eabi': 0.85.0
       '@oxfmt/binding-android-arm64': 0.85.0
       '@oxfmt/binding-darwin-arm64': 0.85.0
@@ -18059,7 +18068,7 @@ snapshots:
 
   package-json-from-dist@1.0.1: {}
 
-  package-manager-detector@1.10.0: {}
+  package-manager-detector@1.11.0: {}
 
   pagefind@1.6.0:
     optionalDependencies:
@@ -18108,7 +18117,7 @@ snapshots:
       nlcst-to-string: 4.0.0
       unist-util-modify-children: 4.0.0
       unist-util-visit-children: 3.0.0
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   parse5-parser-stream@8.1.1:
     dependencies:
@@ -18152,7 +18161,7 @@ snapshots:
       lru-cache: 11.6.8
       minipass: 7.1.3
 
-  path-scurry@4.1.6: {}
+  path-scurry@4.1.8: {}
 
   path-to-regexp@3.3.0: {}
 
@@ -18377,7 +18386,7 @@ snapshots:
     dependencies:
       bytes: 3.1.2
       http-errors: 2.0.1
-      iconv-lite: 0.7.3
+      iconv-lite: 0.7.4
       unpipe: 1.0.0
 
   rc@1.2.8:
@@ -18435,7 +18444,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
       estree-util-build-jsx: 3.0.1
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   recma-jsx@1.0.1(acorn@8.19.2):
     dependencies:
@@ -18444,21 +18453,21 @@ snapshots:
       estree-util-to-js: 2.0.0
       recma-parse: 1.0.0
       recma-stringify: 1.0.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   recma-parse@1.0.0:
     dependencies:
       '@types/estree': 1.0.11
       esast-util-from-js: 2.0.1
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   recma-stringify@1.0.0:
     dependencies:
       '@types/estree': 1.0.11
       estree-util-to-js: 2.0.0
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   redent@3.0.0:
     dependencies:
@@ -18504,7 +18513,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       hast-util-raw: 9.2.2
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   rehype-recma@1.0.0(supports-color@8.1.1):
     dependencies:
@@ -18526,7 +18535,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.7
-      unified: 11.0.5
+      unified: 11.0.6
 
   relateurl@0.2.7: {}
 
@@ -18537,7 +18546,7 @@ snapshots:
       micromark-extension-gfm: 3.0.0
       remark-parse: 11.0.0(supports-color@8.1.1)
       remark-stringify: 11.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -18553,7 +18562,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
       micromark-util-types: 2.0.3
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -18562,21 +18571,21 @@ snapshots:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       mdast-util-to-hast: 13.2.2
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   remark-smartypants@3.1.0:
     dependencies:
       retext: 9.0.0
       retext-smartypants: 6.2.0
-      unified: 11.0.5
+      unified: 11.0.6
       unist-util-visit: 5.2.0
 
   remark-stringify@11.0.0:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.2.6
-      unified: 11.0.5
+      unified: 11.0.6
 
   renderkid@3.0.0:
     dependencies:
@@ -18629,7 +18638,7 @@ snapshots:
     dependencies:
       '@types/nlcst': 2.0.3
       parse-latin: 7.0.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   retext-smartypants@6.2.0:
     dependencies:
@@ -18641,20 +18650,20 @@ snapshots:
     dependencies:
       '@types/nlcst': 2.0.3
       nlcst-to-string: 4.0.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   retext@9.0.0:
     dependencies:
       '@types/nlcst': 2.0.3
       retext-latin: 4.0.0
       retext-stringify: 4.0.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   retry@0.12.0: {}
 
-  rimraf@6.1.6:
+  rimraf@6.1.7:
     dependencies:
-      glob: 15.0.17
+      glob: 15.0.20
       package-json-from-dist: 1.0.1
 
   roarr@2.15.4:
@@ -18768,14 +18777,14 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.8(webpack@5.114.4):
+  schema-utils@4.8.8(webpack@5.114.5):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.21.0
       ajv-formats: 3.0.1(ajv@8.21.0)
       ajv-keywords: 5.2.0(ajv@8.21.0)
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   selenium-webdriver@4.55.0:
     dependencies:
@@ -18897,14 +18906,14 @@ snapshots:
 
   shell-quote@1.12.1: {}
 
-  shiki@4.8.2:
+  shiki@4.8.3:
     dependencies:
-      '@shikijs/core': 4.8.2
-      '@shikijs/engine-javascript': 4.8.2
-      '@shikijs/engine-oniguruma': 4.8.2
-      '@shikijs/langs': 4.8.2
-      '@shikijs/themes': 4.8.2
-      '@shikijs/types': 4.8.2
+      '@shikijs/core': 4.8.3
+      '@shikijs/engine-javascript': 4.8.3
+      '@shikijs/engine-oniguruma': 4.8.3
+      '@shikijs/langs': 4.8.3
+      '@shikijs/themes': 4.8.3
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
@@ -18917,14 +18926,14 @@ snapshots:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      get-intrinsic: 1.3.1
+      get-intrinsic: 1.3.2
       object-inspect: 1.14.0
 
   side-channel-weakmap@1.0.2:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      get-intrinsic: 1.3.1
+      get-intrinsic: 1.3.2
       object-inspect: 1.14.0
       side-channel-map: 1.0.1
 
@@ -18960,11 +18969,11 @@ snapshots:
 
   source-map-js@1.3.0: {}
 
-  source-map-loader@5.0.0(webpack@5.114.4):
+  source-map-loader@5.0.0(webpack@5.114.5):
     dependencies:
       iconv-lite: 0.6.3
       source-map-js: 1.3.0
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   source-map-support@0.5.21:
     dependencies:
@@ -19065,9 +19074,9 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  style-loader@4.0.0(webpack@5.114.4):
+  style-loader@4.0.0(webpack@5.114.5):
     dependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
 
   style-to-js@1.1.21:
     dependencies:
@@ -19202,7 +19211,7 @@ snapshots:
 
   trough@2.2.0: {}
 
-  ts-api-utils@2.5.0(typescript@6.0.3):
+  ts-api-utils@2.5.1(typescript@6.0.3):
     dependencies:
       typescript: 6.0.3
 
@@ -19210,16 +19219,16 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsrs@7.1.0:
+  tsrs@7.1.1:
     optionalDependencies:
-      '@tsrs/darwin-arm64': 7.1.0
-      '@tsrs/darwin-x64': 7.1.0
-      '@tsrs/linux-arm64-gnu': 7.1.0
-      '@tsrs/linux-arm64-musl': 7.1.0
-      '@tsrs/linux-x64-gnu': 7.1.0
-      '@tsrs/linux-x64-musl': 7.1.0
-      '@tsrs/win32-arm64': 7.1.0
-      '@tsrs/win32-x64': 7.1.0
+      '@tsrs/darwin-arm64': 7.1.1
+      '@tsrs/darwin-x64': 7.1.1
+      '@tsrs/linux-arm64-gnu': 7.1.1
+      '@tsrs/linux-arm64-musl': 7.1.1
+      '@tsrs/linux-x64-gnu': 7.1.1
+      '@tsrs/linux-x64-musl': 7.1.1
+      '@tsrs/win32-arm64': 7.1.1
+      '@tsrs/win32-x64': 7.1.1
 
   tunnel-agent@0.6.0:
     dependencies:
@@ -19251,12 +19260,12 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  typescript-eslint@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3):
+  typescript-eslint@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3))(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.1)(typescript@6.0.3)
       eslint: 10.17.0(supports-color@8.1.1)
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -19318,7 +19327,7 @@ snapshots:
 
   unicode-property-aliases-ecmascript@2.2.0: {}
 
-  unified@11.0.5:
+  unified@11.0.6:
     dependencies:
       '@types/unist': 3.0.3
       bail: 2.0.2
@@ -19326,7 +19335,7 @@ snapshots:
       extend: 3.0.2
       is-plain-obj: 4.1.0
       trough: 2.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   unifont@1.1.0:
     dependencies:
@@ -19335,6 +19344,10 @@ snapshots:
       undici: 8.14.1
 
   unist-util-is@6.0.1:
+    dependencies:
+      '@types/unist': 3.0.3
+
+  unist-util-is@6.0.2:
     dependencies:
       '@types/unist': 3.0.3
 
@@ -19372,7 +19385,7 @@ snapshots:
   unist-util-visit@5.2.0:
     dependencies:
       '@types/unist': 3.0.3
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
       unist-util-visit-parents: 6.1.0
 
   universalify@0.1.2: {}
@@ -19449,17 +19462,17 @@ snapshots:
   vfile-location@5.0.3:
     dependencies:
       '@types/unist': 3.0.3
-      vfile: 6.0.3
+      vfile: 6.0.4
 
-  vfile-message@4.0.3:
+  vfile-message@4.0.4:
     dependencies:
       '@types/unist': 3.0.3
       unist-util-stringify-position: 4.0.0
 
-  vfile@6.0.3:
+  vfile@6.0.4:
     dependencies:
       '@types/unist': 3.0.3
-      vfile-message: 4.0.3
+      vfile-message: 4.0.4
 
   vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
@@ -19601,31 +19614,31 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4):
+  webpack-cli@8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.5):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 15.1.0
       envinfo: 7.21.0
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 4.3.3
       json5: 2.2.3
-      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
+      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.5)
 
-  webpack-dev-middleware@8.9.1(webpack@5.114.4):
+  webpack-dev-middleware@8.10.0(webpack@5.114.5):
     dependencies:
       memfs: 4.80.1
       mime-db: 1.54.0
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
       ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  webpack-dev-server@6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4):
+  webpack-dev-server@6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.5):
     dependencies:
       '@types/connect-history-api-fallback': 1.5.4
       '@types/express': 5.0.6
@@ -19642,14 +19655,14 @@ snapshots:
       open: 11.0.4
       parseurl: 1.3.3
       picomatch: 4.0.7
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
       serve-index: 1.9.2(supports-color@8.1.1)
       watchpack: 2.8.1
-      webpack-dev-middleware: 8.9.1(webpack@5.114.4)
+      webpack-dev-middleware: 8.10.0(webpack@5.114.5)
       ws: 8.23.4
     optionalDependencies:
-      webpack: 5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
-      webpack-cli: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      webpack: 5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack-cli: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.5)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -19663,7 +19676,7 @@ snapshots:
 
   webpack-sources@3.8.1: {}
 
-  webpack@5.114.4(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0):
+  webpack@5.114.5(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack-cli@8.0.0):
     dependencies:
       '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
@@ -19676,13 +19689,13 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.3(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack@5.114.4)
-      schema-utils: 4.8.8(webpack@5.114.4)
+      minimizer-webpack-plugin: 5.16.3(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(webpack@5.114.5)
+      schema-utils: 4.8.8(webpack@5.114.5)
       tapable: 2.3.6
       watchpack: 2.8.1
       webpack-sources: 3.8.1
     optionalDependencies:
-      webpack-cli: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      webpack-cli: 8.0.0(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.5)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

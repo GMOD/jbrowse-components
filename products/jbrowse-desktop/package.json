@@ -106,8 +106,8 @@
     "@jbrowse/browser-test-utils": "workspace:*",
     "@jbrowse/display-test-utils": "workspace:^",
     "@types/selenium-webdriver": "^4.35.7",
-    "electron": "^45.8.2",
-    "electron-chromedriver": "^45.8.2",
+    "electron": "^45.8.3",
+    "electron-chromedriver": "^45.8.3",
     "esbuild": "^0.28.2",
     "selenium-webdriver": "^4.55.0"
   },
