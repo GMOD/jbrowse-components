@@ -185,6 +185,15 @@ test('stripImages drops figure lines and closes the gap they leave', () => {
   ).toBe('one\n\ntwo')
 })
 
+test('stripImages drops a gallery table whole and keeps a table of text', () => {
+  const text = '| a | b |\n| --- | --- |\n| 1 | 2 |'
+  expect(
+    stripImages(
+      `one\n\n| ![a](/img/a.png) | ![b](/img/b.png) |\n| --- | --- |\n| A | B |\n\ntwo\n\n${text}\n`,
+    ),
+  ).toBe(`one\n\ntwo\n\n${text}`)
+})
+
 test('findReleasePost selects by tag, not recency', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'release-blog-'))
   for (const [tag, date] of [

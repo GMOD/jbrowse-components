@@ -165,9 +165,13 @@ export function absolutizeImages(md: string) {
 
 // The newsletter takes the prose only. mdToHtml has no image case, so a figure
 // would arrive as a line of literal markdown, and a figure-heavy post would
-// arrive as dozens of them — the mail links out to the full post anyway.
+// arrive as dozens of them — the mail links out to the full post anyway. A table
+// with a figure in it is a gallery, so its captions go with it.
 export function stripImages(md: string) {
   return md
+    .replaceAll(/(?:^\|.*(?:\n|$))+/gm, table =>
+      table.includes('![') ? '' : table,
+    )
     .replaceAll(/^!\[[^\]]*\]\([^)]*\)[^\S\n]*\n?/gm, '')
     .replaceAll(/\n{3,}/g, '\n\n')
     .trim()
