@@ -1248,7 +1248,7 @@ export function stateModelFactory(
           layer.tracks.map(laneTrackIdMatcher),
         )
         const added = new Set(
-          getSession(self).sessionTracks?.map(track => track.trackId),
+          getSession(self).sessionTracks?.map((track): string => track.trackId),
         )
         return ({ trackId }: AnyTrackConfig) =>
           (added.has(trackId) ? 2 : 0) +

@@ -27,7 +27,7 @@ export function isSpacer({
 }
 
 /** The mark types a strip has no way to draw, which the schema still takes. */
-const UNDRAWN_MARKS: readonly string[] = ['text', 'link']
+const UNDRAWN_MARKS: ReadonlySet<string> = new Set(['text', 'link'])
 
 /**
  * Each of `entries` no track's id answers to, as a problem of `slot`; none while
@@ -63,7 +63,7 @@ export function laneTrackRuleProblems(
         ]
       : []),
     ...markTypes.flatMap((type, i) =>
-      UNDRAWN_MARKS.includes(type)
+      UNDRAWN_MARKS.has(type)
         ? [
             {
               slot: `marks.${i}.mark`,

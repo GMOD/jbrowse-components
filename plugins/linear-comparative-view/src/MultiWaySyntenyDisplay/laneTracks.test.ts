@@ -728,7 +728,7 @@ describe('laneStripTroublesOf', () => {
     expect(trouble([refused])[0]!.text).toMatch(/too much data/)
     const [partly] = trouble([refused, { channels: drawn }])
     expect(partly!.text).toBeUndefined()
-    expect(partly!.notices.join()).toMatch(/fetchSizeLimit/)
+    expect(partly!.notices.join(',')).toMatch(/fetchSizeLimit/)
     expect(trouble([refused, undefined])[0]!.text).toBeUndefined()
   })
 
@@ -966,7 +966,7 @@ describe('a template layer', () => {
     async type => {
       const display = await templateDisplay({ type })
       expect(reads(display)).toEqual([])
-      expect(display.configNotices.join()).toMatch(
+      expect(display.configNotices.join(',')).toMatch(
         `${type} computes nothing from a sequence`,
       )
     },
@@ -987,7 +987,7 @@ describe('a template layer', () => {
       ['0:volvox_random', 'No track for this genome'],
     ])
     // a track of a few genomes is no mistake
-    expect(display.notices.join()).not.toMatch(/No track/)
+    expect(display.notices.join(',')).not.toMatch(/No track/)
     setConf(display.configuration.laneTracks[0]!, 'height', 5)
     expect(display.laneStripNotes).toEqual([])
   })
