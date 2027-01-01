@@ -10225,7 +10225,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "spans": {
-              "description": "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a reversed mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change.",
+              "description": "the stretch of its contig a lane draws, by lane name, the anchor's included, as a locstring with [rev] for a flipped mate row: the lane starts where the anchor's span starts (on the right in a reversed view, where the sheet mirrors), draws at the anchor's bp per px and only its span, and opens no hole and states no change.",
               "if": {
                 "type": "null"
               },
@@ -10895,7 +10895,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "placement": {
-          "description": "\`above\` prints each genome's header on a line over its genes: its name, loci and badges, and the window's span on the anchor's; \`overlay\` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, \`reversed vs\` the anchor, and \`drawn opposite to\` the anchor, which fits 12 px more per lane.",
+          "description": "\`above\` prints each genome's header on a line over its genes: its name, loci and badges, and the window's span on the anchor's; \`overlay\` prints it over the gene row instead and leaves out the loci, keeping a lane's strand chip, shortened to \`reversed\` or \`flipped\`, which fits 12 px more per lane.",
           "default": "above",
           "if": {
             "type": "null"
