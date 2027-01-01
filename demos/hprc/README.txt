@@ -500,7 +500,7 @@ Curated VNTRs
     node scripts/tandem-repeat-vcf.mjs kiv2_all.gfa \
       --bed hprc_curated_vntrs.bed --name KIV-2 --unit-names KIV-2A,KIV-2B \
       > hprc_kiv2_copies_all.vcf
-    bgzip hprc_kiv2_copies_all.vcf && tabix -p vcf hprc_kiv2_copies_all.vcf.gz
+    bgzip hprc_kiv2_copies_all.vcf && tabix hprc_kiv2_copies_all.vcf.gz
 
   The script leaves out NA18983#1, whose walk reaches one flank, so 464 arrays
   remain, holding 8,951 copies in two units. In seven, the array start had

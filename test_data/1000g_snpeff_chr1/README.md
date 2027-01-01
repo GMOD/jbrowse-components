@@ -45,7 +45,7 @@ java -Xmx4g -jar pkg/share/snpeff-5.4.0c-0/snpEff.jar ann \
   -dataDir "$(pwd)/flatdata" -noStats GRCh37.75 slice.vcf > annotated.vcf
 
 bgzip -c annotated.vcf > ALL.chr1.phase3.155M.snpeff.vcf.gz
-tabix -p vcf ALL.chr1.phase3.155M.snpeff.vcf.gz
+tabix ALL.chr1.phase3.155M.snpeff.vcf.gz
 ```
 
 Impact tally across the slice's 1,340 annotated records (each with several

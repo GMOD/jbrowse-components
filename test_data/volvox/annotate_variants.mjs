@@ -77,6 +77,6 @@ writeFileSync(plain, out.join('\n'))
 execFileSync('bash', [
   '-c',
   `bgzip -f -c ${JSON.stringify(plain)} > ${JSON.stringify(output)} && ` +
-    `tabix -f -p vcf ${JSON.stringify(output)} && rm ${JSON.stringify(plain)}`,
+    `tabix -f ${JSON.stringify(output)} && rm ${JSON.stringify(plain)}`,
 ])
 console.log(`annotated ${recordIdx} records -> ${output} (+ .tbi)`)

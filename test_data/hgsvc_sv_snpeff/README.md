@@ -41,13 +41,13 @@ curl -sL -o GRCh38.99.zip "https://snpeff-public.s3.amazonaws.com/databases/v5_0
 unzip -q GRCh38.99.zip -d data38 && mv data38/data/GRCh38.99 flatdata38/
 
 curl -sL -o hgsvc_sv.vcf.gz "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz"
-tabix -p vcf hgsvc_sv.vcf.gz
+tabix hgsvc_sv.vcf.gz
 tabix -h hgsvc_sv.vcf.gz chr1 > chr1_sv.vcf
 
 java -Xmx4g -jar snpEff.jar ann -dataDir "$(pwd)/flatdata38" -noStats GRCh38.99 chr1_sv.vcf > chr1_sv_annotated.vcf
 
 bgzip -c chr1_sv_annotated.vcf > HGSVC2024v1.0_GRCh38_sv_chr1.snpeff.vcf.gz
-tabix -p vcf HGSVC2024v1.0_GRCh38_sv_chr1.snpeff.vcf.gz
+tabix HGSVC2024v1.0_GRCh38_sv_chr1.snpeff.vcf.gz
 ```
 
 Every one of the 12,530 chr1 records got a real `ANN` (no parse failures, unlike

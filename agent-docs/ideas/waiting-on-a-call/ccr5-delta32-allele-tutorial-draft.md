@@ -11,7 +11,7 @@ an assembly under hg38 in a linear synteny view. Every step ran on 2026-10-22.
 ```bash
 URL=https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr3.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
 bcftools view -r chr3:46368001-46379000 -Oz -o slice.vcf.gz "$URL"
-tabix -p vcf slice.vcf.gz
+tabix slice.vcf.gz
 curl "https://api.genome.ucsc.edu/getData/sequence?genome=hg38;chrom=chr3;start=46368000;end=46379000" |
   python3 -c "import json,sys; s=json.load(sys.stdin)['dna'].upper(); print('>chr3:46368001-46379000'); print(s)" > hg38_slice.fa
 samtools faidx hg38_slice.fa
