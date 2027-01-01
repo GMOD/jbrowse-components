@@ -54,3 +54,5 @@ bytes, 2026-12-20):
   to power through, not refuse.
 
 Do not add `getRegionByteSize` to a comparative adapter: nothing would read it.
+`MultiWaySyntenyDisplay`'s lane tracks read other files, a BAM or a genome's own
+sequence, and each entry has a gate of its own (ADR-180).

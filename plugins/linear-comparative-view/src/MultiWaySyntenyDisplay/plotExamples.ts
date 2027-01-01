@@ -11,6 +11,10 @@ export const MULTI_WAY_PLOT_EXAMPLES: PlotExample[] = [
     description: 'genes colored by ortholog cluster',
   },
   {
+    plot: '{ "laneTracks": [{ "name": "GC", "fromSequence": { "type": "GCContentAdapter" }, "marks": [{ "mark": "bar", "encoding": { "y": "score" } }] }] }',
+    description: "a strip of GC content above each lane's genes",
+  },
+  {
     plot: '{ "encoding": { "color": null }, "ribbons": { "encoding": { "color": null } } }',
     description: 'the default colors',
   },

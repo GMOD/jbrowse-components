@@ -10,10 +10,11 @@ import { laneTrackEncodingSchema } from './laneTrackEncodingConfigSchema.ts'
  * #category display
  * A strip drawn in every lane through that lane's own frame, from each
  * genome's own track or computed from its sequence, on one value scale
- * shared by every lane. Its marks are the mark display's, drawn in the strip:
- * `bar`, `line`, `point`, `rule`, and `rect`, which with no `y` fills the
- * strip, or its row where features overlap. A `text` or `link` mark is not
- * drawn, and the strip's title says so.
+ * shared by every lane. Its marks are the mark display's: `bar`, `line`,
+ * `point`, `rule`, and `rect`, which with no `y` fills the strip, and stacks
+ * overlapping features in rows after a `pileup` step. A `text` or `link` mark
+ * is not drawn, and the track's notices say so. A mark naming no color is
+ * grey.
  *
  * #example
  * GC percent as bars, computed from each lane's own sequence, so a hub
@@ -77,7 +78,8 @@ export const laneTrackConfigSchema = ConfigurationSchema(
     name: {
       type: 'string',
       defaultValue: '',
-      description: "label of the entry's band",
+      description:
+        'what the key row above the lanes calls the strip, beside the range its values draw over',
     },
     /**
      * #slot tracks
@@ -86,7 +88,7 @@ export const laneTrackConfigSchema = ConfigurationSchema(
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band",
+        "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling `{assembly}`, such as `{assembly}-gc5Base`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane no entry names says in its band that it has no track. One track serves every lane whose genome its `assemblyNames` lists: a feature draws in each lane whose contig answers to its `refName`, so genomes sharing contig names, such as `chr1`, need a file each",
     },
     /**
      * #slot fromSequence

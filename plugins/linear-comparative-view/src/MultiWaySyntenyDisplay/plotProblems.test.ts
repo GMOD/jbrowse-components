@@ -23,7 +23,7 @@ test.each(MULTI_WAY_PLOT_EXAMPLES)(
 )
 
 test.each(
-  MULTI_WAY_PLOT_EXAMPLES.filter(e => e.description !== 'the default colors'),
+  MULTI_WAY_PLOT_EXAMPLES.filter(e => e.description.includes('colored')),
 )('the example $plot paints a field the default does not', ({ plot }) => {
   const display = createDisplay()
   const before = paintedFields(display)

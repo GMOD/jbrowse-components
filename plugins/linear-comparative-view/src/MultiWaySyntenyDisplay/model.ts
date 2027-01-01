@@ -130,7 +130,7 @@ import {
   readsCopies,
   touchesWindow,
 } from './copyLane.ts'
-import { featureWidgetOf } from './featureWidget.ts'
+import { STRIP_FEATURE_WIDGET, featureWidgetOf } from './featureWidget.ts'
 import { dealGeneColors, geneColorRampOf, geneColors } from './geneColor.ts'
 import { laneGeneTracksOf } from './laneAnnotation.ts'
 import { laneColorActions, laneColorDialogActions } from './laneColorActions.ts'
@@ -4319,11 +4319,16 @@ export function stateModelFactory(
         const pin = hoverTarget?.pin
         self.clickRotation.cancel()
         if (laneTrackHover?.request) {
-          selectEncodedFeature(self, self.clickRotation, {
-            ...laneTrackHover.request,
-            layer: laneTrackHover.layer,
-            featureIndex: laneTrackHover.hit.featureIndex,
-          })
+          selectEncodedFeature(
+            self,
+            self.clickRotation,
+            {
+              ...laneTrackHover.request,
+              layer: laneTrackHover.layer,
+              featureIndex: laneTrackHover.hit.featureIndex,
+            },
+            STRIP_FEATURE_WIDGET,
+          )
         } else if (pin) {
           self.pinLane(pin.lane, pin)
         } else {

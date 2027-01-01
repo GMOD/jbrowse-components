@@ -2,6 +2,12 @@ import { getMate } from '../syntenyMate.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
+/** The panel a strip's feature opens, which is of no synteny record. */
+export const STRIP_FEATURE_WIDGET = {
+  type: 'BaseFeatureWidget',
+  id: 'baseFeature',
+}
+
 /**
  * The panel a clicked feature opens: the synteny one, whose links read the
  * record as sitting on the view's genome, for a record on the anchor that

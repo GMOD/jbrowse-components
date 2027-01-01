@@ -68,7 +68,7 @@ path.
   point, rule and rect draw; a rect with no `y` fills the strip, or its row,
   the row count the most any lane packs. `text` (a DOM label layer) and `link`
   (it spans the view; a strip has no second frame) are not drawn and are said
-  in the band title; both are additive.
+  in the notices; both are additive.
 - **Cells are one per (lane, entry, piece)**, a mark outside its zoom range at
   the lane's own zoom left out at cell build, since each lane has its own
   bpPerPx and render-core's `enabled` sees one frame.
@@ -86,7 +86,7 @@ path.
 - **`adapter` is `fromSequence`** (no lift, beta-only), taking adapters that
   declare `COMPUTES_FROM_REFERENCE`: GC content and the three reference scans.
   `READS_REFERENCE` also admits BAM, CRAM and `MultiWiggleAdapter`, which read
-  one file at every lane's coordinates. Another type is said in the title and
+  one file at every lane's coordinates. Another type is said in the notices and
   by `jbrowse validate`, not refused by the schema, since a schema throw fails
   the whole config load. Hub star lanes arrive with no session track, so a
   source computed from the lane's own sequence is the one they can draw.
@@ -94,8 +94,20 @@ path.
   its `MarkTooltip`, `selectEncodedFeature` with the request each held lane
   track keeps, a Flatbush built on the first hover that reaches a layer, and
   `buildMarkLegend` keys.
+- **One fetch rule** (2027-01-01). A strip reads two to three screens of its
+  lane under the byte gate a gated display uses, `fetchSizeLimit` and
+  `forceLoad` being the entry's. It replaced a 5 Mb cap on `fromSequence`
+  alone, which stopped the anchor at 1.1 Mb and mates at 2, and left a BAM
+  ungated. The budget is for two screens, and a region snapped out past them
+  has that much more, or a pan across a grid line would blink the strip.
+- **Nothing stands over the data** (2027-01-01). The key row names the strips
+  and their ranges. A blank strip prints why in its own band, where titles on
+  the anchor lane hid a GC peak and its first motif sites.
+- **What a strip cannot draw has one source**, `laneTrackRules.ts` beside the
+  mark display's rule list: notices, `plotProblems`, the session summary and
+  `jbrowse validate` read it.
 - **Cut**: a one-track PanSN source, until a fixture proves refName prefixes
-  rename; the gene fold stays stage 2's.
+  rename.
 
 Over 40 lanes by 3 entries (`benches/multiwayLaneTrackFrame.bench.ts`), the
 mark list keeps 120 draw calls and the GPU main-thread frame moved from 0.78 to
@@ -103,17 +115,18 @@ mark list keeps 120 draw calls and the GPU main-thread frame moved from 0.78 to
 
 ## Consequences
 
+- **The gene row stays its own slot** (2027-01-01). Stage 2 was to fold
+  `laneGeneTracks` into `laneTracks` as its first entry. The row has an
+  annotation fallback, a transcript rule, cluster colors and the ribbons' feet,
+  none of which an entry has, and it takes its track's `filter`. A second gene
+  set is a strip, drawn as boxes until someone needs a gene mark.
 - Stage 2 moves the gene glyphs and the placement boxes onto `encodeFeatures`,
   gated on measuring the encoder at 40 lanes, since ADR-114 measured the
   encoder at 3.11x<!--m:canvas-packer-vs-encoder.encode.vsPack--> canvas's
   packer. The measurement below finds the encoder's
   floor at a third of this display's packer. Only a named record draws a box
   already:
-  an alignment record no gene covers names no gene to stand in for. Stage 2 is
-  also when `laneGeneTracks` can become the first entry of `laneTracks`; before
-  it, a gene layer would be a second spelling of the slot, since a layer has no
-  annotation fallback, gene adapter or label row. Whether the folded slot keeps
-  the name `laneTracks`, nests or renames is stage 2's call.
+  an alignment record no gene covers names no gene to stand in for.
 - Extra layers cost one fetch per lane each; the synced per-lane LGV (route 4)
   stays the drill-down for anything a mark list cannot say.
 - The name row makes every lane taller by 12 px with names on, so a stack that
@@ -174,8 +187,7 @@ for that per-lane lookup:
 Declined for the slot's name (2026-11-17), which became `laneTracks` at
 v5.0.0's freeze (2026-12-14) after being `laneLayers` in the betas. An entry is
 one track drawn in every lane, named per genome by trackId, so `laneTracks` says
-what the user writes, sits beside `laneGeneTracks`, and stage 2's fold reads as
-the gene track becoming the first entry. Beta-only, so no lift; jb2hubs' hosted
+what the user writes, and sits beside `laneGeneTracks`. Beta-only, so no lift; jb2hubs' hosted
 star tracks write the slot and respell on their side.
 
 - **`layers`.** An entry stacks in its own `height` px of each lane, and its

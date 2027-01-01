@@ -17,7 +17,8 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * under, and the worker answers the entry of `layer`'s list that the
  * instance's `featureIndex` names: the record as the adapter wrote it, whole
  * across a circular origin, or the bin or run the steps made. A second click
- * aborts the first request.
+ * aborts the first request. `widget` is the panel for a feature that is not
+ * of the display's own kind.
  */
 export function selectEncodedFeature(
   self: IStateTreeNode & { featureWidgetType: FeatureWidgetTypeRef },
@@ -26,6 +27,7 @@ export function selectEncodedFeature(
     layer: number
     featureIndex: number
   },
+  widget = self.featureWidgetType,
 ) {
   void withFeatureDetails(
     self,
@@ -42,7 +44,7 @@ export function selectEncodedFeature(
     feature => {
       openFeatureWidget(self, feature.toJSON(), {
         feature,
-        widget: self.featureWidgetType,
+        widget,
       })
     },
   )

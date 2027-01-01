@@ -118,6 +118,49 @@ than a sequence aligner would pick, because the graph decides which copies share
 a node. Extra copies get no ribbon. A line beside the key says so where the
 window has such copies.
 
+## Adding data above the genes {#strips}
+
+Each lane can draw strips of data above its genes: GC content, repeats,
+expression, coverage. Every lane's strip shares one scale, so the same height is
+the same value in every genome.
+
+Open **Advanced → Edit plot...** in the track menu and click **a strip of GC
+content above each lane's genes**. It needs no files, since JBrowse computes GC
+from each genome's sequence.
+
+To draw your own files, give each genome a track whose trackId has the genome's
+name in it, and name them with `{assembly}`:
+
+```json
+{
+  "laneTracks": [
+    {
+      "name": "Repeats",
+      "tracks": ["{assembly}-rmsk"],
+      "height": 12,
+      "marks": [{ "mark": "rect", "encoding": { "color": "repClass" } }]
+    },
+    {
+      "name": "RNA-seq",
+      "tracks": ["{assembly}-rnaseq"],
+      "marks": [{ "mark": "bar", "encoding": { "y": "score" } }]
+    }
+  ]
+}
+```
+
+- **Names and ranges:** the key row lists the strips from top to bottom, each
+  with the range its values draw over. Hover a strip for its name, genome and
+  value.
+- **A blank strip** says why: no track for that genome, too much data to fetch,
+  or no feature with the field you plotted. Zoom in where it is too much data.
+- **On a lane drawn turned around**, a stranded value such as GC skew keeps the
+  sign of that genome's own forward strand, so it reads opposite to its
+  neighbours.
+
+[MultiWayLaneTrack](/docs/config/multiwaylanetrack) has the other marks and
+settings.
+
 ## Choosing and ordering lanes
 
 A track of many genomes draws only the lanes that fit, and a notice at the

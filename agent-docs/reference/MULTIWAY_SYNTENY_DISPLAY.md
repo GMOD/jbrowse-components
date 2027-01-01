@@ -216,6 +216,9 @@ alignment empties one lane.
   (`lanesCrowded`) a mate lane fetches no fallback gene track and prints no
   gene names. A 561-pair SyRI track drew 33 lanes at the floor, each fetching
   and labelling its genes, in 51 s.
+- A lane with no gene track named takes the config's before one added to the
+  session, and never one a strip draws (`fallbackGeneTracks`): adding predicted
+  genes for a strip took TP53 off the anchor lane.
 - Mate-lane genes fetch only for lanes beside a near-screen gutter
   (`nearScreenLanes`), and only once those gutters hold their ribbons
   (`laneLinksLanded`) or the anchor fetch failed; the anchor lane's genes fetch

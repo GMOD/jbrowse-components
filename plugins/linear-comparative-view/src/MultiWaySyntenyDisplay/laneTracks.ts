@@ -3,10 +3,7 @@ import { abgrToCssRgba, cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { withHitIndex } from '@jbrowse/core/util/markEncoding'
 import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
-import {
-  everyFeatureSkipped,
-  skippedFeatures,
-} from '@jbrowse/display-kit/SkippedFeaturesIndicator'
+import { skippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import {
   AUTO_FORCE_LOAD_BP,
   bytesTooLargeReason,
@@ -49,6 +46,9 @@ import type {
 import type { MarkValueScaleType } from '@jbrowse/render-core/marks'
 
 export const LANE_TRACK_GAP_PX = 2
+
+// a hover's first line under the strip's name; a bin has none
+const HOVER_NAME_FIELD = 'name'
 
 export interface LaneTrackSource {
   source: string
@@ -232,7 +232,15 @@ export function laneTrackFetchSpecsOf({
       const { spanBp, stripRegions } = window
       const budget = stripBudgetOf(gates[layer]!, from.adapterConfig, spanBp)
       const bpPerPx = laneTrackBpPerPx(window.bpPerPx)
-      const requests = layerRequestsOf(marks, channels, bpPerPx)
+      const requests = layerRequestsOf(
+        marks,
+        channels,
+        bpPerPx,
+        [],
+        undefined,
+        undefined,
+        HOVER_NAME_FIELD,
+      )
       const signature = JSON.stringify(requests)
       const adapterKey = adapterConfigCacheKey(from.adapterConfig)
       stripRegions.forEach((region, i) => {
@@ -391,19 +399,18 @@ function answerTrouble(
   if (failed) {
     return { text: 'Failed to load', notice: `${failed.error}` }
   }
-  const [skipped] = everyFeatureSkipped(
-    skippedFeatures(
-      answers.map(({ channels, request }) =>
-        channels.map(({ count, skipped, skippedPosition }, i) => ({
-          count,
-          skipped,
-          skippedPosition,
-          field: request?.layers[i]?.encoding.y,
-        })),
-      ),
+  const { skipped, total, fields } = skippedFeatures(
+    answers.map(({ channels, request }) =>
+      channels.map(({ count, skipped, skippedPosition }, i) => ({
+        count,
+        skipped,
+        skippedPosition,
+        field: request?.layers[i]?.encoding.y,
+      })),
     ),
   )
-  return skipped === undefined ? undefined : { text: skipped, notice: skipped }
+  const text = `Every feature skipped: ${fields.join(', ') || 'start or end'} missing or not a number`
+  return total > 0 && skipped === total ? { text, notice: text } : undefined
 }
 
 /**
