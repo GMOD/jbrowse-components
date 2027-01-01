@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1203)
+# model members with no description (1204)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -704,6 +704,7 @@ LinearGenomeView.setShowHeader
 LinearGenomeView.setShowHeaderOverview
 LinearGenomeView.setShowTrackOutlines
 LinearGenomeView.setTrackLabelBand
+LinearGenomeView.setTrackLabelRight
 LinearGenomeView.setTrackLabels
 LinearGenomeView.setTranslationAminoAcids
 LinearGenomeView.setTranslationFrame

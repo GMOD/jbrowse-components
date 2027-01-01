@@ -84,6 +84,7 @@ From [BaseViewModel](../baseviewmodel): <span id="property-displayname">[`displa
 | Member | Description |
 | --- | --- |
 | <span id="volatile-tracklabelbands">**trackLabelBands**</span><br><code>ObservableMap&lt;string, number&gt;</code> | Height of each track's in-flow label band, measured by TrackContainer; absent (0) while the label is hidden, overlapping, or not yet measured. |
+| <span id="volatile-tracklabelrights">**trackLabelRights**</span><br><code>ObservableMap&lt;string, number&gt;</code> | Right edge of each open track's label in view px, by trackId, as measured |
 | <span id="volatile-scrollportexcess">**scrollPortExcess**</span><br><code>number &#124; undefined</code> | How much taller the view's box is than its scroll port, in px; undefined until measured, and for a nested view. |
 | <span id="volatile-volatilewidth">**volatileWidth**</span><br><code>number &#124; undefined</code> |  |
 | <span id="volatile-draggingtrackid">**draggingTrackId**</span><br><code>string &#124; undefined</code> |  |
@@ -209,6 +210,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-effectivetotalbpdisplaystr">**effectiveTotalBpDisplayStr**</span><br><code>string</code> |  |
 | <span id="getter-zoommarkers">**zoomMarkers**</span><br><code>readonly ZoomMarker[]</code> | where each close-up of this view (a view whose `zoomOf` is this id) sits in this view's pixels, at least a few pixels wide |
 | <span id="getter-zoomconnector">**zoomConnector**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ top: {…}; bottom: { leftPx: number; … }; } &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ top: { leftPx: number; rightPx: number; }; bottom: { leftPx: number; rightPx: number; }; } &#124; undefined</code></pre></dialog></span> | the trapezoid from this view's marker in its zoom source (top) to this view's full width (bottom), in view-content pixels, while the two views are the same width |
+| <span id="getter-highlightchiplefts">**highlightChipLefts**</span><br><code>number[]</code> | x of each highlight's chip, by its index in `highlights`: the band's left edge, or past the first track's label where the two would meet |
 | <span id="getter-centerlineinfo">**centerLineInfo**</span><br><code>PxToBpResult &#124; undefined</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -257,6 +259,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | <span id="action-settranslationaminoacids">**setTranslationAminoAcids**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setshowcytobands">**setShowCytobands**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-settracklabelband">**setTrackLabelBand**</span><br><code>(trackId: string, band: number) =&gt; void</code> |  |
+| <span id="action-settracklabelright">**setTrackLabelRight**</span><br><code>(trackId: string, right: number) =&gt; void</code> |  |
 | <span id="action-setscrollportexcess">**setScrollPortExcess**</span><br><code>(px: number &#124; undefined) =&gt; void</code> |  |
 | <span id="action-resizetracks">**resizeTracks**</span><br><code>(distance: number, from?: Map&lt;string, number&gt;) =&gt; number</code> | Grow or shrink every unminimized track by `distance` px in all, in proportion to its height above the display minimum. `from` is the heights to scale; a drag passes its starting heights. Returns how far the stack moved. |
 | <span id="action-setwidth">**setWidth**</span><br><code>(newWidth: number) =&gt; void</code> | A resize keeps the window in bp, so `bpPerPx` follows the new width. |
