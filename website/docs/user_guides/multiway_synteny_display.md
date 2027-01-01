@@ -158,8 +158,7 @@ name in it, and name them with `{assembly}`:
   sign of that genome's own forward strand, so it reads opposite to its
   neighbours.
 
-[MultiWayLaneTrack](/docs/config/multiwaylanetrack) has the other marks and
-settings.
+[](/docs/config/multiwaylanetrack) has the other marks and settings.
 
 ## Choosing and ordering lanes
 

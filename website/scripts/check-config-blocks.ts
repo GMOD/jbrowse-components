@@ -149,6 +149,10 @@ const PLUGIN_TYPES = new Set([
 const isPluginType = (message: string) =>
   PLUGIN_TYPES.has(/type "(\w+)" is not registered/.exec(message)?.[1] ?? '')
 
+// A lone track may name tracks another block of its page shows.
+const namesTrackElsewhere = (message: string) =>
+  /^no track('s id reads| has the id) /.test(message)
+
 const parser = unified().use(remarkParse).use(remarkGfm)
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -221,7 +225,10 @@ for (const { file, text } of docsMatching(docsDir, JSON_FENCE)) {
       // ignores keys it does not declare. A doc example is the worst place for
       // that, since it is copied.
       for (const p of validateBlock(parsed, kind).problems) {
-        if (!isPluginType(p.message)) {
+        if (
+          !isPluginType(p.message) &&
+          !(kind === 'track' && namesTrackElsewhere(p.message))
+        ) {
           problems.push(
             `  ${where}`,
             `    → ${p.where ? `${p.where}: ` : ''}${p.message}\n`,

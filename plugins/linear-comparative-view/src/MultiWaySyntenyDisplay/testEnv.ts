@@ -178,6 +178,11 @@ export function createDisplayWithSession({
       slots: {},
       capabilities: ['readsReference', 'computesFromReference'],
     },
+    // what the Edit plot example names
+    GCContentAdapter: {
+      slots: {},
+      capabilities: ['readsReference', 'computesFromReference'],
+    },
     // stands in for BamAdapter, which reads the reference beside its own file
     TestReferenceReadingAdapter: {
       slots: {},

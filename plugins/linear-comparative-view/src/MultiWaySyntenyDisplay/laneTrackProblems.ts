@@ -15,10 +15,12 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export type LaneTrackConfig = Instance<typeof laneTrackConfigSchema>
 
-/** a multi-way display config's `laneTracks`, typed as its entries */
-export function laneTracksOf(conf: AnyConfigurationModel) {
-  return (conf as unknown as { laneTracks: readonly LaneTrackConfig[] })
-    .laneTracks
+/** the slots naming tracks in a multi-way display config, typed as it has them */
+export function laneTrackSlotsOf(conf: AnyConfigurationModel) {
+  return conf as unknown as {
+    laneTracks: readonly LaneTrackConfig[]
+    laneGeneTracks: readonly string[]
+  }
 }
 
 /**

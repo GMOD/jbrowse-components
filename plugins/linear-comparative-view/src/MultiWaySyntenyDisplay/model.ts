@@ -1,7 +1,6 @@
 import {
   ConfigurationReference,
   getConf,
-  readConfObject,
   setConf,
 } from '@jbrowse/core/configuration'
 import {
@@ -216,7 +215,7 @@ import {
   laneGeneTrackProblems,
   laneTrackProblems,
   laneTrackTemplateOf,
-  laneTracksOf,
+  laneTrackSlotsOf,
 } from './laneTrackProblems.ts'
 import {
   UNSET_STRIP_COLOR,
@@ -1243,7 +1242,7 @@ export function stateModelFactory(
        * track never swaps the genes drawn. A track a strip draws is none
        */
       get fallbackGeneTracks(): AnyTrackConfig[] {
-        const strips = laneTracksOf(self.configuration).flatMap(layer =>
+        const strips = self.configuration.laneTracks.flatMap(layer =>
           layer.tracks.map(laneTrackIdMatcher),
         )
         const added = new Set(
@@ -1481,15 +1480,13 @@ export function stateModelFactory(
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           const { pluginManager } = getEnv(self)
           const trackIds = [...self.sessionTracksById.keys()]
+          const { laneGeneTracks, laneTracks } = laneTrackSlotsOf(conf)
           return [
             ...superConfigProblemsOf(conf),
             ...configJexlProblems(conf, pluginManager.jexl),
             ...self.rowProblemsOf(conf),
-            ...laneGeneTrackProblems(
-              readConfObject(conf, 'laneGeneTracks'),
-              trackIds,
-            ),
-            ...laneTrackProblems(laneTracksOf(conf), trackIds, pluginManager),
+            ...laneGeneTrackProblems(laneGeneTracks, trackIds),
+            ...laneTrackProblems(laneTracks, trackIds, pluginManager),
           ]
         },
       }
