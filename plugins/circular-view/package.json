@@ -1,6 +1,6 @@
 {
   "name": "@jbrowse/plugin-circular-view",
-  "version": "5.0.0-rc.4",
+  "version": "5.0.0-rc.5",
   "type": "module",
   "description": "JBrowse 2 circular view",
   "keywords": [
