@@ -5,7 +5,7 @@
 // load-time-by-version.R.
 //
 //   node browser-tests/load-time-by-version.ts [--root=/tmp/jb-load-versions]
-//     [--versions=v4.3.0,v5.0.0-beta.11] [--local=main=build] [--rounds=6]
+//     [--versions=v4.3.1,v5.0.0-rc.5] [--local=main=build] [--rounds=6]
 //     [--latencies=0,80]
 //
 // Each version is `<root>/<version>/build`, downloaded from its GitHub release
@@ -35,7 +35,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname)
 const root = flag('root') ?? path.join(os.tmpdir(), 'jb-load-versions')
 const releases = (
   flag('versions') ??
-  'v2.1.7,v2.5.0,v2.10.0,v2.15.0,v3.0.0,v3.6.5,v4.0.3,v4.3.0,v5.0.0-beta.1,v5.0.0-beta.11'
+  'v2.1.7,v2.5.0,v2.10.0,v2.15.0,v3.0.0,v3.6.5,v4.0.3,v4.3.1,v5.0.0-rc.5'
 ).split(',')
 const locals = new Map(
   process.argv

@@ -17,14 +17,17 @@ semver <- function(v) {
   core <- sub("^v", "", sub("-.*", "", v))
   parts <- do.call(rbind, lapply(strsplit(core, ".", fixed = TRUE), as.integer))
   beta <- grepl("-beta\\.", v)
+  rc <- grepl("-rc\\.", v)
   pre <- rep(9999L, length(v))
   pre[beta] <- as.integer(sub(".*-beta\\.", "", v[beta]))
+  pre[rc] <- 5000L + as.integer(sub(".*-rc\\.", "", v[rc]))
   sprintf("%03d%03d%03d%04d", parts[, 1], parts[, 2], parts[, 3], pre)
 }
 versions <- unique(d[, c("version", "date", "released")])
 versions$key <- paste0("zzz", versions$date)
 versions$key[versions$released] <- semver(versions$version[versions$released])
 versions <- versions[order(versions$key), ]
+newest <- tail(versions$version, 1)
 month <- format(as.Date(versions$date), "%b %Y")
 versions$label <- ifelse(
   versions$released,
@@ -42,10 +45,11 @@ d$condition <- factor(
 
 stable <- versions$version[versions$released & !grepl("-", versions$version)]
 baseline <- tail(stable, 1)
-med <- aggregate(s ~ version + label + condition + released, d, median)
+med <- aggregate(s ~ version + label + condition, d, median)
 base <- med[med$version == baseline, ]
 med$text <- sprintf("%.2f s", med$s)
-new <- !med$released
+med$newest <- med$version == newest
+new <- med$newest
 med$text[new] <- sprintf(
   "%.2f s  —  %.1f× faster than %s",
   med$s[new], base$s[match(med$condition[new], base$condition)] / med$s[new], baseline
@@ -61,19 +65,19 @@ C_ORANGE <- "#eb6834"
 
 p <- ggplot(med, aes(y = label)) +
   geom_segment(
-    aes(x = 0, xend = s, yend = label, color = released),
+    aes(x = 0, xend = s, yend = label, color = newest),
     linewidth = 0.9, lineend = "round"
   ) +
   geom_point(
     data = d, aes(x = s, y = as.numeric(label) - 0.24),
     color = MUTED, alpha = 0.6, size = 1.1
   ) +
-  geom_point(aes(x = s, color = released), size = 2.6) +
+  geom_point(aes(x = s, color = newest), size = 2.6) +
   geom_text(
     aes(x = s, label = text),
     hjust = 0, nudge_x = 0.15, size = 3, color = INK2
   ) +
-  scale_color_manual(values = c(`TRUE` = C_BLUE, `FALSE` = C_ORANGE), guide = "none") +
+  scale_color_manual(values = c(`TRUE` = C_ORANGE, `FALSE` = C_BLUE), guide = "none") +
   scale_x_continuous(
     limits = c(0, ceiling(max(d$s)) + 1.3), breaks = seq(0, ceiling(max(d$s))),
     expand = expansion(mult = c(0, 0.01)), labels = function(x) paste0(x, " s")
@@ -86,7 +90,7 @@ p <- ggplot(med, aes(y = label)) +
       "The stem ends at the median; the dots under it are the runs."
     ),
     caption = paste0(
-      "Headless Chrome on a 24-core Linux machine with no GPU, every build served over HTTP/2 by one server; ",
+      "Headless Chrome on a 20-core Linux machine, with no GPU available to it, every build served over HTTP/2 by one server; ",
       "the round trip is emulated by Chrome.\n",
       "v5 builds draw with Canvas2D there; earlier releases draw in the RPC worker. ",
       "products/jbrowse-web/browser-tests/load-time-by-version.ts"
