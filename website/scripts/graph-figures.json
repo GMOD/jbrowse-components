@@ -23,6 +23,10 @@
     "loaded": "latest",
     "version": "14.2.0"
   },
+  "pangenome_cactus/variants_lac": {
+    "loaded": "latest",
+    "version": "18.0.0"
+  },
   "pangenome/bovine_bola": {
     "loaded": "latest",
     "version": "14.2.0"
