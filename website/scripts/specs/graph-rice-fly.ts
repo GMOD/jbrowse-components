@@ -426,6 +426,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           trackId: rice.graph,
           graphNode: 'ins:98372:766:98374',
           alignY: 'bottom',
+          dx: -14,
         },
       },
     ],
