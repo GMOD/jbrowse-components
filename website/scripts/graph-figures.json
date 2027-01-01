@@ -15,6 +15,10 @@
     "loaded": "latest",
     "version": "14.5.1"
   },
+  "multiway_synteny/ecoli_stx_island": {
+    "loaded": "latest",
+    "version": "18.0.0"
+  },
   "multiway_synteny/tomato_sb1_stack": {
     "loaded": "latest",
     "version": "14.2.0"
@@ -22,6 +26,10 @@
   "pangenome_cactus/graph_lac": {
     "loaded": "latest",
     "version": "14.2.0"
+  },
+  "pangenome_cactus/reads": {
+    "loaded": "latest",
+    "version": "18.0.0"
   },
   "pangenome_cactus/variants_lac": {
     "loaded": "latest",
@@ -54,6 +62,10 @@
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",
     "version": "14.2.0"
+  },
+  "pangenome/pggb_depth_by_builder": {
+    "loaded": "latest",
+    "version": "18.0.0"
   },
   "pangenome/pggb_locus_sample_rows": {
     "loaded": "latest",
@@ -108,6 +120,10 @@
     "version": "18.0.0"
   },
   "pangenome/worm_peel1_rows": {
+    "loaded": "latest",
+    "version": "18.0.0"
+  },
+  "pangenome/worm_plg1_reads": {
     "loaded": "latest",
     "version": "18.0.0"
   },
