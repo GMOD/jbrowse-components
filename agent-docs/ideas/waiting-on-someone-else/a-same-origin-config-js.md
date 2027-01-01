@@ -1,6 +1,6 @@
 ---
 name: a-same-origin-config-js
-description: A `config.js` ES module beside `config.json`, same-origin only, whose async default export fetches and returns the config. Pros are expressivity, typechecking and linting; cons are that no tool can edit it and a generator script gets most of the same. Waits on a site that needs it.
+description: A `config.js` ES module beside `config.json`, same-origin only, whose async default export fetches and returns the config. It adds expressivity, typechecking and linting, but no tool can edit it and a generator script gets most of the same. Waits on a site that needs it.
 ---
 
 # A same-origin config.js
