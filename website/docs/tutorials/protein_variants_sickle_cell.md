@@ -115,7 +115,7 @@ this command:
 # -r reads only the window over HTTP; -Oz writes bgzipped VCF
 bcftools view -r chr11:5220000-5235000 -Oz -o 1kGP_3202.chr11_HBB.vcf.gz \
   https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
-tabix -p vcf 1kGP_3202.chr11_HBB.vcf.gz
+tabix 1kGP_3202.chr11_HBB.vcf.gz
 ```
 
 Close the structure and the alignment, choose **File → Open track... → Add track
@@ -224,7 +224,7 @@ SNVS=https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/Au
 # -x INFO,^FORMAT/GT: drop every INFO field and every FORMAT field but GT
 bcftools annotate -r chr31:27118000-27128000 -x INFO,^FORMAT/GT \
   -Oz -o dog10k_sod1.vcf.gz "$SNVS"
-tabix -p vcf dog10k_sod1.vcf.gz
+tabix dog10k_sod1.vcf.gz
 ```
 
 The sample table lists each animal's category:

@@ -295,7 +295,7 @@ if [ ! -s "$PREFIX.vcf.gz" ]; then
   } | bgzip -@ 8 > "$PREFIX.vcf.gz.tmp"
   mv "$PREFIX.vcf.gz.tmp" "$PREFIX.vcf.gz"
 fi
-[ -f "$PREFIX.vcf.gz.csi" ] || tabix -f -C -p vcf "$PREFIX.vcf.gz"
+[ -f "$PREFIX.vcf.gz.csi" ] || tabix -f -C "$PREFIX.vcf.gz"
 echo "  $(tabix -l "$PREFIX.vcf.gz" | wc -l) chromosomes indexed"
 
 echo

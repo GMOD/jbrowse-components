@@ -176,7 +176,7 @@ gts=$(tail -n +2 dgrp_In2Lt_samples.tsv \
   printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t%s\n' "$samples"
   printf '2L\t2225744\tIn2Lt\tN\t<INV>\t.\tPASS\tSVTYPE=INV;END=13154180\tGT\t%s\n' "$gts"
 } | bgzip > dgrp_In2Lt_sv.vcf.gz
-tabix -f -C -p vcf dgrp_In2Lt_sv.vcf.gz
+tabix -f -C dgrp_In2Lt_sv.vcf.gz
 
 # ── Set up JBrowse (uses an installed `jbrowse`, else the CLI via npx) ────────
 if [ -n "${JBROWSE_CLI:-}" ]; then

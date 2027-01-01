@@ -146,7 +146,7 @@ SVI=$Z/Dog10k_manta_paragraph.vcf.gz.tbi/content
 # --force-samples: skip names in sv.samples that the VCF lacks
 bcftools view -r chr37:25500000-25620000 -S sv.samples --force-samples \
   -Oz -o dog10k_nhej1_svs.vcf.gz "$SV##idx##$SVI"
-tabix -C -p vcf dog10k_nhej1_svs.vcf.gz
+tabix -C dog10k_nhej1_svs.vcf.gz
 ```
 
 `sv.samples` has one sample ID per line. The build script writes it from the
@@ -288,7 +288,7 @@ SV=$SHARE/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz
 bcftools view -r chr18:48865000-48876000 -S fgf4.samples --force-samples \
   -i 'POS=48869782 || POS=48870417' \
   -Oz -o dog10k_fgf4_svs.vcf.gz "$SV"
-tabix -C -p vcf dog10k_fgf4_svs.vcf.gz
+tabix -C dog10k_fgf4_svs.vcf.gz
 ```
 
 The build script writes `fgf4.samples`, which lists every animal of:

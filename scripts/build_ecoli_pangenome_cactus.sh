@@ -172,7 +172,7 @@ done
 if [ ! -s mc/ecoli.split.vcf.gz ]; then
   in_cactus bcftools norm -f /data/K12.fa -m -any -Oz \
     -o /data/mc/ecoli.split.vcf.gz /data/mc/ecoli.wave.vcf.gz
-  tabix -f -p vcf mc/ecoli.split.vcf.gz
+  tabix -f mc/ecoli.split.vcf.gz
 fi
 
 # ── Depth over K12 as a bigWig ───────────────────────────────────────────────
@@ -316,7 +316,7 @@ jb add-track-json ava_track.json --update --out "$APP"
 
 # the variants, one row per strain
 cp mc/ecoli.split.vcf.gz "$APP/ecoli_cactus.split.vcf.gz"
-tabix -f -C -p vcf "$APP/ecoli_cactus.split.vcf.gz"
+tabix -f -C "$APP/ecoli_cactus.split.vcf.gz"
 cat > variants_track.json <<'JSON'
 {
   "type": "VariantTrack",

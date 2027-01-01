@@ -255,7 +255,7 @@ Compress and index each VCF:
 
 ```bash
 bgzip haplotypes.snp50.vcf
-tabix -C -p vcf haplotypes.snp50.vcf.gz
+tabix -C haplotypes.snp50.vcf.gz
 ```
 
 ### Load the haplotypes at the chip's markers

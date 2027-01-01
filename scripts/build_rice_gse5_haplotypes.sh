@@ -812,16 +812,16 @@ print("\t".join([chrom, str(in1_pos), "GSE5_IN1", in1_ref, in1_ref + rec["in1_se
 PY
   bgzip -f gse5/rice_gse5.vcf
   bcftools view gse5/rice_gse5.vcf.gz -Oz -o rice_gse5.vcf.gz
-  tabix -f -C -p vcf rice_gse5.vcf.gz
+  tabix -f -C rice_gse5.vcf.gz
 fi
 # The 3K SNPs at qSW5, samples in the same order: rice_gse5.3k.vcf.gz for
 # display, and gse5/3k_calls.vcf.gz with the three records above among them,
 # which the LD stage reads
 if stale rice_gse5.3k.vcf.gz.csi "$SCRIPT" rice_gse5.vcf.gz.csi rice_gwas.3k.vcf.gz; then
   bcftools view -S gse5/order.txt rice_gwas.3k.vcf.gz -Oz -o rice_gse5.3k.vcf.gz
-  tabix -f -C -p vcf rice_gse5.3k.vcf.gz
+  tabix -f -C rice_gse5.3k.vcf.gz
   bcftools concat -a rice_gse5.3k.vcf.gz rice_gse5.vcf.gz -Ou | bcftools sort -Oz -o gse5/3k_calls.vcf.gz
-  tabix -f -C -p vcf gse5/3k_calls.vcf.gz
+  tabix -f -C gse5/3k_calls.vcf.gz
 fi
 
 echo "== haplotype shares by subpopulation, beside Duan et al. 2017 Fig. 6A-B"

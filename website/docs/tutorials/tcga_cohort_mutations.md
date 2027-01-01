@@ -426,7 +426,7 @@ merges a directory of GDC MAFs, one per tumor, into the cohort VCF:
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/maf_to_vcf.py
 # --sample-types 01: keep primary tumors, read off each Tumor_Sample_Barcode
 python3 maf_to_vcf.py mafs/ cohort.vcf --sample-types 01
-bgzip cohort.vcf && tabix -f -C -p vcf cohort.vcf.gz
+bgzip cohort.vcf && tabix -f -C cohort.vcf.gz
 ```
 
 Each MAF row needs these columns:

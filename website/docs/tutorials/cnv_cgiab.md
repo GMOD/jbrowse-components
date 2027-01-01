@@ -416,7 +416,7 @@ CRAM:
 
 ```bash
 # C-GIAB publishes no index for the VCF, so make one first
-tabix -f -C -p vcf merge_output_tumor.vcf.gz
+tabix -f -C merge_output_tumor.vcf.gz
 # the depth output is <prefix>.<sample>.depth.bw, named for the --bam sample,
 #   so this run writes hificnv.<sample>.depth.bw
 # the hosted demo renames it HG008-T.hificnv.depth.bw, the uri above
@@ -436,7 +436,7 @@ For the BAF, count the tumor's alleles at the sites where the normal has two:
 # -v snps: an indel site would read as 0, which looks like LOH
 bcftools view -g het -v snps -Oz -o hets.vcf.gz \
   HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
-tabix -f -C -p vcf hets.vcf.gz
+tabix -f -C hets.vcf.gz
 samtools faidx GRCh38.fa   # writes GRCh38.fa.fai
 cut -f1,2 GRCh38.fa.fai > GRCh38.chrom.sizes
 

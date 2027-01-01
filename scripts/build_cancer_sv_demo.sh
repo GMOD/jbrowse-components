@@ -189,7 +189,7 @@ if [ ! -f "$DEMO/K562.10x-large-sv.vcf.gz.csi" ]; then
   python3 "$HERE/lift_bnd_vcf.py" "$K562_10X_SV.vcf.gz" hg19ToHg38.over.chain.gz \
     ./liftOver K562.10x-large-sv.hg38.vcf liftwork
   bgzip -f -c K562.10x-large-sv.hg38.vcf > "$DEMO/K562.10x-large-sv.vcf.gz"
-  tabix -f -C -p vcf "$DEMO/K562.10x-large-sv.vcf.gz"
+  tabix -f -C "$DEMO/K562.10x-large-sv.vcf.gz"
   rm -f K562.10x-large-sv.hg38.vcf
 fi
 

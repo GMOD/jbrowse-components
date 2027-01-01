@@ -107,7 +107,7 @@ lifts both:
 python3 lift_bnd_vcf.py calls.hg19.vcf.gz hg19ToHg38.over.chain.gz \
   liftOver K562.10x-large-sv.vcf liftwork
 bgzip -f K562.10x-large-sv.vcf
-tabix -f -C -p vcf K562.10x-large-sv.vcf.gz
+tabix -f -C K562.10x-large-sv.vcf.gz
 ```
 
 ## Load hg38 and the merged Iso-Seq reads

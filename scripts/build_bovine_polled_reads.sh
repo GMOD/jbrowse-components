@@ -731,7 +731,7 @@ for allele, name in (('Pf', 'Friesian'), ('Pc', 'Celtic')):
     print(f'  {name} carriers: {sum(allele in alleles(s) for s in calls)} of {len(calls)}, the Pc/Pf animal included')
 PY
   bgzip -f bovine_polled_reads.vcf
-  tabix -f -C -p vcf bovine_polled_reads.vcf.gz
+  tabix -f -C bovine_polled_reads.vcf.gz
   bgzip -f bovine_polled_reads.cn.bed
   tabix -f -C -p bed bovine_polled_reads.cn.bed.gz
 fi
@@ -1007,7 +1007,7 @@ for a in ('Pf', 'Pc', 'Pc+Pf', 'p'):
 PY
   for kind in snp50 wgs; do
     bgzip -f "bovine_polled_haplotypes.$kind.vcf"
-    tabix -f -C -p vcf "bovine_polled_haplotypes.$kind.vcf.gz"
+    tabix -f -C "bovine_polled_haplotypes.$kind.vcf.gz"
   done
 fi
 

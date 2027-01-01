@@ -329,7 +329,7 @@ tabix -f -C -p bed ecoli_pggb_untangle_rows.bed.gz
 printf '%s#1#chr\tchr\n' "$REF" > rename_chrs.tsv
 DECOMPOSED_VCF=$(ls pggb/*.smooth.final."$REF".decomposed.vcf)
 in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv '/data/$DECOMPOSED_VCF' \
-  | bcftools sort -T /data/tmp -Oz -o /data/ecoli_pggb.vcf.gz && tabix -f -C -p vcf /data/ecoli_pggb.vcf.gz"
+  | bcftools sort -T /data/tmp -Oz -o /data/ecoli_pggb.vcf.gz && tabix -f -C /data/ecoli_pggb.vcf.gz"
 
 # ── Projection 3: whole-genome MAF, re-rooted on REF, as a tabixed BED ────────
 # pggb's -M MAF orders each block from its longest path, so row 0 is not a fixed

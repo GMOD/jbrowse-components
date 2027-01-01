@@ -80,7 +80,7 @@ PY
 # named explicitly with ##idx## rather than guessed from the data URL.
 bcftools view -r "$REGION" -S sv.samples --force-samples \
   -Oz -o dog10k_nhej1_svs.vcf.gz "$SV##idx##$SVI"
-tabix -f -C -p vcf dog10k_nhej1_svs.vcf.gz
+tabix -f -C dog10k_nhej1_svs.vcf.gz
 
 echo
 echo "Genotypes of the Collie eye anomaly deletion (chr37:25,574,005):"
@@ -129,7 +129,7 @@ PY
 bcftools view -r "$DENR_REGION" -S denr.samples --force-samples \
   -i 'POS=6931055 || POS=6933974' \
   -Oz -o dog10k_denr_svs.vcf.gz "$SV##idx##$SVI"
-tabix -f -C -p vcf dog10k_denr_svs.vcf.gz
+tabix -f -C dog10k_denr_svs.vcf.gz
 
 echo
 echo "Wrote $(pwd)/dog10k_denr_svs.vcf.gz (the two DENR SINE deletions)."

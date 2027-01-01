@@ -97,7 +97,7 @@ PY
 # The callset is 397 GB across 1,987 canids; bcftools reads only this window.
 bcftools view -r "$REGION" -S igf1.samples --force-samples -f PASS "$SNVS" \
   | bcftools view -q "$MINOR_AF:minor" -Oz -o dog10k_igf1.vcf.gz
-tabix -f -C -p vcf dog10k_igf1.vcf.gz
+tabix -f -C dog10k_igf1.vcf.gz
 
 echo
 echo "Sites kept: $(bcftools view -H dog10k_igf1.vcf.gz | wc -l)"

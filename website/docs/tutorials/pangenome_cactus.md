@@ -304,7 +304,7 @@ a record of its own, so that JBrowse can color it as a deletion or an insertion:
 # -m -any: one record per allele; -f: trim each to the bases it changes
 in_cactus bcftools norm -f /data/K12.fa -m -any -Oz \
   -o /data/mc/ecoli.split.vcf.gz /data/mc/ecoli.wave.vcf.gz
-tabix -p vcf mc/ecoli.split.vcf.gz
+tabix mc/ecoli.split.vcf.gz
 ```
 
 The filter hides the variants under 50 bp, which are most of them:

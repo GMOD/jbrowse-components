@@ -111,7 +111,7 @@ INFO fields:
 bcftools +mendelian2 HG02024_VN049_KHVTrio.chr1.vcf.gz \
   -p HG02024,HG02026,HG02025 --rules GRCh38 -m a \
   -Oz -o HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
-tabix -p vcf HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
+tabix HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
 ```
 
 MERR counts two kinds of error the same way:

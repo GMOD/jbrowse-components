@@ -1618,7 +1618,7 @@ file first:
 ```bash
 samtools faidx yourfile.fa     # -> yourfile.fa.fai
 samtools index yourfile.bam    # -> yourfile.bam.bai
-tabix -p vcf yourfile.vcf.gz   # -> yourfile.vcf.gz.tbi
+tabix yourfile.vcf.gz   # -> yourfile.vcf.gz.tbi
 ```
 
 ### `unknown reference sequence name in location ...`

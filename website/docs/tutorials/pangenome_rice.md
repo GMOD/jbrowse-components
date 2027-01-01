@@ -329,7 +329,7 @@ A VCF of your own needs `bgzip` and an index:
 
 ```bash
 bgzip panel.vcf
-tabix -C -p vcf panel.vcf.gz
+tabix -C panel.vcf.gz
 ```
 
 In the track config:
@@ -848,7 +848,7 @@ k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
   | bcftools view -i 'GT[0]="ref"' -Ou \
   | bcftools view -s ^Nipponbare -Ou \
   | bcftools sort -Oz -o rice.vcf.gz
-tabix -p vcf rice.vcf.gz
+tabix rice.vcf.gz
 ```
 
 ## Make the walk file

@@ -202,7 +202,7 @@ SNVS=https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/Au
 bcftools view -r chr15:41350000-41750000 -S igf1.samples --force-samples \
   -f PASS "$SNVS" \
   | bcftools view -q 0.05:minor -Oz -o dog10k_igf1.vcf.gz
-tabix -C -p vcf dog10k_igf1.vcf.gz
+tabix -C dog10k_igf1.vcf.gz
 ```
 
 ## Load the IGF1 slice with a sample-metadata TSV

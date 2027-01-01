@@ -449,7 +449,7 @@ if [ ! -s "$GRAPH.vcf.gz" ]; then
     bcftools view -s "^$REF" -Ou |
     bcftools sort -Oz -o "$GRAPH.vcf.gz.tmp"
   mv "$GRAPH.vcf.gz.tmp" "$GRAPH.vcf.gz"
-  tabix -f -p vcf "$GRAPH.vcf.gz"
+  tabix -f "$GRAPH.vcf.gz"
   rm calls/merged.bed
 fi
 

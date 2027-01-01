@@ -262,7 +262,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
   box "set -euo pipefail
     cd $W
     bcftools concat --naive chunks/wave.*.vcf.gz -Oz | bcftools sort -T $W/sort -Oz -o wave.vcf.gz
-    tabix -f -p vcf wave.vcf.gz
+    tabix -f wave.vcf.gz
     sed -E 's/^>([^#[:space:]]+#){2}/>/' $REF_FA >ref.fa
     { bcftools view -h wave.vcf.gz
       bcftools norm -m -any wave.vcf.gz | bcftools norm -f ref.fa | bcftools view -H -e AC=0 |
@@ -270,7 +270,7 @@ if [ "${WAVE:-1}" = 1 ] && [ ! -s "wave/$NAME.wave.vcf.gz" ]; then
     merge_duplicates.py -i norm.vcf.gz -o merge.vcf.gz
     bcftools norm -m +any merge.vcf.gz | vcffixup - | bgzip >$NAME.wave.vcf.gz.tmp
     mv $NAME.wave.vcf.gz.tmp $NAME.wave.vcf.gz
-    tabix -f -p vcf $NAME.wave.vcf.gz"
+    tabix -f $NAME.wave.vcf.gz"
   echo "  $(gzip -dc "$W/$NAME.wave.vcf.gz" | grep -vc '^#') records"
 fi
 

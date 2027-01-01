@@ -414,7 +414,7 @@ emit_karyotype_track() { # pop
         print CHROM, FROM, "2La", "N", "<INV>", ".", "PASS",
           "SVTYPE=INV;END=" TO, "GT" gt}' "$calls"
   } | bgzip > "ag1000g_2La_$pop.vcf.gz"
-  tabix -f -C -p vcf "ag1000g_2La_$pop.vcf.gz"
+  tabix -f -C "ag1000g_2La_$pop.vcf.gz"
 
   # The sample attribute table the display orders and colors rows by. Within one
   # population the karyotype is the only useful key, and it sorts standard, het,

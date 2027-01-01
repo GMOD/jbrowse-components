@@ -253,7 +253,7 @@ If your variant calls are not phased yet, phase them from the same reads, adding
 
 ```bash
 whatshap phase --reference reference.fa -o phased.vcf.gz calls.vcf.gz reads.bam
-tabix -p vcf phased.vcf.gz
+tabix phased.vcf.gz
 ```
 
 Then tag the reads:

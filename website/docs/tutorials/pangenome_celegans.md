@@ -218,7 +218,7 @@ k8 mgutils-es6.js merge2vcf -r0 -a "$(wc -l < samples.txt)" merged.bed \
   | bcftools view -i 'GT[0]="ref"' -Ou \
   | bcftools view -s ^ce11 -Ou \
   | bcftools sort -Oz -o worm.vcf.gz
-tabix -p vcf worm.vcf.gz
+tabix worm.vcf.gz
 ```
 
 A strain with no contig across a variant has no call there.

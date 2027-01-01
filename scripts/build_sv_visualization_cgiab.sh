@@ -268,7 +268,7 @@ if [ ! -f "$BAF_BW" ]; then
   [ -f "$GERMLINE_VCF" ] || curl -fL -O "$FTP/data_somatic/HG008/Liss_lab/analysis/$PB_RUN/pacbio-wgs-wdl_germline_20240206/$GERMLINE_VCF"
   # -v snps: under -I below, a het indel site yields only a ref record, a BAF of
   # 0 that reads as LOH
-  [ -f hets.snps.vcf.gz ] || { bcftools view -g het -v snps -Oz -o hets.snps.vcf.gz "$GERMLINE_VCF"; tabix -f -C -p vcf hets.snps.vcf.gz; }
+  [ -f hets.snps.vcf.gz ] || { bcftools view -g het -v snps -Oz -o hets.snps.vcf.gz "$GERMLINE_VCF"; tabix -f -C hets.snps.vcf.gz; }
   [ -f "$REF.chrom.sizes" ] || cut -f1,2 "$REF.fai" > "$REF.chrom.sizes"
   # -q 1 drops multi-mapped reads; -Q 0 keeps HiFi base qualities as-is. The
   # >=10x floor keeps a thin-coverage site from painting a spurious 0 or 1.

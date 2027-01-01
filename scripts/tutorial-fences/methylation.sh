@@ -67,7 +67,7 @@ check_haplotag() {
   samtools index reads.bam
   bcftools mpileup -X ont -d 200 -f reference.fa -r "$SLICE" reads.bam |
     bcftools call -mv -V indels | bcftools view -i 'QUAL > 50 && GT = "het"' -Oz -o calls.vcf.gz
-  tabix -p vcf calls.vcf.gz
+  tabix calls.vcf.gz
   run_fence 'whatshap phase'
   run_fence 'whatshap haplotag'
   # the same two groups of reads the published HP tags give, whichever is 1

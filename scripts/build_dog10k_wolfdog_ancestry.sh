@@ -383,13 +383,13 @@ if [ "$CHROM" = chr1 ]; then
   cut -f1 named.tsv > block.samples
   { awk '{print $1"\twolf"}' wolves.txt
     awk '{print $1"\tdog"}' dogs.txt; } > afgroups.txt
-  tabix -f -C -p vcf "$CHROM.subset.vcf.gz"
+  tabix -f -C "$CHROM.subset.vcf.gz"
   bcftools view -r "chr1:$BLOCK_START-$BLOCK_END" -Ou "$CHROM.subset.vcf.gz" \
     | bcftools +fill-tags -Ou -- -S afgroups.txt -t AF \
     | bcftools view -S block.samples --force-samples -Ou \
     | bcftools annotate -x INFO/AC,INFO/AF,INFO/AN,INFO/NS \
       -Oz -o dog10k_wolfdog_chr1_block.vcf.gz
-  tabix -f -C -p vcf dog10k_wolfdog_chr1_block.vcf.gz
+  tabix -f -C dog10k_wolfdog_chr1_block.vcf.gz
   echo
   echo "Wrote $(pwd)/dog10k_wolfdog_chr1_block.vcf.gz (the marker figure's window)."
 

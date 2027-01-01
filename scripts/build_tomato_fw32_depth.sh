@@ -535,7 +535,7 @@ for line in gzip.open(sys.argv[3], 'rt'):
 PY
   { grep '^#' ch03.vcf; grep -v '^#' ch03.vcf | sort -k2,2n; } | bgzip >ch03.vcf.gz
   rm ch03.vcf sites.sl4.bed
-  tabix -f -C -p vcf ch03.vcf.gz
+  tabix -f -C ch03.vcf.gz
 }
 for g in BIG PIM; do
   awk -F'\t' -v g="$g" '$2 == g { print $1 }' "$LIN_GROUPS" >"$g.txt"

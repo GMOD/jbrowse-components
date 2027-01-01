@@ -86,10 +86,10 @@ panel):
 bcftools view -r chr2:133800000-137200000 -S unrelated.samples \
   -e 'ALT[0]~"<"' -Oz -o pooled.vcf.gz \
   https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
-tabix -f -C -p vcf pooled.vcf.gz
+tabix -f -C pooled.vcf.gz
 
 bcftools view -S panel.samples -Oz -o panel.vcf.gz pooled.vcf.gz
-tabix -f -C -p vcf panel.vcf.gz
+tabix -f -C panel.vcf.gz
 ```
 
 ## Correlate every pair of variants with PLINK

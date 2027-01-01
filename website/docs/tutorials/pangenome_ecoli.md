@@ -435,7 +435,7 @@ sequence, `K12#1#chr`, to the assembly's:
 printf 'K12#1#chr\tchr\n' > rename_chrs.tsv
 in_pggb bash -c "bcftools annotate --rename-chrs /data/rename_chrs.tsv \
   /data/pggb/*.smooth.final.K12.decomposed.vcf \
-  | bcftools sort -Oz -o /data/ecoli_pggb.vcf.gz && tabix -C -p vcf /data/ecoli_pggb.vcf.gz"
+  | bcftools sort -Oz -o /data/ecoli_pggb.vcf.gz && tabix -C /data/ecoli_pggb.vcf.gz"
 ```
 
 ```json addtrack

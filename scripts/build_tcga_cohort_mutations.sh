@@ -123,7 +123,7 @@ echo "== merging to one multi-sample VCF"
 python3 "$SCRIPT_DIR/maf_to_vcf.py" "$WORK/maf" "$OUT.vcf" --sample-types 01
 
 bgzip -f "$OUT.vcf"
-tabix -f -C -p vcf "$OUT.vcf.gz"
+tabix -f -C "$OUT.vcf.gz"
 
 # The clinical columns are what make the cohort groupable: without them the rows
 # are 979 barcodes in alphabetical order.

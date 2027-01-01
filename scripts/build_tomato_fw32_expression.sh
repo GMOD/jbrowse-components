@@ -223,7 +223,7 @@ if [ ! -s panel/fw32_svs.vcf.gz ]; then
         for (i = 10; i <= NF; i++) { split($i, g, ":"); $i = g[1] }
         print
       }' | bgzip >panel/fw32_svs.vcf.gz
-  tabix -f -C -p vcf panel/fw32_svs.vcf.gz
+  tabix -f -C panel/fw32_svs.vcf.gz
 fi
 if [ ! -s panel/ITAG4.0.gff3.gz ]; then
   awk -F'\t' '$1 ~ /^SL4\.0ch(0[1-9]|1[0-2])$/' sl4/ITAG4.0_gene_models.gff |

@@ -94,4 +94,4 @@ print('\t'.join([chrom, str(start), '.', anchor + refseq, alt, '.', '.', info, '
 PY
 
 bgzip -f hprc_abca7_trgt.vcf
-tabix -f -C -p vcf hprc_abca7_trgt.vcf.gz
+tabix -f -C hprc_abca7_trgt.vcf.gz

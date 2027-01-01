@@ -108,7 +108,7 @@ for line in sys.stdin:
         print(m[1], sizes[int(m[2])], sep="\t")' "$RHG1/ref/wm82.fa.fai" >tmp/chroms.tsv
   bcftools view -m2 -M2 -v snps -t "$(cut -f1 tmp/chroms.tsv | paste -sd,)" src/snp50k.gnm4.vcf.gz |
     bcftools annotate --rename-chrs tmp/chroms.tsv -Oz -o snp50k.vcf.gz
-  tabix -f -C -p vcf snp50k.vcf.gz
+  tabix -f -C snp50k.vcf.gz
   rm src/snp50k.gnm4.vcf.gz
 fi
 cut -f1,2 "$RHG1/ref/wm82.fa.fai" >chrom.sizes
@@ -312,7 +312,7 @@ PY
 
 echo "== Tajima's D and pi in $D_SNPS-SNP windows, $D_STEP SNPs apart, and Fst at each SNP, along every chromosome"
 bcftools view -S tmp/analysis.txt -Oz -o tmp/analysis.vcf.gz snp50k.vcf.gz
-tabix -f -C -p vcf tmp/analysis.vcf.gz
+tabix -f -C tmp/analysis.vcf.gz
 for set in analysis soja; do
   bcftools view -S "tmp/$set.txt" -Ou tmp/analysis.vcf.gz | bcftools +fill-tags -Ou -- -t AN,AC |
     bcftools query -f '%CHROM\t%POS\t%AN\t%AC\n' >"tmp/freq_$set.tsv"
@@ -488,7 +488,7 @@ with open('tmp/rows.txt', 'w') as fh:
 print(f'   {len(panel)} panel accessions and {rows - len(panel)} drawn at random from {len(rest)}')
 PY
 bcftools view -S tmp/rows.txt -r "$REGION" -Oz -o soybean_rhg1_chip.vcf.gz tmp/analysis.vcf.gz
-tabix -f -C -p vcf soybean_rhg1_chip.vcf.gz
+tabix -f -C soybean_rhg1_chip.vcf.gz
 read -r s2_start s2_end < <(cut -f2 tmp/s2.tsv | sort -n | sed -n '1p;$p' | paste -sd' ')
 bcftools query -r "$CHR:$s2_start-$s2_end" -f '[%GT\t]\n' soybean_rhg1_chip.vcf.gz >tmp/block.tsv
 python3 -I - <<'PY'

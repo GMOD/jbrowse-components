@@ -3,7 +3,7 @@
 # read, against the copies the page's tracks load
 
 check_slice() {
-  run_fence 'tabix -p vcf 1kGP_3202'
+  run_fence 'tabix 1kGP_3202'
   [ -s 1kGP_3202.chr11_HBB.vcf.gz.tbi ]
   records() { zcat | grep -v '^##'; }
   curl -fsS https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz | records |
