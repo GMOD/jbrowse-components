@@ -39,15 +39,18 @@ const useStyles = makeStyles()(theme => ({
 const TrackLabel = observer(function TrackLabel({
   track,
   className,
+  ref,
 }: {
   track: BaseTrackModel
   className?: string
+  ref?: React.Ref<HTMLDivElement>
 }) {
   const { classes } = useStyles()
   const trackName = getTrackName(track.configuration, getSession(track))
 
   return (
     <Paper
+      ref={ref}
       className={cx(className, classes.root)}
       data-testid={`trackLabel-${track.trackId}`}
     >

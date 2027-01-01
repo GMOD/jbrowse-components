@@ -18,8 +18,10 @@ type LGV = LinearGenomeViewModel
 const Highlight = observer(function Highlight({
   model,
   highlight,
+  index,
 }: {
   model: LGV
+  index: number
   highlight: HighlightType
 }) {
   const theme = useStyleTheme()
@@ -34,6 +36,7 @@ const Highlight = observer(function Highlight({
       coords={coords}
       background={bandColor.toRgbString()}
       gaps={model.nonGenomicTrackBands()}
+      chipLeft={model.highlightChipLefts[index]}
     >
       <HighlightChip
         color={bandColor}

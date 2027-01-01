@@ -124,7 +124,7 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
               start: 36_181_641,
               end: 36_239_109,
               label: 'CCL3L1 copy unit',
-              color: 'rgba(0,0,0,0.06)',
+              color: 'rgba(214,137,16,0.16)',
             },
           ],
           tracks: [

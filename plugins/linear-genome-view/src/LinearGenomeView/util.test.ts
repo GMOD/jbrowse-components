@@ -1,6 +1,7 @@
 import {
   getGridlineTicks,
   getPaddingSpans,
+  placeHighlightChips,
   getScalebarLabels,
   getScalebarRefNameLabels,
   groupContiguousBlocks,
@@ -364,13 +365,26 @@ describe('the scalebar geometry off the static blocks', () => {
       ...extra,
     })
 
+  test('a seam is a hairline where the next region carries on along the sequence', () => {
+    const seams = getPaddingSpans(
+      [
+        region(0, 0, 0, 400),
+        region(1, 5000, 400, 400),
+        region(2, 0, 800, 400),
+        region(3, 0, 1200, 400, { refName: 'other' }),
+      ],
+      0,
+    )
+    expect(seams.map(s => s.width)).toEqual([1, 3, 3, 3])
+  })
+
   test('a seam beside a region a few pixels wide is a hairline', () => {
     const seams = getPaddingSpans(
       [
         region(0, 0, 0, 400),
         region(1, 5000, 400, 5),
         region(2, 9000, 405, 400),
-        region(3, 20000, 805, 400),
+        region(3, 20000, 805, 400, { refName: 'other' }),
       ],
       0,
     )
@@ -1605,5 +1619,31 @@ describe('parseLocStrings', () => {
       },
       { refName: 'chr1', start: 0, end: 10, reversed: false },
     ])
+  })
+})
+
+describe('placeHighlightChips', () => {
+  const at = (left: number, label?: string) => ({
+    coords: { left, width: 50 },
+    label,
+  })
+
+  test('a chip clear of the track label keeps its band edge', () => {
+    expect(placeHighlightChips([at(300, 'a')], 200, 1000)).toEqual([303])
+  })
+
+  test('chips under the track label line up after it', () => {
+    const [a, b] = placeHighlightChips([at(120, 'b'), at(20, 'a')], 200, 1000)
+    expect(b).toBe(204)
+    expect(a).toBeGreaterThan(b! + 30)
+  })
+
+  test('a chip with no room after the label keeps its band edge', () => {
+    expect(placeHighlightChips([at(20), at(60)], 200, 240)).toEqual([204, 63])
+  })
+
+  test('no track label, or a band off screen, moves nothing', () => {
+    expect(placeHighlightChips([at(-20)], undefined, 1000)).toEqual([-17])
+    expect(placeHighlightChips([at(-90)], 200, 1000)).toEqual([-87])
   })
 })

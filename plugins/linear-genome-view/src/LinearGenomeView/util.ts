@@ -768,7 +768,7 @@ function regionStartLabel(run: BlockRun, bpPerPx: number) {
 }
 
 const SEAM_PX = 3
-const NARROW_REGION_SEAM_PX = 1
+const HAIRLINE_SEAM_PX = 1
 const NARROW_REGION_PX = 18
 
 function isNarrowRegion(block: BaseBlock | undefined) {
@@ -780,9 +780,24 @@ function isNarrowRegion(block: BaseBlock | undefined) {
   )
 }
 
+// the next region carries on along the sequence, as a collapsed intron does; one
+// out of order or turned around is a jump, and keeps the bar
+function continuesSequence(block: BaseBlock, next: BaseBlock | undefined) {
+  return (
+    block.type === 'ContentBlock' &&
+    next?.type === 'ContentBlock' &&
+    block.refName === next.refName &&
+    block.assemblyName === next.assemblyName &&
+    block.reversed === next.reversed &&
+    (block.reversed ? next.end <= block.start : next.start >= block.end)
+  )
+}
+
 function seamWidthPx(block: BaseBlock, next: BaseBlock | undefined) {
-  return isNarrowRegion(block) || isNarrowRegion(next)
-    ? NARROW_REGION_SEAM_PX
+  return isNarrowRegion(block) ||
+    isNarrowRegion(next) ||
+    continuesSequence(block, next)
+    ? HAIRLINE_SEAM_PX
     : SEAM_PX
 }
 
@@ -824,4 +839,46 @@ export function calculateVisibleLocStrings(contentBlocks: ContentBlock[]) {
       reversed: block.reversed,
     })),
   )
+}
+
+const CHIP_INSET_PX = 3
+const CHIP_GAP_PX = 4
+const CHIP_ICON_PX = 30
+const CHIP_FONT_PX = 12
+
+/**
+ * x of each highlight chip: its band's left edge, unless `labelRight`, the
+ * first track's label, or a chip already moved clear of it, reaches past there.
+ * A chip with no room left in the view keeps its band's edge, and so does one
+ * whose band is off screen.
+ */
+export function placeHighlightChips(
+  highlights: {
+    coords: { left: number; width: number } | undefined
+    label?: string
+  }[],
+  labelRight: number | undefined,
+  viewWidth: number,
+) {
+  const lefts = highlights.map(h => (h.coords?.left ?? 0) + CHIP_INSET_PX)
+  if (labelRight !== undefined) {
+    let clear = labelRight + CHIP_GAP_PX
+    const order = [...highlights.keys()].sort((a, b) => lefts[a]! - lefts[b]!)
+    for (const i of order) {
+      const { coords, label } = highlights[i]!
+      const width =
+        CHIP_ICON_PX +
+        (label ? CHIP_GAP_PX + measureText(label, CHIP_FONT_PX) : 0)
+      if (
+        coords &&
+        coords.left + coords.width > 0 &&
+        lefts[i]! < clear &&
+        clear + width <= viewWidth
+      ) {
+        lefts[i] = clear
+        clear += width + CHIP_GAP_PX
+      }
+    }
+  }
+  return lefts
 }

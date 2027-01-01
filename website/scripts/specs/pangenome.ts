@@ -191,7 +191,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
               end: 4171748,
               assemblyName: 'K12',
               label: 'moved and inverted in IAI39',
-              color: 'rgba(120,120,120,0.10)',
+              color: 'rgba(214,137,16,0.16)',
             },
           ],
           tracks: [

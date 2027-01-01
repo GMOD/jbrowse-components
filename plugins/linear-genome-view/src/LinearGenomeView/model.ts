@@ -121,6 +121,7 @@ import {
   generateLocations,
   getGridlineTicks,
   getPaddingSpans,
+  placeHighlightChips,
   getScalebarLabels,
   getScalebarRefNameLabels,
   readHighlight,
@@ -569,6 +570,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * absent (0) while the label is hidden, overlapping, or not yet measured.
          */
         trackLabelBands: observable.map<string, number>(),
+        /**
+         * #volatile
+         * Right edge of each open track's label in view px, by trackId, as measured
+         */
+        trackLabelRights: observable.map<string, number>(),
         /**
          * #volatile
          * How much taller the view's box is than its scroll port, in px; undefined
@@ -1377,6 +1383,16 @@ export function stateModelFactory(pluginManager: PluginManager) {
           self.trackLabelBands.delete(trackId)
         } else {
           self.trackLabelBands.set(trackId, band)
+        }
+      },
+      /**
+       * #action
+       */
+      setTrackLabelRight(trackId: string, right: number) {
+        if (right > 0) {
+          self.trackLabelRights.set(trackId, right)
+        } else {
+          self.trackLabelRights.delete(trackId)
         }
       },
       /**
@@ -2983,6 +2999,26 @@ export function stateModelFactory(pluginManager: PluginManager) {
        */
       getHighlightCoords(region: HighlightRegion) {
         return getLayoutHighlightCoords(self, inViewNames(self, region))
+      },
+
+      /**
+       * #getter
+       * x of each highlight's chip, by its index in `highlights`: the band's left
+       * edge, or past the first track's label where the two would meet
+       */
+      get highlightChipLefts() {
+        const [first] = [...self.pinnedTracks, ...self.unpinnedTracks]
+        const labels = getSession(self).highlightLabelsVisible
+        return placeHighlightChips(
+          self.highlights.map(h => ({
+            coords: this.getHighlightCoords(h),
+            label: labels ? h.label : undefined,
+          })),
+          first
+            ? self.trackLabelRights.get(first.configuration.trackId)
+            : undefined,
+          self.width,
+        )
       },
 
       /**

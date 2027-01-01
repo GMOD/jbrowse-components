@@ -55,6 +55,7 @@ type LGV = LinearGenomeViewModel
 function useTrackLabelBand(model: LGV, trackId: string) {
   const [paper, setPaper] = useState<HTMLDivElement | null>(null)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  const [label, setLabel] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     if (paper && container && 'ResizeObserver' in window) {
       let token: number | undefined
@@ -67,12 +68,19 @@ function useTrackLabelBand(model: LGV, trackId: string) {
               paperRect.top -
               paper.clientTop
             model.setTrackLabelBand(trackId, band)
+            model.setTrackLabelRight(
+              trackId,
+              label ? label.getBoundingClientRect().right - paperRect.left : 0,
+            )
           }
         })
       }
       publish()
       const observer = new ResizeObserver(publish)
       observer.observe(paper)
+      if (label) {
+        observer.observe(label)
+      }
       return () => {
         observer.disconnect()
         if (token !== undefined) {
@@ -80,12 +88,13 @@ function useTrackLabelBand(model: LGV, trackId: string) {
         }
         if (isAlive(model)) {
           model.setTrackLabelBand(trackId, 0)
+          model.setTrackLabelRight(trackId, 0)
         }
       }
     }
     return undefined
-  }, [paper, container, model, trackId])
-  return { setPaper, setContainer }
+  }, [paper, container, label, model, trackId])
+  return { setPaper, setContainer, setLabel }
 }
 
 const TrackContainer = observer(function TrackContainer({
@@ -104,7 +113,10 @@ const TrackContainer = observer(function TrackContainer({
     (model.effectiveTrackLabels === 'overlapping' && !display.prefersOffset)
       ? classes.trackLabelOverlap
       : classes.trackLabelOffset
-  const { setPaper, setContainer } = useTrackLabelBand(model, track.trackId)
+  const { setPaper, setContainer, setLabel } = useTrackLabelBand(
+    model,
+    track.trackId,
+  )
 
   return (
     <Paper
@@ -118,7 +130,7 @@ const TrackContainer = observer(function TrackContainer({
     >
       {track.pinned ? <Gridlines model={model} offset={outlineOffset} /> : null}
       {model.effectiveTrackLabels !== 'hidden' ? (
-        <TrackLabel track={track} className={trackLabelStyle} />
+        <TrackLabel ref={setLabel} track={track} className={trackLabelStyle} />
       ) : null}
       <TrackOverlaySlot
         zIndex={100}

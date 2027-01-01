@@ -605,7 +605,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
               end: 8_861_461,
               assemblyName: 'ce11',
               label: "N2's Cer1",
-              color: 'rgba(120,120,120,0.10)',
+              color: 'rgba(214,137,16,0.16)',
             },
           ],
           tracks: [

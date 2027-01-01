@@ -265,7 +265,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
               start: 1_628_829,
               end: 1_664_049,
               label: 'Rhg1 repeat',
-              color: 'rgba(0,0,0,0.07)',
+              color: 'rgba(214,137,16,0.16)',
             },
           ],
           // The genotype matrix and LD triangle stay out: 1,500 rows of

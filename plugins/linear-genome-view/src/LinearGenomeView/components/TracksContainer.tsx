@@ -112,6 +112,7 @@ const HighlightGroup = observer(function HighlightGroup({
           key={highlightKey(highlight, idx)}
           model={model}
           highlight={highlight}
+          index={idx}
         />
       ))}
     </Suspense>

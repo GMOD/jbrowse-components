@@ -1934,7 +1934,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
                   start: 1_246_166,
                   end: 1_308_861,
                   label: 'Not in K-12',
-                  color: 'rgba(120,120,120,0.10)',
+                  color: 'rgba(214,137,16,0.16)',
                 },
               ],
               tracks: [

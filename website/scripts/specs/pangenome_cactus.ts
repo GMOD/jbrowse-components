@@ -184,7 +184,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
               end: 586000,
               assemblyName: 'K12',
               label: 'KTa004 lacks this',
-              color: 'rgba(120,120,120,0.10)',
+              color: 'rgba(214,137,16,0.16)',
             },
           ],
           tracks: [

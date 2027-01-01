@@ -11,10 +11,9 @@ const useStyles = makeStyles()(() => ({
     zIndex: 1,
     pointerEvents: 'none',
   },
-  // no `top`: the static position keeps the label clear of the first track's label
   overlay: {
     position: 'absolute',
-    left: 3,
+    left: 0,
     zIndex: 201,
     pointerEvents: 'none',
     whiteSpace: 'nowrap',
@@ -35,11 +34,13 @@ const HighlightBand = observer(function HighlightBand({
   coords,
   background,
   gaps,
+  chipLeft = coords.left,
   children,
 }: {
   coords: { left: number; width: number }
   background: string
   gaps?: { top: number; height: number }[]
+  chipLeft?: number
   children?: React.ReactNode
 }) {
   const { classes } = useStyles()
@@ -60,7 +61,7 @@ const HighlightBand = observer(function HighlightBand({
       {children ? (
         <div
           className={classes.overlay}
-          style={{ transform: `translateX(${coords.left}px)` }}
+          style={{ transform: `translateX(${chipLeft}px)` }}
         >
           {children}
         </div>
