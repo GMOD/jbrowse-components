@@ -41,7 +41,8 @@ moved since the bank.
 jbrowse-web has its own check: `pnpm measure-web-bundle --check` loads an empty
 page and a four-track one and fails past the sizes in
 `scripts/webBundleSizes.json`, naming the packages that grew and how much is
-downloaded twice. Without `usedExports: 'global'` the page and the RPC worker each
+downloaded twice. Bank the sizes CI prints: a local run read the four-track page 90 KB
+under CI. Without `usedExports: 'global'` the page and the RPC worker each
 download their own copy of core, 159 KB gzipped on the empty page.
 
 ## The pins a guard does not hold
