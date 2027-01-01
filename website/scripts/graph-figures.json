@@ -85,15 +85,15 @@
   },
   "pangenome/rice_qsw5": {
     "loaded": "latest",
-    "version": "17.1.1"
+    "version": "18.0.0"
   },
   "pangenome/rice_qsw5_panel": {
     "loaded": "latest",
-    "version": "17.1.1"
+    "version": "18.0.0"
   },
   "pangenome/rice_sd1": {
     "loaded": "latest",
-    "version": "14.2.0"
+    "version": "18.0.0"
   },
   "pangenome/tomato_csr_graph": {
     "loaded": "latest",
@@ -101,11 +101,11 @@
   },
   "pangenome/worm_peel1": {
     "loaded": "latest",
-    "version": "14.2.0"
+    "version": "18.0.0"
   },
   "pangenome/worm_peel1_rows": {
     "loaded": "latest",
-    "version": "14.2.0"
+    "version": "18.0.0"
   },
   "paper/cohort_views": {
     "loaded": "10.6.0",
