@@ -130,7 +130,7 @@ echo "subsample: $(wc -l < sub.samples) samples, $(( $(wc -l < sub.samples) * 2 
 if [ ! -f "$OUT" ]; then
   bcftools view -S sub.samples --force-samples -Oz -o "$OUT" "$POOLED"
 fi
-tabix -f -C -p vcf "$OUT"
+tabix -f -C "$OUT"
 echo "wrote $OUT ($(bcftools index -n "$OUT") records, $(du -h "$OUT" | cut -f1))"
 
 # ── The arithmetic that decides whether this can render at all ───────────────

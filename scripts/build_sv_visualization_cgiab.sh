@@ -215,7 +215,7 @@ fi
 # Clair3 tumor calls from the Wakhan run pinned above; no index is published.
 MAF_VCF=merge_output_tumor.vcf.gz
 [ -f "$MAF_VCF" ] || curl -fL -O "$FTP/data_somatic/HG008/Liss_lab/analysis/$WAKHAN_RUN/vcf_inputs/$MAF_VCF"
-[ -f "$MAF_VCF.csi" ] || tabix -f -C -p vcf "$MAF_VCF"
+[ -f "$MAF_VCF.csi" ] || tabix -f -C "$MAF_VCF"
 
 if ! ls hificnv.*.depth.bw >/dev/null 2>&1; then
   "$HIFICNV" --bam "$TUMOR" --ref "$REF" --maf "$MAF_VCF" \
@@ -225,7 +225,7 @@ for f in hificnv.*.depth.bw hificnv.*.maf.bw; do
   jb add-track "$f" --category "CNV" --load copy --force --out "$APP"
 done
 for v in hificnv.*.vcf.gz; do
-  [ -f "$v.csi" ] || tabix -f -C -p vcf "$v"
+  [ -f "$v.csi" ] || tabix -f -C "$v"
   jb add-track "$v" --category "CNV" --load copy --force --out "$APP"
 done
 

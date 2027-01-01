@@ -276,7 +276,7 @@ for panel in rdp1 3k; do
   else
     bcftools sort "src/$panel.agis.vcf" -Oz -o "$out"
   fi
-  tabix -f -C -p vcf "$out"
+  tabix -f -C "$out"
   rm "src/$panel.slice.chr.vcf"
 done
 if [ ! -s rice_gwas.seedwidth.bed.gz.csi ]; then

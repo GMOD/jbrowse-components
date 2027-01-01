@@ -74,7 +74,7 @@ fi
 # and chrM rules, which matter only for a whole-genome trio.
 bcftools +mendelian2 "$VCF" -p "$CHILD,$FATHER,$MOTHER" --rules GRCh38 -m a \
   -Oz -o "$MERR_VCF"
-tabix -f -p vcf "$MERR_VCF"
+tabix -f "$MERR_VCF"
 
 # ── Run hap-ibd ─────────────────────────────────────────────────────────────
 java -jar hap-ibd.jar \

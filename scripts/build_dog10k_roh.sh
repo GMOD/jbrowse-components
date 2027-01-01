@@ -66,7 +66,7 @@ if [ ! -f "$VCF" ]; then
   fi
   mv "$VCF.part" "$VCF"
 fi
-tabix -f -C -p vcf "$VCF"
+tabix -f -C "$VCF"
 
 # ── Runs of homozygosity ────────────────────────────────────────────────────
 bcftools roh -G30 --AF-tag AF -M 1e-8 -Or -o "roh.$CHROM.txt" "$VCF"

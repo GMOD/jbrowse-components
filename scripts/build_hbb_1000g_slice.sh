@@ -29,5 +29,5 @@ SRC=https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_
 OUT="$OUTDIR/1kGP_3202.chr11_HBB.vcf.gz"
 
 bcftools view -r chr11:5220000-5235000 -Oz -o "$OUT" "$SRC"
-tabix -f -p vcf "$OUT"
+tabix -f "$OUT"
 echo "records: $(bcftools view -H "$OUT" | wc -l)"

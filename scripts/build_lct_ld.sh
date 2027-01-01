@@ -136,7 +136,7 @@ if [ ! -f "$POOLED" ]; then
   bcftools view -r "$REGION" -S unrelated.samples "$CHR2" \
     | bcftools view -e 'ALT[0]~"<"' -Oz -o "$POOLED"
 fi
-tabix -f -C -p vcf "$POOLED"
+tabix -f -C "$POOLED"
 echo "wrote $POOLED ($(bcftools index -n "$POOLED") records, $(du -h "$POOLED" | cut -f1))"
 
 # The panel is cut from the pooled slice rather than re-queried, so the two files
@@ -145,7 +145,7 @@ echo "wrote $POOLED ($(bcftools index -n "$POOLED") records, $(du -h "$POOLED" |
 if [ ! -f "$OUT" ]; then
   bcftools view -S panel.samples -Oz -o "$OUT" "$POOLED"
 fi
-tabix -f -C -p vcf "$OUT"
+tabix -f -C "$OUT"
 echo "wrote $OUT ($(bcftools index -n "$OUT") records, $(du -h "$OUT" | cut -f1))"
 
 # ── Fst: this panel against the rest of the release ──────────────────────────
