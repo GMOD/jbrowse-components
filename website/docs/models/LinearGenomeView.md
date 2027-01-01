@@ -202,6 +202,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-bufferedvisibleregions">**bufferedVisibleRegions**</span><br><code>BufferedVisibleRegion[]</code> | visibleBlocks expanded by a half-screen buffer on each side, clamped to displayedRegion bounds, with integer-rounded coordinates |
 | <span id="getter-visiblelocstrings">**visibleLocStrings**</span><br><code>string</code> | a single "combo-locstring" representing all the regions visible on the screen |
 | <span id="getter-settleddynamicblocks">**settledDynamicBlocks**</span><br><code>ContentBlock[]</code> | The coarse blocks once the view has settled, the live ones before that, so that a throttled scan never runs over an empty set. |
+| <span id="getter-locationsummary">**locationSummary**</span><br><code>string &#124; undefined</code> | The visible regions in a few words, or undefined for a view of one. Updated every 500ms, as `coarseVisibleLocStrings` is: read off the live position it would say what the settled regions do not. |
 | <span id="getter-coarsevisiblelocstrings">**coarseVisibleLocStrings**</span><br><code>string</code> | same as visibleLocStrings, but only updated every 500ms |
 | <span id="getter-coarsetotalbpdisplaystr">**coarseTotalBpDisplayStr**</span><br><code>string</code> |  |
 | <span id="getter-effectivetotalbp">**effectiveTotalBp**</span><br><code>number</code> | bp of sequence on screen, leaving out the blank margin past the ends of the regions. The stored window until the view initializes. |
