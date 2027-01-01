@@ -114,7 +114,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     viewportHeight: 945,
   },
 
-  // One record per strain's difference (--vcfwave).
+  // One record per allele (--vcfwave, then bcftools norm -m -any).
   {
     mode: 'url',
     name: 'pangenome_cactus/variants_lac',

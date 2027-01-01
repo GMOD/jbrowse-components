@@ -294,15 +294,27 @@ that aligns there. The ⋮ menu beside a row's name opens that strain on its own
 
 ## List the differences as variants
 
-`--vcfwave` wrote a VCF against K12 with a genotype for each other strain. The
-filter hides the variants under 50 bp, which are most of them:
+`--vcfwave` wrote a VCF against K12 with a genotype for each other strain. Where
+two strains differ at one place, one record holds both alleles. Give each allele
+a record of its own, so that JBrowse can color it as a deletion or an insertion:
+
+<!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
+
+```bash
+# -m -any: one record per allele; -f: trim each to the bases it changes
+in_cactus bcftools norm -f /data/K12.fa -m -any -Oz \
+  -o /data/mc/ecoli.split.vcf.gz /data/mc/ecoli.wave.vcf.gz
+tabix -p vcf mc/ecoli.split.vcf.gz
+```
+
+The filter hides the variants under 50 bp, which are most of them:
 
 ```json addtrack loc=chr:354,901-379,900
 {
   "type": "VariantTrack",
   "trackId": "ecoli_cactus_variants_50bp",
   "name": "MC graph: variants of 50 bp and up (vs K12)",
-  "uri": "mc/ecoli.wave.vcf.gz",
+  "uri": "mc/ecoli.split.vcf.gz",
   "assemblyNames": ["K12"],
   "displayDefaults": {
     "rows": "haplotype",
@@ -316,15 +328,12 @@ filter hides the variants under 50 bp, which are most of them:
 2. Open the track selector with the list button at the top left of the view.
 3. Turn off the rows, and turn on **K12 genes** and this track.
 
-<Figure caption="Variants of 50 bp and up around the lac operon, one row per strain, under K12's genes. A row is colored where the strain differs from K12." src="/img/pangenome_cactus/variants_lac.png" />
+<Figure caption="Variants of 50 bp and up around the lac operon, one row per strain, under K12's genes. Blue is a strain with the variant above it." src="/img/pangenome_cactus/variants_lac.png" />
 
 - CFT073's two long bars are the deletions of the _cyn_ and the _mhp_ genes.
-- Sakai's long bar is another allele of the second record, in another color: the
-  insertion of its two extra genes. Sakai has the _mhp_ genes.
+- Sakai's two extra genes are an insertion, a thin mark at the start of the
+  second bar, since K12 has no bases there.
 - IAI39's inversion has no record. The rows show it.
-
-A bar is as long as its record on K12, whatever the allele, so read the record's
-label for what each allele is.
 
 ## Open the graph {#open-the-graph}
 

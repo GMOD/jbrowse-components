@@ -55,7 +55,10 @@ ecoli_cactus* files beside config.json are of an earlier build, which no track
 in config.json opens; they stay for saved sessions that name them.
 
   ecoli_cactus_ava.pif.gz (+ .csi)          halSynteny blocks of every pair
-  ecoli_cactus.wave.vcf.gz (+ .csi)         variants on K12
+  ecoli_cactus.split.vcf.gz (+ .csi)        variants on K12, one allele per
+                                            record: the next file through
+                                            bcftools norm -f K12.fa -m -any
+  ecoli_cactus.wave.vcf.gz (+ .csi)         the same as cactus writes them
   ecoli_cactus.K12.walks.gz (+ .idx)        each strain's route through the graph
   ecoli_cactus.K12.walks.gz.paths.events.gz
       (+ .idx) 21,151 and 130 bytes. Each strain's path in

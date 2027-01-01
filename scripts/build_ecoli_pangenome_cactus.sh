@@ -165,7 +165,15 @@ done
 # Cactus deconstructs the graph against K12 into mc/ecoli.vcf.gz, a record per
 # bubble with every strain's sequence through it. --vcfwave realigns each record
 # and splits it into the separate differences, in mc/ecoli.wave.vcf.gz. CHROM is
-# already the assembly's refName (`chr`), so both load as they are.
+# already the assembly's refName (`chr`), so both load as they are. --vcfwave
+# joins differences that start at one base into one record again, so a strain's
+# deletion and another's insertion share a record as long as the deletion. Give
+# each its own: -m -any splits them, and -f trims each to the bases it changes.
+if [ ! -s mc/ecoli.split.vcf.gz ]; then
+  in_cactus bcftools norm -f /data/K12.fa -m -any -Oz \
+    -o /data/mc/ecoli.split.vcf.gz /data/mc/ecoli.wave.vcf.gz
+  tabix -f -p vcf mc/ecoli.split.vcf.gz
+fi
 
 # ── Depth over K12 as a bigWig ───────────────────────────────────────────────
 # Skipped without bedGraphToBigWig: only the pggb tutorial draws this track.
@@ -307,8 +315,8 @@ JSON
 jb add-track-json ava_track.json --update --out "$APP"
 
 # the variants, one row per strain
-cp mc/ecoli.wave.vcf.gz "$APP/ecoli_cactus.wave.vcf.gz"
-tabix -f -C -p vcf "$APP/ecoli_cactus.wave.vcf.gz"
+cp mc/ecoli.split.vcf.gz "$APP/ecoli_cactus.split.vcf.gz"
+tabix -f -C -p vcf "$APP/ecoli_cactus.split.vcf.gz"
 cat > variants_track.json <<'JSON'
 {
   "type": "VariantTrack",
@@ -317,7 +325,7 @@ cat > variants_track.json <<'JSON'
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "VcfTabixAdapter",
-    "uri": "ecoli_cactus.wave.vcf.gz",
+    "uri": "ecoli_cactus.split.vcf.gz",
     "csi": true
   },
   "displayDefaults": {

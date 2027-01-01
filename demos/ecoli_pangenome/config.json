@@ -374,7 +374,7 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "cactus/ecoli_cactus.wave.vcf.gz",
+        "uri": "cactus/ecoli_cactus.split.vcf.gz",
         "csi": true
       },
       "displayDefaults": {
