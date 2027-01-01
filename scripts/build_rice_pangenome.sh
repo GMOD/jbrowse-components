@@ -23,7 +23,7 @@
 # nothing about which accession carries which allele, and a segment's rank is
 # construction order. The callset stage recovers carriage per bubble by
 # mapping each assembly back with `minigraph --call` and merging the calls into
-# rice-agis1-minigraph.sv.vcf.gz, one haploid column per assembly, as jb2hubs'
+# rice-agis1-minigraph.vcf.gz, one haploid column per assembly, as jb2hubs'
 # buildRiceSvStates.sh does for the portal.
 #
 # Sequence names: each assembly's own sequence report says which sequence is
@@ -68,7 +68,7 @@ else
   jb() { npx -y @jbrowse/cli@next "$@"; }
 fi
 
-HELPERS=(split_mixed_molecule.py minigraph_sv_alleles.awk)
+HELPERS=(split_mixed_molecule.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
     "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
@@ -349,7 +349,7 @@ if [ "$(for f in "${CALLS[@]}"; do wc -l <"$f"; done | sort -u | wc -l)" -ne 1 ]
   echo "error: the call files differ in line count, so their bubbles do not line up" >&2
   exit 1
 fi
-if [ ! -s "$GRAPH.sv.vcf.gz" ]; then
+if [ ! -s "$GRAPH.vcf.gz" ]; then
   {
     awk '{ printf "##contig=<ID=%s,length=%d>\n", $1, $2 }' ref.chrom.sizes
     echo '##INFO=<ID=END,Number=1,Type=Integer,Description="End of the bubble">'
@@ -361,13 +361,12 @@ if [ ! -s "$GRAPH.sv.vcf.gz" ]; then
   # assembly. The ID is the bubble's end segments, a record whose reference
   # call is not allele 0 is dropped, and so is the reference's own column.
   k8 calls/mgutils-es6.js merge2vcf -r0 -a "${#CALLS[@]}" calls/merged.bed |
-    awk -f "$SCRIPT_DIR/minigraph_sv_alleles.awk" |
     bcftools annotate --set-id '%INFO/VS%INFO/VE' -Ou |
     bcftools view -i 'GT[0]="ref"' -Ou |
     bcftools view -s "^$REF" -Ou |
-    bcftools sort -Oz -o "$GRAPH.sv.vcf.gz.tmp"
-  mv "$GRAPH.sv.vcf.gz.tmp" "$GRAPH.sv.vcf.gz"
-  tabix -f -p vcf "$GRAPH.sv.vcf.gz"
+    bcftools sort -Oz -o "$GRAPH.vcf.gz.tmp"
+  mv "$GRAPH.vcf.gz.tmp" "$GRAPH.vcf.gz"
+  tabix -f -p vcf "$GRAPH.vcf.gz"
   rm calls/merged.bed
 fi
 

@@ -149,7 +149,7 @@
       "assemblyNames": ["ce11"],
       "adapter": {
         "type": "VcfTabixAdapter",
-        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.sv.vcf.gz"
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz"
       },
       "displays": [
         {
@@ -163,7 +163,7 @@
               "name": {
                 "show": false
               },
-              "description": "jexl:join(', ', feature.INFO.ALEN) + ' bp'"
+              "description": "jexl:feature.INFO.ALEN[0] + ' → ' + join(', ', slice(feature.INFO.ALEN, 1)) + ' bp'"
             }
           }
         }

@@ -159,11 +159,6 @@ Files
                                             per strain, symbolic alleles, ALEN
                                             each allele's length, ce11's first
 
-  celegans-ce11-minigraph.sv.vcf.gz         the same callset with each <X:n>
-    (+ .tbi)                                allele named <DEL> or <INS> by its
-                                            length, and SVLEN
-                                            (minigraph_sv_alleles.awk)
-
   celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz
       (+ .idx) 430,241 and 466 bytes. Each strain's path in
       celegans-ce11-minigraph.parted.ce11.walks.gz
