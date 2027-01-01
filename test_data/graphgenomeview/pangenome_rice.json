@@ -137,6 +137,17 @@
           "rows": {
             "field": "haplotype"
           },
+          "encoding": {
+            "color": {
+              "field": "jexl:feature.ALT[1] ? '' : feature.INFO.ALEN[1] < feature.INFO.ALEN[0] ? '#ff7f00' : '#800080'",
+              "scale": {
+                "type": "identity",
+                "domain": ["#ff7f00", "#800080"],
+                "names": ["Deletion", "Insertion"]
+              },
+              "legend": { "title": "Against AGIS-1.0" }
+            }
+          },
           "records": {
             "labels": {
               "name": {

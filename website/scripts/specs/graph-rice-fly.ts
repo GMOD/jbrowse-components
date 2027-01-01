@@ -380,8 +380,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     loc: 'chr1:39,008,001-39,020,000',
     sortAt: 39_013_200,
     graphSpan: 12_000,
-    // the callouts decode the blue; the key's "<X:2>" names one cell
-    hideKey: true,
     annotations: [
       geneCallout(rice, 'LOC4325003', 'SD1'),
       rowCallout(rice, SD1_RECORD, 'IR64', 'sd1-d, a 383 bp deletion', 300),

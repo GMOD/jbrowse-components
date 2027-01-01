@@ -158,6 +158,17 @@
           "rows": {
             "field": "sample"
           },
+          "encoding": {
+            "color": {
+              "field": "jexl:max(feature.INFO.ALEN) <= feature.INFO.ALEN[0] ? '#ff7f00' : min(feature.INFO.ALEN) >= feature.INFO.ALEN[0] ? '#800080' : ''",
+              "scale": {
+                "type": "identity",
+                "domain": ["#ff7f00", "#800080"],
+                "names": ["Deletion", "Insertion"]
+              },
+              "legend": { "title": "Against N2" }
+            }
+          },
           "records": {
             "labels": {
               "name": {

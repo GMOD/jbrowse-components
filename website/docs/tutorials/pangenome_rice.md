@@ -153,6 +153,10 @@ first. The display config:
 - `rows.field: "haplotype"` draws one row per assembly. A site's commonest
   alternate allele is blue and any other red, or each allele has its own color
   when one multiallelic site is the only one in view
+- `encoding.color` compares `ALEN`'s two lengths at a site with one alternate
+  allele, and paints a shorter allele orange, a deletion, and a longer one
+  purple, an insertion. A site with several alternate alleles returns no color
+  and keeps its blue and red
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
 - `records.labels.description` labels each record with its allele lengths. The
@@ -172,6 +176,17 @@ first. The display config:
     {
       "type": "LinearVariantDisplay",
       "rows": { "field": "haplotype" },
+      "encoding": {
+        "color": {
+          "field": "jexl:feature.ALT[1] ? '' : feature.INFO.ALEN[1] < feature.INFO.ALEN[0] ? '#ff7f00' : '#800080'",
+          "scale": {
+            "type": "identity",
+            "domain": ["#ff7f00", "#800080"],
+            "names": ["Deletion", "Insertion"]
+          },
+          "legend": { "title": "Against AGIS-1.0" }
+        }
+      },
       "records": {
         "labels": {
           "name": { "show": false },
@@ -209,7 +224,7 @@ _SD1_ by its gene ID, LOC4325003:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Blue rows at the top have the sd1-d deletion. The taller blue column at the left is another deletion, of 237 bp. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Orange rows at the top have the sd1-d deletion. The taller orange column at the left is another deletion, of 237 bp. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 

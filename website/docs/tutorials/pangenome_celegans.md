@@ -280,8 +280,10 @@ We load the genome and its RefSeq genes as the
 }
 ```
 
-In the callset, `ALEN` lists the length of each allele, N2's first, and the
-label below prints them:
+In the callset, `ALEN` lists the length of each allele, N2's first. The label
+below prints them, and `encoding.color` compares them: a variant is orange, a
+deletion, where no allele is longer than N2's, and purple, an insertion, where
+none is shorter:
 
 ```json addtrack loc=chrI:2,334,601-2,358,800
 {
@@ -297,6 +299,17 @@ label below prints them:
     {
       "type": "LinearVariantDisplay",
       "rows": { "field": "sample" },
+      "encoding": {
+        "color": {
+          "field": "jexl:max(feature.INFO.ALEN) <= feature.INFO.ALEN[0] ? '#ff7f00' : min(feature.INFO.ALEN) >= feature.INFO.ALEN[0] ? '#800080' : ''",
+          "scale": {
+            "type": "identity",
+            "domain": ["#ff7f00", "#800080"],
+            "names": ["Deletion", "Insertion"]
+          },
+          "legend": { "title": "Against N2" }
+        }
+      },
       "records": {
         "labels": {
           "name": { "show": false },
@@ -352,12 +365,12 @@ the antidote (Seidel et al. 2011).
 3. Type `chrI:2,334,601-2,358,800` in the location box.
 4. Turn on **NCBI RefSeq genes (ce11)**, **C. elegans pangenome callset** and
    **C. elegans pangenome, read from the walk file**.
-5. Right-click the long black bar under the two genes and pick **Sort rows by
+5. Right-click the long orange bar under the two genes and pick **Sort rows by
    genotype here**.
 6. In the graph track's menu, open **Graph settings...** and set **Bubble
    spread** to **Compress lengths**, so that long and short segments both fit.
 
-<Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Teal rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Orange rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
 
 - Sixteen of the 39 strains lack the two genes. The minimap2 alignments and the
   lifted genes [below](#lane-genes) agree for every strain.
