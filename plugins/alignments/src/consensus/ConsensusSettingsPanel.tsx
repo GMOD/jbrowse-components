@@ -49,7 +49,7 @@ const ConsensusSettingsPanel = observer(function ConsensusSettingsPanel({
     <div className={classes.grid}>
       <SettingLabel
         label="Min read depth"
-        help="positions covered by fewer reads than this are called N, however well the reads agree"
+        help="positions covered by fewer reads than this are called N, however well the reads agree, unless a deletion has the most votes"
       />
       <NumberTextField
         className={classes.number}

@@ -501,7 +501,8 @@ Optional members, none needed by a first shape:
   a setting that turns a layer off
 - `spansView`, to draw once over the whole canvas, as a link crossing regions
   does
-- `verticesPerInstance`, for a pass whose vertex count per instance varies
+- `verticesPerInstance`, for a pass that sets its vertices per instance at each
+  draw
 - `textures(params)`, for a color ramp or lookup table the pass samples
 - `valueWindow`, the values that can paint near the cursor, for a display that
   searches a spatial index

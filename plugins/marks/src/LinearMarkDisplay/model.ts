@@ -188,8 +188,6 @@ export function stateModelFactory(
   return types
     .compose(
       'LinearMarkDisplay',
-      // Nested so the parts stay under `types.compose`'s nine, the ceiling
-      // whose tenth part erases every prop instead of failing.
       types.compose(
         BaseDisplay,
         TrackHeightMixin(),

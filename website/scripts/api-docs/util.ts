@@ -158,8 +158,7 @@ interface ComposeCall {
 }
 
 // The head identifier of each compose argument, so `TrackHeightMixin()` reads
-// as `TrackHeightMixin`. An argument that is itself a `types.compose(...)` — the
-// nesting a chain uses once it hits compose's ten-argument overload ceiling —
+// as `TrackHeightMixin`. An argument that is itself a `types.compose(...)`
 // contributes its own arguments in place.
 function composeArgHeads(args: readonly ts.Expression[]): string[] {
   return args.flatMap(arg => {

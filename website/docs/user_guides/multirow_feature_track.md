@@ -33,7 +33,7 @@ a row:
 <Video src="/media/repeats/painting_display_switch.mp4" caption="A RepeatMasker track switched from one packed row to a labelled row per class." />
 
 To change the column later, use **One row per** in the track menu. Changing it
-drops the order, labels, pinned colors and tree of the old column's rows.
+drops the order, labels, pinned colors, tree and hidden rows of the old column.
 
 The **One row per...** chip opens the same dialog. It is shown while the track
 is split on a column no feature in view carries, so it comes and goes with the
