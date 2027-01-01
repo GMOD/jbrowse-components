@@ -103,6 +103,10 @@
     "loaded": "latest",
     "version": "18.0.0"
   },
+  "pangenome/rice_pup1": {
+    "loaded": "latest",
+    "version": "18.0.0"
+  },
   "pangenome/rice_qsw5": {
     "loaded": "latest",
     "version": "18.0.0"

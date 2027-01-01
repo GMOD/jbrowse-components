@@ -575,6 +575,8 @@ laneTracks[].encoding.y.scale.fenceQuantile: number = 0.99
 laneTracks[].encoding.y.scale.constant: number = 0
 laneTracks[].origin: number = 0
 laneTracks[].marks: list of Mark
+laneTracks[].fetchSizeLimit: number = 6000000
+laneTracks[].forceLoad: boolean = false
 height: number = 240
 panelHeight: number (track entry only)
 parkedColors: any (track entry only)

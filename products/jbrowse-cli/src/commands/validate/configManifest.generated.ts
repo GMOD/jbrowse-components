@@ -8002,6 +8002,14 @@ export const configManifest: ConfigManifest = {
                   }
                 }
               ]
+            },
+            {
+              "name": "fetchSizeLimit",
+              "type": "number"
+            },
+            {
+              "name": "forceLoad",
+              "type": "boolean"
             }
           ],
           "schema": "MultiWayLaneTrack"

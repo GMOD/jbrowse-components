@@ -237,11 +237,14 @@ Lifted-over genes
 Strains as rows
 ---------------
 
-  rows/celegans_rows.pif.gz (+ .csi)        ce11, CB4856, CB4852 and DL238, every
+  rows/celegans_rows.eqx.pif.gz (+ .csi)    ce11, CB4856, CB4852 and DL238, every
                                             pair aligned with minimap2 -cx asm20
-                                            --secondary=no and indexed with
-                                            jbrowse make-pif, for a stack that
-                                            joins each genome to the next
+                                            --eqx --secondary=no and indexed
+                                            with jbrowse make-pif, for a stack
+                                            that joins each genome to the next
+  rows/celegans_rows.pif.gz (+ .csi)        the same alignments without --eqx, so
+                                            with no mismatch marked. Sessions
+                                            saved before 2027-01-01 read it
 
 Reproduce
 ---------

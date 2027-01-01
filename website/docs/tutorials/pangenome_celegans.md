@@ -87,7 +87,7 @@ files by URL.
 | Each strain's allele at every variant                                  | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                                                             |
 | Each strain's route through the graph                                  | [celegans-ce11-minigraph.parted.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz)                                 |
 | Each strain's route without its changes under 1,000 bp, for wide views | [celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz.paths.events.gz) |
-| ce11 and three strains, each aligned to the others                     | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                                                                            |
+| ce11 and three strains, each aligned to the others                     | [celegans_rows.eqx.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.eqx.pif.gz)                                                                    |
 | ce11's genes on each strain, such as DL238's                           | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                                                       |
 | MY2693's Illumina reads around _plg-1_                                 | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                                                              |
 | MY2693's PacBio HiFi reads around _plg-1_                              | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                                                      |
@@ -377,7 +377,8 @@ a few strains, with and without the variant, and align every pair:
 ```bash
 # for each pair of ce11, CB4856, CB4852 and DL238, added to one file
 # .pansn.fa: JBrowse reads the strain from the name before the first #
-minimap2 -t 8 -cx asm20 --secondary=no ce11.pansn.fa CB4856.pansn.fa >> celegans_rows.paf
+# --eqx: tell matching bases from mismatches, which the rows draw zoomed in
+minimap2 -t 8 -cx asm20 --eqx --secondary=no ce11.pansn.fa CB4856.pansn.fa >> celegans_rows.paf
 ```
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
@@ -402,7 +403,7 @@ Each pair took about two minutes on 12 threads. In the track:
   "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"],
   "adapter": {
     "type": "PIFAdapter",
-    "uri": "https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz",
+    "uri": "https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.eqx.pif.gz",
     "csi": true,
     "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"]
   },
@@ -444,11 +445,11 @@ Turn off the callset and the graph, type `chrI:2,330,601-2,366,000`, and turn on
 
 - CB4856 and DL238 have the genes on either side, _ugt-31_ and _nekl-1_, and a
   gap between them.
-- The label at the right end of a row gives what is in the gap: 2.6 kb in CB4856
-  for N2's 19 kb.
+- In place of N2's 19 kb, CB4856 has 2.6 kb and DL238 has 1.9 kb.
 - CB4852 has both genes, as N2 does.
 - The ribbons over _ugt-31_ are in pieces because the sequence there differs
-  between strains with and without the genes.
+  between strains with and without the genes. Type `chrI:2,335,801-2,336,101` to
+  see single bases: each dark red line is one that differs from the row above.
 
 The rows follow ce11 to any other location. A row that is blue from end to end
 may not be an inversion, because a contig can be stored in either direction.

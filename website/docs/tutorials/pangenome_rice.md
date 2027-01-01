@@ -118,7 +118,7 @@ your own scan or panel, each grain-width step gives the file format it reads.
 | Each assembly's walk without its changes under 1,000 bp, for wide views                       | [rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz.paths.events.gz) |
 | Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                                                         |
 | The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                                                         |
-| The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                                                       |
+| The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.primary.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.primary.lanes.pif.gz)                                       |
 | Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz)                                   |
 | The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz)                                                                                     |
 | The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz)                                                                                               |
@@ -598,7 +598,7 @@ The lanes track reads `minimap2` alignments:
   "assemblyNames": ["GCF_034140825.1", "IR64", "Kasalath", "PI653432"],
   "adapter": {
     "type": "PIFAdapter",
-    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz",
+    "uri": "https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.primary.lanes.pif.gz",
     "csi": true,
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare" }
   },
@@ -898,8 +898,9 @@ for name in IR64 Kasalath; do
     $name.pansn.fa
 done
 # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
+# --secondary=no: leave out second-best matches, which would draw as extra ribbons
 for chrom in chr{1..12}; do
-  minimap2 -cx asm20 --eqx -t 8 IR64.$chrom.fa Kasalath.$chrom.fa
+  minimap2 -cx asm20 --eqx --secondary=no -t 8 IR64.$chrom.fa Kasalath.$chrom.fa
 done > IR64.Kasalath.paf
 ```
 

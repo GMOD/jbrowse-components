@@ -114,7 +114,7 @@ check_lanes() {
   at() { tabix "$1" 'tNipponbare#1#chr5:5300000-5540000' | cut -f1,3-6,8,9 | sort; }
   at rice.lanes.pif.gz >mine
   mkdir published
-  (cd published && at "${RICE}_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz") >published/at
+  (cd published && at "${RICE}_pangenome_lanes/rice-agis1-minigraph.primary.lanes.pif.gz") >published/at
   # the published blocks that lie inside the stretches are here base for base
   awk '$2 > 5200000 && $3 < 5545000 && $6 > 5005000' published/at >inside
   [ "$(wc -l <inside)" -ge 2 ]

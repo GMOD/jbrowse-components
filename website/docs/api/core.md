@@ -2495,7 +2495,8 @@ sends `CoreGetEncodedFeature` the request the instance's region came back
 under, and the worker answers the entry of `layer`'s list that the
 instance's `featureIndex` names: the record as the adapter wrote it, whole
 across a circular origin, or the bin or run the steps made. A second click
-aborts the first request.
+aborts the first request. `panel` is for a feature not of the display's own
+kind: `{}` opens the base feature panel.
 
 ```ts
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
@@ -2516,6 +2517,7 @@ function selectEncodedFeature(
     layer: number
     featureIndex: number
   },
+  panel?: { widget?: FeatureWidgetTypeRef },
 ): void
 ```
 

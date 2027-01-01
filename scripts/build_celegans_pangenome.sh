@@ -499,15 +499,16 @@ done <panel.tsv
 # these strains joins each row to the next. The PanSN prefix on each sequence
 # name maps a record to its assembly.
 ROWS=(ce11 CB4856 CB4852 DL238)
-if [ ! -s rows/celegans_rows.pif.gz ]; then
+if [ ! -s rows/celegans_rows.eqx.pif.gz ]; then
   mkdir -p rows
   for ((i = 0; i < ${#ROWS[@]}; i++)); do
     for ((j = i + 1; j < ${#ROWS[@]}; j++)); do
-      minimap2 -t "$THREADS" -cx asm20 --secondary=no \
+      # --eqx: =/X CIGAR operations, which the rows draw mismatches from
+      minimap2 -t "$THREADS" -cx asm20 --eqx --secondary=no \
         "graph/${ROWS[$i]}.pansn.fa" "graph/${ROWS[$j]}.pansn.fa" 2>/dev/null
     done
   done >rows/celegans_rows.paf
-  jb make-pif rows/celegans_rows.paf --out rows/celegans_rows.pif.gz --csi
+  jb make-pif rows/celegans_rows.paf --out rows/celegans_rows.eqx.pif.gz --csi
   rm rows/celegans_rows.paf
 fi
 

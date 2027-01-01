@@ -176,7 +176,7 @@
       "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"],
       "adapter": {
         "type": "PIFAdapter",
-        "uri": "https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.eqx.pif.gz",
         "csi": true,
         "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"]
       },

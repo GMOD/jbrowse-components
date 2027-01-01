@@ -540,7 +540,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/display-kit/sectionHost': ['knownSectionsOf', 'sectionSortOf'],
   '@jbrowse/display-kit/sectionsHeading': ['fieldHeading'],
   '@jbrowse/display-kit/sectionsMenu': ['sectionsMenuItems', 'sectionsMenuItemsFor'],
-  '@jbrowse/display-kit/SkippedFeaturesIndicator': ['default', 'everyFeatureSkipped', 'skippedFeatures'],
+  '@jbrowse/display-kit/SkippedFeaturesIndicator': ['allSkippedReason', 'default', 'everyFeatureSkipped', 'skippedFeatures'],
   '@jbrowse/display-kit/SolidColorDialog': ['default', 'queueSolidColorDialog'],
   '@jbrowse/display-kit/stableIdentityComputed': ['sameAsLast', 'stableIdentityComputed'],
   '@jbrowse/display-kit/StoredHoverMixin': ['default'],

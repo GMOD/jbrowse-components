@@ -106,6 +106,8 @@ check_rows() {
   run_fence 'jbrowse make-pif celegans_rows.paf'
   [ -s celegans_rows.pif.gz.csi ]
   [ "$(cut -f1,6 celegans_rows.paf | sort -u | wc -l)" = 6 ]
+  # every alignment tells a mismatch from a match
+  [ "$(grep -vc 'cg:Z:[0-9=XID]*$' celegans_rows.paf)" = 0 ]
   # CB4852 has the two genes and the other two strains have a gap there
   awk '$6 == "ce11#1#chrI" && $8 < 2345000 && $9 > 2355000 { print $1 }' celegans_rows.paf >over
   [ "$(sort -u over)" = 'CB4852#1#BAAGBL010000019.1' ]

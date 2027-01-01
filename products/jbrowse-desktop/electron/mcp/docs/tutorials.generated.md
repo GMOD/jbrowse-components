@@ -567,7 +567,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/qc.dropped.tsv
-- https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz
+- https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.eqx.pif.gz
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
@@ -664,7 +664,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.chrom.sizes
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz
-- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz
+- https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.primary.lanes.pif.gz
 - https://jbrowse.org/pangenome/rice-agis1/sv-callset/rice-agis1-mc.sv.v6.vcf.gz
 
 ## Tomato pangenome: count the gene copies behind big fruit

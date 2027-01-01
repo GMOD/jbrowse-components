@@ -5711,6 +5711,7 @@
     "@jbrowse/display-kit/SkippedFeaturesIndicator": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "allSkippedReason",
         "default",
         "everyFeatureSkipped",
         "skippedFeatures"

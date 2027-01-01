@@ -418,11 +418,12 @@ prev=
 for name in $LANES; do
   if [ -n "$prev" ]; then
     for upper in $(printf '%s\n' "$REF" "$prev" | sort -u); do
-      out="lanes/$upper.$name.paf"
+      out="lanes/$upper.$name.primary.paf"
       if [ ! -s "$out" ]; then
         for chrom in $(cut -f1 ref.chrom.sizes); do
           # --eqx: =/X CIGAR operations, which the lanes draw mismatches from
-          minimap2 -cx asm20 --eqx -t "$THREADS" "lanes/chroms/$upper.$chrom.fa" \
+          # --secondary=no: a second-best match would draw as an extra ribbon
+          minimap2 -cx asm20 --eqx --secondary=no -t "$THREADS" "lanes/chroms/$upper.$chrom.fa" \
             "lanes/chroms/$name.$chrom.fa" 2>>"logs/lanes.$upper.$name.log"
         done >"$out.tmp"
         mv "$out.tmp" "$out"
@@ -434,9 +435,9 @@ for name in $LANES; do
 done
 # lanes/pif.lanes records the LANES the index was built from, so a run with
 # another lane order rebuilds it
-if [ ! -s "$GRAPH.lanes.pif.gz" ] || [ "$(cat lanes/pif.lanes 2>/dev/null)" != "$LANES" ]; then
+if [ ! -s "$GRAPH.primary.lanes.pif.gz" ] || [ "$(cat lanes/pif.lanes 2>/dev/null)" != "$LANES" ]; then
   cat "${LANE_PAFS[@]}" >lanes/lanes.paf
-  jb make-pif lanes/lanes.paf --out "$GRAPH.lanes.pif.gz" --csi
+  jb make-pif lanes/lanes.paf --out "$GRAPH.primary.lanes.pif.gz" --csi
   rm lanes/lanes.paf
   printf '%s\n' "$LANES" >lanes/pif.lanes
 fi

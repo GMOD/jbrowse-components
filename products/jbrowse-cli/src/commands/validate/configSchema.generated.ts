@@ -12689,7 +12689,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "x-closed": true,
       "properties": {
         "name": {
-          "description": "label of the entry's band.",
+          "description": "what the key row above the lanes calls the strip, beside the range its values draw over.",
           "default": "",
           "if": {
             "type": "null"
@@ -12699,7 +12699,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "tracks": {
-          "description": "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling \`{assembly}\`, such as \`{assembly}-gc5Base\`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane no entry names draws an empty band.",
+          "description": "the trackIds the lanes draw the entry from, matched to a lane by the track's assembly. An entry spelling \`{assembly}\`, such as \`{assembly}-gc5Base\`, names in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane no entry names says in its band that it has no track. One track serves every lane whose genome its \`assemblyNames\` lists: a feature draws in each lane whose contig answers to its \`refName\`, so genomes sharing contig names, such as \`chr1\`, need a file each.",
           "if": {
             "type": "null"
           },
@@ -12711,7 +12711,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fromSequence": {
-          "description": "an adapter computing its features from the sequence alone, such as \`{ type: 'GCContentAdapter' }\` or \`MotifListAdapter\`, which each lane that \`tracks\` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so it is read by no lane and the band's title says so. A lane reads it only while its window is under 5 Mb, since that window is the sequence it downloads, and the band's title tells the reader to zoom in past that",
+          "description": "an adapter computing its features from the sequence alone, such as \`{ type: 'GCContentAdapter' }\` or \`MotifListAdapter\`, which each lane that \`tracks\` names nothing for reads through that lane's own genome. Any other adapter reads one file at every lane's coordinates, so no lane reads it and the display's notices say so",
           "if": {
             "type": "null"
           },
@@ -12757,6 +12757,26 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "items": {
               "$ref": "#/$defs/Mark"
             }
+          }
+        },
+        "fetchSizeLimit": {
+          "description": "bytes the entry may fetch for one lane, or one displayed region of the anchor's, before the strip says how much it asked for instead of drawing. A strip reads up to four screens, and \`fromSequence\` counts a byte per base, so its strips draw about 2 Mb of a lane. A limit written here wins over one written on the adapter.",
+          "default": 6000000,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "forceLoad": {
+          "description": "Declarative equivalent of the \\"Force load\\" button on the \\"too much data\\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
           }
         }
       },
@@ -12809,7 +12829,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "laneGeneTracks": {
-          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track whose \`geneHeuristic.enabled\` is off; where an empty \`rows.kept\` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names. A row whose type is no gene's, transcript's or CDS's, such as an enhancer's or a repeat's, draws nothing.",
+          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling \`{assembly}\`, such as \`{assembly}-ncbiRefSeq\`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank \`{assembly}\` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, a track added to the session only where the config has none, and never a BED track whose \`geneHeuristic.enabled\` is off. A named track may hold several genomes' genes, every one its \`assemblyNames\` lists, where no two share a contig name; where an empty \`rows.kept\` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names. A row whose type is no gene's, transcript's or CDS's, such as an enhancer's or a repeat's, draws nothing.",
           "if": {
             "type": "null"
           },
