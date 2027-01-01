@@ -161,6 +161,8 @@ haplotype, grouped by 1000 Genomes ancestry.
 - The eight haplotypes of the Other row are at the foot of the track, without a
   label.
 - Rarer losses are left out, such as NA19443.2's deletion of _CFHR5_.
+- Two of the 127, HG02273.2 and HG04204.1, are assembly errors. By their short
+  reads, both people have two copies of _CFHR3_ and _CFHR1_.
 - Counts from HPRC's graph, as on genomes.jbrowse.org, are out of 462, because
   the graph leaves out HG00272.
 

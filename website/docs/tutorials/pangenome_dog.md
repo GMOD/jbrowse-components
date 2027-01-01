@@ -199,8 +199,9 @@ groups haplotypes by how their sequence differs from canFam4, not by gene.
   [_AMY2B_](https://genomes.jbrowse.org/pangenomes/dog/?region=chr6%3A47%2C370%2C000-47%2C402%2C000)
   a graph can write extra copies as an insertion, or as part of the gene
   replaced by something longer, which looks like a loss.
-- **Four haplotypes are left out at _AMY2B_**, the Great Dane among them. The
-  page's **Method** fold gives the number.
+- **Three haplotypes are left out at _AMY2B_**, as the page's **Method** fold
+  says. The Great Dane's copy number is unknown, since its assembly has a gap
+  there.
 - **A single insertion**, such as either _FGF4_ copy, reads the same in both.
 
 The page's **Open in JBrowse** button opens the graph, and its **Files** fold

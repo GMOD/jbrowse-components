@@ -193,7 +193,8 @@ export const pangenomeTomatoSpecs: ScreenshotSpec[] = [
     readySelector: '.ui-lanes',
     readyTimeout: 180000,
     viewportWidth: 1100,
-    viewportHeight: 850,
+    // ends above the page's own graph
+    viewportHeight: 704,
     liveLabel: 'Open the tomato page',
     diffThreshold: 0.02,
     annotations: [

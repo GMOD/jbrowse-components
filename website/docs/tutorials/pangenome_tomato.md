@@ -48,7 +48,7 @@ the telomere-to-telomere super-pangenome of
 aligned them into a graph on Micro-Tom (SLM_r2.1).
 
 Where their sequences split and rejoin, the graph draws a bubble. An extra gene
-copy is a loop.
+copy is a loop, or a longer route in place of part of Micro-Tom's.
 
 :::caution Experimental
 
@@ -147,7 +147,7 @@ CSR-D underlies the fruit weight locus FW11.3. It is a 1,406 bp deletion with a
 - In the page's map, the row under the genes holds the assemblies within 50 bp
   of Micro-Tom's length at every site.
 - Each row under it is a form found in other assemblies.
-- Pink marks sequence shorter than Micro-Tom's, and purple marks longer.
+- Purple marks sequence shorter than Micro-Tom's, and yellow marks longer.
 
 <Figure caption="The tomato page at CSR (LOC101262990). The callout marks the 1.4 kb deletion in the CSR-D row, the form in Heinz1706, M82, TS-60, TS-9 and VF36. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
 
@@ -347,10 +347,14 @@ and 5C).
 We take _SlKLUH_ to be RefSeq's LOC101258933, described as cytochrome P450
 78A5-like (KLUH is CYP78A5). _ABCB21_ and LOC101258639 sit beside it.
 
-On the graph, at `chr3:61,640,001-61,680,000`, the extra copies are long walks
-through sequence Micro-Tom lacks. Copies are easier to count as lanes under one
-genome, so the track **fw3.2 in wild, cherry and cultivated tomato assemblies,
-each aligned to SL4.0 (minimap2)** aligns ten assemblies to Heinz 1706 (SL4.0):
+On the graph, at `chr3:61,640,001-61,680,000`, the extra copies are long routes
+off Micro-Tom's path. Those routes also skip part of it, so TS-60, TS-623, TS-9
+and VF36 look as if they lost LOC101259522 and LOC101259227, which their
+assemblies have.
+
+Count copies on the assemblies instead. The track **fw3.2 in wild, cherry and
+cultivated tomato assemblies, each aligned to SL4.0 (minimap2)** aligns ten
+assemblies to Heinz 1706 (SL4.0):
 
 - A box marks each copy of the repeated unit.
 - Each copy is aligned on its own, so a lane with two copies sends two ribbons
@@ -393,9 +397,10 @@ We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like MADS-box gene next to
 _TM3_ (LOC544075). Its copies sit 22.5 kb apart in the M82 assembly, which
 matches the paper.
 
-On the graph, at `chr1:81,276,001-81,316,000`, the extra copies are long walks
-through sequence Micro-Tom lacks. The session below stacks Micro-Tom over TS-60,
-M82 and Heinz1706, with each copy of _STM3_ as a gene model:
+On the graph, at `chr1:81,276,001-81,316,000`, the extra copies are long routes
+off Micro-Tom's path, and M82 looks as if it lost most of _STM3_, which its
+assembly has twice. The session below stacks Micro-Tom over TS-60, M82 and
+Heinz1706, with each copy of _STM3_ as a gene model:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {

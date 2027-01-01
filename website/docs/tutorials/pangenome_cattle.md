@@ -154,7 +154,7 @@ The callset gives yak the reference's allele here, though its lane has the
 segment: the graph was built one chromosome at a time, and this contig is not
 placed on yak's chromosome 23.
 
-<Figure caption="HSPA1A with the graph over four assemblies as lanes. The graph's loop is the 11 kb segment ARS-UCD1.2 lacks. Each lane has it between HSPA1A and HSPA1L, and its header counts an 11 kb insertion." src="/img/pangenome/bovine_bola.png" />
+<Figure caption="HSPA1A with the graph over four assemblies as lanes. The graph's loop is the 11 kb segment ARS-UCD1.2 lacks. Each lane has it, and its header counts an 11 kb insertion. Liftoff places the reference's one HSPA1A once, so a lane's second copy has no gene drawn on it." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants
 

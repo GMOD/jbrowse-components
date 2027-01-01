@@ -67,7 +67,8 @@ Where the accessions' gene models disagreed, the authors took a majority vote.
 
 For assemblies of your own, [Liftoff](https://github.com/agshumate/Liftoff)
 copies one annotation onto each and keeps its ids. A gene that annotation lacks
-is then missing from the table.
+is then missing from the table. A gene Liftoff could not place on an assembly
+reads as absent there, so search the assembly before you call it lost.
 
 Download our copies of the four annotations, about 2.6 MB each:
 

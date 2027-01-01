@@ -169,8 +169,9 @@ The
 [Arabidopsis graph page](https://genomes.jbrowse.org/pangenomes/arabidopsis/)
 draws the same accessions as a pangenome graph on TAIR10. Open
 [_RPS5_ there](https://genomes.jbrowse.org/pangenomes/arabidopsis/?region=Chr1%3A4%2C132%2C000-4%2C157%2C000).
-Its rows group the accessions by their changes: one row is labeled "RPS5
-deletion", and Nyl-7's is "RPS5 deletion, 12 bp replaced by 3.6 kb".
+Its rows group the accessions by their changes. Two rows are labeled "RPS5
+deletion", and one of them is Nyl-7 alone. Hovering over the yellow mark in
+Nyl-7's row gives its other change, "12 bp replaced by 3.64 kb".
 
 The page opens on _RPM1_, another resistance gene that some accessions lost
 whole (Grant et al. 1998). Two of the 26 lack it: KBS-Mac-74 and Elh-2.

@@ -131,8 +131,8 @@ The mouse graph page draws the panel as a pangenome graph on mm39:
 1. Open
    [_Nnt_ there](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C460%2C000-119%2C560%2C000).
    The rows group the strains by how they differ from mm39.
-2. Find the two rows whose name starts "intact Nnt". Both have a light purple
-   mark, "longer sequence here", at 119.51 Mb, which is the 16.4 kb above.
+2. Find the two rows whose name ends in "intact Nnt". Both have a yellow mark,
+   "adds, or longer here", at 119.51 Mb, which is the 16.4 kb above.
 
 **Open in JBrowse** opens the graph itself, and **Files** lists its files. To
 load your own graph, see [](/docs/tutorials/pangenome_prepare_graph).
