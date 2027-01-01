@@ -134,14 +134,16 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
      so extend it with `git log` before re-running or the chart stops where the
      last run did.
 
-     The notes' `load_time_by_version` chart is measured rather than read from
-     git, so retake it when the boot path changes before the release: on an idle
-     machine, in a clone with the release tags, run
-     `node products/jbrowse-web/browser-tests/load-time-by-version.ts`, whose
-     `--versions` names the releases it downloads and times, then
-     `Rscript products/jbrowse-web/browser-tests/load-time-by-version.R website/static/img/blog/v5.0.0/load_time_by_version.png`
-     and `pnpm figures:push --filter load_time`, and commit `figures.lock` with
-     the harness's CSV.
+     The notes' `cold_load_100kb_bam` chart is measured rather than read from
+     git, so retake it when the boot path or a parser changes before the
+     release. In `~/src/jb2bench`, run `ec2/release-light.sh` on the newest
+     release candidate (about 35 minutes on a paid GPU instance, which it
+     terminates; its header says how to stage the builds), point
+     `scripts/paperfigs/release-coldload.R` at the new results folder and run it
+     with `website/static/img/blog/v5.0.0/cold_load_100kb_bam.png` here as its
+     argument. Then update the chart's alt text in the notes,
+     `pnpm figures:push --exact --filter blog/v5.0.0/cold_load_100kb_bam`, and
+     commit `figures.lock`.
 
    **A figure in the changelog file needs an absolute URL.** `release.ts` drops
    that file in verbatim: only the notes get their image paths rewritten, by
