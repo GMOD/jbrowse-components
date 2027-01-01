@@ -18,6 +18,7 @@ import {
   frameTickXs,
   laneFetchRegion,
   laneStripRegion,
+  stripRegionOf,
   laneFetchWindow,
   groupFeatures,
   groupRunSpansOnRow,
@@ -1446,8 +1447,9 @@ test('a lane fetches the same region as its fitted extent wobbles', () => {
   expect(laneFetchRegion(frame(68900))).toEqual(laneFetchRegion(frame(69000)))
 })
 
-test('a strip reads two to three screens of its lane at every pan, at whole bases', () => {
-  for (const span of [1, 90, 1_000, 68_900, 1_100_000, 1_990_000]) {
+test('a strip reads as much of its lane at every pan, half a screen past each edge, and up to four screens', () => {
+  for (const span of [1, 90, 1_000, 68_900, 1_100_000, 2_090_000]) {
+    const widths = new Set<number>()
     for (let at = 4_000_000; at < 9_000_000; at += 130_001) {
       const { start, end } = laneStripRegion({
         refName: 'chr1',
@@ -1460,12 +1462,20 @@ test('a strip reads two to three screens of its lane at every pan, at whole base
         alsoOnMore: 0,
         alsoAt: [],
       })!
+      widths.add(end - start)
       expect(Number.isInteger(start) && Number.isInteger(end)).toBe(true)
       expect(start).toBeLessThanOrEqual(at - span / 2)
       expect(end).toBeGreaterThanOrEqual(at + 1.5 * span)
-      expect(end - start).toBeLessThanOrEqual(Math.max(3 * span, 2 * span + 2))
     }
+    expect(widths.size).toBe(1)
+    expect([...widths][0]).toBeLessThanOrEqual(Math.max(4 * span, 3))
   }
+})
+
+test('a strip region stops at the displayed region it is for', () => {
+  expect(
+    stripRegionOf({ min: 500, max: 900 }, 1000, { start: 400, end: 950 }),
+  ).toEqual({ start: 400, end: 950 })
 })
 
 test('a lane whose shared order votes both ways keeps the anchor-order flip', () => {

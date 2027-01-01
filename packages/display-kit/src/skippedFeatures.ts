@@ -64,18 +64,23 @@ export function skippedFeatures(
   return { skipped, total, fields }
 }
 
+/** What the features lacked where every one was skipped; undefined otherwise. */
+export function allSkippedReason({ skipped, total, fields }: SkippedFeatures) {
+  return total > 0 && skipped === total
+    ? `${fields.join(', ') || 'start or end'} missing or not a number`
+    : undefined
+}
+
 /**
  * The line for an agent's settle report where every loaded feature was
  * skipped, which a mistyped field is; none where any draws.
  */
-export function everyFeatureSkipped({
-  skipped,
-  total,
-  fields,
-}: SkippedFeatures) {
-  return total > 0 && skipped === total
-    ? [
-        `every one of ${total.toLocaleString()} ${pluralize(total, 'feature')} was skipped: ${fields.join(', ') || 'start or end'} missing or not a number`,
+export function everyFeatureSkipped(features: SkippedFeatures) {
+  const { total } = features
+  const reason = allSkippedReason(features)
+  return reason === undefined
+    ? []
+    : [
+        `every one of ${total.toLocaleString()} ${pluralize(total, 'feature')} was skipped: ${reason}`,
       ]
-    : []
 }

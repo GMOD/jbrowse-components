@@ -129,7 +129,7 @@ import {
   readsCopies,
   touchesWindow,
 } from './copyLane.ts'
-import { STRIP_FEATURE_WIDGET, featureWidgetOf } from './featureWidget.ts'
+import { featureWidgetOf } from './featureWidget.ts'
 import { dealGeneColors, geneColorRampOf, geneColors } from './geneColor.ts'
 import { laneGeneTracksOf } from './laneAnnotation.ts'
 import { laneColorActions, laneColorDialogActions } from './laneColorActions.ts'
@@ -250,6 +250,7 @@ import {
   laneWindowRegion,
   laneMatchedInterval,
   laneStripRegion,
+  stripRegionOf,
   rowFramesOf,
   mergeContiguousRegions,
   tickIntervalFor,
@@ -393,7 +394,7 @@ import type {
 import type { ContextMenuAnchor, MenuItem, MouseState } from '@jbrowse/core/ui'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
 import type { LegendSpec } from '@jbrowse/core/ui/legendSpec'
-import type { Feature } from '@jbrowse/core/util'
+import type { AbstractSessionModel, Feature } from '@jbrowse/core/util'
 import type {
   CoreGetEncodedLayersArgs,
   EncodedChannels,
@@ -526,6 +527,7 @@ const NO_INDELS: readonly PaintedIndel[] = []
 const NO_GUTTER_YS: number[] = []
 const NO_FAILED_GUTTERS: { y: number; error: unknown }[] = []
 const NO_FETCH_ERRORS: ReadonlyMap<string, unknown> = new Map()
+const NO_STRIP_NOTES: LaneStripNote[] = []
 
 // how far a zoom stretches the stack before it is laid out again
 const ZOOM_RESTAMP_FACTOR = 1.25
@@ -1237,24 +1239,37 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * the tracks an unnamed gene row may fall back to, best first at a tie:
-       * the config's and its hubs', then the ones a reader added, so adding a
-       * track never swaps the genes drawn. A track a strip draws is none
+       * which of a genome's tracks an unnamed gene row falls back to first: the
+       * config's or its hubs' before one a reader added, whatever its format, so
+       * adding a track swaps no genes, and of each, one no strip draws
        */
-      get fallbackGeneTracks(): AnyTrackConfig[] {
+      get geneTrackTierOf() {
         const strips = self.configuration.laneTracks.flatMap(layer =>
           layer.tracks.map(laneTrackIdMatcher),
         )
         const added = new Set(
           getSession(self).sessionTracks?.map(track => track.trackId),
         )
-        const tracks = [...self.sessionTracksById.values()].filter(
-          track => !strips.some(draws => draws(track.trackId)),
-        )
-        return [
-          ...tracks.filter(track => !added.has(track.trackId)),
-          ...tracks.filter(track => added.has(track.trackId)),
-        ]
+        return ({ trackId }: AnyTrackConfig) =>
+          (added.has(trackId) ? 2 : 0) +
+          (strips.some(draws => draws(trackId)) ? 1 : 0)
+      },
+      /**
+       * #getter
+       * every trackId the session holds, undefined while a hub it lists is
+       * loading or off, since an id it lacks may be one of that hub's
+       */
+      get knownTrackIds(): readonly string[] | undefined {
+        // an embedded view's session has no connections at all
+        const { connections = [], connectionInstances = [] } = getSession(
+          self,
+        ) as Partial<
+          Pick<AbstractSessionModel, 'connections' | 'connectionInstances'>
+        >
+        return connectionInstances.length < connections.length ||
+          connectionInstances.some(({ loading }) => loading)
+          ? undefined
+          : [...self.sessionTracksById.keys()]
       },
       /**
        * #method
@@ -1479,7 +1494,7 @@ export function stateModelFactory(
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           const { pluginManager } = getEnv(self)
-          const trackIds = [...self.sessionTracksById.keys()]
+          const trackIds = self.knownTrackIds
           const { laneGeneTracks, laneTracks } = laneTrackSlotsOf(conf)
           return [
             ...superConfigProblemsOf(conf),
@@ -1638,7 +1653,8 @@ export function stateModelFactory(
         return laneGeneTracksOf({
           lanes: self.laneOrder,
           keyOf: lane => self.laneKey(laneGenome(lane)),
-          tracks: self.fallbackGeneTracks,
+          tracks: self.sessionTracksById.values(),
+          tierOf: self.geneTrackTierOf,
           namedTracks: key => self.namedLaneTracks(entries, key),
           takesFallback: lane => this.laneTakesFallbackGenes(lane),
         })
@@ -2164,6 +2180,37 @@ export function stateModelFactory(
           ? mergeContiguousRegions(view.staticBlocks.contentBlocks)
           : []
       },
+      /**
+       * #getter
+       * what the anchor's strips read, each visible region's as a mate lane's
+       * is, cut to the region displayed
+       */
+      get anchorStripRegions(): FetchRegion[] {
+        const view = self.lgv
+        return view.initialized
+          ? mergeContiguousRegions(
+              view.settledDynamicBlocks.map(
+                ({
+                  assemblyName,
+                  refName,
+                  start,
+                  end,
+                  displayedRegionIndex,
+                }) => ({
+                  assemblyName,
+                  refName,
+                  ...stripRegionOf(
+                    { min: start, max: end },
+                    self.stackBpSpan,
+                    displayedRegionIndex === undefined
+                      ? undefined
+                      : view.displayedRegions[displayedRegionIndex],
+                  ),
+                }),
+              ),
+            )
+          : []
+      },
     }))
     .views(self => ({
       /**
@@ -2198,7 +2245,7 @@ export function stateModelFactory(
         if (regions.length) {
           out.set(self.anchorAssemblyName, {
             regions,
-            stripRegions: regions,
+            stripRegions: self.anchorStripRegions,
             spanBp: self.stackBpSpan,
             bpPerPx: self.laneBpPerPx.get(self.anchorAssemblyName)!,
           })
@@ -2697,18 +2744,6 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * why each strip with nothing to draw is blank, by entry and lane
-       */
-      get laneStripTroubles(): LaneStripTrouble[] {
-        return laneStripTroublesOf({
-          lanes: self.laneStack.lanes,
-          sources: self.laneTrackSources,
-          specs: self.laneTracksFetchSpecs,
-          held: self.laneTrackData.held,
-        })
-      },
-      /**
-       * #getter
        * the error each lane's gene, group or lane track fetch failed with, by lane
        */
       get laneFetchErrors(): ReadonlyMap<string, unknown> {
@@ -2768,11 +2803,34 @@ export function stateModelFactory(
         })
       },
     }))
+    .views(self => {
+      // a zoom step moves the fetch specs these are read by and none of the
+      // answers, and the corner notice would render each frame
+      const sameTroubles = sameAsLast<LaneStripTrouble[]>()
+      return {
+        /**
+         * #getter
+         * what keeps each strip from drawing all it was asked to, by entry and
+         * lane
+         */
+        get laneStripTroubles(): LaneStripTrouble[] {
+          return sameTroubles(
+            laneStripTroublesOf({
+              layers: self.configuration.laneTracks,
+              lanes: self.laneStack.lanes,
+              sources: self.laneTrackSources,
+              specs: self.laneTracksFetchSpecs,
+              held: self.laneTrackData.held,
+            }),
+          )
+        },
+      }
+    })
     .views(self => ({
       /**
        * #getter
-       * an anchor span off the displayed regions, a strip blank for what its
-       * read answered, and a `ribbons.filter` field no record carries, once
+       * an anchor span off the displayed regions, a strip drawing less than
+       * it was asked to, and a `ribbons.filter` field no record carries, once
        * every lane pair that could carry it has landed
        */
       get liveNotices(): string[] {
@@ -3542,26 +3600,22 @@ export function stateModelFactory(
         return bandPalette
       },
     }))
-    .views(self => {
-      // a zoom step moves the fetch windows the troubles read and no word of
-      // them, and a fresh array would render every note each frame
-      const sameNotes = sameAsLast<LaneStripNote[]>()
-      return {
-        /**
-         * #getter
-         * the words each blank strip prints in its own band, in stack px
-         */
-        get laneStripNotes(): LaneStripNote[] {
-          return sameNotes(
-            laneStripNotesOf(
-              self.laneStripTroubles,
+    .views(self => ({
+      /**
+       * #getter
+       * the words each blank strip prints in its own band, in stack px
+       */
+      get laneStripNotes(): LaneStripNote[] {
+        const { laneStripTroubles } = self
+        return laneStripTroubles.length > 0
+          ? laneStripNotesOf(
+              laneStripTroubles,
               self.laneStack.lanes,
               self.laneTrackHeights,
-            ),
-          )
-        },
-      }
-    })
+            )
+          : NO_STRIP_NOTES
+      },
+    }))
     .views(self => ({
       /** #getter */
       get colorScales(): ColorScale[] {
@@ -4324,7 +4378,7 @@ export function stateModelFactory(
               layer: laneTrackHover.layer,
               featureIndex: laneTrackHover.hit.featureIndex,
             },
-            STRIP_FEATURE_WIDGET,
+            {},
           )
         } else if (pin) {
           self.pinLane(pin.lane, pin)

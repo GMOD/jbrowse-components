@@ -14,8 +14,7 @@ import type { LodTier } from '@jbrowse/synteny-core'
 
 /**
  * What a lane's fetches ask for: `regions` its genes, `stripRegions` its lane
- * tracks, and `spanBp` the lane bp the screen shows, which the strips' byte
- * budget is for.
+ * tracks, and `spanBp` the lane bp the screen shows.
  */
 export interface LaneWindow {
   regions: FetchRegion[]

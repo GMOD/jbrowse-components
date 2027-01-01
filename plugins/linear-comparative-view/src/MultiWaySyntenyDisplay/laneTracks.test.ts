@@ -20,7 +20,11 @@ import {
   laneTrackBpPerPx,
   laneTrackCellsOf,
   laneTrackPlacementsOf,
+  WIDEST_RANGE_TEXT,
+  laneStripNotices,
+  laneStripTroublesOf,
   laneTrackFetchSpecsOf,
+  laneTrackRangeText,
   laneTrackScalesOf,
   laneTrackSourcesOf,
   laneTracksPx,
@@ -565,13 +569,14 @@ test('what a strip cannot draw is in the notices and in plotProblems of a draft'
     laneTracks: [
       { tracks: ['{assembly}-scores'], marks: bar },
       { tracks: ['{assembly}_scores', 'volvox-score'], marks: bar },
-      { marks: bar },
+      { name: 'GC', marks: bar },
       { fromSequence: { type: 'NoSuchAdapter' }, marks: bar },
       { fromSequence: { type: 'Gff3TabixAdapter' }, marks: bar },
       {
         tracks: ['volvox-scores'],
         marks: [{ mark: 'text' }, { mark: 'bar' }],
       },
+      { height: 4, marks: bar },
     ],
   }
   const problems = display.plotProblems({ laneTracks: draft.laneTracks })
@@ -644,55 +649,139 @@ const GATE: LaneTrackGate = {
   writtenFetchSizeLimit: undefined,
 }
 
-test('a strip budget is for two screens: more for a region snapped out past them, and the adapter’s own where the entry writes none', () => {
+test('a strip’s byte limit is its entry’s, the one written on the adapter, or none under forceLoad', () => {
+  const region = { assemblyName: 'a', refName: 'chr1', start: 0, end: 200_000 }
   const limitOf = (
-    region: [number, number],
-    spanBp: number,
-    gate = GATE,
+    gate: Partial<LaneTrackGate> = {},
     adapterConfig: Record<string, unknown> = { type: 'BamAdapter' },
+    spanBp = 100_000,
   ) =>
     laneTrackFetchSpecsOf({
       layers: [{ marks: [] }],
-      gates: [gate],
+      gates: [{ ...GATE, ...gate }],
       sources: [new Map([['a', { source: 'reads', adapterConfig }]])],
       windows: new Map([
-        [
-          'a',
-          {
-            regions: [],
-            stripRegions: [
-              {
-                assemblyName: 'a',
-                refName: 'chr1',
-                start: region[0],
-                end: region[1],
-              },
-            ],
-            spanBp,
-            bpPerPx: 1,
-          },
-        ],
+        ['a', { regions: [], stripRegions: [region], spanBp, bpPerPx: 1 }],
       ]),
     })[0]!.byteLimit
-  expect(limitOf([0, 200_000], 100_000)).toBe(5_000_000)
-  expect(limitOf([0, 300_000], 100_000)).toBe(7_500_000)
-  // a contig shorter than the screen keeps the whole budget
-  expect(limitOf([0, 20_000], 100_000)).toBe(5_000_000)
-  expect(limitOf([0, 20_000], 10_000)).toBe(10_000_000)
-  expect(
-    limitOf([0, 200_000], 100_000, GATE, { fetchSizeLimit: 9_000_000 }),
-  ).toBe(9_000_000)
-  expect(
-    limitOf(
-      [0, 200_000],
-      100_000,
-      { ...GATE, writtenFetchSizeLimit: 2_000_000 },
-      { fetchSizeLimit: 9_000_000 },
-    ),
-  ).toBe(2_000_000)
-  expect(
-    limitOf([0, 200_000], 100_000, { ...GATE, configForceLoad: true }),
-  ).toBeUndefined()
+  const written = { fetchSizeLimit: 9_000_000 }
+  expect(limitOf()).toBe(5_000_000)
+  expect(limitOf({}, written)).toBe(9_000_000)
+  expect(limitOf({ writtenFetchSizeLimit: 2_000_000 }, written)).toBe(2_000_000)
+  expect(limitOf({ configForceLoad: true })).toBeUndefined()
+  // an index's bins stop shrinking, so the gate gives twice as much
+  expect(limitOf({}, undefined, 10_000)).toBe(10_000_000)
+})
+
+describe('laneStripTroublesOf', () => {
+  const source = { source: 't', adapterConfig: {} }
+  const named = { name: 'GC', tracks: ['t'], fromSequence: undefined }
+  const trouble = (
+    answers: (Partial<HeldLaneTrack> | undefined)[],
+    layer: { name: string; tracks: string[]; fromSequence: unknown } = named,
+  ) =>
+    laneStripTroublesOf({
+      layers: [layer],
+      lanes: [{ assemblyName: 'a' }],
+      sources: [layer.tracks.length > 0 ? new Map([['a', source]]) : new Map()],
+      specs: answers.map((_, i) => ({
+        lane: `a${i}`,
+        key: 'new',
+        assemblyName: 'a',
+        layer: 0,
+        adapterConfig: {},
+        region: { assemblyName: 'a', refName: 'chr1', start: 0, end: 1 },
+        bpPerPx: 1,
+        requests: [],
+        byteLimit: undefined,
+      })),
+      held: new Map(
+        answers.flatMap((answer, i) =>
+          answer
+            ? [
+                [
+                  `a${i}`,
+                  {
+                    key: 'old',
+                    assemblyName: 'a',
+                    layer: 0,
+                    region: {
+                      assemblyName: 'a',
+                      refName: 'chr1',
+                      start: 0,
+                      end: 1,
+                    },
+                    channels: [],
+                    ...answer,
+                  },
+                ] as const,
+              ]
+            : [],
+        ),
+      ),
+    })
+  const drawn = held(0, [40]).channels
+  const skipped = drawn.map(channels => ({ ...channels, count: 0, skipped: 4 }))
+  const refused = { refusedBytes: 7_000_000 }
+
+  test('a refusal stands until the next answer, and is written only where nothing draws', () => {
+    expect(trouble([refused])[0]!.text).toMatch(/too much data/)
+    const [partly] = trouble([refused, { channels: drawn }])
+    expect(partly!.text).toBeUndefined()
+    expect(partly!.notices.join()).toMatch(/fetchSizeLimit/)
+    expect(trouble([refused, undefined])[0]!.text).toBeUndefined()
+  })
+
+  test('a failed region beside one that draws is a notice and no note', () => {
+    const [failed] = trouble([{ error: 'no file' }, { channels: drawn }])
+    expect(failed).toMatchObject({ notices: ['failed to load: no file'] })
+    expect(failed!.text).toBeUndefined()
+  })
+
+  test('a mark that placed nothing is named, and the strip another mark draws stays clear', () => {
+    const [both] = trouble([{ channels: [...drawn, ...skipped] }])
+    expect(both!.notices).toEqual([
+      'marks.1 skipped every feature: start or end missing or not a number',
+    ])
+    expect(both!.text).toBeUndefined()
+    expect(trouble([{ channels: skipped }])[0]!.text).toMatch(
+      /^Every feature skipped/,
+    )
+    expect(trouble([{ channels: drawn }])).toEqual([])
+  })
+
+  test('an entry with no name and no source is blank space, and a named one is a slip', () => {
+    const empty = { name: '', tracks: [], fromSequence: undefined }
+    expect(trouble([], empty)).toEqual([])
+    expect(trouble([], { ...empty, name: 'GC' })[0]!.text).toMatch(/No track/)
+  })
+
+  test('a notice names a few lanes and counts the rest', () => {
+    const lanes = ['a', 'b', 'c', 'd', 'e']
+    expect(
+      laneStripNotices(
+        lanes.map(lane => ({ layer: 1, lane, notices: ['failed to load: x'] })),
+        lane => lane.toUpperCase(),
+      ),
+    ).toEqual(['laneTracks.1 failed to load: x (A, B, C and 2 more)'])
+  })
+})
+
+test('a range prints no wider than the room the key row keeps for it', () => {
+  for (const domain of [
+    [0, 0.8],
+    [-12_345_678, 12_345_678],
+    [0.000_001_23, 0.000_004_56],
+    [-1.234e-12, 99_999.6],
+    [-0.001_234, 1.5e14],
+  ] as const) {
+    expect(laneTrackRangeText(domain).length).toBeLessThanOrEqual(
+      WIDEST_RANGE_TEXT.length,
+    )
+  }
+  expect(laneTrackRangeText([0, 0.8123])).toBe('0–0.812')
+  expect(laneTrackRangeText([0, 12_345_678])).toBe('0–1.23e7')
+  expect(laneTrackRangeText(undefined)).toBe('')
 })
 
 test("a new file on a lane track's track refetches", () => {
@@ -922,7 +1011,7 @@ describe('a template layer', () => {
     const [anchor] = display.laneTracksFetchSpecs
     expect(anchor).toMatchObject({
       assemblyName: 'volvox',
-      byteLimit: 5_000_000,
+      byteLimit: 6_000_000,
     })
   })
 

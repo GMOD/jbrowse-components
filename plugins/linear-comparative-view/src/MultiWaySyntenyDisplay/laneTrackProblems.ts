@@ -54,7 +54,7 @@ function linesOf(at: string, problems: readonly LaneTrackProblem[]) {
 /** Each `laneGeneTracks` entry that names no track, as a notice line. */
 export function laneGeneTrackProblems(
   entries: readonly string[],
-  trackIds: readonly string[],
+  trackIds: readonly string[] | undefined,
 ) {
   return linesOf(
     '',
@@ -69,10 +69,10 @@ export function laneGeneTrackProblems(
  */
 export function laneTrackProblems(
   layers: readonly LaneTrackConfig[],
-  trackIds: readonly string[],
+  trackIds: readonly string[] | undefined,
   pluginManager: PluginManager,
 ) {
-  return layers.flatMap(({ tracks, fromSequence, marks }, i) => {
+  return layers.flatMap(({ name, tracks, fromSequence, marks }, i) => {
     const at = `laneTracks.${i}.`
     const { problem } = laneTrackTemplateOf(fromSequence, pluginManager)
     return [
@@ -81,6 +81,7 @@ export function laneTrackProblems(
       ...linesOf(
         at,
         laneTrackRuleProblems({
+          name,
           tracks,
           fromSequence,
           markTypes: marks.map(({ mark }) => mark.type),

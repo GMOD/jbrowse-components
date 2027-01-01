@@ -1678,24 +1678,21 @@ function checkLaneTracks(
           report.warn(`${base}.${slotPath(slot)}`, message)
         }
       }
-      if (trackIds) {
-        add(
-          where,
-          unmatchedTrackProblems(
-            'laneGeneTracks',
-            stringsOf(node.laneGeneTracks),
-            trackIds,
-          ),
-        )
-      }
+      add(
+        where,
+        unmatchedTrackProblems(
+          'laneGeneTracks',
+          stringsOf(node.laneGeneTracks),
+          trackIds,
+        ),
+      )
       for (const [l, entry] of listOf(node.laneTracks).entries()) {
         if (isRecord(entry)) {
           const named = stringsOf(entry.tracks)
           add(`${where}.laneTracks[${l}]`, [
-            ...(trackIds
-              ? unmatchedTrackProblems('tracks', named, trackIds)
-              : []),
+            ...unmatchedTrackProblems('tracks', named, trackIds),
             ...laneTrackRuleProblems({
+              name: typeof entry.name === 'string' ? entry.name : '',
               tracks: named,
               fromSequence: entry.fromSequence,
               markTypes: listOf(entry.marks).map(mark =>

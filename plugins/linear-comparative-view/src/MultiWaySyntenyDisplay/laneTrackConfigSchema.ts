@@ -141,9 +141,9 @@ export const laneTrackConfigSchema = ConfigurationSchema(
      */
     fetchSizeLimit: {
       type: 'number',
-      defaultValue: 5_000_000,
+      defaultValue: 6_000_000,
       description:
-        "bytes the entry may fetch for two screens of one lane before the strip says how much it asked for instead of drawing; `fromSequence` counts a byte per base, so its strips draw up to 2.5 Mb of a lane. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one",
+        "bytes the entry may fetch for one lane, or one displayed region of the anchor's, before the strip says how much it asked for instead of drawing. A strip reads up to four screens, and `fromSequence` counts a byte per base, so its strips draw about 2 Mb of a lane. A limit written here wins over one written on the adapter",
       advanced: true,
     },
   },

@@ -66,6 +66,7 @@ const HELD_ASSEMBLIES = new Set(['volvox', 'volvox_random', 'volvox_ins'])
 export interface GeneTrackSpec {
   trackId: string
   assemblyNames: string[]
+  adapter?: Record<string, unknown>
   displays?: Record<string, unknown>[]
   displayDefaults?: Record<string, unknown>
   /** held as the plain config.json entry a session's `tracks` holds */

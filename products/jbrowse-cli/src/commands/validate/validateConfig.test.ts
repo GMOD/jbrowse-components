@@ -311,6 +311,7 @@ describe('validateConfig', () => {
             { tracks: ['{assembly}-rmsk', 'repeats'] },
             { name: 'GC' },
             { tracks: ['sample_bam'], marks: [{ mark: 'text' }] },
+            { height: 4 },
           ],
         },
       ],

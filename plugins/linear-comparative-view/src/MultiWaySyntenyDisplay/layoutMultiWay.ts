@@ -1853,21 +1853,35 @@ export function laneWindowRegion(frame: RowFrame) {
 }
 
 /**
- * What a lane's strips read: the screen and half of it either side, snapped out
- * to a grid of a quarter to half a screen, so two to three screens; cut to a
- * spanned frame's span and undefined where the screen is far from it. A lane's
- * genes read `laneWindowRegion`, up to eight screens of it, where a strip can
- * be a BAM or the lane's own sequence.
+ * What a strip reads around `window`, the bp of it a screen of `spanBp` shows:
+ * half a screen either side, out to a grid of half a screen to a whole one, and
+ * as many cells at every pan. So what it reads, and whether the byte gate
+ * refuses it, follows the zoom and never where the grid falls. Two and a half to
+ * four screens, cut to `bounds`.
+ */
+export function stripRegionOf(
+  window: { min: number; max: number },
+  spanBp: number,
+  bounds: { start: number; end: number } = { start: 0, end: Infinity },
+) {
+  const grid = Math.max(1, laneFetchGrid(spanBp) / 4)
+  const start = Math.floor((window.min - spanBp / 2) / grid) * grid
+  const cells = Math.ceil((2 * spanBp) / grid) + 1
+  return {
+    start: Math.max(bounds.start, start),
+    end: Math.min(bounds.end, start + cells * grid),
+  }
+}
+
+/**
+ * What a lane's strips read, cut to a spanned frame's span and undefined where
+ * the screen is far from it
  */
 export function laneStripRegion(frame: RowFrame) {
-  return cutToSpan(
-    frame,
-    snappedFetchRegion(
-      frame,
-      laneScreenWindow(frame),
-      Math.max(1, laneFetchGrid(frame.max - frame.min) / 8),
-    ),
-  )
+  return cutToSpan(frame, {
+    refName: frame.refName,
+    ...stripRegionOf(laneScreenWindow(frame), frame.max - frame.min),
+  })
 }
 
 function laneFetchGrid(spanBp: number) {

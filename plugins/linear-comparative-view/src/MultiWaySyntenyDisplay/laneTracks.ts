@@ -3,7 +3,10 @@ import { abgrToCssRgba, cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { withHitIndex } from '@jbrowse/core/util/markEncoding'
 import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
-import { skippedFeatures } from '@jbrowse/display-kit/SkippedFeaturesIndicator'
+import {
+  allSkippedReason,
+  skippedFeatures,
+} from '@jbrowse/display-kit/SkippedFeaturesIndicator'
 import {
   AUTO_FORCE_LOAD_BP,
   bytesTooLargeReason,
@@ -24,9 +27,11 @@ import { getNiceDomain, resolveSymlogConstant } from '@jbrowse/wiggle-core'
 
 import { regionKey } from './laneFetch.ts'
 import { GENE_LABEL_FONT_PX } from './laneLabels.ts'
+import { isSpacer } from './laneTrackRules.ts'
 
 import type { HeldLane, LaneFetchSpec, LaneWindow } from './laneFetch.ts'
 import type { Lane } from './laneStack.ts'
+import type { LaneTrackRuleEntry } from './laneTrackRules.ts'
 import type { FetchRegion, LaneSegment } from './layoutMultiWay.ts'
 import type { LaneTrackLayer, MultiWayCell } from './multiwayRenderTypes.ts'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
@@ -164,10 +169,10 @@ export function laneTrackMarks(
 }
 
 /**
- * The bytes a strip may fetch for two screens of a lane, resolved as a gated
- * display resolves its own; `undefined` where nothing may refuse it.
+ * The bytes a strip may fetch for one region, resolved as a gated display
+ * resolves its own; `undefined` where nothing may refuse it.
  */
-function stripBudgetOf(
+function stripByteLimit(
   {
     configForceLoad,
     configuredFetchSizeLimit,
@@ -188,21 +193,6 @@ function stripBudgetOf(
       })
 }
 
-/**
- * The budget for one region: a region snapped out past two screens has that
- * much more to spend, or the same data would draw or not as a pan crossed a
- * grid line.
- */
-function regionByteLimit(
-  budget: number | undefined,
-  { start, end }: FetchRegion,
-  spanBp: number,
-) {
-  return budget === undefined
-    ? undefined
-    : budget * Math.max(1, (end - start) / (2 * spanBp))
-}
-
 export interface LaneTrackFetchInputs {
   layers: readonly { marks: readonly MarkConfig[] }[]
   gates: readonly LaneTrackGate[]
@@ -213,7 +203,7 @@ export interface LaneTrackFetchInputs {
 /**
  * A lane track's marks share no steps and inherit no color: the entry declares
  * neither, and the display's `encoding.color` paints the genes (ADR-248). The
- * budget is in the key, so raising `fetchSizeLimit` reads a refused strip.
+ * limit is in the key, so raising `fetchSizeLimit` reads a refused strip.
  */
 export function laneTrackFetchSpecsOf({
   layers,
@@ -230,7 +220,11 @@ export function laneTrackFetchSpecsOf({
         continue
       }
       const { spanBp, stripRegions } = window
-      const budget = stripBudgetOf(gates[layer]!, from.adapterConfig, spanBp)
+      const byteLimit = stripByteLimit(
+        gates[layer]!,
+        from.adapterConfig,
+        spanBp,
+      )
       const bpPerPx = laneTrackBpPerPx(window.bpPerPx)
       const requests = layerRequestsOf(
         marks,
@@ -246,14 +240,14 @@ export function laneTrackFetchSpecsOf({
       stripRegions.forEach((region, i) => {
         specs.push({
           lane: laneTrackSpecLane(assemblyName, layer, i),
-          key: `${from.source}|${adapterKey}@${regionKey(region)}@${bpPerPx}@${signature}@${budget}`,
+          key: `${from.source}|${adapterKey}@${regionKey(region)}@${bpPerPx}@${signature}@${byteLimit}`,
           assemblyName,
           layer,
           adapterConfig: from.adapterConfig,
           region,
           bpPerPx,
           requests,
-          byteLimit: regionByteLimit(budget, region, spanBp),
+          byteLimit,
         })
       })
     }
@@ -364,90 +358,119 @@ export function constantStripColor(colors: readonly ColorSource[] = []) {
   return constant && abgrToCssRgba(constant.color)
 }
 
-/** A strip with nothing to draw in a lane, and why. */
+/** What keeps a strip from drawing all it was asked to in a lane. */
 export interface LaneStripTrouble {
   layer: number
   lane: string
-  /** what the blank band prints */
-  text: string
+  /** what the band prints, where nothing at all draws in it */
+  text?: string
   /**
-   * what the display's notices add; absent for a genome the entry has no track
+   * what the display's notices add; none for a genome the entry has no track
    * for, which a track of a few genomes means
    */
-  notice?: string
+  notices: string[]
 }
 
 export interface LaneStripTroublesInputs {
+  layers: readonly Pick<
+    LaneTrackRuleEntry,
+    'name' | 'tracks' | 'fromSequence'
+  >[]
   lanes: readonly Pick<Lane, 'assemblyName'>[]
   sources: readonly Map<string, LaneTrackSource>[]
   specs: readonly LaneTrackFetchSpec[]
   held: ReadonlyMap<string, HeldLaneTrack>
 }
 
-function answerTrouble(
-  answers: readonly HeldLaneTrack[],
-): Pick<LaneStripTrouble, 'text' | 'notice'> | undefined {
-  const refused = answers.flatMap(({ refusedBytes }) => refusedBytes ?? [])
-  if (refused.length === answers.length) {
-    return {
-      text: bytesTooLargeReason(Math.max(...refused)),
-      notice:
-        'the strip asks for more data than its fetchSizeLimit: zoom in, or set forceLoad on the entry',
-    }
-  }
-  const failed = answers.find(({ error }) => error !== undefined)
-  if (failed) {
-    return { text: 'Failed to load', notice: `${failed.error}` }
-  }
-  const { skipped, total, fields } = skippedFeatures(
-    answers.map(({ channels, request }) =>
-      channels.map(({ count, skipped, skippedPosition }, i) => ({
-        count,
-        skipped,
-        skippedPosition,
-        field: request?.layers[i]?.encoding.y,
-      })),
+/** Each mark whose every feature was skipped, and what the features lack. */
+function skippedMarks(answers: readonly HeldLaneTrack[]) {
+  const marks = Math.max(0, ...answers.map(({ channels }) => channels.length))
+  return Array.from({ length: marks }, (_, mark) =>
+    allSkippedReason(
+      skippedFeatures(
+        answers.map(({ channels, request }) =>
+          channels.slice(mark, mark + 1).map(channel => ({
+            ...channel,
+            field: request?.layers[mark]?.encoding.y,
+          })),
+        ),
+      ),
     ),
+  ).flatMap((reason, mark) => (reason === undefined ? [] : [{ mark, reason }]))
+}
+
+function answerTroubles(
+  answers: readonly HeldLaneTrack[],
+  complete: boolean,
+): Omit<LaneStripTrouble, 'layer' | 'lane'> | undefined {
+  const refused = answers.flatMap(({ refusedBytes }) => refusedBytes ?? [])
+  const failed = answers.find(({ error }) => error !== undefined)
+  const skipped = skippedMarks(answers)
+  const draws = answers.some(({ channels }) =>
+    channels.some(({ count }) => count > 0),
   )
-  const text = `Every feature skipped: ${fields.join(', ') || 'start or end'} missing or not a number`
-  return total > 0 && skipped === total ? { text, notice: text } : undefined
+  const notices = [
+    ...(refused.length > 0
+      ? [
+          'asks for more data than its fetchSizeLimit: zoom in, or set forceLoad on the entry',
+        ]
+      : []),
+    ...(failed ? [`failed to load: ${failed.error}`] : []),
+    ...skipped.map(
+      ({ mark, reason }) => `marks.${mark} skipped every feature: ${reason}`,
+    ),
+  ]
+  const text =
+    refused.length > 0
+      ? bytesTooLargeReason(Math.max(...refused))
+      : failed
+        ? 'Failed to load'
+        : skipped[0] && `Every feature skipped: ${skipped[0].reason}`
+  return notices.length > 0
+    ? { notices, ...(complete && !draws ? { text } : {}) }
+    : undefined
 }
 
 /**
- * Every strip a lane leaves blank for a reason its reader can act on: no track
- * for the genome, or an answer that was a refusal, a failure or all skipped
- * features. A strip still loading, or read and empty, has none.
+ * Every strip that draws less than it was asked to for a reason its reader can
+ * act on: no track for the genome, or a read that was refused, failed or held no
+ * feature a mark could place. A strip still loading, or read and empty, has
+ * none. An answer counts until the next one lands, as what it holds stays drawn.
  */
 export function laneStripTroublesOf({
+  layers,
   lanes,
   sources,
   specs,
   held,
 }: LaneStripTroublesInputs) {
   const answersOf = new Map<string, (HeldLaneTrack | undefined)[]>()
-  for (const { lane, key, layer, assemblyName } of specs) {
+  for (const { lane, layer, assemblyName } of specs) {
     const strip = `${layer}\u0000${assemblyName}`
-    const answer = held.get(lane)
-    answersOf.set(strip, [
-      ...(answersOf.get(strip) ?? []),
-      answer?.key === key ? answer : undefined,
-    ])
+    answersOf.set(strip, [...(answersOf.get(strip) ?? []), held.get(lane)])
   }
   return sources.flatMap((source, layer) =>
-    lanes.flatMap(({ assemblyName: lane }): LaneStripTrouble[] => {
-      if (!source.has(lane)) {
-        return [{ layer, lane, text: 'No track for this genome' }]
-      }
-      const asked = answersOf.get(`${layer}\u0000${lane}`) ?? []
-      const answers = asked.filter(answer => answer !== undefined)
-      const trouble =
-        asked.length > 0 && answers.length === asked.length
-          ? answerTrouble(answers)
-          : undefined
-      return trouble ? [{ layer, lane, ...trouble }] : []
-    }),
+    isSpacer(layers[layer]!)
+      ? []
+      : lanes.flatMap(({ assemblyName: lane }): LaneStripTrouble[] => {
+          if (!source.has(lane)) {
+            return [
+              { layer, lane, text: 'No track for this genome', notices: [] },
+            ]
+          }
+          const asked = answersOf.get(`${layer}\u0000${lane}`) ?? []
+          const answers = asked.filter(answer => answer !== undefined)
+          const trouble = answerTroubles(
+            answers,
+            answers.length === asked.length,
+          )
+          return trouble ? [{ layer, lane, ...trouble }] : []
+        }),
   )
 }
+
+// past this a notice counts the lanes it is about
+const NAMED_LANES = 3
 
 /** The troubles the display's notices say, lanes in the same one together. */
 export function laneStripNotices(
@@ -455,13 +478,16 @@ export function laneStripNotices(
   labelOf: (lane: string) => string,
 ) {
   const lanesOf = new Map<string, string[]>()
-  for (const { layer, lane, notice } of troubles) {
-    if (notice !== undefined) {
-      const line = `laneTracks.${layer}: ${notice}`
+  for (const { layer, lane, notices } of troubles) {
+    for (const notice of notices) {
+      const line = `laneTracks.${layer} ${notice}`
       lanesOf.set(line, [...(lanesOf.get(line) ?? []), labelOf(lane)])
     }
   }
-  return [...lanesOf].map(([line, lanes]) => `${line} (${lanes.join(', ')})`)
+  return [...lanesOf].map(([line, lanes]) => {
+    const rest = lanes.length - NAMED_LANES
+    return `${line} (${lanes.slice(0, NAMED_LANES).join(', ')}${rest > 0 ? ` and ${rest} more` : ''})`
+  })
 }
 
 export interface LaneStripNote {
@@ -490,7 +516,9 @@ export function laneStripNotesOf(
     const top = topsOf.get(lane)?.[layer]
     const height = heights[layer] ?? 0
     const fontSize = Math.min(GENE_LABEL_FONT_PX, height)
-    return top === undefined || fontSize < MIN_NOTE_FONT_PX
+    return text === undefined ||
+      top === undefined ||
+      fontSize < MIN_NOTE_FONT_PX
       ? []
       : [
           {
@@ -503,13 +531,25 @@ export function laneStripNotesOf(
   })
 }
 
-/** The widest a strip's range prints, which the key row keeps room for. */
-export const WIDEST_RANGE_TEXT = '-0.0000–0.0000'
+// three figures, and a power of ten where the digits alone run past eight
+// characters
+function rangeEnd(n: number) {
+  const size = Math.abs(n)
+  return size !== 0 && (size >= 1e5 || size < 1e-3)
+    ? n
+        .toExponential(size >= 1e10 || size < 1e-9 ? 1 : 2)
+        .replace('+', '')
+        .replace(/\.?0*e/, 'e')
+    : `${Number(n.toPrecision(3))}`
+}
+
+/** As wide as a strip's range prints, which the key row keeps room for. */
+export const WIDEST_RANGE_TEXT = '-0.00123–-0.00123'
 
 export function laneTrackRangeText(
   domain: readonly [number, number] | undefined,
 ) {
-  return domain ? domain.map(end => Number(end.toPrecision(3))).join('–') : ''
+  return domain ? domain.map(rangeEnd).join('–') : ''
 }
 
 const laneCells = new WeakMap<

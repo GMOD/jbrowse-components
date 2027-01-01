@@ -94,12 +94,12 @@ path.
   its `MarkTooltip`, `selectEncodedFeature` with the request each held lane
   track keeps, a Flatbush built on the first hover that reaches a layer, and
   `buildMarkLegend` keys.
-- **One fetch rule** (2027-01-01). A strip reads two to three screens of its
-  lane under the byte gate a gated display uses, `fetchSizeLimit` and
+- **One fetch rule** (2027-01-01). A strip reads two and a half to four screens
+  of its lane under the byte gate a gated display uses, `fetchSizeLimit` and
   `forceLoad` being the entry's. It replaced a 5 Mb cap on `fromSequence`
   alone, which stopped the anchor at 1.1 Mb and mates at 2, and left a BAM
-  ungated. The budget is for two screens, and a region snapped out past them
-  has that much more, or a pan across a grid line would blink the strip.
+  ungated. The region holds as many grid cells at every pan: one that grew and
+  shrank across a grid line had the gate refuse and draw a strip along one pan.
 - **Nothing stands over the data** (2027-01-01). The key row names the strips
   and their ranges. A blank strip prints why in its own band, where titles on
   the anchor lane hid a GC peak and its first motif sites.

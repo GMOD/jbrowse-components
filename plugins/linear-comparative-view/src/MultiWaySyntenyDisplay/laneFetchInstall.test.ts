@@ -521,7 +521,7 @@ test('a strip the byte gate refuses drops the bars it held, says why, and answer
   await when(() => display.laneStripNotes.length > 0, { timeout: 5000 })
   expect(display.laneStripNotes[0]!.text).toMatch(/too much data/)
   expect(display.notices.join()).toMatch(
-    /laneTracks\.0: .*zoom in, or set forceLoad/,
+    /laneTracks\.0 .*zoom in, or set forceLoad/,
   )
   expect(
     laneFetchAwaits(

@@ -150,8 +150,8 @@ name in it, and name them with `{assembly}`:
 ```
 
 - **Names and ranges:** the key row lists the strips from top to bottom, each
-  with the range its values draw over. Hover a strip for its name, genome and
-  value.
+  with the range its values draw over, and hiding the key hides the names. Hover
+  a strip for its name, genome and value.
 - **A blank strip** says why: no track for that genome, too much data to fetch,
   or no feature with the field you plotted. Zoom in where it is too much data.
 - **On a lane drawn turned around**, a stranded value such as GC skew keeps the

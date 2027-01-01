@@ -2327,10 +2327,12 @@ test('a lane draws the gene track the display names for its genome', () => {
 })
 
 test('a gene track a reader adds, or a strip draws, leaves the genes drawn as they were', () => {
+  // as most hubs' genes are, which a GFF3 outranks
+  const bigBed = { adapter: { type: 'BigBedAdapter' }, frozen: true }
   const { display } = createDisplayWithSession({
     geneTracks: [
-      { trackId: 'volvox-liftoff', assemblyNames: ['volvox'] },
-      { trackId: 'volvox-refseq', assemblyNames: ['volvox'] },
+      { trackId: 'volvox-liftoff', assemblyNames: ['volvox'], ...bigBed },
+      { trackId: 'volvox-refseq', assemblyNames: ['volvox'], ...bigBed },
     ],
     addedGeneTracks: [
       { trackId: 'volvox-predicted', assemblyNames: ['volvox'] },
@@ -2344,6 +2346,12 @@ test('a gene track a reader adds, or a strip draws, leaves the genes drawn as th
   expect(trackIdOf('volvox_random')).toBe('random-predicted')
   setConf(display, 'laneTracks', [{ tracks: ['{assembly}-liftoff'] }])
   expect(trackIdOf('volvox')).toBe('volvox-refseq')
+  // the genome's own genes, drawn as a strip too, over the one a reader added
+  setConf(display, 'laneTracks', [
+    { tracks: ['volvox-liftoff', 'volvox-refseq'] },
+  ])
+  expect(trackIdOf('volvox')).toBe('volvox-liftoff')
+  setConf(display, 'laneTracks', [{ tracks: ['{assembly}-refseq'] }])
   setConf(display, 'laneGeneTracks', ['volvox-liftoff'])
   expect(trackIdOf('volvox')).toBe('volvox-liftoff')
 })

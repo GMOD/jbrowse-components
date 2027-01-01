@@ -10,22 +10,35 @@ export interface LaneTrackProblem {
 
 /** What the rules read of a `laneTracks` entry, from a config or a file. */
 export interface LaneTrackRuleEntry {
+  name: string
   tracks: readonly string[]
   fromSequence: unknown
   markTypes: readonly string[]
 }
 
+/** Whether an entry is blank space between strips: no source, and no name. */
+export function isSpacer({
+  name,
+  tracks,
+  fromSequence,
+}: Pick<LaneTrackRuleEntry, 'name' | 'tracks' | 'fromSequence'>) {
+  return tracks.length === 0 && !fromSequence && name === ''
+}
+
 /** The mark types a strip has no way to draw, which the schema still takes. */
 const UNDRAWN_MARKS: readonly string[] = ['text', 'link']
 
-/** Each of `entries` no track's id answers to, as a problem of `slot`. */
+/**
+ * Each of `entries` no track's id answers to, as a problem of `slot`; none while
+ * `trackIds` is unknown, as where a hub's tracks are not read.
+ */
 export function unmatchedTrackProblems(
   slot: string,
   entries: readonly string[],
-  trackIds: readonly string[],
+  trackIds: readonly string[] | undefined,
 ): LaneTrackProblem[] {
   return entries
-    .filter(entry => !trackIds.some(laneTrackIdMatcher(entry)))
+    .filter(entry => trackIds && !trackIds.some(laneTrackIdMatcher(entry)))
     .map(entry => ({
       slot,
       message: entry.includes(ASSEMBLY_PATTERN)
@@ -35,13 +48,12 @@ export function unmatchedTrackProblems(
 }
 
 /** What an entry asks for that no strip can draw, its adapter type aside. */
-export function laneTrackRuleProblems({
-  tracks,
-  fromSequence,
-  markTypes,
-}: LaneTrackRuleEntry): LaneTrackProblem[] {
+export function laneTrackRuleProblems(
+  entry: LaneTrackRuleEntry,
+): LaneTrackProblem[] {
+  const { tracks, fromSequence, markTypes } = entry
   return [
-    ...(tracks.length === 0 && !fromSequence
+    ...(tracks.length === 0 && !fromSequence && !isSpacer(entry)
       ? [
           {
             slot: 'tracks',
