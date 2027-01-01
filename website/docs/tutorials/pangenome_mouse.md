@@ -70,8 +70,8 @@ Go down the rows:
 - **C57BL/6NJ** has 16.4 kb that C57BL/6J lacks, with five exons inside.
   CAST/EiJ has those exons too.
 
-To count the coding exons, click _Nnt_ in a row. Under **Subfeatures**, the
-details list 16 CDS parts on the C57BL/6J rows and 21 on the others.
+Each row's name gives its number of coding exons. To see them listed, click
+_Nnt_ in a row. Under **Subfeatures**, the details list each one as a CDS part.
 
 mm39 alone gives no hint of this. NCBI annotates only an _Nnt_ transcript
 without the five exons, and a read from those exons has no place to align in

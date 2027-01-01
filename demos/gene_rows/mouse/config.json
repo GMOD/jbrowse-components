@@ -118,10 +118,10 @@
             "kept": ["C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
             "sort": ["C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
             "labels": {
-              "mm39": "mm39, a C57BL/6J mouse",
-              "C57BL_6J_T2T": "C57BL/6J, assembled again",
-              "C57BL_6NJ": "C57BL/6NJ",
-              "CAST_EiJ": "CAST/EiJ, wild-derived"
+              "mm39": "mm39, a C57BL/6J mouse: 16 coding exons",
+              "C57BL_6J_T2T": "C57BL/6J, assembled again: 16 coding exons",
+              "C57BL_6NJ": "C57BL/6NJ: 21 coding exons",
+              "CAST_EiJ": "CAST/EiJ, wild-derived: 21 coding exons"
             },
             "spans": {
               "mm39": "chr13:119462000-119556000",

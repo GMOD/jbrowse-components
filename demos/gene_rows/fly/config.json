@@ -139,12 +139,12 @@
             "kept": ["KSA2", "RVC3_B4", "Canton-S_A1", "BOG1_A2", "BER1_B1"],
             "sort": ["KSA2", "RVC3_B4", "Canton-S_A1", "BOG1_A2", "BER1_B1"],
             "labels": {
-              "dm6": "dm6",
-              "KSA2": "Founder A4",
-              "RVC3_B4": "Founder B4",
-              "Canton-S_A1": "Founder A1",
-              "BOG1_A2": "Founder A2",
-              "BER1_B1": "Founder B1"
+              "dm6": "dm6: one copy of each gene",
+              "KSA2": "Founder A4: second Cyp28d1",
+              "RVC3_B4": "Founder B4: second Cyp28d1 and part of a second Cyp28d2",
+              "Canton-S_A1": "Founder A1: as B4, with a transposon in the second Cyp28d1",
+              "BOG1_A2": "Founder A2: both genes twice",
+              "BER1_B1": "Founder B1: both genes three times"
             },
             "spans": {
               "dm6": "chr2L:5197000-5222000",

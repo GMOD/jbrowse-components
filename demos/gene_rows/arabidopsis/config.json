@@ -118,11 +118,11 @@
             "kept": ["KBS-Mac-74", "TueWa1-2", "Nyl-7", "Col-0.6909"],
             "sort": ["KBS-Mac-74", "TueWa1-2", "Nyl-7", "Col-0.6909"],
             "labels": {
-              "TAIR10": "TAIR10",
-              "KBS-Mac-74": "KBS-Mac-74",
-              "TueWa1-2": "TueWa1-2",
-              "Nyl-7": "Nyl-7",
-              "Col-0.6909": "Col-0, assembled again"
+              "TAIR10": "TAIR10: has RPS5",
+              "KBS-Mac-74": "KBS-Mac-74: no RPS5",
+              "TueWa1-2": "TueWa1-2: has RPS5",
+              "Nyl-7": "Nyl-7: no RPS5",
+              "Col-0.6909": "Col-0, assembled again: has RPS5"
             },
             "spans": {
               "TAIR10": "Chr1:4136000-4153000",

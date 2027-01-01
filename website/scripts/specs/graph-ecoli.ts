@@ -536,8 +536,6 @@ const PGGB_TOUR_WINDOW = 'chr:1,290,000-1,310,000'
 export const pggbVideoFixtures = {
   config: CONFIG,
   genesTrack: K12_GENES_SESSION_TRACK,
-  variantsTrack: PGGB_VARIANTS_SESSION_TRACK,
-  genotypeBand: PGGB_GENOTYPE_BAND,
   locusWindow: PGGB_LOCUS_WINDOW,
   tourWindow: PGGB_TOUR_WINDOW,
   // The CFT073 allele pangenome/pggb_out_to_strain opens on its own strain: the

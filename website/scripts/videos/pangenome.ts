@@ -20,8 +20,6 @@ import type { VideoSpec, VideoStep } from '../video-spec-types.ts'
 const {
   config: PGGB_CONFIG,
   genesTrack,
-  variantsTrack,
-  genotypeBand,
   locusWindow,
   tourWindow: PGGB_TOUR_WINDOW,
   strainLaunchNode: PGGB_STRAIN_NODE,
@@ -37,7 +35,7 @@ const {
 // than hidden, because `doPasteConfigSubmit` rejects a `trackId` the session
 // already holds.
 const pggbTourStart = sessionSpec(PGGB_CONFIG, {
-  sessionTracks: [genesTrack, variantsTrack],
+  sessionTracks: [genesTrack],
   views: [
     {
       type: 'LinearGenomeView',
@@ -45,7 +43,6 @@ const pggbTourStart = sessionSpec(PGGB_CONFIG, {
       loc: PGGB_TOUR_WINDOW,
       tracks: [
         { trackId: 'K12_genes', type: 'LinearBasicDisplay', height: 70 },
-        genotypeBand,
       ],
     },
   ],
@@ -134,9 +131,8 @@ export const pangenomeVideos: VideoSpec[] = [
       "A pggb graph from a K12 session that has none of it: add the page's track through the graph form, which opens as the graph of the window, then select the IS5 element on the scale bar and zoom to it, where the graph cuts again",
     goal: 'Load a pggb graph into a K12 session and read it at IS5',
     url: pggbTourStart,
-    // the app stood at 621 before the genotype band's ~110px, and 890 left
-    // 90 px of it below the frame at its tallest
-    viewportHeight: 980,
+    // the genes alone over the graph: a third track runs past the 1080 px cap
+    viewportHeight: 1050,
     readySelector: K12_GENES_READY,
     readyTimeout: 120000,
     steps: [

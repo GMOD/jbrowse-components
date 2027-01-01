@@ -539,9 +539,6 @@
               }
             }
           },
-          "legend": {
-            "show": false
-          },
           "axis": {
             "show": false
           },
