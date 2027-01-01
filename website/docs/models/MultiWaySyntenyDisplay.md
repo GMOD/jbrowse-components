@@ -165,7 +165,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-nameslaneevents">**namesLaneEvents**</span><br><code>boolean</code> | whether lane headers name a lane's changes and repeats; a graph's walk lanes, the sources answering lane pairs on the anchor, name neither |
 | <span id="getter-adapterbatcheslanepairs">**adapterBatchesLanePairs**</span><br><code>boolean</code> | the adapter answers a window's `lanePairs` in one call |
 | <span id="getter-sessiontracksbyid">**sessionTracksById**</span><br><code>ReadonlyMap&lt;string, AnyTrackConfig&gt;</code> | every session track, connections' included |
-| <span id="getter-genetracktierof">**geneTrackTierOf**</span><br><code>({ trackId }: AnyTrackConfig) =&gt; number</code> | which of a genome's tracks an unnamed gene row falls back to first: the config's or its hubs' before one a reader added, whatever its format, so adding a track swaps no genes, and of each, one no strip draws |
+| <span id="getter-addedtrackids">**addedTrackIds**</span><br><code>ReadonlySet&lt;string&gt;</code> | the tracks added to the session, which an unnamed gene row takes only where the config and its hubs have none, so adding one swaps no genes. Add track writes an admin's, and JBrowse Desktop's, to the config instead where it holds the track's genome |
 | <span id="getter-knowntrackids">**knownTrackIds**</span><br><code>readonly string[] &#124; undefined</code> | every trackId the session holds, undefined while a hub it lists is loading or off, since an id it lacks may be one of that hub's |
 | <span id="getter-rowspans">**rowSpans**</span><br><code>ReadonlyMap&lt;string, NamedRowSpan&gt;</code> | `rows.spans` read, by `laneKey`, the values that do not read left out (`configProblemsOf` names them) |
 | <span id="getter-spannedlanes">**spannedLanes**</span><br><code>readonly string[]</code> | the mate lanes `rows.spans` names, each genome as the adapter spells it, as a lane its records place is named: each draws a row whether or not a record places it |
@@ -401,6 +401,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-rpcprops">**rpcProps**</span><br><code>() =&gt; { haplotypes: string[] &#124; undefined; }</code> | reads only user-controlled state, never a fetch's output, or it loops |
 | <span id="method-holdsassembly">**holdsAssembly**</span><br><code>(lane: string) =&gt; boolean</code> |  |
 | <span id="method-holdstemporarily">**holdsTemporarily**</span><br><code>(assemblyName: string) =&gt; boolean</code> |  |
+| <span id="method-lacksassembly">**lacksAssembly**</span><br><code>(genome: string) =&gt; boolean</code> | whether a genome is not in the session and no plugin described it |
 | <span id="method-lanelabel">**laneLabel**</span><br><code>(lane: string) =&gt; string</code> |  |
 | <span id="method-lanecolor">**laneColor**</span><br><code>(assemblyName: string) =&gt; string &#124; undefined</code> | the color a lane's label bar draws, undefined for none |
 | <span id="method-placelessof">**placelessOf**</span><br><code>(assemblyName: string) =&gt; Placeless &#124; undefined</code> | why a lane the window shows none of draws a row, or undefined where it draws none or a span sets it |
