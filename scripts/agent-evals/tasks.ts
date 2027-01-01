@@ -1805,7 +1805,6 @@ function der3Grade(panelGroups: string) {
 // Hard tasks: several sources joined, a step where the naive path answers
 // wrong, a second assembly, or a figure with many graded constraints. Each
 // grader reads its truth live from the hub.
-const HPRC_DEMO = 'https://jbrowse.org/demos/hprc/config.json'
 const sentences = `${FINAL}
   const sentences = final.split(/(?<=[.!?\\n])\\s*/)`
 const TP53_EXONS = `
@@ -1854,13 +1853,6 @@ const importHub = (base: string, file: string, tracks: string) => `
   jb.session.addAssemblyConf(asm)
   for (const t of conf.tracks.filter(t => ${tracks}.test(t.trackId))) { jb.session.addTrackConf(abs(t)) }
   await jb.session.assemblyManager.waitForAssembly(asm.name)`
-// HG00133's KIV-2 copies per haplotype: an allele's copies are the RUC of
-// its RN runs, which RUC lists allele after allele
-const KIV2 = `
-  const kiv2 = (await jb.getFeatures({ trackId: 'hprc_kiv2_copies_all', loc: 'chr6:160,610,000-160,652,000', byteLimit: 80e6 }))[0]
-  const info = kiv2.get('INFO')
-  const ends = info.RN.reduce((a, n) => [...a, a.at(-1) + n], [0])
-  const copies = String(kiv2.get('samples').HG00133.GT).split(/[|/]/).filter(a => a !== '.' && a !== '0').map(a => info.RUC.slice(ends[a - 1], ends[a]).reduce((n, x) => n + Number(x), 0))`
 const marksOf = `const marksOf = d => { try { return jb.readConfObject(d.configuration, 'marks') ?? [] } catch { return [] } }
   const markType = m => (typeof m.mark === 'string' ? m.mark : m.mark?.type) ?? 'bar'
   const field = c => (typeof c === 'string' ? c : c?.field ?? c?.value ?? '')`
@@ -1977,33 +1969,6 @@ TASKS.push(
         out.push({ checks, mark, domain: phylo?.domain, filters: filters.slice(0, 200) })
       }
       return { pass: out.some(o => Object.values(o.checks).every(Boolean)), detail: out }`,
-  },
-  {
-    name: 'fx-kiv2-walk-rows',
-    tutorial: true,
-    draws: '.',
-    config: HPRC_DEMO,
-    prompt:
-      "On this HPRC pangenome site, show the LPA KIV-2 array on hg38 with the HPRC v2.1 walks graph track laid out as one bar per haplotype walk, showing only HG00133's haplotypes, and tell me how many KIV-2 copies, KIV-2A and KIV-2B together, each of HG00133's two haplotypes carries.",
-    solution: `
-      await jb.loadSessionSpec({ views: [{ type: 'LinearGenomeView', assembly: 'hg38', loc: 'chr6:160,610,000-160,652,000', tracks: ['hprc_v2_1_walks'] }] }, 120000)
-      await jb.session.views[0].getTrack('hprc_v2_1_walks').applyDisplaySettings({ layout: { mode: 'walkrows' }, rows: { kept: ['HG00133'] } })
-      await jb.waitReady(120000)
-      ${KIV2}
-      return "HG00133's haplotypes carry " + copies.join(' and ') + ' KIV-2 copies.'`,
-    grade: `${KIV2}
-      ${said}
-      const out = []
-      for (const v of session.views.filter(v => v.type === 'LinearGenomeView' && v.assemblyNames?.includes('hg38'))) {
-        const rs = v.visibleRegions
-        const at = rs.some(r => r.refName.replace(/^chr/, '') === '6' && r.start < 160646753 && r.end > 160616002 && r.end - r.start < 1000000)
-        for (const t of v.tracks.filter(t => t.type === 'GraphTrack')) {
-          const d = t.activeDisplay
-          const samples = [...(d.walkRowSamples ?? [])]
-          out.push({ at, id: t.configuration.trackId, mode: d.chosenLayoutMode, samples, ok: at && d.chosenLayoutMode === 'walkrows' && samples.length > 0 && samples.every(s => /^HG00133\\b/.test(s)) && !d.error })
-        }
-      }
-      return { pass: copies.length === 2 && copies.every(c => said.includes(c)) && out.some(o => o.ok), detail: { copies, said, out } }`,
   },
   {
     name: 'fx-clinvar-lollipop',

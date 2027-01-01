@@ -1337,9 +1337,15 @@ const numberField =
 const GRAPH_LAYOUTS: Record<string, string> = {
   auto: 'Anchored',
   samplerows: 'Sample rows',
-  walkrows: 'Haplotype rows',
   ordered: 'Ordered',
   force: 'Force-directed layout',
+}
+
+// A graph track's Layout submenu has a row per engine where the view's select
+// has the one force-directed row.
+const GRAPH_ENGINES = {
+  stress: 'Stress layout',
+  fmmm: 'FMMM (Bandage-style)',
 }
 
 const GRAPH_COLOR_SCHEMES: Record<string, string> = {
@@ -1384,7 +1390,10 @@ const GRAPH_CONTEXTS: Record<number, string> = {
 // control they belong to so a failure names where to look rather than only what
 // went missing.
 export const GRAPH_LABELS: Record<string, string[]> = {
-  'Layout submenu and select': Object.values(GRAPH_LAYOUTS),
+  'Layout submenu and select': [
+    ...Object.values(GRAPH_LAYOUTS),
+    ...Object.values(GRAPH_ENGINES),
+  ],
   'Color submenu and select': Object.values(GRAPH_COLOR_SCHEMES),
   'Bubble spread select': Object.values(GRAPH_BUBBLE_SPREADS),
   'Layout quality radios': Object.values(GRAPH_LAYOUT_QUALITIES),
@@ -1423,17 +1432,13 @@ function graphSurface(context: FieldContext, onView: string) {
 const graphSettings = (context: FieldContext) =>
   `${graphSurface(context, 'Graph view menu')} → Graph settings...`
 
-// The track menu drops a trailing " layout" the view's select keeps, as the
-// plugin's layoutMenuLabel does.
 const graphToolbarField =
   (label: string, table: Record<string, string>): FieldRecipe =>
   (value, context) => {
     const option = typeof value === 'string' ? table[value] : undefined
     return option
       ? {
-          path: `${graphSurface(context, 'Graph view toolbar')} → ${label} → ${
-            isGraphTrack(context) ? option.replace(/ layout$/, '') : option
-          }`,
+          path: `${graphSurface(context, 'Graph view toolbar')} → ${label} → ${option}`,
         }
       : undefined
   }
@@ -1468,8 +1473,15 @@ const GRAPH_COLOR_FIELDS: Record<string, string> = {
 
 const graphColor = graphToolbarField('Color', GRAPH_COLOR_SCHEMES)
 
+const graphLayout = graphToolbarField('Layout', GRAPH_LAYOUTS)
+
+const graphEngine = graphToolbarField('Layout', GRAPH_ENGINES)
+
 const graphFields: Record<string, FieldRecipe> = {
-  'layout.mode': graphToolbarField('Layout', GRAPH_LAYOUTS),
+  'layout.mode': (value, context) =>
+    value === 'force' && isGraphTrack(context)
+      ? graphEngine(context.settings?.['layout.engine'] ?? 'stress', context)
+      : graphLayout(value, context),
   'nodes.encoding.color': (value, context) => {
     const field =
       typeof value === 'object' && value !== null && 'field' in value

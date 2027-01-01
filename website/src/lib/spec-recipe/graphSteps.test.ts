@@ -38,7 +38,7 @@ test("a graph track's settings are track menu steps", () => {
   )
   expect(titles).toEqual(
     expect.arrayContaining([
-      'Track menu → Layout → Force-directed',
+      'Track menu → Layout → Stress layout',
       'Track menu → Color → Reference position',
       'Track menu → Show → Show bubble halos (unchecked)',
       'Track menu → Show → Show small sites (checked)',
