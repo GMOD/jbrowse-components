@@ -1174,6 +1174,100 @@ test('a partial CDS that fits two mRNAs is one joined CDS beside them, and saves
   }
 })
 
+describe('a `transcript` with no CDS, as NCBI’s GFF3 types NR_176326.1', () => {
+  const row = (
+    uniqueId: string,
+    type: string,
+    [start, end]: [number, number],
+    more: Record<string, unknown> = {},
+  ) => ({ uniqueId, refName: 'r', strand: 1, type, start, end, ...more })
+  const spliced = (id: string, type: string, cds: [number, number][]) =>
+    row(id, type, [0, 300], {
+      name: id,
+      transcript_id: id,
+      subfeatures: [
+        row(`${id}-1`, 'exon', [0, 100]),
+        row(`${id}-2`, 'exon', [200, 300]),
+        ...cds.map((span, i) =>
+          row(`${id}-cds${i}`, 'CDS', span, { phase: 0, protein_id: 'NP_1.1' }),
+        ),
+      ],
+    })
+  const saved = (...subfeatures: ReturnType<typeof row>[]) =>
+    exportRecord([
+      new SimpleFeature(
+        row('g', 'gene', [0, 300], { name: 'abc', subfeatures }),
+      ),
+    ])
+
+  test('saves as misc_RNA, and reads back with its exons, name and id and no CDS', async () => {
+    const exported = await saved(
+      spliced('NM_1.1', 'mRNA', [
+        [50, 100],
+        [200, 250],
+      ]),
+      spliced('NR_1.1', 'transcript', []),
+    )
+    expect(featureLines(exported, 'misc_RNA')).toEqual([
+      '     misc_RNA        join(1..100,201..300)',
+    ])
+    const [gene] = (await readRecord(exported, 'r', 300)).filter(
+      f => f.get('type') === 'gene',
+    )
+    expect(
+      gene!
+        .get('subfeatures')!
+        .map(f => [f.get('name'), f.get('transcript_id'), shape(f)]),
+    ).toEqual([
+      [
+        'NM_1.1',
+        'NM_1.1',
+        [
+          'mRNA',
+          0,
+          300,
+          1,
+          [
+            ['exon', 0, 100, 1],
+            ['exon', 200, 300, 1],
+            ['CDS', 50, 100, 1, 0],
+            ['CDS', 200, 250, 1, 1],
+          ],
+        ],
+      ],
+      [
+        'NR_1.1',
+        'NR_1.1',
+        [
+          'misc_RNA',
+          0,
+          300,
+          1,
+          [
+            ['exon', 0, 100, 1],
+            ['exon', 200, 300, 1],
+          ],
+        ],
+      ],
+    ])
+  })
+
+  test('is still an mRNA where the gene holds CDS rows beside it, or its row is one', async () => {
+    expect(
+      featureLines(
+        await saved(
+          spliced('a', 'transcript', []),
+          row('cds', 'CDS', [50, 100], { phase: 0 }),
+        ),
+        'mRNA',
+      ),
+    ).toHaveLength(1)
+    expect(
+      featureLines(await saved(spliced('a', 'mRNA', [])), 'mRNA'),
+    ).toHaveLength(1)
+  })
+})
+
 describe('a ribosomal slippage whose gene has an mRNA, as OAZ1 and PEG10 do', () => {
   const sequence = Array.from(
     { length: 1100 },

@@ -695,6 +695,7 @@ export function formatFeatWithSubfeatures({
   geneticCodeId,
   geneName,
   parentLocusTag,
+  codingBeside = false,
 }: {
   feature: Feature
   minPos: number
@@ -704,12 +705,19 @@ export function formatFeatWithSubfeatures({
   geneticCodeId?: number
   geneName?: string
   parentLocusTag?: string
+  /** whether the gene holds CDS rows that no transcript does */
+  codingBeside?: boolean
 }): string {
   const frame = { minPos, circularLength, genomeLength }
   const subfeatures = getSubfeatures(feature)
   const strand = feature.get('strand') ?? 0
   const type = feature.get('type')
-  const key = insdcFeatureKey(`${type}`)
+  const holdsCDS = subfeatures.some(isCDS)
+  // NCBI writes a transcript it gives no CDS as misc_RNA, and mRNA says it codes
+  const key =
+    type === 'transcript' && !holdsCDS && !codingBeside
+      ? 'misc_RNA'
+      : insdcFeatureKey(`${type}`)
   const ownExons = exonRows(subfeatures)
   const exons = ownExons.length > 0 ? ownExons : impliedExons(feature)
   const pieces = subfeatures.filter(
@@ -751,7 +759,7 @@ export function formatFeatWithSubfeatures({
       ? withOpenEnds(rows, strand, missingEndTags('cds', [feature, rows[0]!]))
       : rows
   // GENCODE's GFF3 puts a selenocysteine row under the CDS it is in
-  const codes = key === 'CDS' || subfeatures.some(isCDS)
+  const codes = key === 'CDS' || holdsCDS
   const sansCDS = (codes ? utrsPastStopCodon(subfeatures) : subfeatures).filter(
     f =>
       !(isCDS(f) && getSubfeatures(f).length === 0) &&
@@ -812,6 +820,7 @@ export function formatFeatWithSubfeatures({
         geneticCodeId,
         geneName: gene,
         parentLocusTag: locusTag,
+        codingBeside: key === 'gene' && holdsCDS,
       }),
     ),
   ].join('\n')
