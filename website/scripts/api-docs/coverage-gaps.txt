@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1205)
+# model members with no description (1206)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -106,6 +106,7 @@ AssembliesMixin.sessionAssemblies
 AssembliesMixin.temporaryAssemblies
 Assembly.aliases
 Assembly.allAliases
+Assembly.category
 Assembly.cytobands
 Assembly.displayName
 Assembly.error

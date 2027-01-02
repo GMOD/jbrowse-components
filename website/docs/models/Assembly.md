@@ -47,6 +47,7 @@ names. Built by the AssemblyManager, one for each assembly config node.
 | <span id="getter-name">**name**</span><br><code>string</code> |  |
 | <span id="getter-aliases">**aliases**</span><br><code>string[]</code> |  |
 | <span id="getter-displayname">**displayName**</span><br><code>string</code> |  |
+| <span id="getter-category">**category**</span><br><code>string[]</code> |  |
 | <span id="getter-refnamecolors">**refNameColors**</span><br><code>string[]</code> |  |
 | <span id="getter-allaliases">**allAliases**</span><br><code>string[]</code> |  |
 | <span id="getter-cytobandsbyrefname">**cytobandsByRefName**</span><br><code>Map&lt;string, Cytoband[]&gt;</code> | the loaded cytobands grouped by canonical refName, as plain records |

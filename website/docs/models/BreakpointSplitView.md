@@ -99,6 +99,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-placedconnectionsbytrack">**placedConnectionsByTrack**</span><br><code>Map&lt;string, PlacedConnection[]&gt;</code> | Every alignment connection with both ends laid out in a row, classified, each end in the row it is drawn from, keyed by trackId. |
 | <span id="getter-drawnconnectionsbytrack">**drawnConnectionsByTrack**</span><br><code>Map&lt;string, PlacedConnection[]&gt;</code> | The alignment connectors the overlay draws, keyed by trackId: what the overlay paints and the connection key lists. |
 | <span id="getter-drawnvariantjunctionsbytrack">**drawnVariantJunctionsByTrack**</span><br><code>Map&lt;string, VariantJunction[]&gt;</code> | The variant junctions the overlay draws a connector for, keyed by trackId: what the overlay paints and the connection key lists. One map while a pan keeps the same ones, so the key renders only when they change. |
+| <span id="getter-hoveredreadchain">**hoveredReadChain**</span><br><code>{ trackId: string; emphasisGroup: string; } &#124; undefined</code> | The read chain under the cursor in some panel's pileup, where the overlay draws a connector of it, as its track and the emphasis group its connectors share. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>3 inherited getters from one model</summary>
