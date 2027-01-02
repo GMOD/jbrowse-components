@@ -140,7 +140,8 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 1075,
-    // the rows' seed-width strip is their left edge
+    // the seed-width strip is right of the subpopulation names, and the heads
+    // stop at its right edge
     annotations: [
       callout(
         {
@@ -153,16 +154,16 @@ export const riceGrainWidthSpecs: ScreenshotSpec[] = [
         0,
       ),
       callout(
-        { trackId: 'rice_gwas_rdp1', row: '161', alignX: 'left' },
+        { trackId: 'rice_gwas_rdp1', row: '161', alignX: 'left', dx: 66 },
         'indica, alt at the lead: wider seeds',
         60,
-        0,
+        -4,
       ),
       callout(
-        { trackId: 'rice_gwas_rdp1', row: '30', alignX: 'left' },
+        { trackId: 'rice_gwas_rdp1', row: '30', alignX: 'left', dx: 66 },
         'indica, reference: narrower seeds',
         60,
-        0,
+        4,
       ),
     ],
   },

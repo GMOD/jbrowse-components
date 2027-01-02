@@ -868,7 +868,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         type: 'text',
         text: 'the ringed node is sequence only CFT073 has',
         anchor: { graphNode: HOVERED_ALLELE },
-        dx: 110,
+        dx: 150,
         dy: -160,
         maxWidth: 155,
         fontSize: 16,

@@ -414,21 +414,21 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         "1,212 bp deletion, AGIS-1.0's",
         300,
       ),
-      // the head stops at the path's lower edge, so the dark path stays in
-      // view
+      // the head stops at the path's lower edge, left of the next loop's label
       {
         ...graphCallout(
           rice,
           'ins:98372:766:98374',
           '950 bp deletion: this 766 bp path',
-          20,
-          100,
+          -5,
+          160,
         ),
+        maxWidth: 170,
         anchor: {
           trackId: rice.graph,
           graphNode: 'ins:98372:766:98374',
           alignY: 'bottom',
-          dx: -14,
+          dx: -10,
         },
       },
     ],
