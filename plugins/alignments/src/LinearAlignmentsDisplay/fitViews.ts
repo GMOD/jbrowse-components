@@ -1,6 +1,7 @@
 import { sum } from '@jbrowse/core/util'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 
+import { refNamesWithReads } from '../RenderAlignmentDataRPC/sortLayout.ts'
 import {
   fitLaneRows,
   groupRowCaps,
@@ -74,6 +75,26 @@ export function fitViews(self: FitHost) {
           g => this.groupRowCaps.has(g.key) && !self.collapsedGroups.has(g.key),
         )
         ? `Every group is drawn on one row — turn off "Show groups as one row"${self.fitHeightToDisplay ? '' : ', or expand a group from its label,'} to sort`
+        : undefined
+    },
+
+    /**
+     * #getter
+     * Why a sort at one position cannot take effect, or `undefined`:
+     * every lane with reads has them on several chromosomes, where
+     * `appliedPileupSort` drops it. The whole-pileup orderings still apply.
+     */
+    get columnSortBlockedReason(): string | undefined {
+      const { order, rawByGroup, regions } = self.groupLayoutContext
+      const lanes = order.flatMap(({ key }) => {
+        const dataMap = self.collapsedGroups.has(key)
+          ? undefined
+          : rawByGroup.get(key)
+        const refNames = dataMap ? refNamesWithReads(dataMap, regions) : []
+        return refNames.length > 0 ? [refNames] : []
+      })
+      return lanes.length > 0 && lanes.every(names => names.length > 1)
+        ? 'The reads in view are on several chromosomes — show only one to sort at a position'
         : undefined
     },
 

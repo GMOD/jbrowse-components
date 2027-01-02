@@ -2192,9 +2192,11 @@ function stateModelFactory(
        * #method
        */
       contextMenuItems() {
-        // Same gate as the track menu's "Sort by": these write the same
+        // Same gates as the track menu's "Sort by": these write the same
         // slot.
-        return getContextMenuItems(self, { sort: self.canSortReads })
+        return getContextMenuItems(self, {
+          sort: self.canSortReads && self.columnSortBlockedReason === undefined,
+        })
       },
     }))
     .views(self => openingHeightViews(self))

@@ -2,12 +2,18 @@ import { readConfObject } from '@jbrowse/core/configuration'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { getSession } from '@jbrowse/core/util'
+import { findMenuItem, hasMenuItem } from '@jbrowse/display-test-utils'
 
 import { alignmentsSortConfigSchema } from './alignmentsSortConfigSchema.ts'
 import {
   bootAlignmentsDisplay,
+  createTestAlignmentsDisplay,
   makeEmptyAlignmentsResult,
+  oneReadWithMate,
 } from './testUtils.ts'
+
+import type { ResolvedBlock } from '../shared/hitTestTypes.ts'
+import type { TestRegion } from './testUtils.ts'
 
 // The track-menu sort anchors on the base under the center line. `pxToBp`
 // answers with `offset`, a bp count INTO the region, while the sort's `pos` is
@@ -131,4 +137,48 @@ test('a string sort is the field, and reads as the layout order', () => {
   display.setSort('split')
   expect(display.layoutOrder).toBe('split')
   expect(display.sortColumn).toBeUndefined()
+})
+
+// The layout drops a sort at one position where the reads span chromosomes
+test('with reads on two chromosomes the sorts at a position say why they are off', () => {
+  const withRead = (refName: string, key: string) => ({
+    refName,
+    groups: [{ data: oneReadWithMate(undefined, { key, name: key }) }],
+  })
+  const block = {
+    refName: 'ctgA',
+    rpcData: {} as ResolvedBlock['rpcData'],
+    bpRange: [0, 100] as [number, number],
+    blockStartPx: 0,
+    blockWidth: 100,
+    reversed: false,
+  }
+  const columnSort = (regions: TestRegion[]) => {
+    const { display } = createTestAlignmentsDisplay({ regions })
+    display.openContextMenu({
+      clientX: 0,
+      clientY: 0,
+      hit: { block, genomicPos: 50 },
+      featureId: 'r0',
+    })
+    const menu = display.trackMenuItems()
+    return {
+      base: findMenuItem(menu, 'Base')?.disabledHelpText,
+      longest: !!findMenuItem(menu, 'Longest reads first')?.disabled,
+      rightClick: hasMenuItem(display.contextMenuItems(), 'Sort by'),
+    }
+  }
+  const one = withRead('ctgA', 'r0')
+  expect(columnSort([one, withRead('ctgB', 'r1')])).toEqual({
+    base: expect.stringMatching(/several chromosomes/),
+    longest: false,
+    rightClick: false,
+  })
+  for (const other of [withRead('ctgA', 'r1'), { refName: 'ctgB' }]) {
+    expect(columnSort([one, other])).toEqual({
+      base: undefined,
+      longest: false,
+      rightClick: true,
+    })
+  }
 })

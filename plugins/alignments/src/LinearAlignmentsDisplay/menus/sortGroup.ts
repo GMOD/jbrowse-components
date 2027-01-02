@@ -27,6 +27,9 @@ const GroupByDialog = lazy(() => import('../dialogs/GroupByDialog.tsx'))
 interface SortMenuModel {
   sortColumn?: SortColumn
   layoutOrder: LayoutOrder
+  // Why the sorts at the center line can't take effect, when the
+  // whole-pileup orderings still can.
+  columnSortBlockedReason?: string
   setSort: (sort: SortSetting) => void
   sortAtCenterLine: (field: ColumnSortField) => void
 }
@@ -193,7 +196,13 @@ export function getSortMenuItem(
       ...modes.filter(m => !CENTER_LINE_MODES.has(m)).map(m => items[m]),
       ...withSubHeader(
         'At the center line',
-        modes.filter(m => CENTER_LINE_MODES.has(m)).map(m => items[m]),
+        modes
+          .filter(m => CENTER_LINE_MODES.has(m))
+          .map(m => ({
+            ...items[m],
+            disabled: model.columnSortBlockedReason !== undefined,
+            disabledHelpText: model.columnSortBlockedReason,
+          })),
       ),
     ],
   }

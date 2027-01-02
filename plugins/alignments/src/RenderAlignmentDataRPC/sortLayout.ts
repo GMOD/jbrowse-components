@@ -813,6 +813,21 @@ function sortForRegions(
   return commonRefName === sortColumn.refName ? sortColumn : undefined
 }
 
+/** The refNames of the regions holding reads, each once. */
+export function refNamesWithReads(
+  dataMap: ReadonlyMap<number, WorkerPileupData>,
+  regions: ReadonlyMap<number, RegionBounds>,
+) {
+  return [
+    ...new Set(
+      [...dataMap].flatMap(([idx, data]) => {
+        const region = regions.get(idx)
+        return region && data.readKeys.length > 0 ? [region.refName] : []
+      }),
+    ),
+  ]
+}
+
 function regionHolds(region: RegionBounds | undefined, pos: number) {
   return region !== undefined && region.start <= pos && region.end > pos
 }

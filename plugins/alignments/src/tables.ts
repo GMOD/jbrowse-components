@@ -78,7 +78,10 @@ import {
 } from './LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import { executeRenderAlignmentData } from './RenderAlignmentDataRPC/executeRenderAlignmentData.ts'
 import { respellRefNames } from './RenderAlignmentDataRPC/respellRefNames.ts'
-import { appliedPileupSort } from './RenderAlignmentDataRPC/sortLayout.ts'
+import {
+  appliedPileupSort,
+  refNamesWithReads,
+} from './RenderAlignmentDataRPC/sortLayout.ts'
 import {
   arcLevelOf,
   readConnectionTables,
@@ -1404,10 +1407,7 @@ function layoutWarnings({
   } else {
     for (const dataMap of sections) {
       if (sortColumn && !appliedPileupSort({ dataMap, sortColumn, regions })) {
-        const withReads = [...dataMap]
-          .filter(([, d]) => d.readKeys.length > 0)
-          .map(([i]) => regions.get(i)!)
-        const contigs = [...new Set(withReads.map(r => r.refName))]
+        const contigs = refNamesWithReads(dataMap, regions)
         const why =
           contigs.length > 1
             ? `the regions with reads span several contigs (${contigs.join(', ')})`
