@@ -1082,6 +1082,8 @@ export default function stateModelFactory(pm: PluginManager) {
           self.vview.setDisplayedRegions([])
           self.assemblyNames = cast([])
           self.tracks.clear()
+          self.clearPickedOut()
+          self.dropParkedPick()
           // A launch that never finished applying still counts towards
           // hasSomethingToShow, so leaving it here means "return to import form"
           // doesn't. Dropping the request is what returning to the form means.

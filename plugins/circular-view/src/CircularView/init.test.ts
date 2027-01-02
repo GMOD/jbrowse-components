@@ -201,6 +201,23 @@ test('returning to the import form drops the tracks and the error', async () => 
   expect(view.menuItems()).toEqual([])
 })
 
+test('returning to the import form drops the picks', async () => {
+  const session = createTestSession()
+  addAssemblyConf(session, 'volvox', ['ctgA', 'ctgB'])
+  const view = (await session.launchView('CircularView', {
+    assembly: 'volvox',
+  })) as CircularViewModel
+  view.togglePickedOut('query', 'ctgA')
+  view.clearView()
+  expect(view.pickedOut).toEqual([])
+
+  view.togglePickedOut('query', 'ctgA')
+  view.setColorField('strand')
+  view.clearView()
+  view.setColorField('query')
+  expect(view.pickedOut).toEqual([])
+})
+
 test('returning to the import form while a track is added leaves none behind', async () => {
   const session = createTestSession()
   addAssemblyConf(session, 'volvox', ['ctgA', 'ctgB'])

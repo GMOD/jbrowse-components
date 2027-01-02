@@ -1524,6 +1524,8 @@ function stateModelFactory(pluginManager: PluginManager) {
       clearView() {
         this.setDisplayedRegions([])
         self.tracks.clear()
+        self.clearPickedOut()
+        self.dropParkedPick()
         self.launch = undefined
         self.volatileError = undefined
         self.cancelAutoDiagonalize()

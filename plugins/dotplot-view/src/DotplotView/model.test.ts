@@ -499,6 +499,19 @@ test('returning to the import form drops the banner with the view', async () => 
   expect(model.assemblyNames).toHaveLength(0)
 })
 
+test('returning to the import form drops the picks', async () => {
+  const model = await setup()
+  model.togglePickedOut('query', 'ctgA')
+  model.clearView()
+  expect(model.pickedOut).toEqual([])
+
+  model.togglePickedOut('query', 'ctgA')
+  model.setColorField('strand')
+  model.clearView()
+  model.setColorField('query')
+  expect(model.pickedOut).toEqual([])
+})
+
 test('the plot draws the session highlights on its axes, and keeps them past a return to the import form', async () => {
   const model = await setup()
   const session = getSession(model)

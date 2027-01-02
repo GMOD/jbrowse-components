@@ -1345,6 +1345,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       clearView() {
         self.takeOutRows()
         self.levels = cast([])
+        self.clearPickedOut()
+        self.dropParkedPick()
         self.volatileError = undefined
         self.launch = undefined
         self.cancelAutoDiagonalize()
