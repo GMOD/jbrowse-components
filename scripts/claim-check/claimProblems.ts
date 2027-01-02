@@ -49,7 +49,9 @@ const MEMBERS: Check = [
   v =>
     Array.isArray(v)
       ? v.length > 0 && isTexts(v)
-      : isRecord(v) && Object.keys(v).join() === 'match' && isPattern(v.match),
+      : isRecord(v) &&
+        Object.keys(v).join(',') === 'match' &&
+        isPattern(v.match),
 ]
 const CUTOFF: Check = [
   'a number above 0, since a value is held against it by a ratio',

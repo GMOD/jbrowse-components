@@ -137,7 +137,7 @@ function groupsOf(claim: Claim, held: readonly string[]) {
   const problems = [
     ...[...groups].flatMap(([name, rows]) => [
       ...(rows.length === 0 ? [`no row here is one of ${name}`] : []),
-      ...(known.includes(name) && rows.join() !== name
+      ...(known.includes(name) && rows.join(',') !== name
         ? [`${name} is a row here and the claim gives its name to other rows`]
         : []),
       ...(claim.type === 'contrast' && rows.length > 1

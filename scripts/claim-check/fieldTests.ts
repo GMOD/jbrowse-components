@@ -64,7 +64,8 @@ const UNMEASURED = new Set(['', 'NA', '.'])
 /**
  * The question a test puts to each feature. A number above all that `is` lists
  * may be one its author did not think of, so it is open, except in `where`,
- * which `picks` the subject by it.
+ * which `picks` the subject by it, and where the list starts at 0: that one is
+ * of everything up to its top. A value spelt in another case is open too.
  */
 export function asker(test: Test, picks = false): (feature: Feature) => Answer {
   if ('copies' in test) {
@@ -75,7 +76,8 @@ export function asker(test: Test, picks = false): (feature: Feature) => Answer {
   const open = (reads: string) => ({ holds: undefined, reads, rank: -Infinity })
   if ('is' in test) {
     const counted = new Set(test.is.map(String))
-    const most = Math.max(...test.is.map(Number))
+    const inAnyCase = new Set([...counted].map(v => v.toLowerCase()))
+    const most = counted.has('0') ? Infinity : Math.max(...test.is.map(Number))
     return feature => {
       const reads = valueText(read(feature))
       return UNMEASURED.has(reads)
@@ -84,9 +86,11 @@ export function asker(test: Test, picks = false): (feature: Feature) => Answer {
           ? { holds: true, reads, rank: 0 }
           : !picks && Number(reads) > most
             ? open(`${reads}, above every ${field} the claim lists`)
-            : reads.split(/[,;]/).some(part => counted.has(part))
-              ? open(`${reads}, of which the claim lists a part`)
-              : { holds: false, reads, rank: 0 }
+            : inAnyCase.has(reads.toLowerCase())
+              ? open(`${reads}, which the claim spells in another case`)
+              : reads.split(/[,;]/).some(part => counted.has(part))
+                ? open(`${reads}, of which the claim lists a part`)
+                : { holds: false, reads, rank: 0 }
     }
   }
   const above = 'atLeast' in test
@@ -121,8 +125,8 @@ export function testText(test: Test) {
 
 /**
  * Values the test names and no feature holds: a misspelt one is true of
- * nothing, which reads as an absence. And a whole number named in a field that
- * measures, which picks one value of it with no cutoff to audit.
+ * nothing, which reads as an absence. A number among a field's numbers is not
+ * misspelt. And a whole number named in a field that measures, which picks one value of it with no cutoff to audit.
  */
 export function valueProblems(test: Test, features: readonly Feature[]) {
   if (!('is' in test)) {
@@ -136,7 +140,11 @@ export function valueProblems(test: Test, features: readonly Feature[]) {
       .map(valueText)
       .filter(text => !UNMEASURED.has(text)),
   )
-  const unseen = test.is.map(String).filter(v => !seen.has(v))
+  const isNumber = (text: string) => Number.isFinite(Number(text))
+  const counts = [...seen].some(isNumber)
+  const unseen = test.is
+    .map(String)
+    .filter(v => !seen.has(v) && !(counts && isNumber(v)))
   const measure = [...seen].find(v => /^-?\d*\.\d+/.test(v))
   return [
     ...(unseen.length > 0
@@ -144,7 +152,7 @@ export function valueProblems(test: Test, features: readonly Feature[]) {
           `no feature here has the ${field} ${listed(unseen)}: ${seen.size > 0 ? `it reads ${listed([...seen].toSorted())}` : 'none has one'}`,
         ]
       : []),
-    ...(measure !== undefined && test.is.some(v => Number.isFinite(Number(v)))
+    ...(measure !== undefined && test.is.some(v => isNumber(String(v)))
       ? [
           `${field} measures, as ${measure} does, so it takes a cutoff and not a list of values`,
         ]
@@ -166,7 +174,7 @@ export function alleleProblems(
 ) {
   const sites = new Set(
     subject.map(({ feature: f }) =>
-      [f.get('start'), f.get('end'), ...altsOf(f)].join(),
+      [f.get('start'), f.get('end'), ...altsOf(f)].join(','),
     ),
   )
   const perRow = [...Map.groupBy(subject, s => s.row).values()]

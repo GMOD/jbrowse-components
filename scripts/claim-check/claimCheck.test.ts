@@ -510,6 +510,33 @@ describe('a category', () => {
     expectRefused(say({ field: 'cn', is: [5] }, [cn('C', 4.5)]), 'cn measures')
   })
 
+  test('a list from 0 up is of every loss, seen here or not', () => {
+    const cn = (source: string, n: number) => feat({ source, cn: n })
+    const loss = { field: 'cn', is: [0, 1] }
+    const features = [cn('A', 1), cn('B', 2), cn('C', 6)]
+    expect(
+      check(presence({ holds: loss, only: ['A'] }), features).verdict,
+    ).toBe('confirmed')
+    expect(
+      check(presence({ holds: loss, absent: ['B', 'C'] }), features).verdict,
+    ).toBe('confirmed')
+    expect(
+      check(presence({ holds: loss, absent: ['A'] }), features).verdict,
+    ).toBe('contradicted')
+  })
+
+  test('a value spelt in another case is undecided', () => {
+    for (const more of [{ only: ['A'] }, { absent: ['C'] }]) {
+      expectRefused(
+        check(presence({ holds: PRESENT, ...more }), [
+          ...ab,
+          state('C', 'Present'),
+        ]),
+        'C: reads Present, which the claim spells in another case',
+      )
+    }
+  })
+
   test('of the subject is asked where the subject is', () => {
     const gene = (source: string, name: string | undefined, value: string) =>
       feat({ source, name, state: value })
@@ -1002,7 +1029,7 @@ describe('contrast', () => {
   ] as const)('a band of %j on %s is %s', ([low, high], A, verdict) => {
     const out = banded([low, high], A)
     expect(out.verdict).toBe(verdict)
-    expect([...out.because, ...out.assumes].join()).toContain(
+    expect([...out.because, ...out.assumes].join(',')).toContain(
       `the claim says ${low === null ? 'at most 5' : high === null ? 'at least 5' : '0 to 10'}`,
     )
   })
