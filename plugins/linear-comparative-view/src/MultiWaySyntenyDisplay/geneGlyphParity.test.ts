@@ -146,6 +146,17 @@ const minusStrand = spliced('mRNA', -1, [
   part('mc2', 'CDS', 500, 700),
 ])
 
+// GENCODE's GTF, whose UTR rows count the stop codon its CDS rows leave out
+const stopCodonApart = spliced('transcript', 1, [
+  part('ge1', 'exon', 100, 300),
+  part('ge2', 'exon', 500, 900),
+  part('gc1', 'CDS', 250, 300),
+  part('gc2', 'CDS', 500, 697),
+  part('gs', 'stop_codon', 697, 700),
+  part('gu1', 'UTR', 100, 250),
+  part('gu2', 'UTR', 697, 900),
+])
+
 const blocks = spliced('', undefined, [
   part('b1', 'block', 100, 200),
   part('b2', 'block', 400, 500),
@@ -319,6 +330,7 @@ const SHAPES = [
   ['one transcript', oneTranscript, 'all'],
   ['the representative of several', isoforms, 'representative'],
   ['a minus-strand transcript', minusStrand, 'all'],
+  ['a GTF transcript, its stop codon a row apart', stopCodonApart, 'all'],
   ['the blocks of a BED row', blocks, 'all'],
   ['a transcript of UTRs alone', utrOnly, 'all'],
   ['a non-coding transcript naming its introns', intronRows, 'all'],
@@ -404,6 +416,18 @@ function laneColors(color: Record<string, unknown>) {
     jexl,
   )
 }
+
+test('a stop codon a GTF writes apart draws as coding in a lane', () => {
+  const { full, thin } = drawnGene(stopCodonApart).shape
+  expect(full).toEqual([
+    [250, 300],
+    [500, 700],
+  ])
+  expect(thin).toEqual([
+    [100, 250],
+    [700, 900],
+  ])
+})
 
 test.each([intronOnly, splicedTrna, groupTwoIntron])(
   'a feature whose only parts are introns draws one box over its span',

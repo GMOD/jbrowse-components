@@ -17,6 +17,7 @@ import {
   isExon,
   isSelenocysteine,
   isStopCodon,
+  utrsPastStopCodon,
 } from '../../../util/transcriptGeometry.ts'
 import {
   statesTransSplicing,
@@ -24,7 +25,6 @@ import {
 } from '../../../util/translateTranscript.ts'
 import { impliedExonSpans } from './impliedExonSpans.ts'
 import { coreFeatureFields, formatAttributeValue } from './util.ts'
-import { utrsPastStopCodon } from './utrsPastStopCodon.ts'
 
 import type {
   AbstractSessionModel,

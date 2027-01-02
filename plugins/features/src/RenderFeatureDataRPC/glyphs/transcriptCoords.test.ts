@@ -26,6 +26,7 @@ function mockFeature(opts: {
   return {
     get: (key: string) => data[key],
     id: () => `${type}-${start}-${end}`,
+    toJSON: () => data,
     parent: () => undefined,
   } as unknown as Feature
 }

@@ -807,8 +807,8 @@ describe("a GTF's stop codon", () => {
     ).toEqual([
       'CDS 61..99 1 Parent=t',
       'stop_codon 98..99 . Parent=t',
-      'CDS 201..201 1 Parent=t',
       'stop_codon 201..201 . Parent=t',
+      'CDS 201..201 1 Parent=t',
     ])
     expect(
       savedRows(-1, [
@@ -817,8 +817,8 @@ describe("a GTF's stop codon", () => {
       ]),
     ).toEqual([
       'CDS 201..240 1 Parent=t',
-      'CDS 98..100 0 Parent=t',
       'stop_codon 98..100 . Parent=t',
+      'CDS 98..100 0 Parent=t',
     ])
   })
 

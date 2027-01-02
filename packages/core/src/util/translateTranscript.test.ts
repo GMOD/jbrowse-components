@@ -84,6 +84,47 @@ describe('transcriptCDS', () => {
   })
 })
 
+test('the stop codon a GTF writes apart is in the CDS and ends the protein', () => {
+  const read = (strand: number, seq: string, cds: [number, number][]) => {
+    const { subfeatures = [], ...rest } = transcript({
+      strand,
+      cds: cds.map(([start, end]) => ({ start, end })),
+    }).toJSON()
+    const row = (start: number, end: number) => ({
+      refName: 'chr1',
+      type: 'stop_codon',
+      start,
+      end,
+    })
+    const t = new SimpleFeature({
+      ...rest,
+      subfeatures: [
+        ...subfeatures,
+        ...(strand === 1 ? [row(7, 8), row(12, 14)] : [row(1, 3), row(7, 8)]),
+      ],
+    })
+    return [
+      transcriptCDS(t).map(c => [c.start, c.end]),
+      translateTranscript({ transcript: t, seq })?.protein,
+    ]
+  }
+  // ATG AAA T|AA, an intron in the stop codon
+  expect(read(1, 'CATGAAATGTGTAAC', [[1, 7]])).toEqual([
+    [
+      [1, 8],
+      [12, 14],
+    ],
+    'MK*',
+  ])
+  expect(read(-1, 'CTTGTGTATTTCATC', [[8, 14]])).toEqual([
+    [
+      [1, 3],
+      [7, 14],
+    ],
+    'MK*',
+  ])
+})
+
 describe('translateTranscript', () => {
   test('reads an alternative initiator as M under its code', () => {
     const seq = 'GTGAAAAAAAAATAA'
