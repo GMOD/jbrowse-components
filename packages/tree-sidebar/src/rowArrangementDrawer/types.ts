@@ -2,7 +2,7 @@ import { ROW_ARRANGEMENT_WIDGET } from './constants.ts'
 
 import type { ClusterRun } from '../TreeSidebarMixin.ts'
 import type { RowColorSetting } from '../color/rowColors.ts'
-import type { RowAlias } from '../rows/arrangeRows.ts'
+import type { RowAlias, RowParent } from '../rows/arrangeRows.ts'
 import type { RowNarrowing } from '../rows/narrowRows.ts'
 import type { Row } from '../types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -35,6 +35,7 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   rowNarrowingResets: number
   rowFilter: readonly FieldPredicate[]
   rowAlias: RowAlias | undefined
+  rowParent: (row: Row) => RowParent | undefined
   rowNarrowing: RowNarrowing
   narrowRows: (rows: Row[], narrowing?: RowNarrowing) => Row[]
   drawsRow: (row: { name: string }) => boolean

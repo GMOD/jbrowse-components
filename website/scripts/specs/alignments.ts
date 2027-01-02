@@ -769,7 +769,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
         maxWidth: 340,
         fontSize: 16,
         // both callouts name their Color by radio (baseLayerLabels.ts)
-        text: `${MODIFICATIONS_LABEL}: only the calls in the MM tag`,
+        text: `${MODIFICATIONS_LABEL}: only the likely modified bases`,
       },
       {
         type: 'text',

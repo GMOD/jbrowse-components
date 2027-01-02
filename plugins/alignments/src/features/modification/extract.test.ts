@@ -276,17 +276,17 @@ describe('extractModifications', () => {
   })
 
   test('twoColor draws a non-cytosine call as by type, never blue', () => {
-    const above = run({ field: 'modifications', unmodified: true }).out
+    const above = run({
+      field: 'modifications',
+      unmodified: true,
+      filter: basesFilterOf([{ field: 'probability', gte: 0.1 }]),
+    }).out
     const a = above.find(m => m.modType === 'a')!
     expect(a.color).toBe(cssColorToABGR(getColorForModification('a')))
     expect(a.noMod).toBe(false)
     expect(a.prob).toBeCloseTo((50 + 0.5) / 256, 5)
 
-    const below = run({
-      field: 'modifications',
-      unmodified: true,
-      filter: basesFilterOf([{ field: 'probability', gte: 0.5 }]),
-    }).out
+    const below = run({ field: 'modifications', unmodified: true }).out
     expect(below.map(m => m.modType)).toEqual(['m'])
     expect(below[0]!.color).toBe(packAbgr(255, 0, 0, 255))
   })
@@ -552,6 +552,44 @@ describe('the 2-color view weighs 5mC and 5hmC per cytosine', () => {
       )
     expect(positions(false)).toEqual([100])
     expect(positions(true)).toEqual([100, 102])
+  })
+})
+
+describe('the 2-color view weighs a cytosine’s other types too', () => {
+  // dorado's 4mC_5mC model, one CpG
+  const calls = (ml: number[], spec: Partial<LayerSpec> = {}) =>
+    runFill(
+      new SimpleFeature({
+        uniqueId: '4mC',
+        refName: 'ctgA',
+        start: 100,
+        end: 102,
+        strand: 1,
+        CIGAR: '2M',
+        seq: 'CG',
+        tags: { MM: 'C+21839?,0;C+m?,0;', ML: ml },
+      }),
+      { field: 'modifications', unmodified: true, ...spec },
+    ).map(m => [m.modType, m.noMod])
+
+  test('a likely 4mC is the cytosine’s one mark, with no blue over it', () => {
+    expect(calls([230, 10])).toEqual([['21839', false]])
+  })
+
+  test('a likely 5mC beside an unlikely 4mC is red', () => {
+    expect(calls([10, 230])).toEqual([['m', false]])
+  })
+
+  test('both unlikely is blue', () => {
+    expect(calls([10, 10])).toEqual([['m', true]])
+  })
+
+  test('an unticked 4mC leaves the cytosine to 5mC-or-not', () => {
+    expect(
+      calls([230, 10], {
+        filter: basesFilterOf([{ field: 'code', oneOf: ['m'] }]),
+      }),
+    ).toEqual([['m', true]])
   })
 })
 

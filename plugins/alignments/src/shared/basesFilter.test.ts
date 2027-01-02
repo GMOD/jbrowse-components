@@ -26,7 +26,7 @@ const basesFilterOfConf = (conf: ReturnType<typeof create>) =>
 
 test('an unwritten field reads at its default', () => {
   expect(basesFilterOf([])).toEqual({
-    probability: { min: 0.1, strict: false },
+    probability: { min: 0.5, strict: false },
     context: ['CG'],
   })
   expect(
@@ -93,7 +93,7 @@ test('a floor at a call probability reaches the worker exactly', () => {
 
 test('a write at the default leaves the field unwritten', () => {
   expect(
-    withBasesFields([], { probability: [{ field: 'probability', gte: 0.1 }] }),
+    withBasesFields([], { probability: [{ field: 'probability', gte: 0.5 }] }),
   ).toEqual([])
   expect(withBasesFields([], { context: contextEntries(['CG']) })).toEqual([])
   expect(

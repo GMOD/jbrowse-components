@@ -56,9 +56,14 @@ const IMPRINTED_SMOOTHED_TRACK = pageTrack(
   'HG002_imprinted_5mC_smoothed',
 )
 
+const IMPRINTED_DIFFERENCE_TRACK = pageTrack(
+  'tutorials/methylation.md',
+  'HG002_imprinted_5mC_difference',
+)
+
 function imprintedPanel(loc: string) {
   return sessionSpec(DEMO_CONFIG, {
-    sessionTracks: [IMPRINTED_SMOOTHED_TRACK],
+    sessionTracks: [IMPRINTED_SMOOTHED_TRACK, IMPRINTED_DIFFERENCE_TRACK],
     views: [
       {
         type: 'LinearGenomeView',
@@ -74,6 +79,11 @@ function imprintedPanel(loc: string) {
           {
             trackId: 'HG002_imprinted_5mC_smoothed',
             height: 300,
+            forceLoad: true,
+          },
+          {
+            trackId: 'HG002_imprinted_5mC_difference',
+            height: 140,
             forceLoad: true,
           },
         ],
@@ -440,7 +450,7 @@ export const methylationSpecs: ScreenshotSpec[] = [
     url: imprintedPanel('chr15:24,800,000-25,200,000'),
     readySelector: displayPainted('mark-display'),
     readyTimeout: 90000,
-    viewportHeight: 725,
+    viewportHeight: 905,
     // HP2's average dips to 0 at the SNRPN CpG island and sits at 90-97% from
     // there to about 25.11 Mb; SNHG14 starts upstream, so the plateau is not
     // all of it

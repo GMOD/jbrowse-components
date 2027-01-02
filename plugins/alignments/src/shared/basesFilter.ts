@@ -23,11 +23,13 @@ const EVERY_CONTEXT: readonly CytosineContextLevel[] = ['CG', 'CHG', 'CHH']
 
 /**
  * What `pileup.bases.filter` applies with nothing written: calls of
- * probability 0.1 and up, in the by-type view, and the CG context. A written
- * entry replaces these on its own field, and a bare `{ field }` drops them.
+ * probability 0.5 and up, in the by-type view, and the CG context. Below 0.5 a
+ * call is less likely than an unmodified base, and a model that scores every A
+ * or C lists mostly those. A written entry replaces these on its own field, and
+ * a bare `{ field }` drops them.
  */
 export const BASES_FILTER_DEFAULTS: readonly FieldPredicate[] = [
-  { field: PROBABILITY, gte: 0.1 },
+  { field: PROBABILITY, gte: 0.5 },
   { field: CONTEXT, oneOf: ['CG'] },
 ]
 

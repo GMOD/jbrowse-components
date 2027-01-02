@@ -33,6 +33,7 @@ import { computed } from 'mobx'
 import { observer } from 'mobx-react'
 
 import { orderOver } from '../TreeSidebarMixin.ts'
+import { arrangeRows } from '../rows/arrangeRows.ts'
 import { isHiddenRow, rowFilterText } from '../rows/narrowRows.ts'
 import {
   IDENTITY_FIELDS,
@@ -161,6 +162,18 @@ function reorder(display: RowArrangementDisplay, next: readonly Row[]) {
       },
     )
   }
+}
+
+// What `row` shows with no `rows.labels` entry of its own: its parent's entry,
+// else the label its file gave it, else its name
+function labelWithoutOwn(
+  display: RowArrangementDisplay,
+  name: string,
+  labels: Readonly<Record<string, string>>,
+) {
+  const source = display.expandedRows.filter(row => row.name === name)
+  const [row] = arrangeRows(source, { domain: [], labels }, display)
+  return row?.label ?? name
 }
 
 function moved(rows: readonly Row[], name: string, to: 'top' | 'bottom') {
@@ -352,7 +365,7 @@ const NameCell = observer(function NameCell({
       onCommit={text => {
         const { [row.name]: _old, ...rest } = display.rowLabels
         display.setRowLabels(
-          text === '' || text === row.name
+          text === '' || text === labelWithoutOwn(display, row.name, rest)
             ? rest
             : { ...rest, [row.name]: text },
         )

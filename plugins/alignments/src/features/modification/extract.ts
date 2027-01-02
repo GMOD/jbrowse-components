@@ -234,8 +234,14 @@ export function extractMethylation(
     return
   }
   const { start: regionStart, end: regionEnd } = region
-  const { refStart, methBins, methProbs, hydroxyMethBins, hydroxyMethProbs } =
-    getMethBins(modData, filter.context, type => admitsCode(filter, type))
+  const {
+    refStart,
+    methBins,
+    methProbs,
+    hydroxyMethBins,
+    hydroxyMethProbs,
+    otherProbs,
+  } = getMethBins(modData, filter.context, type => admitsCode(filter, type))
   const namesContext = admitsSeveralCytosineContexts(
     cytosineContextMask(filter.context),
   )
@@ -244,10 +250,30 @@ export function extractMethylation(
   const kStart = Math.max(0, regionStart - featureStart - refStart)
   const kEnd = Math.min(methBins.length, regionEnd - featureStart - refStart)
 
+  // This read's marks so far, ascending, as `forEachMaxProbMod` emits them
+  const end = modificationsData.length
+  let painted = end
+  while (
+    painted > 0 &&
+    modificationsData[painted - 1]!.readIndex === readIndex
+  ) {
+    painted--
+  }
+
   for (let k = kStart; k < kEnd; k++) {
     const hasMeth = showMeth && methBins[k]
     const hasHydroxy = showHydroxy && hydroxyMethBins[k]
     if (!hasMeth && !hasHydroxy) {
+      continue
+    }
+    // One mark per base of a read: a second would count the read twice in the
+    // coverage bar, which then stands above the depth. A cytosine whose other
+    // type (dorado's 4mC_5mC) `extractModifications` painted keeps that mark.
+    const position = featureStart + refStart + k
+    while (painted < end && modificationsData[painted]!.position < position) {
+      painted++
+    }
+    if (painted < end && modificationsData[painted]!.position === position) {
       continue
     }
     // 5mC and 5hmC are competing modifications of the same cytosine, so their
@@ -259,7 +285,7 @@ export function extractMethylation(
     // per cytosine — 5mC, 5hmC, or unmodified — mirroring IGV's no-mod logic.
     const mProb = hasMeth ? methProbs[k]! : 0
     const hProb = hasHydroxy ? hydroxyMethProbs[k]! : 0
-    const noModProb = Math.max(0, 1 - mProb - hProb)
+    const noModProb = Math.max(0, 1 - mProb - hProb - otherProbs[k]!)
 
     // Winner selection, allocation-free: pick 5hmC, then 5mC, else the no-mod
     // bucket. Each color is a module-level packed constant (no per-cytosine work).
@@ -267,7 +293,7 @@ export function extractMethylation(
     const isMeth = !isHydroxy && mProb > noModProb
     modificationsData.push({
       readIndex,
-      position: featureStart + refStart + k,
+      position,
       base: 'C',
       modType: isHydroxy ? 'h' : 'm',
       strand: methStrand,

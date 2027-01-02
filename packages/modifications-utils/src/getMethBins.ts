@@ -53,6 +53,12 @@ export interface MethBins {
   hydroxyMethBins: Uint8Array
   methProbs: Float32Array
   hydroxyMethProbs: Float32Array
+  /**
+   * The likeliest other visible type called at each offset. On a cytosine, such
+   * as 4mC, it shares the probability with 5mC, 5hmC and unmodified; 0 where
+   * none is called
+   */
+  otherProbs: Float32Array
 }
 
 /**
@@ -91,6 +97,7 @@ export function getMethBins(
   const hydroxyMethBins = new Uint8Array(size)
   const methProbs = new Float32Array(size)
   const hydroxyMethProbs = new Float32Array(size)
+  const otherProbs = new Float32Array(size)
 
   forEachModRefPos(
     modifications,
@@ -98,7 +105,10 @@ export function getMethBins(
     cigarOps,
     isReverse,
     ({ type, strand, positions }, ref, idx, prob) => {
-      if (isMethylationFillType(type) && ref >= lo && ref < hi) {
+      if (ref < lo || ref >= hi) {
+        return
+      }
+      if (isMethylationFillType(type)) {
         const context = cytosineContextBit(
           seq,
           positions[idx]!,
@@ -115,6 +125,9 @@ export function getMethBins(
             hydroxyMethProbs[at] = prob
           }
         }
+      } else if (isVisible(type)) {
+        const at = ref - lo
+        otherProbs[at] = Math.max(otherProbs[at]!, prob)
       }
     },
     window,
@@ -181,5 +194,6 @@ export function getMethBins(
     hydroxyMethBins,
     methProbs,
     hydroxyMethProbs,
+    otherProbs,
   }
 }

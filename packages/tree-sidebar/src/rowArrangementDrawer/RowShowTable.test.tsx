@@ -356,3 +356,27 @@ test('a row the display does not draw counts as no row left', () => {
       .getAttribute('aria-disabled'),
   ).toBe('true')
 })
+
+test('a rename to the row id shows the id over the label the file gave', () => {
+  const Labelled = Display.named('Labelled').views(() => ({
+    get discoveredRows() {
+      return [{ name: 'a', label: 'Mother' }, { name: 'b' }]
+    },
+  }))
+  const { display } = setup({}, Labelled)
+  const rename = (text: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'a menu' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
+    const input = screen.getByRole('textbox', { name: 'Rename a' })
+    fireEvent.change(input, { target: { value: text } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+  }
+  rename('a')
+  expect(display.arrangedRows[0]!.label).toBe('a')
+  rename('Mother')
+  expect(display.rowLabels).toEqual({})
+  rename('Mum')
+  rename('')
+  expect(display.rowLabels).toEqual({})
+  expect(display.arrangedRows[0]!.label).toBe('Mother')
+})

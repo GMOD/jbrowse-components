@@ -336,6 +336,11 @@ test('a newick that does not parse leaves the lanes in the track order and is na
   expect(display.configProblemsOf(display.configuration).join(',')).toMatch(
     /rows\.tree/,
   )
+  expect(
+    showSubMenuItems(display).some(
+      item => 'label' in item && item.label === 'Show tree',
+    ),
+  ).toBe(false)
 })
 
 test('a clade pick of every copy a genome draws keeps the genome, so its lanes follow a pan', async () => {

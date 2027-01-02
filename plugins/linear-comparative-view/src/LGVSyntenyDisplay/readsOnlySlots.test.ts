@@ -51,7 +51,7 @@ test('the model answers the four off and fetches no junctions', () => {
   expect(display.showJunctionLabels).toBe(false)
   expect(display.baseLayer).toBeUndefined()
   expect(display.basesFilter).toEqual({
-    probability: { min: 0.1, strict: false },
+    probability: { min: 0.5, strict: false },
     context: ['CG'],
   })
   expect(display.rpcProps().junctions).toBe(false)

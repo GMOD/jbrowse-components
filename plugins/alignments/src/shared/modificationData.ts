@@ -52,6 +52,11 @@ export const modificationData: Record<string, ModificationData> = {
   17802: { color: 'rgb(51,153,255)', name: 'pseU', base: 'T' },
   17596: { color: 'rgb(102,153,0)', name: 'inosine', base: 'A' },
   21839: { color: 'rgb(153,0,153)', name: '4mC', base: 'C' },
+  // dorado's RNA 2'-O-methyl calls, which IGV has no colors for
+  19228: { color: 'rgb(0,140,140)', name: '2OmeC', base: 'C' },
+  69426: { color: 'rgb(230,140,0)', name: '2OmeA', base: 'A' },
+  19229: { color: 'rgb(150,90,40)', name: '2OmeG', base: 'G' },
+  19227: { color: 'rgb(0,60,160)', name: '2OmeU', base: 'T' },
 }
 
 export function getModificationName(type: string): string {

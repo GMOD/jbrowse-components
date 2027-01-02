@@ -361,11 +361,99 @@ The settings that shape it:
 - **`fetchSizeLimit`**, raised, lets JBrowse read the whole slice when zoomed
   out
 
+### Subtract one haplotype from the other
+
+A second track plots HP1 minus HP2, so a region where the two copies differ
+stands off the axis:
+
+```json addtrack loc=chr15:24,800,000-25,200,000
+{
+  "type": "MultiQuantitativeTrack",
+  "trackId": "HG002_imprinted_5mC_difference",
+  "name": "HG002 5mC, HP1 minus HP2, moving average",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "MultiWiggleAdapter",
+    "subadapters": [
+      {
+        "type": "BedTabixAdapter",
+        "name": "HP1",
+        "uri": "https://jbrowse.org/demos/methylation/HG002_chr15_imprinted_hp1.modkit.bed.gz"
+      },
+      {
+        "type": "BedTabixAdapter",
+        "name": "HP2",
+        "uri": "https://jbrowse.org/demos/methylation/HG002_chr15_imprinted_hp2.modkit.bed.gz"
+      }
+    ]
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "HG002_imprinted_5mC_difference-LinearMarkDisplay",
+      "legend": { "show": false },
+      "fetchSizeLimit": 5000000,
+      "encoding": {
+        "y": {
+          "scale": { "domainMin": -100, "domainMax": 100 },
+          "axis": { "title": "% 5mC difference" }
+        }
+      },
+      "marks": [
+        {
+          "mark": "bar",
+          "transform": [
+            {
+              "type": "formula",
+              "expr": "jexl:feature.source == 'HP1' ? feature.score : -feature.score",
+              "as": "signed"
+            },
+            {
+              "type": "aggregate",
+              "groupby": ["start", "end"],
+              "ops": [
+                { "op": "sum", "field": "signed", "as": "difference" },
+                { "op": "distinct", "field": "source", "as": "haplotypes" }
+              ]
+            },
+            { "type": "filter", "expr": "jexl:feature.haplotypes == 2" },
+            {
+              "type": "window",
+              "frame": [-50, 50],
+              "ops": [{ "op": "mean", "field": "difference", "as": "smoothed" }]
+            }
+          ],
+          "encoding": {
+            "y": "smoothed",
+            "color": {
+              "field": "smoothed",
+              "scale": {
+                "type": "threshold",
+                "domain": [0],
+                "range": ["#1f77b4", "#d62728"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Its steps, in order:
+
+- **`formula`** negates HP2's values
+- **`aggregate`** adds the two haplotypes at each CpG, which subtracts them
+- **`filter`** keeps the CpGs both haplotypes have a value for. A CpG covered in
+  one alone would read as a difference
+- **`window`** averages each CpG with the 50 on either side
+
 Turn off the reads and the other methylation tracks, which cover only part of
 this window, then type `chr15:24,800,000-25,200,000` into the location box to
 see the _SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average. HP2 dips sharply at the SNRPN promoter, then stays above HP1 for some 150 kb downstream." src="/img/methylation/hg002_imprinted_smoothed.png" />
+<Figure caption="HG002 5mC by haplotype, with HP1 minus HP2 below. HP2 dips sharply at the SNRPN promoter, then stays above HP1 for some 150 kb downstream." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## Compare the methylation of two samples
 
