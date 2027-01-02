@@ -6,6 +6,7 @@ export {
   fileNameOf,
   formats,
   genbankExtension,
+  isBareHeader,
   isGzipName,
   matchFormat,
   refNameAliasAdapterTypeOf,

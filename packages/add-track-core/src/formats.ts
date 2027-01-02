@@ -591,6 +591,15 @@ export function withoutGzipSuffix(fileName: string) {
   return fileName.replace(gzipSuffix, '')
 }
 
+/**
+ * Whether a file's first data line is instead a row of column names with no
+ * `#`: its start column holds no number, nor the `.` of an unplaced end.
+ */
+export function isBareHeader(line: string, startColumn: number) {
+  const start = line.split('\t', startColumn + 1)[startColumn]
+  return start !== undefined && start !== '.' && Number.isNaN(Number(start))
+}
+
 function matchesRegex(fileName: string, regex: RegExp | RegExp[]) {
   return Array.isArray(regex)
     ? regex.every(r => r.test(fileName))

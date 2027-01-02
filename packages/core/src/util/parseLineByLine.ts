@@ -1,3 +1,5 @@
+import { isBareHeader } from '@jbrowse/add-track-core'
+
 import { IntervalTree } from './IntervalTree.ts'
 import { createProgressReporter } from './progress.ts'
 import { shorten2 } from './stringUtils.ts'
@@ -7,6 +9,7 @@ import type { StatusCallback } from './progress.ts'
 // Re-exported rather than redeclared: it was a structurally identical copy, so
 // it type-checked against the real one right up until one of them changed.
 export type { StatusCallback }
+export { isBareHeader }
 export type LineCallback = (
   line: string,
   lineIndex: number,
@@ -23,15 +26,6 @@ const UCSC_DIRECTIVE_REGEXP = /^(?:browser|track)(?:\s|$)/
 /** Whether a line is one of BED's `track` and `browser` lines. */
 export function isUcscDirective(line: string) {
   return UCSC_DIRECTIVE_REGEXP.test(line)
-}
-
-/**
- * Whether a file's first data line is instead a row of column names with no
- * `#`: its start column holds no number, nor the `.` of an unplaced end.
- */
-export function isBareHeader(line: string, startColumn: number) {
-  const start = line.split('\t', startColumn + 1)[startColumn]
-  return start !== undefined && start !== '.' && Number.isNaN(Number(start))
 }
 
 /**

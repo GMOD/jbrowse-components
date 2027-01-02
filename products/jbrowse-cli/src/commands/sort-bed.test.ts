@@ -86,4 +86,25 @@ describe('sort-bed', () => {
     ])
     expect(error?.message).toMatch(/does not exist/)
   })
+
+  test('keeps a header row with no # at the top, giving it one', () => {
+    const { stdout } = sortBed(
+      [],
+      'track name=x\nchrom\tstart\tend\tname\nchr2\t5\t9\ta\nchr1\t1\t2\tb\n',
+    )
+    expect(stdout).toBe(
+      '#chrom\tstart\tend\tname\nchr1\t1\t2\tb\nchr2\t5\t9\ta\n',
+    )
+  })
+
+  test('takes no first data row for a header, whatever its contig is named', () => {
+    const { stdout } = sortBed([], 'chrom\t5\t9\tstart\nchr\t1\t2\tb\n')
+    expect(stdout).toBe('chr\t1\t2\tb\nchrom\t5\t9\tstart\n')
+  })
+
+  test('leaves a first row with a malformed coordinate in the data', () => {
+    for (const bad of ['chr1\tNA\t200\tx', 'chr1\t1,000\t2,000\tx']) {
+      expect(sortBed([], `${bad}\n`).stdout).toBe(`${bad}\n`)
+    }
+  })
 })

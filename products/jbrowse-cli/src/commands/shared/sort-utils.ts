@@ -1,6 +1,7 @@
 import { once } from 'node:events'
 import { createReadStream } from 'node:fs'
 
+import { isBareHeader } from '@jbrowse/add-track-core'
 import { gunzipped } from '@jbrowse/text-indexing-core'
 
 import { parseCommand } from '../../utils.ts'
@@ -20,11 +21,13 @@ export interface SortConfig {
   endOfData?: string
   /** the first words of lines that are neither header nor data, which are dropped */
   notData?: string[]
+  /** a first data line that names the columns is a header, written with a `#` */
+  bareHeader?: boolean
 }
 
 export const BED_CONFIG: SortConfig = {
   description:
-    'Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, and blank lines and the `track` and `browser` lines of a UCSC custom track dropped, which tabix rejects. Takes a file, or the same data on stdin, gzipped or not',
+    'Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab separator, plus every line starting with # kept at the top rather than sorted into the data, as is a first row of column names with no #, which gains one, and blank lines and the `track` and `browser` lines of a UCSC custom track dropped, which tabix rejects. Takes a file, or the same data on stdin, gzipped or not',
   examples: [
     '# sort bed and pipe to bgzip',
     '$ jbrowse sort-bed input.bed | bgzip > sorted.bed.gz',
@@ -35,6 +38,7 @@ export const BED_CONFIG: SortConfig = {
   sortColumn: 2,
   fileType: 'bed',
   notData: ['track', 'browser'],
+  bareHeader: true,
 }
 
 export const GFF_CONFIG: SortConfig = {
@@ -94,13 +98,23 @@ const startsWith = (line: Buffer, start: Buffer) =>
 const withNewlines = (lines: Buffer[]) =>
   Buffer.concat(lines.flatMap(line => [line, NEWLINE]))
 
+// Stricter than `isBareHeader` alone: a first row with a coordinate spelled
+// `NA` or `1,000` stays in the data, where tabix names it.
+function namesColumns(line: string, startColumn: number) {
+  const coordinates = line.split('\t', startColumn + 1).slice(startColumn - 1)
+  return (
+    isBareHeader(line, startColumn - 1) &&
+    !coordinates.some(value => /^\d/.test(value))
+  )
+}
+
 // One pass over the input: `#` lines go straight to stdout, in input order,
 // and every other non-blank line goes to sort, whose output follows once its
 // input ends. Nothing is copied to disk, so there is no temp file for an
 // interrupted run to leave behind.
 async function sortInput(
   input: AsyncIterable<Buffer | string>,
-  { sortColumn, endOfData, notData = [] }: SortConfig,
+  { sortColumn, endOfData, notData = [], bareHeader = false }: SortConfig,
 ) {
   const sort = spawnTabSort(sortColumn)
   const closed = waitForProcessClose(sort)
@@ -119,6 +133,7 @@ async function sortInput(
   const endMarker = endOfData ? Buffer.from(endOfData) : undefined
   const dropped = notData.map(start => Buffer.from(start))
   let dataEnded = false
+  let awaitingFirstRow = bareHeader
   for await (const lines of lineBatches(input)) {
     if (state.sortStopped || state.consumerGone) {
       break
@@ -139,7 +154,12 @@ async function sortInput(
               isBlank(line.subarray(word.length, word.length + 1)),
           )
         ) {
-          data.push(line)
+          if (awaitingFirstRow && namesColumns(line.toString(), sortColumn)) {
+            headers.push(Buffer.concat([Buffer.from('#'), line]))
+          } else {
+            data.push(line)
+          }
+          awaitingFirstRow = false
         }
       }
     }
