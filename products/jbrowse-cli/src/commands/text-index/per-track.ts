@@ -20,7 +20,6 @@ import {
   validateTrackConfigs,
 } from './validators.ts'
 
-import type { PlacedTrack } from './config-utils.ts'
 import type { TextIndexFlags } from './index.ts'
 
 export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
@@ -56,61 +55,49 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
   }
 
   // sequential, not Promise.all: each track's indexer owns the progress bar and
-  // streams a whole file through ixIxx
+  // streams a whole file through ixIxx. Each is saved as it finishes, so a later
+  // failure or a Ctrl-C keeps it.
   const canonical = canonicalAssemblyName(config)
-  const indexed: PlacedTrack[] = []
-  try {
-    for (const trackConfig of confs) {
-      const { trackId } = trackConfig
-      const assemblyNames = trackConfig.assemblyNames.map(canonical)
-      if (currentTextSearch(trackConfig)?.adapter && !force) {
-        console.log(
-          `Note: ${trackId} has already been indexed with this configuration, use --force to overwrite this track. Skipping for now`,
-        )
-        continue
-      }
-      console.log(`Indexing track ${trackId}...`)
-
-      await indexDriver({
-        trackConfigs: [trackConfig],
-        outLocation,
-        name: trackId,
-        assemblyNames,
-        ...prepareIndexDriverFlags({
-          attributes,
-          exclude,
-          include,
-          quiet,
-          prefixSize,
-        }),
-      })
-      indexed.push({ ...trackConfig, assemblyNames })
+  for (const trackConfig of confs) {
+    const { trackId } = trackConfig
+    const assemblyNames = trackConfig.assemblyNames.map(canonical)
+    const existing = currentTextSearch(trackConfig)?.adapter
+    if (existing && !force) {
+      console.log(
+        `Note: ${trackId} has already been indexed with this configuration, use --force to overwrite this track. Skipping for now`,
+      )
+      continue
     }
-  } finally {
+    console.log(`Indexing track ${trackId}...`)
+
+    await indexDriver({
+      trackConfigs: [trackConfig],
+      outLocation,
+      name: trackId,
+      assemblyNames,
+      ...prepareIndexDriverFlags({
+        attributes,
+        exclude,
+        include,
+        quiet,
+        prefixSize,
+      }),
+    })
     // a track keeps an adapter that already names the files just written, however
     // it spells them; any other adapter — none, desktop's own index, one written
     // by hand — is replaced, or --force would refresh files nothing reads.
-    const newAdapters = new Map(
-      indexed.flatMap(track => {
-        const { trackId, assemblyNames } = track
-        const existing = currentTextSearch(track)?.adapter
-        return existing && indexFileOf(existing) === trixFileUris(trackId).ix
-          ? []
-          : [[trackId, createTrixAdapter(trackId, assemblyNames)] as const]
-      }),
-    )
-    if (newAdapters.size > 0) {
+    if (!existing || indexFileOf(existing) !== trixFileUris(trackId).ix) {
+      const adapter = createTrixAdapter(trackId, assemblyNames)
       await updateConfigFile(configPath, latest => ({
         ...latest,
-        tracks: latest.tracks?.map(track => {
-          const adapter = newAdapters.get(track.trackId)
-          return adapter
+        tracks: latest.tracks?.map(track =>
+          track.trackId === trackId
             ? {
                 ...withCurrentTextSearch(track),
                 textSearch: { ...currentTextSearch(track), adapter },
               }
-            : track
-        }),
+            : track,
+        ),
       }))
     }
   }

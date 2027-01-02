@@ -449,6 +449,45 @@ describe('real HTTP server integration', () => {
     },
   )
 
+  test.each([[], ['--perTrack']])(
+    'Ctrl-C partway keeps the indexes that had finished: %j',
+    async (...flags) => {
+      await runInTmpDir(async ctx => {
+        writeGenesConfig(ctx.dir, [
+          { trackId: 'good' },
+          { trackId: 'stalls', assembly: 'asm2' },
+        ])
+        const configPath = path.join(ctx.dir, 'config.json')
+        const config = readJSON(configPath)
+        config.tracks[1].adapter.uri = `http://localhost:${serverPort}/stalls.gff3`
+        fs.writeFileSync(configPath, JSON.stringify(config))
+        const requested = once(server, 'request')
+        const child = spawn(
+          process.execPath,
+          [
+            path.join(__dirname, '..', '..', 'bin.ts'),
+            'text-index',
+            ...flags,
+            '--out',
+            ctx.dir,
+          ],
+          { stdio: 'ignore' },
+        )
+        await requested
+        child.kill('SIGINT')
+        await once(child, 'exit')
+        const { aggregateTextSearchAdapters, tracks } = readJSON(configPath)
+        const written = flags.length
+          ? tracks.flatMap((t: { textSearch?: { adapter: unknown } }) =>
+              t.textSearch ? [t.textSearch.adapter] : [],
+            )
+          : aggregateTextSearchAdapters
+        expect(written).toHaveLength(1)
+        expect(fs.existsSync(path.join(ctx.dir, written[0].uri))).toBe(true)
+      })
+    },
+  )
+
   test('indexes a remote gz gff3 file from real HTTP server', async () => {
     await runInTmpDir(async ctx => {
       const config = {
