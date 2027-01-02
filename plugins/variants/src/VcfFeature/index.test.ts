@@ -116,10 +116,15 @@ describe('INFO.END on a record without a symbolic ALT', () => {
     expect(f.get('end')).toEqual(100)
   })
 
-  test('a <TRA> stays at POS whatever END says', () => {
-    const f = createFeature('chr1\t100\t.\tN\t<TRA>\t.\t.\tEND=5000;CHR2=chr2')
-    expect(f.get('end')).toEqual(100)
-  })
+  test.each(['<TRA>', '<CTX>', '<BND>'])(
+    'a %s stays at POS whatever END says',
+    alt => {
+      const f = createFeature(
+        `chr1\t100\t.\tN\t${alt}\t.\t.\tEND=5000;CHR2=chr2`,
+      )
+      expect(f.get('end')).toEqual(100)
+    },
+  )
 
   test('a breakend beside a sequence allele keeps REF length', () => {
     const f = createFeature('chr1\t100\t.\tN\tG,N]chr2:5000]\t.\t.\tEND=500')

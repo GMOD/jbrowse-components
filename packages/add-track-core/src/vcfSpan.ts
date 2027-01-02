@@ -44,17 +44,35 @@ export function spanningInfoEnd(
   return end !== undefined && end > start ? end : undefined
 }
 
+/**
+ * A symbolic allele naming one breakpoint of a translocation, whose mate CHR2
+ * and {@link translocationMatePos} state.
+ */
+export function isTranslocationAllele(alt: string) {
+  return /^<(TRA|CTX|BND)[:>]/.test(alt)
+}
+
+/**
+ * The position on CHR2. GATK-SV, and gnomAD from it, writes it as END2 and
+ * leaves END on the record's own contig.
+ */
+export function translocationMatePos(
+  info: Record<string, unknown> | undefined,
+) {
+  return firstNumericInfo(info, 'END2') ?? firstNumericInfo(info, 'END')
+}
+
 // INFO.END states the span of a record with no ALT (a gVCF reference block) and
-// of one with a symbolic ALT. A translocation is single-breakpoint, and a
-// breakend or a sequence allele takes its length from REF: callers put a
-// mate's position, possibly on another contig, in END. No record draws shorter
-// than its REF. The SVLEN fallback is for symbolic (angle-bracket) ALTs.
+// of one with a symbolic ALT. A translocation (<TRA>, <CTX> or <BND>) is
+// single-breakpoint, and a breakend or a sequence allele takes its length from
+// REF: callers put a mate's position, possibly on another contig, in END. No
+// record draws shorter than its REF. The SVLEN fallback is for symbolic
+// (angle-bracket) ALTs.
 function vcfRecordEnd(record: VcfSpanRecord, start: number) {
   const { REF = '', ALT = [], INFO } = record
   const hasSymbolic = ALT.some(a => a.startsWith('<'))
-  const hasTRA = ALT.includes('<TRA>')
   const statesSpan = ALT.length === 0 || hasSymbolic
-  if (!hasTRA) {
+  if (!ALT.some(isTranslocationAllele)) {
     const end = spanningInfoEnd(INFO, start)
     if (statesSpan && end !== undefined) {
       return Math.max(end, start + REF.length)

@@ -15,6 +15,7 @@ import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 const LOWER_A = 97
 const UPPER_A = 65
 const UPPER_C = 67
+const UPPER_N = 78
 
 export interface MafCellColorConfig {
   /** A/C/G/T/N → hex, derived from `theme.palette.bases`. */
@@ -55,13 +56,23 @@ const CellCategory = {
 } as const
 type CellCategory = (typeof CellCategory)[keyof typeof CellCategory]
 
-/** Whether an aligned base paints its own color rather than the fill. */
+function isUnknownBase(byte: number) {
+  return (byte & ~LOWER_BIT) === UPPER_N
+}
+
+/**
+ * Whether an aligned base paints its own color rather than the fill. No base
+ * mismatches a reference `N`, as the coverage and identity count none there.
+ */
 export function paintsOwnColor(
   refByte: number,
   alnByte: number,
   { mismatches, everyBase }: BasePaints,
 ) {
-  return everyBase || (mismatches && !sameBase(refByte, alnByte))
+  return (
+    everyBase ||
+    (mismatches && !isUnknownBase(refByte) && !sameBase(refByte, alnByte))
+  )
 }
 
 function classifyCell(
@@ -142,16 +153,20 @@ export function packMafCellColorConfig(
     paints: cfg.paints,
   }
   // Every row of the table is one mismatch row with the two entries that
-  // case-fold equal to its reference patched.
+  // case-fold equal to its reference patched, apart from the two for an `N`,
+  // which nothing mismatches.
   const mismatchRow = new Uint32Array(256)
   for (let alnByte = 0; alnByte < 256; alnByte++) {
     const differingRef = (alnByte | LOWER_BIT) === LOWER_A ? UPPER_C : UPPER_A
     mismatchRow[alnByte] = resolvePackedUncached(differingRef, alnByte, colors)
   }
+  const unknownRow = mismatchRow.map((_, alnByte) =>
+    resolvePackedUncached(UPPER_N, alnByte, colors),
+  )
   const packedByRefAln = new Uint32Array(256 * 256)
   for (let refByte = 0; refByte < 256; refByte++) {
     const row = refByte << 8
-    packedByRefAln.set(mismatchRow, row)
+    packedByRefAln.set(isUnknownBase(refByte) ? unknownRow : mismatchRow, row)
     const lower = refByte | LOWER_BIT
     const upper = refByte & ~LOWER_BIT
     packedByRefAln[row | lower] = resolvePackedUncached(refByte, lower, colors)

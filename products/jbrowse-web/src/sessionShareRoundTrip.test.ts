@@ -121,11 +121,10 @@ test.each(['short', 'long'] as const)(
       if (source?.type !== 'snapshot') {
         throw new Error(`expected a snapshot, resolved to ${source?.type}`)
       }
-      // the id is deliberately not preserved: an imported session forks a fresh
-      // local id so two tabs opening the same link don't autosave over one
-      // another
-      expect(source.snapshot).toEqual({ ...snap, id: expect.any(String) })
-      expect(source.snapshot.id).not.toBe(snap.id)
+      // without the sender's id, so the app gives it one of its own and two
+      // tabs opening the same link don't autosave over one another
+      const { id: _id, ...rest } = snap
+      expect(source.snapshot).toEqual(rest)
     } finally {
       service.restore()
     }

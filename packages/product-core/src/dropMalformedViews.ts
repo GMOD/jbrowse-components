@@ -123,9 +123,8 @@ function removedMessage(noun: string, removed: string[]) {
  * in a track, and not the session.
  *
  * Returns undefined when that would not help: nothing is refused, so something
- * else failed, or what is left is no whole view and no track. An autosave would
- * write a session emptied that way over the stored one, which is still whole
- * while the load fails.
+ * else failed, or what is left is no whole view and no track, which says less
+ * than the error does.
  */
 export function dropMalformedViews(
   snapshot: Record<string, unknown>,

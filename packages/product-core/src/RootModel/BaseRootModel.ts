@@ -50,6 +50,7 @@ export function BaseRootModelFactory<
   jbrowseModelType,
   sessionModelType,
   rpcManagerOptions,
+  keepOriginal,
 }: {
   pluginManager: PluginManager
   jbrowseModelType: IType<any, any, EditableJBrowseConfigModel>
@@ -61,6 +62,16 @@ export function BaseRootModelFactory<
    * constructed, so every root built two managers and threw one away.
    */
   rpcManagerOptions?: RpcManagerOptions
+  /**
+   * Given by a product that autosaves its session. Called with a snapshot that
+   * has an `id`, and so is a saved one, when it opened without something it
+   * holds. Resolves to whether the store has the original, and the session
+   * becomes a copy; undefined leaves the session as it is.
+   */
+  keepOriginal?: (
+    snapshot: Record<string, unknown>,
+    root: { sessionPath: string },
+  ) => Promise<boolean> | undefined
 }) {
   // A config value its slot refuses then fails with the slot path named, in
   // every product: unchecked, a union of display types reported only "No
@@ -182,8 +193,13 @@ export function BaseRootModelFactory<
        * with a malformed value, or view with one outside its tracks, is removed
        * and reported too, provided a track or a whole view is left. If that does
        * not help, the previous session is restored and the error is thrown.
+       *
+       * Where the product saves its session, a snapshot with an `id` is a saved
+       * one, and if it loses a track or a view it opens as a copy under another
+       * id, so the autosave leaves the original whole.
        */
       setSession(sessionSnapshot?: SnapshotIn<IAnyType>) {
+        const saved = sessionSnapshot as Record<string, unknown> | undefined
         replaceSession({
           pluginManager,
           sessionModelType,
@@ -194,6 +210,10 @@ export function BaseRootModelFactory<
             self.session = cast(value)
             return self.session
           },
+          keepOriginal:
+            keepOriginal && typeof saved?.id === 'string'
+              ? () => keepOriginal(saved, self)
+              : undefined,
         })
       },
       /**

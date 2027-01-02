@@ -120,6 +120,71 @@ describe('with no rows the first layout sizes the track once', () => {
   })
 })
 
+test('hidden rows under a too-large banner leave it room', () => {
+  const { display } = recordsDisplayAt(SPARSE, 10)
+  display.setSources([{ name: 'S0' }, { name: 'S1' }])
+  display.setShowGenotypes(false)
+  expect(display.height).toBeLessThan(BANNER_HEIGHT)
+  display.view.zoomTo(100)
+  stageByteEstimate(display, 1_500_000)
+  expect(display.regionTooLarge).toBe(true)
+  expect(display.height).toBe(BANNER_HEIGHT)
+})
+
+test('a grown track of few records leaves a too-large banner room', () => {
+  const { display } = recordsDisplayAt(SPARSE, 10, {}, NO_ROWS, {
+    heightMode: 'grow',
+  })
+  expect(display.height).toBeLessThan(BANNER_HEIGHT)
+  display.view.zoomTo(100)
+  stageByteEstimate(display, 1_500_000)
+  expect(display.height).toBe(BANNER_HEIGHT)
+})
+
+test('a grown track keeps its height while a pan waits for its records', () => {
+  const { display } = recordsDisplayAt(PILE, 1, {}, NO_ROWS, {
+    heightMode: 'grow',
+  })
+  const load = (start: number, end: number) => {
+    const region = display.view.displayedRegions[0]!
+    display.setLoadedRegion(0, { ...region, start, end }, undefined)
+  }
+  load(0, 5000)
+  const grown = display.height
+  expect(grown).toBeGreaterThan(200)
+  display.view.scrollTo(30_000)
+  expect(display.height).toBe(grown)
+  load(29_000, 35_000)
+  display.setCellData(recordsCellData([['far', 30_100, 30_200, 'A -> G']]), [0])
+  // the fetch can land before the blocks the stack is measured over settle
+  expect(display.height).toBe(grown)
+  display.view.settleCoarseBlocks()
+  expect(display.height).toBeLessThan(grown)
+})
+
+test('the band takes no opening height from records a pan left behind', () => {
+  // past the label density and piled over the collapse depth
+  const dense: BandRecord[] = Array.from({ length: 3000 }, (_, i) => [
+    `d${i}`,
+    i,
+    i + 1,
+    'A -> G',
+    '',
+  ])
+  const { display } = recordsDisplayAt([], 2)
+  const region = display.view.displayedRegions[0]!
+  display.setLoadedRegion(0, { ...region, start: 0, end: 5000 }, undefined)
+  display.setCellData(recordsCellData(dense), [0])
+  expect(display.recordsHeightHeld).toBe(false)
+  display.view.setNewView(2, 10_000)
+  expect(display.recordsHeightHeld).toBe(false)
+  // marked loaded by an earlier batch, whose payload this one replaced
+  display.setCellData(recordsCellData(dense), [])
+  display.setLoadedRegion(0, region, undefined)
+  expect(display.viewportWithinLoadedData).toBe(true)
+  expect(display.recordsHeightHeld).toBe(false)
+})
+
 describe('the first layout keeps the height it has', () => {
   test('a height the config or session wrote', () => {
     const { display } = recordsDisplayAt(SPARSE, 10, {}, NO_ROWS, {

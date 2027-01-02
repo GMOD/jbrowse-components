@@ -59,6 +59,8 @@ export interface LaneHeaderModel {
   anchorLocString: string
   holdsAssembly: (assemblyName: string) => boolean
   canReanchor: boolean
+  /** false on a circular view's ring, which has no locus to go to */
+  hostNavigates: boolean
   pinsInForce: readonly LanePin[]
   openInNewView: (assemblyName: string, loc: string) => void
   reanchor: (assemblyName: string, loc: string) => void
@@ -259,7 +261,7 @@ function laneChangeMenuItems(
   model: LaneHeaderModel,
   lane: HeaderLane,
 ): MenuItem[] {
-  const changes = model.shownChangesOf(lane)
+  const changes = model.hostNavigates ? model.shownChangesOf(lane) : []
   return changes.length
     ? [
         {

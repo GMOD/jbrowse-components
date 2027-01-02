@@ -28,7 +28,8 @@ function widenRowSpan(
   const refName = row.srcRefName
   const current = spans.get(row.rowIndex)
   if (
-    refName !== undefined &&
+    // '' where the file's source token is the sample name alone
+    refName &&
     (current === undefined || current.refName === refName)
   ) {
     const ref = block.refSeqBytes

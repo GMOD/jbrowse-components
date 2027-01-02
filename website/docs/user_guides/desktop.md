@@ -117,7 +117,8 @@ lists every autosave. The **File → Session** menu keeps a session under a name
   file too.
 - **Open config.json or .jbrowse file...** opens one. Changes to a `config.json`
   or a read-only file are saved in a separate autosave, and the file stays as it
-  was.
+  was. So are changes to a session with a track or view that cannot be loaded:
+  it opens as a copy, with a warning that names what is missing.
 - **Export session to web...** makes a link for someone using JBrowse Web. It
   leaves out tracks from files on your disk, and does not work for a genome from
   your disk. A hosted genome's tracks open as its site has them now, with your

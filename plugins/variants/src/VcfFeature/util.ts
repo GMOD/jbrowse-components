@@ -1,4 +1,8 @@
-import { firstNumericInfo, parseFiniteNumber } from '@jbrowse/add-track-core'
+import {
+  isTranslocationAllele,
+  parseFiniteNumber,
+  translocationMatePos,
+} from '@jbrowse/add-track-core'
 import { getBpDisplayStr, toLocale } from '@jbrowse/core/util'
 import { isBreakend, svClassOfAlt } from '@jbrowse/core/util/svAlt'
 
@@ -33,6 +37,8 @@ const altTypeToSO: Record<string, string> = {
   '<INVDUP>': 'inverted_duplication',
   '<CNV>': 'copy_number_variation',
   '<TRA>': 'translocation',
+  '<CTX>': 'translocation',
+  '<BND>': 'translocation',
   '<DUP:TANDEM>': 'tandem_duplication',
   '<NON_REF>': 'sequence_variant',
   '<*>': 'sequence_variant',
@@ -83,7 +89,7 @@ function getSOTerm(alt: string, ref: string, parser: VCF): string {
 // (same carve-out as vcfRecordEnd): name the mate breakpoint instead. Commas are
 // cosmetic — parseLocString strips them, so this stays navigable.
 export function getTraMate(info?: Record<string, unknown>): string | undefined {
-  const end = firstNumericInfo(info, 'END')
+  const end = translocationMatePos(info)
   return Array.isArray(info?.CHR2) && end !== undefined
     ? `${info.CHR2[0]}:${toLocale(end)}`
     : undefined
@@ -122,9 +128,9 @@ function svAlleleDescription(
   symbolicBp: (number | undefined)[],
   info?: Record<string, unknown>,
 ) {
-  if (alt === '<TRA>') {
+  if (isTranslocationAllele(alt)) {
     const mate = getTraMate(info)
-    return mate === undefined ? alt : `<TRA> ${mate}`
+    return mate === undefined ? alt : `${alt} ${mate}`
   }
   if (isSymbolic(alt)) {
     const bp = symbolicBp[alleleIndex]

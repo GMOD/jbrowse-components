@@ -43,6 +43,7 @@ import {
   onTrackAssembly,
 } from '@jbrowse/display-kit/foundationView'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
+import { isBlockCovered } from '@jbrowse/display-kit/planRegionFetch'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -469,6 +470,12 @@ export function stateModelFactory(
       openingRecordsHeight: undefined as number | undefined,
       /**
        * #volatile
+       * The stack a records-only `grow` track last grew to over loaded data
+       * (`holdGrownStack`), kept while a pan waits for the next fetch.
+       */
+      grownStackHeight: undefined as number | undefined,
+      /**
+       * #volatile
        * Whether a records-only track still holds the height genotype rows
        * open at, from before its samples were listed: until its records
        * land or a banner says why they will not, so it shrinks once.
@@ -657,6 +664,37 @@ export function stateModelFactory(
         return (
           self.cellDataRegionIndices.has(displayedRegionIndex) &&
           (fetchedAt === undefined || fetchedAt === self.host.bpPerPx)
+        )
+      },
+      /**
+       * #getter
+       * Whether the payload holds everything on screen, by the live blocks
+       * and by the settled ones the records band measures over, which trail
+       * a pan.
+       */
+      get recordsHeldOnScreen(): boolean {
+        // the settled blocks throw before the view has a width
+        if (!self.host.initialized) {
+          return false
+        }
+        const onTrack = onTrackAssembly(self)
+        const blocks = [
+          ...self.trackVisibleRegions,
+          ...self.host.settledDynamicBlocks.filter(b =>
+            onTrack(b.assemblyName),
+          ),
+        ]
+        return (
+          blocks.length > 0 &&
+          blocks.every(
+            block =>
+              block.displayedRegionIndex !== undefined &&
+              this.regionHasData(block.displayedRegionIndex) &&
+              isBlockCovered(
+                self.loadedRegions.get(block.displayedRegionIndex),
+                block,
+              ),
+          )
         )
       },
       /**

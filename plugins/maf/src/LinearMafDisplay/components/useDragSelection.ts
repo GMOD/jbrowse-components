@@ -151,6 +151,10 @@ export function useDragSelection({
   }
 
   function handleMouseUp(e: React.MouseEvent) {
+    // another button's release leaves the primary press held
+    if (e.button > 0) {
+      return
+    }
     // Decide outside the setState updater so it stays pure (React strict mode
     // double-invokes updaters).
     const { drag, isDragging } = state

@@ -20,6 +20,7 @@ import {
   getSession,
 } from '@jbrowse/core/util'
 import { copyText } from '@jbrowse/core/util/copyText'
+import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { bandChipsShown } from '@jbrowse/display-kit/BandChips'
 import CoarseTierMixin from '@jbrowse/display-kit/CoarseTierMixin'
 import ColorWritesMixin from '@jbrowse/display-kit/ColorWritesMixin'
@@ -452,6 +453,32 @@ export default function stateModelFactory(
           }
         }
         return frames
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * `rowIndexBySrc` with the reference's row under the name the frames
+       * file gives it, which may be an alias.
+       */
+      get frameRowIndexBySrc(): Map<string, number> {
+        const { rowIndexBySrc, referenceRowIndex, referenceSampleId } = self
+        const rows = new Map(rowIndexBySrc)
+        if (referenceSampleId !== undefined && referenceRowIndex !== -1) {
+          const { assemblyManager } = getSession(self)
+          const srcs = new Set(
+            [...self.framesDataMap.values()].flatMap(f => f.map(r => r.src)),
+          )
+          for (const src of srcs) {
+            if (
+              !rows.has(src) &&
+              isSameAssemblyName(src, referenceSampleId, assemblyManager)
+            ) {
+              rows.set(src, referenceRowIndex)
+            }
+          }
+        }
+        return rows
       },
     }))
     .views(self => {

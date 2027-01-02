@@ -11,6 +11,7 @@ import {
 import { resolveStorePluginRefs } from '@jbrowse/core/util'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
 import { holdCrashReports } from '@jbrowse/core/util/crashReports'
+import { createElementId } from '@jbrowse/core/util/types/mst'
 import {
   createNamingFailedPlugins,
   notifyPluginLoadFailures,
@@ -199,10 +200,34 @@ export function createStartScreenPluginManager() {
  * saved. Every way of opening a session funnels through here, so `sessionPath`
  * is set exactly once per session and always alongside the snapshot it belongs
  * to — the pair that used to be assembled separately at each call site.
+ *
+ * `savesToItsFile` says the session was read from `sessionPath`. Then it has an
+ * id, and one that loses a track or a view comes back as a copy under another
+ * (`BaseRootModel.setSession`), which saves to a new autosave so the file keeps
+ * what was lost.
  */
-async function openSession(snap: JBrowseConfigInput, sessionPath: string) {
-  const pm = await createPluginManager(snap)
-  ;(pm.rootModel as DesktopRootModel | undefined)?.setSessionPath(sessionPath)
+async function openSession(
+  snap: JBrowseConfigInput,
+  sessionPath: string,
+  savesToItsFile = false,
+) {
+  const { id: savedId, ...session } = snap.defaultSession ?? {}
+  const id = savesToItsFile ? (savedId ?? createElementId()) : undefined
+  const pm = await createPluginManager({
+    ...snap,
+    ...(id
+      ? { defaultSession: { ...session, id } }
+      : snap.defaultSession
+        ? { defaultSession: session }
+        : {}),
+  })
+  const rootModel = pm.rootModel as DesktopRootModel | undefined
+  if (rootModel) {
+    const isCopy = id !== undefined && rootModel.session?.id !== id
+    rootModel.setSessionPath(
+      isCopy ? await invokeIpc('newAutosavePath') : sessionPath,
+    )
+  }
   return pm
 }
 
@@ -213,7 +238,7 @@ async function openSession(snap: JBrowseConfigInput, sessionPath: string) {
  */
 export async function loadPluginManager(filePath: string) {
   const { snap, sessionPath } = await invokeIpc('loadSession', filePath)
-  return openSession(snap, sessionPath)
+  return openSession(snap, sessionPath, sessionPath === filePath)
 }
 
 /**
@@ -238,13 +263,15 @@ export async function launchSnapshot(snap: JBrowseConfigInput = {}) {
  * forwarded as ?specLink=, so both routes build the session identically.
  */
 export async function openSpecLink(link: string) {
-  return launchFromLink(link, {
+  const pluginManager = await launchFromLink(link, {
     fetchConfig,
     // no defaultSession to invent: loadSessionSpec replaces the session this
     // builds with the one the spec describes, and names it from the link
     createPluginManager: launchSnapshot,
     trustPlugins,
   })
+  reportLoadProblems(pluginManager)
+  return pluginManager
 }
 
 /**
@@ -253,11 +280,13 @@ export async function openSpecLink(link: string) {
  * opening that file reads it, and is not written back to.
  */
 export async function openLaunchPlan(plan: LaunchPlanJson) {
-  return launchFromPlan(plan, {
+  const pluginManager = await launchFromPlan(plan, {
     fetchConfig,
     createPluginManager: launchSnapshot,
     readConfigFile: async path => (await invokeIpc('loadSession', path)).snap,
   })
+  reportLoadProblems(pluginManager)
+  return pluginManager
 }
 
 export async function createPluginManager(
@@ -338,13 +367,32 @@ async function buildSession(
     name: resolveSessionName(defaultSession),
   })
 
-  notifyPluginLoadFailures(rootModel.session, [
-    ...loadFailures,
-    ...pluginManager.installFailures,
-  ])
-  if (readError) {
-    rootModel.session?.notifyError(globalPluginReadErrorMessage, readError)
-  }
-
+  loadProblems.set(pluginManager, {
+    failures: [...loadFailures, ...pluginManager.installFailures],
+    readError,
+  })
+  reportLoadProblems(pluginManager)
   return pluginManager
+}
+
+const loadProblems = new WeakMap<
+  PluginManager,
+  { failures: PluginLoadFailure[]; readError: unknown; toldTo?: unknown }
+>()
+
+/**
+ * Says on the open session which plugins did not load. A launch that puts a
+ * session of its own in place of the config's calls it again, since the notices
+ * went with the one replaced.
+ */
+function reportLoadProblems(pluginManager: PluginManager) {
+  const problems = loadProblems.get(pluginManager)
+  const session = pluginManager.rootModel?.session
+  if (problems && session && problems.toldTo !== session) {
+    problems.toldTo = session
+    notifyPluginLoadFailures(session, problems.failures)
+    if (problems.readError) {
+      session.notifyError(globalPluginReadErrorMessage, problems.readError)
+    }
+  }
 }

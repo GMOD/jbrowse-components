@@ -264,6 +264,8 @@ export async function openTrack(page: Page, trackId: string) {
     10000,
   )
   await trackLabel.click()
+  // off the row, whose description tooltip would open over the track
+  await page.mouse.move(0, 0)
 }
 
 export async function waitForDisplay(

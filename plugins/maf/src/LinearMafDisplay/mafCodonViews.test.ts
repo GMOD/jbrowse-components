@@ -121,6 +121,13 @@ describe("codons are read with the reference contig's genetic code", () => {
   })
 })
 
+test('a frames file naming the reference by an alias lands on its row', () => {
+  const { display } = codonDisplay(REGIONS, { hg38: 'volvox' })
+  stage(display, 0, 'ATGGCTTTT', 'ATGGATTTT', [{ src: 'volvox' }])
+  expect(display.frameHoverInfo(0, 101, 0)).toEqual({ name: 'g' })
+  expect(display.frameHoverInfo(0, 101, 1)).toBeUndefined()
+})
+
 // the reference's row, or the view's assembly where `samples` lists no
 // reference; `mafFrames` names the reference either way
 test("codons keep the reference's frame when the samples list leaves it out", () => {

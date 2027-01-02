@@ -98,8 +98,11 @@ export async function createViewStateAsync(opts: CreateViewStateOptions) {
     makeWorkerInstance,
   })
   // `defaultSession` even beside a `session`: File → New session opens it later
-  await pluginManager.preloadSessionTypes(opts.config.defaultSession)
-  await pluginManager.preloadSessionTypes(opts.session)
+  await pluginManager.preloadSessionTypes(
+    opts.config.defaultSession,
+    opts.config.tracks,
+  )
+  await pluginManager.preloadSessionTypes(opts.session, opts.config.tracks)
   return finishCreateViewState(opts, model, pluginManager)
 }
 

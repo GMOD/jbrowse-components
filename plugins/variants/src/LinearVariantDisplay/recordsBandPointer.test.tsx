@@ -144,3 +144,18 @@ test('a ring samples the band, wherever it sits in the strip', () => {
     screen.getByTestId('records_band_box').querySelector('canvas'),
   )
 })
+
+test('a click or right-click a ring sends to the band canvas reaches the record', () => {
+  const { display } = recordsDisplayAt(KIT, 51)
+  const { container } = render(<RecordsBandOverlay model={display} />)
+  const canvas = ringStripCanvas(container)!
+  fireEvent.contextMenu(canvas, recordPoint(display, '>7495>7496'))
+  expect(display.contextMenuInfo?.bandRecordId).toBe('>7495>7496')
+
+  getSession(display).setSelection(
+    display.featureById('>7494>7499')!,
+    display.parentTrack.configuration.trackId,
+  )
+  fireEvent.click(canvas, { clientX: 5, clientY: 5 })
+  expect(getSession(display).selection).toBeUndefined()
+})

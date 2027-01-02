@@ -70,6 +70,7 @@ function headerModel({
   pinned,
   flipPinned,
   canReanchor = true,
+  hostNavigates = true,
   lanesFrozen = false,
   changes = [],
   colorPins = {},
@@ -81,6 +82,7 @@ function headerModel({
   pinned?: string
   flipPinned?: string
   canReanchor?: boolean
+  hostNavigates?: boolean
   lanesFrozen?: boolean
   changes?: LaneChange[]
   colorPins?: Record<string, string>
@@ -106,6 +108,7 @@ function headerModel({
     anchorLocString: 'chr1:1-1,000',
     holdsAssembly: () => held,
     canReanchor,
+    hostNavigates,
     pinsInForce: [
       ...(pinned === undefined ? [] : [{ lane: 'peach', refName: pinned }]),
       ...(flipPinned === undefined
@@ -786,6 +789,8 @@ test('a lane menu goes to each change its chip names, largest first', () => {
       anchor: { refName: 'chr1', start: 5_000_000, end: 5_000_000 },
     },
   ]
+  const ring = headerModel({ changes, hostNavigates: false }).model
+  expect(labelsOf(laneHeaderMenuItems(ring, peach))).not.toContain('Go to')
   const { model, calls } = headerModel({ changes })
   const goTo = subMenuOf(
     findMenuItem(laneHeaderMenuItems(model, peach), 'Go to'),

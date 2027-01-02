@@ -176,10 +176,17 @@ function labelWithoutOwn(
   return row?.label ?? name
 }
 
-function moved(rows: readonly Row[], name: string, to: 'top' | 'bottom') {
-  const row = rows.find(r => r.name === name)
-  const rest = rows.filter(r => r.name !== name)
-  return row ? (to === 'top' ? [row, ...rest] : [...rest, row]) : [...rows]
+// A row's own rows, such as a species' copies, move with it
+function moved(
+  { rowAlias }: RowArrangementDisplay,
+  rows: readonly Row[],
+  name: string,
+  to: 'top' | 'bottom',
+) {
+  const moves = (r: Row) => r.name === name || rowAlias?.(r.name) === name
+  const block = rows.filter(moves)
+  const rest = rows.filter(r => !moves(r))
+  return to === 'top' ? [...block, ...rest] : [...rest, ...block]
 }
 
 function sortedBy(rows: readonly Row[], value: (row: Row) => string) {
@@ -394,13 +401,13 @@ const NameCell = observer(function NameCell({
             {
               label: 'Move to top',
               onClick: () => {
-                reorder(display, moved(rows, row.name, 'top'))
+                reorder(display, moved(display, rows, row.name, 'top'))
               },
             },
             {
               label: 'Move to bottom',
               onClick: () => {
-                reorder(display, moved(rows, row.name, 'bottom'))
+                reorder(display, moved(display, rows, row.name, 'bottom'))
               },
             },
             {

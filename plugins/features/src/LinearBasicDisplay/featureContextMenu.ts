@@ -11,6 +11,7 @@ import {
 } from '@jbrowse/core/util'
 import { copyText } from '@jbrowse/core/util/copyText'
 import { wholeSubfeatureId } from '@jbrowse/core/util/originCut'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import BiotechIcon from '@mui/icons-material/Biotech'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
@@ -226,30 +227,35 @@ function navigateItems({
     displayedRegionIndex,
   } = info
   return [
-    {
-      label: `Zoom to ${self.featureNoun}`,
-      icon: CenterFocusStrongIcon,
-      onClick: () => {
-        const view = containingLgv(self)
-        // `displayedRegions`, not `loadedRegions`: `displayedRegionIndex`
-        // indexes it and `navTo` resolves against it.
-        const region = view.displayedRegions[displayedRegionIndex]
-        if (!region) {
-          return
-        }
-        // `navTo` throws for a span outside one displayed region, and a
-        // collapsed-introns view shows a gene's exons as separate regions, so
-        // clamp to the region this hit was drawn in.
-        const start = Math.max(startBp, region.start)
-        // `featureSpanEndBp` so a zero-length feature zooms to the base it is
-        // painted at.
-        const end = Math.min(featureSpanEndBp(startBp, endBp), region.end)
-        if (end > start) {
-          const { assemblyName, refName } = region
-          view.navTo({ assemblyName, refName, start, end }, 0.2)
-        }
-      },
-    },
+    ...(hostIsLinearView(self)
+      ? [
+          {
+            label: `Zoom to ${self.featureNoun}`,
+            icon: CenterFocusStrongIcon,
+            onClick: () => {
+              const view = containingLgv(self)
+              // `displayedRegions`, not `loadedRegions`:
+              // `displayedRegionIndex` indexes it and `navTo` resolves
+              // against it.
+              const region = view.displayedRegions[displayedRegionIndex]
+              if (!region) {
+                return
+              }
+              // `navTo` throws for a span outside one displayed region, and a
+              // collapsed-introns view shows a gene's exons as separate
+              // regions, so clamp to the region this hit was drawn in.
+              const start = Math.max(startBp, region.start)
+              // `featureSpanEndBp` so a zero-length feature zooms to the base
+              // it is painted at.
+              const end = Math.min(featureSpanEndBp(startBp, endBp), region.end)
+              if (end > start) {
+                const { assemblyName, refName } = region
+                view.navTo({ assemblyName, refName, start, end }, 0.2)
+              }
+            },
+          },
+        ]
+      : []),
     {
       label: 'Get sequence...',
       icon: BiotechIcon,

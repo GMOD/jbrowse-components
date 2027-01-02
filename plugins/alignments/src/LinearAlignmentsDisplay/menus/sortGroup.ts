@@ -123,16 +123,22 @@ export function getSortMenuItem(
     // only the collapse's reason, which its default of collapsed sections
     // reaches.
     disabledHelpText?: string
+    // False on a circular view's ring, which has no center line
+    centerLine?: boolean
   },
 ) {
   const noun = opts?.noun ?? 'read'
-  const modes = opts?.modes ?? ALL_SORT_MODES
+  const modes = (opts?.modes ?? ALL_SORT_MODES).filter(
+    m => opts?.centerLine !== false || !CENTER_LINE_MODES.has(m),
+  )
   // A stored ordering this menu doesn't offer — a base-pair or tag sort saved
   // against a display that later curated them away (LGVSyntenyDisplay) — falls
   // back to the unsorted default rather than leaving every radio blank, the same
   // rule `checkedType` applies to the group-by radios.
   const stored = getSortMode(model)
-  const mode = modes.includes(stored) ? stored : 'position'
+  // A ring's read menu still sorts by a column, which ticks no row here.
+  const onRing = opts?.centerLine === false
+  const mode = onRing || modes.includes(stored) ? stored : 'position'
   // The dialog opens on the tag in use, so the label names no tag.
   const sortTag = fieldTag(model.sortColumn?.field)
   // Rows that only write an ordering keep the menu open by their radio type;

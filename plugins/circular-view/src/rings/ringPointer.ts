@@ -76,18 +76,25 @@ export class RingPointer {
   /**
    * React derives `onMouseLeave` from `mouseout` and its `relatedTarget`, so
    * the leave is a `mouseout` bound for the strip's wrapper: the wrapper is
-   * the common ancestor, and everything between it and the target is left.
+   * the common ancestor, and everything between it and the target is left. The
+   * strip goes back to the left edge, since one left outside the view reads as
+   * off screen and stops redrawing. It keeps its height, which the pointer was
+   * at, where the view's top may be scrolled away.
    */
   leave() {
     const id = this.hovered
     this.hovered = undefined
     const found = id === undefined ? undefined : this.targetOf(id)
-    found?.target.dispatchEvent(
-      new MouseEvent('mouseout', {
-        bubbles: true,
-        cancelable: true,
-        relatedTarget: found.strip,
-      }),
-    )
+    if (found) {
+      const { strip, target } = found
+      target.dispatchEvent(
+        new MouseEvent('mouseout', {
+          bubbles: true,
+          cancelable: true,
+          relatedTarget: strip,
+        }),
+      )
+      strip.style.left = '0px'
+    }
   }
 }

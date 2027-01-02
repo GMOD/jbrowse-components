@@ -389,7 +389,7 @@ describe('the session a link asks for', () => {
     })
   })
 
-  it('an encoded one gets an id of its own', async () => {
+  it('an encoded one comes without its id, so the app gives it one', async () => {
     const encoded = await toUrlSafeB64(
       JSON.stringify({ id: 'theirs', name: 'Test' }),
     )
@@ -397,10 +397,29 @@ describe('the session a link asks for', () => {
       configSnapshot,
       ...linkTo({ session: `encoded-${encoded}`, loc: 'chr1:1-1000' }),
     })
-    expect(loader.sessionSource).toMatchObject({
+    expect(loader.sessionSource).toEqual({
       type: 'snapshot',
-      snapshot: { name: 'Test', id: expect.not.stringMatching(/^theirs$/) },
+      snapshot: { name: 'Test' },
     })
+  })
+
+  it('sessionName= names one the link hands over, and not one saved here', async () => {
+    sessionStorage.setItem(
+      'current',
+      JSON.stringify({ session: { id: 'mine', name: 'Saved' } }),
+    )
+    const nameOf = async (session: string) => {
+      const { sessionSource } = await boot({
+        configSnapshot,
+        sessionName: 'From the link',
+        ...linkTo({ session }),
+      })
+      return sessionSource?.type === 'snapshot' && sessionSource.snapshot.name
+    }
+    expect(await nameOf('json-{"session":{"name":"Theirs"}}')).toBe(
+      'From the link',
+    )
+    expect(await nameOf('local-mine')).toBe('Saved')
   })
 
   // a chat client clipping the link is the usual way to get one of these, and

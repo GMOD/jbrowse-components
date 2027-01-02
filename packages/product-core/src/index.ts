@@ -165,6 +165,7 @@ export {
 // named by the emitted session model declarations (heldForMissingPlugins)
 export type { HeldNode } from './pruneUnbuildableNodes.ts'
 export { dropUnloadableTracks } from './sessionUtils.ts'
+export { namedAsCopy } from './sessionCopy.ts'
 export type { DroppedSessionNode } from './sessionUtils.ts'
 export { default as EmbeddedViewContainer } from './embedded/EmbeddedViewContainer.tsx'
 export { createEmbeddedRootModel } from './embedded/createEmbeddedRootModel.ts'

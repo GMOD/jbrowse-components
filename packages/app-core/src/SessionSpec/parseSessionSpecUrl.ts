@@ -22,9 +22,7 @@ import type { ViewSpec } from './types.ts'
 // link Desktop was handed, whole or inside a `jbrowse://` one.
 
 export interface ParsedSessionSpec {
-  // the `config=` value: an absolute URL, or a path relative to the JBrowse Web
-  // instance the link points at (resolved against it here, so the caller gets
-  // something fetchable)
+  // absolute, or undefined when the session needs no config
   configUrl?: string
   spec: Omit<SessionSpec, 'sessionName'>
   sessionName?: string
@@ -51,21 +49,13 @@ function unwrapProtocolUrl(url: URL) {
   return inner ? new URL(inner) : url
 }
 
-function resolveConfig(params: URLSearchParams, url: URL) {
-  const config = params.get('config')
-  return {
-    // a relative config (e.g. `test_data/volvox/config.json`) is served by the
-    // instance the link points at, so resolve it there rather than handing back
-    // a path nothing outside that instance could fetch.
-    //
-    // `config=none` is jbrowse-web's "load no config at all" sentinel
-    // (loadBoot), and the form a self-contained spec link has to
-    // take — omitting `config` entirely makes web fall back to its own
-    // config.json. Treated as no config here, not resolved, which would hand the
-    // caller `<instance>/none` to fetch.
-    configUrl:
-      config && config !== 'none' ? new URL(config, url.href).href : undefined,
-  }
+// A relative config (e.g. `test_data/volvox/config.json`) is served by the
+// instance the link points at, so it resolves there. `config=none` is
+// jbrowse-web's "load no config at all" sentinel (loadBoot), not a path.
+function resolveConfig(config: string | undefined, url: URL) {
+  return config && config !== 'none'
+    ? new URL(config, url.href).href
+    : undefined
 }
 
 /** The session a link asks for, one of these whatever else it carries */
@@ -265,11 +255,13 @@ export function parseSessionSpec(payload: string) {
 }
 
 export interface ParsedSessionSnapshotUrl {
-  configUrl: string
+  // absolute, or undefined for `config=none`
+  configUrl?: string
   /** the `session=` value as it is in the link, prefix included, undecoded */
   session: string
   /** a `share-` link's key; the share service never sees it */
   password?: string
+  sessionName?: string
   /** the JBrowse Web page the link points at, which a relative shareURL is relative to */
   pageUrl: string
 }
@@ -280,8 +272,8 @@ export interface ParsedSessionSnapshotUrl {
  * with the config it applies to. Undefined for any other link.
  *
  * A link with no `config=` means the instance's own `config.json`, as it does
- * to the JBrowse Web page the link points at. A snapshot names assemblies and
- * tracks by id and holds none of them, so there is always a config to fetch.
+ * to the JBrowse Web page the link points at, and one with `config=none` means
+ * the snapshot holds its own assemblies.
  */
 export function parseSessionSnapshotUrl(
   input: string,
@@ -296,13 +288,20 @@ export function parseSessionSnapshotUrl(
   const link = readLinkSession(params)
   return link.type === 'imported'
     ? {
-        configUrl: new URL(params.get('config') ?? 'config.json', url.href)
-          .href,
+        configUrl: resolveConfig(params.get('config') || 'config.json', url),
         session: link.session,
         password: params.get('password') ?? undefined,
+        sessionName: params.get('sessionName') ?? undefined,
         pageUrl: url.href,
       }
     : undefined
+}
+
+export interface ParsedConfigUrl {
+  configUrl: string
+  sessionName?: string
+  /** what the link asked for that the config's session cannot take */
+  notice?: string
 }
 
 /**
@@ -312,7 +311,7 @@ export function parseSessionSnapshotUrl(
  * `config=` opens that config's defaultSession, as web does. Undefined for any
  * other link.
  */
-export function parseConfigUrl(input: string): string | undefined {
+export function parseConfigUrl(input: string): ParsedConfigUrl | undefined {
   let url: URL
   try {
     url = unwrapProtocolUrl(new URL(input.trim()))
@@ -320,13 +319,25 @@ export function parseConfigUrl(input: string): string | undefined {
     return undefined
   }
   const params = readAllQueryParams(url)
-  return readLinkSession(params).type !== 'default'
-    ? undefined
-    : url.pathname.endsWith('.json')
-      ? url.href
-      : resolveConfig(params, url).configUrl
+  const link = readLinkSession(params)
+  const configUrl = url.pathname.endsWith('.json')
+    ? url.href
+    : resolveConfig(params.get('config') ?? undefined, url)
+  return link.type === 'default' && configUrl
+    ? {
+        configUrl,
+        sessionName: params.get('sessionName') ?? undefined,
+        notice: link.notice,
+      }
+    : undefined
 }
 
+/**
+ * The session spec a link carries or its shorthand describes, and the config it
+ * opens on. With no `config=` that is the instance's own `config.json`, as in
+ * web, except for a spec that brings its own assemblies. Throws for any other
+ * link, saying why.
+ */
 export function parseSessionSpecUrl(input: string): ParsedSessionSpec {
   let url: URL
   try {
@@ -342,7 +353,11 @@ export function parseSessionSpecUrl(input: string): ParsedSessionSpec {
   }
   const { spec, notice, hubUrl } = link
   return {
-    ...resolveConfig(params, url),
+    configUrl: resolveConfig(
+      params.get('config') ||
+        (spec.sessionAssemblies?.length ? undefined : 'config.json'),
+      url,
+    ),
     spec,
     notice,
     hubUrl,

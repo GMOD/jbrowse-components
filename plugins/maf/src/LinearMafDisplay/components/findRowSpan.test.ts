@@ -48,6 +48,14 @@ test('span of a + strand row is its own coordinates over the ref range', () => {
   })
 })
 
+test('a row whose source names no contig has no span', () => {
+  const [block] = plusStrand.blocks
+  const r = region([
+    { ...block!, rows: block!.rows.map(row => ({ ...row, srcRefName: '' })) },
+  ])
+  expect(findRowSpan(r, 101, 104, 0)).toBeUndefined()
+})
+
 test('gaps in the sample are excluded from the span', () => {
   const r = region([
     {

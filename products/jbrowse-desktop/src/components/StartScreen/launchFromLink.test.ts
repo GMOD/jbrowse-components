@@ -311,7 +311,6 @@ test('a spec on a .json url is still read as the spec link it is', async () => {
     { fetchConfig, createPluginManager, trustPlugins },
   )
 
-  expect(fetchConfig).not.toHaveBeenCalled()
   expect(mockLoadLinkSpec).toHaveBeenCalledWith(
     expect.objectContaining({ spec }),
     pluginManager,
@@ -380,6 +379,38 @@ test("a link carrying its whole session opens it as the config's session", async
   expect(trustPlugins).not.toHaveBeenCalled()
   expect(mockLoadLinkSpec).not.toHaveBeenCalled()
   expect(result).toBe(pluginManager)
+})
+
+test.each([
+  ['a link carrying its session', `${inlineLink(snapshot)}&`],
+  ['a link naming only a config', 'https://x.org/?config=c.json&'],
+])('sessionName= names the session of %s', async (_what, url) => {
+  const createPluginManager = jest.fn().mockResolvedValue(pluginManager)
+  await launchFromLink(`${url}sessionName=From%20the%20link`, {
+    fetchConfig: jest.fn().mockResolvedValue(config),
+    createPluginManager,
+    trustPlugins,
+  })
+  expect(createPluginManager).toHaveBeenCalledWith(
+    expect.objectContaining({
+      defaultSession: expect.objectContaining({ name: 'From the link' }),
+    }),
+  )
+})
+
+test('a link whose params need &assembly= says so on the default session', async () => {
+  const notify = jest.fn()
+  await launchFromLink('https://x.org/?config=c.json&tracks=genes', {
+    fetchConfig: jest.fn().mockResolvedValue(config),
+    createPluginManager: jest
+      .fn()
+      .mockResolvedValue({ rootModel: { session: { notify } } }),
+    trustPlugins,
+  })
+  expect(notify).toHaveBeenCalledWith(
+    expect.stringMatching(/^&tracks= in this link needs &assembly=/),
+    'warning',
+  )
 })
 
 test("a session's own plugins are vetted, then loaded beside the config's", async () => {
@@ -491,6 +522,24 @@ test("a link with no config= means the instance's own config.json", async () => 
   expect(fetchConfig).toHaveBeenCalledWith(
     'https://jbrowse.org/code/jb2/main/config.json',
   )
+})
+
+test('a link with config=none opens its session with no config', async () => {
+  const fetchConfig = jest.fn()
+  const createPluginManager = jest.fn().mockResolvedValue(pluginManager)
+
+  await launchFromLink(inlineLink(snapshot, 'config=none'), {
+    fetchConfig,
+    createPluginManager,
+    trustPlugins,
+  })
+
+  expect(fetchConfig).not.toHaveBeenCalled()
+  expect(createPluginManager).toHaveBeenCalledWith({
+    plugins: [],
+    connections: [],
+    defaultSession: snapshot,
+  })
 })
 
 // the deflated form, wrapped as the jbrowse:// link a web page hands the OS

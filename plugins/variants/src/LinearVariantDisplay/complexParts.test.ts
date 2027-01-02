@@ -1,4 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { clickMenuItem } from '@jbrowse/display-test-utils'
 
 import { getSOTermAndDescription } from '../VcfFeature/util.ts'
@@ -6,6 +7,11 @@ import { complexPartsOf, complexPartsText } from '../shared/complexParts.ts'
 import { recordsDisplayAt } from './recordsBand.fixture.ts'
 
 import type VCF from '@gmod/vcf'
+
+jest.mock('@jbrowse/display-kit/foundationView', () => ({
+  ...jest.requireActual('@jbrowse/display-kit/foundationView'),
+  hostIsLinearView: jest.fn(() => true),
+}))
 
 function record(CPX_INTERVALS: unknown) {
   return new SimpleFeature({
@@ -96,4 +102,11 @@ test('the menu goes to a part elsewhere, and offers none for one inside the reco
     display.view.assemblyNames[0],
     0.2,
   )
+  // a ring has no view to move
+  jest.mocked(hostIsLinearView).mockReturnValue(false)
+  expect(
+    display
+      .contextMenuItems()
+      .filter(i => 'label' in i && /^(Go|Zoom) to/.test(`${i.label}`)),
+  ).toEqual([])
 })

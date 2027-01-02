@@ -188,8 +188,9 @@ test('a copy of a copy is named as one copy', async () => {
 
 test('a reload keeps the copy’s id, before and after its first autosave', async () => {
   saveRow('')
-  const { snapshot: copy } = await openLocalSource()
-  const id = String(copy.id)
+  const { snapshot } = await openLocalSource()
+  const id = 'given by the app'
+  const copy: Record<string, unknown> = { ...snapshot, id }
   mirrorInThisTab(copy)
   expect(await openLocalSource(undefined, id)).toEqual({
     type: 'snapshot',
@@ -283,4 +284,20 @@ describe('a session this tab and the database both hold', () => {
       expect([...sessions.values()].map(s => s.name)).toEqual(names)
     },
   )
+
+  // the two autosaves of one state land moments apart, the row's second
+  test('starting over from a crash lists the session though it was never edited', async () => {
+    const { metadata } = saveRow(config, inRow, afternoon)
+    metadata.set('abc', { ...metadata.get('abc')!, edited: false })
+    mirrorInThisTab(inRow, { createdAt: morning })
+    sessionStorage.setItem(
+      'crashedSession',
+      JSON.stringify({ id: 'abc', message: 'boom', at: '' }),
+    )
+    await loadBoot(
+      { configSnapshot: {}, link: { type: 'local', id: 'abc' } },
+      async () => false,
+    )
+    expect(metadata.get('abc')?.edited).toBe(true)
+  })
 })

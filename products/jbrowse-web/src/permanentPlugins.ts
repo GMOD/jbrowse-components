@@ -37,7 +37,7 @@ const MARKER_PREFIX = 'jbrowse-plugin-load-marker:'
  * twice, and `adminKey`/`password` must not be written into a storage key at
  * all.
  */
-function pageConfigKey() {
+export function pageConfigKey() {
   return configKey(readQueryParams(['config']).config)
 }
 

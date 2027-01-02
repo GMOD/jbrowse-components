@@ -44,7 +44,7 @@ export interface MafOverlayHost {
   coarseTierActive: boolean
   framesActive: boolean
   framesDataMap: ReadonlyMap<number, MafFrameRecord[]>
-  rowIndexBySrc: Map<string, number>
+  frameRowIndexBySrc: Map<string, number>
   codonCellsActive: boolean
   codonsByRegion: ReadonlyMap<number, readonly LocatedCodon[]>
 }
@@ -143,7 +143,7 @@ export function mafOverlayViews(self: MafOverlayHost) {
         ? computeVisibleFrames({
             view: self.view,
             framesDataMap: self.framesDataMap,
-            rowIndexBySrc: self.rowIndexBySrc,
+            rowIndexBySrc: self.frameRowIndexBySrc,
             ...self.rowGeometry(),
           })
         : []

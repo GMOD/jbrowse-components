@@ -43,6 +43,7 @@ import packageJSON from '../../package.json' with { type: 'json' }
 import { gitCommit } from '../buildInfo.ts'
 import jbrowseWebFactory from '../jbrowseModel.ts'
 import makeWorkerInstance from '../makeWorkerInstance.ts'
+import { pageConfigKey } from '../permanentPlugins.ts'
 import { takeWorker } from '../prewarmedWorker.ts'
 import { configKey } from '../resolveConfigPath.ts'
 import { FROM_ANOTHER_CONFIG, copyNotice, namedAsCopy } from '../sessionCopy.ts'
@@ -52,7 +53,7 @@ import {
   renameSessionRows,
   patchSessionMetadataRow,
 } from '../sessionDbOps.ts'
-import { writeSessionToIDB } from '../sessionLoaderHelpers.ts'
+import { keepInIDB, writeSessionToIDB } from '../sessionLoaderHelpers.ts'
 import { claimSessionId, sessionIdsHeldElsewhere } from '../sessionLock.ts'
 import { renderSessionThumbnail } from '../sessionThumbnail.ts'
 import {
@@ -197,6 +198,9 @@ export default function RootModel({
           makeWorkerInstance: () => takeWorker(makeWorkerInstance),
           defaultDriverName: 'WebWorkerRpcDriver',
         },
+        // written again, since sessionStorage may have had the only copy and
+        // the next autosave takes its one slot
+        keepOriginal: snapshot => keepInIDB(snapshot, pageConfigKey()),
       }),
       InternetAccountsRootModelMixin(pluginManager),
       HistoryManagementMixin(),

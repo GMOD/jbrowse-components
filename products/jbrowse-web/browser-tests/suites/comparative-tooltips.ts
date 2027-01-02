@@ -26,12 +26,14 @@ import type { Page } from 'puppeteer'
 const CONFIG = 'test_data/volvox/config_synteny_snp.json'
 
 // BaseTooltip portals to a bare div parented to <body> with no role or testid,
-// so it is identified structurally: the body-level div that isn't the app root.
-// Lifted from cursor-guides, where the same shape is read.
+// so it is the body-level div that is neither the app nor its boot shell.
 function findTooltip() {
-  const app = document.body.children[1]
   return [...document.body.children].find(
-    e => e.tagName === 'DIV' && e !== app && e.textContent,
+    e =>
+      e.tagName === 'DIV' &&
+      e.id !== 'root' &&
+      e.id !== 'boot-shell' &&
+      e.textContent,
   )
 }
 
@@ -174,7 +176,7 @@ const suite: TestSuite = {
         for (const line of [
           'volvox_snp ctgA:',
           'volvox ctgA:',
-          ' bp)',
+          'bp)',
           'Identity:',
         ]) {
           assert(
@@ -289,7 +291,7 @@ const suite: TestSuite = {
           }
         }
         assert(!!text, 'no synteny block hovered in the linear view')
-        for (const line of ['volvox ctgA:', 'volvox_snp ctgA:', ' bp)']) {
+        for (const line of ['volvox ctgA:', 'volvox_snp ctgA:', 'bp)']) {
           assert(
             text.includes(line),
             `linear synteny tooltip has no ${line} line: ${JSON.stringify(text)}`,

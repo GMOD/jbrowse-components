@@ -107,3 +107,28 @@ test('a session naming a display type this build lacks loads without it', async 
   ).toContainEqual(expect.stringContaining('NoSuchPluginDisplay'))
   warn.mockRestore()
 })
+
+test('a track whose type changed since the session was saved reopens', async () => {
+  const { session } = await createViewStateAsync({
+    assembly,
+    tracks: [
+      {
+        type: 'VariantTrack',
+        trackId: 'retyped',
+        name: 'retyped',
+        assemblyNames: ['volvox'],
+        adapter: { type: 'FromConfigAdapter', features: [] },
+      },
+    ],
+    location: 'ctgA:1-10',
+    session: {
+      name: 's',
+      view: {
+        id: 'v',
+        type: 'LinearGenomeView',
+        tracks: openTracks(['retyped']),
+      },
+    },
+  })
+  expect(session.view.tracks[0]?.type).toBe('VariantTrack')
+})

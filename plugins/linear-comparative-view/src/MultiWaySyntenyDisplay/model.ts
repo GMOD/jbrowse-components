@@ -53,6 +53,7 @@ import {
   colorForValue,
   colorSnapshotOf,
 } from '@jbrowse/display-kit/colorConfigSchema'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { regionTooLargeConfigViews } from '@jbrowse/display-kit/regionTooLargeViews'
@@ -1552,11 +1553,19 @@ export function stateModelFactory(
         }
         return out
       },
+      /**
+       * #getter
+       * Whether the host is a linear view, which a lane's "Go to" moves.
+       */
+      get hostNavigates() {
+        return hostIsLinearView(self)
+      },
       /** #getter */
       get canReanchor() {
         const anchor = self.laneKey(self.anchorAssemblyName)
         const declared = self.declaredLanes
         return (
+          hostIsLinearView(self) &&
           self.starAnchor === undefined &&
           (declared.length === 0 ||
             declared.some(lane => self.laneKey(lane.name) === anchor))
@@ -4442,7 +4451,9 @@ export function stateModelFactory(
                   const lane = lanes.find(
                     l => l.assemblyName === locus.assemblyName,
                   )
-                  return lane ? laneLocusMenuItems(self, lane, locus) : []
+                  return lane && (hostIsLinearView(self) || !lane.isAnchor)
+                    ? laneLocusMenuItems(self, lane, locus)
+                    : []
                 }),
               ]
             : []

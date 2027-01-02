@@ -4,6 +4,8 @@ import { featureDefaultColor } from '@jbrowse/core/ui/palette'
 
 import { IMPACT_FIELD } from '../shared/variantConsequence.ts'
 import { getCachedABGR } from '../shared/variantWebglUtils.ts'
+import { cellKeyViews } from './cellColorViews.ts'
+import { keyedVariantsFetched } from './keyedVariants.ts'
 import {
   KIT,
   recordsCellData,
@@ -558,6 +560,8 @@ test('with genotypes hidden a row focus reserves no line', () => {
   expect(display.rowFocus).toEqual(['S0'])
 })
 
+const EMPTY_KEYED = keyedVariantsFetched([])
+
 describe('a picked color field', () => {
   // what the worker reads for the impact tiers: rs1 and rs2 HIGH, sv1
   // MODIFIER, and no alt cell painted for either
@@ -594,6 +598,22 @@ describe('a picked color field', () => {
 
   test('over rows keys a value the band paints and no cell carries', () => {
     expect(impactDisplayAt(true).paintedDomain).toEqual(['HIGH', 'MODIFIER'])
+  })
+
+  test('over rows keys a value the cells paint for a record the band hides', () => {
+    const { paintedDomain } = cellKeyViews({
+      keyedRecords: { ...EMPTY_KEYED, recordColorValues: ['HIGH'] },
+      keyedVariants: {
+        ...EMPTY_KEYED,
+        altColorValues: ['HIGH', 'LOW'],
+      },
+      cellHue: impactDisplayAt(true).cellHue,
+      cellHueValuesRead: true,
+      showRecords: true,
+      drawsGenotypeRows: true,
+      recordsColorBySvClass: false,
+    })
+    expect(paintedDomain).toEqual(['HIGH', 'LOW'])
   })
 
   test('with the band off keys what the cells paint', () => {

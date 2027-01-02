@@ -181,6 +181,7 @@ export interface CellKeyHost {
   cellHue: CellHue
   cellHueValuesRead: boolean
   showRecords: boolean
+  drawsGenotypeRows: boolean
   recordsColorBySvClass: boolean
 }
 
@@ -191,14 +192,19 @@ export function cellKeyViews(self: CellKeyHost) {
      * #getter
      * The cell scale's domain values painted on screen — the impact
      * tiers or SV classes the legend lists: every placed record's while the
-     * records band paints them, else those an alt cell was painted for.
+     * records band paints them, and those an alt cell was painted for where
+     * the rows draw, which paint the records the band hides too.
      */
     get paintedDomain(): string[] {
+      const byRecords = self.showRecords && !self.recordsColorBySvClass
       return self.cellHueValuesRead
         ? colorKeysOf(
-            self.showRecords && !self.recordsColorBySvClass
-              ? self.keyedRecords.recordColorValues
-              : self.keyedVariants.altColorValues,
+            [
+              ...(byRecords ? self.keyedRecords.recordColorValues : []),
+              ...(self.drawsGenotypeRows || !byRecords
+                ? self.keyedVariants.altColorValues
+                : []),
+            ],
             self.cellHue,
           )
         : []

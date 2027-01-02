@@ -28,17 +28,26 @@ test('keeps an absolute config url as-is', () => {
   expect(configUrl).toBe('https://jbrowse.org/demos/cgiab/config.json')
 })
 
-test('a spec with no config is allowed (self-contained sessionAssemblies)', () => {
-  const { configUrl, spec } = parseSessionSpecUrl(
-    `https://jbrowse.org/code/jb2/main/?session=${encoded}`,
-  )
-  expect(configUrl).toBeUndefined()
-  expect(spec).toEqual(SPEC)
+test.each([
+  'assembly=volvox&loc=ctgA:1-100',
+  'hubURL=https://example.com/hub.txt',
+  `session=${encoded}`,
+])("%s with no config= opens on the instance's config.json", query => {
+  expect(
+    parseSessionSpecUrl(`https://jbrowse.org/code/jb2/main/?${query}`)
+      .configUrl,
+  ).toBe('https://jbrowse.org/code/jb2/main/config.json')
 })
 
-// config=none is how a self-contained link is actually written — omitting config
-// makes jbrowse-web fall back to its own config.json. Resolving it would hand the
-// caller `<instance>/none` to fetch, failing a link that needs no config at all.
+test('a spec with its own sessionAssemblies and no config= needs no config', () => {
+  const own = { ...SPEC, sessionAssemblies: [{ name: 'volvox' }] }
+  const { configUrl, spec } = parseSessionSpecUrl(
+    `https://jbrowse.org/code/jb2/main/?session=spec-${encodeURIComponent(JSON.stringify(own))}`,
+  )
+  expect(configUrl).toBeUndefined()
+  expect(spec).toEqual(own)
+})
+
 test('treats config=none as no config, not a relative path', () => {
   const { configUrl } = parseSessionSpecUrl(
     `https://jbrowse.org/code/jb2/main/?config=none&session=${encoded}`,

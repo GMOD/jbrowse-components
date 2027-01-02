@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/configuration'
 import { getSession } from '@jbrowse/core/util'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
@@ -306,6 +307,7 @@ function stateModelFactory(schema: LGVSyntenyDisplayConfigModel) {
             noun: self.featureNoun,
             modes: ['position', 'length', 'strand', 'mapq'],
             disabledHelpText: self.collapseSortBlockedReason,
+            centerLine: hostIsLinearView(self),
           }),
           ...getFiltersMenuItems(self),
           getSyntenyGroupByMenuItem(self),

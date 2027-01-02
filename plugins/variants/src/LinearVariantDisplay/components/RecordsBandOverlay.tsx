@@ -24,6 +24,7 @@ import type { LinearVariantDisplayModel } from '../model.ts'
 import type { VariantTooltipFields } from './buildVariantHit.ts'
 import type { VariantSurface } from './variantSurface.ts'
 import type { HitFeatureResult } from '@jbrowse/plugin-features/band'
+import type { ReactNode } from 'react'
 
 interface RecordHit {
   fields: VariantTooltipFields
@@ -106,8 +107,8 @@ export function recordsBandSurface(
 }
 
 /**
- * The band's click targets, on a transparent layer over its canvas, since
- * `OverlayCanvas` is `pointerEvents: 'none'`. Its own observer reading the
+ * The band's click targets, on a layer around its canvas, so an event a ring
+ * dispatches on the canvas bubbles to them. Its own observer reading the
  * hover, so a hover tick re-renders it and not the painted band. With no rows
  * the band is the display, and the wheel scrolls it as a feature track's
  * panel scrolls (`usePanelVirtualScroll`); over rows it scrolls nothing.
@@ -115,9 +116,11 @@ export function recordsBandSurface(
 const RecordsBandInteraction = observer(function RecordsBandInteraction({
   model,
   id,
+  children,
 }: {
   model: LinearVariantDisplayModel
   id: string
+  children: ReactNode
 }) {
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   const { canvasWidthPx, topBands, recordsOnly } = model
@@ -140,7 +143,9 @@ const RecordsBandInteraction = observer(function RecordsBandInteraction({
         cursor: model.hoveredRecord ? 'pointer' : undefined,
       }}
       {...variantSurfaceHandlers(model, recordsBandSurface(model))}
-    />
+    >
+      {children}
+    </div>
   )
 })
 
@@ -205,16 +210,17 @@ const RecordsBandOverlay = observer(function RecordsBandOverlay({
         height: recordsHeight,
       }}
     >
-      <OverlayCanvas
-        width={canvasWidthPx}
-        height={recordsHeight}
-        ringStrip
-        draw={ctx => {
-          paint(ctx)
-          model.markRecordsBandPainted()
-        }}
-      />
-      <RecordsBandInteraction model={model} id={id} />
+      <RecordsBandInteraction model={model} id={id}>
+        <OverlayCanvas
+          width={canvasWidthPx}
+          height={recordsHeight}
+          ringStrip
+          draw={ctx => {
+            paint(ctx)
+            model.markRecordsBandPainted()
+          }}
+        />
+      </RecordsBandInteraction>
       <RecordsSectionChips model={model} />
       {/* with no rows the band is the display, scrolled and resized by the
           track's own chrome; with the rows hidden the track's edge resizes it */}

@@ -59,6 +59,11 @@ test('a leave is a mouseout from the canvas bound for the strip', () => {
     related.push(event.relatedTarget),
   )
   pointer.move(100, 50, 0, 0, root)
+  const { top } = strip.style
   pointer.leave()
   expect(related).toEqual([strip])
+  // off to the left of a circle that shrinks, or at a scrolled-away top, a
+  // strip reads as off screen and stops redrawing
+  expect(strip.style.left).toBe('0px')
+  expect(strip.style.top).toBe(top)
 })

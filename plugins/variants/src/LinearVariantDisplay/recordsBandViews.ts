@@ -54,7 +54,10 @@ import { computed } from 'mobx'
 
 import { PHASE_SET_FIELD } from '../shared/getPhasedColor.ts'
 import { resolveSampleName } from '../shared/getSources.ts'
-import { DEFAULT_VARIANT_DISPLAY_HEIGHT } from './configSchema.ts'
+import {
+  BANNER_HEIGHT,
+  DEFAULT_VARIANT_DISPLAY_HEIGHT,
+} from './configSchema.ts'
 import { paintFeatureColors } from './paintCells.ts'
 import { mapPayloadRegions } from './payloadRegions.ts'
 import { recordCarrierCounter } from './recordCarriers.ts'
@@ -792,6 +795,9 @@ interface RecordsLayoutHost extends RecordsRenderHost, RecordsRender {
   rowsContentHeight: number
   rowsTopOffset: number
   availableHeight: number
+  // absent on a static host, which draws only what it holds
+  recordsHeldOnScreen?: boolean
+  grownStackHeight?: number
 }
 
 export function recordsLayoutViews(self: RecordsLayoutHost) {
@@ -924,12 +930,16 @@ export function recordsLayoutViews(self: RecordsLayoutHost) {
     /**
      * #getter
      * `HeightModeMixin`'s hook: with no rows, the records' `full`
-     * stack on screen, as LinearBasicDisplay grows to its features;
-     * over rows the slot height, so `grow` keeps the track's height.
+     * stack on screen, as LinearBasicDisplay grows to its features, held
+     * while the payload does not hold what is on screen, as a pan leaves it
+     * until the next fetch lands; over rows the slot height, so `grow` keeps the track's
+     * height.
      */
     get growTargetHeight() {
+      const held =
+        self.recordsHeldOnScreen === false ? self.grownStackHeight : undefined
       return self.recordsOnly && self.cellData !== undefined && self.canRender
-        ? Math.max(MIN_GROW_HEIGHT, fullStackHeight.get())
+        ? Math.max(MIN_GROW_HEIGHT, held ?? fullStackHeight.get())
         : self.fitTargetHeight
     },
     /**
@@ -1154,6 +1164,9 @@ interface RecordsTrackHeightHost {
   grownHeight: number
   fitTargetHeight: number
   topBands: RecordsLayout['topBands']
+  // absent on a static host, which draws no banner
+  regionTooLarge?: boolean
+  error?: unknown
 }
 
 export function recordsTrackHeightViews(self: RecordsTrackHeightHost) {
@@ -1183,15 +1196,22 @@ export function recordsTrackHeightViews(self: RecordsTrackHeightHost) {
      * #getter
      * Over genotype rows the track is the slot's height, which the records
      * band and its chip strip come out of, the rows taking the rest; with
-     * the rows hidden the track is the band and its chip strip. With no
-     * samples, or in a ring, the band is the display, sized by
-     * `heightMode`. Overrides `HeightModeMixin.height`.
+     * the rows hidden the track is the band and its chip strip. A track
+     * sized by its records is never shorter than a banner drawn in their
+     * place. With no samples, or in a
+     * ring, the band is the display, sized by `heightMode`. Overrides
+     * `HeightModeMixin.height`.
      */
     get height(): number {
+      const banner = self.regionTooLarge || self.error
       return this.rowsHidden
-        ? self.topBands.bottom
+        ? banner
+          ? Math.max(self.topBands.bottom, BANNER_HEIGHT)
+          : self.topBands.bottom
         : self.autoHeight && self.hostInitialized
-          ? self.grownHeight
+          ? self.recordsOnly && banner
+            ? Math.max(self.grownHeight, BANNER_HEIGHT)
+            : self.grownHeight
           : self.fitTargetHeight
     },
   }
@@ -1260,6 +1280,7 @@ export function recordsTrackResizeActions(self: RecordsTrackResizeHost) {
 interface RecordsLayoutActionsHost extends RecordsLayout {
   configuration: RecordsSettingsHost['configuration']
   openingHeight: number | undefined
+  grownStackHeight?: number
   openingRecordsHeight: number | undefined
   holdsRowsHeight: boolean
   holdsBannerHeight: boolean
@@ -1372,6 +1393,14 @@ export function recordsLayoutActions(self: RecordsLayoutActionsHost) {
     },
     /**
      * #action
+     * Record the stack a `grow` track has grown to over loaded data, which it
+     * keeps while a pan waits for the next.
+     */
+    holdGrownStack(height: number) {
+      self.grownStackHeight = height
+    },
+    /**
+     * #action
      */
     holdBannerHeight() {
       self.holdsBannerHeight = true
@@ -1399,6 +1428,7 @@ interface RecordsOpeningHeightHost
   error: unknown
   fetchCanceled: boolean
   regionTooLarge: boolean
+  recordsHeldOnScreen: boolean
   heightWritten: boolean
   inRing: boolean
 }
@@ -1447,6 +1477,7 @@ export function installRecordsOpeningHeight(
         !self.recordsOnly &&
         self.showRecords &&
         !self.recordsHeightHeld &&
+        self.recordsHeldOnScreen &&
         self.recordsPackCollapsed === self.recordsCollapsed &&
         self.recordsStackHeight > 0
       ) {
@@ -1454,5 +1485,14 @@ export function installRecordsOpeningHeight(
       }
     },
     { name: 'RecordsBandHeight' },
+  )
+  autorunOnReadyView(
+    self,
+    () => {
+      if (self.recordsOnly && self.autoHeight && self.recordsHeldOnScreen) {
+        self.holdGrownStack(self.recordsStackHeight)
+      }
+    },
+    { name: 'RecordsGrownStack' },
   )
 }

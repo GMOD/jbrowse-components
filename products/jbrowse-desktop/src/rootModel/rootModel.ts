@@ -182,6 +182,10 @@ export default function rootModelFactory({
           makeWorkerInstance,
           defaultDriverName: 'WebWorkerRpcDriver',
         },
+        // openSession sets the path once the session is open, and gives a copy a
+        // new one. A session set later saves to the path there is
+        keepOriginal: (_snapshot, { sessionPath }) =>
+          sessionPath ? undefined : Promise.resolve(true),
       }),
       InternetAccountsRootModelMixin(pluginManager),
       HistoryManagementMixin(),

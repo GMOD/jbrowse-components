@@ -52,6 +52,9 @@ export interface BootRequest {
   configPath?: string
   password?: string
   link: LinkSession
+  // the link's `sessionName=`. A `local-` session keeps the name it is saved
+  // under, which a visit to an old bookmark would otherwise overwrite
+  sessionName?: string
   // set on a plugin reload, which restores the live app rather than the link
   configSnapshot?: Snap
   // configSnapshot is the config the replaced app was running, whose plugins
@@ -253,7 +256,13 @@ async function resolveSession(
   declined: PluginDefinition[],
   ask: Ask,
 ): Promise<LoadedSession> {
-  const { link, sessionSource, previouslyLoadedPlugins, password } = request
+  const {
+    link,
+    sessionName,
+    sessionSource,
+    previouslyLoadedPlugins,
+    password,
+  } = request
   const origin =
     previouslyLoadedPlugins || link.type === 'local' ? 'own' : 'session'
   const loadSnapshot = (snapshot: SessionSnap, notice?: string) =>
@@ -265,7 +274,7 @@ async function resolveSession(
   try {
     if (sessionSource) {
       return sessionSource.type === 'snapshot'
-        ? await loadSnapshot(sessionSource.snapshot as SessionSnap)
+        ? await loadSnapshot(sessionSource.snapshot)
         : { sessionSource }
     } else if (link.type === 'imported') {
       // read from the share service the config names, for a `share-` one
@@ -276,7 +285,9 @@ async function resolveSession(
         ),
         password,
       })
-      return await loadSnapshot(withFreshId(session))
+      return await loadSnapshot(
+        withoutId(sessionName ? { ...session, name: sessionName } : session),
+      )
     } else if (link.type === 'local') {
       const crashed = readCrashedSession()
       if (
@@ -300,10 +311,17 @@ async function resolveSession(
 }
 
 /**
- * An imported session is a new local one, so opening one link in two tabs does
- * not make them autosave over each other.
+ * An imported session, or a copy, is a new local one, so opening one link in two
+ * tabs does not make them autosave over each other. Without an id, since one
+ * says the session is saved under it (`BaseRootModel.setSession`).
  */
-function withFreshId(session: Snap): SessionSnap {
+function withoutId(session: Snap): SessionSnap {
+  const { id: _id, ...rest } = session
+  return rest
+}
+
+/** A copy saved here before it opens */
+function withFreshId(session: Snap): SessionSnap & { id: string } {
   return { ...session, id: createElementId() }
 }
 
@@ -449,7 +467,7 @@ async function readLocalSession(
     const lost =
       tab && onlyInTab && !(await keepTabCopy(tab, savedWith ?? pageConfig))
     return {
-      snapshot: withFreshId(namedAsCopy(snapshot)),
+      snapshot: withoutId(namedAsCopy(snapshot)),
       notice: `${copyNotice(FROM_ANOTHER_CONFIG)}${lost ? ORIGINAL_NOT_SAVED : ''}`,
     }
   }
@@ -459,10 +477,11 @@ async function readLocalSession(
   if (claim === 'claimed' || (claim === 'unsupported' && tab)) {
     return { snapshot: { ...snapshot, id } }
   }
-  const copy = withFreshId(snapshot)
-  if (onlyInTab) {
-    await keepTabCopy(copy, pageConfig)
+  if (!onlyInTab) {
+    return { snapshot: withoutId(snapshot) }
   }
+  const copy = withFreshId(snapshot)
+  await keepTabCopy(copy, pageConfig)
   return {
     snapshot: copy,
     notice: diverged ? copyNotice(SAVED_ELSEWHERE) : undefined,
@@ -475,11 +494,11 @@ async function readLocalSession(
  * If it crashes again the ErrorBoundary writes a fresh marker, so the offer
  * returns on the next boot.
  *
- * Starting fresh first saves the session as an ordinary autosave row, since
- * the new session is about to overwrite the sessionStorage copy. A session the
+ * Starting fresh first saves the session as an edited autosave row, since the
+ * new session is about to overwrite the sessionStorage copy, and a row never
+ * edited is left out of Recent sessions and deleted after a day. A session the
  * database refuses is offered again, marked `unsaved`, and a second refusal
- * lets it go. No sessionStorage copy, or one older than the row, means it is
- * already a row (readSavedCopies).
+ * lets it go.
  *
  * The URL then stops naming it, or the next reload would restore it with no
  * marker left to stop that.
@@ -491,8 +510,12 @@ async function reopensCrashedSession(
 ) {
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
-    const { tab, savedWith } = await readSavedCopies(crashed.id)
-    if (tab && !(await keepTabCopy(tab, savedWith ?? configKey(configPath)))) {
+    const { tab, row, savedWith } = await readSavedCopies(crashed.id)
+    const session = tab ?? row
+    const kept =
+      session &&
+      (await keepTabCopy(session, savedWith ?? configKey(configPath)))
+    if (tab && !kept) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
     }
   }

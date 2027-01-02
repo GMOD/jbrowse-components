@@ -279,6 +279,20 @@ describe('rowSpanAtY', () => {
     }
   })
 
+  // 300 rows over 20px put 15 on each pixel, and the hover names the last
+  test.each([20, 48, 152.5])(
+    'below a pixel per row a drag over all %ipx takes every row',
+    rowsHeight => {
+      const model = makeModel({
+        rowsHeight,
+        effectiveRowHeight: rowsHeight / 300,
+      })
+      const every = { startRow: 0, endRow: 300 }
+      expect(rowSpanAtY(model, 45, 45 + rowsHeight)).toEqual(every)
+      expect(rowSpanAtY(model, 400, 0)).toEqual(every)
+    },
+  )
+
   test('a zero-height drag still selects the row it lands on', () => {
     expect(rowSpanAtY(makeModel(), 52, 52)).toEqual({ startRow: 0, endRow: 1 })
   })
