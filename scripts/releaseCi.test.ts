@@ -1,4 +1,4 @@
-import { failedJobs, onlyMissedRunners } from './releaseCi.ts'
+import { autofixOf, failedJobs, onlyMissedRunners } from './releaseCi.ts'
 
 const job = (name: string, conclusion: string) => ({
   id: name,
@@ -35,4 +35,16 @@ test('a failed run passes only when a missed runner explains all of it', () => {
   )
   expect(onlyMissedRunners([], missedMac)).toBe(false)
   warn.mockRestore()
+})
+
+test('a release tags its own autofix and no other commit on top of it', () => {
+  const autofix = 'fix rel\tchore: pre-push autofix'
+  expect(
+    autofixOf('rel', `later fix\tAnother session's work\n${autofix}`),
+  ).toBe('fix')
+  expect(autofixOf('rel', "work rel\tAnother session's work")).toBeUndefined()
+  expect(
+    autofixOf('rel', 'fix work\tchore: pre-push autofix\nwork rel\tOther work'),
+  ).toBeUndefined()
+  expect(autofixOf('rel', '')).toBeUndefined()
 })

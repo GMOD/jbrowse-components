@@ -20,7 +20,7 @@ import {
   releaseTimestamp,
   renderReleasePost,
 } from './releaseBlog.ts'
-import { failedJobs, onlyMissedRunners } from './releaseCi.ts'
+import { autofixOf, failedJobs, onlyMissedRunners } from './releaseCi.ts'
 import {
   isPrerelease,
   nextVersion,
@@ -65,6 +65,17 @@ const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'))
 // found them out of step would have already written half of it.
 const versionFiles = () =>
   capture('git', ['ls-files', '*/src/version.ts']).split('\n').filter(Boolean)
+
+// The pages whose install commands name `@next` on a prerelease and not on a
+// stable release, which makes them part of the version bump.
+const installPages = () =>
+  capture('git', [
+    'grep',
+    '-l',
+    '^<!-- BEGIN GENERATED TUTORIAL_INSTALL',
+    '--',
+    'website/docs',
+  ]).split('\n')
 
 function assertReleasableTree() {
   if (capture('git', ['rev-parse', '--abbrev-ref', 'HEAD']) !== 'main') {
@@ -115,6 +126,7 @@ function assertReleasePathsClean() {
     DRAFTS_DIR,
     ...workspaceManifests(ROOT),
     ...versionFiles(),
+    ...installPages(),
   ]
   const dirty = capture('git', [
     'status',
@@ -249,17 +261,23 @@ function jobsOfRun(id: string) {
     })
 }
 
-// A failed `git push` can still have landed: when the pre-push hook's fixers
-// change anything, it commits that on top and pushes it itself, and the outer
-// push then fails as a non-fast-forward. HEAD on origin/next is the test.
-function landedOnOrigin() {
+// A failed `git push` can still have landed: in a linked worktree the pre-push
+// hook commits what its fixers changed on top and pushes that itself, and the
+// outer push then fails as a non-fast-forward. Returns the commit to tag, never
+// read from HEAD, which another session can move while the hook runs.
+function landedCommit(releaseSha: string) {
   try {
     run('git', ['fetch', 'origin', 'next'])
-    run('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/next'])
-    return true
+    run('git', ['merge-base', '--is-ancestor', releaseSha, 'origin/next'])
   } catch {
-    return false
+    return undefined
   }
+  const log = capture('git', [
+    'log',
+    '--format=%H %P\t%s',
+    `${releaseSha}..origin/next`,
+  ])
+  return autofixOf(releaseSha, log) ?? releaseSha
 }
 
 function isOnOriginMain(sha: string) {
@@ -606,6 +624,8 @@ function main() {
   // it must not be the step that decides a release is slow enough to skip.
   if (!dryRun) {
     run('pnpm', ['install', '--frozen-lockfile'])
+    // Again, since another session may have edited one during the install.
+    assertReleasePathsClean()
   }
 
   if (docs) {
@@ -633,6 +653,11 @@ function main() {
       ['scripts/generateConfigManifest.ts'],
       'Regenerating the config schema manifest',
     )
+    runQuiet(
+      'node',
+      ['website/scripts/api-docs/markers.ts', 'Tutorial install'],
+      "Regenerating the tutorials' install commands",
+    )
     if (!prerelease) {
       runQuiet(
         'node',
@@ -642,15 +667,16 @@ function main() {
     }
   }
   const major = version.split('.')[0]
-  const schemaFiles = dryRun
+  const regenerated = dryRun
     ? []
     : [
         'products/jbrowse-cli/src/commands/validate/configSchema.generated.ts',
         `website/static/schema/v${major}/config.json`,
+        ...installPages(),
         ...(prerelease ? [] : [`scripts/configSlotPaths.v${major}.txt`]),
       ]
 
-  const written = [...(rendered?.written ?? []), ...bumped, ...schemaFiles]
+  const written = [...(rendered?.written ?? []), ...bumped, ...regenerated]
   const deleted = rendered?.deleted ?? []
 
   // Named paths, not a bare format + `git add .`. The clean-tree check ran
@@ -705,26 +731,26 @@ function main() {
   // was chosen for.
   run('git', ['add', '--', ...written, ...deleted])
   run('git', ['commit', '--message', releaseTag, '--', ...written, ...deleted])
+  let releaseSha = capture('git', ['rev-parse', 'HEAD'])
   try {
-    run('git', ['push', 'origin', 'HEAD:refs/heads/next'])
+    run('git', ['push', 'origin', `${releaseSha}:refs/heads/next`])
   } catch (e) {
-    if (landedOnOrigin()) {
-      console.log(
-        'The pre-push hook committed and pushed an autofix on top of the release commit, so the push landed; tagging that commit.',
-      )
-    } else {
+    const landed = landedCommit(releaseSha)
+    if (landed === undefined) {
       throw new Error(
         `Push failed (${e instanceof Error ? e.message : e}).\n` +
-          `${releaseTag} is committed LOCALLY and untagged. Do not re-run pnpm release.\n` +
-          'Rebase onto whatever landed and push:\n' +
+          `${releaseTag} is committed LOCALLY as ${releaseSha.slice(0, 9)} and untagged. Do not re-run pnpm release.\n` +
+          'Check that commit out on a branch in a clean worktree, where the pre-push hook fixes what it found stale.\n' +
+          'There, rebase onto whatever landed and push:\n' +
           '  git fetch origin next && git rebase origin/next && git push origin HEAD:refs/heads/next\n' +
-          `then, once Push is green, tag it: git tag -a ${releaseTag} -m ${releaseTag} && git push origin ${releaseTag}\n` +
-          'To abandon instead: git reset --hard origin/main',
+          `then, once Push is green and main has moved to it, tag the commit that was pushed: git tag -a ${releaseTag} -m ${releaseTag} <sha> && git push origin ${releaseTag}\n` +
+          `To abandon instead, while it is still the tip of main: git reset --keep ${releaseSha.slice(0, 9)}^`,
         { cause: e },
       )
     }
+    console.log(`The push landed; tagging ${landed.slice(0, 9)}.`)
+    releaseSha = landed
   }
-  const releaseSha = capture('git', ['rev-parse', 'HEAD'])
   if (!skipCiCheck) {
     try {
       waitForPushCi(releaseSha, waitMs)

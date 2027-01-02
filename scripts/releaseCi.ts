@@ -48,3 +48,20 @@ export function onlyMissedRunners(
 ) {
   return jobs.some(isRed) && failedJobs(jobs, missedRunner).length === 0
 }
+
+/**
+ * The pre-push hook's autofix directly on top of `sha`, out of a `git log` in
+ * `%H %P\t%s`. Any other commit there is someone else's work.
+ */
+export function autofixOf(sha: string, log: string) {
+  return log
+    .split('\n')
+    .find(line => {
+      const [commits = '', subject = ''] = line.split('\t')
+      return (
+        commits.split(' ').slice(1).join(' ') === sha &&
+        subject.startsWith('chore: pre-push autofix')
+      )
+    })
+    ?.split(' ')[0]
+}
