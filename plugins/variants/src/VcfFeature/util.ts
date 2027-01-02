@@ -95,15 +95,12 @@ export function getTraMate(info?: Record<string, unknown>): string | undefined {
     : undefined
 }
 
-// Whether a record's one SVLEN can be this ALT's: not a gVCF's "any other
-// allele", nor a breakend
-function statesSize(alt: string) {
-  return alt.startsWith('<') && alt !== '<*>' && alt !== '<NON_REF>'
-}
+// The symbolic alleles the VCF spec gives an SVLEN; every other ALT's is `.`
+const HAS_SVLEN = /^<(?:INS|DEL|DUP|INV|CNV|CN\d+)[:>]/
 
-// The bases each symbolic ALT states for itself, or undefined: one SVLEN per
-// ALT or, in files older than VCF 4.4, one for all. A tandem
-// repeat's are its runs summed: VCF 4.5 makes its SVLEN the reference allele's
+// The bases each symbolic ALT states for itself, or undefined. Every VCF version
+// asks for one SVLEN per ALT; a file giving several ALTs one value is read as
+// giving it to each that has a length. A tandem repeat's are its runs summed: VCF 4.5 makes its SVLEN the reference allele's
 // length, the same for every ALT.
 export function symbolicAlleleBp(
   alts: string[],
@@ -118,7 +115,7 @@ export function symbolicAlleleBp(
       const own = runs?.[i]
       return own ? runsBp(own) : undefined
     }
-    const shared = svlen?.length === 1 && statesSize(alt)
+    const shared = svlen?.length === 1 && HAS_SVLEN.test(alt)
     const len = parseFiniteNumber(svlen?.[shared ? 0 : i])
     return len === undefined ? undefined : Math.abs(len)
   })

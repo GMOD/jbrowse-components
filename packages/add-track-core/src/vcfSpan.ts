@@ -80,8 +80,9 @@ function vcfRecordEnd(record: VcfSpanRecord, start: number) {
     if (hasSymbolic && Array.isArray(INFO.SVLEN)) {
       // the END the spec computes, |SVLEN| bases past POS, as core's
       // spannedEnd places the mate; an insertion consumes no reference, so its
-      // END is POS. SVLEN is one value per ALT or, in files older than VCF 4.4,
-      // one for all. Missing ('.') and zero lengths drop out.
+      // END is POS. Every VCF version asks for one SVLEN per ALT; a file giving
+      // several ALTs one value is read as giving it to each. Missing ('.') and
+      // zero lengths drop out.
       const svlen: unknown[] = INFO.SVLEN
       const ends = ALT.map((alt, i) => {
         if (alt.startsWith('<INS')) {
