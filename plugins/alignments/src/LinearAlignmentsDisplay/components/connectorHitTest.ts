@@ -148,8 +148,8 @@ export function resolveConnectorHover(
     state.connector,
     found.index,
   )
-  const nearerId =
-    ends && Math.abs(xPx - ends.x2) < Math.abs(xPx - ends.x) ? hit.id2 : hit.id1
+  const nearsSecond = !!ends && Math.abs(xPx - ends.x2) < Math.abs(xPx - ends.x)
+  const nearerId = nearsSecond === !hit.turned ? hit.id2 : hit.id1
   return highlight ? { hit, highlight, nearerId } : undefined
 }
 

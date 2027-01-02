@@ -1,4 +1,5 @@
 import {
+  alleleSvlen,
   isTranslocationAllele,
   parseFiniteNumber,
   translocationMatePos,
@@ -95,12 +96,8 @@ export function getTraMate(info?: Record<string, unknown>): string | undefined {
     : undefined
 }
 
-// The symbolic alleles the VCF spec gives an SVLEN; every other ALT's is `.`
-const HAS_SVLEN = /^<(?:INS|DEL|DUP|INV|CNV|CN\d+)[:>]/
-
-// The bases each symbolic ALT states for itself, or undefined. Every VCF version
-// asks for one SVLEN per ALT; a file giving several ALTs one value is read as
-// giving it to each that has a length. A tandem repeat's are its runs summed: VCF 4.5 makes its SVLEN the reference allele's
+// The bases each symbolic ALT states for itself, or undefined. A tandem
+// repeat's are its runs summed: VCF 4.5 makes its SVLEN the reference allele's
 // length, the same for every ALT.
 export function symbolicAlleleBp(
   alts: string[],
@@ -115,8 +112,7 @@ export function symbolicAlleleBp(
       const own = runs?.[i]
       return own ? runsBp(own) : undefined
     }
-    const shared = svlen?.length === 1 && HAS_SVLEN.test(alt)
-    const len = parseFiniteNumber(svlen?.[shared ? 0 : i])
+    const len = parseFiniteNumber(alleleSvlen(svlen, alts, i))
     return len === undefined ? undefined : Math.abs(len)
   })
 }

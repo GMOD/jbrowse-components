@@ -263,5 +263,10 @@ test('an arc from a chromosome to a late scaffold draws from the scaffold, which
   expect([crossLinks.x[0], crossLinks.x2[0], crossLinks.x2Region[0]]).toEqual([
     400, 100, 0,
   ])
-  expect(crossLinkHits[0]).toMatchObject({ x1: 100, x2: 400 })
+  // the hover reads x1 on the region the arc is filed under
+  expect(crossLinkHits[0]).toMatchObject({
+    x1: 400,
+    x2: 100,
+    endRefName: 'chr1',
+  })
 })

@@ -150,6 +150,13 @@ test('one SVLEN shared by an insertion and a deletion spans the deletion', () =>
   expect(f.get('end')).toEqual(600)
 })
 
+test('an insertion beside <NON_REF> spans its one reference base', () => {
+  const f = createFeature(
+    'chr1\t100\t.\tN\t<INS>,<NON_REF>\t29\tPASS\tSVLEN=300',
+  )
+  expect(f.get('end')).toEqual(100)
+})
+
 test('DUP feature with SVLEN shows size', () => {
   const f = createFeature(
     'chr1\t100\trs123\tR\t<DUP>\t29\tPASS\tSVLEN=1000;SVTYPE=DUP',

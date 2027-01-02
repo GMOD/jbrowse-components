@@ -62,6 +62,25 @@ export function translocationMatePos(
   return firstNumericInfo(info, 'END2') ?? firstNumericInfo(info, 'END')
 }
 
+// The symbolic alleles the VCF spec gives an SVLEN, and 1000 Genomes' `<CN2>`
+const HAS_SVLEN = /^<(?:INS|DEL|DUP|INV|CNV|CN\d+)[:>]/
+
+/**
+ * ALT `i`'s own SVLEN. Every VCF version asks for one per ALT; a file giving
+ * several ALTs one value is read as giving it to each that has a length.
+ */
+export function alleleSvlen(
+  svlen: readonly unknown[] | undefined,
+  alts: readonly string[],
+  i: number,
+) {
+  return svlen?.length === 1 && alts.length > 1
+    ? HAS_SVLEN.test(alts[i]!)
+      ? svlen[0]
+      : undefined
+    : svlen?.[i]
+}
+
 // INFO.END states the span of a record with no ALT (a gVCF reference block) and
 // of one with a symbolic ALT. A translocation (<TRA>, <CTX> or <BND>) is
 // single-breakpoint, and a breakend or a sequence allele takes its length from
@@ -80,16 +99,14 @@ function vcfRecordEnd(record: VcfSpanRecord, start: number) {
     if (hasSymbolic && Array.isArray(INFO.SVLEN)) {
       // the END the spec computes, |SVLEN| bases past POS, as core's
       // spannedEnd places the mate; an insertion consumes no reference, so its
-      // END is POS. Every VCF version asks for one SVLEN per ALT; a file giving
-      // several ALTs one value is read as giving it to each. Missing ('.') and
-      // zero lengths drop out.
+      // END is POS. Missing ('.') and zero lengths drop out.
       const svlen: unknown[] = INFO.SVLEN
       const ends = ALT.map((alt, i) => {
         if (alt.startsWith('<INS')) {
           return start + 1
         }
         const n = alt.startsWith('<')
-          ? parseFiniteNumber(svlen.length === 1 ? svlen[0] : svlen[i])
+          ? parseFiniteNumber(alleleSvlen(svlen, ALT, i))
           : undefined
         return n ? start + 1 + Math.abs(n) : undefined
       }).filter(v => v !== undefined)

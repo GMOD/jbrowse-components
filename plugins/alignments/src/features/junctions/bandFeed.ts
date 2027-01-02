@@ -305,7 +305,8 @@ export interface JunctionsBandFeedInput {
 /**
  * Every region's junctions feed, the fewest reads first, so the best
  * supported junction paints last. A junction draws from the displayed region
- * holding its start, its end placed through the displayed region that holds
+ * holding its start, or its end where only that reaches the other
+ * (`drawsFromFar`), its end placed through the displayed region that holds
  * it, so one crosses a collapsed intron whole and a join between two
  * references runs from one's region to the other's. A junction with a foot on
  * no displayed region is left out (`junctionFootRegions`). A join between

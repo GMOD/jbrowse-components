@@ -54,6 +54,10 @@ describe('symbolicAlleleBp', () => {
         500,
         undefined,
       ])
+      expect(symbolicAlleleBp([other, '<DEL>'], { SVLEN: ['-500'] })).toEqual([
+        undefined,
+        500,
+      ])
     },
   )
 })

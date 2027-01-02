@@ -206,7 +206,9 @@ export interface ArcBandFeedInput {
 
 /**
  * Every region's band feed. An arc draws from the region holding its near
- * foot, its far foot placed through the displayed region that holds it. One
+ * foot, its far foot placed through the displayed region that holds it. In a view
+ * too long for that foot to reach the other, it draws from the far one
+ * (`drawsFromFar`). One
  * whose far foot no displayed region holds, or with neither foot in the region
  * it was filed under, is placed along that region's own axis and clipped to
  * its block, as a per-block pass draws it. An endpoint square goes to the
@@ -344,11 +346,17 @@ export function buildArcBandFeeds({
 
   for (const arc of crossRegion) {
     const crossesChromosomes = arc.p2.refName !== arc.p1.refName
+    // the hover reads the first end on the region the arc is filed under, so an
+    // arc between chromosomes turns whole
+    const turns =
+      crossesChromosomes &&
+      drawsFromFar(regionCount, arc.p1RegionIndex, arc.p2RegionIndex)
+    const [p1, p2] = turns ? [arc.p2, arc.p1] : [arc.p1, arc.p2]
     pushArc(
-      arc.p1RegionIndex,
-      arc.p1.bp,
-      arc.p2.bp,
-      arc.p2RegionIndex,
+      turns ? arc.p2RegionIndex : arc.p1RegionIndex,
+      p1.bp,
+      p2.bp,
+      turns ? arc.p1RegionIndex : arc.p2RegionIndex,
       false,
       arc.yBp,
       arc.shapeType,
@@ -356,15 +364,15 @@ export function buildArcBandFeeds({
       arc.support,
       {
         kind: 'arc',
-        x1: arc.p1.bp,
-        x2: arc.p2.bp,
+        x1: p1.bp,
+        x2: p2.bp,
         support: arc.support,
         colorType: arc.colorType,
         shapeType: arc.shapeType,
         spanBp: arc.spanBp,
-        bases: arc.bases,
+        bases: turns ? [arc.bases[1], arc.bases[0]] : arc.bases,
         skippedPieces: arc.skippedPieces,
-        ...(crossesChromosomes ? { endRefName: arc.p2.refName } : {}),
+        ...(crossesChromosomes ? { endRefName: p2.refName } : {}),
       },
     )
   }

@@ -57,6 +57,8 @@ export interface ConnectorHit {
   label: string
   hiddenSegmentsBetween?: HiddenSegment[]
   relation?: string
+  /** The channels' first end is `id2`'s (`turnedConnector`). */
+  turned?: true
 }
 
 /** One region's connectors as the connector mark reads them, and their reads. */
@@ -223,7 +225,8 @@ export function connectorInstance(
  * A placed connector drawn from its other end, the same curve. A first end's
  * handle leaves along its read and a split's second end's against it
  * (`CONNECTOR_LEADING_2`), so a split's second end comes first with its strand
- * bit flipped.
+ * bit flipped. No loop turns, both its ends lying in one region, so its arrow is
+ * not carried.
  */
 export function turnedConnector<
   T extends Pick<
@@ -417,8 +420,6 @@ export function buildConnectorFeeds({
         placed.x2Region,
       )
       const drawn = turns ? turnedConnector(placed) : placed
-      const first = turns ? pair.e2 : pair.e1
-      const second = turns ? pair.e1 : pair.e2
       let lanes = byRegion.get(drawn.region)
       if (!lanes) {
         lanes = new Lanes()
@@ -441,14 +442,15 @@ export function buildConnectorFeeds({
       )
       lanes.bits.push(drawn.bits)
       lanes.hits.push({
-        id1: readIdAt(first.data, first.readIdx)!,
-        id2: readIdAt(second.data, second.readIdx)!,
+        id1: readIdAt(pair.e1.data, pair.e1.readIdx)!,
+        id2: readIdAt(pair.e2.data, pair.e2.readIdx)!,
         readName: readNameAt(pair.e1.data, pair.e1.readIdx),
         label: placed.throughHidden
           ? THROUGH_HIDDEN_LABEL
           : arcColorCategoryLabel(arcSlotCategory(placed.slot), labels),
         hiddenSegmentsBetween: pair.hiddenSegmentsBetween,
         relation: arcSplitRelation(arcSlotCategory(placed.slot)),
+        ...(turns ? { turned: true as const } : {}),
       })
     }
   }
