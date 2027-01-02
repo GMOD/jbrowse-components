@@ -3,7 +3,7 @@ import { useGraphicsCapabilities } from '@jbrowse/render-core/useGraphicsCapabil
 
 import { useFetch } from '../util/useFetch.ts'
 import { version } from '../version.ts'
-import { withoutKeys } from './errorReportEmail.ts'
+import { withoutKeys, withoutUrlSecrets } from './errorReportEmail.ts'
 import { formatErrorStack } from './formatErrorStack.ts'
 import { mapStackTrace } from './mapStackTrace.ts'
 
@@ -35,7 +35,7 @@ export function useErrorReportText({
   gitCommit?: string
 }) {
   const graphicsCapabilities = useGraphicsCapabilities()
-  const errorText = error ? `${error}` : ''
+  const errorText = error ? withoutUrlSecrets(`${error}`) : ''
   const stackTrace = formatErrorStack(error)
 
   const { data: mappedStackTrace, isLoading } = useFetch(

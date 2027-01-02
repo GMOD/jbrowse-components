@@ -1,3 +1,5 @@
+import { withoutUrlSecrets } from './errorReportEmail.ts'
+
 // An error's own .stack never includes its cause's stack, so the chain has to be
 // walked by hand — and the cause is usually where the real failure is, since the
 // wrappers (`new Error(msg, { cause: e })` in configurationSchema, mstUtils,
@@ -59,10 +61,16 @@ export function formatErrorStack(error: unknown) {
       parts.push([label, stack].filter(Boolean).join('\n'))
       const cause = getCause(current)
       if (cause !== undefined && cause !== null) {
-        queue.push({ error: cause, label: `Caused by: ${cause}` })
+        queue.push({
+          error: cause,
+          label: withoutUrlSecrets(`Caused by: ${cause}`),
+        })
       }
       for (const sub of getAggregated(current)) {
-        queue.push({ error: sub, label: `Aggregated error: ${sub}` })
+        queue.push({
+          error: sub,
+          label: withoutUrlSecrets(`Aggregated error: ${sub}`),
+        })
       }
     }
   }

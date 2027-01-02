@@ -172,3 +172,30 @@ test('handles real thrown errors end to end', () => {
   expect(out).toContain('Caused by: Error: ENOENT: file missing')
   expect(out).toContain('at throwsDeep')
 })
+
+test('the signature in a wrapped message is left out, and a frame keeps its query', () => {
+  const signed = 'https://b.s3/c.bam?X-Amz-Signature=SECRET'
+  const frame = '    at foo (https://example.org/main.js?v=1:10:5)'
+  const failure = (message: string) => {
+    const e = new Error(message)
+    e.stack = `Error: ${message}\n${frame}`
+    return e
+  }
+  const outer = new AggregateError(
+    [failure(`HTTP 403 fetching ${signed}`)],
+    'outer',
+    { cause: failure(`could not read\n${signed}\nor its index`) },
+  )
+  outer.stack = `AggregateError: outer\n${frame}`
+  expect(formatErrorStack(outer)).toBe(
+    [
+      frame,
+      'Caused by: Error: could not read',
+      'https://b.s3/c.bam?redacted',
+      'or its index',
+      frame,
+      'Aggregated error: Error: HTTP 403 fetching https://b.s3/c.bam?redacted',
+      frame,
+    ].join('\n'),
+  )
+})

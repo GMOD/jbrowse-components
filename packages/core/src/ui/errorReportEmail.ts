@@ -23,27 +23,45 @@ export async function sendErrorReport(fields: {
   }
 }
 
-// a link's `&password=` is how an older one carried its share key
-const KEY_PARAMS = ['password', 'adminKey']
+// a link's `&password=` is how an older one carried its share key, and a
+// presigned address nested unencoded spills its own query into the page's
+const KEY_PARAM = /^(password|adminKey|x-(amz|goog)-.*|sig|signature|token)$/i
 
 /**
- * The page url without the keys in it: the one at the end of a `share-` value,
- * and any of `KEY_PARAMS`
+ * `text` with the query and the login of each address in it redacted, since a
+ * presigned address carries its signature in the query
+ */
+export function withoutUrlSecrets(text: string) {
+  // matched whole before its query is looked for, so a long run holding no `?`
+  // is scanned once
+  return text
+    .replace(/\/\/[^\s"',]*/g, address =>
+      address.replace(/[?#].*/, '?redacted'),
+    )
+    .replace(/\/\/[^/?#\s"']*@/g, '//redacted@')
+}
+
+/**
+ * The page url without the secrets in it: the key at the end of a `share-`
+ * value, any `KEY_PARAM`, and the query and login of an address a param
+ * holds
  */
 export function withoutKeys(href: string) {
   const url = new URL(href)
-  const params = pageUrlParams(url)
-  const isShare = params.get('session')?.startsWith(SHARE_PREFIX)
-  const keys = KEY_PARAMS.filter(key => params.has(key))
-  if (!isShare && !keys.length) {
+  const params = [...pageUrlParams(url)]
+  const redacted = params.map(([key, value]) => [
+    key,
+    KEY_PARAM.test(key)
+      ? 'redacted'
+      : key === 'session' && value.startsWith(SHARE_PREFIX)
+        ? `${SHARE_PREFIX}redacted`
+        : withoutUrlSecrets(value),
+  ])
+  if (redacted.every(([, value], i) => value === params[i]![1])) {
     return href
   }
-  if (isShare) {
-    params.set('session', `${SHARE_PREFIX}redacted`)
-  }
-  for (const key of keys) {
-    params.set(key, 'redacted')
-  }
-  url[paramsInHash(url) ? 'hash' : 'search'] = params.toString()
+  url[paramsInHash(url) ? 'hash' : 'search'] = new URLSearchParams(
+    redacted,
+  ).toString()
   return url.href
 }

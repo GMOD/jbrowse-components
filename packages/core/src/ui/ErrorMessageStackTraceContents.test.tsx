@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
 import ErrorMessageStackTraceContents from './ErrorMessageStackTraceContents.tsx'
-import { withoutKeys } from './errorReportEmail.ts'
+import { withoutKeys, withoutUrlSecrets } from './errorReportEmail.ts'
 
 afterEach(() => {
   cleanup()
@@ -90,6 +90,56 @@ test.each([
 ])('an error report leaves the share key out of %s', (href, expected) => {
   expect(withoutKeys(href)).toBe(expected)
 })
+
+test.each(['?', '#'])(
+  'an error report leaves the signature and login out of an address in the %s params',
+  mark => {
+    const page = (params: Record<string, string>) =>
+      `https://example.org/${mark}${new URLSearchParams(params)}`
+    expect(
+      withoutKeys(
+        page({
+          config:
+            'https://me:pw@bucket.example/config.json?X-Amz-Signature=abc',
+          hubURL: 'https://a.example/hub.txt?t=1,https://b.example/hub.txt?t=2',
+          loc: 'chr1:1-100',
+        }),
+      ),
+    ).toBe(
+      page({
+        config: 'https://redacted@bucket.example/config.json?redacted',
+        hubURL:
+          'https://a.example/hub.txt?redacted,https://b.example/hub.txt?redacted',
+        loc: 'chr1:1-100',
+      }),
+    )
+    const plain = page({ config: 'https://hub.example/config.json' })
+    expect(withoutKeys(plain)).toBe(plain)
+  },
+)
+
+test('an error report leaves out the signature of an address nested unencoded', () => {
+  expect(
+    withoutKeys(
+      'https://example.org/?config=https://b.s3/c.json?X-Amz-Algorithm=A&X-Amz-Signature=SECRET&loc=chr1',
+    ),
+  ).toBe(
+    `https://example.org/?${new URLSearchParams({
+      config: 'https://b.s3/c.json?redacted',
+      'X-Amz-Signature': 'redacted',
+      loc: 'chr1',
+    })}`,
+  )
+})
+
+test.each(['/', '//a', 'a', '//a@', 'https://a?', '//?,'])(
+  'redacting a long run of %s takes linear time',
+  unit => {
+    const start = performance.now()
+    withoutUrlSecrets(unit.repeat(200_000))
+    expect(performance.now() - start).toBeLessThan(2000)
+  },
+)
 
 describe('the GitHub and email links', () => {
   function linkBodies(text: string, extra?: unknown) {
