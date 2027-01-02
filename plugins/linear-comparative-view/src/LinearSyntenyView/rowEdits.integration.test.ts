@@ -1,4 +1,5 @@
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { waitFor } from '@testing-library/react'
 import { when } from 'mobx'
@@ -97,6 +98,34 @@ test('the top row goes with its band, and the bands below keep their tracks', as
   expect(view.levels.map(l => l.level)).toEqual([0, 1])
 })
 
+// a band's components read it once more in the action that takes it out
+test.each([
+  [
+    'removing a row',
+    (view: LinearSyntenyViewModel) => {
+      view.removeRow(1)
+    },
+    2,
+  ],
+  [
+    'returning to the import form',
+    (view: LinearSyntenyViewModel) => {
+      view.clearView()
+    },
+    3,
+  ],
+])('%s destroys its bands on a later task', async (_, edit, count) => {
+  const { view } = await openStack()
+  const taken = view.levels.slice(0, count)
+
+  edit(view)
+
+  expect(taken.map(l => isAlive(l))).toEqual(taken.map(() => true))
+  await waitFor(() => {
+    expect(taken.some(l => isAlive(l))).toBe(false)
+  })
+})
+
 test('the bottom row goes with the band above it', async () => {
   const { view } = await openStack()
 
@@ -128,6 +157,27 @@ test('an interior row leaves its neighbours joined by a track that connects them
   await waitFor(() => {
     expect(bands(view)).toEqual([['asmA_asmC'], ['asmC_asmD']])
   })
+})
+
+test('a band taken out while its connecting track opens reports nothing', async () => {
+  const { session, view } = await openStack([
+    syntenyTrack('asmA_asmC', ['asmA', 'asmC']),
+  ])
+  const notifyError = jest.spyOn(session, 'notifyError')
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+
+  view.removeRow(1)
+  view.clearView()
+  // the launch looks for the band's session once its code has loaded
+  await waitFor(() => {
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('node has no parent'),
+    )
+  })
+  await new Promise(resolve => setTimeout(resolve, 0))
+
+  expect(notifyError).not.toHaveBeenCalled()
+  warn.mockRestore()
 })
 
 test('both anchors keep naming the row they named', async () => {

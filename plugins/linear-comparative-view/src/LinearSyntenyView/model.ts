@@ -7,6 +7,7 @@ import {
   clamp,
   getDialogHost,
   getSession,
+  isInSession,
   isSessionModelWithWidgets,
   namesTemporaryAssembly,
   scheduleDetachedDestroy,
@@ -115,7 +116,11 @@ import type {
 } from '@jbrowse/core/util/tracks'
 import type { ViewStatus } from '@jbrowse/core/util/viewStatus'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
-import type { Instance, SnapshotIn } from '@jbrowse/mobx-state-tree'
+import type {
+  IAnyStateTreeNode,
+  Instance,
+  SnapshotIn,
+} from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type {
   AttributeRange,
@@ -137,10 +142,10 @@ const ReorderChromosomesDialog = lazy(
 const AddRowDialog = lazy(() => import('./components/AddRowDialog.tsx'))
 
 // detached, then destroyed on a later task, so a display still mounted over the
-// row never reads a dead node (ADR-069)
-function takeOutRow(row: LinearGenomeViewModel) {
-  detach(row)
-  scheduleDetachedDestroy(row)
+// row or band never reads a dead node (ADR-069)
+function takeOut(rowOrBand: IAnyStateTreeNode) {
+  detach(rowOrBand)
+  scheduleDetachedDestroy(rowOrBand)
 }
 
 /**
@@ -948,7 +953,15 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        */
       takeOutRows() {
         for (const row of [...self.views]) {
-          takeOutRow(row)
+          takeOut(row)
+        }
+      },
+      /**
+       * #action
+       */
+      takeOutLevels() {
+        for (const level of [...self.levels]) {
+          takeOut(level)
         }
       },
       /**
@@ -966,7 +979,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           )
         }
         while (self.levels.length > Math.max(self.views.length - 1, 0)) {
-          self.levels.pop()
+          takeOut(self.levels.at(-1)!)
         }
         // Both anchors address a row, and every path that changes the views
         // array comes through here. A spec attaches with no views yet, so an
@@ -1014,7 +1027,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       setViews(views: SnapshotIn<LinearGenomeViewModel>[]) {
         self.takeOutRows()
         self.views = cast(views)
-        self.levels = cast([])
+        self.takeOutLevels()
         self.reconcileLevels()
         // a rebuild supersedes whatever failed last time
         self.volatileError = undefined
@@ -1065,8 +1078,10 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           ),
         )
         const height = removedBands[0]?.height
-        takeOutRow(row)
-        self.levels.splice(firstBand, removedBands.length)
+        takeOut(row)
+        for (const band of removedBands) {
+          takeOut(band)
+        }
         if (interior) {
           self.levels.splice(firstBand, 0, cast({ height }))
         }
@@ -1089,8 +1104,12 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           ).map(t => t.trackId)
           const trackId = connecting.find(id => shown.has(id)) ?? connecting[0]
           if (trackId) {
-            self.levels[firstBand]!.launchTrack(trackId).catch((e: unknown) => {
-              session.notifyError(`${e}`, e)
+            const band = self.levels[firstBand]!
+            band.launchTrack(trackId).catch((e: unknown) => {
+              // a band taken out meanwhile has no session to launch in
+              if (isInSession(band)) {
+                session.notifyError(`${e}`, e)
+              }
             })
           }
         }
@@ -1344,7 +1363,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        */
       clearView() {
         self.takeOutRows()
-        self.levels = cast([])
+        self.takeOutLevels()
         self.clearPickedOut()
         self.dropParkedPick()
         self.volatileError = undefined
