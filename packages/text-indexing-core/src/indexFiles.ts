@@ -42,12 +42,21 @@ export function indexingLocation(track: Track) {
 
 /** {@link indexingLocation} as the local path or URL the indexer opens */
 export function indexingSource(track: Track) {
-  const loc = indexingLocation(track)
-  return loc?.locationType === 'LocalPathLocation'
-    ? loc.localPath
-    : loc?.baseUri
+  // a hand-written location may have no locationType, and the app then takes
+  // its uri, else its localPath
+  const loc = indexingLocation(track) as
+    | {
+        locationType?: string
+        uri?: string
+        baseUri?: string
+        localPath?: string
+      }
+    | undefined
+  return loc?.uri !== undefined && loc.locationType !== 'LocalPathLocation'
+    ? loc.baseUri
       ? new URL(loc.uri, loc.baseUri).href
-      : loc?.uri
+      : loc.uri
+    : loc?.localPath
 }
 
 const noop = () => {}
@@ -85,8 +94,11 @@ export async function* indexFiles({
     checkAbort?.()
     const { adapter, trackId } = track
     const indexable = indexableAdapters[adapter?.type ?? '']
-    const inLocation = indexingSource(track)
-    if (indexable && inLocation) {
+    if (indexable) {
+      const inLocation = indexingSource(track)
+      if (!inLocation) {
+        throw new Error(`Track ${trackId} has no file that can be indexed`)
+      }
       const progress = makeProgress?.(trackId)
       const { attributes, exclude, include } = trackIndexingPolicy(
         track,
