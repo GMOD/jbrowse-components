@@ -36,9 +36,9 @@ export interface LaneJunction {
 }
 
 /**
- * A hovered junction: a junction names its lane, and a split arc,
- * whose support pools every lane, names none. A split arc names its arc
- * class, an insertion included, which no junction arc draws.
+ * A hovered junction: a junction names its lane, and a split arc names none,
+ * lighting its reads in every lane. A split arc names its arc class, an
+ * insertion included, which no junction arc draws.
  */
 export interface HoveredJunction extends Omit<
   LaneJunction,

@@ -16,7 +16,8 @@ junctions band's.
   nothing.
 - The floor exists only for interchromosomal mate links, counted over a fragment
   length (`clusteredInterchromSupport`) and over every lane. At a coordinate the
-  count is 1 for nearly every pair.
+  count is 1 for nearly every pair. A split junction counts its own lane's
+  reads, as the junctions band does.
 - An interchromosomal connection, split or mate, draws only between records
   placed above MAPQ 0 (`shared/placedReads.ts`).
 - Support counts fragments: a mate link repeating another's unclipped 5' ends is

@@ -554,13 +554,15 @@ export function resolveArcs(
 /**
  * Which interchromosomal cluster each pending arc belongs to, and each
  * cluster's size: an interchromosomal mark's `support`, which
- * `minInterchromReads` gates. Taken over every lane at once, since grouping by
- * strand scatters a breakpoint's pairs across lanes. The window is the
+ * `minInterchromReads` gates. Mate links pool over every lane, since grouping
+ * by strand scatters a breakpoint's pairs, and split reads count within theirs
+ * (`clusteredInterchromSupport`). The window is the
  * library's fragment length (`stats.upper`). Skipped while `interchrom` is
  * excluded.
  */
 function interchromClusters(
   pendingArcs: PendingArc[],
+  laneOf: readonly number[],
   { stats }: ArcScale,
   { filter = {} }: ArcCollectionSettings,
 ): InterchromClusters {
@@ -568,6 +570,7 @@ function interchromClusters(
     ? clusteredInterchromSupport(
         pendingArcs,
         stats?.upper ?? DEFAULT_INTERCHROM_WINDOW_BP,
+        laneOf,
       )
     : { clusterOf: [], sizeOf: [] }
 }
@@ -642,7 +645,8 @@ export function collectArcs(
   }))
   const pending = lanes.flatMap(lane => lane.pending)
   const names = keys.flatMap(key => arcsByLane.get(key)?.names ?? [])
-  const clusters = interchromClusters(pending, scale, settings)
+  const laneOf = lanes.flatMap((lane, i) => lane.pending.map(() => i))
+  const clusters = interchromClusters(pending, laneOf, scale, settings)
   const { minInterchromReads = 1 } = settings.filter ?? {}
   const belowFloor = new Set<string>()
   for (const [i, arc] of pending.entries()) {

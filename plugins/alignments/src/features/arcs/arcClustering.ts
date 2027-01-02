@@ -104,17 +104,22 @@ export function clearsInterchromFloor(
  * order (`arcClustering.test.ts` holds the transpose). The window bounds the
  * gap between neighbours, not a cluster's diameter, so evenly spaced pairs
  * chain without limit; what that means for the floor at depth is open.
+ *
+ * `laneOf`, parallel to `arcs`, counts a split junction within its lane, as the
+ * junctions band does. Mate links pool over every lane, since a facet scatters
+ * a breakpoint's pairs and each lane alone could miss the floor.
  */
 export function clusteredInterchromSupport(
   arcs: PendingArc[],
   mateWindowBp: number,
+  laneOf: readonly number[] = [],
 ): InterchromClusters {
   const clusterOf = new Array<number>(arcs.length).fill(-1)
   const sizeOf: number[] = []
   // Endpoint order is normalized on refName, as in `arcKey`: which mate is p1
   // is chance, so one translocation arrives as both chr1->chr7 and chr7->chr1
   // and keyed raw would split its support. Each tick still draws at its own
-  // read's coordinate. Bucketed by window as well as contig pair, so split and
+  // read's coordinate. Bucketed by evidence as well as contig pair, so split and
   // mate evidence at one breakpoint are two clusters, each counted the way its
   // own evidence localizes. Records are kept per interchromosomal arc only;
   // `clusterOf` alone spans the feed.
@@ -129,9 +134,10 @@ export function clusteredInterchromSupport(
     }
     const swap = arc.p2Ref < arc.p1Ref
     const windowBp = windowFor(arc, mateWindowBp)
+    const bucket = arc.isSplit ? `split${laneOf[i] ?? ''}` : 'mate'
     const key = swap
-      ? `${windowBp}\0${arc.p2Ref}\0${arc.p1Ref}`
-      : `${windowBp}\0${arc.p1Ref}\0${arc.p2Ref}`
+      ? `${bucket}\0${arc.p2Ref}\0${arc.p1Ref}`
+      : `${bucket}\0${arc.p1Ref}\0${arc.p2Ref}`
     getOrCreate(byContigPair, key, () => ({
       windowBp,
       entries: [],

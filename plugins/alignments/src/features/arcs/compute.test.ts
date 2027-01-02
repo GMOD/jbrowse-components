@@ -1381,6 +1381,55 @@ describe('computeArcsFromPileupData', () => {
     expect(lines.find(l => l.x.refName === 'chr1')?.support).toBe(5)
   })
 
+  // As the aggregate arc beside it counts: a normal sample's lane holding one
+  // chimeric read must not report the tumor's.
+  test('a split junction counts the reads of its own lane', () => {
+    const lane = (names: string[]) =>
+      new Map([
+        [
+          0,
+          makePileupData({
+            readPositions: new Uint32Array(names.flatMap(() => [1000, 1500])),
+            readFlags: new Uint16Array(names.length),
+            readStrands: new Int8Array(names.length).fill(1),
+            ...namesToBlock(names),
+            readClipAtStart: new Uint32Array(names.length),
+            readSuppAlignments: names.map(() => 'chr2,9000,+,500S500M,60,0;'),
+          }),
+        ],
+      ])
+    const byLane = new Map([
+      ['tumor', lane(['t1', 't2', 't3'])],
+      ['normal', lane(['n1'])],
+    ])
+    const loaded = [
+      { refName: 'chr1', start: 1000, end: 20000, displayedRegionIndex: 0 },
+    ]
+    const ticks = computeArcsByGroup(byLane, { loaded, displayed: loaded }, {})
+    const arcs = computeArcsByGroup(
+      byLane,
+      {
+        loaded,
+        displayed: [
+          ...loaded,
+          { refName: 'chr2', start: 0, end: 20000, displayedRegionIndex: 1 },
+        ],
+      },
+      {},
+    )
+    for (const [key, reads] of [
+      ['tumor', 3],
+      ['normal', 1],
+    ] as const) {
+      expect([...ticks.byGroup.get(key)!.get(0)!.arcLineSupport]).toEqual([
+        reads,
+      ])
+      expect(arcs.crossRegionByGroup.get(key)!.map(a => a.support)).toEqual([
+        reads,
+      ])
+    }
+  })
+
   test('single-region reads with off-screen mates excluded are skipped', () => {
     const data = makePileupData({
       readPositions: new Uint32Array([0, 100]),
