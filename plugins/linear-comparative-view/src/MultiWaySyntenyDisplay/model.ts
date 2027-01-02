@@ -114,7 +114,7 @@ import { createSyntenyPicker } from '../LinearSyntenyDisplay/syntenyPickEngine.t
 import { captureStackViewports } from '../SyntenyFollow/stackMove.ts'
 import { isNamedRecord } from '../syntenyMate.ts'
 import { NO_GAPS_BESIDE, NO_OPS } from './alignmentOps.ts'
-import { axisTickXs } from './anchorAxis.ts'
+import { anchorReversedAt, axisTickXs } from './anchorAxis.ts'
 import LaneSelectionDialog from './components/LaneSelectionDialog.tsx'
 import {
   configSlotActions,
@@ -337,7 +337,7 @@ import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
 import type { FiledPiece, LaneAssemblies, LaneRowsSetting } from './copyLane.ts'
 import type { ColoredRecord, GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
-import type { FrozenLanes, LaneDecision } from './laneDecision.ts'
+import type { AnchorCoord, FrozenLanes, LaneDecision } from './laneDecision.ts'
 import type {
   HeldLane,
   HeldLaneGenes,
@@ -1796,9 +1796,12 @@ export function stateModelFactory(
           (width - offset) / scale > hi
         )
       },
-      /** #getter */
-      get anchorReversed() {
-        return self.lgv.displayedRegionsOrientation === 'reversed'
+      /**
+       * #method
+       * whether the displayed region holding an anchor coord is reversed
+       */
+      anchorReversedAt(coord: AnchorCoord) {
+        return anchorReversedAt(self.lgv.displayedRegions, coord)
       },
     }))
     .views(self => ({
@@ -1816,7 +1819,6 @@ export function stateModelFactory(
           },
           originPx,
           width: self.canvasWidthPx,
-          anchorReversed: self.anchorReversed,
           canon: self.anchorCanon,
         }
       },
@@ -2015,7 +2017,7 @@ export function stateModelFactory(
             base,
             dxPx,
             (base.rung * self.visibleBpSpan) / self.canvasWidthPx,
-            self.anchorReversed,
+            self.anchorReversedAt,
             d => self.laneOpenings(assemblyName, d.refName, d.flipped),
           )
           setFrozenDecision(assemblyName, nudged)
@@ -2616,9 +2618,14 @@ export function stateModelFactory(
           matchedOf: lane => this.laneMatchedOf(lane),
           labelWrittenOf: assemblyName =>
             self.rowLabels.has(self.laneKey(assemblyName)),
-          drawnFlippedOf: lane =>
-            lane.frame !== undefined &&
-            lane.frame.flipped !== self.anchorReversed,
+          drawnFlippedOf: lane => {
+            const pivot = self.laneDecisions.get(lane.assemblyName)?.pivotAnchor
+            return (
+              pivot !== undefined &&
+              lane.frame !== undefined &&
+              lane.frame.flipped !== self.anchorReversedAt(pivot)
+            )
+          },
         })
       },
       /**

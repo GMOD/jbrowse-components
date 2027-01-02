@@ -37,6 +37,16 @@ export function anchorPx(
   return bp === undefined ? undefined : layoutPx(view, bp)
 }
 
+/** whether the displayed region holding a coord is drawn right to left */
+export function anchorReversedAt(
+  displayedRegions: AnchorLayout['displayedRegions'],
+  { refName, coord }: AnchorCoord,
+) {
+  return !!displayedRegions.find(
+    r => r.refName === refName && coord >= r.start && coord <= r.end,
+  )?.reversed
+}
+
 interface AxisPlacement {
   /** the clipped interval */
   start: number

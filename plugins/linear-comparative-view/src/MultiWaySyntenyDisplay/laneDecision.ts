@@ -54,7 +54,7 @@ export interface AnchorCoord {
 
 /**
  * Holds nothing a pan or zoom changes. `flipped` is against the anchor's
- * order, not the screen.
+ * order in the displayed region holding `pivotAnchor`, not the screen.
  */
 export interface LaneDecision {
   refName: string
@@ -95,10 +95,10 @@ export function nudgeDecision(
   d: LaneDecision,
   dxPx: number,
   bpPerPx: number,
-  anchorReversed: boolean,
+  anchorReversedAt: (coord: AnchorCoord) => boolean,
   openingsOf: (d: LaneDecision) => readonly LaneOpening[] = () => [],
 ): LaneDecision {
-  const mirrored = d.flipped !== anchorReversed
+  const mirrored = d.flipped !== anchorReversedAt(d.pivotAnchor)
   const openings = openingsOf(d)
   const { bp, inHole } = lanePointOfOpened(
     openings,
@@ -112,7 +112,7 @@ export function nudgeDecision(
     ...(d.beside
       ? {
           beside: d.beside.map(b =>
-            nudgeDecision(b, dxPx, bpPerPx, anchorReversed, openingsOf),
+            nudgeDecision(b, dxPx, bpPerPx, anchorReversedAt, openingsOf),
           ),
         }
       : {}),
@@ -707,13 +707,13 @@ export interface DecideLaneFramesOpts {
   assemblyNames: string[]
   // px of each group's centre on the anchor lane
   anchorX: Map<string, number>
-  /** by group, where a view shows regions both ways; else `anchorReversed` */
+  /** by group, whether its region is drawn right to left */
   anchorTurned?: LaneReference['turned']
   anchorCoordOf: (group: MultiWayGroup) => AnchorCoord
   pxOfAnchor: (coord: AnchorCoord) => number | undefined
   unitBp: number
   width: number
-  anchorReversed?: boolean
+  anchorReversedAt?: (coord: AnchorCoord) => boolean
   previous: ReadonlyMap<string, LaneDecision | undefined>
   /** each naming its lane as `assemblyNames` spells it */
   pins?: readonly LanePin[]
@@ -801,8 +801,8 @@ export function decideLaneFrames({
   pxOfAnchor,
   unitBp,
   width,
-  anchorReversed = false,
-  anchorTurned = () => anchorReversed,
+  anchorReversedAt = () => false,
+  anchorTurned = () => false,
   previous,
   pins = [],
   frozen,
@@ -827,7 +827,7 @@ export function decideLaneFrames({
       px,
       unitBp,
       width,
-      anchorReversed,
+      anchorReversedAt(d.pivotAnchor),
       openingsOf(assemblyName, d.refName, d.flipped),
     )
   const framesOn = (assemblyName: string, d: LaneDecision) =>
@@ -870,6 +870,24 @@ export function decideLaneFrames({
     // a lane that changes contig keeps its orientation
     const before = own ?? prev
     const placements = lanePlacements(groups, assemblyName, fitted)
+    const pivot = placements
+      .map(p => ({ group: p.group, x: anchorX.get(p.group.key) }))
+      .filter(
+        (p): p is { group: MultiWayGroup; x: number } => p.x !== undefined,
+      )
+      .sort((a, b) => Math.abs(a.x - width / 2) - Math.abs(b.x - width / 2))
+      .map(({ group }) => {
+        const coord = anchorCoordOf(group)
+        return { coord, px: pxOfAnchor(coord) }
+      })
+      .find((p): p is { coord: AnchorCoord; px: number } => p.px !== undefined)
+    const anchorReversed = !!pivot && anchorReversedAt(pivot.coord)
+    // held as drawn, where the pivot moves to a region facing the other way
+    const crossed =
+      before !== undefined &&
+      pxOfAnchor(before.pivotAnchor) !== undefined &&
+      anchorReversedAt(before.pivotAnchor) !== anchorReversed
+    const incumbent = crossed ? !before.flipped : before?.flipped
     // the vote reads screen px; the decision is against the anchor's order
     const upperVote = orientationVote(
       upper,
@@ -896,7 +914,7 @@ export function decideLaneFrames({
             ? undefined
             : vote.backwards !== anchorReversed,
       },
-      before?.orientationPinned ? undefined : before?.flipped,
+      before?.orientationPinned ? undefined : incumbent,
     )
     const flipPin = flipPinOf(pins, assemblyName)
     const orientationPinned = flipPin?.refName === fitted.refName
@@ -921,7 +939,11 @@ export function decideLaneFrames({
 
     let decision: LaneDecision | undefined
     let decisionPx: number | undefined
-    const held = own && own.flipped === relativeFlipped ? alone(own) : undefined
+    const held =
+      own?.flipped === relativeFlipped &&
+      anchorReversedAt(own.pivotAnchor) === anchorReversed
+        ? alone(own)
+        : undefined
     const heldPx = held && pxOfAnchor(held.pivotAnchor)
     if (held && heldPx !== undefined) {
       const carried = {
@@ -954,42 +976,27 @@ export function decideLaneFrames({
         decisionPx = heldPx
       }
     }
-    if (!decision) {
-      const pivot = drawnPlacements
-        .map(p => ({ group: p.group, x: anchorX.get(p.group.key) }))
-        .filter(
-          (p): p is { group: MultiWayGroup; x: number } => p.x !== undefined,
-        )
-        .sort((a, b) => Math.abs(a.x - width / 2) - Math.abs(b.x - width / 2))
-        .map(({ group }) => {
-          const coord = anchorCoordOf(group)
-          return { coord, px: pxOfAnchor(coord) }
-        })
-        .find(
-          (p): p is { coord: AnchorCoord; px: number } => p.px !== undefined,
-        )
-      if (pivot) {
-        const lanePivot = lanePointOfOpened(
-          frameOpenings(aligned),
-          openedAtX(aligned, pivot.px, width),
-        )
-        decision = {
-          refName: aligned.refName,
-          flipped: relativeFlipped,
-          rung,
-          pivotAnchor: pivot.coord,
-          pivotLaneBp: lanePivot.bp,
-          pivotInHoleBp: lanePivot.inHole,
-          fitMin: aligned.fitMin,
-          fitMax: aligned.fitMax,
-          alsoOn: aligned.alsoOn,
-          alsoOnMore: aligned.alsoOnMore,
-          alsoAt: aligned.alsoAt,
-          pinned: onPin,
-          orientationPinned,
-        }
-        decisionPx = pivot.px
+    if (!decision && pivot) {
+      const lanePivot = lanePointOfOpened(
+        frameOpenings(aligned),
+        openedAtX(aligned, pivot.px, width),
+      )
+      decision = {
+        refName: aligned.refName,
+        flipped: relativeFlipped,
+        rung,
+        pivotAnchor: pivot.coord,
+        pivotLaneBp: lanePivot.bp,
+        pivotInHoleBp: lanePivot.inHole,
+        fitMin: aligned.fitMin,
+        fitMax: aligned.fitMax,
+        alsoOn: aligned.alsoOn,
+        alsoOnMore: aligned.alsoOnMore,
+        alsoAt: aligned.alsoAt,
+        pinned: onPin,
+        orientationPinned,
       }
+      decisionPx = pivot.px
     }
     return { decision, decisionPx, aligned, named: drawn.named }
   }
@@ -1067,7 +1074,7 @@ export function decideLaneFrames({
       const others = row.flatMap((r, k) => (k === i ? [] : r.spans))
       const onLeft = others.some(s => s.start < lo)
       const onRight = others.some(s => s.end > hi)
-      const mirrored = d.flipped !== anchorReversed
+      const mirrored = d.flipped !== anchorReversedAt(d.pivotAnchor)
       const within = {
         ...((mirrored ? onRight : onLeft) ? { start: d.fitMin } : {}),
         ...((mirrored ? onLeft : onRight) ? { end: d.fitMax } : {}),

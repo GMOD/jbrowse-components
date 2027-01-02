@@ -2,6 +2,7 @@ import { doesIntersect2 } from '@jbrowse/core/util'
 
 import {
   anchorPx,
+  anchorReversedAt,
   axisPlacement,
   axisSegments,
   axisSpan,
@@ -38,7 +39,6 @@ export interface AnchorStage {
   /** view px the stack lays out against */
   originPx: number
   width: number
-  anchorReversed: boolean
   /** an anchor refName as the layout's regions spell it */
   canon: (refName: string) => string
 }
@@ -213,7 +213,7 @@ export function decideLanesOn(
     | 'everyContig'
   > & { groups: MultiWayGroup[]; anchorRow?: number },
 ) {
-  const { layout, originPx, width, anchorReversed } = stage
+  const { layout, originPx, width } = stage
   const centres = anchorCentresOn(stage, opts.groups)
   const decide = (outward: string[]) =>
     decideLaneFrames({
@@ -225,7 +225,8 @@ export function decideLanesOn(
       pxOfAnchor: coord => stagePx(stage, coord),
       unitBp: width * layout.bpPerPx,
       width,
-      anchorReversed,
+      anchorReversedAt: coord =>
+        anchorReversedAt(layout.displayedRegions, coord),
     })
   const below = decide(assemblyNames.slice(anchorRow))
   return anchorRow > 0
@@ -254,7 +255,7 @@ export function laneFrameOn(
           pivot,
           stage.width * stage.layout.bpPerPx,
           stage.width,
-          stage.anchorReversed,
+          anchorReversedAt(stage.layout.displayedRegions, decision.pivotAnchor),
           openingsOf(decision),
         ),
         ...(beside?.length ? { beside } : {}),

@@ -71,7 +71,6 @@ const stageAt = (start: number, reversed = false): AnchorStage => ({
   },
   originPx: ((reversed ? 1_000_000 - start - SPAN : start) * WIDTH) / SPAN,
   width: WIDTH,
-  anchorReversed: reversed,
   canon: name => name,
 })
 
@@ -343,7 +342,7 @@ describe('over a pan', () => {
 test('a dragged lane takes all its contigs along', () => {
   const { decisions } = lay(alignments('hap', ARMS))
   const d = decisions.get('hap')!
-  const dragged = nudgeDecision(d, 50, SPAN / WIDTH, false)
+  const dragged = nudgeDecision(d, 50, SPAN / WIDTH, () => false)
   expect(dragged.pivotLaneBp).toBe(d.pivotLaneBp - 5000)
   expect(dragged.beside![0]!.pivotLaneBp).toBe(d.beside![0]!.pivotLaneBp - 5000)
 })

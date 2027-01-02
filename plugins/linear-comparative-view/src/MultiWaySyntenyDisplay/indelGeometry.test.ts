@@ -163,7 +163,6 @@ function draw(
         },
         originPx: 0,
         width: WIDTH,
-        anchorReversed: false,
         canon: refName => refName,
       },
       {

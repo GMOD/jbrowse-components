@@ -377,8 +377,29 @@ test('a view flipped horizontally calls no collinear lane reversed or flipped', 
     await new Promise(r => setTimeout(r, 5))
   }
   display.endAnimation()
-  expect(display.anchorReversed).toBe(true)
+  expect(display.lgv.displayedRegionsOrientation).toBe('reversed')
   expect(row()!.strand).toBeUndefined()
+})
+
+test('a lane turned with its reversed region is not called flipped for a forward region beside it', async () => {
+  const { display } = await settledDisplay()
+  const { lgv } = display
+  lgv.horizontallyFlip()
+  const [region] = lgv.displayedRegions
+  lgv.setDisplayedRegions([
+    region!,
+    { ...region!, refName: 'ctgB', start: 0, end: 1000, reversed: false },
+  ])
+  display.setFeatures(groupsOn(A))
+  const frame = () => display.rowFrames.get(C)
+  for (let i = 0; i < 200 && !frame()?.flipped; i++) {
+    await new Promise(r => setTimeout(r, 5))
+  }
+  display.endAnimation()
+  expect(frame()!.flipped).toBe(true)
+  expect(
+    display.laneHeaderRows.find(r => r.assemblyName === C)!.strand,
+  ).toBeUndefined()
 })
 
 test('Horizontally flip lane moves the lane rather than snapping it', async () => {

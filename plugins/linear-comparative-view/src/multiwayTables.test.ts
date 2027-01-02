@@ -22,6 +22,7 @@ import { getMate } from './syntenyMate.ts'
 import { multiwayTables } from './tables.ts'
 
 import type { Feature } from '@jbrowse/core/util'
+import type { AxisRegionArgs } from '@jbrowse/synteny-core'
 
 function engine(capabilities: string[]) {
   class Adapters extends Plugin {
@@ -1105,4 +1106,46 @@ test("each lane's color comes back, its own or its genome's", async () => {
   )
   expect(lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
   expect(lanes.color).toEqual([null, 'red', 'blue'])
+})
+
+test('a lane keeps its hole on a reversed region whatever way the regions beside it face', async () => {
+  const chr1 = { refName: 'chr1', start: 0, end: 100_000, reversed: true }
+  const chr2 = { refName: 'chr2', start: 0, end: 100_000 }
+  const drawn = async (
+    regions: AxisRegionArgs[],
+    displayedRegions = regions,
+  ) => {
+    const { lanes, segments } = await multiwayTables(engine([]), {
+      adapterConfig: pafAdapter(
+        ...['1', '2'].map(
+          n =>
+            `m${n}\t80000\t0\t80000\t+\tchr${n}\t100000\t0\t100000\t80000\t100000\t60\tcg:Z:30000M20000D50000M`,
+        ),
+      ),
+      anchor: {
+        assemblyName: 'anchor',
+        regions,
+        displayedRegions,
+        width: regions.length * 1000,
+      },
+    })
+    return segments.lane.map((lane, i) => [
+      lanes.assembly[lane],
+      segments.x1[i],
+      segments.x2[i],
+    ])
+  }
+  const m1 = [
+    ['{mate}m1', 1000, 700],
+    ['{mate}m1', 500, 0],
+  ]
+  const m2 = [
+    ['{mate}m2', 1000, 1300],
+    ['{mate}m2', 1500, 2000],
+  ]
+  const mates = (rows: unknown[][]) =>
+    rows.filter(([lane]) => lane !== 'anchor')
+  expect(mates(await drawn([chr1]))).toEqual(m1)
+  expect(mates(await drawn([chr1], [chr1, chr2]))).toEqual(m1)
+  expect(mates(await drawn([chr1, chr2]))).toEqual([...m1, ...m2])
 })

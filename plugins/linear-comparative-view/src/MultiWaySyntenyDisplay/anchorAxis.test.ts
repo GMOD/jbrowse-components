@@ -12,11 +12,14 @@ import {
   anchorCentresOn,
   anchorSpansOn,
   decideLanesOn,
+  laneFrameOn,
   laneStackOn,
   windowGroupsOn,
 } from './laneStage.ts'
 import { groupFeatures, laneIndelsOf } from './layoutMultiWay.ts'
 import { createDisplay } from './testEnv.ts'
+
+import type { AnchorStage } from './laneStage.ts'
 
 // The harness displays ctgA:0..1000 and nothing else.
 function pairFeature(start: number, end: number) {
@@ -198,7 +201,6 @@ test('a record across the seam of two regions of one refName pivots its lane on 
     },
     originPx: 0,
     width: 800,
-    anchorReversed: false,
     canon: (refName: string) => refName,
   }
   const groups = groupFeatures([
@@ -242,29 +244,96 @@ test('beside a forward region, a lane under a reversed one is mirrored with it',
         })
       }),
     )
-    return decideLanesOn(
-      {
-        layout: layoutOf(
-          region(0, 1000),
-          region(2000, 3000, { reversed: true }),
-        ),
-        originPx: regionStart ? 1000 : 0,
-        width: 1000,
-        anchorReversed: false,
-        canon: refName => refName,
-      },
-      {
-        groups,
-        assemblyNames: ['peach'],
-        previous: new Map(),
-        openingsOf: laneIndelsOf(groups).openings,
-      },
-    ).get('peach')!.flipped
+    const stage: AnchorStage = {
+      layout: layoutOf(region(0, 1000), region(2000, 3000, { reversed: true })),
+      originPx: regionStart ? 1000 : 0,
+      width: 1000,
+      canon: refName => refName,
+    }
+    const decision = decideLanesOn(stage, {
+      groups,
+      assemblyNames: ['peach'],
+      previous: new Map(),
+      openingsOf: laneIndelsOf(groups).openings,
+    }).get('peach')!
+    return laneFrameOn(stage, decision, () => [])!.flipped
   }
   for (const pieces of [[1000], [720, 70, 70, 70, 70]]) {
     expect(flippedUnder(0, pieces)).toBe(false)
     expect(flippedUnder(2000, pieces)).toBe(true)
   }
+})
+
+test('a lane across regions facing both ways holds still while a pan moves the seam over mid-screen', () => {
+  // which way the lane is drawn at each of `offsets`, each settle told the last
+  const flippedOver = (
+    regions: ReturnType<typeof region>[],
+    offsets: number[],
+    names?: (at: number) => string,
+  ) => {
+    const end = Math.max(...regions.map(r => r.end))
+    const step = names ? 250 : 50
+    const groups = groupFeatures(
+      Array.from({ length: end / step }, (_, i) => {
+        const start = i * step
+        return new SimpleFeature({
+          uniqueId: `${start}`,
+          ...(names ? { name: names(start) } : { syntenyId: `${start}` }),
+          refName: 'chr1',
+          start,
+          end: start + 40,
+          strand: 1,
+          assemblyName: 'anchor',
+          mate: {
+            assemblyName: 'peach',
+            refName: 'Pp1',
+            start: 50_000 + start,
+            end: 50_040 + start,
+          },
+        })
+      }),
+    )
+    const { openings } = laneIndelsOf(groups)
+    let previous: ReturnType<typeof decideLanesOn> = new Map()
+    return offsets.map(originPx => {
+      const stage: AnchorStage = {
+        layout: layoutOf(...regions),
+        originPx,
+        width: 1000,
+        canon: refName => refName,
+      }
+      const shown = groups.filter(({ anchor }) => {
+        const [a, b] = axisSpan(
+          stage.layout,
+          'chr1',
+          anchor.start,
+          anchor.end,
+          originPx,
+        )!
+        return Math.max(a, b) > 0 && Math.min(a, b) < 1000
+      })
+      previous = decideLanesOn(stage, {
+        groups: shown,
+        assemblyNames: ['peach'],
+        previous,
+        openingsOf: openings,
+      })
+      return laneFrameOn(stage, previous.get('peach')!, () => [])!.flipped
+    })
+  }
+  const held = (n: number) => Array.from({ length: n }, () => false)
+  const seam = [region(0, 600, { reversed: true }), region(600, 5000)]
+  expect(flippedOver(seam, [60, 140, 60, 140])).toEqual(held(4))
+
+  const between = [
+    region(0, 2000),
+    region(2000, 4000, { reversed: true }),
+    region(4000, 6000),
+  ]
+  const across = Array.from({ length: 21 }, (_, i) => i * 250)
+  expect(flippedOver(between, across, at => `g${at}`)).toEqual(held(21))
+  // a window wholly on a region facing the other way turns it
+  expect(flippedOver(between, [2500, 0])).toEqual([true, false])
 })
 
 test('the anchor lane spans an interval in the order its ends are given, its rows.spans stretch included', () => {
@@ -273,7 +342,6 @@ test('the anchor lane spans an interval in the order its ends are given, its row
       layout: layoutOf(region(0, 1000)),
       originPx: 0,
       width: 1000,
-      anchorReversed: false,
       canon: refName => refName,
     },
     {

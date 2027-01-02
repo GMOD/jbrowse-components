@@ -269,7 +269,6 @@ describe('laneTrackPlacementsOf', () => {
           layout: { displayedRegions, bpPerPx: 1, offsetPx: 0 },
           originPx: 0,
           width: WIDTH,
-          anchorReversed: false,
           canon: refName => refName,
         },
         {

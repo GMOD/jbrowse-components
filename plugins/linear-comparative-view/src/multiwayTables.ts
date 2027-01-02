@@ -1035,9 +1035,6 @@ export async function multiwayTables(
     },
     originPx: offsetPx,
     width,
-    anchorReversed:
-      anchorFrame.regions.length > 0 &&
-      anchorFrame.regions.every(r => !!r.reversed),
     canon: sameRefName,
   }
 

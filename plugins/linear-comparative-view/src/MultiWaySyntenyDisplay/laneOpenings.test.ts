@@ -2044,7 +2044,13 @@ describe('a pivot inside a hole', () => {
     const minOf = (x: LaneDecision) =>
       frameFromDecision(x, 500, 10_000, 1000, false, hole).min
     for (const dxPx of [-50, -50, -400, 10, -100, 60]) {
-      const next = nudgeDecision(d, dxPx, 10, false, () => hole)
+      const next = nudgeDecision(
+        d,
+        dxPx,
+        10,
+        () => false,
+        () => hole,
+      )
       expect(minOf(next) - minOf(d)).toBeCloseTo(-dxPx * 10)
       d = next
     }

@@ -226,7 +226,6 @@ function regionStack({
       },
       originPx: 0,
       width: WIDTH,
-      anchorReversed: regions.every(r => !!r.reversed),
       canon: refName => refName,
     },
     {

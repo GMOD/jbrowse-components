@@ -1573,7 +1573,7 @@ test('re-anchoring on a lane drawn [rev] reverses the view', async () => {
   for (let i = 0; i < 50 && !session.notifications.length; i++) {
     await new Promise(resolve => setTimeout(resolve, 10))
   }
-  expect(display.anchorReversed).toBe(true)
+  expect(display.lgv.displayedRegionsOrientation).toBe('reversed')
 })
 
 test('re-anchoring under a lane selection keeps the outgoing anchor drawn', async () => {

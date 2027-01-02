@@ -83,7 +83,8 @@ function decide(
     pxOfAnchor: c => pxOf(c.coord),
     unitBp: SPAN_BP,
     width: WIDTH,
-    anchorReversed,
+    anchorReversedAt: () => anchorReversed,
+    anchorTurned: () => anchorReversed,
     previous,
     pins,
     frozen,
@@ -1016,7 +1017,7 @@ describe('the placement', () => {
 
   describe('a held lane nudged off its alignment', () => {
     const nudged = (dxPx: number) =>
-      nudgeDecision(first, dxPx, SPAN_BP / WIDTH, false)
+      nudgeDecision(first, dxPx, SPAN_BP / WIDTH, () => false)
     const mateMids = [130, 330, 530, 730].map(start => 500_000 + start)
 
     test('is kept as the same decision inside the bound', () => {
@@ -1450,7 +1451,12 @@ describe('a frozen lane', () => {
     ])
     const assemblyNames = ['peach', 'cacao']
     const first = decide(groups, { assemblyNames })
-    const slid = nudgeDecision(first.get('peach')!, 100, SPAN_BP / WIDTH, false)
+    const slid = nudgeDecision(
+      first.get('peach')!,
+      100,
+      SPAN_BP / WIDTH,
+      () => false,
+    )
     const next = decide(groups, {
       assemblyNames,
       frozen: new Map([['peach', slid]]),
@@ -1467,7 +1473,12 @@ describe('a frozen lane', () => {
     for (const anchorReversed of [false, true]) {
       for (const flipped of [false, true]) {
         const d = { ...decision, flipped }
-        const nudged = nudgeDecision(d, 40, SPAN_BP / WIDTH, anchorReversed)
+        const nudged = nudgeDecision(
+          d,
+          40,
+          SPAN_BP / WIDTH,
+          () => anchorReversed,
+        )
         const bp = d.pivotLaneBp + 100
         expect(
           rowFrameX(frameOf(nudged, anchorReversed), bp, WIDTH) -
