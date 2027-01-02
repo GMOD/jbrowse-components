@@ -6456,7 +6456,9 @@
         "makeScoreNormalizer",
         "makeUnclampedScoreNormalizer",
         "rampMidNorm",
-        "scaleTypeCode"
+        "scaleTypeCode",
+        "symlog",
+        "symlogInverse"
       ],
       "worker": "real"
     },

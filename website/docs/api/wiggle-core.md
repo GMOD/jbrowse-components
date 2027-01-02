@@ -16,7 +16,9 @@ ends (`fenceOutliers`), the bottom read off the `low`s and the top off the
 `high`s less the zeros where any is positive, so whiskers open to their
 spread, a sparse window's empty bins lower no top, and a window of nothing
 above 0 keeps the top it has. On a log scale the top's fence is measured in
-log2 over the positive values (`logTop`) and the bottom is not fenced.
+log2 over the positive values (`logTop`) and the bottom is not fenced; on a
+symlog scale both fences are measured through the scale's own transform, at
+`symlogConstant`, which cuts nothing a linear axis reaching 0 would keep.
 
 ```ts
 import { autoscaleDomainFromSpans } from '@jbrowse/wiggle-core'
@@ -27,6 +29,7 @@ function autoscaleDomainFromSpans(opts: {
   zero: boolean
   spans: ScoreSpan[]
   scaleType?: ScaleType
+  symlogConstant?: number
 }): [number, number]
 ```
 

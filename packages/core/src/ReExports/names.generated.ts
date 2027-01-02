@@ -596,7 +596,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/render-core/RenderCanvas': ['default'],
   '@jbrowse/render-core/renderingBackendBase': ['Canvas2DRenderingBackendBase', 'GpuRenderingBackendBase'],
   '@jbrowse/render-core/RenderLifecycleMixin': ['RenderLifecycleMixin'],
-  '@jbrowse/render-core/scoreScale': ['SCALE_TYPE_LINEAR', 'SCALE_TYPE_LOG', 'SCALE_TYPE_SYMLOG', 'denormalizeScore', 'makeScoreNormalizer', 'makeUnclampedScoreNormalizer', 'rampMidNorm', 'scaleTypeCode'],
+  '@jbrowse/render-core/scoreScale': ['SCALE_TYPE_LINEAR', 'SCALE_TYPE_LOG', 'SCALE_TYPE_SYMLOG', 'denormalizeScore', 'makeScoreNormalizer', 'makeUnclampedScoreNormalizer', 'rampMidNorm', 'scaleTypeCode', 'symlog', 'symlogInverse'],
   '@jbrowse/render-core/ScrollLockedOverlay': ['ScrollLockedOverlay'],
   '@jbrowse/render-core/sharedBackendKey': ['sharedBackendKey'],
   '@jbrowse/render-core/slangPass': ['slangPass'],
