@@ -370,6 +370,30 @@ test.each([
   },
 )
 
+test.each(ALIGNMENTS_TYPES)(
+  'a v4 alignments view with a setting changed draws coverage and reads over a %s config',
+  async configured => {
+    const trackId = `bam_${configured}`
+    const { display } = await load(
+      v4Session('AlignmentsTrack', trackId, {
+        type: 'LinearAlignmentsDisplay',
+        configuration: `${trackId}-LinearAlignmentsDisplay`,
+        PileupDisplay: {
+          type: 'LinearPileupDisplay',
+          configuration: `${trackId}-LinearAlignmentsDisplay-LinearPileupDisplay`,
+          colorBySetting: { type: 'strand' },
+        },
+      }),
+    )
+    expect(pictureOf(display)).toEqual([
+      'read',
+      'coverage',
+      'pileup',
+      'junctions',
+    ])
+  },
+)
+
 test('a v4 link naming an arc display keeps the marks it states', async () => {
   const { display } = await launch('loops', {
     type: 'LinearArcDisplay',

@@ -550,6 +550,9 @@ export const retiredState: RetiredDisplayState = {
     const { filter, ...slots } = underEntry(
       underEntry(
         [
+          // only v4's container held sub-nodes, and it drew both panels
+          // whatever the config it lands on hides
+          subNode ? drawing(['coverage', 'junctions', 'pileup']) : {},
           READ_PANELS[String(instance.lowerPanelType)] ?? {},
           coverageStateOf(
             isPlainObject(SNPCoverageDisplay) ? SNPCoverageDisplay : {},
