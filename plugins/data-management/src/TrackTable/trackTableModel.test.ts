@@ -1,5 +1,6 @@
 import { setConf } from '@jbrowse/core/configuration'
 import { getSession } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { autorun } from 'mobx'
 
@@ -56,8 +57,37 @@ function setup() {
   // assemblyManager.get has resolved the assembly, so warm it here to keep row
   // counts the same no matter how many times a test reads them
   void model.allTrackConfigurations.length
-  return { session, model, table }
+  return { session, view, model, table }
 }
+
+test('a track whose category is one string is listed, grouped and opens', async () => {
+  const { session, view, model, table } = setup()
+  const conf = (trackId: string) => ({
+    trackId,
+    name: trackId,
+    assemblyNames: ['volMyt1'],
+    type: 'FeatureTrack',
+    category: 'Genes',
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  session.addTrackConf(conf('inConfig'))
+  session.addSessionTrackConf(conf('inSession'))
+
+  const categories = Object.fromEntries(
+    model.allTracks.flatMap(g =>
+      g.tracks.map(t => [t.conf.trackId, t.categories]),
+    ),
+  )
+  expect(categories.inConfig?.at(-1)).toBe('Genes')
+  expect(categories.inSession?.at(-1)).toBe('Genes')
+  expect(table.rows.find(r => r.id === 'inConfig')?.category).toBe('Genes')
+  for (const trackId of ['inConfig', 'inSession']) {
+    const track = await view.launchTrack(trackId)
+    expect(getSnapshot(track!.configuration)).toMatchObject({
+      category: ['Genes'],
+    })
+  }
+})
 
 function setColumns(
   session: ReturnType<typeof setup>['session'],

@@ -739,6 +739,12 @@ describe('the schema', () => {
     expect(schemaProblems(config)).toEqual([])
   })
 
+  it('reads a track category written as one string', () => {
+    const config = baseConfig()
+    Object.assign(config.tracks[0]!, { category: 'Genes' })
+    expect(schemaProblems(config)).toEqual([])
+  })
+
   it('reads an assembly written short', () => {
     const config = baseConfig()
     config.assemblies = [

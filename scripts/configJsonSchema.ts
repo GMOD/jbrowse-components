@@ -76,9 +76,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function slotLifts(meta: SchemaMetadata, slot: string) {
   const lifted = (input: unknown) => {
     try {
-      const out = meta.options.preProcessSnapshot?.({ [slot]: input }) as
-        | Record<string, unknown>
-        | undefined
+      const out = meta.options.preProcessSnapshot?.({
+        // a track's own refuses a snapshot naming no track type, but not this
+        trackId: 'placeholderId',
+        [slot]: input,
+      }) as Record<string, unknown> | undefined
       return out?.[slot]
     } catch {
       return undefined

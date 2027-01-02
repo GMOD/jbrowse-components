@@ -2059,6 +2059,7 @@ export function trackCatalogEntry(
   conf: AnyTrackConfig,
   session: { assemblies: BaseAssemblyConfigModel[] },
 ) {
+  const category = conf.category as string | string[] | undefined
   return {
     trackId: conf.trackId,
     name: getTrackName(conf, session),
@@ -2066,7 +2067,7 @@ export function trackCatalogEntry(
     assemblyNames: getConfAssemblyNamesOrNone(conf, {
       assemblyList: session.assemblies,
     }),
-    category: (conf.category as string[] | undefined) ?? [],
+    category: typeof category === 'string' ? [category] : (category ?? []),
     description: (conf.description as string | undefined) ?? '',
   }
 }

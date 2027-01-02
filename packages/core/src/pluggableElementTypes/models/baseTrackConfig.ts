@@ -37,6 +37,7 @@ interface TrackConfigSnapshot {
   name: string
   type: string
   assemblyNames?: unknown
+  category?: unknown
   textSearch?: { adapter?: unknown }
   adapter?: { type?: unknown }
   displays?: LegacyDisplaySnapshot[]
@@ -110,7 +111,8 @@ const retiredTrackSpellings: Record<string, RetiredSpelling> = {
  * auto-fills a stub display for each of the track type's registered displays
  * whose adapter capabilities the track's adapter declares, folds the
  * `displayDefaults` shorthand into those entries, dedupes by type (first wins),
- * and lifts legacy renderer configs.
+ * lifts legacy renderer configs, and makes a `category` written as one string a
+ * list of it.
  */
 export function preprocessTrackConfigSnapshot(
   pluginManager: PluginManager,
@@ -153,9 +155,10 @@ export function preprocessTrackConfigSnapshot(
   )
   // one display per type; the first keeps its place as the default
   const seenTypes = new Set<string>()
-  const { textSearch } = snap
+  const { category, textSearch } = snap
   return {
     ...snap,
+    ...(typeof category === 'string' ? { category: [category] } : {}),
     ...(textSearch?.adapter
       ? {
           textSearch: {

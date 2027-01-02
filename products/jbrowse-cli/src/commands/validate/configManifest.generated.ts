@@ -2026,7 +2026,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -2187,7 +2188,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -2429,7 +2431,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -2588,7 +2591,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -2745,7 +2749,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -2903,7 +2908,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -3061,7 +3067,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -3218,7 +3225,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -3376,7 +3384,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -3533,7 +3542,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
@@ -3697,7 +3707,8 @@ export const configManifest: ConfigManifest = {
         },
         {
           "name": "category",
-          "type": "string[]"
+          "type": "string[]",
+          "liftsString": true
         },
         {
           "name": "metadata",
