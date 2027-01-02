@@ -387,7 +387,7 @@ export function startMcpBridge({
     return {
       result: {
         opened,
-        note: 'the session had not finished loading (or the load failed and the previous session is still open) — check with inspect via run_javascript',
+        note: 'the session had not finished loading (or the load failed and the previous session is still open) — check with jb.sessionSummary() via run_javascript',
       },
     }
   }

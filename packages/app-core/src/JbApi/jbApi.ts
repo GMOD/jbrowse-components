@@ -627,7 +627,9 @@ export async function waitReady(
 
 function unsettledNote(session: AbstractSessionModel | undefined) {
   const initializing = session
-    ? openViews(session)
+    ? session.views
+        .filter(v => !session.isViewHidden?.(v.id))
+        .flatMap(v => viewAndNested(v))
         .filter(v => isInitializing(viewSelf(v)))
         .map(v => v.id)
     : []

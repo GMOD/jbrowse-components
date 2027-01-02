@@ -373,9 +373,17 @@ describe('waitReady', () => {
         /^view v1 is still initializing: .*never measures one$/,
       ),
     })
-    expect(await drained(waitReady(5000, session))).toMatchObject({
+    const unnamed = {
       note: 'rendering had not settled by the timeout; tracks may still be loading',
-    })
+    }
+    expect(await drained(waitReady(5000, session))).toMatchObject(unnamed)
+    // one in a tab behind another waits for that tab, not for the settle
+    const behind = {
+      ...initializing,
+      views: [{ id: 'syn', ownViews: initializing.views, ownTracks: [] }],
+      isViewHidden: (id: string) => id === 'syn',
+    } as unknown as AbstractSessionModel
+    expect(await drained(waitReady(5000, behind))).toMatchObject(unnamed)
   })
 
   // A display that loaded a config it cannot draw as written stays `ready`
