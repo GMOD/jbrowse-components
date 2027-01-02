@@ -199,6 +199,20 @@ test("an IID naming no VCF sample is tried as PLINK's FID_IID", () => {
   })
 })
 
+test('a missing family is no value, yet still names a FID_IID sample', () => {
+  expect(
+    attributesOf('0 a 0 0 1 -9\n-9 b 0 0 2 -9\n0 kid a 0 1 -9', [
+      '0_a',
+      'b',
+      'kid',
+    ]),
+  ).toEqual({
+    '0_a': { sex: 'male' },
+    b: { sex: 'female' },
+    kid: { father: '0_a', sex: 'male' },
+  })
+})
+
 test('a pedigree matching no VCF sample warns and adds nothing', () => {
   const { attributes, warnings } = parsePedigree(
     g1k,

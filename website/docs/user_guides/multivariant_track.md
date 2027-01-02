@@ -307,8 +307,9 @@ attributes, which group, sort, color and label rows as a samples TSV's columns
 do.
 
 - **Codes:** `0`, `-9`, `NA`, `unknown` or an empty cell is no value, for a
-  parent, sex or phenotype alike; sex `1` is `male`, `2` is `female` and any
-  other code is `other`; phenotype `2` is `affected` and `1` is `unaffected`.
+  family, parent, sex or phenotype alike; sex `1` is `male`, `2` is `female` and
+  any other code is `other`; phenotype `2` is `affected` and `1` is
+  `unaffected`.
 - **Separators:** a line holding a tab is split on tabs, so an empty cell keeps
   its column; any other line is split on runs of spaces.
 - **Sample names:** a sample ID that matches no VCF sample is tried as

@@ -103,12 +103,12 @@ export function parsePedigree(
       const value = index === undefined ? undefined : cells[index]
       return value === '' ? undefined : value
     }
-    const family = cell('family')
+    const fid = cell('family')
     const vcfName = (id: string) =>
       nameSet.has(id)
         ? id
-        : family !== undefined && nameSet.has(`${family}_${id}`)
-          ? `${family}_${id}`
+        : fid !== undefined && nameSet.has(`${fid}_${id}`)
+          ? `${fid}_${id}`
           : undefined
     const iid = cell('sample')
     const name = iid === undefined ? undefined : vcfName(iid)
@@ -125,6 +125,7 @@ export function parsePedigree(
       }
       const father = named.father === name ? undefined : named.father
       const mother = named.mother === name ? undefined : named.mother
+      const family = fid === undefined || isMissingCode(fid) ? undefined : fid
       const sexCode = cell('sex')
       const phenotypeCode = cell('phenotype')
       const sex = sexCode === undefined ? undefined : pedigreeSexOf(sexCode)
