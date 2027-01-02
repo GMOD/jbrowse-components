@@ -1,3 +1,5 @@
+import { recordStep } from '@jbrowse/core/util/TimeTraveller'
+import { genbankTracks } from '@jbrowse/core/util/assemblyConfigUtils'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
@@ -95,6 +97,80 @@ test('undoing the delete puts the genome and its sequence track back, and redo d
   history.redo()
   expect(session.assemblyNames).toEqual(['kept'])
   expect(shown(session)).toEqual(['genes'])
+})
+
+describe('a genome opened from a GenBank file', () => {
+  const genbankLocation = {
+    locationType: 'LocalPathLocation' as const,
+    localPath:
+      require.resolve('../../../gff3/src/test_data/phiX174_NC_001422.1.gb'),
+  }
+  const conf = {
+    name: 'plasmid',
+    sequence: {
+      type: 'ReferenceSequenceTrack' as const,
+      trackId: 'plasmid-1',
+      adapter: { type: 'GenbankSequenceAdapter' as const, genbankLocation },
+    },
+  }
+  const byHand = {
+    type: 'FeatureTrack',
+    trackId: 'by_hand',
+    name: 'by hand',
+    assemblyNames: ['plasmid'],
+    adapter: { type: 'GenbankAdapter', genbankLocation },
+  }
+
+  test.each([
+    ['the config', true],
+    ['the session', false],
+  ])(
+    'deleted from %s takes its feature track along, and one undo brings both back',
+    async (_, adminMode) => {
+      const session = await createTestSessionAsync({
+        adminMode,
+        jbrowseConfig,
+        sessionSnapshot: {
+          views: [{ id: 'lgv', type: 'LinearGenomeView' }],
+        },
+      })
+      const history = session.history!
+      session.addAssembly(conf)
+      for (const track of [...genbankTracks([conf]), byHand]) {
+        session.publishTrackConf(track)
+      }
+      const view = session.views[0] as LinearGenomeViewModel
+      view.setDisplayedRegions([
+        { assemblyName: 'plasmid', refName: 'NC_001422.1', start: 0, end: 100 },
+      ])
+      view.showTrack('plasmid-1-features')
+      await session.assemblyManager.waitForAssembly('plasmid')
+      // an entry of its own for what came before, which the delete follows
+      recordStep(session.root, { redo: () => {}, undo: () => {} })
+      const trackIds = () => session.tracks.map(t => t.trackId)
+      const before = trackIds()
+      expect(before).toContain('plasmid-1-features')
+
+      session.removeAssembly('plasmid')
+      expect(session.assemblyNames).not.toContain('plasmid')
+      expect(trackIds()).toEqual(
+        before.filter(id => id !== 'plasmid-1-features'),
+      )
+      expect(shown(session)).toEqual([])
+
+      history.undo()
+      expect(session.assemblyNames).toContain('plasmid')
+      expect(trackIds()).toEqual(before)
+      expect(shown(session)).toEqual(['plasmid-1-features'])
+      await session.assemblyManager.waitForAssembly('plasmid')
+
+      history.redo()
+      expect(session.assemblyNames).not.toContain('plasmid')
+      expect(trackIds()).toEqual(
+        before.filter(id => id !== 'plasmid-1-features'),
+      )
+    },
+  )
 })
 
 test("a session saved with a deleted genome's sequence track opens without it", async () => {

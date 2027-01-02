@@ -673,17 +673,35 @@ export async function buildAssemblyConf(
 }
 
 /**
+ * The trackId `genbankTracks` gives the feature track of an assembly read from a
+ * GenBank file, undefined for any other assembly. It follows the sequence
+ * track's, which is unique to each opening of a file.
+ */
+export function genbankTrackId({
+  trackId,
+  adapter,
+}: {
+  trackId: string
+  adapter: { type?: string }
+}) {
+  return adapter.type === 'GenbankSequenceAdapter'
+    ? `${trackId}-features`
+    : undefined
+}
+
+/**
  * The feature track of each assembly read from a GenBank file, which holds the
- * genes beside the sequence. Its trackId follows the sequence track's, which is
- * unique to each opening of a file.
+ * genes beside the sequence.
  */
 export function genbankTracks(confs: AssemblyConf[]) {
-  return confs.flatMap(({ name, sequence: { trackId, adapter } }) =>
-    adapter.type === 'GenbankSequenceAdapter'
+  return confs.flatMap(({ name, sequence }) => {
+    const { adapter } = sequence
+    const trackId = genbankTrackId(sequence)
+    return trackId && adapter.type === 'GenbankSequenceAdapter'
       ? [
           {
             type: 'FeatureTrack',
-            trackId: `${trackId}-features`,
+            trackId,
             name: getFileName(adapter.genbankLocation),
             assemblyNames: [name],
             adapter: {
@@ -692,8 +710,8 @@ export function genbankTracks(confs: AssemblyConf[]) {
             },
           },
         ]
-      : [],
-  )
+      : []
+  })
 }
 
 export function urlTextToLocations(text: string): FileLocation[] {

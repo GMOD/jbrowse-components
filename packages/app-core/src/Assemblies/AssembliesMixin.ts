@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { editableConfig } from '@jbrowse/core/util'
 import { recordStep } from '@jbrowse/core/util/TimeTraveller'
+import { genbankTrackId } from '@jbrowse/core/util/assemblyConfigUtils'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { asSession } from '@jbrowse/product-core'
 
@@ -12,7 +13,10 @@ import type {
   BaseAssemblyConfigSchema,
 } from '@jbrowse/core/assemblyManager'
 import type { AnyConfiguration } from '@jbrowse/core/configuration'
-import type { SessionWithReferenceManagement } from '@jbrowse/product-core'
+import type {
+  SessionWithReferenceManagement,
+  SessionWithSessionTracks,
+} from '@jbrowse/product-core'
 
 // the session this mixin is composed onto is the whole app session the manager
 // is declared over; the mixin's own `self` is only the slice composed so far
@@ -132,34 +136,49 @@ export function AssembliesMixin(
         /**
          * #action
          * Its sequence track is hidden first: the track's config is the
-         * assembly's, so one left open would throw wherever it is read. One
-         * from the config goes as an undoable step, since the history
+         * assembly's, so one left open would throw wherever it is read. The
+         * feature track a GenBank file brought with its sequence goes with it.
+         * One from the config goes as an undoable step, since the history
          * snapshots the session alone.
          */
         removeAssembly(name: string) {
-          const session = self as typeof self & SessionWithReferenceManagement
-          const hideSequence = (trackId: string) => {
+          const session = self as typeof self &
+            SessionWithReferenceManagement &
+            Pick<SessionWithSessionTracks, 'deleteTrackConf'>
+          const removeTracks = (trackId: string, featureTrackId?: string) => {
             session.dereferenceTrack(trackId, session.getReferring(trackId))
+            if (featureTrackId) {
+              session.deleteTrackConf({ trackId: featureTrackId })
+            }
           }
           const own = self.sessionAssemblies.find(a => a.name === name)
           const { assemblies } = self.jbrowse
           const conf = assemblies.find(a => a.name === name)
           if (own) {
-            hideSequence(own.sequence.trackId)
+            removeTracks(own.sequence.trackId, genbankTrackId(own.sequence))
             this.removeSessionAssembly(name)
           } else if (conf && self.adminMode) {
             const { trackId } = conf.sequence
+            const featureTrackId = genbankTrackId(conf.sequence)
+            const { tracks } = self.jbrowse
+            const trackIndex = tracks.findLastIndex(
+              t => t.trackId === featureTrackId,
+            )
+            const featureTrack = tracks[trackIndex]
             const index = assemblies.indexOf(conf)
             const snapshot = getSnapshot<AnyConfiguration>(conf)
             recordStep(self.root, {
               redo: () => {
-                hideSequence(trackId)
+                removeTracks(trackId, featureTrackId)
                 editableConfig(self).removeAssemblyConf(name)
               },
               undo: () => {
                 // one of that name may have been added since
                 if (!self.findAssemblyConf(name)) {
                   editableConfig(self).addAssemblyConf(snapshot, index)
+                  if (featureTrack) {
+                    editableConfig(self).addTrackConf(featureTrack, trackIndex)
+                  }
                 }
               },
             })

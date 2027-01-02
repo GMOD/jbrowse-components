@@ -8,7 +8,7 @@ import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
 const Assembly = types.model('Assembly', {
   name: types.identifier,
   aliases: types.array(types.string),
-  sequence: types.frozen({ trackId: '' }),
+  sequence: types.frozen({ trackId: '', adapter: {} }),
 })
 const assemblySchema = Assembly as unknown as BaseAssemblyConfigSchema
 
@@ -16,9 +16,13 @@ function makeSession(adminMode: boolean) {
   const removeAssemblyConf = jest.fn()
   const dereferenceTrack = jest.fn()
   const jbrowse = {
-    assemblies: types
-      .array(Assembly)
-      .create([{ name: 'volvox', sequence: { trackId: 'volvox_seq' } }]),
+    assemblies: types.array(Assembly).create([
+      {
+        name: 'volvox',
+        sequence: { trackId: 'volvox_seq', adapter: {} },
+      },
+    ]),
+    tracks: [],
     removeAssemblyConf,
     addTrackConf: jest.fn(),
     updateTrackConf: jest.fn(),
@@ -43,7 +47,7 @@ function makeSession(adminMode: boolean) {
     .create()
   session.addSessionAssembly({
     name: 'fromSpec',
-    sequence: { trackId: 'spec_seq' },
+    sequence: { trackId: 'spec_seq', adapter: {} },
   })
   return { session, removeAssemblyConf, dereferenceTrack }
 }
