@@ -726,6 +726,39 @@ describe('forEachDisplayLabel', () => {
     ).toEqual(['f1', 'f1'])
   })
 
+  test.each([false, true])(
+    'labels a breakend both halves of a split hold once, past the divider (reversed: %s)',
+    reversed => {
+      const low = { start: 0, end: 501 }
+      const high = { start: 500, end: 1000 }
+      const halves = (reversed ? [high, low] : [low, high]).map((r, i) => ({
+        ...r,
+        reversed,
+        screenStartPx: i * 500,
+        screenEndPx: (i + 1) * 500,
+        displayedRegionIndex: i,
+      }))
+      const data = makeData({
+        bnd: named('bnd', 500, 501),
+        gene: named('gene', 450, 550),
+      })
+      const emitted: [string, number][] = []
+      forEachDisplayLabel(
+        halves,
+        new Map([0, 1].map(i => [i, data])),
+        everyKind,
+        (featureId, _labels, region) => {
+          emitted.push([featureId, region.displayedRegionIndex])
+        },
+      )
+      expect(emitted).toEqual([
+        ['gene', 0],
+        ['bnd', 1],
+        ['gene', 1],
+      ])
+    },
+  )
+
   test('labels a feature cut at the origin once where its pieces meet at the seam', () => {
     const tail = { 'dloop-origin': named('dloop-origin', 0, 100) }
     const seam = [regionWithData(0), regionWithData(1)]

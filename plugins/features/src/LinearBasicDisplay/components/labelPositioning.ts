@@ -1209,7 +1209,9 @@ function cullSharedRowLabels(held: HeldPartLabel[]) {
 // A region that goes back over sequence (a contig listed twice) labels afresh,
 // except that one starting at the origin leaves unlabelled each piece past it
 // whose piece before it the previous region labelled: the two meet at the seam
-// as one feature. A worker-baked subfeature label is gated by
+// as one feature. Where two regions are the halves of a split and share its
+// base, a feature starting on that base is labelled in the second alone, as the
+// two labels would otherwise print over each other. A worker-baked subfeature label is gated by
 // `showSubfeatureLabels` alone, so it survives with names and descriptions off.
 //
 // It also owns a check_overlap, after ggplot2's, among the parts a glyph labels
@@ -1234,7 +1236,12 @@ export function forEachDisplayLabel(
   let previous: { region: RegionWithData; emitted: string[] } | undefined
   let held: HeldPartLabel[] | undefined
   let regionOrder = 0
-  for (const region of regions) {
+  for (const [i, region] of regions.entries()) {
+    const next = regions[i + 1]
+    const nextLabels =
+      next && sharesSplitBase(region, next)
+        ? dataMap.get(next.displayedRegionIndex)?.floatingLabelsData
+        : undefined
     if (previous && revisits(previous.region, region)) {
       rendered = new Set(
         region.start === 0 && !region.reversed
@@ -1250,6 +1257,13 @@ export function forEachDisplayLabel(
         region,
         context,
         (featureId, labels, labelData, toScreen) => {
+          if (
+            next &&
+            nextLabels?.has(featureId) &&
+            startsWithin(labelData, next)
+          ) {
+            return
+          }
           rendered.add(featureId)
           emitted.push(featureId)
           const parentFeatureId = sharedLabelRowParent(labelData)
@@ -1291,4 +1305,19 @@ function revisits(previous: BpRegionBounds, next: BpRegionBounds) {
     !!previous.reversed !== !!next.reversed ||
     (next.reversed ? next.end > previous.start : next.start < previous.end)
   )
+}
+
+// The halves `splitRegionAtPosition` makes, which both hold the split's base.
+function sharesSplitBase(previous: BpRegionBounds, next: BpRegionBounds) {
+  const sharedBp = next.reversed
+    ? next.end - previous.start
+    : previous.end - next.start
+  return !!previous.reversed === !!next.reversed && Math.round(sharedBp) === 1
+}
+
+function startsWithin(
+  { minX, maxX }: Pick<FeatureLabelData, 'minX' | 'maxX'>,
+  region: BpRegionBounds,
+) {
+  return region.reversed ? maxX <= region.end : minX >= region.start
 }
