@@ -10,6 +10,7 @@ import {
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes'
 import { getEnv } from '@jbrowse/core/util'
+import { addAdapterGuesser, getFileName } from '@jbrowse/core/util/tracks'
 import { types } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
@@ -149,17 +150,77 @@ test("a loaded plugin's adapter type is known and its settings go unjudged", asy
         () =>
           new AdapterType({
             name: 'ScoreAdapter',
+            aliases: ['OldScoreAdapter'],
             configSchema: ConfigurationSchema('ScoreAdapter', {}),
             getAdapterClass: () => Promise.reject(new Error('unused')),
           }),
+      )
+      addAdapterGuesser(pluginManager, file =>
+        getFileName(file).endsWith('.score')
+          ? { type: 'ScoreAdapter' }
+          : undefined,
       )
     }
   }
   const pluginManager = new PluginManager([new ScorePlugin()])
   pluginManager.createPluggableElements()
+  pluginManager.configure()
   const track = { ...genes, adapter: { type: 'ScoreAdapter', anything: 1 } }
   expect(await check([track], pluginManager)).toEqual([])
   expect((await check([track])).map(p => p.where)).toEqual(['adapter.type'])
+
+  const byAlias = { ...genes, adapter: { type: 'OldScoreAdapter' } }
+  expect(await check([byAlias], pluginManager)).toEqual([])
+
+  const bare = {
+    trackId: 'bare',
+    uri: 'https://example.com/a.score',
+    assemblyNames: ['volMyt1'],
+  }
+  expect(await check([bare], pluginManager)).toEqual([])
+  expect((await check([bare])).map(p => p.where)).toEqual(['uri'])
+})
+
+test('an assembly is not missing where a plugin or a connection may supply it', async () => {
+  const track = { ...genes, assemblyNames: ['hg38'] }
+  expect((await check([track])).map(p => p.where)).toEqual(['assemblyNames'])
+
+  const pluginManager = new PluginManager([])
+  pluginManager.listenToExtensionPoint(
+    'Core-handleUnrecognizedAssembly',
+    () => undefined,
+  )
+  const withAdapter = { ...track, adapter: genes.adapter }
+  expect(await check([withAdapter], pluginManager)).toEqual([])
+
+  const session = setup()
+  session.addConnectionConf({
+    type: 'JBrowse1Connection',
+    connectionId: 'hub',
+    name: 'hub',
+  })
+  expect(
+    await checkPastedTracks({
+      confs: [track],
+      session,
+      pluginManager: getEnv(session).pluginManager,
+    }),
+  ).toEqual([])
+})
+
+test('an old setting that still loads is listed only beside a real problem', async () => {
+  const old = {
+    ...genes,
+    adapter: {
+      type: 'BamAdapter',
+      uri: 'https://example.com/a.bam',
+      sequenceAdapter: { type: 'TwoBitAdapter', uri: 'https://x.org/a.2bit' },
+    },
+  }
+  expect(await check([old])).toEqual([])
+  expect(
+    (await check([{ ...old, descriptionn: 'x' }])).map(p => p.where).toSorted(),
+  ).toEqual(['adapter.sequenceAdapter', 'descriptionn'])
 })
 
 test("a plugin's display on a core track type may read any displayDefaults", async () => {
@@ -167,6 +228,15 @@ test("a plugin's display on a core track type may read any displayDefaults", asy
     name = 'GlyphPlugin'
     install(pluginManager: PluginManager) {
       const configSchema = createBaseTrackConfig(pluginManager)
+      // what reads the bare file below
+      pluginManager.addAdapterType(
+        () =>
+          new AdapterType({
+            name: 'BigBedAdapter',
+            configSchema: ConfigurationSchema('BigBedAdapter', {}),
+            getAdapterClass: () => Promise.reject(new Error('unused')),
+          }),
+      )
       for (const name of ['FeatureTrack', 'VariantTrack']) {
         pluginManager.addTrackType(
           () =>

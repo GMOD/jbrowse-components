@@ -12,5 +12,5 @@ export {
   coreSchemaValidator,
   createSchemaValidator,
 } from './schemaValidate.ts'
-export { trackTypeOf, validateConfig } from './validateConfig.ts'
+export { validateConfig } from './validateConfig.ts'
 export type { ConfigManifest, Problem, ValidationResult } from './types.ts'

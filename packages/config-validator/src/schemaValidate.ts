@@ -606,7 +606,7 @@ export function createSchemaValidator(
     const emit = (
       where: string,
       message: string,
-      extra: Pick<Problem, 'rule' | 'brief' | 'unknownSetting'> = {},
+      extra: Pick<Problem, 'rule' | 'brief' | 'kind'> = {},
     ) => {
       const key = `${where}\0${message}`
       if (!covered.has(key)) {
@@ -683,7 +683,7 @@ export function createSchemaValidator(
             ),
             {
               brief: unknownKeyBrief(key, parent, accepted),
-              unknownSetting: true,
+              kind: 'unknownSetting',
             },
           )
           break
@@ -742,7 +742,7 @@ export function createSchemaValidator(
                 at === '' ? withMeaning(message, parent) : message,
                 {
                   brief: p.brief ?? (at === '' ? message : undefined),
-                  unknownSetting: p.unknownSetting,
+                  kind: p.kind,
                 },
               )
             }

@@ -66,6 +66,7 @@ import type { SchemaValidator } from './schemaValidate.ts'
 import type {
   ConfigManifest,
   Problem,
+  ProblemKind,
   SlotEntry,
   TypeGroup,
   ValidationResult,
@@ -89,8 +90,8 @@ class Report {
     }
   }
 
-  error(where: string, message: string, brief?: string) {
-    this.add({ level: 'error', where, message, brief })
+  error(where: string, message: string, brief?: string, kind?: ProblemKind) {
+    this.add({ level: 'error', where, message, brief, kind })
   }
 
   // A defaults key two displays read differently would get one message per
@@ -99,8 +100,8 @@ class Report {
     this.add(problem, `${problem.where}\n${problem.rule ?? ''}`)
   }
 
-  warn(where: string, message: string, brief?: string) {
-    this.add({ level: 'warning', where, message, brief })
+  warn(where: string, message: string, brief?: string, kind?: ProblemKind) {
+    this.add({ level: 'warning', where, message, brief, kind })
   }
 
   note(message: string) {
@@ -152,12 +153,14 @@ function warnSlots(
         `${where}.${key}`,
         `\`sequenceAdapter\` is set by hand. ${SEQUENCE_FROM_ASSEMBLY}, so this is only needed to read some OTHER sequence — and it pins the track to that source even when the assembly changes. Delete it unless that is what you meant`,
         `"sequenceAdapter" is set by hand, which ties the track to one sequence. Delete it unless that is what you meant`,
+        'stillLoads',
       )
     } else if (entry.legacyValues?.[key]?.includes(value)) {
       report.warn(
         `${where}.${key}`,
         `${JSON.stringify(value)} is a legacy value of "${key}" that a migration rewrites — the config loads, but the current spelling is one of the enum's members`,
         `${JSON.stringify(value)} is an old value of "${key}", and still loads`,
+        'stillLoads',
       )
     } else if (
       !declared.has(key) &&
@@ -174,6 +177,7 @@ function warnSlots(
         dropped
           ? `"${key}" is an old setting that is never read. Delete it`
           : `"${key}" is an old setting, and still loads.${moved ? ` It is now ${moved}` : ''}`,
+        'stillLoads',
       )
     }
   }
@@ -387,12 +391,14 @@ function checkTrack(
             `${where}.assemblyNames`,
             `${message} — a plugin it declares may${guess}`,
             brief,
+            'unknownAssembly',
           )
         } else {
           report.error(
             `${where}.assemblyNames`,
             `${message} — though a connection added at runtime can${guess}`,
             brief,
+            'unknownAssembly',
           )
         }
       }
@@ -409,9 +415,10 @@ function checkTrack(
           `${where}.uri`,
           `${message}, unless a plugin it declares guesses this extension`,
           message,
+          'unknownFile',
         )
       } else {
-        report.error(`${where}.uri`, message)
+        report.error(`${where}.uri`, message, message, 'unknownFile')
       }
     }
   }
@@ -497,6 +504,7 @@ function warnDroppedDisplay(
       `${where}.type`,
       `a ${trackType} drops its "${type}" display when the config loads, so the entry is never read. The config loads, and the entry can be deleted`,
       `a ${trackType} has no use for a "${type}" entry. Delete it`,
+      'stillLoads',
     )
   }
   return dropped
@@ -566,6 +574,7 @@ function checkIndexAssemblies(
       `${where}.assemblyNames`,
       `no assembly in this config is named ${names.map(n => `"${n}"`).join(' or ')}, so search never reads this index, unless a connection or a plugin supplies one${didYouMean(first, [...ctx.assemblyNames])}`,
       `no assembly in this session is named ${names.map(n => `"${n}"`).join(' or ')}, so search never reads this index.${briefGuess(suggestKey(first, [...ctx.assemblyNames]))}`,
+      'unknownAssembly',
     )
   }
 }
@@ -1491,8 +1500,7 @@ function checkScaleSlots(
 // drops it.
 // a track's type as written, or as a loose `{ trackId, uri }` entry's file
 // name decides it, the way add-track does
-/** The track type a config names, or the one its bare file name implies. */
-export function trackTypeOf(node: Record<string, unknown>) {
+function trackTypeOf(node: Record<string, unknown>) {
   if (typeof node.type === 'string') {
     return node.type
   }

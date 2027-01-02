@@ -196,6 +196,12 @@ export interface ConfigManifest {
 
 export type ProblemLevel = 'error' | 'warning'
 
+export type ProblemKind =
+  | 'unknownSetting'
+  | 'unknownAssembly'
+  | 'unknownFile'
+  | 'stillLoads'
+
 export interface Problem {
   level: ProblemLevel
   /** JSON-ish path into the config, e.g. `tracks[3].adapter.bamLocation` */
@@ -212,8 +218,12 @@ export interface Problem {
    * `message` says more than that. The command prints `message` alone.
    */
   brief?: string
-  /** The setting itself is undeclared, rather than its value being wrong. */
-  unknownSetting?: true
+  /**
+   * What the add-track form decides on, where a session knows more than a
+   * config says: a setting nothing declares, an assembly or file type a plugin
+   * or connection may supply, or an old form that loads as it is.
+   */
+  kind?: ProblemKind
 }
 
 export interface ValidationResult {
