@@ -28,19 +28,11 @@ const useStyles = makeStyles()({
   },
 })
 
-const JBrowseApp = observer(function JBrowseApp({
+const LoadedApp = observer(function LoadedApp({
   viewState,
   headerButtons,
 }: {
   viewState: ViewModel
-  /**
-   * Your own controls, rendered in the app's toolbar next to the session name.
-   * This is where a Share button goes: only the host knows the URL its page is
-   * served at and whether that page restores a session, so the button that
-   * builds a link has to be yours — see `encodeSession`/`decodeSession` and the
-   * session-in-url example. jbrowse-web fills the same slot with its own
-   * ShareButton.
-   */
   headerButtons?: React.ReactElement
 }) {
   const { classes } = useStyles()
@@ -68,6 +60,27 @@ const JBrowseApp = observer(function JBrowseApp({
       </StyleThemeProvider>
     </ThemeProvider>
   )
+})
+
+/** Draws nothing for the `undefined` that `useCreateViewState` starts with */
+const JBrowseApp = observer(function JBrowseApp({
+  viewState,
+  headerButtons,
+}: {
+  viewState: ViewModel | undefined
+  /**
+   * Your own controls, rendered in the app's toolbar next to the session name.
+   * This is where a Share button goes: only the host knows the URL its page is
+   * served at and whether that page restores a session, so the button that
+   * builds a link has to be yours — see `encodeSession`/`decodeSession` and the
+   * session-in-url example. jbrowse-web fills the same slot with its own
+   * ShareButton.
+   */
+  headerButtons?: React.ReactElement
+}) {
+  return viewState ? (
+    <LoadedApp viewState={viewState} headerButtons={headerButtons} />
+  ) : null
 })
 
 export default JBrowseApp

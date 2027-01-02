@@ -137,3 +137,10 @@ test('config internetAccounts are auto-initialized via the shared mixin', async 
   )
   expect(account?.type).toBe('HTTPBasicInternetAccount')
 })
+
+test('draws nothing while useCreateViewState is still building', () => {
+  const { container } = render(
+    <JBrowseCircularGenomeView viewState={undefined} />,
+  )
+  expect(container.childNodes).toHaveLength(0)
+})

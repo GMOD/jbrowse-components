@@ -1,7 +1,7 @@
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { render, waitFor } from '@testing-library/react'
 
-import { createViewStateAsync } from '../index.ts'
+import { createViewStateAsync, useCreateViewState } from '../index.ts'
 import JBrowseLinearGenomeView from './JBrowseLinearGenomeView.tsx'
 
 jest.mock('../makeWorkerInstance', () => () => {})
@@ -275,3 +275,12 @@ test('the embedded drawer has the shared controls and no pop-out button', async 
   await findByTestId('drawer-minimize', {}, { timeout })
   expect(queryByTestId('drawer-popout')).toBeNull()
 }, 40000)
+
+test('a host passes the hook result straight in, and sees the view once it is built', async () => {
+  function Host() {
+    const state = useCreateViewState({ assembly, tracks: [], defaultSession })
+    return <JBrowseLinearGenomeView viewState={state} />
+  }
+  const { findByPlaceholderText } = render(<Host />)
+  await findByPlaceholderText('Search for location', {}, { timeout })
+})

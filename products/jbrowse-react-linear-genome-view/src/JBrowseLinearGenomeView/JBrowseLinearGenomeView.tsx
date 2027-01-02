@@ -40,7 +40,7 @@ const useStyles = makeStyles()({
   },
 })
 
-const JBrowseLinearGenomeView = observer(function JBrowseLinearGenomeView({
+const LoadedView = observer(function LoadedView({
   viewState,
 }: {
   viewState: ViewModel
@@ -105,6 +105,15 @@ const JBrowseLinearGenomeView = observer(function JBrowseLinearGenomeView({
       </StyleThemeProvider>
     </ThemeProvider>
   )
+})
+
+/** Draws nothing for the `undefined` that `useCreateViewState` starts with */
+const JBrowseLinearGenomeView = observer(function JBrowseLinearGenomeView({
+  viewState,
+}: {
+  viewState: ViewModel | undefined
+}) {
+  return viewState ? <LoadedView viewState={viewState} /> : null
 })
 
 export default JBrowseLinearGenomeView

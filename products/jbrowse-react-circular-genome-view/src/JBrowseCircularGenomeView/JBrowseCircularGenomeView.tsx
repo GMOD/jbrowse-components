@@ -25,7 +25,7 @@ const useStyles = makeStyles()({
   },
 })
 
-const JBrowseCircularGenomeView = observer(function JBrowseCircularGenomeView({
+const LoadedView = observer(function LoadedView({
   viewState,
 }: {
   viewState: ViewModel
@@ -67,6 +67,15 @@ const JBrowseCircularGenomeView = observer(function JBrowseCircularGenomeView({
       </StyleThemeProvider>
     </ThemeProvider>
   )
+})
+
+/** Draws nothing for the `undefined` that `useCreateViewState` starts with */
+const JBrowseCircularGenomeView = observer(function JBrowseCircularGenomeView({
+  viewState,
+}: {
+  viewState: ViewModel | undefined
+}) {
+  return viewState ? <LoadedView viewState={viewState} /> : null
 })
 
 export default JBrowseCircularGenomeView

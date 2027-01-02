@@ -55,7 +55,7 @@ export interface EmbeddedControllerSpec<VM, State, Launch> {
   state: NoInfer<State>
   observers: SessionObservers
   onError?: (error: unknown) => void
-  Component: ComponentType<{ viewState: VM }>
+  Component: ComponentType<{ viewState: NoInfer<VM> }>
   build: (seed: EngineSeed<Launch>) => Promise<VM>
   /**
    * The view launch `stated` asks for, read off `wanted` and less its

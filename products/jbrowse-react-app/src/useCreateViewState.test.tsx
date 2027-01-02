@@ -1,8 +1,10 @@
 import { StrictMode, act } from 'react'
 
 import { isAlive } from '@jbrowse/mobx-state-tree'
+import { render } from '@testing-library/react'
 import { createRoot } from 'react-dom/client'
 
+import JBrowseApp from './JBrowseApp/index.ts'
 import { createViewStateAsync } from './createViewState.ts'
 import { useCreateViewState } from './useCreateViewState.ts'
 
@@ -61,3 +63,8 @@ test.each([
     expect(held && isAlive(held)).toBe(false)
   },
 )
+
+test('the app draws nothing while the hook is still building', () => {
+  const { container } = render(<JBrowseApp viewState={undefined} />)
+  expect(container.childNodes).toHaveLength(0)
+})
