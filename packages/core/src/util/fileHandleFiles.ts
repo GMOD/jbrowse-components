@@ -89,7 +89,11 @@ export function unreadLocalFileMessage(name: string) {
 export function fileForHandleLocation(location: FileHandleLocation) {
   const file = fileHandleCache.get(location.handleId)
   if (!file) {
-    throw new Error(unreadLocalFileMessage(location.name))
+    throw new Error(
+      handles.has(location.handleId)
+        ? `file ("${location.name}") on this computer could not be read: it may have been moved, deleted or replaced. Once it is back, return to this page and reload the track, or choose the file again from track settings`
+        : unreadLocalFileMessage(location.name),
+    )
   }
   return file
 }
@@ -102,7 +106,11 @@ async function refreshFile(handleId: string, handle: FileSystemFileHandle) {
       setFileInCache(handleId, file, handle)
     }
   } catch {
-    clearFileFromCache(handleId)
+    // the handle stays, so a file a pipeline deletes and writes again is read
+    // at a later focus
+    runInAction(() => {
+      fileHandleCache.delete(handleId)
+    })
   }
 }
 

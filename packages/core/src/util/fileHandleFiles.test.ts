@@ -1,4 +1,5 @@
 import {
+  fileForHandleLocation,
   fileHandleBlobId,
   getFileFromCache,
   refreshFileHandleFiles,
@@ -38,12 +39,32 @@ test('an unchanged file keeps its snapshot', async () => {
   expect(getFileFromCache('unchanged')).toBe(held)
 })
 
-test('a file the handle can no longer read leaves the cache', async () => {
+test('a file deleted and written again is read once it is back', async () => {
+  const location = {
+    locationType: 'FileHandleLocation' as const,
+    name: 'a.bed',
+    handleId: 'rewritten',
+  }
+  let onDisk: File | undefined = new File(['AAAA'], 'a.bed')
   setFileInCache(
-    'revoked',
-    new File(['AAAA'], 'a.bed'),
-    handleYielding(() => Promise.reject(new Error('NotAllowedError'))),
+    'rewritten',
+    onDisk,
+    handleYielding(async () => {
+      if (!onDisk) {
+        throw new Error('NotFoundError')
+      }
+      return onDisk
+    }),
   )
+
+  onDisk = undefined
   await refreshFileHandleFiles()
-  expect(getFileFromCache('revoked')).toBeUndefined()
+  expect(getFileFromCache('rewritten')).toBeUndefined()
+  expect(() => fileForHandleLocation(location)).toThrow(
+    'file ("a.bed") on this computer could not be read',
+  )
+
+  onDisk = new File(['BBBBBB'], 'a.bed')
+  await refreshFileHandleFiles()
+  expect(fileForHandleLocation(location)).toBe(onDisk)
 })
