@@ -643,6 +643,24 @@ test('a v4 wiggle display keeps the scale, field, grid and colors a reader set',
   ])
 })
 
+test('a v4 variant display keeps its labels and descriptions off', async () => {
+  const { display } = await load(
+    v4Session('VariantTrack', 'vcf', {
+      type: 'LinearVariantDisplay',
+      configuration: 'vcf-LinearVariantDisplay',
+      trackShowLabels: false,
+      trackShowDescriptions: false,
+      trackDisplayMode: 'compact',
+      heightPreConfig: 150,
+    }),
+  )
+  const labels = ['records', 'labels'] as const
+  expect(getConf(display, [...labels, 'name', 'show'])).toBe(false)
+  expect(getConf(display, [...labels, 'description', 'show'])).toBe(false)
+  expect(getConf(display, ['records', 'compactness'])).toBe('compact')
+  expect(display.height).toBe(150)
+})
+
 test('a v4 clustered multi-sample variant display loads with its order, tree and filters', async () => {
   const display = (
     await load(

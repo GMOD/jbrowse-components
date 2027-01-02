@@ -192,8 +192,9 @@ export const retiredTypes: RetiredDisplayType[] = [
  * The menus' MAF floor lands the same way, and the reference-allele
  * toggle's `'draw' | 'skip'` is `genotypes.reference.show`. A v4
  * `LinearVariantDisplay` held its filters as `jexlFiltersSetting` and its
- * record height preset as `trackDisplayMode`, which `records` takes, and a
- * v4 matrix its dragged connector band as `lineZoneHeight`. A pixel
+ * record height preset as `trackDisplayMode`, which `records` takes, with its
+ * label toggles, `trackShowLabels` and `trackShowDescriptions`, and a v4
+ * matrix its dragged connector band as `lineZoneHeight`. A pixel
  * `rowHeightMode` is `rows.step`; its `'auto'` is the default fit.
  */
 export const retiredState: RetiredDisplayState = {
@@ -207,6 +208,8 @@ export const retiredState: RetiredDisplayState = {
     'referenceDrawingModeSetting',
     'rowHeightMode',
     'trackDisplayMode',
+    'trackShowLabels',
+    'trackShowDescriptions',
   ],
   lift: instance => {
     const { rows, ...lifted } = liftRetiredRowState(
@@ -223,6 +226,12 @@ export const retiredState: RetiredDisplayState = {
       ...(Object.keys(rowsSetting).length > 0 ? { rows: rowsSetting } : {}),
       ...(typeof instance.trackDisplayMode === 'string'
         ? { records: displayModeSlots(instance.trackDisplayMode) }
+        : {}),
+      ...(typeof instance.trackShowLabels === 'boolean'
+        ? { showLabels: instance.trackShowLabels }
+        : {}),
+      ...(typeof instance.trackShowDescriptions === 'boolean'
+        ? { showDescriptions: instance.trackShowDescriptions }
         : {}),
       ...retiredFilterState.lift(instance),
       ...(Array.isArray(instance.jexlFilters)
