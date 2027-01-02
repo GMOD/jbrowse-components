@@ -260,6 +260,7 @@ import {
   ribbonColorScales,
   anchorLineKey,
   laneSequenceKey,
+  offscreenEndKey,
   laneTrackKeyScales,
   keyRowEntries,
   KEY_LINE_PX,
@@ -303,6 +304,11 @@ import {
   ribbonPickState,
   screenMapOf,
 } from './multiwayRenderTypes.ts'
+import {
+  offscreenEndAt,
+  offscreenEndBox,
+  offscreenEndsOf,
+} from './offscreenEnds.ts'
 import { openLaneGene } from './openLaneGene.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
@@ -385,6 +391,7 @@ import type {
   LaneEnd,
   RibbonRef,
 } from './multiwayRenderTypes.ts'
+import type { OffscreenEnd } from './offscreenEnds.ts'
 import type { AssemblyDescription } from '@jbrowse/core/PluginManager'
 import type {
   AnyConfigurationModel,
@@ -457,6 +464,8 @@ interface AnchorFetch {
   assemblyGaps: readonly AssemblyGap[]
   gapsBeside: GapsBesideById
 }
+
+const NO_ENDS: readonly OffscreenEnd[] = []
 
 const NO_FETCH: AnchorFetch = {
   anchor: '',
@@ -3627,6 +3636,66 @@ export function stateModelFactory(
       },
     }))
     .views(self => ({
+      /**
+       * #getter
+       * the alignments a ribbon color by category marks at a lane's edge,
+       * since their other end is not in view. A gene-pair source marks its
+       * unelected matches instead, and lanes each read against the anchor
+       * have no edge of its to mark
+       */
+      get offscreenEnds(): readonly OffscreenEnd[] {
+        return self.offscreenDrawn &&
+          self.features.length > 0 &&
+          !ticksUnelectedMatches(self.features) &&
+          !self.rowsVsAnchor
+          ? offscreenEndsOf({
+              stack: self.laneStack,
+              anchorRecords: self.features,
+              laneLinks: self.pairLinks,
+              namesPxOf: lane =>
+                self.laneGenes.held.get(lane)?.genes.length
+                  ? self.geneLabelPx
+                  : 0,
+              width: self.canvasWidthPx,
+              field: self.ribbonColorField,
+              ribbonColor: self.ribbonColor,
+              attributeRanges: self.ribbonAttributeRanges,
+              opacity: self.ribbonOpacity,
+              filter: self.ribbonFilter,
+              paint: self.ribbonPaint,
+            })
+          : NO_ENDS
+      },
+      /**
+       * #method
+       * the boxes of `offscreenEnds` the scrolled window shows, in content px,
+       * under a render state's maps: the export's rests every lane
+       */
+      offscreenEndBoxesOn(
+        maps: Pick<MultiWayRenderState, 'laneMaps' | 'viewMap'>,
+        width: number,
+      ) {
+        const { scrollTop, height } = self
+        return this.offscreenEnds
+          .map(end => ({
+            ...offscreenEndBox(end, screenMapOf(maps, end.row)),
+            color: end.color,
+            key: `${end.row}-${end.record.id()}`,
+          }))
+          .filter(
+            box =>
+              box.y + box.height > scrollTop &&
+              box.y < scrollTop + height &&
+              box.x + box.width > 0 &&
+              box.x < width,
+          )
+      },
+      /** #getter */
+      get offscreenEndBoxes() {
+        return this.offscreenEndBoxesOn(self, self.canvasWidthPx)
+      },
+    }))
+    .views(self => ({
       /** #getter */
       get colorScales(): ColorScale[] {
         const scales: ColorScale[] = [
@@ -3646,7 +3715,10 @@ export function stateModelFactory(
         ]
         const drawn = drawnRibbonScales(
           [...scales, ...this.laneSequenceScales],
-          self.ribbonInk.colors,
+          new Set([
+            ...self.ribbonInk.colors,
+            ...self.offscreenEnds.map(end => end.color & 0xffffff),
+          ]),
         ).filter(scale => !colorScaleIsEmpty(scale))
         const geneColor = self.geneColorSettings.color
         const ribbonColor = colorSnapshotOf(
@@ -3654,6 +3726,7 @@ export function stateModelFactory(
         )
         return [
           ...anchorLineKey(self.againstAnchor, self.anchorRule?.side),
+          ...offscreenEndKey(self.offscreenEnds.length > 0),
           ...fadedRibbonScales(
             declaresOneKey(geneColor, ribbonColor)
               ? mergeSharedFieldKey(
@@ -3920,7 +3993,7 @@ export function stateModelFactory(
        * for, since they sit on a contig or block it did not elect
        */
       get unelectedLanes() {
-        return this.ticksUnelected
+        return this.ticksUnelected && self.offscreenDrawn
           ? unelectedLanesOf(self.laneStack, self.geneLabelPx)
           : []
       },
@@ -4048,7 +4121,37 @@ export function stateModelFactory(
        * `x` and `y` are container-relative
        */
       hitTest(x: number, y: number): HoverTarget | undefined {
-        return this.unelectedHitAt(x, y) ?? this.laneHitAt(x, y)
+        return (
+          this.unelectedHitAt(x, y) ??
+          this.offscreenEndHitAt(x, y) ??
+          this.laneHitAt(x, y)
+        )
+      },
+      /**
+       * #method
+       * `x` and `y` are container-relative
+       */
+      offscreenEndHitAt(x: number, y: number): HoverTarget | undefined {
+        const end = offscreenEndAt(
+          self.offscreenEnds,
+          row => screenMapOf(self, row),
+          x,
+          y + self.scrollTop,
+        )
+        return (
+          end && {
+            label: ribbonTooltip(
+              end.label,
+              [],
+              end.record,
+              self.ribbonAttributeRanges,
+            ),
+            feature: end.record,
+            linkId: end.record.id(),
+            trackId: self.parentTrack.configuration.trackId,
+            loci: end.loci,
+          }
+        )
       },
       /**
        * #method

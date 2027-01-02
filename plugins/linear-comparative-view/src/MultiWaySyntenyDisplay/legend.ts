@@ -462,6 +462,25 @@ export function laneSequenceKey(barred: boolean, noun: string): ColorScale[] {
     : []
 }
 
+/** The key to the marks of `offscreenEnds`, whose color is each ribbon's own */
+export function offscreenEndKey(marked: boolean): ColorScale[] {
+  return marked
+    ? [
+        {
+          kind: 'categorical',
+          id: 'offscreen-ends',
+          entries: [
+            {
+              value: 'offscreen',
+              label: 'Tick: other end not in view',
+              color: bandInk().sequence,
+            },
+          ],
+        },
+      ]
+    : []
+}
+
 export const LANE_TRACK_KEY_ID = 'lane-tracks'
 
 /**

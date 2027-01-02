@@ -105,6 +105,13 @@ export function configSlotViews(self: ConfigSlotSelf) {
     get showLaneTicks(): boolean {
       return getConf(self, ['axis', 'show'])
     },
+    /**
+     * #getter
+     * `offscreen.show`: mark the alignments whose other end is not in view
+     */
+    get offscreenDrawn(): boolean {
+      return getConf(self, ['offscreen', 'show'])
+    },
     /** #getter */
     get showGeneLabels(): boolean {
       return getConf(self, ['labels', 'name', 'show'])
@@ -233,6 +240,10 @@ export function configSlotActions(self: ConfigSlotSelf) {
     /** #action */
     setShowLaneTicks(flag: boolean) {
       setConf(self, ['axis', 'show'], flag)
+    },
+    /** #action */
+    setOffscreenDrawn(flag: boolean) {
+      setConf(self, ['offscreen', 'show'], flag)
     },
     /** #action */
     setInlineLaneNames(flag: boolean) {

@@ -101,6 +101,11 @@ both.
 - **Opacity** sets how far overlapping ribbons show through each other.
 - **Blocks:** a track of an MCScan `.anchors` file draws each block of gene
   pairs as a pale band behind its ribbons, colored by the block's direction.
+- **Ticks on a band's edge:** a short tick is something the other lane has out
+  of view, such as on another chromosome. Hover it for where. Ribbons colored by
+  a category, such as SyRI's types, have ticks in the same colors. A gene table
+  has grey ones, and a click moves the lane there. **Show → Show off-screen
+  mates** hides both.
 - **Skipped lanes:** where a lane has no match, the ribbon goes past it to the
   next lane that has one.
 

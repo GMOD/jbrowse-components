@@ -222,6 +222,8 @@ function trackModel({
     setScrollTop: () => {},
     showLaneTicks: true,
     setShowLaneTicks: () => {},
+    offscreenDrawn: true,
+    setOffscreenDrawn: () => {},
     showGeneLabels: true,
     setShowGeneLabels: () => {},
     inlineLaneNames: false,
@@ -259,6 +261,7 @@ test('the track menu is Color by, Show and Lanes', () => {
   ])
   expect(labelsOf(showSubMenuItems(model))).toEqual([
     'Show lane ticks',
+    'Show off-screen mates',
     'Show gene labels',
     'Show lane names on the gene row',
     'Show curved lines',
@@ -373,11 +376,11 @@ test('Show offers the legend only when something is keyed, and the hidden lanes 
     hiddenLanes: ['peach', 'cacao'],
   })
   const show = showSubMenuItems(model)
-  expect(labelsOf(show).slice(4)).toEqual([
+  expect(labelsOf(show).slice(5)).toEqual([
     'Show 2 hidden lanes',
     'Show legend',
   ])
-  click(show[4])
+  click(show[5])
   expect(calls).toEqual(['show hidden'])
 })
 

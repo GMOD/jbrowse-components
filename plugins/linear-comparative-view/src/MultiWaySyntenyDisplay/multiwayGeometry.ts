@@ -131,7 +131,7 @@ export function outlineKey(key: string) {
   return `${key}:outline`
 }
 
-function locOn(lane: Lane, refName: string, start: number, end: number) {
+export function locOn(lane: Lane, refName: string, start: number, end: number) {
   return `${lane.assemblyName} ${lane.canon(refName)}:${getBpRangeDisplayStr(Math.round(start), Math.round(end))}`
 }
 
@@ -415,7 +415,7 @@ function statedTogether(
   )
 }
 
-function* lanePairs(lanes: Lane[], glyphHeight: number) {
+export function* lanePairs(lanes: Lane[], glyphHeight: number) {
   for (let row = 0; row + 1 < lanes.length; row++) {
     const upper = lanes[row]!
     const lower = lanes[row + 1]!

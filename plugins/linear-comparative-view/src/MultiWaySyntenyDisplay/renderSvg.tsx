@@ -1,6 +1,7 @@
-/* eslint-disable react-refresh/only-export-components */
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
+/* eslint-disable react-refresh/only-export-components */
+import { abgrAlpha, abgrToHex } from '@jbrowse/core/util/colorBits'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 import { SvgHaloText, TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
@@ -137,6 +138,20 @@ function MultiWaySvgBody({
             d={d}
           />
         ))}
+        {model
+          .offscreenEndBoxesOn(state, canvasWidth)
+          .map(({ x, y, width, height, color, key }) => (
+            <rect
+              key={key}
+              data-testid="multiway-offscreen-end"
+              x={x}
+              y={y}
+              width={width}
+              height={height}
+              fill={abgrToHex(color)}
+              fillOpacity={abgrAlpha(color) / 255}
+            />
+          ))}
         {[
           ...(model.noLanesNote ? [model.noLanesNote] : []),
           ...model.unheldGutters.map(({ y, labels }) => ({

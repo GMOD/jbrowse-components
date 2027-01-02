@@ -109,6 +109,8 @@ export interface MultiWayMenuModel extends LaneHeaderModel, LaneSelectionModel {
   setHideUnlabelled: (flag: boolean) => void
   showLaneTicks: boolean
   setShowLaneTicks: (flag: boolean) => void
+  offscreenDrawn: boolean
+  setOffscreenDrawn: (flag: boolean) => void
   showGeneLabels: boolean
   setShowGeneLabels: (flag: boolean) => void
   inlineLaneNames: boolean
@@ -404,6 +406,15 @@ export function showSubMenuItems(model: MultiWayMenuModel): MenuItem[] {
   return [
     ...treeSidebarShowMenuItems(model),
     toggleItem('Show lane ticks', model.showLaneTicks, model.setShowLaneTicks),
+    toggleItem(
+      'Show off-screen mates',
+      model.offscreenDrawn,
+      model.setOffscreenDrawn,
+      {
+        helpText:
+          "Marks on a lane's edge for what it matches out of view. A gene's other match is grey, and a click moves the lane there. An alignment's other end has its ribbon color, where ribbons are colored by category. Hover a mark for where it is.",
+      },
+    ),
     toggleItem(
       'Show gene labels',
       model.showGeneLabels,

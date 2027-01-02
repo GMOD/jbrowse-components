@@ -6,6 +6,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { featureNameLabelConfigSchema } from '@jbrowse/plugin-features'
 import { syntenyDataConfigSchema } from '@jbrowse/synteny-core'
 
+import { syntenyOffscreenConfigSchema } from '../LinearSyntenyView/offscreenConfigSchema.ts'
 import { geneEncodingConfigSchema } from './geneEncodingConfigSchema.ts'
 import { laneRowsConfigSchema } from './laneRowsConfigSchema.ts'
 import { laneTrackConfigSchema } from './laneTrackConfigSchema.ts'
@@ -156,6 +157,13 @@ export function configSchemaFactory() {
         },
         { closed: true },
       ),
+      /**
+       * #slot offscreen
+       * The marks on a lane's edge for what it matches out of view, a
+       * [](/docs/config/syntenyoffscreen) object: a gene's other match, and
+       * an alignment's other end where the ribbons are colored by category.
+       */
+      offscreen: syntenyOffscreenConfigSchema,
       /**
        * #slot labels
        * The names the display prints: each gene's, in a row under the genes,

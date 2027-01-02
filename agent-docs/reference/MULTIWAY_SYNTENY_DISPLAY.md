@@ -321,7 +321,8 @@ evidence (`LANE_SWITCH_MARGIN`). An anchor gene whose matches the lane draws
 none of gets a tick at the lane's foot, which pins the lane there
 (`unelectedMatches.ts`). Only a source whose records are all named ticks: on
 hg38 liftOver chains the ticks tile into bars under every lane before any
-zoom-out. A second region per lane, drawn beside the first, was built and
+zoom-out. An alignment source marks instead where its ribbons are colored by a
+category, each mark in its ribbon's color (`offscreenEnds.ts`, ADR-310). A second region per lane, drawn beside the first, was built and
 declined: on the zoom-out walk it cut
 grape drops from 32 to 21 but raised liftOver's from 45 to 72, for about 1,400
 source lines.

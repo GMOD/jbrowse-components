@@ -1,3 +1,4 @@
+import { abgrAlpha, abgrToHex } from '@jbrowse/core/util/colorBits'
 import OverlayCanvas from '@jbrowse/render-core/OverlayCanvas'
 import { bandGroundColor } from '@jbrowse/synteny-core'
 import { observer } from 'mobx-react'
@@ -14,9 +15,11 @@ import type { MultiWaySyntenyDisplayModel } from '../model.ts'
 const UnelectedMarksCanvas = observer(function UnelectedMarksCanvas({
   model,
   lanes,
+  ends,
 }: {
   model: MultiWaySyntenyDisplayModel
   lanes: MultiWaySyntenyDisplayModel['shownUnelectedLanes']
+  ends: MultiWaySyntenyDisplayModel['offscreenEndBoxes']
 }) {
   const { canvasWidthPx: width, height, scrollTop, viewMap } = model
   return (
@@ -36,6 +39,12 @@ const UnelectedMarksCanvas = observer(function UnelectedMarksCanvas({
           )
           ctx.restore()
         }
+        for (const { x, y, width, height, color } of ends) {
+          ctx.fillStyle = abgrToHex(color)
+          ctx.globalAlpha = abgrAlpha(color) / 255
+          ctx.fillRect(x, y - scrollTop, width, height)
+        }
+        ctx.globalAlpha = 1
       }}
     />
   )
@@ -46,9 +55,11 @@ const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
+  // read here, since the canvas repaints on what a render reads
   const lanes = model.shownUnelectedLanes
-  return lanes.length > 0 ? (
-    <UnelectedMarksCanvas model={model} lanes={lanes} />
+  const ends = model.offscreenEndBoxes
+  return lanes.length > 0 || ends.length > 0 ? (
+    <UnelectedMarksCanvas model={model} lanes={lanes} ends={ends} />
   ) : null
 })
 
