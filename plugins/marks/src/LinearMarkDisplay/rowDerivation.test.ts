@@ -262,6 +262,15 @@ test('a cluster run landing after rows.field moved on writes nothing over the ne
   expect(display.rowTree).toBeUndefined()
 })
 
+// a ring draws no sidebar, so its rows answer the pointer from the strip's start
+test('a clustered ring reserves no sidebar', async () => {
+  const display = loaded({ rows: 'source' })
+  await clusterRun(display, '((dad,s2),(mom,s10));')
+  expect(display.sidebarBounds.right).toBeGreaterThan(0)
+  display.setHostHeight(60)
+  expect(display.sidebarBounds.right).toBe(0)
+})
+
 // The tree outlives a switch to a facet, but with no rows drawn there are no
 // rows to position it against, so no sidebar is reserved at the left.
 test('a facet in the rows place keeps the tree but reserves no sidebar for it', async () => {

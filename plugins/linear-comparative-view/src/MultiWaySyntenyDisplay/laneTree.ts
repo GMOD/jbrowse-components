@@ -260,6 +260,7 @@ export type LaneTreeSidebarHost = ConfigSlotSelf &
   ReturnType<typeof laneTreeOrderViews> &
   ReturnType<typeof laneTreeAxisViews> &
   LaneSelectionState & {
+    hostHeight?: number
     laneKey: (lane: string) => string
     laneOrder: readonly string[]
     stackGeometry: LaneGeometry
@@ -404,6 +405,7 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
         showTree: self.showTree,
         hierarchy: this.hierarchy,
         treeAreaWidth: self.treeAreaWidth,
+        hostHeight: self.hostHeight,
       })
     },
     /**

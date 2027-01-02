@@ -64,6 +64,7 @@ export interface TreeSidebarHost {
   configuration: TreeSidebarConfigModel & { displayId: string }
   effectiveRowHeight: number
   height: number
+  hostHeight?: number
   setScrollTop(top: number): void
   clearHoveredFeature(): void
   /** Where the plot's own color keeps the row colors off the marks. */
@@ -288,7 +289,10 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * `sidebarCovers`, and a drag over the rows stops at `right`.
        */
       get sidebarBounds(): SidebarBounds {
-        return { right: treeSidebarRightEdge(self), top: self.rowsTopOffset }
+        return {
+          right: treeSidebarRightEdge(host(self)),
+          top: self.rowsTopOffset,
+        }
       },
       /**
        * #getter
