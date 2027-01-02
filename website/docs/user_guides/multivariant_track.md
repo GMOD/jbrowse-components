@@ -93,8 +93,10 @@ by the share of its called alleles that are alternate:
 A `*` in the ALT column says a deletion called in another record removed that
 copy's base. It reads as a missing allele, in sorting, grouping and clustering
 too: `*/*` draws in the no-call color, `0/*` as `0/.`, `1/*` as `1/.`, and a
-haplotype holding `*` as a no-call. The allele frequency and missingness filters
-count it as a called allele, as bcftools does.
+haplotype holding `*` as a no-call.
+
+The allele frequency and missingness filters count a `*` as a called allele, as
+bcftools does.
 
 At genomic positions a `*` draws beneath the variants, so the deletion covering
 it shows, and hovering there describes the deletion. Elsewhere the hover names
