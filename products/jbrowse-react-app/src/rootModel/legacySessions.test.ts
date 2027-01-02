@@ -394,6 +394,44 @@ test.each(ALIGNMENTS_TYPES)(
   },
 )
 
+// The bands each view drew, and reads chained where either chained them
+test.each([
+  [
+    'LinearAlignmentsDisplay',
+    'LinearPileupDisplay',
+    ['read', 'coverage', 'pileup', 'junctions'],
+  ],
+  [
+    'LinearAlignmentsDisplay',
+    'LinearReadArcsDisplay',
+    ['read', 'coverage', 'pileup', 'junctions', 'readConnections'],
+  ],
+  ['LinearReadCloudDisplay', 'LinearPileupDisplay', ['chain', 'pileup']],
+])(
+  'a v4 session with a track as %s in one view and %s in the other draws both',
+  async (one, other, picture) => {
+    for (const types of [
+      [one, other],
+      [other, one],
+    ]) {
+      const views = types.map((type, i) => {
+        const [view] = v4Session('AlignmentsTrack', 'bam', {
+          id: `d${i}`,
+          type,
+          configuration: `bam-${type}`,
+        }).views
+        return {
+          ...view,
+          id: `lgv${i}`,
+          tracks: view!.tracks.map(t => ({ ...t, id: `t${i}` })),
+        }
+      })
+      const { display } = await load({ name: 'v4', views })
+      expect(pictureOf(display)).toEqual(picture)
+    }
+  },
+)
+
 test('a v4 link naming an arc display keeps the marks it states', async () => {
   const { display } = await launch('loops', {
     type: 'LinearArcDisplay',

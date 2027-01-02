@@ -87,6 +87,14 @@ function migrateDisplay(
     k => k in display,
   )
   if (!retired && shed.length === 0) {
+    if (trackConfigId) {
+      collected.push({
+        trackConfigId,
+        displayId: `${trackConfigId}-${displayType.name}`,
+        displayType: displayType.name,
+        settings: {},
+      })
+    }
     return display
   }
   const configuration =
@@ -109,7 +117,7 @@ function migrateDisplay(
     retired && configuration === `${trackConfigId}-${retired.type}`
       ? `${trackConfigId}-${displayType.name}`
       : configuration
-  if (trackConfigId && Object.keys(settings).length > 0) {
+  if (trackConfigId) {
     collected.push({
       trackConfigId,
       displayId,
@@ -215,25 +223,54 @@ function hides(entry: DisplayEntry | undefined, key: string) {
   return isPlainObject(part) && part.show === false
 }
 
-// Retired types on one track share one config, so a part stays hidden only if
-// every one of them hid it
-function keepShownParts(collected: ExtractedDisplaySettings[]) {
+function shows(entry: DisplayEntry, key: string) {
+  const part = entry[key]
+  return isPlainObject(part) && part.show === true
+}
+
+function offByDefault(display: DisplayType | undefined, key: string) {
+  const part =
+    display &&
+    getConfigurationSchemaMetadata(display.configSchema)?.definition[key]
+  const show = getConfigurationSchemaMetadata(part)?.definition.show
+  return isPlainObject(show) && show.defaultValue === false
+}
+
+// A track's displays of one type share one config, so a part one of them drew
+// stays shown, and reads chained in one stay chained. A retired type among them
+// makes the session an older release's, where an instance saying nothing of a
+// part drew it unless it is off by default.
+function keepShownParts(
+  collected: ExtractedDisplaySettings[],
+  resolve: Resolve,
+) {
   return collected.map(extracted => {
-    const { trackConfigId, displayType, implied } = extracted
+    const { trackConfigId, displayType } = extracted
     const peers = collected.filter(
-      p =>
-        p.implied &&
-        p.trackConfigId === trackConfigId &&
-        p.displayType === displayType,
+      p => p.trackConfigId === trackConfigId && p.displayType === displayType,
     )
+    const implied = new Set(peers.flatMap(p => Object.keys(p.implied ?? {})))
     const settings = { ...extracted.settings }
-    for (const key of Object.keys(implied ?? {})) {
-      if (hides(settings, key) && !peers.every(p => hides(p.settings, key))) {
+    for (const key of Object.keys(settings).filter(k => hides(settings, k))) {
+      const silentlyShown =
+        implied.has(key) && !offByDefault(resolve(displayType)?.display, key)
+      if (
+        peers.some(
+          p =>
+            shows(p.settings, key) ||
+            (silentlyShown && !hides(p.settings, key)),
+        )
+      ) {
         const { show: _, ...rest } = settings[key] as DisplayEntry
         settings[key] = rest
       }
     }
-    return { ...extracted, settings }
+    return {
+      ...extracted,
+      settings: peers.some(p => p.settings.unit === 'chain')
+        ? { ...settings, unit: 'chain' }
+        : settings,
+    }
   })
 }
 
@@ -242,7 +279,10 @@ function applyExtractedSettings(
   collected: ExtractedDisplaySettings[],
   resolve: Resolve,
 ): Record<string, unknown> {
-  if (collected.length === 0) {
+  const extractions = keepShownParts(collected, resolve).filter(
+    e => Object.keys(e.settings).length > 0,
+  )
+  if (extractions.length === 0) {
     return snapshot
   }
   const sessionTracks = Array.isArray(snapshot.sessionTracks)
@@ -258,7 +298,7 @@ function applyExtractedSettings(
     : {}
   let sessionTracksChanged = false
   let deltasChanged = false
-  for (const extracted of keepShownParts(collected)) {
+  for (const extracted of extractions) {
     const { trackConfigId } = extracted
     const index = sessionTrackIndex.get(trackConfigId)
     const sessionTrack = index === undefined ? undefined : sessionTracks[index]
