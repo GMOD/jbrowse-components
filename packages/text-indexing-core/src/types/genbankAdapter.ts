@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer'
+
 import { featureSpans, parseFeatureTable, parseRecords } from '@gmod/genbank'
 
 import { trixLine } from '../util.ts'
@@ -14,6 +16,16 @@ interface Group {
 // a GenBank file names no `Name`; its `/label` is what the track labels first
 function qualifierFor(attribute: string) {
   return attribute === 'Name' ? 'label' : attribute
+}
+
+// as GenbankAdapter reads one: an older plasmid editor writes Latin-1, and only
+// the whole file says it is not UTF-8
+function decodeGenbank(bytes: Buffer) {
+  try {
+    return new TextDecoder('utf8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
 }
 
 /**
@@ -39,7 +51,7 @@ export async function* indexGenbank({
   fetcher,
 }: IndexerOptions) {
   const { trackId } = config
-  let text = ''
+  let bytes = ''
   for await (const line of readLines({
     file: inLocation,
     outDir,
@@ -47,11 +59,12 @@ export async function* indexGenbank({
     onUpdate,
     checkAbort,
     fetcher,
+    encoding: 'latin1',
   })) {
-    text += `${line}\n`
+    bytes += `${line}\n`
   }
   for (const { refName, length, circular, featureLines } of parseRecords(
-    text,
+    decodeGenbank(Buffer.from(bytes, 'latin1')),
   )) {
     const groups = new Map<string, Group[]>()
     for (const entry of parseFeatureTable(featureLines)) {

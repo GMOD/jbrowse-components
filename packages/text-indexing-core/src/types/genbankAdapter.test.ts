@@ -88,6 +88,20 @@ describe('indexGenbank', () => {
     ])
   })
 
+  test.each(['latin1', 'utf8'] as const)(
+    'a name with an accent is found as the track shows it in a %s file',
+    async encoding => {
+      const file = path.join(tmpDir, 'accent.gbk')
+      // the ° is in no feature, and is past what one read of the file returns
+      fs.writeFileSync(
+        file,
+        `${genbank.replaceAll('hlyA', 'ßlac')}COMMENT     ${'x'.repeat(100_000)}37°C\n`,
+        encoding,
+      )
+      expect((await index(file))[0]!.words).toEqual(['ßlac', 'ECO57_RS28565'])
+    },
+  )
+
   test('one /gene with no /locus_tag is one hit per copy, its gene and CDS merged where they overlap', async () => {
     const file = path.join(tmpDir, 'plastome.gbk')
     fs.writeFileSync(

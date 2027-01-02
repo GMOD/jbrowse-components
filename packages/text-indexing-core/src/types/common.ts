@@ -145,7 +145,8 @@ const withoutCarriageReturn = (line: string) =>
 /**
  * The lines of a local or remote file, gzipped or not, closed when the caller
  * stops reading. `checkAbort` runs on each chunk, and progress counts the bytes
- * read from `file`, before any gunzipping.
+ * read from `file`, before any gunzipping. With the `encoding` `latin1` each
+ * character is a byte, for a caller that decodes the file once it has it all.
  */
 export async function* readLines({
   file,
@@ -154,6 +155,7 @@ export async function* readLines({
   onUpdate,
   checkAbort,
   fetcher = fetch,
+  encoding = 'utf8',
 }: {
   file: string
   /** the directory a relative path starts from; the working directory if absent */
@@ -162,6 +164,7 @@ export async function* readLines({
   onUpdate?: (receivedBytes: number) => void
   checkAbort?: () => void
   fetcher?: Fetcher
+  encoding?: 'utf8' | 'latin1'
 }) {
   const { source, totalBytes } = await openSource(file, outDir, fetcher)
   onStart?.(totalBytes)
@@ -171,7 +174,7 @@ export async function* readLines({
     onUpdate?.(receivedBytes)
   })
 
-  const decoder = new StringDecoder('utf8')
+  const decoder = new StringDecoder(encoding)
   let pending = ''
   for await (const chunk of gunzipped(source)) {
     checkAbort?.()
