@@ -743,3 +743,91 @@ describe('a feature over several lines, which a reader gives a child per line', 
     expect(columns([f])).toEqual(['. 1 900 ID=x', '. 1 400 Parent=x'])
   })
 })
+
+describe("a GTF's stop codon", () => {
+  type Row = [type: string, start: number, end: number, phase?: number]
+
+  function savedRows(strand: 1 | -1, rows: Row[]) {
+    const transcript = createFeature({
+      id: 't',
+      refName: 'chr1',
+      start: 0,
+      end: 300,
+      strand,
+      type: 'transcript',
+      subfeatures: rows.map(([type, start, end, phase]) => ({
+        type,
+        start,
+        end,
+        strand,
+        phase,
+      })),
+    })
+    return stringifyGFF3({ ...noCircular, features: [transcript] })
+      .split('\n')
+      .slice(2)
+      .map(line => {
+        const [, , type, start, end, , , phase, attributes] = line.split('\t')
+        return [type, `${start}..${end}`, phase, attributes].join(' ')
+      })
+  }
+
+  it('is in the CDS on either strand, whose phases stay', () => {
+    expect(
+      savedRows(1, [
+        ['CDS', 60, 100, 1],
+        ['CDS', 200, 228, 0],
+        ['stop_codon', 228, 231, 0],
+      ]),
+    ).toEqual([
+      'CDS 61..100 1 Parent=t',
+      'CDS 201..231 0 Parent=t',
+      'stop_codon 229..231 0 Parent=t',
+    ])
+    expect(
+      savedRows(-1, [
+        ['CDS', 200, 240, 1],
+        ['CDS', 63, 100, 0],
+        ['stop_codon', 60, 63, 0],
+      ]),
+    ).toEqual([
+      'CDS 201..240 1 Parent=t',
+      'CDS 61..100 0 Parent=t',
+      'stop_codon 61..63 0 Parent=t',
+    ])
+  })
+
+  it('has a CDS row with its own phase for each piece across an intron', () => {
+    expect(
+      savedRows(1, [
+        ['CDS', 60, 97, 1],
+        ['stop_codon', 97, 99],
+        ['stop_codon', 200, 201],
+      ]),
+    ).toEqual([
+      'CDS 61..99 1 Parent=t',
+      'stop_codon 98..99 . Parent=t',
+      'CDS 201..201 1 Parent=t',
+      'stop_codon 201..201 . Parent=t',
+    ])
+    expect(
+      savedRows(-1, [
+        ['CDS', 200, 240, 1],
+        ['stop_codon', 97, 100],
+      ]),
+    ).toEqual([
+      'CDS 201..240 1 Parent=t',
+      'CDS 98..100 0 Parent=t',
+      'stop_codon 98..100 . Parent=t',
+    ])
+  })
+
+  it('leaves a CDS that holds it already as it was', () => {
+    expect(
+      savedRows(1, [
+        ['CDS', 60, 100, 0],
+        ['stop_codon', 97, 100, 0],
+      ]),
+    ).toEqual(['CDS 61..100 0 Parent=t', 'stop_codon 98..100 0 Parent=t'])
+  })
+})

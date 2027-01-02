@@ -1,5 +1,11 @@
 import { isGeneRowType } from '../../../util/featureTypes.ts'
-import { isCDS } from '../../../util/transcriptGeometry.ts'
+import SimpleFeature from '../../../util/simpleFeature.ts'
+import {
+  codingRows,
+  getSubfeatures,
+  isCDS,
+  isStopCodon,
+} from '../../../util/transcriptGeometry.ts'
 import {
   coreFeatureFields,
   formatAttributeValue,
@@ -74,6 +80,45 @@ function formatAttributes(
     }
   }
   return attributes.join(';')
+}
+
+/**
+ * A feature's children with the stop codon a GTF leaves out of its CDS in it, as
+ * GFF3 counts it. The `stop_codon` row stays beside it, as in GENCODE's GFF3.
+ */
+function withStopCodonCoding(feature: Feature) {
+  const subs = getSubfeatures(feature)
+  const coding = codingRows(feature)
+  const cdsId = coding[0]?.get('id')
+  const minus = feature.get('strand') === -1
+  const stops = subs.filter(isStopCodon)
+  let next = 0
+  return subs.flatMap(sub => {
+    if (isCDS(sub)) {
+      return coding[next++]!
+    } else if (coding.includes(sub)) {
+      // a piece across an intron, its phase counted from the codon's own start
+      const ahead = stops
+        .filter(stop =>
+          minus
+            ? stop.get('start') >= sub.get('end')
+            : stop.get('end') <= sub.get('start'),
+        )
+        .reduce((sum, stop) => sum + stop.get('end') - stop.get('start'), 0)
+      return [
+        new SimpleFeature({
+          ...sub.toJSON(),
+          uniqueId: `${sub.id()}-CDS`,
+          id: cdsId,
+          type: 'CDS',
+          phase: (3 - (ahead % 3)) % 3,
+        }),
+        sub,
+      ]
+    } else {
+      return sub
+    }
+  })
 }
 
 // GFF3 requires a phase (0|1|2) on CDS features. When a non-GFF3 source omits
@@ -175,7 +220,7 @@ export function formatMultiLevelFeat({
   lineOf?: string
 }): string {
   const refName = parentRef ?? feature.get('refName')
-  const subfeatures = feature.get('subfeatures')
+  const subfeatures = feature.get('subfeatures') && withStopCodonCoding(feature)
 
   // non-GFF3 sources (e.g. BigBed aggregated genes) synthesize parents with no
   // id attribute; manufacture one from the uniqueId so children can Parent= it
