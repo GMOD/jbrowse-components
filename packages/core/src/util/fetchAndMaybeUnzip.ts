@@ -85,15 +85,27 @@ export async function fetchAndMaybeUnzip(
     : buf
 }
 
+/**
+ * The file as text, UTF-8 or an error. `fallbackEncoding` reads one that is not
+ * UTF-8, for a format whose desktop programs write another.
+ */
 export async function fetchAndMaybeUnzipText(
   loc: GenericFilehandle,
   opts?: BaseOptions,
   label?: string | StatusPhase,
+  fallbackEncoding?: string,
 ) {
   const buffer = await fetchAndMaybeUnzip(loc, opts, label)
   // 512MB  max chrome string length is 512MB
   if (buffer.length > 536_870_888) {
     throw new Error('Data exceeds maximum string length (512MB)')
   }
-  return new TextDecoder('utf8', { fatal: true }).decode(buffer)
+  try {
+    return new TextDecoder('utf8', { fatal: true }).decode(buffer)
+  } catch (error) {
+    if (fallbackEncoding) {
+      return new TextDecoder(fallbackEncoding).decode(buffer)
+    }
+    throw error
+  }
 }

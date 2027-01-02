@@ -10,6 +10,8 @@ import GenbankSequenceAdapter from '../GenbankSequenceAdapter/GenbankSequenceAda
 import sequenceConfigSchema from '../GenbankSequenceAdapter/configSchema.ts'
 import Gff3Adapter from '../Gff3Adapter/Gff3Adapter.ts'
 import gff3ConfigSchema from '../Gff3Adapter/configSchema.ts'
+import GenbankAdapter from './GenbankAdapter.ts'
+import configSchema from './configSchema.ts'
 import { adapters, fetch, fixture, protein, shape } from './genbank.fixture.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -22,6 +24,45 @@ function fileTranslation(file: string, qualifier: string, value: string) {
     .find(e => e.key === 'CDS' && e.qualifiers.get(qualifier)?.[0] === value)!
     .qualifiers.get('translation')![0]!
 }
+
+test('a file that is Latin-1 rather than UTF-8 loads', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'genbank-latin1-'))
+  try {
+    const localPath = path.join(dir, 'plasmid.gb')
+    writeFileSync(
+      localPath,
+      [
+        'LOCUS       pX  10 bp    DNA     circular',
+        'FEATURES             Location/Qualifiers',
+        '     misc_feature    1..9',
+        '                     /note="cut at 37°C"',
+        'ORIGIN',
+        '        1 acgtacgtac',
+        '//',
+        '',
+      ].join('\n'),
+      'latin1',
+    )
+    const genbankLocation = {
+      localPath,
+      locationType: 'LocalPathLocation' as const,
+    }
+    const [feature] = await fetch(
+      new GenbankAdapter(configSchema.create({ genbankLocation })),
+      'pX',
+      0,
+      10,
+    )
+    expect(feature?.get('note')).toBe('cut at 37°C')
+    expect(
+      await new GenbankSequenceAdapter(
+        sequenceConfigSchema.create({ genbankLocation }),
+      ).getSequence({ refName: 'pX', start: 0, end: 10 }),
+    ).toBe('ACGTACGTAC')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
 
 describe('a hand-written chromosome and plasmid', () => {
   const { features, sequence } = adapters('two_records.gbk')

@@ -66,6 +66,21 @@ describe('fetchAndMaybeUnzip', () => {
     const { handle } = fakeFilehandle('a\tb')
     expect(await fetchAndMaybeUnzipText(handle)).toBe('a\tb')
   })
+
+  it('reads text that is not UTF-8 only by a fallback encoding', async () => {
+    const handle = {
+      readFile: () => Promise.resolve(new Uint8Array([51, 55, 0xb0, 67])),
+    } as unknown as GenericFilehandle
+    await expect(fetchAndMaybeUnzipText(handle)).rejects.toThrow()
+    expect(
+      await fetchAndMaybeUnzipText(
+        handle,
+        undefined,
+        undefined,
+        'windows-1252',
+      ),
+    ).toBe('37°C')
+  })
 })
 
 // The source is taken off the handle, not passed in. That is what makes the

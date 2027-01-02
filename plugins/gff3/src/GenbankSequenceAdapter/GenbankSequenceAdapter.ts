@@ -3,9 +3,11 @@ import {
   BaseSequenceAdapter,
   cachedSetup,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { SimpleFeature, fetchAndMaybeUnzipText } from '@jbrowse/core/util'
+import { SimpleFeature } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
+
+import { fetchGenbankText } from '../genbank/genbankText.ts'
 
 import type { GenbankSequenceAdapterConfig } from './configSchema.ts'
 import type { GenbankRecord } from '@gmod/genbank'
@@ -29,7 +31,7 @@ function readSequence(record: GenbankRecord) {
 export default class GenbankSequenceAdapter extends BaseSequenceAdapter<GenbankSequenceAdapterConfig> {
   private setup = cachedSetup({
     setup: async (opts: BaseOptions) => {
-      const text = await fetchAndMaybeUnzipText(
+      const text = await fetchGenbankText(
         openLocation(this.getConf('genbankLocation'), this.pluginManager),
         opts,
         'Downloading sequence',

@@ -200,6 +200,8 @@ and its annotation, so one file is both the assembly and its feature track:
 }
 ```
 
+- The form that opens your own genome, in Web and Desktop, adds both from the
+  one file.
 - Each `LOCUS` record is one sequence, named by its `VERSION` accession or, with
   none, by its `LOCUS` name.
 - A record whose `LOCUS` line says `circular` is a circular sequence.

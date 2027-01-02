@@ -48,7 +48,9 @@ const mockRootModel = {
     sessionAssemblies: [],
     assemblies,
     notify: jest.fn(),
+    takenAssemblyNames: ['testAssembly'],
     addAssembly: jest.fn(),
+    publishTrackConf: jest.fn(),
     removeAssembly: jest.fn(),
   },
 }
@@ -100,6 +102,63 @@ test('adds an assembly from a pasted URL (auto-detected)', async () => {
   await waitFor(() => {
     expect(mockRootModel.session.addAssembly).toHaveBeenCalledTimes(1)
   })
+})
+
+function submitUrl(url: string) {
+  const session = {
+    ...mockRootModel.session,
+    notify: jest.fn(),
+    addAssembly: jest.fn(),
+    publishTrackConf: jest.fn(),
+  }
+  const { getByText, getByRole } = render(
+    <AssemblyManager
+      // @ts-expect-error
+      session={session}
+      rootModel={mockRootModel}
+      onClose={() => {}}
+    />,
+  )
+  fireEvent.click(getByText('Add new assembly'))
+  fireEvent.click(getByText('Open from a URL'))
+  fireEvent.change(getByRole('textbox'), { target: { value: url } })
+  fireEvent.click(getByText('Submit'))
+  return session
+}
+
+test('a GenBank file adds its feature track with the assembly', async () => {
+  const session = submitUrl('https://example.com/pUC19.gbk')
+  await waitFor(() => {
+    expect(session.publishTrackConf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'FeatureTrack',
+        name: 'pUC19.gbk',
+        assemblyNames: ['pUC19'],
+        adapter: {
+          type: 'GenbankAdapter',
+          genbankLocation: {
+            uri: 'https://example.com/pUC19.gbk',
+            locationType: 'UriLocation',
+          },
+        },
+      }),
+    )
+  })
+  expect(session.addAssembly).toHaveBeenCalledTimes(1)
+})
+
+test('a name already taken is refused, and nothing is added', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const session = submitUrl('https://example.com/testAssembly.gbk')
+  await waitFor(() => {
+    expect(session.notify).toHaveBeenCalledWith(
+      expect.stringContaining('"testAssembly" is already open'),
+      'error',
+    )
+  })
+  expect(session.addAssembly).not.toHaveBeenCalled()
+  expect(session.publishTrackConf).not.toHaveBeenCalled()
+  error.mockRestore()
 })
 
 test('Submit is disabled until a sequence is provided', () => {

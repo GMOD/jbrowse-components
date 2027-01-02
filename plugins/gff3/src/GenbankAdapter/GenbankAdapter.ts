@@ -3,7 +3,6 @@ import {
   BaseFeatureDataAdapter,
   cachedSetup,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
-import { fetchAndMaybeUnzipText } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import {
   makeFeatureIntervalTreeMap,
@@ -13,6 +12,7 @@ import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import { Gff3Feature } from '../Gff3Feature.ts'
 import { genbankFeatures } from '../genbank/genbankFeatures.ts'
+import { fetchGenbankText } from '../genbank/genbankText.ts'
 import { searchAcrossOrigin } from '../originSpanning.ts'
 
 import type { GenbankAdapterConfig } from './configSchema.ts'
@@ -23,7 +23,7 @@ import type { NoAssemblyRegion } from '@jbrowse/core/util/types'
 export default class GenbankAdapter extends BaseFeatureDataAdapter<GenbankAdapterConfig> {
   private loadData = cachedSetup({
     setup: async (opts: BaseOptions) => {
-      const text = await fetchAndMaybeUnzipText(
+      const text = await fetchGenbankText(
         openLocation(this.getConf('genbankLocation'), this.pluginManager),
         opts,
       )

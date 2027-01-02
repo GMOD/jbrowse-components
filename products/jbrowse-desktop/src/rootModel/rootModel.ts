@@ -17,6 +17,7 @@ import {
 } from '@jbrowse/app-core'
 import assemblyConfigSchemaF from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
 import { DNA } from '@jbrowse/core/ui/Icons'
+import { genbankTracks } from '@jbrowse/core/util/assemblyConfigUtils'
 import {
   addDisposer,
   applySnapshot,
@@ -45,7 +46,6 @@ import {
   openConfigFileMenuItem,
   openLinkMenuItem,
 } from '../desktopMenuItems.ts'
-import { genbankTracks } from '../genbankTracks.ts'
 import jobsModelFactory from '../indexJobsModel.ts'
 import { invokeIpc } from '../ipc.ts'
 import JBrowseDesktop from '../jbrowseModel.ts'

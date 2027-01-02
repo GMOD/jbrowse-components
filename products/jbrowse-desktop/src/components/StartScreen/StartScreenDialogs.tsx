@@ -1,8 +1,8 @@
 import { Suspense, lazy } from 'react'
 
+import { genbankTracks } from '@jbrowse/core/util/assemblyConfigUtils'
 import { observer } from 'mobx-react'
 
-import { genbankTracks } from '../../genbankTracks.ts'
 import OpenLinkDialog from '../OpenLinkDialog.tsx'
 import GlobalPluginsDialog from './GlobalPluginsDialog.tsx'
 import FactoryResetDialog from './dialogs/FactoryResetDialog.tsx'
