@@ -4,12 +4,12 @@
 //
 // Every `says` is the caption's own words. Where a sentence states several
 // things about several windows it becomes several claims, since a claim carries
-// one scope: the SNRPN caption's three clauses are two windows.
+// one scope: the SNRPN caption's two clauses are two windows.
 
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import type { Claim } from './claim.ts'
+import type { Claim, VerdictName } from './claim.ts'
 
 // Walked from the working directory rather than taken off `import.meta.url`:
 // babel compiles this file to CommonJS for jest, where `import.meta` does not
@@ -27,7 +27,7 @@ function repoRoot() {
   )
 }
 
-const docs = path.join(repoRoot(), 'website/docs')
+export const docs = path.join(repoRoot(), 'website/docs')
 
 export interface ClaimFixture {
   claim: Claim
@@ -37,7 +37,7 @@ export interface ClaimFixture {
   setup?: string
   /** The page and figure the sentence captions, or the scope error a wrong claim carries. */
   from: string
-  expect: 'confirmed' | 'contradicted' | 'not-checkable'
+  expect: VerdictName
   /** What the data says, for a fixture whose point is the number. */
   note?: string
 }
@@ -89,14 +89,11 @@ const PANGENES_CONFIG =
 
 // The 7.8 kb deletion the figure filters to, by its own start, as the track's
 // `filter` slot names it in the tutorial.
-const NHEJ1_DELETION = 'jexl:get(feature,"start") == 25574004'
+const NHEJ1_DELETION = { field: 'start', is: [25574004] }
 const NHEJ1_WINDOW = 'chr37:25,560,000-25,592,000'
 
-// Called and not homozygous reference. This jexl has no regex operator, so the
-// no-call and hom-ref spellings are named.
-const CARRIES_ALT =
-  'jexl:get(feature,"GT")[0] != "0/0" && get(feature,"GT")[0] != "0|0" && get(feature,"GT")[0] != "./." && get(feature,"GT")[0] != ".|."'
-const TWO_COPIES = 'jexl:get(feature,"GT")[0] == "1/1"'
+const CARRIES_ALT = { copies: 1 }
+const TWO_COPIES = { copies: 2 }
 
 // Dog10K ids carry their breed: COLL Collie, SSHP Shetland Sheepdog, SKWH
 // Silken Windhound, LANC Lancashire Heeler, CLUPGR gray wolf. The clade is a
@@ -119,8 +116,8 @@ const nhej1Rows = {
 
 // RPS5 is AT1G12220 on Col-0; the 1001G+ pan-gene table calls its pan-gene
 // AT1Gr10000615, spanning Chr1:4,148,357-4,151,027.
-const RPS5_PANGENE = 'jexl:get(feature,"name") == "AT1Gr10000615"'
-const PAV_PRESENT = 'jexl:get(feature,"state") == "present"'
+const RPS5_PANGENE = { field: 'name', is: ['AT1Gr10000615'] }
+const PAV_PRESENT = { field: 'state', is: ['present'] }
 const RPS5_LANES_WINDOW = 'Chr1:4,128,000-4,174,000'
 // The eight lanes the figure draws, carriers above the divider: the row range
 // the sentence quantifies over, which the PAV table's 27 accessions are not.
@@ -169,12 +166,13 @@ const MS4A1_PROMOTER = 'chr11:60,455,000-60,456,500'
 // The peak the figure's callout names, at 86,786 kb. CD8A ends at 86,784,604.
 const CD8A_THREE_PRIME = 'chr2:86,785,000-86,787,500'
 const CD8A_PAST_ITS_END = 'chr2:86,784,000-86,788,000'
-// "Opens" has no units, so the claim states what counts as open and `level`
-// prints every row's own maximum beside the verdict. Over the MS4A1 promoter
-// the B rows reach 7.18 and 9.55; of the ten rows outside them seven run 0.015
-// to 0.64 and three hold no bin at all, so nothing between 0.7 and 7 decides
-// this claim.
-const ATAC_OPEN = 'jexl:get(feature,"score") >= 2'
+// "Opens" has no units, so the claim states what counts as open, and a row
+// within 2x of it counts as neither. At CD8A's 3' end the four rows that open
+// peak between 2.53 and 5.01 and the rest at 0.546 or below, so a cutoff from
+// 1.1 to 1.26 decides every row that holds a bin. One number for both figures
+// puts CD8 Memory's 0.636 at the MS4A1 promoter, where the B rows reach 7.18
+// and 9.55, a hair inside 2x.
+const ATAC_OPEN = { field: 'score', atLeast: 1.2 }
 
 export const FIXTURES: ClaimFixture[] = [
   {
@@ -192,8 +190,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'dog10k_nhej1_svs',
         rows: nhej1Rows,
       },
-      where: [{ type: 'filter', expr: NHEJ1_DELETION }],
-      holds: [{ type: 'filter', expr: CARRIES_ALT }],
+      where: [NHEJ1_DELETION],
+      holds: CARRIES_ALT,
       present: [],
       absent: [],
       only: ['Collie-clade dogs'],
@@ -217,8 +215,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'dog10k_nhej1_svs',
         rows: nhej1Rows,
       },
-      where: [{ type: 'filter', expr: NHEJ1_DELETION }],
-      holds: [{ type: 'filter', expr: TWO_COPIES }],
+      where: [NHEJ1_DELETION],
+      holds: TWO_COPIES,
       present: [],
       absent: [],
       only: ['Collies'],
@@ -239,8 +237,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'pangenes_pav',
         rows: { field: 'sample', covers: RPS5_LANES },
       },
-      where: [{ type: 'filter', expr: RPS5_PANGENE }],
-      holds: [{ type: 'filter', expr: PAV_PRESENT }],
+      where: [RPS5_PANGENE],
+      holds: PAV_PRESENT,
       present: ['Sq-1', 'Fly2-2', 'Qar-8a', 'Tnz-1'],
       absent: ['KBS-Mac-74', 'Nyl-7', 'IP-Gra-0', 'Taz-0'],
     },
@@ -271,7 +269,7 @@ export const FIXTURES: ClaimFixture[] = [
     config: DEMO_CONFIG,
     setup: methylationSetup,
     expect: 'confirmed',
-    note: 'the same sentence, 150 kb downstream: HP2 reads 91.2% and HP1 55.4%',
+    note: 'the same sentence, 150 kb downstream: HP2 reads 91.2% and HP1 55.4%, as means over the stretch and not at every site of it',
     claim: {
       id: 'methylation-snrpn-downstream-hp1-near-50',
       says: 'then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%',
@@ -293,23 +291,14 @@ export const FIXTURES: ClaimFixture[] = [
   {
     from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
-    // The levels are as clean as this corpus gets — Memory B 9.55 and Naive B
-    // 7.18 against 0.636 and below, an 11.3x step — and this checker still
-    // refuses it: CD4 Naive, CD16 Mono and pDC have no bin at the promoter,
-    // and a bigWig written from coverage omits its zeros, so one window cannot
-    // separate "no fragments" from "not measured" for three of the twelve rows
-    // the figure draws.
-    //
-    // The sentence is in fact true, and refusing it is this slice's known
-    // over-refusal rather than the last word. Reading each silent row's file
-    // over a wider bracket settles it: all three hold bins 3.5-7.6 kb from the
-    // promoter on both sides, so their gap is a measured zero and the claim
-    // confirms. That read is deliberately not available here — `Observation`
-    // binds a claim to the one window `scope.loc` names, which is what stops a
-    // checker shopping for a kinder window — so admitting a bracket means
-    // carving a named exception that may source only "zero or unmeasured" and
-    // never a level. Until then this expectation records what one window can
-    // answer, not what the data says.
+    // The sentence is true, and refusing it is this slice's known over-refusal.
+    // CD4 Naive, CD16 Mono and pDC have no bin at the promoter, and a bigWig
+    // written from coverage omits its zeros, so one window cannot separate "no
+    // fragments" from "not measured". Each holds bins 3.5-7.6 kb from the
+    // promoter on both sides, so a wider read would show their gap is a measured
+    // zero. That read is deliberately not available here: `Observation` binds a
+    // claim to the one window `scope.loc` names, which is what stops a checker
+    // shopping for a kinder window.
     expect: 'not-checkable',
     note: 'the B rows peak at 9.55 and 7.18 and no other row passes 0.636, but three of the twelve rows hold no bin',
     claim: {
@@ -326,15 +315,14 @@ export const FIXTURES: ClaimFixture[] = [
           members: { 'the B rows': ['Naive B', 'Memory B'] },
         },
       },
-      holds: [{ type: 'filter', expr: ATAC_OPEN }],
-      level: { op: 'max', field: 'score' },
+      holds: ATAC_OPEN,
       present: ['the B rows'],
       absent: [],
       only: ['the B rows'],
     },
   },
   {
-    from: 'tutorials/scrna_pseudobulk.md:443, img/scatac/pbmc5k_marker_swap.png',
+    from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
     // True at the peak the caption means, and refused for the reason MS4A1 is:
     // four of the twelve rows hold no bin there.
@@ -361,8 +349,7 @@ export const FIXTURES: ClaimFixture[] = [
           },
         },
       },
-      holds: [{ type: 'filter', expr: ATAC_OPEN }],
-      level: { op: 'max', field: 'score' },
+      holds: ATAC_OPEN,
       present: ['the CD8, MAIT and NK rows'],
       absent: [],
       only: ['the CD8, MAIT and NK rows'],
@@ -398,15 +385,14 @@ export const FIXTURES: ClaimFixture[] = [
           },
         },
       },
-      holds: [{ type: 'filter', expr: ATAC_OPEN }],
-      level: { op: 'max', field: 'score' },
+      holds: ATAC_OPEN,
       present: ['the CD8, MAIT and NK rows'],
       absent: [],
       only: ['the CD8, MAIT and NK rows'],
     },
   },
   {
-    from: 'the promoter claim with its window moved 150 kb downstream — the stretch the same caption says HP2 holds at 90% or more',
+    from: 'the promoter claim with its window moved 150 kb downstream, where the same caption puts HP2 above HP1',
     config: DEMO_CONFIG,
     setup: methylationSetup,
     expect: 'contradicted',
@@ -439,8 +425,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'dog10k_nhej1_svs',
         rows: nhej1Rows,
       },
-      where: [{ type: 'filter', expr: NHEJ1_DELETION }],
-      holds: [{ type: 'filter', expr: TWO_COPIES }],
+      where: [NHEJ1_DELETION],
+      holds: TWO_COPIES,
       present: ['four Lancashire Heelers'],
       absent: [],
       only: ['four Lancashire Heelers'],
@@ -460,8 +446,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'pangenes_pav',
         rows: { field: 'sample' },
       },
-      where: [{ type: 'filter', expr: RPS5_PANGENE }],
-      holds: [{ type: 'filter', expr: PAV_PRESENT }],
+      where: [RPS5_PANGENE],
+      holds: PAV_PRESENT,
       present: ['KBS-Mac-74', 'Nyl-7', 'IP-Gra-0', 'Taz-0'],
       absent: ['Sq-1', 'Fly2-2', 'Qar-8a', 'Tnz-1'],
     },
@@ -481,8 +467,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'dog10k_nhej1_svs',
         rows: nhej1Rows,
       },
-      where: [{ type: 'filter', expr: NHEJ1_DELETION }],
-      holds: [{ type: 'filter', expr: CARRIES_ALT }],
+      where: [NHEJ1_DELETION],
+      holds: CARRIES_ALT,
       present: [],
       absent: [],
       only: ['Collie-clade dogs'],
@@ -502,8 +488,8 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'dog10k_nhej1_svs',
         rows: nhej1Rows,
       },
-      where: [{ type: 'filter', expr: NHEJ1_DELETION }],
-      holds: [{ type: 'filter', expr: CARRIES_ALT }],
+      where: [NHEJ1_DELETION],
+      holds: CARRIES_ALT,
       present: [],
       absent: ['Beagles'],
     },

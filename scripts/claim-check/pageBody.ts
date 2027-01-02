@@ -3,9 +3,9 @@
 // window and the verdict comes back whole, so a caption is checked in the
 // session that drew it.
 //
-// `check.ts` is bundled into the body rather than reimplemented in it. Its
-// imports from core are type-only, so the bundle carries no second copy of the
-// grammar: `runTransforms` and the jexl instance come off `jb` at run time.
+// `check.ts` is bundled into the body rather than reimplemented in it, with the
+// core helpers that read a field or parse an expression. The grammar is not:
+// `runTransforms` and the jexl instance come off `jb` at run time.
 //
 // No byteLimit. The track's own `fetchSizeLimit` is the gate its display drew
 // under, and a claim checked past that gate is not a claim about the figure.
@@ -41,7 +41,7 @@ async function resolveRegion(claim, features) {
   const { parseLocString } = jb.require('@jbrowse/core/util')
   const asm = await jb.session.assemblyManager.waitForAssembly(claim.scope.assembly)
   if (!asm) {
-    return undefined
+    throw new Error('no assembly named ' + claim.scope.assembly)
   }
   const parsed = parseLocString(claim.scope.loc, r => asm.isValidRefName(r))
   const refName = asm.getCanonicalRefName(parsed.refName) ?? parsed.refName
@@ -59,9 +59,10 @@ async function resolveRegion(claim, features) {
     r => typeof r === 'string' && (asm.getCanonicalRefName(r) ?? r) === refName,
   )
   const refNames = [...new Set([refName, ...aliased, ...answered])]
-  return start === undefined || end === undefined
-    ? undefined
-    : { refName, refNames, start, end, assemblyName: asm.name, resolved: true }
+  if (start === undefined || end === undefined) {
+    throw new Error(claim.scope.loc + ' names no region of ' + asm.name)
+  }
+  return { refName, refNames, start, end, assemblyName: asm.name, resolved: true }
 }`
 
 export function claimCheckBody(claim: Claim, bundle: string) {
@@ -90,7 +91,7 @@ try {
   observation = {
     loc: claim.scope.loc,
     features: [],
-    refused: 'the read of ' + claim.scope.trackId + ' over ' + claim.scope.loc + ' refused: ' + String(e && e.message || e),
+    refused: 'the read of ' + claim.scope.trackId + ' over ' + claim.scope.loc + ' failed: ' + String(e && e.message || e),
   }
 }
 return { id: claim.id, ...claimCheck.checkClaim(claim, observation, grammar) }

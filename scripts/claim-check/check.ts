@@ -1,48 +1,44 @@
 // Re-derives a claim from the features of its own window and answers
-// confirmed, contradicted or not-checkable.
+// confirmed, contradicted or not-checkable, or read-failed where nothing could
+// be read.
 //
-// Both claim types reduce to the grammar's own steps — `flatten`, `filter`,
-// `formula`, `aggregate` — so the numbers come out of `runTransforms`, the
-// same code the worker reduces a plot with, rather than a second arithmetic
-// written here. Five reductions run, and all five print with the verdict:
+// Three steps, in this order:
 //
-//   rows     flatten                     which rows the window holds at all
-//   subject  flatten + where             which of them hold the claim's subject
-//   reduced  + holds, or the aggregate   the carrier count, or the quantity
-//   counted  + a readability formula     how many of a row's subject features
-//                                        the reducing op could actually read
-//   window   + an overlap formula        how those features sit against the
-//                                        region, since overlapping it by one
-//                                        base is not being in it
-//
-// Nothing returns early. A guard that cannot be met adds a caveat and the
-// decision runs on anyway, because a soft verdict that hides a contradiction
-// is the failure this tool exists to catch: `because` is built first,
-// `contradicted` wins over `not-checkable`, and what the verdict rests on is
-// printed whatever the verdict is.
+//   1. Refuse a claim that asks nothing this checker can read, or that is
+//      ambiguous on this data: `claimProblems`, then `groupsOf`,
+//      `valueProblems` and `alleleProblems`. Nothing is decided from one.
+//   2. Read each row by itself. A row carries it, lacks it, has a value, or is
+//      undecided with a reason, and an undecided row supports nothing and
+//      contradicts nothing.
+//   3. Hold the rows against what the claim says of them. A contradiction by
+//      one row stands whatever another leaves undecided, and a confirmation
+//      needs every row the claim is about.
 
-import { listedGroups, rowsOf, unnamedRow } from './claim.ts'
+import { fieldReader } from '../../packages/core/src/util/fieldReader.ts'
+import { numericValue } from '../../packages/core/src/util/numericValue.ts'
+import { claimProblems } from './claimProblems.ts'
+import { alleleProblems, asker, testText, valueProblems } from './fieldTests.ts'
+import { grouped, listed, plural, told } from './text.ts'
+import { LEAST_GAP, LEAST_PLACES, LEAST_SHARE } from './thresholds.ts'
+import { basesIn, basesOf, basesShared, placesOf, windowFit } from './window.ts'
 
 import type { FeatureTable } from '../../packages/core/src/util/featureTable.ts'
 import type { JexlInstance } from '../../packages/core/src/util/jexlStrings.ts'
-import type {
-  AggregateOp,
-  AggregateStep,
-  TransformStep,
-} from '../../packages/core/src/util/markEncodingTypes.ts'
+import type { TransformStep } from '../../packages/core/src/util/markEncodingTypes.ts'
 import type { Feature } from '../../packages/core/src/util/simpleFeature.ts'
 import type {
-  Band,
   Claim,
   ClaimRegion,
   ContrastClaim,
-  Derived,
   MemberSpec,
   Observation,
   PresenceClaim,
+  Quantity,
+  Reading,
   Verdict,
-  WindowFit,
+  VerdictName,
 } from './claim.ts'
+import type { Places } from './window.ts'
 
 /** Core's reduction, handed in: the page takes it off `jb.require`. */
 export interface Grammar {
@@ -54,149 +50,15 @@ export interface Grammar {
   jexl: JexlInstance
 }
 
-const COUNT = 'claimCount'
-const VALUE = 'claimValue'
-const READABLE = 'claimReadable'
-const INSIDE = 'claimInside'
-const TOUCH = 'claimTouch'
-const SHOWN = 8
-
-/**
- * The least step, as a ratio, between the lowest row a numeric `holds` admits
- * and the highest it refuses, below which the verdict is the author's cutoff
- * rather than the data. Under a doubling the two rows are the same order of
- * magnitude, which read depth in a pseudobulk of a few hundred cells explains
- * on its own; the real step is 11.3x at the MS4A1 promoter and 4.6x at CD8A's
- * 3' end, which ten would refuse.
- */
-export const LEAST_SEPARATION = 2
-
-function listed(names: readonly string[]) {
-  return names.length > SHOWN
-    ? `${names.slice(0, SHOWN).join(', ')} and ${names.length - SHOWN} more`
-    : names.join(', ')
+/** A feature of the claim's subject, and why it might not be one. */
+interface Subject {
+  feature: Feature
+  row: string
+  unclear?: string
 }
 
-function hold(rows: readonly string[]) {
-  return `${listed(rows)} ${rows.length === 1 ? 'holds' : 'hold'}`
-}
-
-function round(value: number) {
-  return Math.abs(value) >= 100
-    ? Math.round(value)
-    : Number(value.toPrecision(3))
-}
-
-function tally(field: string): AggregateStep {
-  return {
-    type: 'aggregate',
-    groupby: [field],
-    ops: [{ op: 'count', as: COUNT }],
-  }
-}
-
-/** A locstring, for a caller with no assembly to resolve one against. */
-export function parseLoc(loc: string): ClaimRegion | undefined {
-  const m = /^(?:\{[^}]*\})?\s*([^\s:]+):([\d,]+)-+([\d,]+)$/.exec(loc.trim())
-  if (!m) {
-    return undefined
-  }
-  return {
-    refName: m[1]!,
-    start: Number(m[2]!.replaceAll(',', '')) - 1,
-    end: Number(m[3]!.replaceAll(',', '')),
-    resolved: false,
-  }
-}
-
-/**
- * True where the grammar's ops can read the field: `parseFloat` answers NaN
- * for a missing value and for text, as `numericValue` does, and NaN is the one
- * value not equal to itself.
- */
-function readsAsNumber(field: string) {
-  const read = `parseFloat(get(feature,${JSON.stringify(field)}))`
-  return `(${read} == ${read})`
-}
-
-function readableFormula(op: AggregateOp | undefined) {
-  const tests = [op?.field, op?.weight].filter(f => f !== undefined)
-  return tests.length === 0
-    ? undefined
-    : `jexl:(${tests.map(f => readsAsNumber(f)).join(' && ')}) ? 1 : 0`
-}
-
-function windowFormulas(region: ClaimRegion): TransformStep[] {
-  const names = region.refNames?.length ? region.refNames : [region.refName]
-  const ref = `(${names
-    .map(name => `get(feature,"refName") == ${JSON.stringify(name)}`)
-    .join(' || ')})`
-  return [
-    {
-      type: 'formula',
-      as: INSIDE,
-      expr: `jexl:(${ref} && get(feature,"start") >= ${region.start} && get(feature,"end") <= ${region.end}) ? 1 : 0`,
-    },
-    {
-      type: 'formula',
-      as: TOUCH,
-      expr: `jexl:(${ref} && get(feature,"start") < ${region.end} && get(feature,"end") > ${region.start}) ? 1 : 0`,
-    },
-  ]
-}
-
-function rowKeys(table: FeatureTable, field: string) {
-  return Array.from({ length: table.length }, (_, i) => {
-    const row = table.row(i)
-    const raw = row.get(field)
-    const key =
-      raw === undefined || raw === null || raw === '' ? undefined : String(raw)
-    return { key: key ?? unnamedRow(field), row }
-  })
-}
-
-function numbersOf(table: FeatureTable, field: string, read: string) {
-  const out: Record<string, number> = {}
-  for (const { key, row } of rowKeys(table, field)) {
-    const value = row.get(read)
-    out[key] = typeof value === 'number' ? value : Number.NaN
-  }
-  return out
-}
-
-function bandText(band: Band) {
-  const [low, high] = band
-  if (low === null) {
-    return `at most ${high}`
-  }
-  if (high === null) {
-    return `at least ${low}`
-  }
-  return low === high ? `${low}` : `${low} to ${high}`
-}
-
-function inBand(value: number, [low, high]: Band) {
-  return (low === null || value >= low) && (high === null || value <= high)
-}
-
-/** How far the value sits from the nearest end the band actually closes. */
-function bandMargin(value: number, [low, high]: Band) {
-  const edges = [low, high].filter(e => e !== null)
-  return edges.length === 0
-    ? undefined
-    : Math.min(...edges.map(e => Math.abs(value - e)))
-}
-
-/** Every number a `holds` expression compares against. */
-export function holdsCutoffs(claim: PresenceClaim) {
-  return claim.holds.flatMap(step =>
-    'expr' in step
-      ? [...step.expr.matchAll(/[<>]=?\s*(-?\d+(?:\.\d+)?)/g)].map(m =>
-          Number(m[1]!),
-        )
-      : [],
-  )
-}
+/** One row's reading with the bases it rests on. */
+type Row = Reading & { on: Places }
 
 interface Parts {
   because: string[]
@@ -204,14 +66,375 @@ interface Parts {
   assumes: string[]
 }
 
-function resolveRange(
-  claim: Claim,
-  spec: MemberSpec,
-  universe: readonly string[],
+/** A locstring, for a caller with no assembly to resolve one against. */
+export function parseLoc(loc: string): ClaimRegion | undefined {
+  const m = /^(?:\{[^}]*\})?\s*([^\s:]+):([\d,]+)-+([\d,]+)$/.exec(loc.trim())
+  return m
+    ? {
+        refName: m[1]!,
+        start: Number(m[2]!.replaceAll(',', '')) - 1,
+        end: Number(m[3]!.replaceAll(',', '')),
+        resolved: false,
+      }
+    : undefined
+}
+
+function regionText({ refName, start, end }: ClaimRegion) {
+  return `${refName}:${start + 1}-${end}`
+}
+
+function verdictOf(verdict: VerdictName, parts: Partial<Parts>): Verdict {
+  const { because = [], caveats = [], assumes = [] } = parts
+  return {
+    verdict,
+    ...(because.length === 0 && caveats.length > 0
+      ? { reason: caveats.join('; ') }
+      : {}),
+    because,
+    caveats,
+    assumes,
+  }
+}
+
+/** The rows each name the claim uses covers, and the range it quantifies over. */
+function groupsOf(claim: Claim, held: readonly string[]) {
+  const { covers, members = {} } = claim.scope.rows
+  const rowsOf = (spec: MemberSpec, among: readonly string[]) => [
+    ...new Set(
+      Array.isArray(spec)
+        ? spec
+        : among.filter(row => new RegExp(spec.match).test(row)),
+    ),
+  ]
+  const range = covers ? rowsOf(covers, held) : [...held]
+  const known = [...new Set([...held, ...range])]
+  const names =
+    claim.type === 'presence'
+      ? [...claim.present, ...claim.absent, ...(claim.only ?? [])]
+      : claim.groups.map(g => g.name)
+  const groups = new Map(
+    names.map(name => [
+      name,
+      Object.hasOwn(members, name) ? rowsOf(members[name]!, known) : [name],
+    ]),
+  )
+  const all = (of: readonly string[]) => [
+    ...new Set(of.flatMap(name => groups.get(name) ?? [])),
+  ]
+  const both = (a: readonly string[], b: readonly string[]) =>
+    all(a).filter(row => all(b).includes(row))
+  const shared =
+    claim.type === 'presence'
+      ? both(claim.present, claim.absent)
+      : both([claim.groups[0].name], [claim.groups[1].name])
+  const only = (claim.type === 'presence' && claim.only) || []
+  const problems = [
+    ...[...groups].flatMap(([name, rows]) => [
+      ...(rows.length === 0 ? [`no row here is one of ${name}`] : []),
+      ...(known.includes(name) && rows.join() !== name
+        ? [`${name} is a row here and the claim gives its name to other rows`]
+        : []),
+      ...(claim.type === 'contrast' && rows.length > 1
+        ? [
+            `${name} is ${rows.length} rows, ${listed(rows)}, and a contrast is of one row's value with another's`,
+          ]
+        : []),
+    ]),
+    ...(shared.length > 0
+      ? [`the claim puts ${listed(shared)} on both sides`]
+      : []),
+    ...(covers && all(names).some(row => !range.includes(row))
+      ? [
+          `the rows the claim covers leave out ${listed(all(names).filter(row => !range.includes(row)))}, which it names`,
+        ]
+      : []),
+    ...(only.length > 0 && range.every(row => all(only).includes(row))
+      ? [`no row here is outside ${listed(only)}, so "only" rules nothing out`]
+      : []),
+  ]
+  const given = [...groups].filter(([name]) => Object.hasOwn(members, name))
+  return {
+    range,
+    groups,
+    problems,
+    /** What the reader has to check, since nothing in the data does. */
+    assumes: [
+      ...given.map(
+        ([name, rows]) =>
+          `the claim, and nothing in the data, says ${name} is ${rows.join(', ')}`,
+      ),
+      ...(covers
+        ? []
+        : [
+            `the claim gives no row range, so it was judged against the ${plural(held.length, 'row')} this window held: ${listed(held)}`,
+          ]),
+    ],
+  }
+}
+
+function rowFrom(
+  state: Reading['state'],
+  features: readonly Feature[],
+  region: ClaimRegion,
+  more: Pick<Reading, 'why' | 'reads' | 'value'> & { held?: number } = {},
+): Row {
+  const on = placesOf(features, region)
+  return {
+    state,
+    held: features.length,
+    ...more,
+    features: features.length,
+    places: on.length,
+    bases: basesOf(on),
+    on,
+  }
+}
+
+/** What a value rests on where that is too little to speak for the window. */
+function tooLittle({ places, bases }: Row, { start, end }: ClaimRegion) {
+  return places < LEAST_PLACES && bases < LEAST_SHARE * (end - start)
+    ? `measured at ${plural(places, 'place')} over ${bases} of the window's ${end - start} bp, where ${LEAST_PLACES} places or half the window would do`
+    : undefined
+}
+
+function carrierRow(
+  claim: PresenceClaim,
+  subject: readonly Subject[],
+  region: ClaimRegion,
+): Row {
+  const ask = asker(claim.holds)
+  const answers = subject
+    .map(s => ({ ...s, ...ask(s.feature) }))
+    .toSorted((a, b) => b.rank - a.rank)
+  const clear = answers.filter(a => !a.unclear && a.holds !== undefined)
+  const carrying = clear.filter(a => a.holds)
+  // a feature that does not hold it leaves nothing open by being unclear
+  const open = answers.find(
+    a => a.holds !== false && (a.unclear ?? a.holds === undefined),
+  )
+  const features = (of: typeof answers) => of.map(a => a.feature)
+  return carrying.length > 0
+    ? rowFrom('carries', features(carrying), region, {
+        reads: carrying[0]!.reads,
+        held: clear.length,
+      })
+    : open
+      ? rowFrom('undecided', features(clear), region, {
+          reads: open.reads,
+          why: `reads ${open.reads}${open.unclear ? `, on a feature that ${open.unclear}` : ''}`,
+        })
+      : clear.length > 0
+        ? rowFrom('lacks', features(clear), region, { reads: clear[0]!.reads })
+        : rowFrom('undecided', [], region, {
+            why: 'holds only features that touch the window or may not be the subject',
+          })
+}
+
+/**
+ * A row lacks something only where it was looked for: over most of the bases
+ * each row that carries it does so on, and, where none does, over enough of the
+ * window for a value to speak for it. Genotypes are all of one record.
+ */
+function lacksWhereLooked(
+  rows: ReadonlyMap<string, Row>,
+  claim: PresenceClaim,
+  region: ClaimRegion,
 ) {
-  return Array.isArray(spec)
-    ? [...new Set(spec)]
-    : universe.filter(row => new RegExp(spec.match).test(row))
+  const carriers = [...rows].filter(([, row]) => row.state === 'carries')
+  const isValue = 'atLeast' in claim.holds || 'atMost' in claim.holds
+  return new Map(
+    [...rows].map(([name, row]) => {
+      const apart = carriers.find(
+        ([, carrier]) =>
+          basesShared(row.on, carrier.on) < LEAST_SHARE * carrier.bases,
+      )
+      const why =
+        row.state !== 'lacks'
+          ? undefined
+          : apart
+            ? `measured on ${basesShared(row.on, apart[1].on)} of the ${apart[1].bases} bp ${apart[0]} carries it on`
+            : isValue
+              ? tooLittle(row, region)
+              : undefined
+      return [name, why ? { ...row, state: 'undecided' as const, why } : row]
+    }),
+  )
+}
+
+function quantityText({ op, field, weight }: Quantity) {
+  return op === 'mean'
+    ? `the mean of ${field} per base${weight ? `, times ${weight}` : ''}`
+    : `the ${op} of ${field}`
+}
+
+const VALUE = 'claimValue'
+const WEIGHT = 'claimWeight'
+
+/**
+ * A row's quantity by the grammar's own aggregate. A mean counts each feature
+ * by the bases of the window it covers, times the weight the claim names, so a
+ * long run of signal is not one vote against each short one. Features of one
+ * length, as methylation calls are, count alike.
+ */
+function reduce(
+  { op, field, weight }: Quantity,
+  features: readonly Feature[],
+  region: ClaimRegion,
+  { runTransforms, jexl }: Grammar,
+) {
+  const bases = `(min(get(feature,"end"), ${region.end}) - max(get(feature,"start"), ${region.start}))`
+  const table = runTransforms(
+    features,
+    [
+      {
+        type: 'formula',
+        as: WEIGHT,
+        expr: `jexl:max(1, ${bases})${weight ? ` * parseFloat(get(feature,${JSON.stringify(weight)}))` : ''}`,
+      },
+      {
+        type: 'aggregate',
+        ops: [
+          {
+            op,
+            field,
+            as: VALUE,
+            ...(op === 'mean' ? { weight: WEIGHT } : {}),
+          },
+        ],
+      },
+    ],
+    jexl,
+  )
+  return Number(table.row(0).get(VALUE))
+}
+
+function valuedRow(
+  quantity: Quantity,
+  subject: readonly Subject[],
+  region: ClaimRegion,
+  grammar: Grammar,
+): Row {
+  const { op, field, weight } = quantity
+  const readers = [field, ...(weight ? [weight] : [])].map(
+    ref => [ref, fieldReader(ref, undefined)] as const,
+  )
+  const within = subject.filter(s => windowFit(s.feature, region) === 'within')
+  const features = within.map(s => s.feature)
+  const unread = readers.flatMap(([ref, read]) => {
+    const count = features.filter(
+      f => !Number.isFinite(numericValue(read(f))),
+    ).length
+    return count > 0
+      ? [`has no ${ref} on ${count} of ${plural(features.length, 'feature')}`]
+      : []
+  })
+  const unclear = within.find(s => s.unclear)?.unclear
+  const row = rowFrom('valued', features, region)
+  const covered = features.reduce((sum, f) => sum + basesIn(f, region), 0)
+  const why =
+    features.length === 0
+      ? 'holds no subject feature in the window'
+      : unclear
+        ? `holds a feature that ${unclear}`
+        : unread.length > 0
+          ? unread.join(', ')
+          : op === 'mean' && covered > row.bases
+            ? 'holds features that overlap each other, so a mean counts some bases twice'
+            : tooLittle(row, region)
+  const value = why ? Number.NaN : reduce(quantity, features, region, grammar)
+  return Number.isNaN(value)
+    ? { ...row, state: 'undecided', why: why ?? `has no weight in ${weight}` }
+    : { ...row, value }
+}
+
+/** What the claim's rows say against a presence claim. */
+function presenceProblems(
+  claim: PresenceClaim,
+  rows: ReadonlyMap<string, Row>,
+  { groups, range }: ReturnType<typeof groupsOf>,
+) {
+  const among = (of: readonly string[], state: Reading['state']) =>
+    of.filter(row => rows.get(row)?.state === state)
+  const reading = (of: readonly string[]) =>
+    grouped(of, row => `reads ${rows.get(row)!.reads}`)
+  const only = claim.only ?? []
+  const inside = new Set(only.flatMap(name => groups.get(name)!))
+  const extra = only.length > 0 ? range.filter(row => !inside.has(row)) : []
+  const sides = [
+    ...claim.present.map(name => ({
+      against: among(groups.get(name)!, 'lacks'),
+      says: `${name} carries it`,
+    })),
+    ...claim.absent.map(name => ({
+      against: among(groups.get(name)!, 'carries'),
+      says: `${name} lacks it`,
+    })),
+    // "Only X and Y carry it" says that X does and that Y does. A row that is
+    // undecided could be the carrier.
+    ...only.map(name => {
+      const of = groups.get(name)!
+      const lacking = among(of, 'lacks')
+      return {
+        against: lacking.length === of.length ? lacking : [],
+        says: `${name} is among the only ones to carry it`,
+      }
+    }),
+    {
+      against: among(extra, 'carries'),
+      says: `only ${listed(only)} carries it`,
+    },
+  ]
+  return sides.flatMap(({ against, says }) =>
+    against.length > 0
+      ? [`${reading(against)}, where the claim says ${says}`]
+      : [],
+  )
+}
+
+/** What the two rows say of a contrast, added to `parts`. */
+function judgeContrast(
+  claim: ContrastClaim,
+  rows: ReadonlyMap<string, Row>,
+  groups: ReadonlyMap<string, readonly string[]>,
+  parts: Parts,
+) {
+  const [a, b] = claim.groups.map(g => rows.get(groups.get(g.name)![0]!))
+  for (const [i, { name, band }] of claim.groups.entries()) {
+    const value = [a, b][i]?.value
+    if (band && value !== undefined) {
+      const [low, high] = band
+      const ends = band.filter(end => end !== null)
+      const inside =
+        (low === null || value >= low) && (high === null || value <= high)
+      parts[inside ? 'assumes' : 'because'].push(
+        `${name} is ${told(value, ends)}, ${inside ? 'inside' : 'outside'} the claimed ${low === null ? `at most ${high}` : high === null ? `at least ${low}` : `${low} to ${high}`}`,
+      )
+    }
+  }
+  if (claim.direction && a?.value !== undefined && b?.value !== undefined) {
+    const [first, second] = claim.groups.map(g => g.name)
+    const gap = a.value - b.value
+    const both = `${first} is ${told(a.value, [b.value])} and ${second} is ${told(b.value, [a.value])}`
+    const shared = basesShared(a.on, b.on)
+    const larger = Math.max(Math.abs(a.value), Math.abs(b.value))
+    if (shared < LEAST_SHARE * Math.max(a.bases, b.bases)) {
+      parts.caveats.push(
+        `${both}, measured on ${shared} bp in common, of ${a.bases} and ${b.bases}, so the gap may be one between places`,
+      )
+    } else if (
+      claim.value.op === 'mean' &&
+      Math.abs(gap) <= LEAST_GAP * larger
+    ) {
+      parts.caveats.push(
+        `${first} and ${second} are both ${told(a.value)} to within rounding, so neither is above the other`,
+      )
+    } else {
+      const ordered = claim.direction === 'greater' ? gap > 0 : gap < 0
+      parts[ordered ? 'assumes' : 'because'].push(
+        `${both}, ${ordered ? `a gap of ${told(Math.abs(gap))}` : `where the claim says ${first} is ${claim.direction} than ${second}`}`,
+      )
+    }
+  }
 }
 
 export function checkClaim(
@@ -219,519 +442,157 @@ export function checkClaim(
   observation: Observation,
   grammar: Grammar,
 ): Verdict {
-  const parts: Parts = { because: [], caveats: [], assumes: [] }
   if (observation.refused !== undefined) {
-    parts.caveats.push(observation.refused)
-    return verdictOf(parts)
+    return verdictOf('read-failed', { caveats: [observation.refused] })
   }
-  const { field, flatten } = claim.scope.rows
-  const head: TransformStep[] = flatten
-    ? [{ type: 'flatten', field: flatten, key: field }]
-    : []
-  const where = claim.where ?? []
-  const run = (steps: TransformStep[]) =>
-    grammar.runTransforms(observation.features, steps, grammar.jexl)
+  const malformed = claimProblems(claim)
+  if (malformed.length > 0) {
+    return verdictOf('not-checkable', { caveats: malformed })
+  }
+  const { loc, features } = observation
+  const region = observation.region ?? parseLoc(loc)
+  if (!region || features.length === 0) {
+    return verdictOf('not-checkable', {
+      caveats: [
+        region
+          ? `${claim.scope.trackId} answered no features over ${loc}`
+          : `nothing could resolve ${loc} to a region`,
+      ],
+    })
+  }
 
-  const valueOp = claim.type === 'contrast' ? claim.value : claim.level
-  const reduce: TransformStep[] =
-    claim.type === 'presence'
-      ? [...claim.holds, tally(field)]
+  const { field, flatten } = claim.scope.rows
+  const where = claim.where ?? []
+  const table = grammar.runTransforms(
+    features,
+    flatten ? [{ type: 'flatten', field: flatten, key: field }] : [],
+    grammar.jexl,
+  )
+  const fanned = Array.from({ length: table.length }, (_, i) => table.row(i))
+  const rowNames = fanned.map(f => {
+    const name = f.get(field)
+    return name === undefined || name === null || name === ''
+      ? `(no ${field})`
+      : String(name)
+  })
+  const asks = where.map(asker)
+  const subject = fanned.flatMap((feature, i): Subject[] => {
+    const fit = windowFit(feature, region)
+    const answers = asks.map(ask => ask(feature))
+    const unsure = answers.find(a => a.holds === undefined)
+    return fit === 'outside' || answers.some(a => a.holds === false)
+      ? []
       : [
           {
-            type: 'aggregate',
-            groupby: [field],
-            ops: [
-              { ...claim.value, as: VALUE },
-              { op: 'count', as: COUNT },
-            ],
+            feature,
+            row: rowNames[i]!,
+            unclear:
+              fit === 'edge'
+                ? 'only touches the window'
+                : unsure && `reads ${unsure.reads} and may not be the subject`,
           },
         ]
-  // The window actually read, which the page body resolves from the claim's
-  // own `loc` before the fetch.
-  const region = observation.region ?? parseLoc(observation.loc)
-  const derived: Derived = {
-    loc: observation.loc,
-    region,
-    features: observation.features.length,
-    rows: numbersOf(run([...head, tally(field)]), field, COUNT),
-    subject: numbersOf(run([...head, ...where, tally(field)]), field, COUNT),
-    reduced: numbersOf(
-      run([...head, ...where, ...reduce]),
-      field,
-      claim.type === 'presence' ? COUNT : VALUE,
-    ),
-    counted: {},
-  }
-  const readable = readableFormula(valueOp)
-  derived.counted = readable
-    ? numbersOf(
-        run([
-          ...head,
-          ...where,
-          { type: 'formula', expr: readable, as: READABLE },
-          {
-            type: 'aggregate',
-            groupby: [field],
-            ops: [{ op: 'sum', field: READABLE, as: COUNT }],
-          },
-        ]),
-        field,
-        COUNT,
-      )
-    : derived.subject
-  if (claim.type === 'presence' && claim.level) {
-    derived.level = numbersOf(
-      run([
-        ...head,
-        ...where,
-        {
-          type: 'aggregate',
-          groupby: [field],
-          ops: [{ ...claim.level, as: VALUE }],
-        },
-      ]),
-      field,
-      VALUE,
-    )
-  }
-  if (region) {
-    const table = run([
-      ...head,
-      ...where,
-      ...windowFormulas(region),
-      {
-        type: 'aggregate',
-        groupby: [field],
-        ops: [
-          { op: 'sum', field: INSIDE, as: INSIDE },
-          { op: 'sum', field: TOUCH, as: TOUCH },
-          { op: 'count', as: COUNT },
-        ],
-      },
-    ])
-    const inside = numbersOf(table, field, INSIDE)
-    const touch = numbersOf(table, field, TOUCH)
-    const total = numbersOf(table, field, COUNT)
-    derived.window = Object.fromEntries(
-      Object.keys(total).map(row => [
-        row,
-        {
-          inside: inside[row] ?? 0,
-          overhanging: (touch[row] ?? 0) - (inside[row] ?? 0),
-          outside: (total[row] ?? 0) - (touch[row] ?? 0),
-        } satisfies WindowFit,
-      ]),
-    )
-  } else {
-    parts.caveats.push(
-      `neither the app nor this checker could resolve ${observation.loc} to a region, so no feature was held against the window`,
-    )
-  }
-  if (region && !region.resolved) {
-    parts.assumes.push(
-      `the window ${region.refName}:${region.start + 1}-${region.end} was parsed from the claim, not resolved by the app, so no refName alias was applied`,
-    )
-  }
-
-  const universe = Object.keys(derived.rows)
-  if (observation.features.length === 0) {
-    parts.caveats.push(
-      `${claim.scope.trackId} answered no features over ${observation.loc}, so nothing read here speaks to the claim`,
-    )
-    return verdictOf(parts, derived)
-  }
-
-  const named = namedGroups(claim)
-  const range = claim.scope.rows.covers
-    ? resolveRange(claim, claim.scope.rows.covers, universe)
-    : universe
-  checkMapping(claim, parts, named, universe, range)
-  const decisive = decisiveRows(claim, named, range)
-  checkWindowFit(parts, derived, decisive)
-  checkCoverage(parts, derived, decisive, valueOp)
-
-  if (claim.type === 'presence') {
-    presenceParts(claim, parts, derived, range, universe)
-  } else {
-    contrastParts(claim, parts, derived, universe)
-  }
-  return verdictOf(parts, derived)
-}
-
-function verdictOf(parts: Parts, derived?: Derived): Verdict {
-  const verdict =
-    parts.because.length > 0
-      ? 'contradicted'
-      : parts.caveats.length > 0
-        ? 'not-checkable'
-        : 'confirmed'
-  return {
-    verdict,
-    ...parts,
-    ...(verdict === 'not-checkable'
-      ? { reason: parts.caveats.join('; ') }
-      : {}),
-    derived,
-  }
-}
-
-function namedGroups(claim: Claim) {
-  return claim.type === 'presence'
-    ? [...claim.present, ...claim.absent, ...(claim.only ?? [])]
-    : claim.groups.map(g => g.name)
-}
-
-function decisiveRows(
-  claim: Claim,
-  named: readonly string[],
-  range: readonly string[],
-) {
-  const rows = named.flatMap(name => rowsOf(claim, name, range))
-  const scansRange = claim.type === 'presence' && (claim.only ?? []).length > 0
-  return [...new Set(scansRange ? [...rows, ...range] : rows)]
-}
-
-/**
- * A group the claim spells as a list is a mapping nothing in the data checks,
- * so the verdict names it and names the rows of the range it leaves out: a
- * flattering superset defeats `only` and a flattering subset satisfies
- * `present`, and the levels beside them are the only way to see it.
- */
-function checkMapping(
-  claim: Claim,
-  parts: Parts,
-  named: readonly string[],
-  universe: readonly string[],
-  range: readonly string[],
-) {
-  const empty = named.filter(name => rowsOf(claim, name, range).length === 0)
-  if (empty.length > 0) {
-    parts.caveats.push(
-      `the claim names ${listed([...new Set(empty)])} and the data gives the group no rows`,
-    )
-  }
-  const shadowed = named.filter(name => {
-    const rows = rowsOf(claim, name, range)
-    return universe.includes(name) && !(rows.length === 1 && rows[0] === name)
   })
-  if (shadowed.length > 0) {
-    parts.caveats.push(
-      `the claim maps ${listed([...new Set(shadowed)])} to other rows, and ${shadowed.length === 1 ? 'it is' : 'they are'} ${shadowed.length === 1 ? 'a row' : 'rows'} the window holds in ${shadowed.length === 1 ? 'its' : 'their'} own right`,
-    )
-  }
-  const carried = [...new Set(listedGroups(claim, named))]
-  if (carried.length > 0) {
-    const inside = new Set(carried.flatMap(name => rowsOf(claim, name, range)))
-    const outside = range.filter(row => !inside.has(row))
-    parts.assumes.push(
-      `nothing in the data checks that ${carried.map(name => `${name} = ${listed(rowsOf(claim, name, range))}`).join('; ')}${outside.length > 0 ? `, and the range also holds ${listed(outside)}` : ''}`,
-    )
-  }
-  if (!claim.scope.rows.covers) {
-    parts.assumes.push(
-      `the claim gives no row range, so it was judged against the ${universe.length} row${universe.length === 1 ? '' : 's'} this window held: ${listed(universe)}`,
-    )
-  }
-}
 
-/**
- * A feature overlapping the window by one base and running 50 kb past it is
- * not evidence about the window, and one with no overlap at all is not
- * evidence at all.
- */
-function checkWindowFit(
-  parts: Parts,
-  derived: Derived,
-  decisive: readonly string[],
-) {
-  const fits = derived.window
-  if (!fits) {
-    return
+  const named = groupsOf(claim, [...new Set(rowNames)])
+  const asked = claim.type === 'presence' ? [...where, claim.holds] : [...where]
+  const assumes = [
+    ...(region.resolved
+      ? []
+      : [
+          `the window ${regionText(region)} was parsed from the claim, so no refName alias was applied`,
+        ]),
+    ...named.assumes,
+  ]
+  const ambiguous = [
+    ...named.problems,
+    ...asked.flatMap(test => valueProblems(test, fanned)),
+    ...(claim.type === 'presence' && 'copies' in claim.holds
+      ? alleleProblems(subject)
+      : []),
+  ]
+  if (ambiguous.length > 0) {
+    return verdictOf('not-checkable', { caveats: ambiguous, assumes })
   }
-  const stray = decisive.filter(row => (fits[row]?.outside ?? 0) > 0)
-  if (stray.length > 0) {
-    parts.caveats.push(
-      `${hold(stray)} subject features that do not overlap ${windowText(derived)} at all`,
-    )
-  }
-  const edge = decisive.filter(
-    row => fits[row] && fits[row].inside === 0 && fits[row].overhanging > 0,
-  )
-  if (edge.length > 0) {
-    parts.caveats.push(
-      `every subject feature of ${listed(edge)} runs past an edge of ${windowText(derived)}, so the window decided nothing there`,
-    )
-  }
-  const over = decisive.filter(
-    row => fits[row] && fits[row].inside > 0 && fits[row].overhanging > 0,
-  )
-  if (over.length > 0) {
-    parts.assumes.push(
-      `${over.map(row => `${row} ${fits[row]!.overhanging} of ${fits[row]!.overhanging + fits[row]!.inside}`).join(', ')} subject features run past an edge of ${windowText(derived)}`,
-    )
-  }
-}
 
-function windowText(derived: Derived) {
-  const region = derived.region
-  return region
-    ? `${region.refName}:${region.start + 1}-${region.end}`
-    : derived.loc
-}
-
-/**
- * A weighted mean drops every point whose weight is missing, its value with
- * it, so a row's number can rest on one of its forty features without saying
- * so.
- */
-function checkCoverage(
-  parts: Parts,
-  derived: Derived,
-  decisive: readonly string[],
-  valueOp: AggregateOp | undefined,
-) {
-  if (!valueOp?.field) {
-    return
-  }
-  const short = decisive.filter(
-    row =>
-      (derived.subject[row] ?? 0) > 0 &&
-      (derived.counted[row] ?? 0) < (derived.subject[row] ?? 0),
+  const read = new Map(
+    [...Map.groupBy(subject, s => s.row)].map(([row, of]) => [
+      row,
+      claim.type === 'presence'
+        ? carrierRow(claim, of, region)
+        : valuedRow(claim.value, of, region, grammar),
+    ]),
   )
-  if (short.length === 0) {
-    return
-  }
-  const text = short
-    .map(
-      row =>
-        `${row} ${derived.counted[row] ?? 0} of ${derived.subject[row] ?? 0}`,
-    )
-    .join(', ')
-  const what = `${valueOp.op} of ${valueOp.field}${valueOp.weight ? ` weighted by ${valueOp.weight}` : ''}`
-  // Any drop, not a majority of them: the op's answer describes the features
-  // it read, and a row where it read fewer is a row the claim did not scope.
-  parts.caveats.push(
-    `the ${what} could not read every subject feature, so its number is not the window's: ${text}`,
+  const rows =
+    claim.type === 'presence' ? lacksWhereLooked(read, claim, region) : read
+  const decisive = [
+    ...new Set([
+      ...[...named.groups.values()].flat(),
+      ...(claim.type === 'presence' && claim.only?.length ? named.range : []),
+    ]),
+  ]
+  const undecided = decisive.filter(
+    row => (rows.get(row)?.state ?? 'undecided') === 'undecided',
   )
-}
-
-type RowStatus = 'absent' | 'unmeasured' | 'measured'
-
-function statusOf(derived: Derived, row: string): RowStatus {
-  if (!(row in derived.rows)) {
-    return 'absent'
-  }
-  return row in derived.subject ? 'measured' : 'unmeasured'
-}
-
-function presenceParts(
-  claim: PresenceClaim,
-  parts: Parts,
-  derived: Derived,
-  range: readonly string[],
-  universe: readonly string[],
-) {
-  const only = claim.only ?? []
-  if (
-    claim.present.length === 0 &&
-    claim.absent.length === 0 &&
-    only.length === 0
-  ) {
-    parts.caveats.push(
-      'the claim names no row as carrying or lacking the feature',
-    )
-  }
-  const both = claim.present.filter(name => claim.absent.includes(name))
-  if (both.length > 0) {
-    parts.caveats.push(
-      `the claim puts ${listed(both)} in both present and absent`,
-    )
-  }
-  const carries = (row: string) => (derived.reduced[row] ?? 0) > 0
-  const decisive = decisiveRows(claim, namedGroups(claim), range)
-  // A row with features but none the claim's filter keeps, and a row the
-  // window holds nothing for, both decide nothing. Reading either as "lacks
-  // it" is the pilot's commonest error and reading it as "holds nothing" turns
-  // a missing measurement into a contradiction.
-  const byStatus = (want: RowStatus) =>
-    decisive.filter(row => statusOf(derived, row) === want)
-  const unmeasured = byStatus('unmeasured')
-  if (unmeasured.length > 0) {
-    parts.caveats.push(
-      `${hold(unmeasured)} features the claim's own filter keeps none of, so the window says nothing about ${unmeasured.length === 1 ? 'it' : 'them'}`,
-    )
-  }
-  const away = byStatus('absent')
-  if (away.length > 0) {
-    parts.caveats.push(
-      `${claim.scope.trackId} holds no row ${listed(away)} over ${windowText(derived)}; it holds ${listed(universe.toSorted((a, b) => a.localeCompare(b, 'en')))}`,
-    )
-  }
-  const measured = (name: string) =>
-    rowsOf(claim, name, range).filter(
-      row => statusOf(derived, row) === 'measured',
-    )
-
-  const empty = claim.present.filter(name =>
-    measured(name).some(row => !carries(row)),
+  const answered = decisive.filter(row => rows.has(row))
+  const beyond = [...rows.keys()].filter(
+    row => rows.get(row)!.state === 'carries' && !named.range.includes(row),
   )
-  if (empty.length > 0) {
-    const rows = empty.flatMap(name => measured(name).filter(r => !carries(r)))
-    parts.because.push(
-      `${hold(rows)} nothing here, where the claim puts ${listed(empty)} among the carriers`,
-    )
+  const parts: Parts = {
+    because:
+      claim.type === 'presence' ? presenceProblems(claim, rows, named) : [],
+    caveats:
+      undecided.length > 0
+        ? [
+            `undecided: ${grouped(undecided, row => rows.get(row)?.why ?? (rowNames.includes(row) ? 'holds no feature the claim is about' : `${claim.scope.trackId} has no such row over ${regionText(region)}`))}`,
+          ]
+        : [],
+    assumes: [
+      ...assumes,
+      `the claim asks for ${claim.type === 'presence' ? testText(claim.holds) : quantityText(claim.value)}${where.length > 0 ? `, of features with ${where.map(testText).join(' and ')}` : ''}`,
+      ...(answered.length > 0
+        ? [
+            `of the window's ${region.end - region.start} bp: ${grouped(
+              answered,
+              row => {
+                const {
+                  state,
+                  reads,
+                  held,
+                  features: n,
+                  places,
+                  bases,
+                } = rows.get(row)!
+                return `${state}${reads === undefined ? '' : ` at ${reads}`} on ${n} of ${plural(held, 'feature')} at ${plural(places, 'place')}, ${bases} bp`
+              },
+            )}`,
+          ]
+        : []),
+      ...(beyond.length > 0
+        ? [
+            `outside the rows the claim covers, and not counted: ${grouped(beyond, row => `reads ${rows.get(row)!.reads}`)}`,
+          ]
+        : []),
+    ],
   }
-  const carrying = claim.absent.filter(name => measured(name).some(carries))
-  if (carrying.length > 0) {
-    const rows = carrying.flatMap(name => measured(name).filter(carries))
-    parts.because.push(
-      `${hold(rows)} it, where the claim says ${listed(carrying)} ${carrying.length === 1 ? 'lacks' : 'lack'} it`,
-    )
+  if (claim.type === 'contrast') {
+    judgeContrast(claim, rows, named.groups, parts)
   }
-  if (only.length > 0) {
-    const inside = new Set(only.flatMap(name => rowsOf(claim, name, range)))
-    const extra = range.filter(
-      row =>
-        !inside.has(row) &&
-        statusOf(derived, row) === 'measured' &&
-        carries(row),
-    )
-    if (extra.length > 0) {
-      parts.because.push(
-        `${hold(extra)} it too, where the claim says only ${listed(only)} does`,
-      )
-    }
-  }
-  checkThreshold(claim, parts, derived, decisive)
-  const idle = decisive.filter(
-    row =>
-      statusOf(derived, row) === 'measured' &&
-      derived.reduced[row] === derived.subject[row],
-  )
-  if (idle.length === decisive.length && decisive.length > 0) {
-    parts.assumes.push(
-      "the claim's holds filter kept every subject feature, so carrying it means only that the row has one",
-    )
-  }
-}
-
-/**
- * A cutoff an author picked decides the claim, so the levels it separates are
- * printed and a step under `LEAST_SEPARATION` is refused.
- */
-function checkThreshold(
-  claim: PresenceClaim,
-  parts: Parts,
-  derived: Derived,
-  decisive: readonly string[],
-) {
-  const cutoffs = holdsCutoffs(claim)
-  if (cutoffs.length === 0) {
-    return
-  }
-  if (!claim.level) {
-    parts.caveats.push(
-      `the claim's holds compares against ${listed(cutoffs.map(String))} and names no level, so nothing says what the cutoff separated`,
-    )
-    return
-  }
-  const levels = derived.level ?? {}
-  const scored = decisive
-    .filter(
-      row => typeof levels[row] === 'number' && !Number.isNaN(levels[row]),
-    )
-    .map(row => [row, levels[row]!] as const)
-    .toSorted((a, b) => b[1] - a[1])
-  if (scored.length === 0) {
-    return
-  }
-  const carriers = scored.filter(([row]) => (derived.reduced[row] ?? 0) > 0)
-  const refused = scored.filter(([row]) => (derived.reduced[row] ?? 0) === 0)
-  parts.assumes.push(
-    `the cutoff ${listed(cutoffs.map(String))} ran over these levels, highest first: ${scored.map(([row, value]) => `${row} ${round(value)}`).join(', ')}`,
-  )
-  const lowest = carriers.at(-1)?.[1]
-  const highest = refused[0]?.[1]
-  if (lowest === undefined || highest === undefined || highest <= 0) {
-    return
-  }
-  const step = lowest / highest
-  if (step < LEAST_SEPARATION) {
-    parts.caveats.push(
-      `the cutoff separates ${carriers.at(-1)![0]} at ${round(lowest)} from ${refused[0]![0]} at ${round(highest)}, a step of ${round(step)}x against the ${LEAST_SEPARATION}x this checker asks of an author's cutoff`,
-    )
-  }
-}
-
-function contrastParts(
-  claim: ContrastClaim,
-  parts: Parts,
-  derived: Derived,
-  universe: readonly string[],
-) {
-  const [first, second] = claim.groups
-  if (first.name === second.name) {
-    parts.caveats.push(`the claim contrasts ${first.name} with itself`)
-  }
-  const openBands = claim.groups.filter(
-    g => g.band && g.band[0] === null && g.band[1] === null,
-  )
-  if (openBands.length > 0) {
-    parts.caveats.push(
-      `${listed(openBands.map(g => g.name))} carries a band open at both ends, which admits every value`,
-    )
-  }
-  const asserts = claim.groups.some(
-    g => g.band && !(g.band[0] === null && g.band[1] === null),
-  )
-  if (!claim.direction && !asserts) {
-    parts.caveats.push(
-      'the claim gives neither a band for a group nor an order between them',
-    )
-  }
-  const values = new Map<string, number>()
-  for (const group of claim.groups) {
-    const rows = rowsOf(claim, group.name, universe)
-    if (rows.length > 1) {
-      parts.caveats.push(
-        `${group.name} covers ${rows.length} rows (${listed(rows)}) and this checker reduces the quantity per row; a group's own reduction needs an op over rows, which no step here writes`,
-      )
-      continue
-    }
-    const row = rows[0]
-    const value = row === undefined ? undefined : derived.reduced[row]
-    if (value === undefined || Number.isNaN(value)) {
-      parts.caveats.push(
-        `${group.name} has no ${claim.value.op} of ${claim.value.field ?? 'its rows'} over ${windowText(derived)}: of the ${row === undefined ? 0 : (derived.subject[row] ?? 0)} subject features the window left it, the op could read ${row === undefined ? 0 : (derived.counted[row] ?? 0)}`,
-      )
-      continue
-    }
-    values.set(group.name, value)
-    if (group.band && !(group.band[0] === null && group.band[1] === null)) {
-      if (inBand(value, group.band)) {
-        const margin = bandMargin(value, group.band)
-        parts.assumes.push(
-          `${group.name} is ${round(value)}, inside the claimed ${bandText(group.band)} by ${round(margin ?? 0)}`,
-        )
-      } else {
-        parts.because.push(
-          `${group.name} is ${round(value)} here, outside the claimed ${bandText(group.band)}`,
-        )
-      }
-    }
-  }
-  if (claim.direction && values.size === 2) {
-    const a = values.get(first.name)!
-    const b = values.get(second.name)!
-    const ordered = claim.direction === 'greater' ? a > b : a < b
-    if (ordered) {
-      parts.assumes.push(
-        `${first.name} is ${round(a)} and ${second.name} is ${round(b)}, a gap of ${round(Math.abs(a - b))}`,
-      )
-    } else {
-      parts.because.push(
-        `${first.name} is ${round(a)} and ${second.name} is ${round(b)}, so ${first.name} is not ${claim.direction === 'greater' ? 'above' : 'below'} ${second.name}`,
-      )
-    }
+  return {
+    ...verdictOf(
+      parts.because.length > 0
+        ? 'contradicted'
+        : parts.caveats.length > 0
+          ? 'not-checkable'
+          : 'confirmed',
+      parts,
+    ),
+    derived: {
+      region,
+      features: features.length,
+      rows: Object.fromEntries(
+        [...rows].map(([row, { on: _, ...reading }]) => [row, reading]),
+      ),
+    },
   }
 }

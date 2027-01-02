@@ -4,24 +4,17 @@
 // are right numbers attached to the wrong scope, so `scope` is the load-bearing
 // member and every field of it is re-read rather than trusted.
 //
-// `says` holds the sentence verbatim and `Derived` holds what the data
-// answered, which is the pair
-// `agent-docs/ideas/ready/check-quoted-figures-reads-the-tutorials.md` wants
-// for a quoted figure in prose. Nothing here reads a page yet.
+// What a claim may ask is narrow on purpose. A test is one field against one
+// cutoff, a list of values or a count of alleles, never an expression: the
+// checker has to know what was asked to know what would answer it, and a
+// question that does not fit is one it says it cannot check.
 
-import type {
-  AggregateOp,
-  FilterStep,
-} from '../../packages/core/src/util/markEncodingTypes.ts'
 import type { Feature } from '../../packages/core/src/util/simpleFeature.ts'
 
 /**
  * The rows a name covers: a list the claim carries, or `match`, a regular
- * expression over the row names the window actually held.
- *
- * A list is an unchecked mapping — nothing in the data says who is in a clade —
- * so every verdict resting on one says so. `match` is re-derived, which is why
- * a breed prefix (`^COLL`) is preferred to the 23 names it expands to.
+ * expression over the row names the window held. Nothing in the data says who
+ * is in a clade, so the verdict prints the rows either one took.
  */
 export type MemberSpec = string[] | { match: string }
 
@@ -61,29 +54,57 @@ export interface ClaimScope {
   rows: RowsSpec
 }
 
+/**
+ * One question of one field. A feature with no value there answers none of
+ * them.
+ *
+ * A cutoff is above 0, and a value within `CUTOFF_STEP` of it on either side
+ * answers nothing, since the author picked it. `is` lists the values that
+ * count, each of which some feature here has to hold: a category, or an exact
+ * whole number such as a copy number, which no cutoff could tell from the next.
+ */
+export type FieldTest =
+  | { field: string; atLeast: number }
+  | { field: string; atMost: number }
+  | { field: string; is: (string | number)[] }
+
+/**
+ * Whether a VCF sample's `GT` has at least `copies` copies of the record's ALT
+ * allele: 1 for "carry it", 2 for "carry two".
+ */
+export interface GenotypeTest {
+  copies: number
+}
+
 interface ClaimBase {
   id: string
   /** The sentence, verbatim. */
   says: string
   scope: ClaimScope
-  /** Narrows the window's features to the claim's subject, as the grammar's filter. */
-  where?: FilterStep[]
+  /** Narrows the window's features to the claim's subject: every test must hold. */
+  where?: FieldTest[]
 }
 
 /** The band a sentence puts a value in; `null` is an open end, never both. */
 export type Band = [number | null, number | null]
 
 export interface ContrastGroup {
-  /** A row value, or a key of `rows.members`. */
+  /** A row value, or a key of `rows.members`, of one row. */
   name: string
   band?: Band
+}
+
+/** What a row's features reduce to, a mean per base and times any `weight`. */
+export interface Quantity {
+  op: 'mean' | 'min' | 'max'
+  field: string
+  weight?: string
 }
 
 /** A quantity differs between two named groups. */
 export interface ContrastClaim extends ClaimBase {
   type: 'contrast'
-  /** The quantity, reduced per group by the grammar's aggregate. */
-  value: AggregateOp
+  value: Quantity
   groups: [ContrastGroup, ContrastGroup]
   /** How the first group's value stands to the second's. */
   direction?: 'greater' | 'less'
@@ -92,24 +113,17 @@ export interface ContrastClaim extends ClaimBase {
 /** A feature is present or absent in a named subset. */
 export interface PresenceClaim extends ClaimBase {
   type: 'presence'
-  /** What makes a row a carrier, over the features `where` kept. */
-  holds: FilterStep[]
-  /**
-   * The quantity `holds` thresholds, required whenever it compares a number:
-   * a cutoff an author picked is sound where the rows it separates differ by
-   * an order of magnitude and circular where they differ by 3%, and the levels
-   * are what tell those apart.
-   */
-  level?: AggregateOp
+  /** What makes a row a carrier: a feature of the subject this is true of. */
+  holds: FieldTest | GenotypeTest
   /** Every row of these carries it. */
   present: string[]
   /** No row of these carries it. */
   absent: string[]
   /**
-   * No row outside these carries it — the sentence's "only", which is a
-   * different assertion from `present`: "Only Collie-clade dogs carry it"
-   * confines the carriers to the clade without putting every member among
-   * them.
+   * At least one row of each of these carries it and no row outside them does —
+   * the sentence's "only", which is a different assertion from `present`: "Only
+   * Collie-clade dogs carry it" confines the carriers to the clade without
+   * putting every member among them.
    */
   only?: string[]
 }
@@ -144,74 +158,53 @@ export interface Observation {
   /** What the app resolved it to. Absent, the checker parses `loc` itself. */
   region?: ClaimRegion
   features: readonly Feature[]
-  /** Why nothing could be read, where that is the answer. */
+  /** Why the read failed, which leaves no claim to judge. */
   refused?: string
 }
 
-/** How a row's subject features sit against the region that was read. */
-export interface WindowFit {
-  inside: number
-  overhanging: number
-  outside: number
+/** What one row's features came to. Only `carries`, `lacks` and a `value` decide anything. */
+export interface Reading {
+  state: 'carries' | 'lacks' | 'valued' | 'undecided'
+  /** Why it decides nothing, where it does not. */
+  why?: string
+  /** What the row answered with: a genotype, a category, or its nearest value to the cutoff. */
+  reads?: string
+  /** A contrast's quantity. */
+  value?: number
+  /** The row's features that say something about the window. */
+  held: number
+  /** Those the reading rests on, which in a carrier are the ones that carry it, and the separate places and bases they cover. */
+  features: number
+  places: number
+  bases: number
+}
+
+export interface Derived {
+  region: ClaimRegion
+  /** Features the window held, before anything of the claim's. */
+  features: number
+  rows: Record<string, Reading>
 }
 
 /**
- * What the checker re-derived, printed with every verdict: a confirmation is
- * only worth as much as the numbers behind it.
+ * `not-checkable` is an answer about the claim or its data and `read-failed` is
+ * not: a host that is down says nothing about what its file can decide.
  */
-export interface Derived {
-  loc: string
-  region?: ClaimRegion
-  /** Features the window held, before any filter of the claim's. */
-  features: number
-  /** Every row the window holds, and how many features it holds, before `where`. */
-  rows: Record<string, number>
-  /** Features per row after `where`: what the claim's subject filter kept. */
-  subject: Record<string, number>
-  /** Each row after `holds` (a carrier count) or after the aggregate (the quantity). */
-  reduced: Record<string, number>
-  /** Subject features per row whose value and weight the reducing op could read. */
-  counted: Record<string, number>
-  /** A presence claim's `level` per row. */
-  level?: Record<string, number>
-  window?: Record<string, WindowFit>
-}
+export type VerdictName =
+  | 'confirmed'
+  | 'contradicted'
+  | 'not-checkable'
+  | 'read-failed'
 
 export interface Verdict {
-  verdict: 'confirmed' | 'contradicted' | 'not-checkable'
+  verdict: VerdictName
   /** The caveats joined, for a caller that wants one line. */
   reason?: string
   /** What the data contradicts. */
   because: string[]
-  /** What this window cannot decide. */
+  /** What this claim or this window cannot decide. */
   caveats: string[]
   /** What the verdict rests on, printed whatever the verdict is. */
   assumes: string[]
   derived?: Derived
-}
-
-/** A row the grammar filed under its missing-value catch-all, named so it is visible. */
-export function unnamedRow(field: string) {
-  return `(no ${field})`
-}
-
-export function rowsOf(
-  claim: Claim,
-  name: string,
-  universe: readonly string[],
-): string[] {
-  const spec = claim.scope.rows.members?.[name]
-  if (spec === undefined) {
-    return [name]
-  }
-  if (Array.isArray(spec)) {
-    return [...new Set(spec)]
-  }
-  const re = new RegExp(spec.match)
-  return universe.filter(row => re.test(row))
-}
-
-/** Names whose rows the claim carries rather than derives from the data. */
-export function listedGroups(claim: Claim, names: readonly string[]) {
-  return names.filter(name => Array.isArray(claim.scope.rows.members?.[name]))
 }
