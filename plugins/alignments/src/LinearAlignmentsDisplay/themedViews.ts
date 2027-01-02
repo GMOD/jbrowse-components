@@ -120,6 +120,7 @@ export function themedViews(self: ThemedHost) {
             byRegion,
             crossRegion: crossRegionByGroup.get(key) ?? [],
             displayed,
+            regionCount: self.view.displayedRegions.length,
             colors: colors.get(),
           }),
         ]),
@@ -140,6 +141,7 @@ export function themedViews(self: ThemedHost) {
                 ? NO_HANGING_JUNCTION_KEYS
                 : sec.junctionsStripKeys,
             displayed,
+            regionCount: self.view.displayedRegions.length,
             colors: colors.get(),
           }),
         ]),

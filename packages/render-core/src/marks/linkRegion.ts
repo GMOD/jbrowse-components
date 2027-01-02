@@ -48,6 +48,30 @@ export function slotRegion(slot: number, shift: number) {
 }
 
 /**
+ * Whether a link drawn from region `own` of `regionCount` places its far end in
+ * region `index`: always in a view the shader's table holds whole.
+ */
+export function reachesRegion(regionCount: number, own: number, index: number) {
+  return (
+    index < regionCount &&
+    viewRegionSlot(index, regionTableShift(regionCount, own)) < LINK_MAX_REGIONS
+  )
+}
+
+/**
+ * Whether a link between regions `own` and `far` is better drawn from `far`,
+ * the one of the two that reaches the other. A late scaffold reaches the
+ * chromosomes at the front of a view, which do not reach it.
+ */
+export function drawsFromFar(regionCount: number, own: number, far: number) {
+  return (
+    far < regionCount &&
+    !reachesRegion(regionCount, own, far) &&
+    reachesRegion(regionCount, far, own)
+  )
+}
+
+/**
  * Displayed region `index` as a far end finds it from region `own`: none where
  * the shader's table holds no entry for it.
  */
@@ -56,8 +80,7 @@ export function linkedRegion(
   own: number,
   index: number,
 ) {
-  const slot = viewRegionSlot(index, regionTableShift(regions.length, own))
-  return slot < LINK_MAX_REGIONS ? regions[index] : undefined
+  return reachesRegion(regions.length, own, index) ? regions[index] : undefined
 }
 
 /**

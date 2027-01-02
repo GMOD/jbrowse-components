@@ -1,5 +1,9 @@
 import { sameItems } from '@jbrowse/core/util/sameStrings'
-import { LINK_ELSEWHERE, LINK_NO_REGION } from '@jbrowse/render-core/marks'
+import {
+  LINK_ELSEWHERE,
+  LINK_NO_REGION,
+  reachesRegion,
+} from '@jbrowse/render-core/marks'
 
 import type { MarkRegionData, StoredLayer } from './markList.ts'
 
@@ -207,11 +211,42 @@ function placeOf(
     : OFF_REGION
 }
 
-/** The copy of a curve drawn at one place its feet are shown. */
+/**
+ * The copy of a curve drawn at one place its feet are shown. One whose region
+ * does not reach its far foot's draws a stem at its own foot, so it stands for
+ * its region alone.
+ */
 interface DrawnCopy {
   place: number
   index: number
   i: number
+  reaches: boolean
+}
+
+function copyOf(
+  layer: StoredLayer,
+  i: number,
+  index: number,
+  region: OwnerRegion,
+  regionCount: number,
+): DrawnCopy {
+  const place = placeOf(layer, i, index, region)
+  return {
+    place,
+    index,
+    i,
+    reaches:
+      place === OFF_REGION ||
+      reachesRegion(regionCount, index, layer.x2Region![i]!),
+  }
+}
+
+function sameCopy(a: DrawnCopy, b: DrawnCopy) {
+  return (
+    a.place === b.place &&
+    a.reaches === b.reaches &&
+    (a.reaches || a.index === b.index)
+  )
 }
 
 /**
@@ -219,8 +254,9 @@ interface DrawnCopy {
  * The copies of one curve share their two feet, unordered, and their row: a
  * pair whose two ends both have records, one record fetched into two regions,
  * or a stretch the view shows twice. Of the copies whose feet stand in the
- * same two regions the lowest region's first draws, and the rest are set to
- * {@link LINK_ELSEWHERE}. A copy whose own region holds neither foot draws
+ * same two regions the lowest region's first draws of those that reach the far
+ * foot, and the rest are set to {@link LINK_ELSEWHERE}; where none reaches, each
+ * region draws its own foot's stem. A copy whose own region holds neither foot draws
  * only where no other copy does, from the lowest region. The feet read through
  * the assembly's aliases, so a pair whose ALT spells its own CHROM another way,
  * which the worker's mate step cannot fold, folds here inside one region as it
@@ -267,13 +303,13 @@ export function createLinkOwners() {
         const layer = data.layers[li]!
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
-            const place = placeOf(layer, i, index, region)
+            const copy = copyOf(layer, i, index, region, regions.length)
             const copies = copiesOf.get(keys[i]!)
-            const had = copies?.find(c => c.place === place)
+            const had = copies?.find(c => sameCopy(c, copy))
             if (!copies) {
-              copiesOf.set(keys[i]!, [{ place, index, i }])
+              copiesOf.set(keys[i]!, [copy])
             } else if (!had) {
-              copies.push({ place, index, i })
+              copies.push(copy)
             } else if (index < had.index) {
               had.index = index
               had.i = i
@@ -296,13 +332,15 @@ export function createLinkOwners() {
         const list: number[] = []
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
-            const place = placeOf(layer, i, index, region)
+            const copy = copyOf(layer, i, index, region, regions.length)
+            const { place, reaches } = copy
             const copies = copiesOf.get(keys[i]!)!
-            const drawn = copies.find(c => c.place === place)!
+            const drawn = copies.find(c => sameCopy(c, copy))!
             if (
               drawn.index !== index ||
               drawn.i !== i ||
-              (place === OFF_REGION && copies.length > 1)
+              (place === OFF_REGION && copies.length > 1) ||
+              (!reaches && copies.some(c => c.place === place && c.reaches))
             ) {
               list.push(i)
             }

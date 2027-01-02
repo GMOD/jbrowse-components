@@ -3,7 +3,7 @@ import {
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
 import { getOrCreate } from '@jbrowse/core/util/getOrCreate'
-import { linkFeet } from '@jbrowse/render-core/marks'
+import { drawsFromFar, linkFeet } from '@jbrowse/render-core/marks'
 
 import { arcCategoryColor } from '../../shaders/palettes.ts'
 import { junctionColorClass } from './junctionClass.ts'
@@ -297,6 +297,8 @@ export interface JunctionsBandFeedInput {
   downJunctionKeys: ReadonlySet<string>
   /** The view's displayed regions, which each foot resolves against. */
   displayed: readonly RegionInfo[]
+  /** How many regions the view displays, where `displayed` leaves some out. */
+  regionCount?: number
   colors: JunctionColors
 }
 
@@ -314,6 +316,7 @@ export function buildJunctionsBandFeeds({
   junctions,
   downJunctionKeys,
   displayed,
+  regionCount = displayed.length,
   colors,
 }: JunctionsBandFeedInput): Map<number, JunctionsBandFeed> {
   const lanes = new Map<number, RegionLanes>()
@@ -321,17 +324,19 @@ export function buildJunctionsBandFeeds({
   for (const j of inPaintOrder(junctions)) {
     const held = junctionFootRegions(j, regionHolding)
     if (held) {
-      let region = lanes.get(held.own)
+      const turned = drawsFromFar(regionCount, held.own, held.far)
+      const own = turned ? held.far : held.own
+      let region = lanes.get(own)
       if (!region) {
         region = regionLanes()
-        lanes.set(held.own, region)
+        lanes.set(own, region)
       }
       // 'up' reserves no strip, so it is the safe side for a junction the
       // layout's merge never saw
       const side = region[laneOf(j, downJunctionKeys.has(j.key))]
-      side.x.push(j.start)
-      side.x2.push(j.end)
-      side.x2Region.push(held.far)
+      side.x.push(turned ? j.end : j.start)
+      side.x2.push(turned ? j.start : j.end)
+      side.x2Region.push(turned ? held.own : held.far)
       side.y.push(
         j.endRefName === j.refName
           ? junctionArcHeightFraction(Math.abs(j.end - j.start))
@@ -344,7 +349,7 @@ export function buildJunctionsBandFeeds({
           Math.round(255 * junctionOpacity(j.count)),
         ),
       )
-      side.feet.push(junctionFeet(j))
+      side.feet.push(turned ? linkFeet(j.feet[1], j.feet[0]) : junctionFeet(j))
       side.hits.push(j)
     }
   }

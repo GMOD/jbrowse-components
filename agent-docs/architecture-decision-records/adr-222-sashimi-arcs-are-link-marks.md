@@ -112,13 +112,14 @@ the input to this decision.
   arch from a foot in px: the shader measures it in float32 there, and
   Canvas2D hands the canvas chords, since Skia flattens an ellipse that wide
   into too few curves to hold its foot.
-- **In a view of more than 256 displayed regions, a far foot in a distant
-  region can draw a stem.** The link shader's region table holds 256 entries
+- **In a view of more than 256 displayed regions, a link between two distant
+  late regions draws a stem.** The link shader's region table holds 256 entries
   (`LINK_MAX_REGIONS`): the first 128 regions, where an assembly lists its
-  chromosomes, and 128 about the region drawing. The end that draws decides: a
-  link drawn from region 600 reaches chr1, and one drawn from chr1, as the mark
-  display draws the pair once both are loaded, does not reach region 600. The
-  read-connections band places through the same table.
+  chromosomes, and 128 about the region drawing. A pair draws from whichever end
+  reaches the other (`drawsFromFar`), so a scaffold anywhere joins a chromosome.
+  Where neither reaches, the mark display keeps a stem at each foot and the
+  alignments bands one at the first. The read-connections band places through
+  the same table.
 
 ## Measured
 

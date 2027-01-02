@@ -2,7 +2,11 @@ import {
   normalizedRgbToABGR,
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
-import { LINK_NO_REGION, linkFeet } from '@jbrowse/render-core/marks'
+import {
+  LINK_NO_REGION,
+  drawsFromFar,
+  linkFeet,
+} from '@jbrowse/render-core/marks'
 import { GLYPH_SQUARE } from '@jbrowse/render-core/shaders/pointMarkConsts'
 
 import { buildArcColorPalette } from '../../shaders/palettes.ts'
@@ -195,6 +199,8 @@ export interface ArcBandFeedInput {
   crossRegion: readonly CrossRegionArc[]
   /** The view's displayed regions, which a far foot resolves against. */
   displayed: readonly RegionInfo[]
+  /** How many regions the view displays, where `displayed` leaves some out. */
+  regionCount?: number
   colors: ColorPalette
 }
 
@@ -210,6 +216,7 @@ export function buildArcBandFeeds({
   byRegion,
   crossRegion,
   displayed,
+  regionCount = displayed.length,
   colors,
 }: ArcBandFeedInput): Map<number, ArcBandFeed> {
   const palette = buildArcColorPalette(colors).map(([r, g, b]) =>
@@ -252,6 +259,21 @@ export function buildArcBandFeeds({
     support: number,
     hit: ArcHit,
   ) => {
+    if (drawsFromFar(regionCount, own, x2Region)) {
+      pushArc(
+        x2Region,
+        x2,
+        x,
+        own,
+        clipped,
+        yBp,
+        shapeType,
+        colorType,
+        support,
+        hit,
+      )
+      return
+    }
     const l = lanesOf(own)
     const color = colorOf(colorType, shapeType)
     const target = clipped

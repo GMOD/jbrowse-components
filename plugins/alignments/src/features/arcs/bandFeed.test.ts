@@ -241,3 +241,27 @@ test('an arc with neither foot in the region it was filed under crosses it clipp
   ]).toEqual([3000, 7000, 1])
   expect(f.get(0)!.clippedLinks.count).toBe(0)
 })
+
+test('an arc from a chromosome to a late scaffold draws from the scaffold, which alone reaches the other', () => {
+  const late = { refName: 'scaf600', start: 0, end: 1000 }
+  const cross: CrossRegionArc = {
+    ...arc(100, 400, ARC_SHAPE_ARC, {
+      p2: { refName: 'scaf600', bp: 400 },
+    }),
+    p1RegionIndex: 0,
+    p2RegionIndex: 600,
+  }
+  const f = buildArcBandFeeds({
+    byRegion: new Map(),
+    crossRegion: [cross],
+    displayed: [displayed[0]!, { ...late, displayedRegionIndex: 600 }],
+    regionCount: 1000,
+    colors,
+  })
+  expect([...f.keys()]).toEqual([600])
+  const { crossLinks, crossLinkHits } = f.get(600)!
+  expect([crossLinks.x[0], crossLinks.x2[0], crossLinks.x2Region[0]]).toEqual([
+    400, 100, 0,
+  ])
+  expect(crossLinkHits[0]).toMatchObject({ x1: 100, x2: 400 })
+})
