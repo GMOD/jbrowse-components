@@ -10,6 +10,7 @@ import {
   resolvedPluginUrl,
 } from '@jbrowse/core/pluginDefinitions'
 import { shareEndpoint } from '@jbrowse/core/util'
+import { holdCrashReports } from '@jbrowse/core/util/crashReports'
 import { createElementId } from '@jbrowse/core/util/types/mst'
 import { decodeSessionFromUrl } from '@jbrowse/product-core'
 
@@ -107,6 +108,8 @@ type LoadedSession = Pick<Boot, 'sessionSource'> &
  * cannot be is an `error` source, which the app opens with.
  */
 export async function loadBoot(request: BootRequest, ask: Ask): Promise<Boot> {
+  // before the plugins load, since it forgets which scripts were a plugin's
+  holdCrashReports()
   const { configSnapshot, declined } = request.configSnapshot
     ? await vetReloadedConfig(request.configSnapshot, request, ask)
     : {

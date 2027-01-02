@@ -10,7 +10,6 @@ import PluginManager, {
   runtimePluginRecords,
 } from '@jbrowse/core/PluginManager'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
-import { holdCrashReports } from '@jbrowse/core/util/crashReports'
 import {
   createNamingFailedPlugins,
   notifyPluginLoadFailures,
@@ -73,7 +72,6 @@ export async function createPluginManager(
   signal?: AbortSignal,
 ) {
   watchPageErrors()
-  holdCrashReports()
   const pluginManager = new PluginManager([
     ...corePluginRecords(corePlugins),
     ...runtimePluginRecords(model.runtimePlugins ?? []),
