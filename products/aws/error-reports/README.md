@@ -18,10 +18,11 @@ config turns analytics off or the page is served from `localhost`, as our dev
 servers and an unpackaged Desktop are. `packages/core/src/util/crashReports.ts`
 decides what counts as a crash. It sends no text from the error: only its type,
 a description from a fixed list, positions in JBrowse's own scripts and in the
-plugins the page loaded, and, for a script that is neither, one word for the
-kind of script it was and no position: `app script` for a file inside Desktop's
-app.asar that its bundle names did not match, `local script` for any other
-`file:` url, `blob script` for a script the page built in memory, and
+plugins the page loaded, which it names only where the plugin store hosts them
+and otherwise calls `plugin script`, and, for a script that is neither, one word
+for the kind of script it was and no position: `app script` for a file inside
+Desktop's app.asar that its bundle names did not match, `local script` for any
+other `file:` url, `blob script` for a script the page built in memory, and
 `other script` for the rest. A kind appears once however many of its frames the
 stack held. The service refuses anything of another shape.
 

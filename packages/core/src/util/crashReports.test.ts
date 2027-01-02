@@ -72,6 +72,11 @@ test('no text from an error, its causes or its stack is sent', () => {
   const private_ = [
     `    at Smith (https://smith.org/static/js/smith.js:43044295:1)`,
     `    at Object.NA12878 (https://smith.org/static/js/main.6fea6e49.js:1:2)`,
+    `    at f (https://smith.org/static/js/Smith-BRCA1.6fea6e49.js:1:2)`,
+    `    at f (https://smith.org/app.asar/Smith.6fea6e49.js:1:2)`,
+    `    at f (https://smith.org/x.js?sample=jbrowse-plugin-NA12878:1:2)`,
+    `    at f (https://smith.org/?u=https://jbrowse.org/plugins/jbrowse-plugin-smith/:1:2)`,
+    `    at f (file:///home/a/jbrowse-plugin-smith-trio/lib/x.js:1:2)`,
     `Smith@file:///home/smith/x.js:43044295:9`,
     `Caused by: ${secret}`,
     secret,
@@ -89,7 +94,7 @@ test('no text from an error, its causes or its stack is sent', () => {
     secret,
   ]
   const word = String.raw`[A-Z][A-Za-z]+(?: error)?(?:: [A-Za-z ]+\d{0,3})?`
-  const line = String.raw`static/js/main\.6fea6e49\.js:1:2|app script|blob script|local script|other script|(?:Caused by|Aggregated error): ${word}`
+  const line = String.raw`app script|blob script|local script|other script|(?:Caused by|Aggregated error): ${word}`
   for (const error of errors) {
     const { source, message, stack, version, electron, ...rest } =
       reportOf(error)
@@ -146,7 +151,7 @@ test('each distinct crash goes once, five in all', () => {
   allowCrashReports(true, '5.0.0')
   const repeated = errorAt(
     'again',
-    '    at f (https://x.org/static/js/a.0123abcd.js:1:2)',
+    '    at f (https://jbrowse.org/code/jb2/static/js/a.0123abcd.js:1:2)',
   )
   recordCrash('boundary', repeated)
   recordCrash('uncaught', repeated)
@@ -154,7 +159,10 @@ test('each distinct crash goes once, five in all', () => {
   for (let i = 1; i < 9; i++) {
     recordCrash(
       'uncaught',
-      errorAt('x', `    at f (https://x.org/static/js/b.0123abcd.js:1:${i})`),
+      errorAt(
+        'x',
+        `    at f (https://jbrowse.org/code/jb2/static/js/b.0123abcd.js:1:${i})`,
+      ),
     )
   }
   expect(sent()).toHaveLength(5)
@@ -169,11 +177,11 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
     errorAt(
       'x',
       [
-        '    at f (https://private.org/jb/static/js/main.6fea6e49.js:1:2)',
-        '    at g (https://unpkg.com/jbrowse-plugin-msaview/dist/a.js:3:4)',
+        '    at f (https://jbrowse.org/code/jb2/static/js/main.6fea6e49.js:1:2)',
+        '    at g (https://jbrowse.org/plugins/jbrowse-plugin-msaview/2.1.0/a.js:3:4)',
+        '    at g (https://jbrowse.org/plugins/@gmod/jbrowse-plugin-hubs/1.0.0/a.js?x=1:3:4)',
         '    at h (https://private.org/secret.js:5:6)',
         '    at file:///home/jo/static/js/b.js:7:8',
-        '    at i (file:///C:/Users/Jo%20Smith/JBrowse/resources/app.asar/main.a0896616.js:9:10)',
         '    at k (file:///home/jo/plugins/xrate.js:13:14)',
       ].join('\n'),
     ),
@@ -181,10 +189,31 @@ test('the stack names JBrowse and plugin scripts and no other address', () => {
   expect(sent()[0]!.stack!.split('\n')).toEqual([
     'static/js/main.6fea6e49.js:1:2',
     'jbrowse-plugin-msaview:3:4',
+    'jbrowse-plugin-hubs:3:4',
     'other script',
     'local script',
-    'app.asar/main.a0896616.js:9:10',
     'plugin script:13:14',
+  ])
+})
+
+test('a Desktop script is named without the folder it is installed in', () => {
+  const folder = 'file:///C:/Users/Jo%20Smith/JBrowse/resources/app.asar/'
+  const base = document.createElement('base')
+  base.href = `${folder}index.html`
+  document.head.append(base)
+  const { stack } = reportOf(
+    errorAt(
+      'x',
+      [
+        `    at f (${folder}main.a0896616.js:1:2)`,
+        `    at g (${folder}42.0123abcd.chunk.js:3:4)`,
+      ].join('\n'),
+    ),
+  )
+  base.remove()
+  expect(stack!.split('\n')).toEqual([
+    'app.asar/main.a0896616.js:1:2',
+    'app.asar/42.0123abcd.chunk.js:3:4',
   ])
 })
 
@@ -225,7 +254,7 @@ test('each kind of unnamed script is worth one line, however deep the run', () =
         '    at g (file:///home/jo/elsewhere.js:7:8)',
         '    at h (blob:file:///abcd-ef:3:4)',
         '    at i (file:///home/jo/plugins/xrate.js:5:6)',
-        '    at j (https://jbrowse.org/static/js/main.6fea6e49.js:1:2)',
+        '    at j (https://jbrowse.org/code/jb2/static/js/main.6fea6e49.js:1:2)',
       ].join('\n'),
     ),
   )
@@ -258,7 +287,7 @@ test('a deep wrapper keeps its cause', () => {
     Array.from(
       { length: 50 },
       (_, i) =>
-        `    at ${name} (https://x.org/static/js/a.0123abcd.js:1:${i + 1})`,
+        `    at ${name} (https://jbrowse.org/code/jb2/static/js/a.0123abcd.js:1:${i + 1})`,
     ).join('\n')
   const outer = errorAt('outer', frames('wrap'))
   outer.cause = errorAt('inner', frames('deep'))

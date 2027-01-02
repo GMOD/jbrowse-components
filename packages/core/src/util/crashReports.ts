@@ -123,9 +123,7 @@ const pluginScripts = new Set<string>()
 
 /**
  * Every script a plugin was loaded from, so a frame in one is reported as a
- * plugin's whatever its url is named. `PluginLoader` notes each as it runs it:
- * only the url's shape ever decided this before, which read a plugin not
- * published as `jbrowse-plugin-<name>` as a script we know nothing about.
+ * plugin's wherever it is hosted. `PluginLoader` notes each as it runs it.
  *
  * What the set holds is never sent and never read out: it is matched against a
  * frame's url and nothing else. A url can name a sample, an institution or a
@@ -169,19 +167,38 @@ function scriptKind(uri: string) {
         : 'other script'
 }
 
+// One of JBrowse's own bundles, named with the build's content hash, and found
+// by the folder of the page: any other site can have a static/js, whose names
+// are its own. Desktop's bundles sit at the root of its app.asar, and the folder
+// it is installed in is left out.
+function ownScript(script: string) {
+  const folder = new URL('.', document.baseURI).href
+  const path = script.startsWith(folder) ? script.slice(folder.length) : ''
+  const name = folder.endsWith('/app.asar/') ? `app.asar/${path}` : path
+  // eslint-disable-next-line no-restricted-syntax -- JBrowse's own script bundles
+  return /^(?:static\/js|app\.asar)\/[\w-]+\.[\da-f]{8}(?:\.chunk)?\.js$/.test(
+    name,
+  )
+    ? name
+    : undefined
+}
+
+// A plugin is named only where the plugin store hosts it. Anywhere else the name
+// can be one somebody gave a folder of their own.
+function pluginScript(script: string) {
+  return (
+    /^https:\/\/jbrowse\.org\/plugins\/(?:@[\w-]+\/)?(jbrowse-plugin-[\w-]+)\//.exec(
+      script,
+    )?.[1] ?? (pluginScripts.has(script) ? 'plugin script' : undefined)
+  )
+}
+
 // A position is sent only where it leads somewhere: a bundle of JBrowse's own,
-// named with the build's content hash, or a script a plugin was loaded from.
-// Desktop's bundles sit at the root of its app.asar, and the folder it is
-// installed in is left out. `named` is what the frame is, not how it reads, so
-// a new kind of script cannot quietly start counting as a named one.
+// or a script a plugin was loaded from. `named` is what the frame is, not how it
+// reads, so a new kind of script cannot quietly start counting as a named one.
 function describeFrame(uri: string, line: number, column: number) {
-  const script =
-    // eslint-disable-next-line no-restricted-syntax -- JBrowse's own script bundles
-    /\/((?:static\/js|app\.asar)\/[\w-]+\.[\da-f]{8}(?:\.chunk)?\.js)(?:$|[?#])/.exec(
-      uri,
-    )?.[1] ??
-    /\bjbrowse-plugin-[\w-]+/.exec(uri)?.[0] ??
-    (pluginScripts.has(scriptKey(uri)) ? 'plugin script' : undefined)
+  const key = scriptKey(uri)
+  const script = ownScript(key) ?? pluginScript(key)
   return script
     ? { text: `${script}:${line}:${column}`, named: true }
     : { text: scriptKind(uri), named: false }
