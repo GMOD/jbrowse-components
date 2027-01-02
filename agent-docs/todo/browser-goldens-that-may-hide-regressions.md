@@ -1,26 +1,19 @@
 ---
 name: browser-goldens-that-may-hide-regressions
-description: "Canvas2d browser tests that failed a 2026-10-25 sweep and have not been ruled on, and webgl and webgpu goldens that are older than the app. Re-run the sweep once at the release candidate and rule on what still fails, before anyone runs -u."
+description: "webgl and webgpu browser goldens older than the app. The canvas2d ones were swept and ruled on at 2027-01-02: every test passes."
 metadata:
   area: browser-tests
   category: ready
   order: 4
-  first_move: "on the release candidate, run `node browser-tests/runner.ts --backend=canvas2d` from `products/jbrowse-web` and read each listed test's `.diff-visual.png` first"
+  first_move: "ask Colin for the laptop's display, then run `node browser-tests/runner.ts --backend=webgpu` over the two inversion and long-read suites and read each `.diff-visual.png`"
 ---
 
 # Browser goldens that may hide regressions
 
-No CI runs the goldens. A `node browser-tests/runner.ts --backend=canvas2d` sweep
-at 9e24a41973 (2026-10-25) left a list failing, and what is below has not been
-ruled on since. **Re-run the sweep once on the release candidate, look at these
-first, then `-u` the rest and delete this.**
+No CI runs the goldens. The canvas2d sweep of 2027-01-02 passes all 249 tests
+after 71 goldens were retaken, each difference traced to a change made on
+purpose. What is left:
 
-- **Golden older than the sweep**: `assembly aliases VCF track` (the sweep drew no
-  labels), `MultiBigWig grouped rows, density` (rows lost their colors), `GFF3
-  track rendering` (expanded, no labels), `SARS-CoV2 demo screenshot` (100 to
-  280 px).
-- **Assert**: `a squeezed fit drops the subfeature labels it shrank`, whose own
-  comment says the premise is unproven.
 - **webgpu, stale since the arc strip and band chips**:
   `alignments-long-reads-sv-linked`, `inversion-pbsim-linked` and
   `inversion-simple-bam-linked`. webgpu goldens shoot in a headed Firefox Nightly
