@@ -463,6 +463,10 @@ saved snapshot.
 +setConf(self, 'height', 150)
 ```
 
+A slot cannot have `defaultValue: null`, which throws as the schema is defined
+and so stops the whole plugin from loading. Use a `maybe` type, as `maybeFrozen`
+for `frozen`, with `defaultValue: undefined`.
+
 A slot is no longer an MST node with a `set` method. `setConf`, from
 `@jbrowse/core/configuration`, checks the slot name as `getConf` does.
 
@@ -876,8 +880,9 @@ Behavior that differs:
   `pluginManager.installFailures`. A throw in `install()` removes what the
   plugin registered. One in an element callback stops its later callbacks and
   `configure()`.
-- **Two runtime plugins need different class `name`s.** The second one with the
-  same name is not loaded, and is reported the same way.
+- **A second copy of a plugin is not loaded**, whether the build bundles the
+  first or the config lists it twice. Two different plugins whose classes share
+  a `name` both load, the later one under its `name` in the config.
 - **A display opens the feature widget its track type declares**
   (`VariantTrack`, `AlignmentsTrack`, `SyntenyTrack`), where it opened the
   generic one. Override `featureWidgetType` to choose. On a variant-row or

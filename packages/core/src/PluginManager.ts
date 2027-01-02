@@ -12,7 +12,6 @@ import { refuseElseWarnOnce } from './configuration/snapshotPreprocess.ts'
 import LazyStateModelElement from './pluggableElementTypes/LazyStateModelElement.ts'
 import {
   pluginDefinitionMetadata,
-  pluginLabel,
   pluginName,
   samePlugin,
 } from './pluginDefinitions.ts'
@@ -922,18 +921,24 @@ export default class PluginManager {
     // core plugins are added before a config's.
     //
     // Two runtime plugins whose definitions name different plugins are not two
-    // copies of one, so the one left out is reported.
-    const installed = this.plugins.find(p => p.name === plugin.name)
-    if (installed) {
-      const clash = this.#classNameClash(installed, load)
-      if (clash) {
-        this.installFailures.push(clash)
-      } else {
-        console.warn(
-          `plugin ${plugin.name} is already installed, ignoring the second copy`,
-        )
-      }
+    // copies of one: a site's own small plugins are often pasted from each other
+    // with the class name unchanged. The later one installs under the name its
+    // definition gives it, so every lookup by name still finds one plugin.
+    const installed = this.getPlugin(plugin.name)
+    const ownName = installed && this.#nameApartFrom(installed, load)
+    if (installed && ownName === undefined) {
+      console.warn(
+        `plugin ${plugin.name} is already installed, ignoring the second copy`,
+      )
     } else {
+      if (ownName !== undefined) {
+        Object.defineProperty(plugin, 'name', {
+          value: ownName,
+          configurable: true,
+          enumerable: true,
+          writable: true,
+        })
+      }
       this.pluginMetadata[plugin.name] = metadata
       if ('definition' in load) {
         this.installRuntimePlugin(plugin, load.definition)
@@ -945,23 +950,20 @@ export default class PluginManager {
     return this
   }
 
-  #classNameClash(
+  #nameApartFrom(
     installed: Plugin,
     load: Plugin | PluginLoadRecord | RuntimePluginLoadRecord,
   ) {
     const earlier = this.#runtimePlugins.get(installed)?.definition
     const later = 'definition' in load ? load.definition : undefined
+    const name = later && pluginName(later)
     return earlier !== undefined &&
       later !== undefined &&
+      name !== undefined &&
       pluginName(earlier) !== undefined &&
-      pluginName(later) !== undefined &&
-      !samePlugin(earlier, later)
-      ? {
-          definition: later,
-          error: new Error(
-            `${pluginLabel(later)} was not loaded: it has the same plugin name, ${installed.name}, as ${pluginLabel(earlier)}. Give one plugin class another \`name\` value.`,
-          ),
-        }
+      !samePlugin(earlier, later) &&
+      !this.hasPlugin(name)
+      ? name
       : undefined
   }
 

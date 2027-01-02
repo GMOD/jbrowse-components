@@ -708,7 +708,7 @@ describe('two runtime plugins sharing a class name', () => {
     name = 'TemplatePlugin'
   }
 
-  it('reports the one left out when their definitions name different plugins', () => {
+  it('installs both when their definitions name different plugins, the later under its own', () => {
     const first = { name: 'Template', url: 'https://example.com/a.js' }
     const second = { name: 'AlphaGenome', url: 'https://example.com/b.js' }
     const pm = new PluginManager([
@@ -716,17 +716,30 @@ describe('two runtime plugins sharing a class name', () => {
       { plugin: new TemplatePlugin(), definition: second },
     ])
 
-    expect(pm.installFailures).toEqual([
+    expect(pm.installFailures).toEqual([])
+    expect(pm.runtimePluginDefinitions).toEqual([first, second])
+    expect(pm.pluginMetadata.TemplatePlugin?.url).toBe(first.url)
+    expect(pm.getPlugin('AlphaGenome')).toBe(pm.plugins.at(-1))
+    expect(pm.pluginMetadata.AlphaGenome?.url).toBe(second.url)
+  })
+
+  it('leaves out a second copy of the later plugin', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const second = { name: 'AlphaGenome', url: 'https://example.com/b.js' }
+    const pm = new PluginManager([
       {
-        definition: second,
-        error: expect.objectContaining({
-          message: expect.stringMatching(
-            /^AlphaGenome \(.*b\.js\) was not loaded: it has the same plugin name, TemplatePlugin, as Template \(.*a\.js\)\. Give one plugin class another `name` value\.$/,
-          ),
-        }),
+        plugin: new TemplatePlugin(),
+        definition: { name: 'Template', url: 'https://example.com/a.js' },
       },
+      { plugin: new TemplatePlugin(), definition: second },
+      { plugin: new TemplatePlugin(), definition: second },
     ])
-    expect(pm.runtimePluginDefinitions).toEqual([first])
+
+    expect(pm.runtimePluginDefinitions).toHaveLength(2)
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('already installed'),
+    )
+    warn.mockRestore()
   })
 
   it('stays a console warning when one definition has no name to compare', () => {
