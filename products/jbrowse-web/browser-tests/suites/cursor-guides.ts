@@ -30,11 +30,14 @@ function countGuideLines(page: Page) {
 }
 
 // BaseTooltip portals to a bare div parented to <body> with no role or testid,
-// so it is identified structurally: the body-level div that isn't the app root.
+// so it is the body-level div that is neither the app nor its boot shell.
 function findTooltip() {
-  const app = document.body.children[1]
   return [...document.body.children].find(
-    e => e.tagName === 'DIV' && e !== app && e.textContent,
+    e =>
+      e.tagName === 'DIV' &&
+      e.id !== 'root' &&
+      e.id !== 'boot-shell' &&
+      e.textContent,
   )
 }
 

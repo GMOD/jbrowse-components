@@ -174,6 +174,7 @@ const suite: TestSuite = {
 
         const apple = await search(page, 'apple')
         expectEqual('apple picker', apple.picker, [
+          'Apple1 ctgA:10,000..11,500',
           'Apple2 ctgA:13,000..17,200',
           'Apple3 ctgA:17,400..23,000',
           'Apple4 ctgA:10,000..11,500',
@@ -210,7 +211,8 @@ const suite: TestSuite = {
         await navigateToApp(page)
         await typeQuery(page, 'apple')
         const options = await settledOptions(page)
-        expectEqual('second row', options[1]?.split(' | ')[0], 'Apple3')
+        expectEqual('third row', options[2]?.split(' | ')[0], 'Apple3')
+        await page.keyboard.press('ArrowDown')
         await page.keyboard.press('ArrowDown')
         await page.keyboard.press('ArrowDown')
         const { loc, picker } = await submit(page)
