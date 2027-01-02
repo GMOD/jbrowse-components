@@ -35,6 +35,30 @@ test('an account with no domains sends the login to this site', () => {
   ])
 })
 
+test('a domain that no address can match is left out', () => {
+  expect(
+    destinations([
+      'data.mylab.org',
+      '.',
+      '',
+      'Old mirrors. Not used.',
+      'm\u00fcnchen.org',
+      '\u202egro.balym',
+      'mylab.org/r\u00e9ads',
+      'my\u212aelvin.org',
+    ]),
+  ).toEqual(['data.mylab.org', 'my\u212aelvin.org'])
+})
+
+test('domains that are all left out are said to get no login', () => {
+  const { getByText, queryByText } = render(
+    <CredentialDestination domains={['.', 'not used']} />,
+  )
+  getByText(/your login is sent to none of them/)
+  expect(queryByText(/Your login is sent to:/)).toBeNull()
+  expect(destinations(['.'], 'token.mylab.org')).toEqual(['token.mylab.org'])
+})
+
 test.each([
   ['com', 'com, and any address ending in .com'],
   ['.com', 'com, and any address ending in .com'],

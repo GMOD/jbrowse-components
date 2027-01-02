@@ -12,6 +12,15 @@ function describeDomain(domain: string) {
     : domain
 }
 
+/**
+ * False only for an entry `uriMatchesDomains` never matches: it compares with a
+ * parsed URL, which is printable ASCII, after lowercasing a host, and one
+ * letter outside ASCII, the Kelvin sign, lowercases into it.
+ */
+function canMatch(domain: string) {
+  return domain !== '.' && /^[!-~]+$/.test(domain.toLowerCase())
+}
+
 export const CredentialDestination = observer(function CredentialDestination({
   domains,
   tokenHost,
@@ -20,19 +29,20 @@ export const CredentialDestination = observer(function CredentialDestination({
   /** where an OAuth login is traded for a token, if not at the login page */
   tokenHost?: string
 }) {
-  const destinations = new Set([
-    ...(tokenHost ? [tokenHost] : []),
-    ...(domains.length ? domains.map(describeDomain) : ['this site']),
-  ])
+  const destinations = [
+    ...new Set([
+      ...(tokenHost ? [tokenHost] : []),
+      ...(domains.length
+        ? domains.filter(canMatch).map(describeDomain)
+        : ['this site']),
+    ]),
+  ]
   return (
-    <Typography
-      component="div"
-      variant="body2"
-      color="textSecondary"
-      sx={{ overflowWrap: 'anywhere' }}
-    >
-      Your login is sent to:
-      {[...destinations].map(destination => (
+    <Typography component="div" sx={{ mt: 1, overflowWrap: 'anywhere' }}>
+      {destinations.length
+        ? 'Your login is sent to:'
+        : "None of this account's domains is a web address, so your login is sent to none of them."}
+      {destinations.map(destination => (
         <div key={destination}>
           <bdi>{destination}</bdi>
         </div>
