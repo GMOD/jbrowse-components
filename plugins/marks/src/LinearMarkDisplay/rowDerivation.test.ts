@@ -561,6 +561,50 @@ test('a facet beside rows bands them by a samples table column, from before the 
   expect(listed.rowBands.map(b => b.label)[0]).toBe('1')
 })
 
+test('a samples table column deals over the whole table, whatever rows are on screen', async () => {
+  const dealtOver = async (feats: typeof FAMILY) => {
+    const display = await listingOf(
+      { rows: { field: 'source', color: 'cell', annotations: ['batch'] } },
+      {
+        sources: [
+          { name: 'absent', attributes: { cell: 'T', batch: 'x' } },
+          { name: 'mom', attributes: { cell: 'NK', batch: 'y' } },
+          { name: 'dad', attributes: { cell: 'B', batch: 'z' } },
+        ],
+      },
+      feats,
+      { samplesTsvLocation: { uri: 'cells.tsv' } },
+    )
+    return {
+      row: [...display.dealtValueColors],
+      annotation: display.rowAnnotationDeals.map(d => [...d.dealt]),
+    }
+  }
+  const all = await dealtOver(FAMILY)
+  expect(all.row.map(([value]) => value)).toEqual(['T', 'NK', 'B'])
+  const panned = features([{ source: 'dad', start: 200, end: 800, score: 9 }])
+  expect(await dealtOver(panned)).toEqual(all)
+})
+
+test('rows.groups groups deal in the order declared, on screen or not', () => {
+  const display = loaded({
+    rows: {
+      field: 'source',
+      color: 'group',
+      groups: [
+        { match: '^x', group: 'absent' },
+        { match: '^s', group: 'children' },
+        { match: 'om|ad', group: 'parents' },
+      ],
+    },
+  })
+  expect([...display.dealtValueColors.keys()]).toEqual([
+    'absent',
+    'children',
+    'parents',
+  ])
+})
+
 // A table's `group` column and a `rows.groups` entry blend: the entry wins on
 // the rows it matches, and the rest keep the table's.
 test('rows.groups wins over a listed group on the rows it matches', async () => {

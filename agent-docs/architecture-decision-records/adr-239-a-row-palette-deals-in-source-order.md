@@ -34,6 +34,10 @@ supply it.
   groups under `group`. Its rows are found on features and sorted, so dealing
   its groups by first appearance would shift them as regions load; it never
   deals by name, since its rows never share a panel.
+- **A listed source declares its values too.** Where features name the rows, a
+  mark display's `rowColorDeclaredValues` adds the field's value on every source
+  the adapter lists, a BED samples table's in table order, so a pan moves no
+  color.
 - **The key follows.** `rowColorKeyEntries` lists the dealt values in deal
   order, so an attribute key ranks its values by first appearance in the
   source.

@@ -17,7 +17,7 @@ import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
 import { RowKeys, linksOnCanvas } from '@jbrowse/render-core/marks'
 import { leavesRoom } from '@jbrowse/render-core/marks/sparseSpans'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
-import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
+import { rowFieldValue, sidebarPanelWidth } from '@jbrowse/tree-sidebar'
 import {
   autoscaleDomainFromSpans,
   axisPlotBox,
@@ -68,6 +68,7 @@ import {
   markRowHeightPx,
 } from './markList.ts'
 import { withRowColors } from './rowColors.ts'
+import { ROW_GROUP_FIELD } from './rowGroups.ts'
 import {
   MAX_STACK_ROWS,
   drawnKeysOf,
@@ -253,6 +254,24 @@ export function markDiscoveredRowViews(self: MarkRegionsHost) {
     })
   })
   return {
+    /**
+     * #method
+     * `TreeSidebarMixin`'s hook: the `rows.groups` groups, then `field`'s
+     * value on each source the adapter lists, since the rows drawn are those
+     * the window's features name.
+     */
+    rowColorDeclaredValues(field: string): readonly string[] {
+      return [
+        ...new Set([
+          ...(field === ROW_GROUP_FIELD
+            ? self.rowGroupMatchers.map(g => g.group)
+            : []),
+          ...(self.listedSources?.map(source =>
+            rowFieldValue(source.attributes ?? {}, field),
+          ) ?? []),
+        ]),
+      ]
+    },
     /**
      * #getter
      * `TreeSidebarMixin`'s hook: every row the adapter lists over the
