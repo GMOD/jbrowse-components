@@ -31,8 +31,10 @@ path spelling and caption length; this doc is the rest.
   ("Reads without SA tag" beside the "Not split" chip): app text reaches the
   reader at about 7 px in the docs column.
 - **Ribbons in two directions keep their key**, even where the caption names the
-  colors. If a gene color box covers the data, hide that box alone
-  (`hideSelectors`, `floating-legend`): a multi-way ribbon key has its own row.
+  colors. A multi-way track's strand key has a row of its own, so a gene color
+  box that covers the data can be hidden (`hideSelectors`, `floating-legend`).
+  Ribbons colored by a field, such as `syri`, have their key in that same box:
+  keep it, or show the key once on the track above that has the same colors.
 - **Put something negative in the frame**: a reader cannot see "dense" without
   sparse beside it. Narrowing or widening the window usually supplies one.
 - **Say the thing**, not what it isn't ("X rather than Y"), and never argue with

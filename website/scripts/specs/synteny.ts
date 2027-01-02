@@ -696,7 +696,6 @@ export function ecoliOneVsAllUrl(
     sessionName = 'Screenshot',
     // IAI39 must sit next to K12 for a K12<->IAI39 band to exist
     stacked = ['IAI39', 'Sakai', 'CFT073', 'NCTC86'],
-    legend = true,
   } = {},
 ) {
   return sessionSpec(
@@ -732,7 +731,6 @@ export function ecoliOneVsAllUrl(
           encoding: { color: 'strand' },
           filter: [{ field: 'length', gte: 10000 }],
           collapseEmptyRows: true,
-          ...(legend ? {} : { legend: { show: false } }),
           levelHeights: stacked.map((_, i) =>
             i === 0 ? firstLevelHeight : levelHeight,
           ),
@@ -1559,15 +1557,15 @@ export const syntenySpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'Col-0',
           loc: 'Chr4:1-6,000,000',
-          // the caption decodes orange; both keys sat on rows and lanes
           tracks: [
             {
               trackId: 'syri_regions_on_Col-0',
-              legend: { show: false },
               height: 110,
             },
             {
               trackId: 'syri',
+              // the rows' key above has the same colors; this one covered
+              // Ler's inversion label
               legend: { show: false },
               height: 640,
             },
@@ -1595,8 +1593,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
             tracks: [
               {
                 trackId: 'syri_regions_on_TAIR10',
-                // the caption decodes orange; the key sat on the top rows
-                legend: { show: false },
                 height: 644,
               },
             ],

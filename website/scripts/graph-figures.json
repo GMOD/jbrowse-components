@@ -154,5 +154,9 @@
   "paper/hprc_rows_graph_vs_minimap2": {
     "loaded": "latest",
     "version": "18.0.0"
+  },
+  "syri/tair10_1001g": {
+    "loaded": "latest",
+    "version": "19.1.0"
   }
 }
