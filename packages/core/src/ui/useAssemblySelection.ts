@@ -1,4 +1,5 @@
 import { useLocalStorage } from '../util/hooks.ts'
+import { pageUrlParams } from '../util/sessionParam.ts'
 
 import type { AbstractSessionModel } from '../util/index.ts'
 
@@ -17,7 +18,7 @@ import type { AbstractSessionModel } from '../util/index.ts'
 // their settings silently back at the defaults. Touch either spelling only as a
 // deliberate migration.
 export function instanceScopedKey(prefix: string, suffix: string) {
-  const config = new URLSearchParams(window.location.search).get('config')
+  const config = pageUrlParams(window.location).get('config')
   return [
     prefix,
     window.location.host + window.location.pathname,

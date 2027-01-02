@@ -116,3 +116,18 @@ test('reads rows written as bare strings before locations were recorded', () => 
     { label: 'chr1' },
   ])
 })
+
+test('a share link, its params after the #, shares the list of the same config in the query', () => {
+  const key = (url: string) => {
+    window.history.replaceState(null, '', url)
+    return instanceScopedKey('recentLocations', 'hg38')
+  }
+  try {
+    const queried = key('/?config=a.json')
+    expect(queried).toBe('recentLocations-localhost/-a.json-hg38')
+    expect(key('/#config=a.json&session=share-x')).toBe(queried)
+    expect(key('/#config=b.json&session=share-x')).not.toBe(queried)
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})

@@ -1,11 +1,10 @@
-// Identifies the loaded config (page path + ?config= param) so localStorage
+import { pageUrlParams } from '@jbrowse/core/util/sessionParam'
+
+// Identifies the loaded config (page path + config= param) so localStorage
 // settings can be scoped per-config rather than bleeding across datasets.
 export function keyConfigPostFix() {
   return typeof window !== 'undefined'
-    ? [
-        window.location.pathname,
-        new URLSearchParams(window.location.search).get('config'),
-      ]
+    ? [window.location.pathname, pageUrlParams(window.location).get('config')]
         .filter(Boolean)
         .join('-')
     : 'empty'
