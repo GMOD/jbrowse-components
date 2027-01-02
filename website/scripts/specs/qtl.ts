@@ -39,9 +39,6 @@ const locusPanel = (
         trackId: PAINTING,
         height: 520,
         forceLoad: true,
-        // The caption names B blue and D red and the sections name their
-        // groups; the floating key sat over the painting's right end.
-        legend: { show: false },
       },
     ],
   }),

@@ -73,7 +73,7 @@ curl -fsSL -o "$APP/bxd_gwas_coatcolor.tsv.gz.tbi" https://jbrowse.org/demos/bxd
 # One rows.groups entry per score, and a rows.color pairing each with its color.
 # GeneNetwork's 11280 scale: black 4, grey 3, brown 2, DBA/2's dilute brown 1.
 # A strain with no score, or one between two steps, matches no entry and falls in
-# the unnamed band at the bottom.
+# the unnamed band at the bottom, whose bar is light purple.
 [ -f bxd_pheno.csv ] || curl -fsSL -o bxd_pheno.csv https://jbrowse.org/demos/bxd/bxd_pheno.csv
 jq -Rn --arg trait 11280 '
   { "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
@@ -84,7 +84,8 @@ jq -Rn --arg trait 11280 '
   | group_by(.score) | reverse
   | map($class[.[0].score] + [map(.strain) | join("|")])
   | { groups: map({ match: ("^(" + .[2] + ")$"), group: .[0] }),
-      color: { field: "group", scale: { domain: map(.[0]), range: map(.[1]) } } }' \
+      color: { field: "group", scale: { domain: (map(.[0]) + [""]),
+                                range: (map(.[1]) + ["rgb(190,150,220)"]) } } }' \
   bxd_pheno.csv > coatColor.json
 
 # ── config.json: mm10 from jbrowse.org, the scan + the painting local ─────────

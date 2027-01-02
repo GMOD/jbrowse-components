@@ -217,7 +217,7 @@ the phenotype file's `11280` column. This `jq` call turns the scores into:
 - [`rows.groups`](/docs/config/markrows/#slot-groups), one entry per score, with
   a regex matching its strains
 - [`rows.color`](/docs/config/markrows/#slot-color), which pairs each group with
-  its coat color
+  its coat color, and `""`, the strains in no group, with light purple
 
 <!-- from: scripts/bxd_build_demo.sh -->
 
@@ -232,7 +232,8 @@ jq -Rn --arg trait 11280 '
   | group_by(.score) | reverse
   | map($class[.[0].score] + [map(.strain) | join("|")])
   | { groups: map({ match: ("^(" + .[2] + ")$"), group: .[0] }),
-      color: { field: "group", scale: { domain: map(.[0]), range: map(.[1]) } } }' \
+      color: { field: "group", scale: { domain: (map(.[0]) + [""]),
+                                range: (map(.[1]) + ["rgb(190,150,220)"]) } } }' \
   bxd_pheno.csv > coatColor.json
 ```
 
@@ -252,7 +253,8 @@ Then apply them:
 
 The painting splits into one section per coat color, black at the top, with the
 coat color in a bar at the left of each row. The six strains with no score, or
-one between two steps, form an unnamed section at the bottom.
+one between two steps, form an unnamed section at the bottom. Their bar is light
+purple, and the key lists them as "(no value)".
 
 [config_bxd.json](https://jbrowse.org/code/jb2/main/test_data/config_bxd.json)
 has the finished track, as `bxd_chromosome_painting_mm10`.
