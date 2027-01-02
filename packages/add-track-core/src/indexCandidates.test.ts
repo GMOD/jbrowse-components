@@ -186,6 +186,21 @@ test('files only a query tells apart leave their indexes as orphans', () => {
   expect(orphanIndexes).toHaveLength(2)
 })
 
+test('same-named files from two folders pair with none of their indexes', () => {
+  const files = ['s.bam', 's.bam.bai', 's.bam', 's.bam.bai', 't.bam'].map(
+    (name, folder) => ({ name, folder }),
+  )
+  expect(
+    pairIndexFiles(files).map(p => [p.data.folder, p.index?.folder]),
+  ).toEqual([
+    [0, undefined],
+    [2, undefined],
+    [4, undefined],
+    [1, undefined],
+    [3, undefined],
+  ])
+})
+
 test('a presigned file pairs with its index, each under its own signature', () => {
   const { pairs, orphanIndexes } = pairSelection(
     ['https://x/s.bam?sig=1', 'https://x/s.bam.bai?sig=2'],

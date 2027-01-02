@@ -76,7 +76,9 @@ test('an orphan index with no data file is reported once, not double-counted', (
   pasteUrls(getByLabelText, 'https://x.com/o.tbi\nhttps://x.com/o.tbi')
 
   expect(
-    getByText(/1 index file had no matching data file and was ignored/),
+    getByText(
+      /1 index file could not be matched to a data file and was ignored/,
+    ),
   ).toBeTruthy()
   expect(getByRole('button', { name: 'Add 0 tracks' })).toBeTruthy()
 })

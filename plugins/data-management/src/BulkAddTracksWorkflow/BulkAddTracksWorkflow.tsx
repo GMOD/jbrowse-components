@@ -12,6 +12,7 @@ import TrackPreviewTable from './TrackPreviewTable.tsx'
 import { bulkInput } from './bulkInput.ts'
 import { bulkLocations } from './bulkLocations.ts'
 import { customNames } from './customNames.ts'
+import { idsRemovedWithRow } from './pairLocations.ts'
 import { summarizeBulkInput } from './preview.ts'
 import { resolveTrackNames } from './util.ts'
 
@@ -65,13 +66,11 @@ const BulkAddTracksWorkflow = observer(function BulkAddTracksWorkflow({
   const okNamed = named.filter(({ row }) => row.status === 'ok')
 
   function removeRow(rowId: string) {
-    const dropped = new Set([rowId])
-    const indexId = rows.find(row => row.id === rowId)?.indexId
-    if (indexId) {
-      dropped.add(indexId)
+    const row = rows.find(r => r.id === rowId)
+    if (row) {
+      input.removeLocations(idsRemovedWithRow(row, rows, locations))
+      names.forgetRow(rowId)
     }
-    input.removeLocations(dropped)
-    names.forgetRow(rowId)
   }
 
   return (

@@ -199,8 +199,9 @@ function selectionNames(dataName: string, extraSuffixes: readonly string[]) {
  *
  * `nameOf` is what pairs: a bare filename, or a path where same-named files in
  * different folders must stay apart. It is compared without regard to case or
- * to a URL's query, since a signed file and its index carry different ones;
- * data files only a query tells apart take no index, as nothing says whose it is.
+ * to a URL's query, since a signed file and its index carry different ones.
+ * Where two data files or two indexes come to one name, none of them pair, as
+ * nothing says which index is whose, and the indexes are orphans.
  * `extraIndexSuffixes` are the index suffixes plugins register for formats the
  * table does not list ({@link isIndexFileName}).
  */
@@ -213,10 +214,17 @@ export function pairSelection<T>(
   const isIndex = (file: T) =>
     isIndexFileName(fileNameOf(nameOf(file)), extraIndexSuffixes)
   const indexes = files.filter(isIndex)
+  const counts = new Map<string, number>()
+  for (const f of files) {
+    counts.set(lower(f), (counts.get(lower(f)) ?? 0) + 1)
+  }
+  const sharesName = (file: T) => counts.get(lower(file))! > 1
   const taken = new Set<T>()
   const take = (names: string[]) => {
     const found = names
-      .map(name => indexes.find(f => !taken.has(f) && lower(f) === name))
+      .map(name =>
+        indexes.find(f => !taken.has(f) && !sharesName(f) && lower(f) === name),
+      )
       .find(f => f !== undefined)
     if (found) {
       taken.add(found)
@@ -224,24 +232,20 @@ export function pairSelection<T>(
     return found
   }
   const data = files.filter(f => !isIndex(f))
-  const namesAt = new Map<string, Set<string>>()
-  for (const f of data) {
-    const at = namesAt.get(lower(f)) ?? new Set()
-    namesAt.set(lower(f), at.add(nameOf(f)))
-  }
   const named = data.map(f => ({
     data: f,
-    names:
-      namesAt.get(lower(f))!.size > 1
-        ? { index: [], companions: [] }
-        : selectionNames(lower(f), extraIndexSuffixes),
+    names: sharesName(f)
+      ? { index: [], companions: [] }
+      : selectionNames(lower(f), extraIndexSuffixes),
   }))
   const claimable = new Set(
     named.flatMap(({ names }) => [...names.index, ...names.companions]),
   )
   return {
     pairs: named.map(({ data, names }) => ({ data, index: take(names.index) })),
-    orphanIndexes: indexes.filter(f => !claimable.has(lower(f))),
+    orphanIndexes: indexes.filter(
+      f => sharesName(f) || !claimable.has(lower(f)),
+    ),
   }
 }
 

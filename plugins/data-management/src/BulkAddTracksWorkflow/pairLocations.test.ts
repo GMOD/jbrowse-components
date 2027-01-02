@@ -1,6 +1,10 @@
-import { getFileName } from '@jbrowse/core/util/tracks'
+import { getFileName, storeBlobLocation } from '@jbrowse/core/util/tracks'
 
-import { pairLocations } from './pairLocations.ts'
+import {
+  idsRemovedWithRow,
+  locationId,
+  pairLocations,
+} from './pairLocations.ts'
 
 import type { PairedLocations } from './pairLocations.ts'
 import type { FileLocation } from '@jbrowse/core/util/types'
@@ -115,6 +119,72 @@ test('collapses the same local file dropped twice', () => {
   expect(getFileName(result.pairs[0]!.file)).toBe('a.bam')
   expect(getFileName(result.pairs[0]!.index!)).toBe('a.bam.bai')
   expect(result.orphanIndexes).toEqual([])
+})
+
+describe('dropped files of two samples that share a name', () => {
+  const drop = (name: string, lastModified: number) =>
+    storeBlobLocation({
+      blob: new File(['data'], name, { lastModified }),
+    })
+
+  const ids = ({ pairs }: PairedLocations) =>
+    pairs.map(p => ({
+      id: locationId(p.file),
+      indexId: p.index && locationId(p.index),
+    }))
+
+  test('each stays a row, with no index guessed for either', () => {
+    const [a, b] = [drop('s#1.bam', 1), drop('s#1.bam', 2)]
+    const aIndex = drop('s#1.bam.bai', 1)
+    expect(pairLocations([a, aIndex, b])).toEqual({
+      pairs: [
+        { file: a, index: undefined },
+        { file: b, index: undefined },
+      ],
+      orphanIndexes: [aIndex],
+    })
+    expect(pairLocations([b, aIndex, drop('s#1.bam.bai', 2)]).pairs).toEqual([
+      { file: b, index: undefined },
+    ])
+  })
+
+  test('the same files dropped twice are one indexed row', () => {
+    const { pairs } = pairLocations([
+      drop('s#1.bam', 1),
+      drop('s#1.bam.bai', 1),
+      drop('s#1.bam', 1),
+      drop('s#1.bam.bai', 1),
+    ])
+    expect(pairs).toHaveLength(1)
+    expect(getFileName(pairs[0]!.index!)).toBe('s#1.bam.bai')
+  })
+
+  function afterRemovingFirstRow(all: FileLocation[]) {
+    const rows = ids(pairLocations(all))
+    const removed = idsRemovedWithRow(rows[0]!, rows, all)
+    return all.filter(loc => !removed.has(locationId(loc)))
+  }
+
+  test('removing one takes its unpaired indexes, so the other cannot pick them up', () => {
+    const b = drop('a.bam', 2)
+    const other = drop('a.c.bam.bai', 1)
+    expect(
+      afterRemovingFirstRow([
+        drop('a.bam', 1),
+        drop('a.bam.bai', 1),
+        drop('a.bai', 1),
+        b,
+        other,
+      ]),
+    ).toEqual([b, other])
+  })
+
+  test('removing a URL leaves the index another URL of its name may need', () => {
+    const rest = [uri('https://x/x.bam.bai'), uri('https://x/x.bam?s=2')]
+    expect(
+      afterRemovingFirstRow([uri('https://x/x.bam?s=1'), ...rest]),
+    ).toEqual(rest)
+  })
 })
 
 test('keeps same-named data files from different directories distinct', () => {

@@ -19,9 +19,9 @@ const PreviewMessages = observer(function PreviewMessages({
     <>
       {orphanIndexCount > 0 ? (
         <Typography variant="body2" color="textSecondary">
-          {orphanIndexCount} index {pluralize(orphanIndexCount, 'file')} had no
-          matching data file and {pluralize(orphanIndexCount, 'was', 'were')}{' '}
-          ignored
+          {orphanIndexCount} index {pluralize(orphanIndexCount, 'file')} could
+          not be matched to a data file and{' '}
+          {pluralize(orphanIndexCount, 'was', 'were')} ignored
         </Typography>
       ) : null}
       {warnings.map(warning => (
@@ -47,7 +47,8 @@ const PreviewMessages = observer(function PreviewMessages({
         <Typography variant="body2" color="warning">
           {needsIndexCount} {pluralize(needsIndexCount, 'row')}{' '}
           {pluralize(needsIndexCount, 'needs its', 'need their')} index file and
-          will not be added. Drop the index in alongside its data file
+          will not be added. Drop the index in alongside its data file, and add
+          files that share a name one at a time
         </Typography>
       ) : null}
     </>
