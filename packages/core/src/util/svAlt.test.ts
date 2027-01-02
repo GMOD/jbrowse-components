@@ -413,6 +413,13 @@ describe('junctionRecordOf', () => {
       junctionRecordOf(vcf(['N[chr2:2000['], { MATEID: ['b2'] }))?.mateId,
     ).toBe('b2')
   })
+  test('reads past a spanning deletion listed ahead of the SV', () => {
+    const info = { SVLEN: ['.', -500] }
+    const record = junctionRecordOf(vcf(['*', '<DEL>'], info))
+    expect(record?.own).toEqual({ refName: 'chr1', pos: 999, keeps: -1 })
+    expect(record?.mate).toEqual({ refName: 'chr1', pos: 1500, keeps: 1 })
+    expect(junctionRecordOf(vcf(['*']))).toBeUndefined()
+  })
   test('is undefined for a record with one end', () => {
     expect(junctionRecordOf(vcf(['T']))).toBeUndefined()
     expect(junctionRecordOf(vcf(['<INS>'], { SVLEN: [500] }))).toBeUndefined()

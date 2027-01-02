@@ -387,6 +387,12 @@ function symbolicKeeps(feature: Feature, allele: string) {
   return [tra?.myKeepsDir ?? 0, tra?.mateKeepsDir ?? 0] as const
 }
 
+// The allele a record is read by: its first, past a `*`, which names a copy
+// another record deleted
+function firstOwnAlt(alts: unknown): unknown {
+  return Array.isArray(alts) ? alts.find(alt => alt !== '*') : undefined
+}
+
 /**
  * #api
  * Where a paired record's junction is at each of its two ends, and which side
@@ -394,7 +400,7 @@ function symbolicKeeps(feature: Feature, allele: string) {
  * row menu and the chain walk use, whether the record is a VCF breakend, a symbolic SV or a
  * paired adapter's row (BEDPE, STAR-Fusion). Refnames are as the record spells
  * them. `undefined` for a record naming no other end. A VCF record is read
- * through `alt`, its first ALT unless the caller names another.
+ * through `alt`, its first ALT other than `*` unless the caller names another.
  *
  * A breakend's or `<TRA>`'s junction is its position. A spanning symbolic
  * allele's POS is the padding base and its END the last base it spans, so an
@@ -410,7 +416,7 @@ function symbolicKeeps(feature: Feature, allele: string) {
  */
 export function junctionEnds(
   feature: Feature,
-  alt = (feature.get('ALT') as string[] | undefined)?.[0],
+  alt = firstOwnAlt(feature.get('ALT')) as string | undefined,
   alleleIndex?: number,
 ): { own: JunctionEnd; mate: JunctionEnd } | undefined {
   const refName = feature.get('refName')
@@ -478,10 +484,10 @@ export function junctionEnds(
  * #api
  * Whether a record with this `mate` and `ALT` can name another end, read
  * without parsing either: a paired adapter's `mate`, or a symbolic or
- * breakend first ALT. False means `junctionEnds` answers undefined.
+ * breakend first ALT other than `*`. False means `junctionEnds` answers undefined.
  */
 export function mayNameOtherEnd(mate: unknown, alts: unknown) {
-  const alt = Array.isArray(alts) ? (alts[0] as unknown) : undefined
+  const alt = firstOwnAlt(alts)
   return mate !== undefined || (typeof alt === 'string' && /[<[\]]/.test(alt))
 }
 
