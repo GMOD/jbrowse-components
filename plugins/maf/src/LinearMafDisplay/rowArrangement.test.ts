@@ -658,3 +658,24 @@ test('listed species that align in no region on screen are a notice', () => {
   land(1)
   expect(display.liveNotices).toEqual([])
 })
+
+// "Show all" empties a config's own `rows.kept`, which has nothing left to
+// clear but is still not what the config says.
+it("reads the narrowing as custom once Show all empties the config's kept", () => {
+  const { display } = createMafTestEnvironment({
+    displayConfig: { rows: { kept: ['mm10'] } },
+  }).createDisplay()
+  display.setSamples({
+    samples: [sample('hg38'), sample('mm10')],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  expect(display.rowNarrowingIsCustom).toBe(false)
+  display.showAllRows()
+  expect(rowNames(display)).toEqual(['hg38', 'mm10'])
+  expect(display.rowNarrowingClears).toBe(false)
+  expect(display.rowNarrowingIsCustom).toBe(true)
+  display.resetRowDefaults()
+  expect(rowNames(display)).toEqual(['mm10'])
+  expect(display.rowNarrowingIsCustom).toBe(false)
+})

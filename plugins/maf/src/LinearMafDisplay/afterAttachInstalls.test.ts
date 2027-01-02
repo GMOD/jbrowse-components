@@ -9,6 +9,11 @@ import { createMafTestEnvironment } from './testEnv.ts'
 // observes re-places every region on every read.
 test('the placed-rows observer tracks the store and the row order', () => {
   const { display } = createMafTestEnvironment().createDisplay()
+  display.setSamples({
+    samples: [{ name: 'hg38', label: 'Human' }],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
   const placedRows = () => reactionDependencies(display, 'Maf:placedRows')
   expect(placedRows()).toEqual(
     expect.arrayContaining([

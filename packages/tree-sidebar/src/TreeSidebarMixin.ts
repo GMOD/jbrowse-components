@@ -657,8 +657,8 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * #action
        * `LegendHost`'s hook: a click on a row color key entry narrows the
        * rows to those it lists, writing `rows.kept` alone; `rows.filter` and
-       * `rows.hidden` still apply on top, and where they leave none of its
-       * rows it writes nothing, so no click empties the track. Every other
+       * `rows.hidden` still apply on top, and where none of its rows would
+       * draw it writes nothing, so no click empties the track. Every other
        * scale's entries name colors, not rows, and stay inert.
        */
       focusLegendEntry(scaleId: string, value: string) {
@@ -669,11 +669,12 @@ export function TreeSidebarMixin<S extends Row = Row>() {
                 .filter(row => rowColorKeyValue(row, key) === value)
                 .map(row => row.name)
             : []
-        const leavesSome =
-          self.narrowRows(self.arrangedRows, {
+        const leavesSome = self
+          .narrowRows(self.arrangedRows, {
             ...self.rowNarrowing,
             kept: names,
-          }).length > 0
+          })
+          .some(row => self.drawsRow(row))
         if (names.length > 0 && leavesSome) {
           focusRows(
             {

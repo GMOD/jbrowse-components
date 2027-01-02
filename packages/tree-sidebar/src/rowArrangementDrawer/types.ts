@@ -37,6 +37,7 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   rowAlias: RowAlias | undefined
   rowNarrowing: RowNarrowing
   narrowRows: (rows: Row[], narrowing?: RowNarrowing) => Row[]
+  drawsRow: (row: { name: string }) => boolean
   rowLabels: Readonly<Record<string, string>>
   rowSort: string[]
   rowColorChoice: string
@@ -54,7 +55,7 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   internalRowFields: readonly string[]
   rowArrangementIsCustom: boolean
   rowNarrowingShows: boolean
-  rowNarrowingClears: boolean
+  rowNarrowingIsCustom: boolean
   rowColorFor: (choice: string) => RowColorSetting
   orderDropsRowTree: (order: readonly string[]) => boolean
   setRowOrder: (rows: readonly { name: string }[], run?: ClusterRun) => void

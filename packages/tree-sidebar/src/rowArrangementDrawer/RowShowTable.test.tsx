@@ -337,3 +337,22 @@ test('a column rows.filter refuses sorts, and lists no values to untick', () => 
   fireEvent.click(screen.getByRole('menuitem', { name: 'Sort by sample' }))
   expect(display.arrangedRows.map(row => row.name)).toEqual(['b', 'a'])
 })
+
+// MAF's hidden reference: listed, since hiding it has an effect of its own, but
+// no row on screen.
+test('a row the display does not draw counts as no row left', () => {
+  const NoA = Display.named('NoA').views(() => ({
+    drawsRow: (row: { name: string }) => row.name !== 'a',
+  }))
+  setup({ hidden: ['b', 'd'] }, NoA)
+  const box = (name: string) =>
+    screen.getByRole<HTMLInputElement>('checkbox', { name })
+  expect(box('Show a').disabled).toBe(false)
+  expect(box('Show c').disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'a menu' }))
+  expect(
+    screen
+      .getByRole('menuitem', { name: /Show only this row/ })
+      .getAttribute('aria-disabled'),
+  ).toBe('true')
+})

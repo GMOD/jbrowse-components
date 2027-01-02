@@ -18,8 +18,8 @@ export function listedRows(
   return shownUnder(display, [])
 }
 
-/** The rows the display shows with `hidden` as its `rows.hidden`. */
-export function shownUnder(
+/** The rows `rows.kept` and `rows.filter` leave, less those `hidden` names. */
+function shownUnder(
   display: Pick<
     RowArrangementDisplay,
     'arrangedRows' | 'rowNarrowing' | 'narrowRows'
@@ -32,18 +32,29 @@ export function shownUnder(
   })
 }
 
+/** The rows the display draws with `hidden` as its `rows.hidden`. */
+export function drawnUnder(
+  display: Pick<
+    RowArrangementDisplay,
+    'arrangedRows' | 'rowNarrowing' | 'narrowRows' | 'drawsRow'
+  >,
+  hidden: readonly string[],
+) {
+  return shownUnder(display, hidden).filter(row => display.drawsRow(row))
+}
+
 /**
- * The names whose hiding would leave no row shown: the last row's, and a name
- * every shown row answers to, as a species does for its MAF copies.
+ * The names whose hiding would leave no row drawn: the last row's, and a name
+ * every drawn row answers to, as a species does for its MAF copies.
  */
 export function namesHoldingAll(
   display: Pick<
     RowArrangementDisplay,
-    'arrangedRows' | 'rowNarrowing' | 'narrowRows' | 'rowAlias'
+    'arrangedRows' | 'rowNarrowing' | 'narrowRows' | 'rowAlias' | 'drawsRow'
   >,
   hidden: readonly string[],
 ): ReadonlySet<string> {
-  const names = shownUnder(display, hidden).map(row => row.name)
+  const names = drawnUnder(display, hidden).map(row => row.name)
   const answersTo = (name: string) => display.rowAlias?.(name) ?? name
   const first = names[0]
   return new Set(

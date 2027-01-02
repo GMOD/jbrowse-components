@@ -65,3 +65,26 @@ it('colors the rows by a species attribute, offering no plumbing field', () => {
     rowPaletteColorAt(1),
   ])
 })
+
+it('focuses no entry whose one row is the hidden reference', () => {
+  const { display } = createMafTestEnvironment({
+    displayConfig: { rows: { color: 'clade' } },
+    assemblyAliases: { hg38: 'volvox' },
+  }).createDisplay()
+  const clades = { hg38: 'Hominini', mm39: 'Glires', rn7: 'Glires' }
+  display.setShowReferenceRow(false)
+  display.setSamples({
+    samples: Object.entries(clades).map(([name, clade]) => ({
+      name,
+      label: name,
+      clade,
+    })),
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  display.focusLegendEntry('rows.color', 'Hominini')
+  expect(display.drawnRows.map(row => row.name)).toEqual(['mm39', 'rn7'])
+  display.setShowReferenceRow(true)
+  display.focusLegendEntry('rows.color', 'Hominini')
+  expect(display.drawnRows.map(row => row.name)).toEqual(['hg38'])
+})

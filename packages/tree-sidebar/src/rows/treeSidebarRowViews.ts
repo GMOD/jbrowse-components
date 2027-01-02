@@ -347,6 +347,15 @@ export function treeSidebarRowHookDefaults<S extends Row>() {
     },
     /**
      * #method
+     * Overridable hook: whether a row the narrowing leaves is drawn, true by
+     * default. MAF leaves out its reference row while that is hidden, so
+     * whatever keeps a narrowing from emptying the track counts these.
+     */
+    drawsRow(_row: { name: string }): boolean {
+      return true
+    },
+    /**
+     * #method
      * Overridable hook: whether a row named `name` exists only at some
      * loci even where the track lists its rows, so a `rows.kept` name
      * missing here is no typo: MAF's copy rows (`mm10~2`). False by

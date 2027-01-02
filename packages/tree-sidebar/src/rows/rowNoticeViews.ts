@@ -91,6 +91,20 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
     },
     /**
      * #getter
+     * Whether `rows.kept`, `rows.filter` or `rows.hidden` differs from the
+     * config's, as `rows.kept` does once "Show all" empties one the config
+     * states: what the drawer offers "Reset to defaults" on.
+     */
+    get rowNarrowingIsCustom(): boolean {
+      const live = liveRows(self)
+      const base = baseRows(self)
+      return (['kept', 'filter', 'hidden'] as const).some(
+        member =>
+          !compareStructural(present(live[member]), present(base[member])),
+      )
+    },
+    /**
+     * #getter
      * Whether "Show all" has anything to clear: `rows.kept` names rows, or
      * `rows.filter` or `rows.hidden` differs from the config's.
      */

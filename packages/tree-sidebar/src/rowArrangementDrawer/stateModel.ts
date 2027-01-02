@@ -270,7 +270,7 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
           (!!display.plotColorIsCustom ||
             (showsRowTable(display) &&
               (display.rowArrangementIsCustom ||
-                display.rowNarrowingClears ||
+                display.rowNarrowingIsCustom ||
                 display.rowColorChoiceIsCustom)))
         return [
           ...(custom

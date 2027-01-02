@@ -262,6 +262,14 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
       return narrows(narrowing) ? rows.filter(row => isVisible(row.name)) : rows
     },
     /**
+     * #method
+     * `TreeSidebarMixin`'s hook: every row but the reference's while
+     * `showReferenceRow` is off.
+     */
+    drawsRow(row: { name: string }): boolean {
+      return self.showReferenceRow || row.name !== self.referenceSampleId
+    },
+    /**
      * #getter
      * The display rows: `shownRows`, less the reference row when
      * `showReferenceRow` is off. An empty array means no fetch yet or a
@@ -269,11 +277,9 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
      */
     get drawnRows(): MafRow[] {
       const rows = self.shownRows
-      if (self.showReferenceRow) {
-        return rows
-      }
-      const refSrc = self.referenceSampleId
-      return rows.filter(s => s.name !== refSrc)
+      return self.showReferenceRow
+        ? rows
+        : rows.filter(row => this.drawsRow(row))
     },
 
     /**

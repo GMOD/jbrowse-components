@@ -40,12 +40,12 @@ import {
   rowFieldValue,
 } from '../rows/rowFields.ts'
 import {
+  drawnUnder,
   firstSeenValues,
   hiddenValues,
   listedRows,
   namesHoldingAll,
   predicateSnapshot,
-  shownUnder,
   showsSwatches,
   swatchShape,
   toggledValue,
@@ -184,7 +184,7 @@ function valueMenuItems(
   const filter = display.rowFilter
   const hides = hiddenValues(filter, field)
   const configText = rowFilterText(filter.filter(p => p.field === field))
-  const shown = shownUnder(display, model.hidden)
+  const shown = drawnUnder(display, model.hidden)
   const shownByValue = Map.groupBy(shown, row => rowFieldValue(row, field))
   return firstSeenValues(display.expandedRows, field).map((value): MenuItem => {
     const shows = valueShows(filter, field, value)
@@ -372,6 +372,8 @@ const NameCell = observer(function NameCell({
           menuItems={() => [
             {
               label: 'Show only this row',
+              disabled: !display.drawsRow(row),
+              disabledHelpText: 'The track is set not to draw this row',
               onClick: () => {
                 model.showOnly(row.name)
               },
