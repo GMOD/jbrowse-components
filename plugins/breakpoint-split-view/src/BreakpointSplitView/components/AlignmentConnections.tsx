@@ -4,7 +4,12 @@ import { assembleLocString, bezierConnectorPath } from '@jbrowse/core/util'
 import { discordantDipPx, throughHiddenLines } from '@jbrowse/sv-core'
 import { observer } from 'mobx-react'
 
-import { readIdOf, readNameOf, readSpanOf } from '../readChains.ts'
+import {
+  chainEmphasisGroup,
+  readIdOf,
+  readNameOf,
+  readSpanOf,
+} from '../readChains.ts'
 import {
   OverlayPaths,
   alignmentWidgetOpener,
@@ -90,7 +95,7 @@ const AlignmentConnections = observer(function AlignmentConnections(
               path,
               // hovering any junction of a read chain emphasizes all of them
               // and boxes every segment, across every panel it visits
-              emphasisGroup: `chain-${chainIndex}`,
+              emphasisGroup: chainEmphasisGroup(chainIndex),
               stroke: color,
               tooltip: () =>
                 buildPairTooltip(

@@ -430,8 +430,8 @@ green line is the variant call, with feet over the side each end keeps.
 
 - Splines take the colors the arcs take in an alignments track. The header lists
   the ones on screen, and so does an SVG export.
-- Hovering a spline shades that read's segments in every panel and thickens its
-  other splines.
+- Hovering a read, or one of its splines, shades the read's segments in every
+  panel, thickens its splines and fades the rest.
 - **Link views** in the view menu pans and zooms the panels together. The header
   takes a location for each.
 - A call short enough to fit whole in both panels crosses between them only

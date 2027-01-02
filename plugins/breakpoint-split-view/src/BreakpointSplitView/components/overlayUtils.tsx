@@ -230,8 +230,8 @@ export interface PathSpec {
   openWidget?: () => void
   /**
    * Every spec sharing this reads as hovered together — for an alignments
-   * track that is the read chain, so a hover on one junction emphasizes the
-   * rest of the read's route. Defaults to the spec's own id, which is one
+   * track that is the read chain, so a hover on one junction, or on the read
+   * in a panel's pileup, emphasizes the rest of the read's route. Defaults to the spec's own id, which is one
    * curve emphasizing only itself.
    */
   emphasisGroup?: string
@@ -262,6 +262,9 @@ interface OverlayPathsProps extends OverlayProps {
 
 const HIT_STROKE_WIDTH = 10
 
+// what the other curves of a track drop to while one chain is lit
+const FADED_OPACITY = 0.3
+
 // Every overlay kind draws the same thing: a set of hoverable curves, the boxes
 // the hovered one asks for, and its tooltip. Only what goes into a PathSpec
 // differs, which is what `render` supplies — the alignments and the variant
@@ -284,19 +287,24 @@ export const OverlayPaths = observer(function OverlayPaths({
   const { hoveredOverlay } = model
   const match = model.overlayMatches.get(trackId)
   const overlayData = model.getTrackOverlayData(trackId, yOffsetsOverride)
+  const live = yOffsetsOverride === undefined
   const hoveredId =
-    yOffsetsOverride === undefined && hoveredOverlay?.trackId === trackId
-      ? hoveredOverlay.id
-      : undefined
+    live && hoveredOverlay?.trackId === trackId ? hoveredOverlay.id : undefined
+  const readChain = live ? model.hoveredReadChain : undefined
 
   if (!match) {
     return null
   }
   const specs = render({ session, match, assemblies, views, ...overlayData })
   const hovered = specs.find(spec => spec.id === hoveredId)
-  const emphasis = hovered && (hovered.emphasisGroup ?? hovered.id)
-  const isEmphasized = (spec: PathSpec) =>
-    (spec.emphasisGroup ?? spec.id) === emphasis
+  const groupOf = (spec: PathSpec) => spec.emphasisGroup ?? spec.id
+  const lit =
+    hovered ??
+    (readChain?.trackId === trackId
+      ? specs.find(spec => groupOf(spec) === readChain.emphasisGroup)
+      : undefined)
+  const emphasis = lit && groupOf(lit)
+  const isEmphasized = (spec: PathSpec) => groupOf(spec) === emphasis
   return (
     <g
       stroke={stroke}
@@ -308,7 +316,7 @@ export const OverlayPaths = observer(function OverlayPaths({
           0,
       )}
     >
-      {hovered?.highlights?.().map(({ key, ...rect }) => (
+      {lit?.highlights?.().map(({ key, ...rect }) => (
         <rect
           key={key}
           data-testid="chain-highlight"
@@ -324,9 +332,10 @@ export const OverlayPaths = observer(function OverlayPaths({
               d={spec.path}
               data-testid={pathTestId}
               strokeWidth={isEmphasized(spec) ? hoverStrokeWidth : strokeWidth}
+              opacity={lit && !isEmphasized(spec) ? FADED_OPACITY : undefined}
               {...(spec.stroke ? getStrokeProps(spec.stroke) : undefined)}
             />
-            {yOffsetsOverride === undefined ? (
+            {live ? (
               <path
                 d={spec.path}
                 stroke="transparent"

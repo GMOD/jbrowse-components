@@ -343,6 +343,22 @@ export function placeConnections(
   })
 }
 
+/** What every curve of one read chain shares, so they light as one. */
+export function chainEmphasisGroup(chainIndex: number) {
+  return `chain-${chainIndex}`
+}
+
+/** The chain holding one of `readIds`, where the overlay draws any of it. */
+export function drawnChainIndex(
+  readIds: readonly string[],
+  drawn: PlacedConnection[],
+  chains: ReadChain[],
+) {
+  return drawn.find(({ chainIndex }) =>
+    chains[chainIndex]!.entries.some(e => readIds.includes(readIdOf(e))),
+  )?.chainIndex
+}
+
 /** A pileup that links its own reads already draws the connections inside it. */
 export function isOverlayConnection(
   { connection: { e1, e2 } }: PlacedConnection,

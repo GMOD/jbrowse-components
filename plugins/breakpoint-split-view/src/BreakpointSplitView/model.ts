@@ -41,6 +41,8 @@ import { drawnVariantJunctions } from './components/connectedJunctions.ts'
 import { breakpointSplitLaunchKeys } from './launchKeys.ts'
 import {
   buildReadChains,
+  chainEmphasisGroup,
+  drawnChainIndex,
   isOverlayConnection,
   layOutConnections,
   layoutReadChains,
@@ -758,6 +760,33 @@ export default function stateModelFactory(pluginManager: PluginManager) {
          */
         get drawnVariantJunctionsByTrack(): Map<string, VariantJunction[]> {
           return drawn.get()
+        },
+
+        /**
+         * #getter
+         * The read chain under the cursor in some panel's pileup, where the
+         * overlay draws a connector of it, as its track and the emphasis group
+         * its connectors share.
+         */
+        get hoveredReadChain() {
+          for (const [trackId, connections] of this.drawnConnectionsByTrack) {
+            const match = self.overlayMatches.get(trackId)
+            const readIds = self.getMatchedTracks(trackId).flatMap(t => {
+              const d = t.displays[0]
+              return [
+                ...(d?.featureIdUnderMouse ? [d.featureIdUnderMouse] : []),
+                ...(d?.hoveredConnectorReadIds ?? []),
+              ]
+            })
+            const chainIndex =
+              match?.kind === 'alignment' && readIds.length > 0
+                ? drawnChainIndex(readIds, connections, match.chains)
+                : undefined
+            if (chainIndex !== undefined) {
+              return { trackId, emphasisGroup: chainEmphasisGroup(chainIndex) }
+            }
+          }
+          return undefined
         },
       }
     })
