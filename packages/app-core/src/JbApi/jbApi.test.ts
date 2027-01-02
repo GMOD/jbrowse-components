@@ -1295,14 +1295,17 @@ describe('getFeatures', () => {
 // a main-thread twin is never built.
 describe('getFeatures reads through the RPC', () => {
   const adapter = { type: 'BigBedAdapter', adapterId: 'genes-adapter' }
-  const conf = ConfigurationSchema(
+  const GenesTrack = ConfigurationSchema(
     'GenesTrack',
     {
       assemblyNames: { type: 'stringArray', defaultValue: [] },
       adapter: { type: 'frozen', defaultValue: {} },
     },
     { explicitIdentifier: 'trackId' },
-  ).create({ trackId: 'genes', adapter, assemblyNames: ['volvox'] })
+  )
+  const genesOn = (assemblyNames: string[]) =>
+    GenesTrack.create({ trackId: 'genes', adapter, assemblyNames })
+  const conf = genesOn(['volvox'])
   const calls: unknown[][] = []
   const rpcManager = {
     call: async (...args: unknown[]) => {
@@ -1383,6 +1386,48 @@ describe('getFeatures reads through the RPC', () => {
     await expect(read([region('other')])).rejects.toThrow(
       /shows nothing of volvox/,
     )
+  })
+
+  it('reads the visible region on the assembly asked for, and refuses one the track is not on', async () => {
+    const region = (assemblyName: string) => ({
+      refName: 'ctgA',
+      start: 0,
+      end: 100,
+      assemblyName,
+    })
+    const view = (id: string, assemblyName: string) => ({
+      id,
+      type: 'LinearGenomeView',
+      assemblyNames: [assemblyName],
+      initialized: true,
+      visibleRegions: [region(assemblyName)],
+      ownViews: [],
+      ownTracks: [],
+    })
+    const twoGenomes = createJbApi({
+      rootModel: {
+        session: {
+          ...session,
+          getTrackById: () => genesOn(['volvox', 'other']),
+          views: [view('v1', 'volvox'), view('v2', 'other')],
+        },
+      },
+    } as unknown as PluginManager)
+    await twoGenomes.getFeatures({ trackId: 'genes', assembly: 'other' })
+    expect(calls.map(c => (c[2] as { regions: unknown }).regions)).toEqual([
+      [region('other')],
+      [region('other')],
+    ])
+    await expect(
+      twoGenomes.getFeatures({ trackId: 'genes', assembly: 'mm10' }),
+    ).rejects.toThrow('Track "genes" is on volvox, other, not "mm10"')
+    await expect(
+      twoGenomes.getFeatures({
+        trackId: 'genes',
+        viewId: 'v1',
+        assembly: 'other',
+      }),
+    ).rejects.toThrow(/^No view in v1 is on other, only v1 \(/)
   })
 
   it('refuses a location wholly past the end of its sequence', async () => {

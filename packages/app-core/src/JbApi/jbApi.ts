@@ -1416,7 +1416,7 @@ async function visibleRegionsOf(
   })
   if (!candidates.length) {
     throw new Error(
-      `No open view is on ${trackAssemblies.join(', ')} (open views: ${regionBearing.map(v => describeView(session, v)).join('; ')}) — pass loc, or open a view on that assembly`,
+      `No ${inScope(viewId)} is on ${trackAssemblies.join(', ')}, only ${regionBearing.map(v => describeView(session, v)).join('; ')} — pass loc, or a view on that assembly`,
     )
   }
   // among region-bearing views, the ones actually showing the track — two
@@ -1466,7 +1466,7 @@ async function visibleRegionsOf(
   const own = visible.filter(r => onTrack(r.assemblyName))
   if (!own.length) {
     throw new Error(
-      `View ${describeView(session, chosen)} shows nothing of ${trackAssemblies.join(', ')}, the genome of the track — navigate with view.navToLocString, or pass loc`,
+      `View ${describeView(session, chosen)} shows nothing of ${trackAssemblies.join(', ')} — navigate with view.navToLocString, or pass loc`,
     )
   }
   // whole bases: a block edge is a fractional bp, and 30000.000000000004
@@ -1986,10 +1986,13 @@ export function createJbApi(
             ]
           : await visibleRegionsOf(session, fetchArgs.viewId, {
               preferTrackId: conf.trackId,
-              trackAssemblies: getConfAssemblyNamesOrNone(
-                conf,
-                session.assemblyManager,
-              ),
+              trackAssemblies:
+                fetchArgs.assembly === undefined
+                  ? getConfAssemblyNamesOrNone(conf, session.assemblyManager)
+                  : [
+                      (await trackAssembly(session, conf, fetchArgs.assembly))
+                        .assemblyName,
+                    ],
               signal,
             })
       return fetchFeatures(
