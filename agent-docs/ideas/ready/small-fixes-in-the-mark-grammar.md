@@ -64,6 +64,14 @@ fault ADR-006 already accepts the consequences of. Thirty-odd readers index
 `region.layers`; the four above are the ones that cross a payload's index with
 the current plot's arrays rather than reading a layer to draw it.
 
+## A log ramp's key does not say that zeros take its bottom color
+
+Since 2027-01-02 the heatmap's key reads `≤1` there, where the mark display's
+reads `1`. The domain is right; on a log scale `extremes` has to ship always and
+be measured over every finite value: `markEncoding.ts:1430` in core, the same
+block in `markColor.ts`, `drawnScales.ts:215`, and `valueRamp.ts:114` in
+display-kit.
+
 ## Ruled out
 
 - Empty tables through every step return 0 rows, and one-value or empty ramp
