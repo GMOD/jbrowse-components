@@ -1032,6 +1032,7 @@ exports[`every registered schema slot default 1`] = `
     "labels.name.show": "boolean = true",
     "laneGeneTracks": "stringArray = []",
     "legend.show": "boolean = true",
+    "offscreen.show": "boolean = true",
     "ribbons.encoding.color.field": "string = """,
     "ribbons.encoding.color.legend.descending": "maybeBoolean = undefined",
     "ribbons.encoding.color.legend.title": "maybeString = undefined",
