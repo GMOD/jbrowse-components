@@ -19242,6 +19242,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "tracks": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "textSearchAdapterId": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },

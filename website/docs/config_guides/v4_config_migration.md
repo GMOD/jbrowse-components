@@ -6,8 +6,8 @@ guide_category: Core configuration
 
 JBrowse v5 opens a v4.3.0 `config.json` or saved session unedited, apart from an
 internet account's
-[`domains`](/docs/developer_guides/upgrading_v5#an-internet-accounts-domains-matches-a-whole-host)
-and the features v5
+[`domains`](/docs/developer_guides/upgrading_v5#an-internet-accounts-domains-matches-a-whole-host),
+a quantitative track's `jexl:` color and the features v5
 [removed](/docs/developer_guides/upgrading_v5#removals-with-no-replacement). As
 the file loads, the app rewrites each retired key into the slot that replaced
 it. The table below lists every key the app rewrites, and a script generates it
@@ -37,6 +37,13 @@ a file, and fails on a key it does not know.
   draws them again. The closest filter there is
   `{ "field": "pairing", "oneOf": ["discordant", "unpaired", "nonPrimary"] }` in
   the display's `filter`.
+- A `jexl:` color on a quantitative track, such as
+  `"renderers": { "XYPlotRenderer": { "color": "jexl:..." } }`, is not
+  converted, and the track does not open with one. `jbrowse validate` does not
+  report it. Use a plain color, a [`threshold` scale](/docs/config/wigglecolor/)
+  for a color that depends on the score, or a
+  [mark display](/docs/config_guides/mark_display), whose color takes a `jexl:`
+  callback.
 - `BigWigAdapter`'s `resolutionMultiplier` is dropped, and the track's
   [`data.resolution`](/docs/config/wiggledata/) is its inverse: write
   `"displayDefaults": { "data": { "resolution": 1000 } }` for a multiplier of
@@ -67,10 +74,10 @@ a file, and fails on a key it does not know.
 | `MafTabixAdapter` | `refAssemblyName` | `refSample` |
 | `MCScanAnchorsAdapter` | `subadapters` | dropped |
 | `NcbiSequenceReportAliasAdapter` | `useUcscNameOverride` | `useNameOverride` |
-| `JBrowse1TextSearchAdapter`, `TrixTextSearchAdapter` | `tracks` | dropped |
+| `JBrowse1TextSearchAdapter`, `TrixTextSearchAdapter` | `textSearchAdapterId`, `tracks` | dropped |
 | `TrixTextSearchAdapter` | `ixFilePath` | `ixLocation` |
 |  | `ixxFilePath` | `ixxLocation` |
-|  | `metaFilePath`, `textSearchAdapterId` | dropped |
+|  | `metaFilePath` | dropped |
 | Every track | `formatAbout.hideUris: true` | `formatAbout.uris.show: false` |
 |  | `formatAbout.conf`, `rpcDriverName` | dropped |
 | Every track but `ReferenceSequenceTrack` | `textSearchAdapter`, `textSearching.textSearchAdapter` | `textSearch.adapter` |

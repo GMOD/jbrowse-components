@@ -14433,10 +14433,12 @@ export const configManifest: ConfigManifest = {
         }
       ],
       "legacyKeys": [
-        "tracks"
+        "tracks",
+        "textSearchAdapterId"
       ],
       "droppedKeys": [
-        "tracks"
+        "tracks",
+        "textSearchAdapterId"
       ],
       "shorthandKeys": []
     },
