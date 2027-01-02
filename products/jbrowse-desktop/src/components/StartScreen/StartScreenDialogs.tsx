@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 
 import { observer } from 'mobx-react'
 
+import { genbankTracks } from '../../genbankTracks.ts'
 import OpenLinkDialog from '../OpenLinkDialog.tsx'
 import GlobalPluginsDialog from './GlobalPluginsDialog.tsx'
 import FactoryResetDialog from './dialogs/FactoryResetDialog.tsx'
@@ -45,7 +46,7 @@ const StartScreenDialogs = observer(function StartScreenDialogs({
               void launchConfigs(async () => [
                 {
                   assemblies: conf,
-                  tracks: [],
+                  tracks: genbankTracks(conf),
                   internetAccounts: [],
                   defaultSession: {
                     name: newSessionName(),

@@ -42,12 +42,36 @@ A few files need more:
   bases. It is enough for whole-genome and synteny views. The sequence and GC
   content tracks then draw nothing, CRAM files do not open, and features have no
   sequence to show.
-- **A GenBank file** opens as a genome without its genes. To draw them, drop the
-  file again on the open view.
+- **A GenBank file** holds the genome and its genes
+  ([below](#open-a-genbank-file)).
 
 **More options** sets a display name, cytobands, or refName aliases, which let a
 file that says `1` match a genome that says `chr1`. To compare genomes, click
 **Add another genome** and give the next one.
+
+### Open a GenBank file
+
+A `.gb`, `.gbk` or `.gbff` file, from NCBI, Prokka or a plasmid editor such as
+SnapGene, needs no other file. It opens as a genome, and its features are a
+track named after the file:
+
+- Drop the file on **Open your own genome** and click **Open**.
+- Click **Launch view**, then **Open**.
+- Click **Open track selector** and tick the track.
+- To find a gene by typing its name, choose **Track actions → Index track** in
+  the track's menu.
+
+From NCBI, download the **GenBank (full)** format. Plain **GenBank** can leave
+the sequence out of a large record.
+
+A GenBank file dropped together with a FASTA is read as that genome's
+annotation, and adds no track. Drop it on the open view to draw its features.
+
+These tutorials start from a GenBank file:
+
+- [](/docs/tutorials/prokka_genbank)
+- [](/docs/tutorials/organelle_map)
+- [](/docs/tutorials/hepatitis_b)
 
 ## Browse hosted genomes
 

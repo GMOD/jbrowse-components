@@ -1,18 +1,18 @@
 ---
 name: open-genome-makes-a-feature-track-from-a-genbank
-description: "The open-genome form reads a GenBank as a genome or as annotation but opens no feature track from it, so a bacterial or viral genome arrives with no genes; the desktop start screen can add the track cheaply, the in-session form needs a companion-track contract."
+description: "JBrowse Web's add-genome form reads a GenBank as a genome but adds no feature track, where Desktop adds one; neither adds a track for a GenBank dropped beside a FASTA, which the form knows is annotation."
 ---
 
 # Open genome makes a feature track from a GenBank
 
-The form opens no feature track: a lone GenBank is the `GenbankSequenceAdapter`
-assembly alone, and one beside a FASTA is read as annotation with a notice to drop
-it on a view (`partitionSequences`, `FileNotices` in `AddGenomePane.tsx`). Beside
-an unindexed .fna.gz it stays the genome. A bacterial genome arrives with no
-genes.
+Desktop adds the track, from the start screen and from **Open genome...**:
+`genbankTracks` (`products/jbrowse-desktop/src/genbankTracks.ts`) derives it from
+the assembly conf, whose `GenbankSequenceAdapter` already holds the location.
 
-- **Desktop start screen first**: it builds the session's config with an empty
-  `tracks` list (`StartScreenDialogs.tsx`), where a `GenbankAdapter` track can go.
-- **In-session and the web manager** need the form to return a companion track:
-  `FormState` carries annotation locations and `buildAssemblyConf`'s callers turn
-  them into track confs.
+- **The web manager**: `AssemblyAddForm.tsx` calls `session.addAssembly(conf)`
+  alone. It can derive the track the same way once the helper moves to core;
+  decide whether an admin's goes to the config or the session.
+- **A GenBank beside a FASTA** is read as annotation with a notice to drop it on a
+  view (`partitionSequences`, `FileNotices` in `AddGenomePane.tsx`), on both
+  products. Its location never reaches the conf, so `FormState` has to carry it.
+  Beside an unindexed .fna.gz the GenBank stays the genome.

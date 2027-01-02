@@ -45,6 +45,7 @@ import {
   openConfigFileMenuItem,
   openLinkMenuItem,
 } from '../desktopMenuItems.ts'
+import { genbankTracks } from '../genbankTracks.ts'
 import jobsModelFactory from '../indexJobsModel.ts'
 import { invokeIpc } from '../ipc.ts'
 import JBrowseDesktop from '../jbrowseModel.ts'
@@ -85,7 +86,10 @@ const OpenLinkDialog = lazy(() => import('../components/OpenLinkDialog.tsx'))
 // assemblyManager draws on, where the first with a name wins (findAssemblyConf)
 function addAssemblyConfs(
   session: { findAssemblyConf: (name: string) => unknown },
-  jbrowse: { addAssemblyConf: (conf: AnyConfiguration) => unknown },
+  jbrowse: {
+    addAssemblyConf: (conf: AnyConfiguration) => unknown
+    addTrackConf: (conf: { trackId: string; type: string }) => unknown
+  },
   confs: AssemblyConf[],
 ) {
   const taken = confs
@@ -98,6 +102,9 @@ function addAssemblyConfs(
   }
   for (const conf of confs) {
     jbrowse.addAssemblyConf(conf)
+  }
+  for (const track of genbankTracks(confs)) {
+    jbrowse.addTrackConf(track)
   }
 }
 

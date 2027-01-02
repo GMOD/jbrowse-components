@@ -383,7 +383,7 @@ function openGenomeDialog(root: ReturnType<typeof createRootModel>) {
   item.onClick()
   return root.session!.DialogProps as {
     existingAssemblyNames: string[]
-    onClose: (confs?: { name: string }[]) => Promise<void>
+    onClose: (confs?: { name: string; sequence?: unknown }[]) => Promise<void>
   }
 }
 
@@ -410,6 +410,35 @@ test('Open genome refuses a name a session assembly already has', async () => {
     'already open under this name: volvox',
   )
   expect(root.jbrowse.assemblies.length).toBe(0)
+})
+
+test('Open genome adds the feature track of a GenBank file, and none for another', async () => {
+  const root = createRootModel()
+  const genbankLocation = {
+    localPath: '/data/pUC19.gbk',
+    locationType: 'LocalPathLocation',
+  }
+  await openGenomeDialog(root).onClose([
+    sequenceAssembly('volvox', {}),
+    {
+      name: 'pUC19',
+      sequence: {
+        type: 'ReferenceSequenceTrack',
+        trackId: 'pUC19-1',
+        adapter: { type: 'GenbankSequenceAdapter', genbankLocation },
+      },
+    },
+  ])
+
+  expect(root.jbrowse.assemblies.map(a => a.name)).toEqual(['volvox', 'pUC19'])
+  expect(root.session!.tracks).toMatchObject([
+    {
+      type: 'FeatureTrack',
+      name: 'pUC19.gbk',
+      assemblyNames: ['pUC19'],
+      adapter: { type: 'GenbankAdapter', genbankLocation },
+    },
+  ])
 })
 
 // the shared add form writes an UnindexedFastaAdapter for a plain FASTA,
