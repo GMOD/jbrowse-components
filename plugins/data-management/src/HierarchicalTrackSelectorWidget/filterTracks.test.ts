@@ -1,3 +1,4 @@
+import { filterTracks } from '@jbrowse/core/util/tracks'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 import type { HierarchicalTrackSelectorModel } from './model.ts'
@@ -113,4 +114,33 @@ test('a connection track for another assembly reaches neither selector', async (
     'sharedTrack',
     'volMyt1-seq',
   ])
+})
+
+// opening a track counts each genome, so offering one has to
+test('between a genome and itself, a track between it and another is not offered', async () => {
+  const session = createTestSession({ adminMode: true })
+  for (const name of ['grape', 'peach']) {
+    session.addAssemblyConf(assemblyConf(name))
+  }
+  const synteny = (trackId: string, assemblyNames: string[]) => ({
+    trackId,
+    name: trackId,
+    type: 'SyntenyTrack',
+    assemblyNames,
+    adapter: {
+      type: 'PAFAdapter',
+      assemblyNames,
+      pafLocation: { uri: 'x.paf', locationType: 'UriLocation' },
+    },
+  })
+  const tracks = [
+    synteny('self', ['grape', 'grape']),
+    synteny('named_once', ['grape']),
+    synteny('pair', ['grape', 'peach']),
+  ].flatMap(conf => session.addSessionTrackConf(conf) ?? [])
+  const view = await session.launchView('DotplotView', {})
+  const offered = (assemblyNames: string[]) =>
+    filterTracks(tracks, { view, assemblyNames }).map(conf => conf.trackId)
+  expect(offered(['grape', 'grape'])).toEqual(['self', 'named_once'])
+  expect(offered(['grape', 'peach'])).toEqual(['pair'])
 })

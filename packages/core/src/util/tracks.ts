@@ -1196,15 +1196,6 @@ export function viewCanDisplayTrack(
 }
 
 /**
- * Whether every name in `subset` appears in `superset`. An absent superset
- * contains nothing; an absent subset is contained by anything.
- */
-function containsAll<T>(superset: T[] = [], subset: T[] = []) {
-  const s = new Set(superset)
-  return subset.every(x => s.has(x))
-}
-
-/**
  * The tracks a view can be offered: those that support every assembly it
  * displays, and that declare a display it can draw. The track selector's tree
  * and every other picker that opens a track into a view read this one answer,
@@ -1240,17 +1231,23 @@ function filterTracksForDisplays<T extends AnyTrackConfig>(
 ) {
   const { assemblyManager } = getSession(view)
   const { pluginManager } = getEnv(view)
-  const canonical = (names: string[]) =>
-    canonicalAssemblyNames(names, assemblyManager)
-  const viewAssemblyNames = canonical(assemblyNames)
+  const viewAssemblyNames = canonicalAssemblyNames(
+    assemblyNames,
+    assemblyManager,
+  )
   return tracks.filter(c => {
+    const trackAssemblies = getConfAssemblyNamesOrNone(c)
     return (
       // a view that declares no assemblies (one still initializing) constrains
-      // nothing; otherwise the track must cover every one of them
+      // nothing; otherwise the track must cover every one of them, a track
+      // between assemblies as often as each appears, as opening it asks
       (viewAssemblyNames.length === 0 ||
-        containsAll(
-          canonical(getConfAssemblyNamesOrNone(c)),
-          viewAssemblyNames,
+        coversAssemblies(
+          trackAssemblies,
+          trackAssemblies.length > 1
+            ? viewAssemblyNames
+            : [...new Set(viewAssemblyNames)],
+          assemblyManager,
         )) &&
       viewCanDisplayTrack(pluginManager, viewDisplays, {
         type: c.type,
