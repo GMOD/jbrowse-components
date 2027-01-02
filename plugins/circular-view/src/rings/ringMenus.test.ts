@@ -4,13 +4,12 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import type { CircularViewModel } from '../CircularView/model.ts'
-import type { RingDisplay } from './ringHost.ts'
 import type { DisplayModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { MenuItem } from '@jbrowse/core/ui'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-interface RingMenuDisplay extends DisplayModel, RingDisplay {
+interface RingMenuDisplay extends DisplayModel {
   loadedRegions: ReadonlyMap<number, unknown>
   contextMenuItems: () => MenuItem[]
   openContextMenu: (info: Record<string, unknown>) => void
@@ -44,7 +43,7 @@ async function openDisplay(
 }
 
 function labels(items: MenuItem[]) {
-  return items.flatMap(i => ('label' in i ? [i.label] : []))
+  return items.flatMap(i => ('label' in i ? [String(i.label)] : []))
 }
 
 const gene = {

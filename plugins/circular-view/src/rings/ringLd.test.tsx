@@ -6,7 +6,6 @@ import { render, waitFor } from '@testing-library/react'
 import { when } from 'mobx'
 
 import type { CircularViewModel } from '../CircularView/model.ts'
-import type { RingDisplay } from './ringHost.ts'
 import type { DisplayModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { ComponentType } from 'react'
 
@@ -33,10 +32,9 @@ test('an LD ring mounts and unmounts', async () => {
   view.setWidth(800)
   await session.assemblyManager.waitForAssembly('volvox')
   await when(() => view.tracks.length > 0)
-  const display = view.tracks[0]!.displays[0] as unknown as DisplayModel &
-    RingDisplay
+  const display = view.tracks[0]!.displays[0] as unknown as DisplayModel
   const Strip = display.RenderingComponent as ComponentType<{
-    model: RingDisplay
+    model: DisplayModel
   }>
   const { findByTestId, unmount } = render(
     <Suspense fallback={null}>
