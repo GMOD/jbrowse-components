@@ -1893,13 +1893,17 @@ export function stripRegionOf(
 /**
  * What a lane's strips read, cut to `contig`, past which a sequence has nothing
  * the byte gate should count, and to a spanned frame's span, undefined where the
- * screen is far from it
+ * screen is far from either
  */
 export function laneStripRegion(frame: RowFrame, contig?: RegionBounds) {
-  return cutToSpan(frame, {
-    refName: frame.refName,
-    ...stripRegionOf(laneScreenWindow(frame), frame.max - frame.min, contig),
-  })
+  const { start, end } = stripRegionOf(
+    laneScreenWindow(frame),
+    frame.max - frame.min,
+    contig,
+  )
+  return end > start
+    ? cutToSpan(frame, { refName: frame.refName, start, end })
+    : undefined
 }
 
 function laneFetchGrid(spanBp: number) {

@@ -1492,6 +1492,28 @@ test('a strip on a whole small genome reads to the end of its contig, not past i
   ).toEqual({ refName: 'chr', start: 0, end: genome })
 })
 
+test.each([200_000, -300_000])(
+  'a strip on a lane slid off the end of its contig, to %d, reads nothing',
+  min => {
+    expect(
+      laneStripRegion(
+        {
+          refName: 'chr',
+          min,
+          max: min + 100_000,
+          fitMin: 0,
+          fitMax: 90_000,
+          flipped: false,
+          alsoOn: [],
+          alsoOnMore: 0,
+          alsoAt: [],
+        },
+        { start: 0, end: 100_000 },
+      ),
+    ).toBeUndefined()
+  },
+)
+
 test('a strip region stops at the displayed region it is for', () => {
   expect(
     stripRegionOf({ min: 500, max: 900 }, 1000, { start: 400, end: 950 }),
