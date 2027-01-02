@@ -51,8 +51,8 @@ export async function updateConfigFile(
 }
 
 // adds `entry` to the config's `collection` (or replaces the one with its id
-// under force), runs `beforeSave` once `config` is known to hold no duplicate,
-// then writes the config and says what happened
+// under force) and says what happened. Once `config` is known to hold no
+// duplicate, `withFiles` puts the entry's files in place around the save
 export async function upsertConfigEntry<
   I extends string,
   T extends Record<I, string>,
@@ -67,7 +67,7 @@ export async function upsertConfigEntry<
   itemName,
   force = false,
   duplicateAdvice,
-  beforeSave,
+  withFiles = save => save(),
   read,
 }: {
   config: Config
@@ -80,7 +80,7 @@ export async function upsertConfigEntry<
   itemName: string
   force?: boolean
   duplicateAdvice?: string
-  beforeSave?: () => Promise<void>
+  withFiles?: (save: () => Promise<void>) => Promise<void>
   read?: (target: string) => Promise<Config>
 }) {
   const upsert = (current: Config) =>
@@ -93,14 +93,14 @@ export async function upsertConfigEntry<
       duplicateAdvice,
     })
   const { wasOverwritten } = upsert(config)
-  await beforeSave?.()
-
-  debug(`Writing configuration to file ${target}`)
-  await updateConfigFile(
-    target,
-    current => ({ ...current, [collection]: upsert(current).updatedItems }),
-    read,
-  )
+  await withFiles(() => {
+    debug(`Writing configuration to file ${target}`)
+    return updateConfigFile(
+      target,
+      current => ({ ...current, [collection]: upsert(current).updatedItems }),
+      read,
+    )
+  })
 
   console.log(
     `${wasOverwritten ? 'Overwrote' : 'Added'} ${itemType} with name "${itemName}" and ${itemType}Id "${entry[idField]}" ${

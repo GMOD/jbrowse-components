@@ -9,6 +9,7 @@ import { withoutGzipSuffix } from '@jbrowse/add-track-core'
 
 import { parseCommand, requirePositional } from '../../utils.ts'
 import { describeExit, waitForProcessClose } from '../process-utils.ts'
+import { placeFiles } from '../shared/placeFiles.ts'
 import {
   validateFileArgument,
   validateRequiredCommands,
@@ -138,13 +139,29 @@ export async function run(args?: string[]) {
           Readable.from(bedGraphLines({ bins, chromSizes, binSize })),
           createWriteStream(bedGraph),
         )
-        const child = spawn('bedGraphToBigWig', [bedGraph, sizes, outputFile], {
-          stdio: ['ignore', process.stdout, process.stderr],
-        })
-        const exit = await waitForProcessClose(child)
-        if (exit.code !== 0) {
-          throw new Error(`bedGraphToBigWig exited with ${describeExit(exit)}`)
-        }
+        await placeFiles(
+          [
+            {
+              dest: outputFile,
+              write: async part => {
+                const child = spawn(
+                  'bedGraphToBigWig',
+                  [bedGraph, sizes, part],
+                  {
+                    stdio: ['ignore', process.stdout, process.stderr],
+                  },
+                )
+                const exit = await waitForProcessClose(child)
+                if (exit.code !== 0) {
+                  throw new Error(
+                    `bedGraphToBigWig exited with ${describeExit(exit)}`,
+                  )
+                }
+              },
+            },
+          ],
+          { force: true },
+        )
       } finally {
         rmSync(tmpDir, { recursive: true, force: true })
       }

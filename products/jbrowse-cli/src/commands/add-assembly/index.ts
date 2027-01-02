@@ -211,19 +211,23 @@ export async function run(args?: string[]) {
         itemType: 'assembly',
         itemName: assembly.name,
         force: flags.force,
-        beforeSave: async () => {
-          if (faiToGenerate) {
-            console.log(`No FASTA index found, generating ${faiToGenerate.fai}`)
-            await generateFai({ ...faiToGenerate, force: flags.force })
-          }
-
-          await loadFiles({
+        withFiles: save =>
+          loadFiles({
             files: [...sequenceFiles, ...aliasFiles],
+            generated: faiToGenerate && {
+              dest: faiToGenerate.fai,
+              write: part => {
+                console.log(
+                  `No FASTA index found, generating ${faiToGenerate.fai}`,
+                )
+                return generateFai({ ...faiToGenerate, fai: part })
+              },
+            },
             destDir,
             mode: flags.load,
             force: flags.force,
-          })
-        },
+            save,
+          }),
       })
 
       console.log(

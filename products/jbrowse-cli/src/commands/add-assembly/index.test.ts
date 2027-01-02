@@ -202,6 +202,69 @@ test('generates a missing .fai into the install dir when copying', async () => {
   })
 })
 
+test('--force replaces a linked .fai rather than writing into the file it points at', async () => {
+  await runInTmpDir(async ctx => {
+    for (const dir of ['old', 'new', 'jb2']) {
+      await mkdir(ctxDir(ctx, dir))
+    }
+    fs.writeFileSync(ctxDir(ctx, 'old/g.fa'), '>chrOLD\nACGTACGT\n')
+    fs.writeFileSync(ctxDir(ctx, 'old/g.fa.fai'), 'chrOLD\t8\t8\t8\t9\n')
+    fs.writeFileSync(ctxDir(ctx, 'new/g.fa'), '>chrNEW\nAC\n')
+    await runCommand(
+      'add-assembly old/g.fa --load symlink --out jb2'.split(' '),
+    )
+    const { error } = await runCommand(
+      'add-assembly new/g.fa --load copy --out jb2 --force'.split(' '),
+    )
+    expect(error).toBe(undefined)
+    expect(fs.readFileSync(ctxDir(ctx, 'old/g.fa.fai'), 'utf8')).toBe(
+      'chrOLD\t8\t8\t8\t9\n',
+    )
+    expect(fs.readFileSync(ctxDir(ctx, 'jb2/g.fa.fai'), 'utf8')).toBe(
+      'chrNEW\t2\t8\t2\t3\n',
+    )
+  })
+})
+
+test('a FASTA that cannot be indexed leaves the .fai already there', async () => {
+  await runInTmpDir(async ctx => {
+    for (const dir of ['old', 'bad', 'jb2']) {
+      await mkdir(ctxDir(ctx, dir))
+    }
+    fs.writeFileSync(ctxDir(ctx, 'old/g.fa'), '>chrOLD\nACGTACGT\n')
+    await runCommand('add-assembly old/g.fa --load copy --out jb2'.split(' '))
+    const fai = fs.readFileSync(ctxDir(ctx, 'jb2/g.fa.fai'), 'utf8')
+
+    fs.writeFileSync(ctxDir(ctx, 'bad/g.fa'), '>a\nACGT\nAC\nACGT\n')
+    const bad = await runCommand(
+      'add-assembly bad/g.fa --load copy --out jb2 --force'.split(' '),
+    )
+    expect(bad.error?.message).toMatch(/same width/)
+    expect(fs.readFileSync(ctxDir(ctx, 'jb2/g.fa.fai'), 'utf8')).toBe(fai)
+    expect(fs.readdirSync(ctxDir(ctx, 'jb2')).sort()).toEqual([
+      'config.json',
+      'g.fa',
+      'g.fa.fai',
+    ])
+  })
+})
+
+test('a run that fails partway leaves no file behind, so the corrected one works', async () => {
+  await runInTmpDir(async ctx => {
+    await mkdir(ctxDir(ctx, 'aliases'))
+    await mkdir(ctxDir(ctx, 'src'))
+    fs.writeFileSync(ctxDir(ctx, 'src/g.fa'), '>a\nAC\n')
+    const args = 'add-assembly src/g.fa --load copy --out jb2'.split(' ')
+    // a directory copies as no file does
+    const failed = await runCommand([...args, '--refNameAliases', 'aliases'])
+    expect(failed.error).toBeTruthy()
+    expect(fs.readdirSync(ctxDir(ctx, 'jb2'))).toEqual([])
+    expect(fs.readdirSync(ctxDir(ctx, 'src'))).toEqual(['g.fa'])
+    const { error } = await runCommand(args)
+    expect(error).toBe(undefined)
+  })
+})
+
 test('--load inPlace leaves a missing .fai alone', async () => {
   await runInTmpDir(async ctx => {
     await copyFile(dataDir('simple.fasta'), ctxDir(ctx, 'simple.fa'))

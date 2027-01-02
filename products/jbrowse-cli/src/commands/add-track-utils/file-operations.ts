@@ -4,14 +4,14 @@ import path from 'node:path'
 
 import { indexWriterOf } from '@jbrowse/add-track-core'
 
-import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
 import { ignoreNotFound } from '../../utils.ts'
+import { placeFiles } from '../shared/placeFiles.ts'
 
+import type { Placement } from '../shared/placeFiles.ts'
 import type { LoadMode } from './validators.ts'
 
-const { copyFile, symlink, unlink } = fs.promises
-const { COPYFILE_EXCL } = fs.constants
+const { copyFile, link, symlink } = fs.promises
 
 // A GenBank file is an assembly and a track at once, so `add-assembly x.gbk
 // --load copy` then `add-track x.gbk --load copy` copies it twice; the second
@@ -55,42 +55,6 @@ async function sameChunks(src: string, dest: string) {
   }
 }
 
-// replaces `dest` only once the whole copy is written, so a copy that fails
-// leaves the file already there
-async function copyOver(src: string, dest: string) {
-  const part = `${dest}.part`
-  try {
-    await copyFile(src, part)
-    await fs.promises.rename(part, dest)
-  } catch (error) {
-    await fs.promises.rm(part, { force: true })
-    throw error
-  }
-}
-
-async function moveFile(src: string, dest: string, force: boolean) {
-  const taken =
-    !force &&
-    (await fs.promises.lstat(dest).then(
-      () => true,
-      () => false,
-    ))
-  if (taken) {
-    throw Object.assign(
-      new Error(`EEXIST: file already exists, move '${src}' -> '${dest}'`),
-      { code: 'EEXIST' },
-    )
-  }
-  await fs.promises.rename(src, dest).catch(async (error: unknown) => {
-    if (isRecord(error) && error.code === 'EXDEV') {
-      await copyOver(src, dest)
-      await unlink(src)
-    } else {
-      throw error
-    }
-  })
-}
-
 function destinationOf({
   src,
   destDir,
@@ -113,8 +77,16 @@ async function placeOf(p: string) {
 }
 
 // whether `dest` is `src`, or a link on the way from `src` to its data. Loading
-// would then write a file onto itself, or point a link back at itself.
+// would then write a file onto itself, or point a link back at itself. Two
+// mounts of one folder name a file by unrelated paths, so the file counts too.
 async function isAlreadyAt(src: string, dest: string) {
+  const [a, b] = await Promise.all([
+    fs.promises.stat(src, { bigint: true }),
+    ignoreNotFound(fs.promises.lstat(dest, { bigint: true })),
+  ])
+  if (a.dev === b?.dev && a.ino === b.ino) {
+    return true
+  }
   const to = await placeOf(dest)
   let at = await placeOf(src)
   while (at !== to && (await fs.promises.lstat(at)).isSymbolicLink()) {
@@ -125,43 +97,28 @@ async function isAlreadyAt(src: string, dest: string) {
   return at === to
 }
 
-async function loadFile({
-  src,
-  destDir,
-  mode,
-  subDir = '',
-  force = false,
-}: {
-  src: string
-  destDir: string
-  mode: LoadMode
-  subDir?: string
-  force?: boolean
-}) {
-  if (mode === 'inPlace') {
-    return
-  }
-  const dest = destinationOf({ src, destDir, subDir })
-  // the file already sits where the config wants it (add-track run from inside
-  // the install dir), so there is nothing to copy/move/link. Under
-  // --force, replacing it would destroy the user's data.
-  if (
-    (await isAlreadyAt(src, dest)) ||
-    (mode === 'copy' && !force && (await sameBytes(src, dest)))
-  ) {
-    return
-  }
-
+function placementOf(
+  src: string,
+  dest: string,
+  mode: Exclude<LoadMode, 'inPlace'>,
+): Placement {
   if (mode === 'copy') {
-    return force ? copyOver(src, dest) : copyFile(src, dest, COPYFILE_EXCL)
+    return { dest, write: part => copyFile(src, part) }
   }
-  if (mode === 'move') {
-    return moveFile(src, dest, force)
+  if (mode === 'symlink') {
+    return { dest, write: part => symlink(path.resolve(src), part) }
   }
-  if (force) {
-    await ignoreNotFound(unlink(dest))
+  return {
+    dest,
+    // a second name for `src`, which keeps its own until all is saved; a copy
+    // across file systems. A link is made again, since its path may be relative.
+    write: async part => {
+      await ((await fs.promises.lstat(src)).isSymbolicLink()
+        ? symlink(await fs.promises.realpath(src), part)
+        : link(src, part).catch(() => copyFile(src, part)))
+    },
+    source: src,
   }
-  return symlink(path.resolve(src), dest)
 }
 
 function missingSourceMessage(src: string) {
@@ -169,23 +126,29 @@ function missingSourceMessage(src: string) {
   return writer ? `Missing ${src} (${writer} writes it)` : `Missing ${src}`
 }
 
-// load a set of source files into the config directory, skipping the operation
-// entirely when no load mode is given (e.g. a URL track). undefined entries
-// (optional index/bed files) are ignored, and so is a URL, such as a remote
-// index of a local file
+// loads a set of source files into the config directory, then runs `save`, the
+// config's own write; a failure of either leaves the directory as it was. No
+// file is loaded when no load mode is given (e.g. a URL track). undefined
+// entries (optional index/bed files) are ignored, and so is a URL, such as a
+// remote index of a local file. `generated` is a file made from a source.
 export async function loadFiles({
   files,
+  generated,
   destDir,
   mode,
   subDir,
   force,
+  save,
 }: {
   files: (string | undefined)[]
+  generated?: Placement
   destDir: string
   mode?: LoadMode
   subDir?: string
   force?: boolean
+  save: () => Promise<void>
 }) {
+  const placements: Placement[] = []
   // inPlace references files where they sit, so it needs no destination dir
   if (mode && mode !== 'inPlace') {
     const sources = files.filter((f): f is string => !!f && !isURL(f))
@@ -207,10 +170,20 @@ export async function loadFiles({
     if (subDir) {
       fs.mkdirSync(path.join(destDir, subDir), { recursive: true })
     }
-    await Promise.all(
-      [...sourceOf.values()].map(src =>
-        loadFile({ src, destDir, mode, subDir, force }),
-      ),
-    )
+    if (generated) {
+      placements.push(generated)
+    }
+    for (const [dest, src] of sourceOf) {
+      // the file already sits where the config wants it (add-track run from
+      // inside the install dir), so there is nothing to copy/move/link. Under
+      // --force, replacing it would destroy the user's data.
+      if (
+        !(await isAlreadyAt(src, dest)) &&
+        !(mode === 'copy' && !force && (await sameBytes(src, dest)))
+      ) {
+        placements.push(placementOf(src, dest, mode))
+      }
+    }
   }
+  await placeFiles(placements, { force, save })
 }

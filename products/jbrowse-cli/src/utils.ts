@@ -432,6 +432,11 @@ export async function writeZipFiles(files: ZipFile[], destPath: string) {
     files.map(async ({ name, data }) => {
       const outPath = zipEntryPath(destPath, name)
       await fsPromises.mkdir(path.dirname(outPath), { recursive: true })
+      // a file the admin linked in is theirs, so the link goes, not its target
+      const existing = await ignoreNotFound(fsPromises.lstat(outPath))
+      if (existing?.isSymbolicLink()) {
+        await fsPromises.unlink(outPath)
+      }
       await fsPromises.writeFile(outPath, data)
     }),
   )

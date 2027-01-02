@@ -314,13 +314,14 @@ export async function run(args?: string[]) {
         force,
         duplicateAdvice:
           'Pass --trackId <id> to add this one under another id, or --force to replace the existing track',
-        beforeSave: () =>
+        withFiles: save =>
           loadFiles({
             files,
             destDir: configDir,
             mode: load,
             subDir,
             force,
+            save,
           }),
       })
     },

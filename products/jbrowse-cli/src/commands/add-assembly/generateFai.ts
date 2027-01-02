@@ -8,12 +8,8 @@ export interface FaiToGenerate {
   fai: string
 }
 
-export async function generateFai({
-  fasta,
-  fai,
-  force,
-}: FaiToGenerate & { force?: boolean }) {
-  const handle = await fs.promises.open(fai, force ? 'w' : 'wx')
+export async function generateFai({ fasta, fai }: FaiToGenerate) {
+  const handle = await fs.promises.open(fai, 'wx')
   try {
     await generateFastaIndex(
       Writable.toWeb(handle.createWriteStream()),
@@ -21,7 +17,6 @@ export async function generateFai({
     )
   } catch (e) {
     await handle.close()
-    await fs.promises.rm(fai, { force: true })
     throw e
   }
 }

@@ -186,6 +186,46 @@ test('--load move refuses to overwrite a file already in place', async () => {
   })
 })
 
+test('--load move of a relative link leaves one that still opens its file', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    await mkdir(ctxDir(ctx, 'incoming'))
+    await mkdir(ctxDir(ctx, 'incoming/v1'))
+    await writeFile(ctxDir(ctx, 'incoming/v1/data.bed'), 'ctgA\t0\t10\n')
+    fs.symlinkSync('v1/data.bed', ctxDir(ctx, 'incoming/moved.bed'))
+    const { error } = await runCommand([
+      'add-track',
+      'incoming/moved.bed',
+      '--load',
+      'move',
+    ])
+    expect(error).toBe(undefined)
+    expect(fs.readFileSync(ctxDir(ctx, 'moved.bed'), 'utf8')).toBe(
+      'ctgA\t0\t10\n',
+    )
+    expect(fs.readdirSync(ctxDir(ctx, 'incoming'))).toEqual(['v1'])
+    expect(exists(ctxDir(ctx, 'incoming/v1/data.bed'))).toBe(true)
+  })
+})
+
+test('--load move leaves the data file where it was when its index is taken', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    await mkdir(ctxDir(ctx, 'incoming'))
+    await writeFile(ctxDir(ctx, 'incoming/moved.bam'), 'bam')
+    await writeFile(ctxDir(ctx, 'incoming/moved.bam.bai'), 'bai')
+    await writeFile(ctxDir(ctx, 'moved.bam.bai'), 'already here')
+    const args = ['add-track', 'incoming/moved.bam', '--load', 'move']
+    const { error } = await runCommand(args)
+    expect(error?.message).toMatch(/EEXIST/)
+    expect(exists(ctxDir(ctx, 'incoming/moved.bam'))).toBe(true)
+    expect(exists(ctxDir(ctx, 'moved.bam'))).toBe(false)
+    const again = await runCommand([...args, '--force'])
+    expect(again.error).toBe(undefined)
+    expect(fs.readdirSync(ctxDir(ctx, 'incoming'))).toEqual([])
+  })
+})
+
 test('--load move --force overwrites the file already in place', async () => {
   await runInTmpDir(async ctx => {
     await initctx(ctx)

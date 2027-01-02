@@ -219,6 +219,27 @@ withUcsc('honors --out and --bin', async () => {
   })
 })
 
+withUcsc('a link at --out is replaced, not written through', async () => {
+  await runInTmpDir(async ctx => {
+    const sizes = path.join(ctx.dir, 'volvox.chrom.sizes')
+    fs.writeFileSync(sizes, 'ctgA\t50001\nctgB\t6079\n')
+    const mine = path.join(ctx.dir, 'mine.bw')
+    fs.writeFileSync(mine, 'mine')
+    const out = path.join(ctx.dir, 'out.bw')
+    fs.symlinkSync(mine, out)
+    const { error } = await runCommand([
+      'make-density',
+      gffGz,
+      '--chrom-sizes',
+      sizes,
+      '--out',
+      out,
+    ])
+    expect(error).toBe(undefined)
+    expect(fs.readFileSync(mine, 'utf8')).toBe('mine')
+  })
+})
+
 test('rejects a --bin that is not a positive whole number', async () => {
   await runInTmpDir(async ctx => {
     const sizes = path.join(ctx.dir, 'volvox.chrom.sizes')

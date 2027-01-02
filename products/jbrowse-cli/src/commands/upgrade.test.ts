@@ -103,6 +103,24 @@ test('upgrades the current directory', async () => {
   })
 })
 
+test('a file linked into the install is replaced, not written through', async () => {
+  await runInTmpDir(async () => {
+    mockFetch(url =>
+      new URL(url).host === 'api.github.com'
+        ? { json: releasesPage(url) }
+        : {
+            headers: { 'content-type': 'application/zip' },
+            arrayBuffer: readZipAsArrayBuffer(),
+          },
+    )
+    await writeFile('mine.json', '{"name":"mine"}')
+    await fs.promises.symlink('mine.json', 'manifest.json')
+    const { error } = await runCommand(['upgrade'])
+    expect(error).toBe(undefined)
+    expect(await readFile('mine.json', 'utf8')).toBe('{"name":"mine"}')
+  })
+})
+
 test('upgrades a directory with a specific version', async () => {
   await runInTmpDir(async ctx => {
     mockFetch(url => {
