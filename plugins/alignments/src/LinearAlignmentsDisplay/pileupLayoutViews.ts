@@ -321,6 +321,7 @@ export function pileupLayoutViews(self: PileupLayoutHost) {
 /** What {@link connectorSettingViews} reads. */
 export interface ConnectorSettingHost {
   unit: AlignmentsUnit
+  showPileup: boolean
   showConnectors: boolean
 }
 
@@ -329,15 +330,15 @@ export function connectorSettingViews(self: ConnectorSettingHost) {
   return {
     /**
      * #getter
-     * Whether the pileup connectors draw: always in chain layout, where a
-     * connector is how a chain's reads join, and otherwise as
-     * `pileup.connectors.show` says.
+     * Whether the pileup connectors draw: never with the pileup hidden,
+     * always in chain layout, where a connector is how a chain's reads join,
+     * and otherwise as `pileup.connectors.show` says.
      */
     get drawsConnectors() {
       // A chain-layout off switch was tried and removed: all it did was turn
       // the gold split connector into a grey hairline, a recolor that read as
       // a bug
-      return self.unit === 'chain' || self.showConnectors
+      return self.showPileup && (self.unit === 'chain' || self.showConnectors)
     },
   }
 }

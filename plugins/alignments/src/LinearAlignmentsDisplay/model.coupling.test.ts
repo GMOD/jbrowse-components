@@ -993,6 +993,23 @@ describe('curved connectors', () => {
     expect(connectionCategories(display)).toEqual([])
   })
 
+  test.each(['read', 'chain'] as const)(
+    'a hidden pileup draws and keys no connectors in %s layout',
+    unit => {
+      const display = connectorDisplay()
+      display.setShowLegend(true)
+      display.setUnit(unit)
+      expect(display.connectorPairSections).toHaveLength(1)
+      expect(connectionCategories(display)).not.toEqual([])
+
+      display.setShowPileup(false)
+      expect(display.drawsConnectors).toBe(false)
+      expect(display.connectorPairSections).toHaveLength(0)
+      expect(display.laidOutByGroup.get('')!.get(0)!.numLinkedReadLines).toBe(0)
+      expect(connectionCategories(display)).toEqual([])
+    },
+  )
+
   // `del` jumps forward across a deletion and `dup` back over a duplication
   test('chain layout keeps a deletion junction straight and a duplication a loop', () => {
     const display = createDisplay({ withRegions: true })
