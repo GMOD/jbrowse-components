@@ -1578,6 +1578,25 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 1000,
   },
 
+  // syri_regions.bed: INV 2,845,001-5,252,859 in Sha, SYN across it in the rest
+  {
+    mode: 'url',
+    name: 'syri/col0_rows_chr3',
+    url: sessionSpec(SYRI_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'Col-0',
+          loc: 'Chr3:1-8,000,000',
+          tracks: [{ trackId: 'syri_regions_on_Col-0', height: 130 }],
+        },
+      ],
+    }),
+    readySelector: '[data-testid="mark-display"] canvas',
+    readyTimeout: 120000,
+    viewportHeight: 360,
+  },
+
   {
     mode: 'url',
     name: 'syri/tair10_1001g',

@@ -26,6 +26,7 @@ export const figureLiveRefs: Record<string, string> = {
   "syri/col_ler_chr4": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22Col-0%22%2C%22loc%22%3A%22Chr4%3A1-6%2C000%2C000%22%7D%2C%7B%22assembly%22%3A%22Ler%22%2C%22loc%22%3A%22Chr4%3A1-6%2C000%2C000%22%7D%5D%2C%22tracks%22%3A%5B%5B%22syri%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22syri%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22SYN%22%2C%22INV%22%2C%22TRANS%22%2C%22INVTR%22%2C%22DUP%22%2C%22INVDP%22%5D%7D%7D%2C%22opacity%22%3A0.9%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22render%22%3A%7B%22antialias%22%3Afalse%7D%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B260%5D%7D%5D%7D&sessionName=Screenshot",
   "syri/six_accessions": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22Col-0%22%7D%2C%7B%22assembly%22%3A%22Ler%22%7D%2C%7B%22assembly%22%3A%22Cvi%22%7D%2C%7B%22assembly%22%3A%22Eri%22%7D%2C%7B%22assembly%22%3A%22Kyo%22%7D%2C%7B%22assembly%22%3A%22Sha%22%7D%5D%2C%22tracks%22%3A%5B%22syri%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22syri%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22SYN%22%2C%22INV%22%2C%22TRANS%22%2C%22INVTR%22%2C%22DUP%22%2C%22INVDP%22%5D%7D%7D%2C%22opacity%22%3A0.9%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22length%22%2C%22gte%22%3A10000%7D%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22render%22%3A%7B%22antialias%22%3Afalse%7D%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B150%2C150%2C150%2C150%2C150%5D%7D%5D%7D&sessionName=Screenshot",
   "syri/col0_lanes": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22Col-0%22%2C%22loc%22%3A%22Chr4%3A1-6%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22syri_regions_on_Col-0%22%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22syri%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A640%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "syri/col0_rows_chr3": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22Col-0%22%2C%22loc%22%3A%22Chr3%3A1-8%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22syri_regions_on_Col-0%22%2C%22height%22%3A130%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "syri/tair10_1001g": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Farabidopsis_pangenome%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr4%3A1%2C200%2C000-4%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22syri_regions_on_TAIR10%22%2C%22height%22%3A644%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "homoeolog_synteny/oat_ds": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Foat_homoeologs%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22DotplotView%22%2C%22displayName%22%3A%22Oat%20self-alignment%2C%20dS%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22oat%22%2C%22regions%22%3A%5B%224A%22%2C%224C%22%2C%224D%22%2C%225A%22%2C%225C%22%2C%225D%22%2C%227A%22%2C%227C%22%2C%227D%22%5D%7D%2C%7B%22assembly%22%3A%22oat%22%2C%22regions%22%3A%5B%224A%22%2C%224C%22%2C%224D%22%2C%225A%22%2C%225C%22%2C%225D%22%2C%227A%22%2C%227C%22%2C%227D%22%5D%7D%5D%2C%22tracks%22%3A%5B%22oat_homoeologs%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22ds%22%2C%22scale%22%3A%7B%22domainMin%22%3A0%2C%22domainMax%22%3A0.25%7D%2C%22legend%22%3A%7B%22title%22%3A%22dS%22%7D%7D%7D%7D%5D%7D&sessionName=Screenshot",
   "orthofinder_synteny/wheat": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_wheat%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22tauschii%22%7D%2C%7B%22assembly%22%3A%22wheat%22%2C%22loc%22%3A%221A%201B%201D%202A%202B%202D%203A%203B%203D%204A%204B%204D%205A%205B%205D%206A%206B%206D%207A%207B%207D%22%7D%5D%2C%22tracks%22%3A%5B%5B%22wheat_orthogroups%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%22query%22%2C%22opacity%22%3A0.15%7D%2C%22autoDiagonalize%22%3Afalse%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B430%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%7D%5D%7D&sessionName=Screenshot",
@@ -772,6 +773,7 @@ export const figureSlowSpecs: string[] = [
   "synteny_self_chry_palindromes_family",
   "synteny_self_chry_palindromes_zoom",
   "syri/col0_lanes",
+  "syri/col0_rows_chr3",
   "syri/col_ler_chr4",
   "syri/six_accessions",
   "syri/tair10_1001g",
@@ -888,6 +890,11 @@ export const figureFrames: Record<
   "syri/col0_lanes": {
     "width": 1500,
     "height": 1000,
+    "timeout": 120000
+  },
+  "syri/col0_rows_chr3": {
+    "width": 1500,
+    "height": 360,
     "timeout": 120000
   },
   "syri/tair10_1001g": {

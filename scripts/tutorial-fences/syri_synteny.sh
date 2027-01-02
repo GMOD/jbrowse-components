@@ -23,7 +23,12 @@ ACCESSIONS
     ref=${pair%_*} qry=${pair#*_}
     mkdir "$pair"
     ln -s "../$ref.fa" "../$qry.fa" "$pair"
-    (cd "$pair" && run_fence 'syri -c Col-0_Ler.aln.paf' "s/Ler/$qry/g; s/Col-0/$ref/g") >"$pair/log" 2>&1 &
+    # the loop over the other eight pairs, as one run per pair
+    (cd "$pair" && if [ "$pair" = Col-0_Ler ]; then
+      run_fence 'syri -c Col-0_Ler.aln.paf'
+    else
+      run_fence 'syri -c "$pair.aln.paf"' "/^for pair in/,/; do\$/c for pair in $pair; do"
+    fi) >"$pair/log" 2>&1 &
     runs+=($!)
   done
   for name in "${runs[@]}"; do wait "$name" || { tail -n 20 ./*/log; return 1; }; done
@@ -31,9 +36,20 @@ ACCESSIONS
     mv "$pair/$pair.syri.out" .
   done
 
-  # genomes.txt as the page gives it
-  awk '/^```text title="genomes.txt"/ { on = 1; next } /^```/ { on = 0 } on' "$page" >genomes.txt
-  run_fence 'syri2jbrowse --genomes'
+  # the page's first genomes.txt lists the pair, its second all six
+  genomes() {
+    awk -v want="$1" '/^```text title="genomes.txt"/ { on = ++n == want; next } /^```/ { on = 0 } on' "$page"
+  }
+  # one pair draws both tracks too
+  genomes 1 >genomes.txt
+  run_fence '-o . --sr Col-0_Ler.syri.out'
+  node -e '
+    const { assemblies, tracks } = JSON.parse(fs.readFileSync("config.json", "utf8"))
+    assert.deepEqual(assemblies.map(a => a.name), ["Col-0", "Ler"])
+    assert.deepEqual(tracks.map(t => t.trackId), ["syri", "syri_regions_on_Col-0"])
+  '
+  genomes 2 >genomes.txt
+  run_fence '--pair Col-0 Cvi'
   node -e '
     const [mine, published] = process.argv.slice(1).map(f => JSON.parse(fs.readFileSync(f, "utf8")))
     assert.deepEqual(mine, published)

@@ -12,8 +12,10 @@ tutorial_subcategory: Whole-genome alignments
 SyRI compares two assembled genomes and labels each region as syntenic,
 inverted, translocated or duplicated. The Columbia and Landsberg accessions of
 _Arabidopsis thaliana_ differ by an inversion of more than a megabase on
-chromosome 4, first seen under the microscope. We find it with SyRI, then
-compare four more accessions to see which genome has it.
+chromosome 4,
+[first seen under the microscope](https://doi.org/10.1016/S0092-8674%2800%2980672-8).
+We find it with SyRI, then compare four more accessions to see which genome has
+it.
 
 <Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
 
@@ -72,7 +74,7 @@ on yours.
 ## Align a pair and run SyRI
 
 SyRI needs two chromosome-level assemblies whose homologous chromosomes share a
-name. For each pair:
+name. Start with Columbia and Landsberg:
 
 <!-- from: scripts/build_syri_synteny.sh -->
 
@@ -86,142 +88,34 @@ minimap2 -cx asm5 --eqx Col-0.fa Ler.fa >Col-0_Ler.aln.paf
 syri -c Col-0_Ler.aln.paf -r Col-0.fa -q Ler.fa -F P --prefix Col-0_Ler. --nc 5
 ```
 
-Run both on each accession against the one above it in the stack, and against
-Col-0.
+A pair of these genomes takes a minute or two on four threads, and minimap2 uses
+about 6 GB of memory.
 
 ## Turn SyRI's output into a JBrowse config
 
 syri2jbrowse takes the inputs of
-[plotsr](https://github.com/schneebergerlab/plotsr), SyRI's plotting tool:
-
-- `--genomes`: each FASTA and its name, tab-separated, in stack order
-- `--sr`: one per neighbouring pair
-
-`--pair` adds an accession against Col-0.
+[plotsr](https://github.com/schneebergerlab/plotsr), SyRI's plotting tool. List
+each FASTA and its name in `genomes.txt`, tab-separated, from the top of the
+picture down:
 
 ```text title="genomes.txt"
 Col-0.fa	Col-0
 Ler.fa	Ler
-Cvi.fa	Cvi
-Eri.fa	Eri
-Kyo.fa	Kyo
-Sha.fa	Sha
 ```
-
-<!-- from: scripts/build_syri_synteny.sh -->
 
 ```bash
-syri2jbrowse --genomes genomes.txt -o . \
-  --sr Col-0_Ler.syri.out --sr Ler_Cvi.syri.out --sr Cvi_Eri.syri.out \
-  --sr Eri_Kyo.syri.out --sr Kyo_Sha.syri.out \
-  --pair Col-0 Cvi Col-0_Cvi.syri.out --pair Col-0 Eri Col-0_Eri.syri.out \
-  --pair Col-0 Kyo Col-0_Kyo.syri.out --pair Col-0 Sha Col-0_Sha.syri.out
+syri2jbrowse --genomes genomes.txt -o . --sr Col-0_Ler.syri.out
 ```
 
-The output `config.json` already holds all six assemblies and the two tracks
-below. Open it in JBrowse Desktop with **File → Session → Open config.json or
-.jbrowse file...**, or serve the folder and
+The output `config.json` opens on one genome over the other. Open it in JBrowse
+Desktop with **File → Session → Open config.json or .jbrowse file...**, or serve
+the folder and
 [point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
-
-The first track draws the ribbons. Its PAF has a region's type in the `syri` tag
-and plotsr's color in the `color` tag. `MultiWaySyntenyDisplay` sets up the
-[lanes](#every-accession-in-columbia-coordinates):
-
-```json addtrack
-{
-  "type": "SyntenyTrack",
-  "trackId": "syri",
-  "name": "SyRI regions",
-  "assemblyNames": ["Col-0", "Ler", "Cvi", "Eri", "Kyo", "Sha"],
-  "adapter": {
-    "type": "PAFAdapter",
-    "uri": "syri.paf",
-    "attributeColumns": ["syri", "color"]
-  },
-  "displays": [
-    {
-      "type": "MultiWaySyntenyDisplay",
-      "rows": { "sort": ["Ler", "Cvi", "Eri", "Kyo", "Sha"] },
-      "ribbons": {
-        "encoding": {
-          "color": {
-            "field": "syri",
-            "scale": {
-              "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"]
-            }
-          },
-          "opacity": 0.7
-        }
-      }
-    }
-  ]
-}
-```
-
-The second track places each accession's regions on Col-0:
-
-- The BED file's `query` column is the accession, and `name` is the type.
-- `geneHeuristic.enabled` off keeps the lanes from drawing the regions as
-  Col-0's genes.
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "syri_regions_on_Col-0",
-  "name": "SyRI regions on Col-0, by genome",
-  "assemblyNames": ["Col-0"],
-  "adapter": {
-    "type": "BedAdapter",
-    "uri": "syri_regions.bed",
-    "columnNames": [
-      "chrom",
-      "chromStart",
-      "chromEnd",
-      "name",
-      "score",
-      "strand",
-      "thickStart",
-      "thickEnd",
-      "itemRgb",
-      "query"
-    ],
-    "geneHeuristic": { "enabled": false }
-  },
-  "displays": [
-    {
-      "type": "LinearMultiRowFeatureDisplay",
-      "rows": { "field": "query", "sort": ["Ler", "Cvi", "Eri", "Kyo", "Sha"] },
-      "encoding": {
-        "color": {
-          "field": "name",
-          "scale": {
-            "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"],
-            "range": [
-              "#cccccc",
-              "#ffa500",
-              "#9acd32",
-              "#9acd32",
-              "#00bbff",
-              "#00bbff"
-            ]
-          },
-          "legend": { "title": "syri" }
-        }
-      }
-    }
-  ]
-}
-```
 
 ## Find the chromosome 4 inversion between Columbia and Landsberg
 
-1. In **Add → Linear synteny view**, choose **SyRI regions**, leave only Col-0
-   and Ler ticked, and click **Launch**.
-2. Enter `Chr4:1-6,000,000` in both location boxes.
-3. Pick **syri** under **Color by value** on the palette button in the view
-   header.
-
-The session has these settings:
+Enter `Chr4:1-6,000,000` in both location boxes. The view zooms in to the figure
+at the top of the page, whose session is:
 
 ```json session config=test_data/syri/config.json
 {
@@ -254,19 +148,57 @@ The session has these settings:
 }
 ```
 
-This is the figure at the top of the page.
-
+- White is sequence SyRI could not align.
 - Grey marks along the edges are regions whose other end is out of view, some
   labelled with its chromosome.
 - `INVTR` (inverted translocation) and `INVDP` (inverted duplication) take the
   `TRANS` and `DUP` colors, as in plotsr.
 
-## Stack the accessions, one SyRI run per band
+One pair shows that the two genomes differ. More accessions show which of the
+two is unusual.
 
-The config opens on this stack, which differs from plotsr's in two ways:
+## Stack more accessions, one SyRI run per band
 
-- `filter` hides every region under 10 kb. plotsr keeps the short syntenic ones.
-- The long ribbons join two chromosomes. plotsr hides them unless given `--itx`.
+A stack needs a run for each pair of neighbours. The runs against Col-0 are for
+the [next section](#every-accession-in-columbia-coordinates):
+
+<!-- from: scripts/build_syri_synteny.sh -->
+
+```bash
+# each accession with the one above it, then each with Col-0
+for pair in Ler_Cvi Cvi_Eri Eri_Kyo Kyo_Sha \
+  Col-0_Cvi Col-0_Eri Col-0_Kyo Col-0_Sha; do
+  ref=${pair%_*}
+  qry=${pair#*_}
+  minimap2 -cx asm5 --eqx "$ref.fa" "$qry.fa" >"$pair.aln.paf"
+  syri -c "$pair.aln.paf" -r "$ref.fa" -q "$qry.fa" -F P --prefix "$pair." --nc 5
+done
+```
+
+Add the four accessions to `genomes.txt`, and write the config again:
+
+```text title="genomes.txt"
+Col-0.fa	Col-0
+Ler.fa	Ler
+Cvi.fa	Cvi
+Eri.fa	Eri
+Kyo.fa	Kyo
+Sha.fa	Sha
+```
+
+<!-- from: scripts/build_syri_synteny.sh -->
+
+```bash
+# --sr is each neighbouring pair, in stack order
+# --pair is any other pair, here each accession against Col-0
+syri2jbrowse --genomes genomes.txt -o . \
+  --sr Col-0_Ler.syri.out --sr Ler_Cvi.syri.out --sr Cvi_Eri.syri.out \
+  --sr Eri_Kyo.syri.out --sr Kyo_Sha.syri.out \
+  --pair Col-0 Cvi Col-0_Cvi.syri.out --pair Col-0 Eri Col-0_Eri.syri.out \
+  --pair Col-0 Kyo Col-0_Kyo.syri.out --pair Col-0 Sha Col-0_Sha.syri.out
+```
+
+The config now opens on all six:
 
 ```json session config=test_data/syri/config.json
 {
@@ -306,9 +238,17 @@ The config opens on this stack, which differs from plotsr's in two ways:
 
 <Figure caption="Six Arabidopsis accessions stacked, each band the SyRI comparison of the two genomes it joins. Inversions are orange." src="/img/syri/six_accessions.png" />
 
+- The chromosome 4 inversion is in the top band alone. Ler and the four
+  accessions below it agree with each other, so Col-0 is the one that differs.
+- A larger inversion on chromosome 3 is in the bottom band alone, so Sha is the
+  one that differs there.
+
+Regions under 10 kb are hidden. The long ribbons join two chromosomes; plotsr
+hides them unless given `--itx`.
+
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 
-The `--pair` runs place every accession on Col-0:
+The `--pair` runs place every accession on Col-0, beside any other Col-0 track:
 
 1. Open a linear genome view on Col-0 at `Chr4:1-6,000,000`.
 2. Turn on **SyRI regions on Col-0, by genome**.
@@ -341,24 +281,61 @@ The `--pair` runs place every accession on Col-0:
 }
 ```
 
-A lane's position comes from its run against Col-0, and the band between two
-lanes from the run between those two accessions.
-
 <Figure caption="Col-0 chromosome 4, with a row of SyRI regions per accession above and the accessions as lanes below. Every row is orange (inverted) over the same stretch." src="/img/syri/col0_lanes.png" />
 
-All five accessions are inverted against Col-0 there and not against each other,
-so Col-0 is the one with the inversion.
+- The rows, and the label at the right of each lane, come from the runs against
+  Col-0.
+- The band between two lanes comes from the run between those two accessions.
+  Cvi's label says it is inverted against Col-0, and the grey band above it says
+  it matches Ler.
+
+SyRI compares each query with the reference, so an inversion in the reference
+turns every row orange. Here Col-0 has the newer arrangement:
+[_Arabidopsis lyrata_ has the order of the other five](https://doi.org/10.1073/pnas.1607532113).
+The inversion moved heterochromatin from beside the centromere into the arm,
+where it forms
+[a knob that the other arrangement lacks](https://doi.org/10.1111/tpj.13262).
+
+An inversion in one query turns one row orange. At `Chr3:1-8,000,000` it is
+Sha's, as Jiao and Schneeberger also found:
+
+```json session config=test_data/syri/config.json
+{
+  "defaultSession": {
+    "name": "SyRI regions on Col-0, chromosome 3",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "Col-0",
+        "loc": "Chr3:1-8,000,000",
+        "tracks": [
+          {
+            "trackId": "syri_regions_on_Col-0",
+            "type": "LinearMultiRowFeatureDisplay",
+            "height": 130
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="Col-0 chromosome 3 in the same rows. Sha's row alone is orange over the larger inversion." src="/img/syri/col0_rows_chr3.png" />
 
 ## Scale up to the 1001 Genomes Plus accessions
 
 The
 [Arabidopsis pangenome page](https://genomes.jbrowse.org/pangenomes/arabidopsis/)
-has the same rows for the 1001 Genomes Plus accessions. Pick **Chr4 knob** from
-its **Examples** and press **Open in JBrowse**. The track is **SyRI regions on
-TAIR10, one row per accession**, from the hosted
-[Arabidopsis pangenome config](https://jbrowse.org/demos/arabidopsis_pangenome/config.json):
+has a track of the same rows for the 1001 Genomes Plus accessions, **SyRI
+regions on TAIR10, one row per accession**. Pick **Chr4 knob** from its
+**Examples** and press **Open in JBrowse**:
 
 <Figure caption="TAIR10 (Col-0) chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession. Almost every row is orange over the inversion." src="/img/syri/tair10_1001g.png" />
+
+The two grey rows at the top have TAIR10's arrangement: Col-0.6909, another
+assembly of Columbia, and KBS-Mac-74. A second inversion to the right is in six
+of the accessions.
 
 ## Reproduce it end to end
 
@@ -405,3 +382,5 @@ bash build_syri_synteny.sh my_syri rows.txt
   [Chromosome-level assembly of Arabidopsis thaliana Ler reveals the extent of translocation and inversion polymorphisms](https://doi.org/10.1073/pnas.1607532113)
 - Fransz et al. (2000).
   [Integrated cytogenetic map of chromosome arm 4S of A. thaliana: structural organization of heterochromatic knob and centromere region](https://doi.org/10.1016/S0092-8674%2800%2980672-8)
+- Fransz et al. (2016).
+  [Molecular, genetic and evolutionary analysis of a paracentric inversion in Arabidopsis thaliana](https://doi.org/10.1111/tpj.13262)
