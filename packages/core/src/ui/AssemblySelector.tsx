@@ -1,15 +1,31 @@
-import { MenuItem, TextField } from '@mui/material'
+import {
+  Autocomplete,
+  MenuItem,
+  TextField,
+  createFilterOptions,
+} from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { makeStyles } from '../util/tss-react/index.ts'
+import { getInputWidth } from './RefNameAutocomplete/util.ts'
 
 import type { AssemblyHost } from '../util/index.ts'
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   importFormEntry: {
     minWidth: 180,
   },
-})
+  list: {
+    ...theme.typography.body2,
+    maxHeight: '70vh',
+  },
+  heading: {
+    lineHeight: 2,
+  },
+}))
+
+// a longer list is searched by typing
+const MAX_PLAIN_OPTIONS = 15
 
 const AssemblySelector = observer(function AssemblySelector({
   session,
@@ -44,7 +60,76 @@ const AssemblySelector = observer(function AssemblySelector({
       : [...assemblyNames, canonical]
   const value = options.includes(canonical) ? canonical : ''
   const error = assemblyNames.length ? '' : 'No configured assemblies'
-  return (
+  const labelOf = (name: string) =>
+    assemblyManager.get(name)?.displayName || name
+  const headingOf = (name: string) =>
+    assemblyManager.get(name)?.category.join(' > ') ?? ''
+  const headings = [...new Set(['', ...options.map(headingOf)])]
+  const grouped = headings.length > 1
+  const search = createFilterOptions<string>({
+    trim: true,
+    stringify: name =>
+      [
+        labelOf(name),
+        name,
+        ...(assemblyManager.get(name)?.aliases ?? []),
+        headingOf(name),
+      ].join(' '),
+  })
+  return !error && (grouped || options.length > MAX_PLAIN_OPTIONS) ? (
+    <Autocomplete
+      // once one is picked it can be changed but not emptied
+      disableClearable={!!value}
+      autoHighlight
+      // clicking Open or tabbing away takes the match Enter would
+      autoSelect
+      fullWidth={fullWidth}
+      classes={{ listbox: classes.list, groupLabel: classes.heading }}
+      style={
+        fullWidth
+          ? undefined
+          : { width: getInputWidth(labelOf(value), 250, 550) }
+      }
+      options={headings.flatMap(h => options.filter(o => headingOf(o) === h))}
+      value={value || null}
+      groupBy={grouped ? headingOf : undefined}
+      getOptionLabel={labelOf}
+      getOptionKey={name => name}
+      filterOptions={(names, state) => {
+        const typed = state.inputValue.trim().toLowerCase()
+        const exact = names.filter(n => labelOf(n).toLowerCase() === typed)
+        return exact.length ? exact : search(names, state)
+      }}
+      onChange={(_event, name) => {
+        if (name) {
+          onChange(name)
+        }
+      }}
+      onKeyDown={event => {
+        // text that is not the picked assembly must not submit the form for it
+        if (
+          event.key === 'Enter' &&
+          (event.target as HTMLInputElement).value !== labelOf(value)
+        ) {
+          event.preventDefault()
+        }
+      }}
+      slotProps={{
+        popper: {
+          placement: 'bottom-start',
+          style: { width: 'max-content', minWidth: 250, maxWidth: 550 },
+        },
+      }}
+      renderInput={params => (
+        <TextField
+          {...params}
+          label={label}
+          variant="outlined"
+          helperText={helperText}
+        />
+      )}
+    />
+  ) : (
     <TextField
       select
       label={label}
@@ -61,7 +146,7 @@ const AssemblySelector = observer(function AssemblySelector({
     >
       {options.map(name => (
         <MenuItem key={name} value={name}>
-          {assemblyManager.get(name)?.displayName || name}
+          {labelOf(name)}
         </MenuItem>
       ))}
     </TextField>

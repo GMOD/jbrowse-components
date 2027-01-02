@@ -268,6 +268,7 @@ export class Assembly {
       name: computed,
       aliases: computed,
       displayName: computed,
+      category: computed,
       refNameColors: computed,
       allAliases: computed,
       cytobandsByRefName: computed,
@@ -334,6 +335,13 @@ export class Assembly {
    */
   get displayName(): string {
     return this.getConf('displayName') || this.name
+  }
+
+  /**
+   * #getter
+   */
+  get category(): string[] {
+    return this.getConf('category')
   }
 
   /**

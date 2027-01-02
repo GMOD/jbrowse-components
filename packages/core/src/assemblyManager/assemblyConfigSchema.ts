@@ -259,6 +259,19 @@ function assemblyConfigSchema(pluginManager: PluginManager) {
         description:
           'A human readable display name for the assembly e.g. "Homo sapiens (hg38)" while the assembly name may just be "hg38"',
       },
+
+      /**
+       * #slot
+       * The heading an assembly picker lists the assembly under, sub-categories
+       * joined into one heading. Headings and the assemblies under them keep
+       * config order, and an assembly without a category is listed first
+       */
+      category: {
+        type: 'stringArray',
+        defaultValue: [],
+        description:
+          'The category and sub-categories an assembly picker lists the assembly under, e.g. ["Drafts"]',
+      },
     },
     {
       /**

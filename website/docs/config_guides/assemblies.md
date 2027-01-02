@@ -64,6 +64,45 @@ Two that need no more than a line:
 - [`refNameColors`](/docs/config/baseassembly/#slot-refnamecolors) is a list of
   CSS colors cycled across the reference sequences in the whole-genome ideogram.
 
+## Listing many assemblies and versions {#many-assemblies}
+
+A config with dozens of assemblies can sort them under headings with
+[`category`](/docs/config/baseassembly/#slot-category), written as a list like a
+track's. Sub-categories join into one heading, so `["Older", "2024"]` shows as
+`Older > 2024`. Here one genome has two versions:
+
+```json
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "Genome1A.v2",
+      "displayName": "Genome1A v2 (Jan 2027)",
+      "category": ["Current"],
+      "uri": "genome1a.v2.fa.gz"
+    },
+    {
+      "name": "Genome1A",
+      "displayName": "Genome1A v1 (Mar 2024)",
+      "category": ["Older versions"],
+      "uri": "genome1a.fa.gz"
+    }
+  ]
+}
+```
+
+- **Order:** headings and the assemblies under them follow the config.
+  Assemblies with no category come first. An import form starts a new visitor on
+  the first assembly in the config.
+- **Search:** once any assembly has a category, or there are more than 15,
+  typing in the assembly box filters by display name, name, alias and category.
+  Typing `1A` here lists both versions.
+- **Names:** keep the old version's `name` when a new one arrives, so its tracks
+  and saved links still open on the coordinates they were made for.
+- **Release notes:** put them in the sequence track's `metadata`, which its
+  About dialog shows:
+  `"sequence": { "metadata": { "changes": "..." }, "adapter": { "uri": "..." } }`.
+
 ## Configuring reference name aliasing
 
 **A track that loads without error but stays empty** is usually a reference name

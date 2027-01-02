@@ -27392,6 +27392,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/PlainString"
           }
         },
+        "category": {
+          "description": "The category and sub-categories an assembly picker lists the assembly under, e.g. [\\"Drafts\\"].",
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
         "uri": {
           "type": "string",
           "description": "Shorthand: the sequence file, in place of a \`sequence\` track."
