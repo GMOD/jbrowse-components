@@ -163,10 +163,9 @@ than color alone; see the [phased trio tutorial](/docs/tutorials/analyze_trio).
 PacBio reads, with forward reads in grey and reverse reads in pale green under
 the marks.
 
-- **By type**, the default, marks only the bases the MM tag reports as modified,
+- **By type**, the default, marks the calls with a probability of at least 0.5,
   so an unmethylated region looks empty. The Modifications section of **Filter
-  by → More filters...** raises the probability cutoff and picks types, such as
-  5mC alone.
+  by → More filters...** changes that cutoff and picks types, such as 5mC alone.
 - **Color by → Show unmethylated in blue** (IGV's "2-color") also paints
   unmethylated cytosines, including ones the basecaller left implicit. It
   applies no probability cutoff, and draws other types, such as 6mA, as it does

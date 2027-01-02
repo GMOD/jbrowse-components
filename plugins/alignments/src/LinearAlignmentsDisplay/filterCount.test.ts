@@ -39,7 +39,7 @@ describe('the Filter by count over every layer it filters', () => {
     })
     expect(filterRow(display).label).toBe('Filter by (1)')
     clickMenuItem(filterRow(display).subMenu, 'Clear all filters')
-    expect(display.basesFilter.probability.min).toBe(0.1)
+    expect(display.basesFilter.probability.min).toBe(0.5)
     expect(filterRow(display).label).toBe('Filter by')
   })
 

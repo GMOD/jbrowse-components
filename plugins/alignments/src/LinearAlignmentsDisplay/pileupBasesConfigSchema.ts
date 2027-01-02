@@ -96,7 +96,7 @@ export const pileupBasesConfigSchema = ConfigurationSchema(
      * The modification calls drawn, by `probability` (0 to 1), `context`
      * (any of `CG`, `CHG` and `CHH`: `oneOf: ['CHG', 'CHH']` is non-CpG) and
      * `code` (`m`, `h`, `a`, ...). Unwritten, a field keeps its default:
-     * `probability` at least 0.1, which only the by-type view applies,
+     * `probability` at least 0.5, which only the by-type view applies,
      * `context` CG, which the methylation fill and bisulfite read, and every
      * code. An entry naming a field with no test, `{ field: 'context' }`,
      * drops that field's default; for `context` that is every cytosine, as
