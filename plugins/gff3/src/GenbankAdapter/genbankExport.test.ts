@@ -1134,6 +1134,46 @@ test('each of two mRNAs that both fit two CDS takes one of them', async () => {
   ])
 })
 
+test('a partial CDS that fits two mRNAs is one joined CDS beside them, and saves as one', async () => {
+  const coding = 'join(51..100,201..300,401..>450)'
+  const partial = genbank(
+    'LOCUS       TEST                     500 bp    DNA     linear   PRI 01-JAN-2026',
+    'TEST.1',
+    [
+      entry('gene', '<1..>500', ['/gene="abc"']),
+      entry('mRNA', 'join(<1..100,201..300,401..>500)', ['/gene="abc"']),
+      entry('mRNA', 'join(<11..100,201..300,401..>500)', ['/gene="abc"']),
+      entry('CDS', coding, ['/gene="abc"', '/protein_id="P1"']),
+    ],
+  )
+  const found = await readRecord(partial, 'TEST.1', 500)
+  const exported = await exportRecord(found)
+  expect(featureLines(exported, 'CDS')).toEqual([
+    `     CDS             ${coding}`,
+  ])
+  for (const features of [found, await readRecord(exported, 'TEST.1', 500)]) {
+    expect(
+      features
+        .find(f => f.get('type') === 'gene')!
+        .get('subfeatures')!
+        .filter(f => f.get('type') === 'CDS')
+        .map(shape),
+    ).toEqual([
+      [
+        'CDS',
+        50,
+        450,
+        1,
+        [
+          ['CDS', 50, 100, 1, 0],
+          ['CDS', 200, 300, 1, 1],
+          ['CDS', 400, 450, 1, 0],
+        ],
+      ],
+    ])
+  }
+})
+
 describe('a ribosomal slippage whose gene has an mRNA, as OAZ1 and PEG10 do', () => {
   const sequence = Array.from(
     { length: 1100 },
@@ -1236,7 +1276,11 @@ describe('a ribosomal slippage whose gene has an mRNA, as OAZ1 and PEG10 do', ()
     ] as const) {
       const gene = await geneOf(mrna, cds)
       expect(codingOn(gene.get('subfeatures')![0]!)).toEqual([])
-      expect(codingOn(gene)).toHaveLength(cds.split(',').length)
+      const beside = gene
+        .get('subfeatures')!
+        .filter(f => f.get('type') !== 'mRNA')
+      expect(beside.map(f => f.get('type'))).toEqual(['CDS'])
+      expect(codingOn(beside[0]!)).toHaveLength(cds.split(',').length)
     }
   })
 

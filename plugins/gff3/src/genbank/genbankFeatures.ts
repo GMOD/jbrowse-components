@@ -1,5 +1,6 @@
 import { featureSpans, parseFeatureTable } from '@gmod/genbank'
-import { FRAMESHIFT_GAP } from '@jbrowse/core/util/transcriptGeometry'
+
+import { VARIANT_NUMBER, pairCoding } from './pairCoding.ts'
 
 import type { FeatureEntry, Span } from '@gmod/genbank'
 import type { LazyGffFeature } from '@gmod/gff-nostream'
@@ -120,10 +121,6 @@ function codingPieces(refName: string, placed: Placed) {
   )
 }
 
-// NCBI's /product for one of a gene's isoforms is the gene's description and a
-// number: "cyclin dependent kinase inhibitor 2A, transcript variant 5"
-const VARIANT_NUMBER = ', transcript variant '
-
 /**
  * The attributes of each of a gene's rows of one kind, named apart where
  * `/gene` names them all alike: RSV's M2 makes the M2-1 protein and the M2-2
@@ -204,34 +201,6 @@ function overlaps(a: { start: number; end: number }, b: Placed) {
   return a.start < b.end && b.start < a.end
 }
 
-function byStart(a: Span, b: Span) {
-  return a.start - b.start
-}
-
-/**
- * Whether each coding piece lies in an exon and carries on along the transcript
- * from the piece before it, skipping or rereading up to `slip` bases.
- */
-function fitsExons(exons: Span[], cds: Span[], slip = 0) {
-  let length = 0
-  const spliced = exons.toSorted(byStart).map(({ start, end }) => {
-    const offset = length - start
-    length += end - start
-    return { start, end, offset }
-  })
-  let reached: number | undefined
-  return cds.toSorted(byStart).every(c => {
-    const exon = spliced.find(e => e.start <= c.start && c.end <= e.end)
-    if (!exon) {
-      return false
-    }
-    const from = exon.offset + c.start
-    const carriesOn = Math.abs(from - (reached ?? from)) <= slip
-    reached = exon.offset + c.end
-    return carriesOn
-  })
-}
-
 /**
  * One record's features in the shapes the GFF3 adapter builds from NCBI's
  * GFF3 of the same record: genes over transcripts over exons and CDS rows.
@@ -248,10 +217,7 @@ export function genbankFeatures(
     LazyGffFeature,
     { feature: LazyGffFeature; placed: Placed }[]
   >()
-  const geneCoding = new Map<
-    LazyGffFeature,
-    { placed: Placed; mrna?: LazyGffFeature }[]
-  >()
+  const geneCoding = new Map<LazyGffFeature, Placed[]>()
   for (const entry of parseFeatureTable(lines)) {
     const spans = featureSpans(entry, refName, length, circular)
     if (spans.length > 0) {
@@ -334,16 +300,7 @@ export function genbankFeatures(
           }
         } else if (entry.key === 'CDS' && match) {
           const { gene, child } = match
-          const coding = geneCoding.get(gene) ?? []
-          const fitting = (transcripts.get(gene) ?? []).filter(
-            t =>
-              t.feature.type === 'mRNA' &&
-              fitsExons(t.placed.spans, child.spans),
-          )
-          const mrna =
-            fitting.find(t => !coding.some(c => c.mrna === t.feature))
-              ?.feature ?? fitting[0]?.feature
-          geneCoding.set(gene, [...coding, { placed: child, mrna }])
+          geneCoding.set(gene, [...(geneCoding.get(gene) ?? []), child])
         } else {
           top.push(folded(refName, placed))
         }
@@ -351,22 +308,16 @@ export function genbankFeatures(
     }
   }
   for (const [gene, coding] of geneCoding) {
-    // A CDS with a ribosomal slippage, once every other has its mRNA
-    for (const c of coding) {
-      c.mrna ??= transcripts
-        .get(gene)
-        ?.find(
-          t =>
-            t.feature.type === 'mRNA' &&
-            !coding.some(o => o.mrna === t.feature) &&
-            fitsExons(t.placed.spans, c.placed.spans, FRAMESHIFT_GAP),
-        )?.feature
-    }
+    const rnas = transcripts.get(gene) ?? []
+    const mrnaOf = pairCoding(
+      rnas.map(t => t.placed).filter(p => p.entry.key === 'mRNA'),
+      coding,
+    )
     const own: Placed[] = []
-    const names =
-      coding.length > 1 ? namedApart(coding.map(c => c.placed)) : undefined
-    for (const [i, { placed, mrna }] of coding.entries()) {
+    const names = coding.length > 1 ? namedApart(coding) : undefined
+    for (const [i, placed] of coding.entries()) {
       const cds = { ...placed, attributes: names?.[i] ?? placed.attributes }
+      const mrna = rnas.find(t => t.placed === mrnaOf.get(placed))?.feature
       if (mrna) {
         mrna.subfeatures.push(...codingPieces(refName, cds))
       } else {
@@ -376,10 +327,9 @@ export function genbankFeatures(
     if (names) {
       // A transcript read as several proteins keeps the gene's name, since its
       // `/product` is often only one of theirs
-      const rnas = transcripts.get(gene) ?? []
       for (const [i, name] of namedApart(rnas.map(t => t.placed)).entries()) {
         const { feature: rna, placed } = rnas[i]!
-        if (coding.filter(c => c.mrna === rna).length === 1) {
+        if (coding.filter(c => mrnaOf.get(c) === placed).length === 1) {
           rna.attributeString = withOpenEnds(name, placed)
         }
       }
@@ -387,7 +337,9 @@ export function genbankFeatures(
     const [only] = own
     gene.subfeatures.push(
       ...(only && own.length === 1
-        ? codingPieces(refName, only)
+        ? rnas.length === 0
+          ? codingPieces(refName, only)
+          : [folded(refName, only)]
         : own.map(c => ownCoding(refName, c))),
     )
   }
