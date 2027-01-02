@@ -180,6 +180,16 @@ export {
   cappedMeanWidthPx,
   fadesThinAt,
 } from './fadeThin.ts'
+export {
+  NO_SHORT_FLOOR,
+  floorZoom,
+  isUntangled,
+  shortFloorOf,
+  widerEndPx,
+  withShortFloor,
+} from './declutter.ts'
+export { default as ShortAlignmentsNote } from './ShortAlignmentsNote.tsx'
+export type { AxisSpans, ShortFloor } from './declutter.ts'
 export { SyntenyFadeMixin, installAutoFadeLatch } from './SyntenyFadeMixin.ts'
 export type { SyntenyFadeModel } from './SyntenyFadeMixin.ts'
 export { syntenyRenderConfigSchema } from './syntenyRenderConfigSchema.ts'

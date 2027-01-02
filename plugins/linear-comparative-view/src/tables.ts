@@ -11,26 +11,34 @@ import { measureText } from '@jbrowse/core/util/measureText'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   axesNamePositionFor,
+  NO_SHORT_FLOOR,
   autoFadeWidthOf,
   axisNamePosition,
   bandGroundColor,
   cappedMeanWidthPx,
+  comparativeFilter,
   comparativeFrame,
   comparativeLegend,
   comparativeViewSettings,
   drawnRows,
   fadesThinAt,
+  floorZoom,
+  isUntangled,
   indelsDrawingOf,
   instancePlacements,
   isInstanceInvisible,
   locateSpan,
+  shortFloorOf,
   syntenyMarkConfigSchema,
   syntenyRenderConfigSchema,
   unpack,
   viewColorSettings,
   widenAttributeRanges,
+  widerEndPx,
+  withShortFloor,
 } from '@jbrowse/synteny-core'
 
+import { alignmentAxesOf } from './LinearSyntenyDisplay/alignmentAxes.ts'
 import {
   categoryMarkColors,
   categoryRanges,
@@ -127,7 +135,7 @@ export interface SyntenyTablesArgs {
     indels?: IndelsArg
     mark?: { interpolate?: RibbonInterpolation }
     axis?: { grid?: boolean }
-    render?: { antialias?: boolean }
+    render?: { antialias?: boolean; declutter?: boolean }
     height?: number
   }
 }
@@ -183,6 +191,7 @@ function offscreenLane(
     field,
     namePosition,
     filter,
+    zooms,
     offsetPx,
     width,
     culled,
@@ -192,6 +201,7 @@ function offscreenLane(
     field: string | undefined
     namePosition?: RefNamePosition
     filter: readonly FieldPredicate[]
+    zooms: readonly number[]
     offsetPx: number
     width: number
     culled: CulledRibbonMateData | undefined
@@ -206,8 +216,8 @@ function offscreenLane(
   const grey = offscreenMateColors(bandGroundColor()).markColor
   return {
     fetched: colored(fetched),
-    data: colored(admittedOffscreenMates(fetched, filter, { axis })),
-    passes: offscreenMateFilter(fetched, filter, { axis }),
+    data: colored(admittedOffscreenMates(fetched, filter, { axis, zooms })),
+    passes: offscreenMateFilter(fetched, filter, { axis, zooms }),
     culled:
       culled && culled.starts.length > 0 && datasetMayHide(culled, mateBand)
         ? culled
@@ -526,6 +536,20 @@ export async function syntenyTables(
       .map(mates => categoryRanges(mates.attributeRanges))
       .reduce(widenAttributeRanges, featureData.attributeRanges),
   })
+  const filterExtras = {
+    lengthOf: (i: number) =>
+      Math.abs(featureData.ends[i]! - featureData.starts[i]!),
+    widerEndPxOf: (i: number) => widerEndPx(axes, i),
+  }
+  const zooms = [floorZoom(q.bpPerPx), floorZoom(t.bpPerPx)] as const
+  const axes = alignmentAxesOf(featureData, zooms)
+  const shortFloor = readConfObject(view.render, 'declutter')
+    ? shortFloorOf(
+        axes,
+        comparativeFilter(config.filter, featureData, filterExtras),
+      )
+    : NO_SHORT_FLOOR
+  const filter = withShortFloor(config.filter, shortFloor.px)
   const colorArgs = {
     field: settings.field,
     trackColor: settings.trackColor,
@@ -533,11 +557,8 @@ export async function syntenyTables(
     attributeRanges: settings.attributeRanges,
     paint: settings.paint,
     opacity: settings.fade,
-    filter: config.filter,
-    filterExtras: {
-      lengthOf: (i: number) =>
-        Math.abs(featureData.ends[i]! - featureData.starts[i]!),
-    },
+    filter,
+    filterExtras,
   }
   const colors = computeSyntenyColors({
     instanceData,
@@ -560,7 +581,7 @@ export async function syntenyTables(
       ? fadesThinAt(
           autoFadeWidthOf([
             {
-              count: n,
+              count: isUntangled(shortFloor, query.width) ? 0 : n,
               meanPx: cappedMeanWidthPx(
                 featureData.starts,
                 featureData.ends,
@@ -732,9 +753,7 @@ export async function syntenyTables(
   const culled = culledRibbonMateData(
     instanceData,
     featureData,
-    config.filter.length > 0 || settings.fade !== undefined
-      ? colors
-      : undefined,
+    filter.length > 0 || settings.fade !== undefined ? colors : undefined,
     featureData.offscreenMates.ribbonFeatureIdx,
   )
   const bandOf = (axis: ComparativeAxis, offsetPx: number) => ({
@@ -745,7 +764,8 @@ export async function syntenyTables(
     offscreenLane(featureData.offscreenMates, 'query', q, {
       field: settings.field,
       namePosition: axisNamePosition(t),
-      filter: config.filter,
+      filter,
+      zooms,
       offsetPx: queryFrame.offsetPx,
       width: query.width,
       culled: { ...culled.onQueryAxis, colors: culledColors },
@@ -755,7 +775,8 @@ export async function syntenyTables(
     offscreenLane(featureData.targetOffscreenMates, 'target', t, {
       field: settings.field,
       namePosition: axisNamePosition(q),
-      filter: config.filter,
+      filter,
+      zooms,
       offsetPx: targetFrame.offsetPx,
       width: target.width,
       culled: featureData.targetQueried

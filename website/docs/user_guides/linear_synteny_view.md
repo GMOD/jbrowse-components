@@ -221,7 +221,12 @@ The sliders button in the header holds how the ribbons look:
 - **Level of detail**, for an indexed file with more than one tier, chooses
   between loading every indel and blocks only.
 - **Identity fade** makes divergent ribbons fainter, in any color mode.
-- **Filter** has two sliders:
+- **Filter** has a toggle and two sliders:
+  - **Hide short alignments when zoomed out**, on by default, leaves out the
+    alignments under a tenth of a pixel wide on both genomes, as long as the
+    rest still span about 90% of the aligned sequence. A line in the corner says
+    how many are drawn, with **Show all** beside it. Zoom in and they come back.
+    In a session it is `render: { declutter: false }` that draws them all.
   - **Min length** clears short, spurious alignments. It measures each drawn
     block, and zoomed out, an indexed file splits a long alignment at its large
     indels, so a long alignment can disappear in pieces.

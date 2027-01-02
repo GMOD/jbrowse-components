@@ -11,13 +11,20 @@ import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   PRESET_ATTRIBUTES,
+  NO_SHORT_FLOOR,
   cappedMeanWidthPx,
+  comparativeFilter,
   createComparativeColorFunction,
   declaredAttributes,
   featureAttributeRanges,
   featureColorInputs,
   getMate,
+  floorZoom,
+  isUntangled,
+  shortFloorOf,
   unreadFilterWarnings,
+  widerEndPx,
+  withShortFloor,
 } from '@jbrowse/synteny-core'
 
 import { axisX } from '../../CircularView/slices.ts'
@@ -43,7 +50,12 @@ import type { Feature } from '@jbrowse/core/util'
 import type { AlignmentData } from '@jbrowse/core/util/diagonalizeRegions'
 import type { Region } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
-import type { AttributeRange, ComparativeWarning } from '@jbrowse/synteny-core'
+import type {
+  AttributeRange,
+  ComparativeWarning,
+  ShortFloor,
+  AxisSpans,
+} from '@jbrowse/synteny-core'
 
 // what a ribbon paints under the view's default mode, at the view's `encoding.opacity`
 const DEFAULT_ABGR = cssColorToABGR('rgb(70,130,180)')
@@ -247,6 +259,92 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       },
       /**
        * #getter
+       * bp per pixel along the chord circle
+       */
+      get bpPerPx() {
+        return 1 / (self.view.chordScale.radiansPerBp * self.radiusPx)
+      },
+      /**
+       * #getter
+       * each alignment's span at its own end and at its mate's, which is its
+       * own again for one with no mate. A sequence is told by its assembly too,
+       * since two genomes share the name chr1
+       */
+      get alignmentSpans() {
+        const ids = new Map<string, number>()
+        const spansOf = (ends: AlignmentEnd[]) => ({
+          starts: Float64Array.from(ends, e => e.start),
+          ends: Float64Array.from(ends, e => e.end),
+          refNameIds: Uint32Array.from(ends, e => {
+            const key = `${e.assemblyName} ${e.refName}`
+            const id = ids.get(key) ?? ids.size
+            ids.set(key, id)
+            return id
+          }),
+        })
+        const ends = this.alignmentEnds
+        return {
+          own: spansOf(ends.map(e => e.own)),
+          mate: spansOf(ends.map(e => e.mate ?? e.own)),
+        }
+      },
+      /**
+       * #getter
+       * the circle's zoom as the automatic floor reads it, in half doublings
+       */
+      get floorZoom() {
+        return floorZoom(this.bpPerPx)
+      },
+      /**
+       * #getter
+       * the alignments hidden as too short to see at this zoom, of those the
+       * view's `filter` admits
+       */
+      get shortFloor(): ShortFloor {
+        const { view } = self
+        const { xSlice } = this.ribbonFeet
+        const passes = comparativeFilter(
+          view.predicates,
+          this.colorInputs,
+          this.filterExtras,
+        )
+        // one with an end off the circle never draws, so it keeps no span
+        return view.declutter
+          ? shortFloorOf(
+              this.alignmentAxes,
+              i => xSlice[i]! >= 0 && (!passes || passes(i)),
+            )
+          : NO_SHORT_FLOOR
+      },
+      /**
+       * #getter
+       * whether hiding them left few enough ribbons that none need fading
+       */
+      get untangled() {
+        return isUntangled(this.shortFloor, 2 * Math.PI * self.radiusPx)
+      },
+      /**
+       * #getter
+       * both spans of each alignment at the zoom the floor reads
+       */
+      get alignmentAxes(): [AxisSpans, AxisSpans] {
+        const { own, mate } = this.alignmentSpans
+        const bpPerPx = this.floorZoom
+        return [
+          { ...own, bpPerPx },
+          { ...mate, bpPerPx },
+        ]
+      },
+      /**
+       * #getter
+       * what a ribbon must pass to be drawn: the view's `filter` and the
+       * automatic floor
+       */
+      get drawnPredicates() {
+        return withShortFloor(self.view.predicates, this.shortFloor.px)
+      },
+      /**
+       * #getter
        * each alignment's packed color under the view's `encoding.color`, by its place
        * in `features`. A chromosome mode paints the ideogram color of the
        * chromosome it joins, so a ribbon matches the arc it leaves; a label
@@ -273,8 +371,11 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
           attributeRanges: view.attributeRanges,
           paint: view.colorPaint,
           opacity: view.opacityFade,
-          filter: view.predicates,
-          filterExtras: this.filterExtras,
+          filter: this.drawnPredicates,
+          filterExtras: {
+            ...this.filterExtras,
+            widerEndPxOf: (i: number) => widerEndPx(this.alignmentAxes, i),
+          },
         })
         return Uint32Array.from(self.features ?? [], (_, i) => color(i))
       },
@@ -450,11 +551,7 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
        */
       get cappedMeanSpanPx() {
         const lanes = this.ribbonLanes
-        return cappedMeanWidthPx(
-          lanes.x1,
-          lanes.x2,
-          1 / (self.view.chordScale.radiansPerBp * self.radiusPx),
-        )
+        return cappedMeanWidthPx(lanes.x1, lanes.x2, this.bpPerPx)
       },
       /**
        * #method

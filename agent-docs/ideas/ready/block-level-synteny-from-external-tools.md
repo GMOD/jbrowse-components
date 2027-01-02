@@ -6,7 +6,9 @@ description: Whole-genome synteny overviews draw thousands of raw minimap2 ribbo
 # Block-level synteny data
 
 Whole-genome synteny overviews draw thousands of raw minimap2 ribbons as a
-hairball. The coarse LOD tier ([SYNTENY_LOD](../../reference/SYNTENY_LOD.md))
+hairball. ADR-311's floor clears the pairs that hold long alignments; a raw PAF
+of short ones, and a distant liftOver pair such as human and zebrafish, still
+draw all of them. The coarse LOD tier ([SYNTENY_LOD](../../reference/SYNTENY_LOD.md))
 folds each row's CIGAR and merges nothing, and the renderer's width fade softens
 the tangle and cannot declutter it. Tools with clean plots draw detected blocks.
 

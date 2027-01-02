@@ -276,10 +276,12 @@ function withoutEntries(
 
 const NONE_HIDDEN: ReadonlySet<number> = new Set()
 
-type MateFilterArgs = { axis: 'query' | 'target' } & Omit<
-  FilterExtras,
-  'lengthOf'
->
+type MateFilterArgs = {
+  axis: 'query' | 'target'
+  // the query row's zoom and the target row's, which the automatic floor reads
+  // a mark's width at
+  zooms?: readonly number[]
+} & Omit<FilterExtras, 'lengthOf' | 'widerEndPxOf'>
 
 /**
  * The view's `filter` over the placed entries, tested as the ribbons are, or
@@ -290,7 +292,7 @@ type MateFilterArgs = { axis: 'query' | 'target' } & Omit<
 export function offscreenMateFilter(
   data: FetchedOffscreenMates,
   predicates: readonly FieldPredicate[],
-  { axis, ...extras }: MateFilterArgs,
+  { axis, zooms, ...extras }: MateFilterArgs,
 ) {
   const lanes =
     axis === 'query'
@@ -305,6 +307,14 @@ export function offscreenMateFilter(
   return comparativeFilter(predicates, lanes, {
     ...extras,
     lengthOf: i => data.lengths[i]!,
+    widerEndPxOf: zooms
+      ? i =>
+          Math.max(
+            data.lengths[i]! / zooms[axis === 'query' ? 0 : 1]!,
+            (data.mateEnds[i]! - data.mateStarts[i]!) /
+              zooms[axis === 'query' ? 1 : 0]!,
+          )
+      : undefined,
   })
 }
 

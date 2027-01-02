@@ -67,6 +67,13 @@ export function reorderChromosomesMenuItem(open: () => void): MenuItem {
   }
 }
 
+/** What the short-alignment row reads and writes, on a view that has one. */
+interface ShortRowModel {
+  declutter: boolean
+  shortAlignments: { hidden: number }
+  setDeclutter: (value: boolean) => void
+}
+
 /** What the filter rows read and write: the view's `filter`. */
 interface FilterRowModel {
   lowerBound: (field: string) => number
@@ -127,17 +134,40 @@ function minIdentityRow(
       }
 }
 
+function shortRow(model: ShortRowModel): MenuItem {
+  const { hidden } = model.shortAlignments
+  return toggleItem(
+    hidden > 0
+      ? `Hide short alignments when zoomed out (${toLocale(hidden)} hidden)`
+      : 'Hide short alignments when zoomed out',
+    model.declutter,
+    v => {
+      model.setDeclutter(v)
+    },
+    {
+      helpText:
+        'Hides alignments under a tenth of a pixel wide while the rest still span 90% of the aligned sequence on both genomes. Zoom in to see them.',
+    },
+  )
+}
+
 /**
  * #api
  * The Filter row of a view with `SyntenyFilterMixin`: sliders for the
  * `filter`'s lower bounds on `length` and `identity`.
  */
 export function filterMenuItem(
-  model: FilterRowModel & { attributeRanges: Record<string, unknown> },
+  model: FilterRowModel & {
+    attributeRanges: Record<string, unknown>
+  } & (ShortRowModel | { declutter?: undefined }),
 ): MenuItem {
   return {
     label: 'Filter',
     helpText: 'Min identity also hides alignments that report no identity.',
-    subMenu: [minLengthRow(model), minIdentityRow(model)],
+    subMenu: [
+      ...(model.declutter === undefined ? [] : [shortRow(model)]),
+      minLengthRow(model),
+      minIdentityRow(model),
+    ],
   }
 }

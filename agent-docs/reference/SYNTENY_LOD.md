@@ -79,6 +79,17 @@ screen while `dataCurrent` reports fresh.
 - `MultiPairwiseSyntenyAdapter` folds the headers of the children it fetches, so
   one tierless child pins the whole star to fine.
 
+## The automatic floor
+
+The ribbon views hide an alignment under 0.1 px at both ends while the rest keep
+90% of the span on both genomes (`synteny-core/src/declutter.ts`, ADR-311).
+
+- It is a predicate after the reader's `filter` (`drawnPredicates`), so colors,
+  picking, marks and SVG follow it. Reading `view.predicates` where a ribbon's
+  ink is the question skips it.
+- The Follow reads `view.predicates` on purpose: the floor moves with the zoom
+  the Follow sets.
+
 ## Off-screen mates
 
 A ribbon draws only when both ends land on a displayed region. The other

@@ -648,15 +648,31 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        * The width 'auto' compares against its thresholds: the narrowest capped
        * mean block width of any loaded display with at least
-       * `FADE_AUTO_MIN_FEATURES` blocks, or `Infinity` with none.
+       * `FADE_AUTO_MIN_FEATURES` blocks, or `Infinity` with none. A display
+       * whose short alignments are hidden has no tangle left to fade, and the
+       * thin ribbons it still draws are the rearrangements to see.
        */
       get autoFadeWidthPx(): number {
         return autoFadeWidthOf(
-          self.allSyntenyDisplays.map(d => ({
-            count: d.numFeats,
-            meanPx: d.cappedMeanAlignmentPx,
-          })),
+          self.allSyntenyDisplays
+            .filter(d => !d.untangled)
+            .map(d => ({
+              count: d.numFeats,
+              meanPx: d.cappedMeanAlignmentPx,
+            })),
         )
+      },
+      /**
+       * #getter
+       * The alignments hidden as too short to see, and of how many, over
+       * every band
+       */
+      get shortAlignments() {
+        const floors = self.allSyntenyDisplays.map(d => d.shortFloor)
+        return {
+          hidden: floors.reduce((n, f) => n + f.hidden, 0),
+          total: floors.reduce((n, f) => n + f.total, 0),
+        }
       },
       /**
        * #getter
@@ -1385,6 +1401,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           tracks: [...tracks.values()],
           autoDiagonalize: assembly.length === 2,
           ...carriedSyntenySettings(self),
+          ...(self.declutter ? {} : { render: { declutter: false } }),
         })
       },
     }))

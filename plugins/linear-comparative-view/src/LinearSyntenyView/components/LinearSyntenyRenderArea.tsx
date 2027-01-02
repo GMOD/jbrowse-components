@@ -4,6 +4,7 @@ import { ResizeHandle } from '@jbrowse/core/ui'
 import { getEnv } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import ChromeLegend from '@jbrowse/display-kit/ChromeLegend'
+import { ShortAlignmentsNote } from '@jbrowse/synteny-core'
 import AnchorIcon from '@mui/icons-material/Anchor'
 import { Chip, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -132,6 +133,10 @@ const LevelSection = observer(function LevelSection({
       <SyntenyLevel level={level}>
         {/* one legend for the whole view, in the topmost band */}
         {levelIdx === 0 ? <ChromeLegend model={model} /> : null}
+        {/* and one count of what the view hides, in the lowest */}
+        {levelIdx === model.levels.length - 1 ? (
+          <ShortAlignmentsNote model={model} />
+        ) : null}
       </SyntenyLevel>
       {/* Sizes every band, not this one gap (see `resizeAllLevelHeights`),
         and Alt sizes this one alone, which is the only way back to a stack

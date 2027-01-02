@@ -17,6 +17,8 @@ import type {
 export interface FilterExtras {
   // an alignment's length in bp on its own axis
   lengthOf?: (index: number) => number
+  // its on-screen width at its wider end, which the automatic floor tests
+  widerEndPxOf?: (index: number) => number
   // the track every record of this payload came from
   trackId?: string
   // which of the two sequence lanes the view's anchor assembly is on, as the
@@ -32,7 +34,12 @@ export interface FilterExtras {
  */
 export function comparativeLaneOf(
   data: ColorFunctionInputs,
-  { lengthOf, trackId, referenceSide = 'query' }: FilterExtras = {},
+  {
+    lengthOf,
+    widerEndPxOf,
+    trackId,
+    referenceSide = 'query',
+  }: FilterExtras = {},
 ) {
   const laneOf = (field: string): PredicateLane | undefined => {
     switch (field) {
@@ -40,6 +47,8 @@ export function comparativeLaneOf(
         return laneOf(referenceSide)
       case 'length':
         return lengthOf ? { kind: 'get', get: lengthOf } : undefined
+      case 'widerEndPx':
+        return widerEndPxOf ? { kind: 'get', get: widerEndPxOf } : undefined
       case 'track':
         return trackId === undefined
           ? undefined

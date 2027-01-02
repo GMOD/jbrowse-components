@@ -131,6 +131,7 @@ import type {
   CigarOpMask,
   ComparativeTrackModel,
   WarningSource,
+  ShortFloor,
 } from '@jbrowse/synteny-core'
 
 const twoPi = 2 * Math.PI
@@ -191,6 +192,8 @@ export interface ChordSyntenyDisplaySelf extends WarningSource {
     currentAssembly: string,
   ) => AlignmentData[]
   ribbonLanes: { count: number }
+  shortFloor: ShortFloor
+  untangled: boolean
   cappedMeanSpanPx: number
   paintedAssemblyName: string | undefined
   ideogramPaint: ReadonlyMap<string, PaintRun[]>
@@ -1192,11 +1195,26 @@ function stateModelFactory(pluginManager: PluginManager) {
           return Infinity
         }
         return autoFadeWidthOf(
-          self.chordSyntenyDisplays.map(d => ({
-            count: d.ribbonLanes.count,
-            meanPx: d.cappedMeanSpanPx,
-          })),
+          self.chordSyntenyDisplays
+            .filter(d => !d.untangled)
+            .map(d => ({
+              count: d.ribbonLanes.count,
+              meanPx: d.cappedMeanSpanPx,
+            })),
         )
+      },
+      /**
+       * #getter
+       * the alignments hidden as too short to see, and of how many
+       */
+      get shortAlignments() {
+        const floors = self.initialized
+          ? self.chordSyntenyDisplays.map(d => d.shortFloor)
+          : []
+        return {
+          hidden: floors.reduce((n, f) => n + f.hidden, 0),
+          total: floors.reduce((n, f) => n + f.total, 0),
+        }
       },
       /**
        * #getter
@@ -1607,6 +1625,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           tracks: [self.syntenyTracks().map(track => carriedTrack(track))],
           autoDiagonalize: first !== second,
           ...carriedSyntenySettings(self),
+          ...(self.declutter ? {} : { render: { declutter: false } }),
         })
       },
       /**

@@ -27,7 +27,8 @@ export function SyntenyFadeMixin() {
        * unfiltered whole-genome view doesn't read as a full-opacity hairball.
        * Unset, it fades once sub-pixel ribbons dominate a display and leaves
        * a sparse comparison at full alpha; `true` and `false` fix it. Resolved
-       * view-wide by `fadeThinAlignments`.
+       * view-wide by `fadeThinAlignments`. `declutter: false` draws the
+       * alignments too short to see, which are hidden otherwise.
        */
       render: types.stripDefault(syntenyRenderConfigSchema, {}),
     })
@@ -59,6 +60,13 @@ export function SyntenyFadeMixin() {
       },
       /**
        * #getter
+       * `render.declutter`: whether each display hides the alignments too short to see
+       */
+      get declutter(): boolean {
+        return readConfObject(self.render, 'declutter')
+      },
+      /**
+       * #getter
        * The resolved fade-thin flag every display renders by. 'auto' fades once
        * sub-pixel ribbons dominate any loaded display, latched with a
        * deadband (`fadesThinAt`, ADR-083) so a view near the threshold does not
@@ -77,6 +85,12 @@ export function SyntenyFadeMixin() {
        */
       setAntialias(antialias: boolean | undefined) {
         self.render = cast({ ...getSnapshot(self.render), antialias })
+      },
+      /**
+       * #action
+       */
+      setDeclutter(declutter: boolean) {
+        self.render = cast({ ...getSnapshot(self.render), declutter })
       },
       /**
        * #action

@@ -12,6 +12,15 @@ import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
 import type { LinearSyntenyViewModel } from './model.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
+// what "Hide this feature" saves
+const HIDDEN = {
+  refName: 'ctgA',
+  start: 0,
+  end: 10,
+  strand: 1,
+  mate: { refName: 'ctgB', start: 0, end: 10 },
+}
+
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 // volvox.paf has no fixture: served as an empty file, a valid PAF with no rows.
@@ -220,7 +229,7 @@ test.each([
       views: threeRows,
       tracks: tracksOf(
         { trackId: 'vol_synteny', trackSnapshot: { pinned: true } },
-        { trackId: 'vol_2_3', hiddenFeatureKeys: ['k'] },
+        { trackId: 'vol_2_3', hiddenFeatureKeys: [HIDDEN] },
       ),
       levelHeights: 77,
     })
@@ -228,7 +237,7 @@ test.each([
     expect(levelTrackIds(view)).toEqual([['vol_synteny'], ['vol_2_3']])
     const [first, second] = view.levels.flatMap(l => [...l.tracks])
     expect(first!.pinned).toBe(true)
-    expect(second!.displays[0]).toHaveProperty('hiddenFeatureKeys', ['k'])
+    expect(second!.displays[0]).toHaveProperty('hiddenFeatureKeys', [HIDDEN])
     expect(session.snackbarMessages).toEqual([])
   },
 )

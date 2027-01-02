@@ -56,6 +56,8 @@ export interface ParentViewDuck extends FollowAnchorHost {
   // alpha, and the off-screen marks drop it, so filtering a hairball down does
   // not leave a fringe of marks for what it hid
   predicates: FieldPredicate[]
+  // whether a display also hides the alignments too short to see
+  declutter: boolean
   // The view-wide ribbon settings a display renders and fetches by. View-wide
   // rather than per display on purpose: one opacity slider, one CIGAR mode and
   // one LOD tier govern every level, so a display reads them here rather than

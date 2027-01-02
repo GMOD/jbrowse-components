@@ -131,6 +131,57 @@ describe('the thin fade', () => {
   }, 40000)
 })
 
+describe('the alignments too short to see', () => {
+  // ends on B, whose ctgA is another sequence than A's
+  const scraps = alignments(150, 1).map((a, i) => ({
+    ...a,
+    uniqueId: `scrap${i}`,
+    start: 500 + i * 100,
+    end: 501 + i * 100,
+    mate: { ...a.mate, start: 500 + i * 100, end: 501 + i * 100 },
+  }))
+  const features = [...alignments(1, 15000), ...scraps]
+  const inked = (colors: Uint32Array) => colors.filter(c => c >>> 24 > 0).length
+
+  test('are hidden and counted, and what is left does not fade', async () => {
+    const { circle, display } = await launch({}, features)
+    expect(circle.shortAlignments).toEqual({ hidden: 150, total: 151 })
+    expect(inked(display.ribbonLanes.color)).toBe(1)
+    expect(circle.fadeThinAlignments).toBe(false)
+  }, 40000)
+
+  // the long one's mate is on a sequence the circle leaves out
+  test('draw where the long alignment cannot', async () => {
+    const offCircle = [
+      {
+        ...features[0]!,
+        mate: { ...features[0]!.mate, refName: 'ctgA' },
+      },
+      ...scraps,
+    ]
+    const { circle, display } = await launch(
+      { autoDiagonalize: false },
+      offCircle,
+    )
+    circle.setDisplayedRegions(
+      circle.displayedRegions.filter(
+        r => !(r.assemblyName === 'B' && r.refName === 'ctgA'),
+      ),
+    )
+    expect(circle.shortAlignments).toEqual({ hidden: 0, total: 150 })
+    expect(inked(display.ribbonLanes.color)).toBe(150)
+  }, 40000)
+
+  test('draw once the view says to', async () => {
+    const { circle, display } = await launch(
+      { render: { declutter: false } },
+      features,
+    )
+    expect(circle.shortAlignments.hidden).toBe(0)
+    expect(inked(display.ribbonLanes.color)).toBe(151)
+  }, 40000)
+})
+
 // The chords and the key read one declared ramp: identity 0.5 sits on the
 // pinned bottom, so it takes the range's first color, and the key's bar
 // starts there.

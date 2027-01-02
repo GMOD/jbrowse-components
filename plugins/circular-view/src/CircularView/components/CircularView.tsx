@@ -10,6 +10,7 @@ import { FloatingLegend } from '@jbrowse/display-ui'
 import {
   ComparativeTooltip,
   DiagonalizeLoadingScreen,
+  ShortAlignmentsNote,
 } from '@jbrowse/synteny-core'
 import { observer } from 'mobx-react'
 
@@ -252,6 +253,7 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
         }
         onClose={closeChromosomeMenu}
       />
+      <ShortAlignmentsNote model={model} />
       {model.showLegend ? (
         <FloatingLegend
           title={model.legendSpec.title}

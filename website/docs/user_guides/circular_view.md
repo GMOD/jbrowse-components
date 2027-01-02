@@ -168,13 +168,18 @@ assemblies.
   first-genome chromosome aligned to it, and grey where nothing is. Hovering a
   chromosome dims the ribbons that miss it and lists the chromosomes aligned to
   it, with the share each covers
-- **Opacity**, **Identity fade** and **Filter**, which holds **Min length** and
-  **Min identity**, sit beside it. In a session they are `encoding.color`,
-  `encoding.opacity` and `filter`; the identity fade is
-  `encoding: { opacity: { field: 'identity' } }`
-- **Sub-pixel alignments** fade by the share of the pixel they cover once they
-  dominate the circle, so it shows where short alignments pile up;
-  `render: { antialias: false }` on the view keeps every ribbon at full opacity
+- **Opacity**, **Identity fade** and **Filter**, which holds **Hide short
+  alignments when zoomed out**, **Min length** and **Min identity**, sit beside
+  it. In a session they are `encoding.color`, `encoding.opacity` and `filter`;
+  the identity fade is `encoding: { opacity: { field: 'identity' } }`
+- **Short alignments**, under a tenth of a pixel at both ends, are hidden while
+  the rest still span about 90% of the aligned sequence, and a line in the
+  corner counts them. **Show all** there, or `render: { declutter: false }`,
+  draws them
+- **Sub-pixel alignments**, where none are hidden, fade by the share of the
+  pixel they cover once they dominate the circle, so it shows where short
+  alignments pile up; `render: { antialias: false }` on the view keeps every
+  ribbon at full opacity
 - **Hover** a ribbon or chord to highlight and name it; **click** to open its
   details
 

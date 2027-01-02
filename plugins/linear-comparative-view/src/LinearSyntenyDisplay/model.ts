@@ -14,6 +14,7 @@ import {
   LodTierInfoMixin,
   NO_CIGAR_OPS,
   bandGroundColor,
+  NO_SHORT_FLOOR,
   bucketBpPerPx,
   coarseWalkIsApproximate,
   cappedMeanWidthPx,
@@ -27,13 +28,19 @@ import {
   regionSignature,
   rowFetchRegions,
   swappedAssembliesWarning,
+  floorZoom,
+  isUntangled,
+  shortFloorOf,
   unreadFilterWarnings,
+  widerEndPx,
+  withShortFloor,
 } from '@jbrowse/synteny-core'
 
 import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import { computePresentCigarKinds } from '../LinearSyntenyRPC/presentCigarKinds.ts'
 import { bandHeightBucket } from '../LinearSyntenyRPC/tileMerge.ts'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
+import { alignmentAxesOf } from './alignmentAxes.ts'
 import { categoryMarkColors } from './categoryMarkColors.ts'
 import {
   getCigarOpsAt,
@@ -62,6 +69,7 @@ import type {
   SyntenyCell,
   SyntenyPickWithin,
 } from './syntenyRenderingBackendTypes.ts'
+import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
@@ -72,6 +80,7 @@ import type {
   LodTier,
   RefNamePosition,
   SyntenyFeatureLanes,
+  ShortFloor,
 } from '@jbrowse/synteny-core'
 
 // The lane fields live on the generated `SyntenyFeatureLanes` — the table in
@@ -454,7 +463,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         const { onQueryAxis, onTargetAxis } = culledRibbonMateData(
           instanceData,
           featureData,
-          this.view.predicates.length > 0 ||
+          this.drawnPredicates.length > 0 ||
             this.view.opacityField !== undefined ||
             self.hiddenFeatureKeys.length > 0
             ? this.computedColors
@@ -510,6 +519,74 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
               connected.v0.bpPerPx,
             )
           : 0
+      },
+      /**
+       * #getter
+       * The upper row's zoom as the automatic floor reads it
+       */
+      get queryFloorZoom() {
+        const connected = this.connectedViews
+        return connected && connected.v0.width > 0
+          ? floorZoom(connected.v0.bpPerPx)
+          : undefined
+      },
+      /**
+       * #getter
+       * The lower row's zoom as the automatic floor reads it
+       */
+      get targetFloorZoom() {
+        const connected = this.connectedViews
+        return connected && connected.v1.width > 0
+          ? floorZoom(connected.v1.bpPerPx)
+          : undefined
+      },
+      /**
+       * #getter
+       * Each alignment's span on both rows at the zoom the floor reads
+       */
+      get alignmentAxes() {
+        const { featureData } = self
+        const { queryFloorZoom, targetFloorZoom } = this
+        return featureData &&
+          queryFloorZoom !== undefined &&
+          targetFloorZoom !== undefined
+          ? alignmentAxesOf(featureData, [queryFloorZoom, targetFloorZoom])
+          : undefined
+      },
+      /**
+       * #getter
+       * The alignments hidden as too short to see at this zoom, of those the
+       * view's `filter` and "Hide this feature" leave
+       */
+      get shortFloor(): ShortFloor {
+        const axes = this.view.declutter ? this.alignmentAxes : undefined
+        return axes ? shortFloorOf(axes, this.drawnRows) : NO_SHORT_FLOOR
+      },
+      /**
+       * #getter
+       * Whether hiding them left few enough ribbons that none need fading
+       */
+      get untangled() {
+        return isUntangled(this.shortFloor, this.connectedViews?.v0.width ?? 0)
+      },
+      /**
+       * #getter
+       * What `drawnPredicates` reads beyond the color inputs. It reads no zoom
+       * while there is no floor, so a zoom then recolors nothing
+       */
+      get drawnExtras(): FilterExtras {
+        const axes = this.shortFloor.px > 0 ? this.alignmentAxes : undefined
+        return axes
+          ? { ...this.filterExtras, widerEndPxOf: i => widerEndPx(axes, i) }
+          : this.filterExtras
+      },
+      /**
+       * #getter
+       * What a ribbon must pass to be drawn: the view's `filter` and the
+       * automatic floor
+       */
+      get drawnPredicates(): FieldPredicate[] {
+        return withShortFloor(this.view.predicates, this.shortFloor.px)
       },
       /**
        * #getter
@@ -612,10 +689,11 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get mateMarks() {
         const data = this.geometryCurrent ? self.featureData : undefined
-        const { predicates } = this.view
+        const predicates = this.drawnPredicates
         const extras = {
           trackId: this.trackId,
           referenceSide: this.referenceSide,
+          zooms: this.alignmentAxes?.map(a => a.bpPerPx),
         }
         const colored = (mates: FetchedOffscreenMates) => ({
           ...mates,
@@ -737,6 +815,8 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #getter
        * The alignments whose ribbons the view's `filter` and "Hide this
        * feature" leave drawn, which are the ones the follow places a row by.
+       * Not the automatic floor: it reads the zoom the follow moves, so a row
+       * placed by it could chase itself.
        * Undefined while neither takes any out
        */
       get drawnRows(): DrawnRows | undefined {
@@ -779,8 +859,8 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           groundColor: this.groundColor,
           namePosition: this.paintedRefNamePosition,
           attributeRanges: this.view.attributeRanges,
-          filter: this.view.predicates,
-          filterExtras: this.filterExtras,
+          filter: this.drawnPredicates,
+          filterExtras: this.drawnExtras,
           hiddenFeatures: this.hiddenFeatureIdx,
           paint: this.view.colorPaint,
         })
