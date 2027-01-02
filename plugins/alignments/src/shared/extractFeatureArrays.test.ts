@@ -39,7 +39,7 @@ function syntenyFeature(refName: string, mateRefName: string) {
   })
 }
 
-function bamRead(nextRef: string) {
+function bamRead(nextRef: string, flags?: number) {
   return new SimpleFeature({
     uniqueId: `read-${nextRef}`,
     refName: 'ctgA',
@@ -47,6 +47,7 @@ function bamRead(nextRef: string) {
     end: 200,
     strand: 1,
     next_ref: nextRef,
+    flags,
   })
 }
 
@@ -95,6 +96,12 @@ describe('mateRefName extraction', () => {
     expect(extract([bamRead('ctgB')], 'mateRefName').tagColorValues).toEqual([
       'ctgB',
     ])
+  })
+
+  test('a read whose mate is unmapped reports no name', () => {
+    expect(
+      extract([bamRead('ctgA', 73)], 'mateRefName').tagColorValues,
+    ).toEqual([''])
   })
 
   test('a feature with neither mate nor next_ref reports no name', () => {

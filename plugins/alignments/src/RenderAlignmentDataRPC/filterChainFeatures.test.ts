@@ -509,6 +509,16 @@ describe('filterChainFeatures read dimensions', () => {
     expect(kept([{ field: 'mateRefName', valid: false }])).toEqual(['single'])
   })
 
+  // SAM has such a read's RNEXT name the read's own reference
+  test('mateRefName is absent where the mate is unmapped', () => {
+    const [mapped] = mates('mapped', '', PAIRED)
+    const [lost] = mates('lost', '', PAIRED | MATE_UNMAPPED)
+    const keptOf = (filter: FieldPredicate) =>
+      names(filterChainFeatures([mapped!, lost!], [filter]))
+    expect(keptOf({ field: 'mateRefName', equal: 'ctgA' })).toEqual(['mapped'])
+    expect(keptOf({ field: 'mateRefName', valid: false })).toEqual(['lost'])
+  })
+
   test('svKind judges a read by its chain', () => {
     const splitMate = [
       mates('splitMate', 'F1R2', PROPER)[0]!,

@@ -46,12 +46,16 @@ export type AssemblyRefNames = ReadonlyMap<string, string>
 /**
  * The name of whatever this feature aligns to: a synteny block's `mate`, in the
  * other assembly, or a read's mate reference, `next_ref`, as `refNames` names
- * it. Undefined where the feature has neither, so a caller can leave it
+ * it. Undefined where the feature has neither, or the read's mate is unmapped
+ * and its `next_ref` names the read's own place, so a caller can leave it
  * uncolored rather than paint a hash of `''`.
  */
 export function getMateRefName(feature: Feature, refNames?: AssemblyRefNames) {
   const mate = feature.get('mate') as { refName?: string } | undefined
-  const nextRef = feature.get('next_ref') as string | undefined
+  const nextRef =
+    getFlags(feature) & SAM_FLAG_MATE_UNMAPPED
+      ? undefined
+      : (feature.get('next_ref') as string | undefined)
   return (
     mate?.refName ??
     (nextRef === undefined ? undefined : (refNames?.get(nextRef) ?? nextRef))
