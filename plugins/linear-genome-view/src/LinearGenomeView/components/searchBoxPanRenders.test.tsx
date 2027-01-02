@@ -4,7 +4,7 @@ import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { act, render, waitFor } from '@testing-library/react'
 
-import SearchBox from './SearchBox.tsx'
+import SearchBox, { searchBoxText } from './SearchBox.tsx'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -153,4 +153,36 @@ test('the summary of a whole genome holds until the location settles', async () 
   } finally {
     jest.useRealTimers()
   }
+})
+
+test('in a view of two genomes the box names the one on screen, and its text leads back there', async () => {
+  const session = createTestSession() as any
+  const names = ['Homo sapiens', 'Mus musculus']
+  for (const name of names) {
+    session.addAssemblyConf(sequenceAssembly(name, { chr1: 1000 }))
+  }
+  const model = session.addView('LinearGenomeView', {
+    displayedRegions: names.map(assemblyName => ({
+      assemblyName,
+      refName: 'chr1',
+      start: 0,
+      end: 1000,
+    })),
+  })
+  model.setWidth(1000)
+  await waitFor(() => {
+    expect(model.initialized).toBe(true)
+  })
+  model.moveTo({ index: 1, offset: 100 }, { index: 1, offset: 200 })
+  await waitFor(() => {
+    expect(searchBoxText(model)).toBe('{Mus musculus}chr1:101..200')
+  })
+  expect(model.visibleLocStrings).toBe(searchBoxText(model))
+
+  await model.navToLocString(searchBoxText(model))
+  expect(model.visibleRegions).toMatchObject([
+    { assemblyName: 'Mus musculus', start: 100, end: 200 },
+  ])
+  // one genome left, and the name goes
+  expect(model.visibleLocStrings).toBe('chr1:101..200')
 })

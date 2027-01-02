@@ -96,16 +96,16 @@ function parseCoords(suffix: string, locString: string) {
 // joined, so a sequence named "M" or "G" is never swallowed as a unit.
 const LONE_UNIT_REGEX = /^(?:[kmg]bp?|bp)$/i
 
+// a run without spaces, save those inside an "{assembly name}" prefix
+const WORDS_REGEX = /(?:\{[^{}]*\}|\S)+/g
+
 /**
  * Split whitespace-separated locstrings into one string per locstring, joining
  * a lone unit token onto the locstring before it.
  */
 export function splitLocStrings(input: string) {
   const out: string[] = []
-  for (const token of input.split(/\s+/)) {
-    if (!token) {
-      continue
-    }
+  for (const token of input.match(WORDS_REGEX) ?? []) {
     const prev = out.at(-1)
     if (
       prev !== undefined &&
@@ -129,7 +129,7 @@ export function parseLocStringOneBased(
   }
 
   // handle reverse strand notation e.g. "chr1:1-100[rev]"
-  locString = locString.replaceAll(/\s/g, '')
+  locString = (locString.match(WORDS_REGEX) ?? []).join('')
   let reversed = false
   if (locString.endsWith('[rev]')) {
     reversed = true

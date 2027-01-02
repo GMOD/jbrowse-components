@@ -469,3 +469,12 @@ describe('assembleLocStringShort', () => {
     expect(assembleLocStringShort({ refName: 'chr1' })).toBe('chr1')
   })
 })
+
+test('a space in an assembly prefix is part of the name', () => {
+  expect(
+    splitLocStrings('{Homo sapiens}chr1:1 - 5 {Mus musculus}chr2 chr3'),
+  ).toEqual(['{Homo sapiens}chr1:1', '-', '5', '{Mus musculus}chr2', 'chr3'])
+  expect(
+    parseLocString('{Homo sapiens}chr1: 1 - 5', ref => ref === 'chr1'),
+  ).toMatchObject({ assemblyName: 'Homo sapiens' })
+})

@@ -829,16 +829,20 @@ export function getPaddingSpans(blocks: BaseBlock[], firstBlockOffset: number) {
   return spans.length > 0 ? spans : NO_PADDING_SPANS
 }
 
-export function calculateVisibleLocStrings(contentBlocks: ContentBlock[]) {
-  return assembleLocStrings(
-    contentBlocks.map(block => ({
-      refName: block.refName,
-      start: Math.round(block.start),
-      end: Math.round(block.end),
-      assemblyName: block.assemblyName,
-      reversed: block.reversed,
-    })),
-  )
+export function calculateVisibleLocStrings(
+  contentBlocks: ContentBlock[],
+  nameAssembly = false,
+) {
+  const locs = contentBlocks.map(block => ({
+    refName: block.refName,
+    start: Math.round(block.start),
+    end: Math.round(block.end),
+    assemblyName: block.assemblyName,
+    reversed: block.reversed,
+  }))
+  return nameAssembly
+    ? locs.map(loc => assembleLocString(loc)).join(' ')
+    : assembleLocStrings(locs)
 }
 
 const CHIP_INSET_PX = 3

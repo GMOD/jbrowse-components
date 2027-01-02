@@ -2279,10 +2279,14 @@ export function stateModelFactory(pluginManager: PluginManager) {
         /**
          * #getter
          * a single "combo-locstring" representing all the regions visible on
-         * the screen
+         * the screen, each naming its assembly in a view of more than one: a
+         * location naming none is read on the view's first
          */
         get visibleLocStrings() {
-          return calculateVisibleLocStrings(this.dynamicBlocks.contentBlocks)
+          return calculateVisibleLocStrings(
+            this.dynamicBlocks.contentBlocks,
+            self.assemblyNames.length > 1,
+          )
         },
 
         /**
@@ -2298,13 +2302,17 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #getter
-         * The visible regions in a few words, or undefined for a view of one.
+         * The visible regions in a few words, or undefined for a view of one
+         * region, or of two assemblies, which it does not name.
          * Updated every 500ms, as `coarseVisibleLocStrings` is: read off the
          * live position it would say what the settled regions do not.
          */
         get locationSummary() {
           const { assemblyManager } = getSession(self)
           const { coarseOffsetPx, coarseBpPerPx, assemblyNames } = self
+          if (assemblyNames.length > 1) {
+            return undefined
+          }
           const [name] = assemblyNames
           const assembly = name ? assemblyManager.get(name) : undefined
           return locationSummary(
@@ -2322,7 +2330,10 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * same as visibleLocStrings, but only updated every 500ms
          */
         get coarseVisibleLocStrings() {
-          return calculateVisibleLocStrings(self.coarseDynamicBlocks)
+          return calculateVisibleLocStrings(
+            self.coarseDynamicBlocks,
+            self.assemblyNames.length > 1,
+          )
         },
 
         /**

@@ -10,6 +10,7 @@ import {
   MAX_GLOB_REGIONS,
   rankRefNames,
   SearchResultsNotFoundError,
+  splitLocStrings,
   UnknownRefNameError,
 } from '@jbrowse/core/util'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -522,7 +523,7 @@ function listTokens(
     parseOrError(() => parseLocStrings(token, assemblyName, isValidRefName))
       .locations?.[0]
   const tokens: ListToken[] = []
-  for (const word of input.split(/\s+/).filter(Boolean)) {
+  for (const word of splitLocStrings(input)) {
     const loc = parse(word)
     if (loc) {
       tokens.push({ token: word, kind: 'loc', loc })
