@@ -72,6 +72,26 @@ test("a record's Highlight row boxes it, and the same row takes it off", () => {
   expect(display.featureHighlights.length).toBe(0)
 })
 
+test('a record the band does not draw offers no Highlight row', () => {
+  const { display } = recordsDisplayAt(KIT, 51)
+  const highlightRows = () => {
+    display.openContextMenu({
+      feature: display.featureById('>7494>7499')!,
+      displayedRegionIndex: 0,
+      clientX: 0,
+      clientY: 0,
+    })
+    return display
+      .contextMenuItems()
+      .filter(i => 'label' in i && i.label === 'Highlight variant')
+  }
+  const region = display.view.displayedRegions[0]!
+  display.setLoadedRegion(0, { ...region, start: 0, end: 100_000 }, undefined)
+  expect(highlightRows()).toHaveLength(1)
+  display.setShowRecords(false)
+  expect(highlightRows()).toHaveLength(0)
+})
+
 test('the track menu clears every highlight at once', () => {
   const display = sitesOnly()
   clickMenuItem(rightClick(display, '>7494>7499'), 'Highlight variant')

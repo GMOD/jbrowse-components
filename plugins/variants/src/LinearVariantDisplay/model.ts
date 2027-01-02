@@ -469,6 +469,12 @@ export function stateModelFactory(
       openingRecordsHeight: undefined as number | undefined,
       /**
        * #volatile
+       * The stack a records-only `grow` track last grew to over loaded data
+       * (`holdGrownStack`), kept while a pan waits for the next fetch.
+       */
+      grownStackHeight: undefined as number | undefined,
+      /**
+       * #volatile
        * Whether a records-only track still holds the height genotype rows
        * open at, from before its samples were listed: until its records
        * land or a banner says why they will not, so it shrinks once.

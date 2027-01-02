@@ -576,7 +576,10 @@ export function variantContextMenuItems(
         },
         ...(recordRows ? recordRows.navigate : []),
         ...complexPartMenuItems(self, feat.id()),
-        ...(hit ? featureHighlightMenuItems(self, hit) : []),
+        // a highlight boxes the record on the band, so only one drawn there
+        ...(hit && self.searchFeatureByID(feat.id())
+          ? featureHighlightMenuItems(self, hit)
+          : []),
         // Placed above "Sort by genotype" because they are about the record,
         // as the rows above are, where that sort is about the rows.
         ...breakendSplitViewMenuItem(self, feat),

@@ -88,5 +88,7 @@ export function recordsDisplayAt(
   env.display.view.setNewView(bpPerPx, 0)
   env.display.setSources(rows ? [{ name: 'S0' }] : [])
   env.display.setCellData(recordsCellData(records), [0])
+  // as a fetch of the whole contig leaves it
+  env.display.setLoadedRegion(0, env.view.displayedRegions[0], undefined)
   return env
 }
