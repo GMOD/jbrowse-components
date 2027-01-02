@@ -131,6 +131,11 @@ export function rStr(s: string) {
   return JSON.stringify(s)
 }
 
+/** `text` as the rest of a comment line, which a line break would end */
+function rComment(text: string) {
+  return text.replaceAll(/[\s\p{Cc}]+/gu, ' ')
+}
+
 const RESERVED = new Set([
   'if',
   'else',
@@ -541,7 +546,7 @@ export function exportTracksToR({
     const name = names[i]!
     reads.push(
       [
-        `# ${track.trackName}`,
+        `# ${rComment(track.trackName)}`,
         `${name} <- ${reader.call}(${source.file},`,
         `  ${['locus', ...args].join(',\n  ')})`,
       ].join('\n'),
@@ -578,7 +583,7 @@ export function exportTracksToR({
       ? [
           '#',
           '# What this figure does not show:',
-          ...notes.map(n => `#   - ${n}`),
+          ...notes.map(n => `#   - ${rComment(n)}`),
         ]
       : []),
     '',

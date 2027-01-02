@@ -67,6 +67,32 @@ test('each track is a ggjbrowse reader, and the figure is one jbrowse_stack call
   expect(code).not.toMatch(/region_layout|jbrowse_regions|geom_jbrowse/)
 })
 
+test.each(['\n', '\r', '\r\n', '\u0085', '\u2028', '\u2029'])(
+  'a name holding the line break %j stays on one line',
+  brk => {
+    const name = `genes"\\${brk}cat('x')`
+    const gene = track('gff3tabix_genes', 'LinearBasicDisplay')
+    const scriptFor = (trackName: string) =>
+      scriptOf({
+        ...AT_ONE,
+        assembly: { ...volvoxAssembly(), name: trackName },
+        regions: [{ refName: trackName, start: 0, end: 10 }],
+        notes: [trackName],
+        tracks: [
+          { ...gene, trackName, display: { [trackName]: trackName } },
+          { ...gene, trackName, displayType: trackName },
+          { ...gene, trackName, adapter: { type: trackName } },
+        ],
+      })
+    const script = scriptFor(name)
+    expect(script.split(/[\n\r]/)).toHaveLength(
+      scriptFor('genes').split('\n').length,
+    )
+    const comments = script.split('\n').filter(line => line.startsWith('#'))
+    expect(comments.join('\n')).not.toMatch(/[\r\u0085\u2028\u2029]/)
+  },
+)
+
 test("a track named width keeps the script's width", () => {
   const script = scriptOf({
     ...AT_ONE,
