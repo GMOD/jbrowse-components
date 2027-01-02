@@ -63,9 +63,12 @@ function treeAt(commit: string) {
 
 const root = rev ? treeAt(rev) : repoRoot
 
-// package name -> its src directory, so `@jbrowse/render-core/hal` resolves the
-// way a workspace consumer resolves it.
-const pkgDirs = new Map<string, string>()
+// package name -> its directory and `exports`, so `@jbrowse/render-core/hal`
+// resolves the way a workspace consumer resolves it.
+const pkgs = new Map<
+  string,
+  { dir: string; exports: Record<string, unknown> }
+>()
 for (const group of ['packages', 'plugins', 'products']) {
   const base = path.join(root, group)
   if (!fs.existsSync(base)) {
@@ -74,11 +77,11 @@ for (const group of ['packages', 'plugins', 'products']) {
   for (const name of fs.readdirSync(base)) {
     const manifest = path.join(base, name, 'package.json')
     if (fs.existsSync(manifest)) {
-      const { name: pkg } = JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
-        name?: string
-      }
+      const { name: pkg, exports = {} } = JSON.parse(
+        fs.readFileSync(manifest, 'utf8'),
+      ) as { name?: string; exports?: Record<string, unknown> }
       if (pkg) {
-        pkgDirs.set(pkg, path.join(group, name, 'src'))
+        pkgs.set(pkg, { dir: path.join(group, name), exports })
       }
     }
   }
@@ -103,12 +106,15 @@ function resolve(spec: string, from: string) {
   if (spec.startsWith('.')) {
     return resolveFile(path.normalize(path.join(path.dirname(from), spec)))
   }
-  for (const [pkg, dir] of pkgDirs) {
-    if (spec === pkg) {
-      return resolveFile(path.join(dir, 'index'))
-    }
-    if (spec.startsWith(`${pkg}/`)) {
-      return resolveFile(path.join(dir, spec.slice(pkg.length + 1)))
+  for (const [pkg, { dir, exports }] of pkgs) {
+    if (spec === pkg || spec.startsWith(`${pkg}/`)) {
+      const sub = spec.slice(pkg.length + 1)
+      const exported = exports[sub ? `./${sub}` : '.']
+      return resolveFile(
+        typeof exported === 'string'
+          ? path.join(dir, exported)
+          : path.join(dir, 'src', sub || 'index'),
+      )
     }
   }
   return undefined

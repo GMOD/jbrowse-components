@@ -4,7 +4,7 @@ import path from 'node:path'
 const root = path.resolve(__dirname, '../../..')
 
 // The page and every RPC worker evaluate corePlugins, and the config validator
-// is ajv, the config schema and the manifest, 130 KB gzipped that only the
+// is ajv, the config schema and the manifest, 160 KB gzipped that only the
 // pasted JSON form reads.
 test('no plugin reaches the config validator statically', () => {
   const closure = execFileSync(
