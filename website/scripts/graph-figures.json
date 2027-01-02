@@ -1,139 +1,139 @@
 {
   "media/pangenome/hprc_cluster_callset": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "media/pangenome/pggb_out_to_strain": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "media/pangenome/pggb_subgraph_launch": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "multiway_synteny/ecoli_island_lanes": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "multiway_synteny/ecoli_stx_island": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "multiway_synteny/tomato_sb1_stack": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome_cactus/graph_lac": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome_cactus/reads": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome_cactus/variants_lac": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/bovine_bola": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/bovine_kit": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/bovine_tas2r46": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/bovine_whole_chromosome": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/graph_context_hop1": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/graph_context_none": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/pggb_depth_by_builder": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/pggb_locus_sample_rows": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/prepare_graph_bubbles": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/prepare_graph_c4_walks_minimap2": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/prepare_graph_rps5": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rgfa_hover_sync": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rgfa_launch_out_menu": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rgfa_segment_neighbourhood": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rgfa_strain_launch": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rgfa_subgraph_launch": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rice_pup1": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rice_qsw5": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rice_qsw5_panel": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/rice_sd1": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/tomato_csr_graph": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/worm_peel1": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/worm_peel1_rows": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "pangenome/worm_plg1_reads": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "paper/cohort_views": {
     "loaded": "10.6.0",
@@ -153,7 +153,7 @@
   },
   "paper/hprc_rows_graph_vs_minimap2": {
     "loaded": "latest",
-    "version": "18.0.0"
+    "version": "19.1.0"
   },
   "syri/tair10_1001g": {
     "loaded": "latest",
