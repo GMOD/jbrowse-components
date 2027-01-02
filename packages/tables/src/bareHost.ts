@@ -201,6 +201,13 @@ class AbortControllerShim {
 }
 
 class URLShim {
+  static canParse(url: string, base?: string | URLShim) {
+    try {
+      return Boolean(new URLShim(url, base))
+    } catch {
+      return false
+    }
+  }
   href: string
   protocol: string
   host: string
