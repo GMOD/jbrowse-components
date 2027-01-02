@@ -415,6 +415,12 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
+      setFavorites(trackIds: string[]) {
+        self.favorites = trackIds
+      },
+      /**
+       * #action
+       */
       clearFavorites() {
         self.favorites = []
       },

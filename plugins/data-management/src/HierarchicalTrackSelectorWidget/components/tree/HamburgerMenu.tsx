@@ -4,6 +4,7 @@ import {
   isSessionModelWithConnectionEditing,
   isSessionWithPublishTrackConf,
 } from '@jbrowse/core/util'
+import { canonicalTrackId } from '@jbrowse/core/util/tracks'
 import MenuIcon from '@mui/icons-material/Menu'
 import { observer } from 'mobx-react'
 
@@ -16,43 +17,49 @@ import type { HierarchicalTrackSelectorModel } from '../../model.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 
 function clearListMenuItems(model: HierarchicalTrackSelectorModel) {
+  const { trackList, trackTable, listedTrackConfigurations } = model
+  const { keptIds } = trackTable
+  const shown = new Set(
+    listedTrackConfigurations
+      .map(t => t.trackId)
+      .filter(id => keptIds?.has(id) ?? true),
+  )
+  if (trackList === 'all' || shown.size === 0) {
+    return []
+  }
   const session = getSession(model)
-  const hasTracks = model.listedTrackConfigurations.length > 0
-  return hasTracks && model.trackList === 'favorites'
-    ? [
-        {
-          label: 'Clear favorites',
+  const isFavorites = trackList === 'favorites'
+  const name = isFavorites ? 'favorites' : 'recently used'
+  const stored = () => (isFavorites ? model.favorites : model.recentlyUsed)
+  const store = (ids: string[]) => {
+    if (isFavorites) {
+      model.setFavorites(ids)
+    } else {
+      model.setRecentlyUsed(ids)
+    }
+  }
+  return [
+    {
+      label: `Clear ${name}`,
+      onClick: () => {
+        const previous = stored()
+        const removed = new Set(
+          previous.filter(id => shown.has(canonicalTrackId(session, id))),
+        )
+        store(previous.filter(id => !removed.has(id)))
+        session.notify(`Cleared ${name}`, 'info', {
+          name: 'Undo',
           onClick: () => {
-            const previous = model.favorites
-            model.clearFavorites()
-            session.notify('Cleared favorites', 'info', {
-              name: 'Undo',
-              onClick: () => {
-                for (const trackId of previous) {
-                  model.addToFavorites(trackId)
-                }
-              },
-            })
+            const current = stored()
+            store([
+              ...previous.filter(id => removed.has(id) || current.includes(id)),
+              ...current.filter(id => !previous.includes(id)),
+            ])
           },
-        },
-      ]
-    : hasTracks && model.trackList === 'recent'
-      ? [
-          {
-            label: 'Clear recently used',
-            onClick: () => {
-              const previous = model.recentlyUsed
-              model.clearRecentlyUsed()
-              session.notify('Cleared recently used', 'info', {
-                name: 'Undo',
-                onClick: () => {
-                  model.setRecentlyUsed(previous)
-                },
-              })
-            },
-          },
-        ]
-      : []
+        })
+      },
+    },
+  ]
 }
 
 const HamburgerMenu = observer(function HamburgerMenu({

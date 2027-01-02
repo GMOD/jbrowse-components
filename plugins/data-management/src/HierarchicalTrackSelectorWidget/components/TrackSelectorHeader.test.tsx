@@ -271,6 +271,45 @@ test('the ☰ menu clears the favorites only while that list shows, and Undo put
   expect(model.favorites).toEqual(['genes', 'chromatin'])
 })
 
+test.each([
+  ['list-favorites', 'Clear favorites', 'favorites'],
+  ['list-recent', 'Clear recently used', 'recentlyUsed'],
+] as const)(
+  'from %s, %s clears only the tracks shown, and Undo puts them back in place',
+  async (list, label, stored) => {
+    const { session, model } = setup()
+    const ids = ['genes', 'on-another-genome', 'chromatin']
+    model.setFavorites(ids)
+    model.setRecentlyUsed(ids)
+    const { getByTestId, findByText } = render(
+      <ThemeProvider theme={createJBrowseTheme()}>
+        <HierarchicalTrackSelector model={model} />
+      </ThemeProvider>,
+    )
+    const clear = async () => {
+      fireEvent.click(getByTestId('track-selector-hamburger'))
+      fireEvent.click(await findByText(label))
+    }
+    fireEvent.click(getByTestId(list))
+    act(() => {
+      model.setFilterText('genes')
+    })
+    await clear()
+    expect(model[stored]).toEqual(['on-another-genome', 'chromatin'])
+
+    act(() => {
+      session.snackbarMessages.at(-1)?.actions?.[0]?.onClick()
+    })
+    expect(model[stored]).toEqual(ids)
+
+    act(() => {
+      model.setFilterText('')
+    })
+    await clear()
+    expect(model[stored]).toEqual(['on-another-genome'])
+  },
+)
+
 test('a favorites list none of whose tracks this view can show says so', async () => {
   const { model } = setup()
   model.addToFavorites('a-track-on-another-genome')
