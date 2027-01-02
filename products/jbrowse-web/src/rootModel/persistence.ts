@@ -86,20 +86,6 @@ interface SnapshotWrite {
 const snapshotWrites = new WeakMap<object, SnapshotWrite>()
 
 /**
- * Has the first write of a session the user asked for, and not a page load,
- * mark its row edited, so that it is listed and kept though nothing in it has
- * changed.
- */
-export function markSessionEdited(session: object) {
-  snapshotWrites.set(session, {
-    snap: undefined,
-    takenAt: new Date(),
-    edited: true,
-    landed: false,
-  })
-}
-
-/**
  * Writes a session's snapshot and its metadata row to the autosave database,
  * and returns the row that landed — or undefined, writing nothing, when the
  * snapshot is the one last written and that write landed.

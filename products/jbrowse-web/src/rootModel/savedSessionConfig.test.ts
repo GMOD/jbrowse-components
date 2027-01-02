@@ -117,9 +117,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
-test('the copy Duplicate session makes is listed though nothing in it changed', async () => {
-  const root = openPage('/main/', ['genes'])
-  root.setSession({ name: 'work' })
+function duplicateSession(root: Root) {
   const item = root
     .menus()
     .find(m => m.label === 'File')!
@@ -129,6 +127,12 @@ test('the copy Duplicate session makes is listed though nothing in it changed', 
     throw new Error('no clickable Duplicate session item')
   }
   item.onClick(root.session)
+}
+
+test('the copy Duplicate session makes is listed though nothing in it changed', async () => {
+  const root = openPage('/main/', ['genes'])
+  root.setSession({ name: 'work' })
+  duplicateSession(root)
   await waitFor(() => {
     expect(root.session?.name).toBe('work (copy)')
   })
@@ -136,6 +140,24 @@ test('the copy Duplicate session makes is listed though nothing in it changed', 
   await root.openNewSession()
 
   expect(await listed(root)).toEqual([id])
+})
+
+test('a copy the page reloads to open, for a plugin not loaded, is listed too', async () => {
+  const root = openPage('/main/', ['genes'])
+  const reload = jest.fn()
+  root.setReloadPluginManagerCallback(reload)
+  root.setSession({
+    name: 'work',
+    sessionPlugins: [{ name: 'Extra', umdUrl: 'https://x.org/extra.js' }],
+  })
+  duplicateSession(root)
+  await waitFor(() => {
+    expect(reload).toHaveBeenCalled()
+  })
+
+  const { id } = reload.mock.calls[0][1]
+  expect(await listed(root)).toEqual([id])
+  expect(store.sessions.get(id)?.name).toBe('work (copy)')
 })
 
 test.each([undefined, 'data/config.json'])(

@@ -26,6 +26,7 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { sessionLoading } from '@jbrowse/core/ui/AppReadyMarker'
 import { indexedDBAvailable } from '@jbrowse/core/util'
+import { createElementId } from '@jbrowse/core/util/types/mst'
 import { getSnapshot, isAlive, types } from '@jbrowse/mobx-state-tree'
 import {
   BaseRootModelFactory,
@@ -51,10 +52,10 @@ import {
   renameSessionRows,
   patchSessionMetadataRow,
 } from '../sessionDbOps.ts'
+import { writeSessionToIDB } from '../sessionLoaderHelpers.ts'
 import { claimSessionId, sessionIdsHeldElsewhere } from '../sessionLock.ts'
 import { renderSessionThumbnail } from '../sessionThumbnail.ts'
 import {
-  markSessionEdited,
   saveSessionSnapshot,
   setupSessionDB,
   setupSessionLock,
@@ -442,16 +443,18 @@ export default function RootModel({
           { edited = false } = {},
         ) {
           const { id: _id, ...rest } = snap
+          const copy = edited ? { ...rest, id: createElementId() } : rest
           const activation = {}
           latestActivation.set(self, activation)
           await withErrorNotify(self, async () => {
             await self.pluginManager.preloadSessionTypes(rest)
             await flushOutgoingSession()
+            if (edited) {
+              // a row once edited stays so, over a plugin reload too
+              await writeSessionToIDB(copy, configKey(self.configPath))
+            }
             if (latestActivation.get(self) === activation) {
-              const opened = openSnapshot(rest)
-              if (opened && edited && self.session) {
-                markSessionEdited(self.session)
-              }
+              openSnapshot(copy)
             }
           })
         },
