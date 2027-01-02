@@ -23,6 +23,8 @@ const MARKER = 22
 const CARD_ROOM = 190
 // over a menu, a dialog and a tooltip, each of which a step can be inside
 const ABOVE_MUI = 1600
+// where a login dialog says who gets the login (`CredentialDestination`)
+const LOGIN_DIALOG = '[data-login-destination]'
 
 const useStyles = makeStyles()(theme => ({
   root: {
@@ -52,11 +54,15 @@ const useStyles = makeStyles()(theme => ({
     transform: 'translateX(-50%)',
     width: 420,
     maxWidth: 'calc(100vw - 32px)',
-    // short enough at the top to leave a login dialog's destination in view
     maxHeight: '30vh',
-    overflow: 'auto',
+    display: 'flex',
+    flexDirection: 'column',
     padding: theme.spacing(1.5, 2),
     pointerEvents: 'auto',
+  },
+  text: {
+    overflow: 'auto',
+    overflowWrap: 'anywhere',
   },
   value: {
     margin: theme.spacing(0.5, 0, 0),
@@ -66,6 +72,7 @@ const useStyles = makeStyles()(theme => ({
   },
   buttons: {
     display: 'flex',
+    flexShrink: 0,
     justifyContent: 'flex-end',
     gap: theme.spacing(1),
     marginTop: theme.spacing(1),
@@ -101,11 +108,20 @@ const typedInto = (target: EventTarget | null) =>
 const inTour = (target: EventTarget | null) =>
   target instanceof Element && !!target.closest(`#${TOUR_ROOT_ID}`)
 
+const loginDialogOpen = () => !!document.querySelector(LOGIN_DIALOG)
+
 // Capture phase: the app's own handlers may stop a click before it bubbles.
+// Deaf while a login dialog is open, where a name or password typed would pass
+// for a step.
 function listen<K extends keyof DocumentEventMap>(
   name: K,
-  listener: (event: DocumentEventMap[K]) => void,
+  onEvent: (event: DocumentEventMap[K]) => void,
 ) {
+  const listener = (event: DocumentEventMap[K]) => {
+    if (!loginDialogOpen()) {
+      onEvent(event)
+    }
+  }
   document.addEventListener(name, listener, true)
   return () => {
     document.removeEventListener(name, listener, true)
@@ -125,6 +141,7 @@ const TourPlayer = observer(function TourPlayer({
     index: 0,
     spots: [],
   })
+  const [loginOpen, setLoginOpen] = useState(false)
   const { steps } = tour
   const step = steps[index]
 
@@ -135,6 +152,7 @@ const TourPlayer = observer(function TourPlayer({
     }
 
     const poll = setInterval(() => {
+      setLoginOpen(loginDialogOpen())
       const now = step ? stepSpots(step) : []
       setFound(prev =>
         prev.index === index && sameSpots(prev.spots, now)
@@ -220,89 +238,94 @@ const TourPlayer = observer(function TourPlayer({
   const low = spots.some(
     spot => spot.top + spot.height > window.innerHeight - CARD_ROOM,
   )
-  return createPortal(
-    <div id={TOUR_ROOT_ID} className={classes.root}>
-      {step
-        ? rings.map(({ end, spot }) => (
-            <div
-              key={end}
-              data-testid="tour-ring"
-              className={cx(classes.ring, isPoint(spot) && classes.marker)}
-              style={ringStyle(spot)}
-            />
-          ))
-        : null}
-      {step?.type === 'drag' && from && to ? (
-        <div
-          className={classes.span}
-          style={{
-            left: Math.min(from.x, to.x) + MARKER / 2,
-            top: from.y - 1,
-            width: Math.max(0, Math.abs(to.x - from.x) - MARKER),
-          }}
-        />
-      ) : null}
-      <Paper
-        elevation={8}
-        role="status"
-        data-testid="tour-card"
-        data-tour-step={step ? index : 'done'}
-        className={classes.card}
-        style={low ? { top: 16 } : { bottom: 16 }}
-      >
-        <Typography variant="caption" color="textSecondary">
+  // A link's tour says nothing over a login dialog, and goes on once it closes
+  return loginOpen
+    ? null
+    : createPortal(
+        <div id={TOUR_ROOT_ID} className={classes.root}>
           {step
-            ? `${tour.goal} · step ${index + 1} of ${steps.length}`
-            : tour.goal}
-        </Typography>
-        {step && !step.say ? null : (
-          <Typography>
-            {step ? step.say : (tour.done ?? 'That is the whole route')}
-          </Typography>
-        )}
-        {step ? (
-          <Typography variant="subtitle2" data-testid="tour-instruction">
-            {instructionFor(step)}
-          </Typography>
-        ) : null}
-        {step?.type === 'type' && isLong(step.value) ? (
-          <pre className={classes.value}>{step.value}</pre>
-        ) : null}
-        <div className={classes.buttons}>
-          {step?.type === 'type' && isLong(step.value) ? (
-            <CopyToClipboardButton size="small" value={step.value}>
-              Copy
-            </CopyToClipboardButton>
+            ? rings.map(({ end, spot }) => (
+                <div
+                  key={end}
+                  data-testid="tour-ring"
+                  className={cx(classes.ring, isPoint(spot) && classes.marker)}
+                  style={ringStyle(spot)}
+                />
+              ))
+            : null}
+          {step?.type === 'drag' && from && to ? (
+            <div
+              className={classes.span}
+              style={{
+                left: Math.min(from.x, to.x) + MARKER / 2,
+                top: from.y - 1,
+                width: Math.max(0, Math.abs(to.x - from.x) - MARKER),
+              }}
+            />
           ) : null}
-          {step ? (
-            <>
-              <Button
-                size="small"
-                disabled={index === 0}
-                onClick={() => {
-                  setIndex(index - 1)
-                }}
-              >
-                Back
+          <Paper
+            elevation={8}
+            role="status"
+            data-testid="tour-card"
+            data-tour-step={step ? index : 'done'}
+            className={classes.card}
+            style={low ? { top: 16 } : { bottom: 16 }}
+          >
+            <div key={index} className={classes.text}>
+              <Typography variant="caption" color="textSecondary">
+                {step
+                  ? `${tour.goal} · step ${index + 1} of ${steps.length}`
+                  : tour.goal}
+              </Typography>
+              {step && !step.say ? null : (
+                <Typography>
+                  {step ? step.say : (tour.done ?? 'That is the whole route')}
+                </Typography>
+              )}
+              {step ? (
+                <Typography variant="subtitle2" data-testid="tour-instruction">
+                  {instructionFor(step)}
+                </Typography>
+              ) : null}
+              {step?.type === 'type' && isLong(step.value) ? (
+                <pre className={classes.value}>{step.value}</pre>
+              ) : null}
+            </div>
+            <div className={classes.buttons}>
+              {step?.type === 'type' && isLong(step.value) ? (
+                <CopyToClipboardButton size="small" value={step.value}>
+                  Copy
+                </CopyToClipboardButton>
+              ) : null}
+              {step ? (
+                <>
+                  <Button
+                    size="small"
+                    disabled={index === 0}
+                    onClick={() => {
+                      setIndex(index - 1)
+                    }}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setIndex(index + 1)
+                    }}
+                  >
+                    Skip
+                  </Button>
+                </>
+              ) : null}
+              <Button size="small" onClick={onClose}>
+                {step ? 'End tour' : 'Close'}
               </Button>
-              <Button
-                size="small"
-                onClick={() => {
-                  setIndex(index + 1)
-                }}
-              >
-                Skip
-              </Button>
-            </>
-          ) : null}
-          <Button size="small" onClick={onClose}>
-            {step ? 'End tour' : 'Close'}
-          </Button>
-        </div>
-      </Paper>
-    </div>,
-    document.body,
-  )
+            </div>
+          </Paper>
+        </div>,
+        document.body,
+      )
 })
 
 export default TourPlayer

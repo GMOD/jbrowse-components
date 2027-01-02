@@ -60,6 +60,8 @@ reader.
 - **The app ignores a tour it cannot fully parse.** One unknown step type drops
   the whole tour, and the session opens without it.
 - **No tour plays in admin mode**, so one beside `&adminKey=` is dropped.
+- **The tour hides while a login dialog is open** (`data-login-destination`), so
+  no link's text covers where the login goes.
 - **A target that is not on screen gets no ring.** The card stays up, and the
   reader can press Skip.
 - **A video whose route the app cannot play gets no tour link.** This happens

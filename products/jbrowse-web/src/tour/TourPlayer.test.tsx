@@ -204,3 +204,23 @@ test('Copy works on a plain http page, which has no navigator.clipboard', async 
   await screen.findByText('Copied to clipboard!')
   expect(execCommand).toHaveBeenCalledWith('copy')
 })
+
+test('the tour hides while a login dialog is open, hears nothing, and goes on at its step', () => {
+  render(<Page />)
+  tick()
+  const before = instruction()
+  const dialog = document.createElement('div')
+  dialog.dataset.loginDestination = ''
+  document.body.append(dialog)
+  // before the next poll hides the card, too
+  press(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
+  expect(instruction()).toBe(before)
+  tick()
+  expect(screen.queryByTestId('tour-card')).toBeNull()
+  expect(screen.queryByTestId('tour-ring')).toBeNull()
+  dialog.remove()
+  tick()
+  expect(instruction()).toBe(before)
+  press(screen.getByTestId('menu'), { clientX: 50, clientY: 20 })
+  expect(instruction()).not.toBe(before)
+})
