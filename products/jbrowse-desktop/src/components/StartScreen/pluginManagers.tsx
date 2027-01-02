@@ -263,13 +263,15 @@ export async function launchSnapshot(snap: JBrowseConfigInput = {}) {
  * forwarded as ?specLink=, so both routes build the session identically.
  */
 export async function openSpecLink(link: string) {
-  return launchFromLink(link, {
+  const pluginManager = await launchFromLink(link, {
     fetchConfig,
     // no defaultSession to invent: loadSessionSpec replaces the session this
     // builds with the one the spec describes, and names it from the link
     createPluginManager: launchSnapshot,
     trustPlugins,
   })
+  reportLoadProblems(pluginManager)
+  return pluginManager
 }
 
 /**
@@ -278,11 +280,13 @@ export async function openSpecLink(link: string) {
  * opening that file reads it, and is not written back to.
  */
 export async function openLaunchPlan(plan: LaunchPlanJson) {
-  return launchFromPlan(plan, {
+  const pluginManager = await launchFromPlan(plan, {
     fetchConfig,
     createPluginManager: launchSnapshot,
     readConfigFile: async path => (await invokeIpc('loadSession', path)).snap,
   })
+  reportLoadProblems(pluginManager)
+  return pluginManager
 }
 
 export async function createPluginManager(
@@ -363,13 +367,32 @@ async function buildSession(
     name: resolveSessionName(defaultSession),
   })
 
-  notifyPluginLoadFailures(rootModel.session, [
-    ...loadFailures,
-    ...pluginManager.installFailures,
-  ])
-  if (readError) {
-    rootModel.session?.notifyError(globalPluginReadErrorMessage, readError)
-  }
-
+  loadProblems.set(pluginManager, {
+    failures: [...loadFailures, ...pluginManager.installFailures],
+    readError,
+  })
+  reportLoadProblems(pluginManager)
   return pluginManager
+}
+
+const loadProblems = new WeakMap<
+  PluginManager,
+  { failures: PluginLoadFailure[]; readError: unknown; toldTo?: unknown }
+>()
+
+/**
+ * Says on the open session which plugins did not load. A launch that puts a
+ * session of its own in place of the config's calls it again, since the notices
+ * went with the one replaced.
+ */
+function reportLoadProblems(pluginManager: PluginManager) {
+  const problems = loadProblems.get(pluginManager)
+  const session = pluginManager.rootModel?.session
+  if (problems && session && problems.toldTo !== session) {
+    problems.toldTo = session
+    notifyPluginLoadFailures(session, problems.failures)
+    if (problems.readError) {
+      session.notifyError(globalPluginReadErrorMessage, problems.readError)
+    }
+  }
 }
