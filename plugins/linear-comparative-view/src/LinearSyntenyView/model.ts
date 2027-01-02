@@ -958,6 +958,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #action
+       * Remove every synteny band, each destroyed once nothing reads it.
        */
       takeOutLevels() {
         for (const level of [...self.levels]) {

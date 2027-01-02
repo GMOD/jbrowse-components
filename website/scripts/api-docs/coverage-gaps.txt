@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1206)
+# model members with no description (1205)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -849,7 +849,6 @@ LinearSyntenyView.setRatio
 LinearSyntenyView.setScrollZoom
 LinearSyntenyView.setViews
 LinearSyntenyView.setWidth
-LinearSyntenyView.takeOutLevels
 LinearSyntenyView.takeOutRows
 LinearSyntenyView.toggleTrack
 LinearSyntenyView.width

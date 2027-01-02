@@ -120,7 +120,7 @@ describe('a claim that asks nothing this checker reads is refused', () => {
   const filter = (expr: string) => [{ type: 'filter', expr: `jexl:${expr}` }]
 
   test.each([
-    ['an unknown type', { ...c, type: 'contrst' }, 'type is "contrst"'],
+    ['an unknown type', { ...c, type: 'nosuch' }, 'type is "nosuch"'],
     ['a misspelt assertion', { ...p, onli: ['A'] }, 'does not know, onli'],
     ['a misspelt scope', { ...p, scope: { ...p.scope, row: {} } }, 'row'],
     ['a missing list', { ...p, absent: undefined }, 'absent'],
