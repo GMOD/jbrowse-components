@@ -11,10 +11,10 @@ Docs and live examples: https://jbrowse.org/storybook/app/
 
 ```
 yarn add @jbrowse/react-app2@next
-npm install @jbrowse/react-app2@next --legacy-peer-deps
+npm install @jbrowse/react-app2@next
 ```
 
-`--legacy-peer-deps` silences npm's peer-dep warnings.
+Needs React 19.
 
 ## Usage
 

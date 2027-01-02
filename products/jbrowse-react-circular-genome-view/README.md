@@ -9,10 +9,10 @@ Docs and live examples: https://jbrowse.org/storybook/cgv/
 
 ```
 yarn add @jbrowse/react-circular-genome-view2@next
-npm install @jbrowse/react-circular-genome-view2@next --legacy-peer-deps
+npm install @jbrowse/react-circular-genome-view2@next
 ```
 
-`--legacy-peer-deps` silences npm's peer-dep warnings.
+Needs React 19.
 
 ## Usage
 

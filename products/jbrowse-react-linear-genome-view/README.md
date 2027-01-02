@@ -9,10 +9,10 @@ Docs and live examples: https://jbrowse.org/storybook/lgv/
 
 ```
 yarn add @jbrowse/react-linear-genome-view2@next
-npm install @jbrowse/react-linear-genome-view2@next --legacy-peer-deps
+npm install @jbrowse/react-linear-genome-view2@next
 ```
 
-`--legacy-peer-deps` silences npm's peer-dep warnings.
+Needs React 19.
 
 ## Usage
 
