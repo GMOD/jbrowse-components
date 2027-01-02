@@ -32,8 +32,10 @@ If you already have `syri.out` files, start at
 - The NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/)
   CLI and `unzip`, for the build script to fetch the assemblies
-- A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
-  [desktop quickstart](/docs/quickstart_desktop))
+- JBrowse 5
+  ([release candidates](/docs/quickstart_web#release-candidates-and-nightly-versions)
+  until it ships), running from the [web quickstart](/docs/quickstart_web) or
+  the [desktop quickstart](/docs/quickstart_desktop)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,datasets,syri,syri2jbrowse -->
 
