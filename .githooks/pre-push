@@ -8,40 +8,21 @@
 # (PUSH_TO_MAIN=1 goes through). It also refuses a push onto a next that is red;
 # PUSH_ONTO_RED=1 is the fix's way through. SKIP_DOCS_CHECK skips neither.
 #
-# IT FIXES RATHER THAN REPORTS. Where a gate has an autofixer, this runs the
-# fixer: `pnpm autogen --fix-stale` when its check says anything
-# is stale, both linters with `--fix`, and the formatter. Reporting "regenerate
-# and commit" only to have the person run the exact command the hook already
-# knew was minutes of waiting to be told to wait minutes more.
+# IN A CLEAN LINKED WORKTREE IT FIXES RATHER THAN REPORTS. Where a gate has an
+# autofixer, this runs the fixer: `pnpm autogen --fix-stale`, both linters with
+# `--fix`, and the formatter. It then commits what they changed and pushes the
+# ref on its stdin, the same one the outer push was going to send, so one
+# `git push` lands the work plus its regeneration. The linters and the formatter
+# run over the paths this push changes, less any untracked one; autogen writes
+# wherever its generators write.
 #
-# THE FIXERS ARE SCOPED TO THE PUSH, NOT THE TREE. This checkout is shared:
-# several agents edit it at once, and every one of them has files half-done
-# that no fixer gets to rewrite. So the linters and the formatter run over
-# exactly the paths this push changes (what differs between the remote and the
-# local ref, plus whatever is staged), minus any path that carries an unstaged
-# edit or is untracked — that is someone's work in progress, whoever's it is.
-# The earlier version formatted the whole tree and blocked when it had touched
-# an already-dirty path, which on a shared checkout meant another agent's edit
-# could both be rewritten and stop the push. Neither happens now.
-#
-# autogen is the one fixer that cannot be scoped, since a generated artifact is
-# a function of every source that feeds it and the generators write wherever
-# they write. It still runs, but every path that was dirty when the run started
-# is copied aside first and put back afterwards if a generator overwrote it —
-# the artifact stays stale on disk, which is reported, and the other agent's
-# edit stays theirs. A push to next whose commit is then stale in that file is
-# refused. Only a run that rewrote something puts anything back: on
-# the ordinary push the check finds nothing stale and writes nothing, so a
-# dirty path that moved during it was saved by whoever is editing it, and
-# restoring it reverted their edit. On a push that does rewrite, the window
-# for that is the rewrite, against losing the edit outright.
-#
-# AND IT COMMITS AND PUSHES WHAT IT FIXED. The fixes land in the working tree,
-# not in the commits on their way out, so the push git is holding would send
-# exactly the state that just failed. Rather than hand that back as a chore, the
-# hook commits the fixed paths itself and pushes the refs on its stdin — the
-# same refs the outer push was going to send. One `git push` therefore lands the
-# work plus its regeneration, with no second command to run.
+# ANYWHERE ELSE IT ONLY CHECKS, and blocks with the commands that fix what it
+# found. Several sessions share the primary checkout and the hook runs for
+# minutes, so a file that changed during the run may be another session's: the
+# hook used to commit such files, and to check them out over an unsaved edit.
+# The same goes for a checkout with uncommitted tracked edits, which a generator
+# would read, and for a push that is not of HEAD's branch, where there is nowhere
+# to commit a fix.
 #
 # THE OUTER PUSH THEN REPORTS FAILURE, AND THAT REPORT IS STALE. git resolved
 # which commit to send before this hook ran, so once the hook's own push has
@@ -52,9 +33,10 @@
 #
 # WHAT STILL ONLY REPORTS: `check-docs`, `diagrams:check`, `build:esm` and the
 # slot-defaults snapshot have no fixer, and `--fix` on either linter leaves
-# whatever rule has no autofix. Those are still yours to fix by hand, and nothing gets pushed until they
-# pass. They read the whole working tree, so from a shared checkout they can
-# report on someone else's uncommitted edit; the fixers cannot.
+# whatever rule has no autofix. Those are still yours to fix by hand, and
+# nothing gets pushed until they pass. They read the whole working tree, as
+# autogen's check does, so from a shared checkout they can report on someone
+# else's uncommitted edit.
 #
 # CI's whole-tree format check (`pnpm check-format`) runs here only when the push
 # edits a package.json or the lockfile: a new oxfmt lays out files nobody pushed
@@ -155,6 +137,8 @@ found=
 to_next=
 while read -r localref localsha remoteref remotesha; do
   [ "$localsha" = "$zero" ] && continue
+  # a tag names a commit that was pushed and checked as a branch
+  case $remoteref in refs/tags/*) continue ;; esac
   found=1
   [ "$remoteref" = refs/heads/next ] && to_next=1
   # by URL, so a contributor can still push their own fork's main
@@ -222,14 +206,14 @@ if [ -n "$to_next" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     no_runner=$(printf '%s\n' "$red_steps" | grep "$(printf '\tnever got a runner')\$" | cut -f1)
     red_steps=$(printf '%s\n' "$red_steps" | grep -v "$(printf '\tnever got a runner')\$" || true)
     red_jobs=$(printf '%s\n' "$red_steps" | cut -f1)
-    # A red that is only stale generated files is fixed by this push's own
+    # A red that is only stale generated files is settled by this push's own
     # autogen below, so blocking it would leave next red for everyone.
     if [ -z "$red_steps" ] && [ -n "$no_runner" ]; then
       echo "pre-push: next is red on CI only because no runner picked up $(printf '%s' "$no_runner" | paste -sd, -) (run $red_id)" >&2
     elif [ -n "$red_steps" ] && [ "${SKIP_DOCS_CHECK:-}" != 1 ] &&
       ! printf '%s\n' "$red_steps" |
       grep -vqxF "$(printf 'Generated files up to date\tCheck generated artifacts are up to date')"; then
-      echo "pre-push: next is red on CI only for stale generated files (run $red_id); this push regenerates them" >&2
+      echo "pre-push: next is red on CI only for stale generated files (run $red_id); autogen below settles those" >&2
     else
     echo >&2
     echo "pre-push: next is red on CI, at ${red_sha%"${red_sha#?????????}"} (run $red_id):" >&2
@@ -268,24 +252,43 @@ if ! printf '%s' "$range_files" | grep -Eq \
   exit 0
 fi
 
-echo "pre-push: checking docs and artifacts, fixing lint and format on the pushed files, and building esm (minutes under load, SKIP_DOCS_CHECK=1 to skip)" >&2
+echo "pre-push: checking docs, artifacts, lint and format, and building esm (minutes under load, SKIP_DOCS_CHECK=1 to skip)" >&2
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# The paths the fixers may write: what this push changes plus what is staged,
-# less anything with an unstaged edit or untracked — a path someone is in the
-# middle of, whoever they are — and less anything not on disk any more.
-git diff --name-only 2>/dev/null >"$tmp/wip" || : >"$tmp/wip"
-git ls-files --others --exclude-standard 2>/dev/null >>"$tmp/wip" || true
-{
-  printf '%s' "$range_files"
-  git diff --cached --name-only 2>/dev/null || true
-} | grep . | sort -u >"$tmp/scope-all" || : >"$tmp/scope-all"
+# The uncommitted paths: tracked ones with an edit, then untracked ones. The
+# linters and the formatter read what this push changes less these, which are
+# someone's work in progress, whoever's it is.
+git diff HEAD --name-only >"$tmp/dirty"
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+no_fix=
+how=
+if [ "$(git rev-parse --path-format=absolute --git-dir)" = \
+  "$(git rev-parse --path-format=absolute --git-common-dir)" ]; then
+  no_fix="this is the primary checkout, where a changed file may be another session's"
+  tree=push-$(git rev-parse --short "$pushed_sha")
+  how="From a clean worktree the hook fixes what it can, commits that and pushes:
+  git worktree add -b $tree .claude/worktrees/$tree $pushed_sha
+  cd .claude/worktrees/$tree && pnpm install --frozen-lockfile
+  git push $remote HEAD:$pushed_dst
+In a checkout nobody else uses, fix them here, commit and push again:
+  pnpm autogen --fix-stale; pnpm lint --fix; pnpm lint:eslint --fix; pnpm format"
+elif [ -s "$tmp/dirty" ]; then
+  no_fix="this worktree has uncommitted edits"
+  how="Commit or put aside those edits and push again, and the hook fixes what it can."
+elif [ -z "$branch" ] || [ "$(printf '%s' "$refspecs" | grep -c .)" != 1 ] ||
+  [ "$pushed_sha" != "$(git rev-parse HEAD)" ]; then
+  no_fix="this push is not of the checked out branch's tip alone"
+  how="Push that tip by itself, and the hook fixes what it can."
+fi
+fixable=
+git ls-files --others --exclude-standard >>"$tmp/dirty"
+printf '%s' "$range_files" | grep . | sort -u >"$tmp/scope-all" || : >"$tmp/scope-all"
 # an empty pattern file means "exclude nothing" to GNU grep and "exclude
 # everything" to BSD grep, so the filter runs only when there is something in it
-if [ -s "$tmp/wip" ]; then
-  grep -Fxv -f "$tmp/wip" "$tmp/scope-all" >"$tmp/scope" || : >"$tmp/scope"
+if [ -s "$tmp/dirty" ]; then
+  grep -Fxv -f "$tmp/dirty" "$tmp/scope-all" >"$tmp/scope" || : >"$tmp/scope"
 else
   cp "$tmp/scope-all" "$tmp/scope"
 fi
@@ -305,59 +308,19 @@ tr '\n' '\0' <"$tmp/scope" >"$tmp/scope.0"
 tr '\n' '\0' <"$tmp/scope-lint" >"$tmp/scope-lint.0"
 tr '\n' '\0' <"$tmp/scope-astro" >"$tmp/scope-astro.0"
 
-# What the tree looks like before the fixers touch it, so the end of the run can
-# say what they changed. Names alone are not enough — a file already dirty stays
-# one `M` line however much a fixer rewrites it — so pair the status with the
-# per-file line counts, which do move.
-tree_state() {
-  git status --porcelain -uall
-  git diff HEAD --numstat
-}
-tree_state >"$tmp/before" 2>/dev/null || true
-
-# The paths already dirty at this point, which the autoheal at the end refuses
-# to commit. Rename entries arrive as `R  old -> new`; the destination is the
-# path a fixer would have rewritten.
-git status --porcelain -uall 2>/dev/null | sed 's/^...//; s/.* -> //' \
-  >"$tmp/dirty-before" || : >"$tmp/dirty-before"
-
-# Tracked paths carrying an uncommitted edit. A generator reads the live tree,
-# so what it writes while one is open may describe that edit rather than the
-# commit being pushed; the autogen step below refuses to commit such output.
-git status --porcelain -uno 2>/dev/null | sed 's/^...//; s/.* -> //' \
-  >"$tmp/tracked-dirty" || : >"$tmp/tracked-dirty"
-
-# And their contents, so a generator that overwrites one can be undone. Only
-# autogen can reach them — the linters and the formatter never see a dirty
-# path — and only a file can be copied.
-mkdir -p "$tmp/snap"
-while IFS= read -r f; do
-  if [ -f "$f" ]; then
-    mkdir -p "$tmp/snap/$(dirname "$f")"
-    cp -p "$f" "$tmp/snap/$f"
-  fi
-done <"$tmp/dirty-before"
-
-# The two files a REVIEW APP writes, which no fixer here writes. The comparison
-# above is a before/after over a ~40s window, so anything that changes during
-# the run is attributed to the fixers — including someone filing verdicts
-# in `pnpm review-screenshots-web` or `pnpm review-snapshots-web` in another
-# window, which is a normal thing to be doing while a push runs. Blocking on
-# those told someone their own half-finished review was a fixer's output and
-# demanded they commit it mid-pass, which is neither true nor what they want.
-#
-# Narrow on purpose: these are verdict logs, written only by a human clicking,
-# never derived from anything. Every other path stays blocking, because for
-# every other path the attribution is right.
-review_state='website/scripts/screenshot-review.json
-products/jbrowse-web/browser-tests/snapshot-review.json'
-
-# Paths that have changed since $1 was taken, so the end of the run can say
-# what the fixers did.
-changed_since() {
-  tree_state >"$tmp/now" 2>/dev/null || true
-  diff "$1" "$tmp/now" 2>/dev/null | sed -n 's/^[<>] //p' | awk '{print $NF}' |
-    sort -u | grep -Fxv "$review_state" || true
+# What the fixers wrote, in a tree that held no tracked edit when they started.
+# The two review files are verdict logs a person's clicks write while a push
+# runs, and no fixer writes them.
+{
+  cat "$tmp/dirty"
+  echo website/scripts/screenshot-review.json
+  echo products/jbrowse-web/browser-tests/snapshot-review.json
+} >"$tmp/not-ours"
+changed_by_fixers() {
+  {
+    git diff HEAD --name-only
+    git ls-files --others --exclude-standard
+  } | grep -Fxv -f "$tmp/not-ours" || true
 }
 
 status=0
@@ -487,77 +450,20 @@ fi
 # progress, so the generators that list sources leave untracked files out. An
 # uncommitted edit to a tracked file still counts, and the bundling generators
 # still resolve imports from disk.
+autogen_mode=--fix-stale
+[ -n "$no_fix" ] && autogen_mode=--check
 astatus=0
 (
   AUTOGEN_TRACKED_ONLY=1
   export AUTOGEN_TRACKED_ONLY
-  eval "$cmd_autogen --fix-stale $autogen_flags"
+  eval "$cmd_autogen $autogen_mode $autogen_flags"
 ) >"$tmp/autogen.log" 2>&1 || astatus=$?
 if [ "$astatus" != 0 ]; then
+  fixable=1
   echo >&2
-  echo "pre-push: pnpm autogen failed" >&2
+  echo "pre-push: pnpm autogen $autogen_mode failed" >&2
   cat "$tmp/autogen.log" >&2
   status=$astatus
-fi
-
-# A generator that rewrote a path someone had already edited gets undone: the
-# edit goes back exactly as it was and the artifact stays stale on disk.
-# `--fix-stale` prints its "Rewriting" line only when it rewrites, and a run
-# without one wrote nothing to undo. When the regenerated text also differs
-# from HEAD's, the commit is stale too and CI's generated job will fail, so a
-# push to next stops here rather than turning it red for everyone after it.
-restored=
-stale_in_head=
-if grep -q '^Checked in [0-9]*ms\. Rewriting ' "$tmp/autogen.log"; then
-  while IFS= read -r f; do
-    if [ -f "$tmp/snap/$f" ] && [ -f "$f" ] && ! cmp -s "$tmp/snap/$f" "$f"; then
-      if ! git show "HEAD:$f" 2>/dev/null | cmp -s - "$f"; then
-        stale_in_head=$stale_in_head$f'
-'
-      fi
-      cp -p "$tmp/snap/$f" "$f"
-      restored=$restored$f'
-'
-    fi
-  done <"$tmp/dirty-before"
-fi
-if [ -n "$restored" ]; then
-  echo >&2
-  echo "pre-push: autogen rewrote files that were already modified; put back as they were:" >&2
-  printf '%s' "$restored" | sed 's/^/  /' >&2
-  echo "Their generated content is stale on disk until whoever is editing them regenerates." >&2
-fi
-if [ -n "$stale_in_head" ] && [ -n "$to_next" ]; then
-  echo >&2
-  echo "pre-push: the commit is stale in these generated files, which someone has open:" >&2
-  printf '%s' "$stale_in_head" | sed 's/^/  /' >&2
-  echo "CI would fail on them. Push once their edit is committed or put aside." >&2
-  status=1
-fi
-
-# AUTOGEN WROTE FROM A TREE THAT IS NOT THE COMMIT. With a tracked file edited
-# and uncommitted, a rewritten artifact can list names that exist only in that
-# edit (d53200253a committed SCROLL_ZOOM_TIP a commit before it existed, and CI
-# failed on a clean checkout). The clean paths it rewrote go back to HEAD and a
-# push to next stops, rather than committing output the pushed tree cannot
-# reproduce.
-if [ -s "$tmp/tracked-dirty" ] &&
-  grep -q '^Checked in [0-9]*ms\. Rewriting ' "$tmp/autogen.log"; then
-  contaminated=$(changed_since "$tmp/before" |
-    grep -Fxv -f "$tmp/dirty-before" || true)
-  if [ -n "$contaminated" ]; then
-    printf '%s\n' "$contaminated" | tr '\n' '\0' |
-      xargs -0 git checkout HEAD -- 2>/dev/null || true
-    echo >&2
-    echo "pre-push: autogen rewrote these while tracked files had uncommitted edits, so the output may not match the commit; put back to HEAD:" >&2
-    printf '%s\n' "$contaminated" | sed 's/^/  /' >&2
-    echo "Edited and uncommitted:" >&2
-    sed 's/^/  /' "$tmp/tracked-dirty" >&2
-    if [ -n "$to_next" ]; then
-      echo "Commit or put those edits aside, then push again." >&2
-      status=1
-    fi
-  fi
 fi
 
 # The two ratcheted lists inside check-docs that DO have a write mode, run as
@@ -568,32 +474,34 @@ fi
 #
 # The rest of check-docs has no writer at all, so this is the whole of what can
 # be healed there.
-for ratchet in \
-  check-remote-hosts:website/scripts/third-party-hosts.txt \
-  check-captions:website/scripts/long-captions.txt; do
-  script=website/scripts/${ratchet%%:*}.ts
-  list=${ratchet#*:}
-  cp "$list" "$tmp/ratchet.before" 2>/dev/null || : >"$tmp/ratchet.before"
-  node "$script" >/dev/null 2>&1 || true
-  added=$(diff "$tmp/ratchet.before" "$list" 2>/dev/null |
-    sed -n 's/^> \([^#]\)/  \1/p' || true)
-  if [ -n "$added" ]; then
-    echo >&2
-    echo "pre-push: $list grew — recorded, not blocked:" >&2
-    printf '%s\n' "$added" >&2
-    echo "Removing a line is the win; $script says what that takes." >&2
-    echo >&2
-  fi
-done
+if [ -z "$no_fix" ]; then
+  for ratchet in \
+    check-remote-hosts:website/scripts/third-party-hosts.txt \
+    check-captions:website/scripts/long-captions.txt; do
+    script=website/scripts/${ratchet%%:*}.ts
+    list=${ratchet#*:}
+    cp "$list" "$tmp/ratchet.before" 2>/dev/null || : >"$tmp/ratchet.before"
+    node "$script" >/dev/null 2>&1 || true
+    added=$(diff "$tmp/ratchet.before" "$list" 2>/dev/null |
+      sed -n 's/^> \([^#]\)/  \1/p' || true)
+    if [ -n "$added" ]; then
+      echo >&2
+      echo "pre-push: $list grew — recorded, not blocked:" >&2
+      printf '%s\n' "$added" >&2
+      echo "Removing a line is the win; $script says what that takes." >&2
+      echo >&2
+    fi
+  done
 
-# The fixers wrote something, so the speculative check-docs above read a tree
-# that no longer exists. Discard it and ask again, now in the order the old
-# sequence always used. The linters below still overlap it.
-if [ -n "$(changed_since "$tmp/before")" ]; then
-  kill "$docs_pid" 2>/dev/null || true
-  wait "$docs_pid" 2>/dev/null || true
-  eval "$cmd_check_docs" >"$tmp/docs.log" 2>&1 &
-  docs_pid=$!
+  # The fixers wrote something, so the speculative check-docs above read a tree
+  # that no longer exists. Discard it and ask again. The linters below still
+  # overlap it.
+  if [ -n "$(changed_by_fixers)" ]; then
+    kill "$docs_pid" 2>/dev/null || true
+    wait "$docs_pid" 2>/dev/null || true
+    eval "$cmd_check_docs" >"$tmp/docs.log" 2>&1 &
+    docs_pid=$!
+  fi
 fi
 
 # Both linters, because they catch different things and CI runs both: oxlint is
@@ -610,13 +518,16 @@ fi
 # file is ignored — `products/**/examples-site/scripts` is what blocked a
 # dependency bump — reported as unfixable lint errors. Whole-tree runs always
 # match something, so the flag belongs here rather than in the script.
+lint_fix=--fix
+[ -n "$no_fix" ] && lint_fix=
 lstatus=0
 if [ -s "$tmp/scope-lint" ]; then
-  xargs -0 sh -c "$cmd_lint --fix --no-error-on-unmatched-pattern \"\$@\"" sh <"$tmp/scope-lint.0" >"$tmp/lint.log" 2>&1 || lstatus=$?
+  xargs -0 sh -c "$cmd_lint $lint_fix --no-error-on-unmatched-pattern \"\$@\"" sh <"$tmp/scope-lint.0" >"$tmp/lint.log" 2>&1 || lstatus=$?
 fi
 if [ "$lstatus" != 0 ]; then
   echo >&2
-  echo "pre-push: pnpm lint --fix left errors it cannot fix" >&2
+  echo "pre-push: pnpm lint${lint_fix:+ $lint_fix} found errors" >&2
+  fixable=1
   cat "$tmp/lint.log" >&2
   status=$lstatus
 fi
@@ -632,12 +543,13 @@ fi
 # ignores is a warning, which `--max-warnings 0` would turn into a block.
 estatus=0
 if [ -s "$tmp/scope-lint" ]; then
-  xargs -0 sh -c "$cmd_lint_eslint --fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored \"\$@\"" sh \
+  xargs -0 sh -c "$cmd_lint_eslint $lint_fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored \"\$@\"" sh \
     <"$tmp/scope-lint.0" >"$tmp/eslint.log" 2>&1 || estatus=$?
 fi
 if [ "$estatus" != 0 ]; then
   echo >&2
-  echo "pre-push: pnpm lint:eslint --fix left errors it cannot fix" >&2
+  echo "pre-push: pnpm lint:eslint${lint_fix:+ $lint_fix} found errors" >&2
+  fixable=1
   cat "$tmp/eslint.log" >&2
   status=$estatus
 fi
@@ -648,9 +560,15 @@ fi
 # scope as the linters, plus the non-code files in it — the formatter skips
 # what it has no printer for — and prettier for any `.astro` in the push, the
 # way `postformat` runs it over the tree.
+oxfmt_flag=
+prettier_flag=--write
+if [ -n "$no_fix" ]; then
+  oxfmt_flag=--check
+  prettier_flag=--check
+fi
 fstatus=0
 if [ -s "$tmp/scope" ]; then
-  xargs -0 oxfmt <"$tmp/scope.0" >"$tmp/format.log" 2>&1 || fstatus=$?
+  xargs -0 oxfmt $oxfmt_flag <"$tmp/scope.0" >"$tmp/format.log" 2>&1 || fstatus=$?
   # a push of only shell scripts or .astro files gives oxfmt nothing it
   # formats, which it reports as an error and this treats as nothing to do
   if [ "$fstatus" != 0 ] && grep -q 'Expected at least one target file' "$tmp/format.log"; then
@@ -658,14 +576,20 @@ if [ -s "$tmp/scope" ]; then
   fi
 fi
 if [ "$fstatus" = 0 ] && [ -s "$tmp/scope-astro" ]; then
-  xargs -0 prettier --write <"$tmp/scope-astro.0" >>"$tmp/format.log" 2>&1 || fstatus=$?
+  xargs -0 prettier $prettier_flag <"$tmp/scope-astro.0" >>"$tmp/format.log" 2>&1 || fstatus=$?
 fi
 if [ "$fstatus" != 0 ]; then
   echo >&2
   echo "pre-push: formatting the pushed files failed" >&2
+  fixable=1
   cat "$tmp/format.log" >&2
   status=$fstatus
 fi
+
+# Read here rather than after the slow gates below, whose minutes would put
+# whatever this session wrote meanwhile into the commit.
+auto=
+[ -z "$no_fix" ] && auto=$(changed_by_fixers)
 
 # --- gates, no fixer --------------------------------------------------------
 
@@ -793,43 +717,12 @@ fi
 
 # --- commit and push what the fixers changed --------------------------------
 
-changed=$(changed_since "$tmp/before")
-
-# Split it: what the fixers wrote over a clean path is theirs to commit, what
-# they wrote over an already-dirty one belongs to whoever was editing it.
-auto=
-manual=
-oldifs=$IFS
-IFS='
-'
-for f in $changed; do
-  # an untracked file that came and went during the run is someone else's
-  # scratch, and a pathspec naming it fails the whole commit
-  if [ ! -e "$f" ] && ! git cat-file -e "HEAD:$f" 2>/dev/null; then
-    continue
-  fi
-  if grep -Fxq -- "$f" "$tmp/dirty-before" 2>/dev/null; then
-    manual=$manual$f'
-'
-  else
-    auto=$auto$f'
-'
-  fi
-done
-IFS=$oldifs
-
-# Committing needs somewhere to commit to: the autoheal writes onto HEAD, which
-# is only the right place when HEAD's commit is what is being pushed, under
-# whatever remote name (a worktree branch pushed as `HEAD:next`, or `main`
-# pushed from a worktree sitting on the same commit). A push of some other
-# commit, a detached HEAD, or several refs at once falls back to reporting.
-branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
-one_ref=$(printf '%s' "$refspecs" | grep -c . || true)
-unpushed=
-if [ -z "$branch" ] || [ "$one_ref" != 1 ] ||
-  [ "$pushed_sha" != "$(git rev-parse HEAD)" ]; then
-  unpushed=$auto
+if [ -n "$auto" ] && [ "$pushed_sha" != "$(git rev-parse HEAD)" ]; then
+  echo >&2
+  echo "pre-push: HEAD moved during the run, so these fixes are left uncommitted:" >&2
+  printf '%s\n' "$auto" | sed 's/^/  /' >&2
   auto=
+  status=1
 fi
 
 if [ -n "$auto" ]; then
@@ -844,39 +737,27 @@ if [ -n "$auto" ]; then
   esac
   printf 'chore: pre-push autofix%s\n\nRegenerated by .githooks/pre-push while pushing:\n\n' \
     "$marker" >"$tmp/msg"
-  printf '%s' "$auto" | sed 's/^/  /' >>"$tmp/msg"
-  # Pathspec commit: the index may hold someone else's staged work, and this
-  # commit is about these paths only. A file a generator created is untracked,
-  # and a pathspec naming one fails the whole commit, so it is added first.
+  printf '%s\n' "$auto" | sed 's/^/  /' >>"$tmp/msg"
+  # A pathspec commit, so it takes these paths only. A file a generator created
+  # is untracked, and a pathspec naming one fails the whole commit, so it is
+  # added first.
   # --no-verify because the formatter has already run over every path in it.
-  printf '%s' "$auto" | tr '\n' '\0' |
+  printf '%s\n' "$auto" | tr '\n' '\0' |
     xargs -0 git add -- >&2
-  printf '%s' "$auto" | tr '\n' '\0' |
+  printf '%s\n' "$auto" | tr '\n' '\0' |
     xargs -0 git commit --quiet --no-verify -F "$tmp/msg" -- >&2
   echo >&2
   echo "pre-push: committed what the fixers changed:" >&2
-  printf '%s' "$auto" | sed 's/^/  /' >&2
-fi
-
-# By construction nothing lands here: the linters and the formatter never see
-# a dirty path and autogen's writes to one were put back above. It stays as
-# the report for the case the construction missed, and reports rather than
-# blocks — a file someone else is editing is not a reason this push waits.
-if [ -n "$manual" ]; then
-  echo >&2
-  echo "pre-push: files that were already modified changed during the run; left as they are:" >&2
-  printf '%s' "$manual" | sed 's/^/  /' >&2
-fi
-
-if [ -n "$unpushed" ]; then
-  echo >&2
-  echo "pre-push: the fixers changed these, but this push is not of HEAD's commit, so" >&2
-  echo "they are left uncommitted. Commit them and push again, or they go out stale:" >&2
-  printf '%s' "$unpushed" | sed 's/^/  /' >&2
+  printf '%s\n' "$auto" | sed 's/^/  /' >&2
 fi
 
 if [ "$status" != 0 ]; then
   echo >&2
+  if [ -n "$fixable" ] && [ -n "$no_fix" ]; then
+    echo "pre-push: fixed nothing, because $no_fix." >&2
+    echo "$how" >&2
+    echo >&2
+  fi
   echo "Push blocked. Fix the above, or push anyway with SKIP_DOCS_CHECK=1." >&2
   exit "$status"
 fi

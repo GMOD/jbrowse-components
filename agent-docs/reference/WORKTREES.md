@@ -123,11 +123,10 @@ follows is what nothing refuses.
 - **Re-read `git log -1 main` right before landing.** An agent can commit on
   `main` and reset it away; a rebase in that window makes the commit your
   ancestor and your landing restores it.
-- **Edit, `--amend`, `rebase` and `reset --hard` only in your worktree.** Any
-  session's push runs pre-push, which commits whatever its fixers touched as
-  `chore: pre-push autofix`, so a file edited in the primary briefly reaches
-  `origin`. Run full suites in your worktree too; one in the primary spans
-  other landings.
+- **Edit, `--amend`, `rebase` and `reset --hard` only in your worktree.** An
+  edit in the primary blocks every landing that touches the file, and the checks
+  of a push or a release from there read it. Run full suites in your worktree
+  too; one in the primary spans other landings.
 - **Landing is publishing.** Any session's push carries every commit on local
   `main`, so finish verification first. Before a push, read `git log
   origin/main..main`; the pusher owns the red it carries.
@@ -137,8 +136,10 @@ follows is what nothing refuses.
 - **Push to `next`, from your clean worktree** (`git push origin
   HEAD:refs/heads/next`). `push.yml` runs there, and its `promote` job
   fast-forwards `origin/main` once every job passes, then deploys; `origin/main`
-  stays put until then. In a checkout with tracked edits open, even another
-  session's, pre-push puts autogen's rewrites back to HEAD and blocks the push.
+  stays put until then. In a clean worktree pre-push fixes what is stale,
+  commits that and pushes it. In the primary, or a worktree with tracked edits
+  open, it writes no source file: it reports what is stale, blocks, and prints
+  the commands that fix it.
 - **When `next` is red, `main` has not moved.** Push the fix on top of `next`
   with `PUSH_ONTO_RED=1`, or re-run a flaked job: `gh run rerun <id> --failed`
   runs `promote` again too. Re-run only the newest run: re-running an older one
