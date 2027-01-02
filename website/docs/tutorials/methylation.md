@@ -453,7 +453,7 @@ Turn off the reads and the other methylation tracks, which cover only part of
 this window, then type `chr15:24,800,000-25,200,000` into the location box to
 see the _SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average, with HP1 minus HP2 below: red where HP1 is more methylated, blue where HP2 is." src="/img/methylation/hg002_imprinted_smoothed.png" />
+<Figure caption="HG002 5mC by haplotype, with HP1 minus HP2 below. HP2 dips sharply at the SNRPN promoter, then stays above HP1 for some 150 kb downstream." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## Compare the methylation of two samples
 
