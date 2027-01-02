@@ -6,13 +6,17 @@ import {
   max,
   min,
 } from '../../../util/index.ts'
+import { mergeSpans } from '../../../util/mergeSpans.ts'
+import { tagValues } from '../../../util/tagValues.ts'
 import {
   codingRows,
   exonRows,
+  featureType,
   getSubfeatures,
   isCDS,
   isExon,
 } from '../../../util/transcriptGeometry.ts'
+import { transcriptGeneticCodeId } from '../../../util/translateTranscript.ts'
 import { impliedExonSpans } from './impliedExonSpans.ts'
 import { coreFeatureFields, formatAttributeValue } from './util.ts'
 
@@ -31,6 +35,36 @@ const PARTIAL_ATTRIBUTES = new Set(['partial', 'start_range', 'end_range'])
 
 function isOpen(f: Feature, range: 'start_range' | 'end_range') {
   return String(f.get(range)).split(',').includes('.')
+}
+
+// `rows` with the outer ends open that GENCODE's and Ensembl's `cds_start_NF`
+// and the like say the file does not reach
+function withOpenEnds(rows: Feature[], strand: number, tags: string[]) {
+  const open5 = tags.some(tag => tag.endsWith('_start_NF'))
+  const open3 = tags.some(tag => tag.endsWith('_end_NF'))
+  const [openLeft, openRight] = strand === -1 ? [open3, open5] : [open5, open3]
+  const left = min(rows.map(f => f.get('start')))
+  const right = max(rows.map(f => f.get('end')))
+  return openLeft || openRight
+    ? rows.map(
+        f =>
+          new SimpleFeature({
+            ...f.toJSON(),
+            ...(openLeft && f.get('start') === left
+              ? { start_range: `.,${left + 1}` }
+              : {}),
+            ...(openRight && f.get('end') === right
+              ? { end_range: `${right},.` }
+              : {}),
+          }),
+      )
+    : rows
+}
+
+function missingEndTags(kind: 'cds' | 'mRNA', features: Feature[]) {
+  return features
+    .flatMap(f => tagValues(f.get('tag')))
+    .filter(tag => [`${kind}_start_NF`, `${kind}_end_NF`].includes(tag))
 }
 
 // GenBank fixed-column layout: feature keys occupy cols 6-20, locations and
@@ -357,16 +391,22 @@ const QUALIFIER_SPELLING: Record<string, string> = {
 // INSDC writes these unquoted, with a location of the record's own bases
 const LOCATED_QUALIFIERS = new Set(['transl_except', 'anticodon'])
 
+// The accession NCBI's GFF3 puts before a position names the whole sequence, and
+// a comma a GFF3 leaves unescaped splits one value in two
 function locatedLines(key: string, value: unknown, frame: RecordFrame) {
-  return attributeValues(value).map(v =>
-    qualifierLine(
-      `/${key}=${v.replace(/(?<=pos:).*?(?=,aa:)/, location =>
-        location.replaceAll(/\d+/g, n =>
-          String(recordPosition(Number(n), frame)),
-        ),
-      )}`,
-    ),
-  )
+  return attributeValues(value)
+    .join(',')
+    .split(/,(?=\(pos:)/)
+    .filter(Boolean)
+    .map(v =>
+      qualifierLine(
+        `/${key}=${v.replace(/(?<=pos:).*?(?=,aa:)/, location =>
+          location
+            .replaceAll(/[A-Za-z_][\w.]*:/g, '')
+            .replaceAll(/\d+/g, n => String(recordPosition(Number(n), frame))),
+        )}`,
+      ),
+    )
 }
 
 function attributeValues(value: unknown) {
@@ -393,6 +433,7 @@ function formatTags({
   key,
   label = feature.get('name') ?? feature.get('id'),
   codonStart,
+  extra = {},
   frame,
 }: {
   feature: Feature
@@ -401,6 +442,7 @@ function formatTags({
   key?: string
   label?: string
   codonStart?: number
+  extra?: Record<string, unknown>
   frame: RecordFrame
 }) {
   const tags: string[] = []
@@ -430,16 +472,17 @@ function formatTags({
   if (key === 'misc_feature' && type && type !== 'misc_feature') {
     tags.push(qualifier('note', type))
   }
-  for (const key of Object.keys(feature.toJSON())) {
+  for (const key of Object.keys({ ...feature.toJSON(), ...extra })) {
     if (
       !coreFields.has(key) &&
       !PARTIAL_ATTRIBUTES.has(key) &&
       !written.has(key)
     ) {
+      const value = extra[key] ?? feature.get(key)
       tags.push(
         ...(LOCATED_QUALIFIERS.has(key)
-          ? locatedLines(key, feature.get(key), frame)
-          : qualifierLines(key, feature.get(key))),
+          ? locatedLines(key, value, frame)
+          : qualifierLines(key, value)),
       )
     }
   }
@@ -462,6 +505,78 @@ function codonStart(feats: Feature[], strand: number, transSpliced: boolean) {
   return (first.get('phase') ?? 0) + 1
 }
 
+function isSelenocysteine(f: Feature) {
+  return /selenocysteine$/i.test(featureType(f))
+}
+
+// GTF and GENCODE give a codon a row of its own, which GenBank says with the
+// CDS's location and qualifiers
+function isCodonRow(f: Feature) {
+  return /^(start|stop)_codon$/i.test(featureType(f)) || isSelenocysteine(f)
+}
+
+// A transcript's selenocysteine rows as /transl_except values, one per codon: a
+// codon an intron splits has a row per piece, or one over the intron
+function selenocysteineCodons(
+  transcript: Feature,
+  cds: Feature[],
+  strand: number,
+) {
+  const bases = new Set<number>()
+  for (const row of getSubfeatures(transcript).filter(isSelenocysteine)) {
+    for (const piece of cds) {
+      const end = Math.min(row.get('end'), piece.get('end'))
+      for (
+        let base = Math.max(row.get('start'), piece.get('start'));
+        base < end;
+        base++
+      ) {
+        bases.add(base)
+      }
+    }
+  }
+  const sorted = [...bases].toSorted((a, b) => a - b)
+  return Array.from({ length: Math.ceil(sorted.length / 3) }, (_, i) => {
+    const codon = sorted.slice(i * 3, i * 3 + 3)
+    const location = joined(
+      mergeSpans(codon.map(base => [base, base + 1])).map(([start, end]) =>
+        end - start === 1 ? `${end}` : `${start + 1}..${end}`,
+      ),
+    )
+    return `(pos:${strand === -1 ? `complement(${location})` : location},aa:Sec)`
+  })
+}
+
+// How the codons of a CDS read where its own row does not say: by the genetic
+// code of the assembly, and with the exceptions its transcript holds
+function translationQualifiers({
+  transcript,
+  whole,
+  cds,
+  strand,
+  geneticCodeId,
+}: {
+  transcript: Feature
+  whole: Feature
+  cds: Feature[]
+  strand: number
+  geneticCodeId?: number
+}) {
+  const code = transcriptGeneticCodeId(transcript, geneticCodeId)
+  return {
+    ...(whole.get('transl_table') === undefined && code !== 1
+      ? { transl_table: code }
+      : {}),
+    ...(whole.get('transl_except') === undefined
+      ? {
+          transl_except:
+            transcript.get('transl_except') ??
+            selenocysteineCodons(transcript, cds, strand),
+        }
+      : {}),
+  }
+}
+
 // every piece of a CDS carries the whole CDS's qualifiers, so the first speaks
 // for all of them unless the CDS is a feature of its own; a CDS's Name is often
 // its protein accession, so the gene symbol labels a CDS the file gave no /label
@@ -471,6 +586,7 @@ function formatCDS({
   gene,
   locusTag,
   strand,
+  extra,
   frame,
 }: {
   feats: Feature[]
@@ -478,6 +594,7 @@ function formatCDS({
   gene?: string
   locusTag?: string
   strand: number
+  extra: Record<string, unknown>
   frame: RecordFrame
 }) {
   const ownLabel = whole.get('label')
@@ -496,6 +613,7 @@ function formatCDS({
         whole.get('name') ??
         whole.get('id'),
       codonStart: codonStart(feats, strand, transSpliced),
+      extra,
       frame,
     }),
   ]
@@ -527,6 +645,7 @@ export function formatFeatWithSubfeatures({
   minPos,
   circularLength,
   genomeLength,
+  geneticCodeId,
   geneName,
   parentLocusTag,
 }: {
@@ -534,6 +653,8 @@ export function formatFeatWithSubfeatures({
   minPos: number
   circularLength?: number
   genomeLength?: number
+  /** the assembly's code for the sequence, for a CDS that states none */
+  geneticCodeId?: number
   geneName?: string
   parentLocusTag?: string
 }): string {
@@ -569,8 +690,14 @@ export function formatFeatWithSubfeatures({
   // A spliced transcript is rendered as join() of its exons, and a feature
   // over several spans as join() of its pieces, rather than a single span, so
   // external tools see the correct structure.
-  const segments =
-    exons.length > 0 ? exons : pieces.length > 0 ? pieces : [feature]
+  const segments = withOpenEnds(
+    exons.length > 0 ? exons : pieces.length > 0 ? pieces : [feature],
+    strand,
+    // GENCODE repeats a transcript's tags on its UTRs
+    key === 'CDS' || exons.length > 0
+      ? missingEndTags(key === 'CDS' ? 'cds' : 'mRNA', [feature])
+      : [],
+  )
   const location = joinLoc(
     segments,
     strand,
@@ -578,31 +705,62 @@ export function formatFeatWithSubfeatures({
     writesSegmentsAsGiven(feature, segments),
   )
 
-  const cds = codingRows(feature).filter(f => getSubfeatures(f).length === 0)
+  const rows = codingRows(feature).filter(f => getSubfeatures(f).length === 0)
+  const cds =
+    rows.length > 0
+      ? withOpenEnds(rows, strand, missingEndTags('cds', [feature, rows[0]!]))
+      : rows
   const sansCDS = subfeatures.filter(
     f =>
       !(isCDS(f) && getSubfeatures(f).length === 0) &&
       !isExon(f) &&
+      !(cds.length > 0 && isCodonRow(f)) &&
       !pieces.includes(f),
   )
   const ownCDS = key === 'CDS' && cds.length > 0
+  const whole = ownCDS ? feature : cds[0]
+  const phase = feature.get('phase')
   const primary = ownCDS
     ? []
     : [
         featureLine(key, location),
-        ...formatTags({ feature, gene, parentLocusTag: locusTag, key, frame }),
-      ]
-  const cdsLines =
-    cds.length > 0
-      ? formatCDS({
-          feats: cds,
-          whole: ownCDS ? feature : cds[0]!,
+        ...formatTags({
+          feature,
           gene,
-          locusTag,
-          strand,
+          parentLocusTag: locusTag,
+          key,
+          ...(key === 'CDS'
+            ? {
+                codonStart: phase ? phase + 1 : undefined,
+                extra: translationQualifiers({
+                  transcript: feature,
+                  whole: feature,
+                  cds: [feature],
+                  strand,
+                  geneticCodeId,
+                }),
+              }
+            : {}),
           frame,
-        })
-      : []
+        }),
+      ]
+  const cdsLines = whole
+    ? formatCDS({
+        feats: cds,
+        whole,
+        gene,
+        locusTag,
+        strand,
+        extra: translationQualifiers({
+          transcript: feature,
+          whole,
+          cds,
+          strand,
+          geneticCodeId,
+        }),
+        frame,
+      })
+    : []
   return [
     ...primary,
     ...cdsLines,
@@ -612,6 +770,7 @@ export function formatFeatWithSubfeatures({
         minPos,
         circularLength,
         genomeLength,
+        geneticCodeId,
         geneName: gene,
         parentLocusTag: locusTag,
       }),
@@ -908,6 +1067,7 @@ async function formatRecord({
   circularLength,
   assemblyName,
   source,
+  geneticCodeId,
   session,
   signal,
   statusCallback,
@@ -918,6 +1078,7 @@ async function formatRecord({
   circularLength?: number
   assemblyName: string
   source?: Feature
+  geneticCodeId?: number
   session: AbstractSessionModel
   signal?: AbortSignal
   statusCallback?: StatusCallback
@@ -963,6 +1124,7 @@ async function formatRecord({
           : span.start,
       circularLength: span.circular ? circularLength : undefined,
       genomeLength: circularLength,
+      geneticCodeId,
     }),
   )
   return [...header, ...body, ...formatOrigin(contig.join(''))].join('\n')
@@ -1011,6 +1173,7 @@ export async function stringifyGBK({
         circularLength: circularLengths.get(refName),
         assemblyName,
         source: sourceRecords.get(refName),
+        geneticCodeId: assembly?.getGeneticCodeId(refName),
         session,
         signal,
         statusCallback: slot(),

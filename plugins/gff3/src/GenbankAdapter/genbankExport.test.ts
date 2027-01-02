@@ -2,13 +2,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+import { revcom } from '@jbrowse/core/util'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { codingBounds } from '@jbrowse/core/util/transcriptGeometry'
 import { translateTranscript } from '@jbrowse/core/util/translateTranscript'
 
 import { stringifyBED } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/bed.ts'
 import { stringifyGBK } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/genbank.ts'
 import { stringifyGFF3 } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/gff3.ts'
 import { sourceRecords } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/util.ts'
+import Gff3Adapter from '../Gff3Adapter/Gff3Adapter.ts'
+import gff3ConfigSchema from '../Gff3Adapter/configSchema.ts'
 import GenbankAdapter from './GenbankAdapter.ts'
 import configSchema from './configSchema.ts'
 import { fetch, shape } from './genbank.fixture.ts'
@@ -1138,5 +1142,314 @@ describe('Ebola NC_002549.1 GP, whose unedited mRNA makes one of its three prote
         )
       )[0],
     ).toEqual(['mRNA', 'GP'])
+  })
+})
+
+// what the exporter has to say in GenBank's own terms: the assembly's genetic
+// code, a codon the file gives a row of its own, and a CDS a tag calls partial
+describe('a GENCODE transcript saved as GenBank reads as the same protein', () => {
+  const refName = 'chrT'
+  const intron = 'GTACACACAG'
+
+  const assemblySession = (code: number) =>
+    ({
+      assemblyManager: {
+        get: () => ({
+          getCanonicalRefName2: (name: string) => name,
+          getGeneticCodeId: () => code,
+        }),
+      },
+    }) as unknown as AbstractSessionModel
+
+  const save = (feature: SimpleFeature, code: number) =>
+    stringifyGBK({
+      features: [feature],
+      sourceRecords: new Map(),
+      circularLengths: new Map(),
+      regions: [],
+      assemblyName: 'test',
+      session: assemblySession(code),
+    })
+
+  // a transcript `cdna` cut by an intron at each of `cuts`, its rows given in
+  // positions along it
+  function locus({
+    cdna,
+    cuts = [],
+    rows,
+    strand,
+    attributes = {},
+  }: {
+    cdna: string
+    cuts?: number[]
+    rows: [type: string, start: number, end: number][]
+    strand: 1 | -1
+    attributes?: Record<string, unknown>
+  }) {
+    const bounds = [0, ...cuts, cdna.length]
+    const exons = bounds.slice(1).map((end, i) => ({
+      start: bounds[i]!,
+      end,
+      offset: 10 + i * intron.length,
+    }))
+    const plus = `${'C'.repeat(10)}${exons
+      .map(e => cdna.slice(e.start, e.end))
+      .join(intron)}${'C'.repeat(15)}`
+    const place = (start: number, end: number) =>
+      strand === 1
+        ? { start, end }
+        : { start: plus.length - end, end: plus.length - start }
+    const subfeatures = [['exon', 0, cdna.length] as const, ...rows].flatMap(
+      ([type, start, end]) =>
+        exons
+          .filter(e => e.start < end && start < e.end)
+          .map(e => {
+            const from = Math.max(start, e.start)
+            const to = Math.min(end, e.end)
+            return {
+              type,
+              strand,
+              refName,
+              ...place(from + e.offset, to + e.offset),
+              ...(type === 'CDS'
+                ? { phase: (3 - ((from - start) % 3)) % 3 }
+                : {}),
+              ...attributes,
+            }
+          }),
+    )
+    return {
+      seq: strand === 1 ? plus : revcom(plus),
+      transcript: new SimpleFeature({
+        uniqueId: 't',
+        refName,
+        strand,
+        type: 'transcript',
+        ...place(10, plus.length - 15),
+        ...attributes,
+        subfeatures: subfeatures.map((f, i) => ({ ...f, uniqueId: `t-${i}` })),
+      }),
+    }
+  }
+
+  async function roundTrip(
+    { seq, transcript }: ReturnType<typeof locus>,
+    code = 1,
+  ) {
+    const { start, end } = transcript.toJSON()
+    const gene = new SimpleFeature({
+      uniqueId: 'g',
+      name: 'G',
+      refName,
+      type: 'gene',
+      start,
+      end,
+      strand: transcript.get('strand'),
+      subfeatures: [transcript.toJSON()],
+    })
+    const exported = await save(gene, code)
+    const found = await readRecord(exported, refName, seq.length)
+    const reread = found
+      .find(f => f.get('type') === 'gene')!
+      .get('subfeatures')![0]!
+    return {
+      exported,
+      before: translateTranscript({
+        transcript,
+        seq: seq.slice(start, end),
+        assemblyGeneticCodeId: code,
+      })?.protein,
+      after: translateTranscript({
+        transcript: reread,
+        seq: seq.slice(start).slice(reread.get('start'), reread.get('end')),
+      })?.protein,
+    }
+  }
+
+  const sec = 'GGGGGGATGGCTTGAAAGCTGTAACCCC'
+  const secRows: [string, number, number][] = [
+    ['CDS', 6, 21],
+    ['start_codon', 6, 9],
+    ['stop_codon', 21, 24],
+    ['Selenocysteine', 12, 15],
+  ]
+
+  test.each([
+    [1, [], '7..24', '13..15'],
+    [-1, [], 'complement(5..22)', 'complement(14..16)'],
+    [1, [14], 'join(7..14,25..34)', 'join(13..14,25)'],
+    [-1, [14], 'complement(join(5..14,25..32))', 'complement(join(14,25..26))'],
+  ] as const)(
+    'a selenocysteine codon, on strand %s with introns at %j',
+    async (strand, cuts, location, pos) => {
+      const { exported, before, after } = await roundTrip(
+        locus({ cdna: sec, cuts: [...cuts], rows: secRows, strand }),
+      )
+      expect(before).toBe('MAUKL')
+      expect(after).toBe('MAUKL*')
+      expect(featureLines(exported, 'CDS')).toEqual([
+        `     CDS             ${location}`,
+      ])
+      expect(exported).toContain(
+        `${qualifierIndent}/transl_except=(pos:${pos},aa:Sec)\n`,
+      )
+      expect(exported).not.toContain('misc_feature')
+      expect(exported).not.toContain('/transl_table')
+    },
+  )
+
+  test('a selenocysteine row that runs over the intron names the codon alone', async () => {
+    const { seq, transcript } = locus({
+      cdna: sec,
+      cuts: [14],
+      rows: [['CDS', 6, 24]],
+      strand: 1,
+    })
+    const json = transcript.toJSON()
+    const { exported, after } = await roundTrip({
+      seq,
+      transcript: new SimpleFeature({
+        ...json,
+        subfeatures: [
+          ...json.subfeatures!,
+          {
+            uniqueId: 'sec',
+            refName,
+            type: 'stop_codon_redefined_as_selenocysteine',
+            start: 22,
+            end: 35,
+          },
+        ],
+      }),
+    })
+    expect(after).toBe('MAUKL*')
+    expect(exported).toContain('/transl_except=(pos:join(13..14,25),aa:Sec)\n')
+  })
+
+  test.each([1, -1] as const)(
+    "the assembly's genetic code, on strand %s",
+    async strand => {
+      const { exported, before, after } = await roundTrip(
+        locus({ cdna: 'ATATGAGCTTAA', rows: [['CDS', 0, 12]], strand }),
+        2,
+      )
+      expect(before).toBe('MWA*')
+      expect(after).toBe('MWA*')
+      expect(exported).toContain(`${qualifierIndent}/transl_table=2\n`)
+    },
+  )
+
+  test.each([1, -1] as const)(
+    "a GTF's stop codon across an intron saved as GFF3 reads back in the CDS, on strand %s",
+    async strand => {
+      const { seq, transcript } = locus({
+        cdna: sec,
+        cuts: [14, 22],
+        rows: secRows,
+        strand,
+      })
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gff3-export-'))
+      const file = path.join(dir, 'saved.gff3')
+      fs.writeFileSync(
+        file,
+        stringifyGFF3({ features: [transcript], circularLengths: new Map() }),
+      )
+      const [reread] = await fetch(
+        new Gff3Adapter(
+          gff3ConfigSchema.create({ gffLocation: { localPath: file } }),
+        ),
+        refName,
+        0,
+        seq.length,
+      ).finally(() => {
+        fs.rmSync(dir, { recursive: true, force: true })
+      })
+      const start = transcript.get('start')
+      expect(
+        translateTranscript({
+          transcript: reread!,
+          seq: seq.slice(start, transcript.get('end')),
+        })?.protein,
+      ).toBe('MAUKL*')
+      expect(codingBounds(reread!)).toEqual(codingBounds(transcript))
+    },
+  )
+
+  test('a CDS with no transcript takes the code and keeps its phase', async () => {
+    const exported = await save(
+      new SimpleFeature({
+        uniqueId: 'cds',
+        refName,
+        type: 'CDS',
+        start: 10,
+        end: 23,
+        strand: 1,
+        phase: 1,
+      }),
+      2,
+    )
+    expect(exported).toContain('/codon_start=2\n')
+    expect(exported).toContain('/transl_table=2\n')
+  })
+
+  test.each([
+    [1, 'cds_start_NF', '<1..12', 'LKA*'],
+    [-1, 'cds_start_NF', 'complement(1..>12)', 'LKA*'],
+    [1, 'cds_end_NF', '1..>12', 'MKA*'],
+    [-1, 'cds_end_NF', 'complement(<1..12)', 'MKA*'],
+  ] as const)(
+    'an end left open, on strand %s by %s',
+    async (strand, tag, location, protein) => {
+      const { exported, before, after } = await roundTrip(
+        locus({
+          cdna: 'CTGAAAGCTTAA',
+          rows: [['CDS', 0, 12]],
+          strand,
+          attributes: { tag: ['basic', tag, tag.replace('cds', 'mRNA')] },
+        }),
+      )
+      expect(before).toBe(protein)
+      expect(after).toBe(protein)
+      expect(featureLines(exported, 'CDS')).toEqual([
+        `     CDS             ${location}`,
+      ])
+      expect(featureLines(exported, 'mRNA')).toEqual([
+        `     mRNA            ${location}`,
+      ])
+    },
+  )
+
+  test('a UTR repeating the tags of its transcript is not open itself', async () => {
+    const { exported } = await roundTrip(
+      locus({
+        cdna: 'GGGGGGATGAAAGCT',
+        rows: [
+          ['five_prime_UTR', 0, 6],
+          ['CDS', 6, 15],
+        ],
+        strand: 1,
+        attributes: { tag: ['cds_end_NF', 'mRNA_end_NF'] },
+      }),
+    )
+    expect(
+      ['mRNA', "5'UTR", 'CDS'].flatMap(key => featureLines(exported, key)),
+    ).toEqual([
+      '     mRNA            1..>15',
+      "     5'UTR           1..6",
+      '     CDS             7..>15',
+    ])
+  })
+
+  test("RefSeq GFF3's /transl_except loses its accession and keeps its place", async () => {
+    const { exported, after } = await roundTrip(
+      locus({
+        cdna: sec,
+        rows: [['CDS', 6, 24]],
+        strand: 1,
+        attributes: { transl_except: '(pos:NC_000003.12:23..25,aa:Sec)' },
+      }),
+    )
+    expect(after).toBe('MAUKL*')
+    expect(exported).toContain('/transl_except=(pos:13..15,aa:Sec)\n')
   })
 })

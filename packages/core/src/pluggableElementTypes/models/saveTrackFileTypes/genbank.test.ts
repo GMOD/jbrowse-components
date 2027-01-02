@@ -28,6 +28,7 @@ function sessionWithAliases(aliases: Record<string, string>) {
     assemblyManager: {
       get: () => ({
         getCanonicalRefName2: (refName: string) => aliases[refName] ?? refName,
+        getGeneticCodeId: () => 1,
       }),
     },
   } as unknown as AbstractSessionModel
