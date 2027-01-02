@@ -7,12 +7,14 @@ export const TRIX_DIR = 'trix'
 // assembly literally named e.g. NUL would otherwise yield an unusable NUL.ix
 const windowsReservedName = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i
 
-// makes `name` safe as a filename on Windows: replaces the invalid characters
-// \ / : * ? " < > |, drops trailing dots/spaces (Windows silently strips them),
-// and escapes reserved device names
+// makes `name` safe as a filename on Windows and in a URL: replaces \ / : * ? "
+// < > |, invalid on Windows, with _, and the # and % that start a fragment and
+// an escape in a URL with ~, so HG002#1 and HG002_1 stay apart, drops trailing
+// dots/spaces (Windows silently strips them), and escapes reserved device names
 export function sanitizeForFilename(name: string) {
   const cleaned = name
     .replaceAll(/[\\/:*?"<>|]/g, '_')
+    .replaceAll(/[#%]/g, '~')
     .replace(/(?<![. ])[. ]+$/, '')
   return windowsReservedName.test(cleaned) ? `_${cleaned}` : cleaned
 }

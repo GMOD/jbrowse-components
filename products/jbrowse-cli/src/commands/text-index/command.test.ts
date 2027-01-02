@@ -960,6 +960,65 @@ function writeGenesConfig(
   )
 }
 
+test.each(['trix/HG002#1.ix', 'trix/HG002%231.ix'])(
+  'an index written as %s is kept, and replaced under --force by one a URL can name',
+  async uri => {
+    await runInTmpDir(async ctx => {
+      writeGenesConfig(ctx.dir, [{ trackId: 'genes', assembly: 'HG002#1' }])
+      const configPath = path.join(ctx.dir, 'config.json')
+      const old = {
+        type: 'TrixTextSearchAdapter',
+        uri,
+        assemblyNames: ['HG002#1'],
+      }
+      const adapters = () => readJSON(configPath).aggregateTextSearchAdapters
+      fs.writeFileSync(
+        configPath,
+        JSON.stringify({
+          ...readJSON(configPath),
+          assemblies: [{ name: 'HG002#1' }],
+          aggregateTextSearchAdapters: [old],
+        }),
+      )
+      const { stdout } = await runCommand(['text-index', '--quiet'])
+      expect(stdout).toContain('already been indexed')
+      expect(adapters()).toEqual([old])
+
+      await runCommand(['text-index', '--quiet', '--force'])
+      expect(adapters().map((a: { uri: string }) => a.uri)).toEqual([
+        'trix/HG002~1.ix',
+      ])
+      expect(fs.existsSync(path.join(ctx.dir, 'trix/HG002~1.ix'))).toBe(true)
+    })
+  },
+)
+
+test('assemblies named HG002#1 and HG002_1 keep an index each', async () => {
+  await runInTmpDir(async ctx => {
+    const names = ['HG002#1', 'HG002_1']
+    writeGenesConfig(ctx.dir, [
+      { trackId: 'a', assembly: names[0] },
+      { trackId: 'b', assembly: names[1] },
+    ])
+    const configPath = path.join(ctx.dir, 'config.json')
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({
+        ...readJSON(configPath),
+        assemblies: names.map(name => ({ name })),
+      }),
+    )
+    await runCommand(['text-index', '--quiet'])
+    await runCommand(['text-index', '--quiet', '--force', '-a', 'HG002_1'])
+    const adapters: { uri: string; assemblyNames: string[] }[] =
+      readJSON(configPath).aggregateTextSearchAdapters
+    expect(adapters.map(a => a.assemblyNames)).toEqual(names.map(n => [n]))
+    expect(
+      adapters.map(a => /^\w+/.exec(readText(path.join(ctx.dir, a.uri)))?.[0]),
+    ).toEqual(['agene', 'bgene'])
+  })
+})
+
 test('--tracks on an indexed assembly says --force would drop the other tracks', async () => {
   await runInTmpDir(async ctx => {
     writeGenesConfig(ctx.dir, [{ trackId: 'a' }, { trackId: 'b' }])

@@ -30,6 +30,13 @@ export function indexFileOf(entry: unknown) {
     : entry
 }
 
+// `indexFileOf` by today's file name, so an entry written when a name kept its
+// # and % counts as the index a re-index of the same assembly replaces
+export function currentIndexFileOf(entry: unknown) {
+  const file = indexFileOf(entry)
+  return typeof file === 'string' ? file.replaceAll(/%23|%25|[#%]/g, '~') : file
+}
+
 function locationFile(location: unknown) {
   return isRecord(location) ? (location.uri ?? location.localPath) : undefined
 }

@@ -16,6 +16,9 @@ describe('sanitizeForFilename', () => {
       'a_b_c_d_e_f_g_h_i_j',
     )
   })
+  it('replaces the characters a URL reads as a fragment or an escape', () => {
+    expect(sanitizeForFilename('HG002#1 50%')).toBe('HG002~1 50~')
+  })
   it('leaves safe characters unchanged', () => {
     expect(sanitizeForFilename('track-name_1234.index')).toBe(
       'track-name_1234.index',

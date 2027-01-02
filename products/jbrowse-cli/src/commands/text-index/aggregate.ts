@@ -1,6 +1,6 @@
 import { parseCommaSeparatedString } from '../../utils.ts'
 import { updateConfigFile } from '../shared/config-operations.ts'
-import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
+import { createTrixAdapter, currentIndexFileOf } from './adapter-utils.ts'
 import {
   formatDryRun,
   getAssemblyNames,
@@ -16,7 +16,7 @@ import type { TextIndexFlags } from './index.ts'
 // `adapters` with `added` where the entry for the same index files was, or last
 function withIndex(adapters: SearchIndexEntry[], added: TrixTextSearchAdapter) {
   const same = (entry: SearchIndexEntry) =>
-    indexFileOf(entry) === indexFileOf(added)
+    currentIndexFileOf(entry) === currentIndexFileOf(added)
   const at = adapters.findIndex(same)
   return at === -1
     ? [...adapters, added]
@@ -71,7 +71,7 @@ export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
     const trixConf = createTrixAdapter(asm, [asm])
     if (
       !force &&
-      existing.some(x => indexFileOf(x) === indexFileOf(trixConf))
+      existing.some(x => currentIndexFileOf(x) === currentIndexFileOf(trixConf))
     ) {
       console.log(
         `Note: ${asm} has already been indexed with this configuration, ${
