@@ -23,6 +23,31 @@ describe('csvLine', () => {
     expect(csvLine(['+', '-'])).toBe('+,-')
   })
 
+  test('a list of numbers, and a strand pair with its count, stay as written', () => {
+    expect(
+      csvLine(['-8,6', '-1e-5,+.5', '+-', '--', '+-:4', '++:5,--:3']),
+    ).toBe('"-8,6","-1e-5,+.5",+-,--,+-:4,"++:5,--:3"')
+  })
+
+  test.each([
+    '-1,+cmd|x',
+    '-1,=1+1',
+    '-8,A1',
+    '-8,6+1',
+    '-8,6)',
+    '-8,',
+    '+-=1',
+    '+-1',
+    '+-:A1',
+    '+-:4+1',
+    '---',
+    '-8;6',
+    '-8,\t6',
+    '-8,6\n=1',
+  ])('a list or strand pair with anything else in it is escaped: %j', text => {
+    expect(csvLine([text])).toBe(`"'${text}"`)
+  })
+
   test('a leading tab or carriage return is escaped too', () => {
     expect(csvLine(['\t=1', '\r=1'])).toBe(`"'\t=1","'\r=1"`)
   })

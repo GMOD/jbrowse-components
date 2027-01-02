@@ -56,12 +56,18 @@ export function compareValues(a: unknown, b: unknown, direction: number) {
 }
 
 const formulaStart = /^[=+\-@\t\r]/
-const loneSign = /^[-+]$/
+const strands = /^[-+]$|^[-+]{2}(?::\d+)?$/
+
+// numbers and strands alone, such as CIPOS `-8,6` and STRANDS `+-:4`, name no
+// function or cell in any locale
+function isNumbersOrStrands(text: string) {
+  return text
+    .split(',')
+    .every(item => plainNumber.test(item) || strands.test(item))
+}
 
 function csvField(text: string) {
-  return formulaStart.test(text) &&
-    !plainNumber.test(text) &&
-    !loneSign.test(text)
+  return formulaStart.test(text) && !isNumbersOrStrands(text)
     ? `"'${text.replaceAll('"', '""')}"`
     : /[",\r\n]/.test(text)
       ? `"${text.replaceAll('"', '""')}"`
@@ -70,7 +76,7 @@ function csvField(text: string) {
 
 /**
  * one CSV line. A field a spreadsheet would read as a formula is quoted with a
- * leading `'`, a number with its sign is left alone.
+ * leading `'`; signed numbers, strands and lists of them are left alone.
  */
 export function csvLine(fields: string[]) {
   return fields.map(csvField).join(',')
