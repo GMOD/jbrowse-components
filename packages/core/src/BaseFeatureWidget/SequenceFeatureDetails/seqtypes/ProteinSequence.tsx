@@ -47,14 +47,21 @@ const ProteinSequence = observer(function ProteinSequence({
   starts?: string[]
   translExcept?: TranslExcept[]
 }) {
-  const str = convertCodingSequenceToPeptides({
+  const translated = convertCodingSequenceToPeptides({
     cds,
     sequence,
     codonTable,
     starts,
     translExcept,
   })
-  const highlightPositions = translExceptProteinPositions({ cds, translExcept })
+  // the codon a CDS opens inside of is an `&` there, which is not a residue
+  const opensInCodon = (cds[0]?.phase ?? 0) > 0 ? 1 : 0
+  const str = translated.slice(opensInCodon)
+  const highlightPositions = new Set(
+    [...translExceptProteinPositions({ cds, translExcept })].map(
+      i => i - opensInCodon,
+    ),
+  )
   const note = translExceptNote(str, highlightPositions)
 
   return (

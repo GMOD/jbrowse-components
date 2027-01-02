@@ -1,6 +1,7 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 import { mergeSpans, subtractSpans } from '@jbrowse/core/util/mergeSpans'
 import {
+  codingRows,
   featureType,
   getSubfeatures,
   impliedUTRs,
@@ -9,6 +10,7 @@ import {
   isIntron,
   isUTR,
   spanOf,
+  utrsPastStopCodon,
 } from '@jbrowse/core/util/transcriptGeometry'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -17,11 +19,11 @@ import type { Span } from '@jbrowse/core/util/mergeSpans'
 // A synthesized UTR carries the `parent` handle so anything reaching up from
 // the box it paints — a `feature.parent` jexl, the itemRgb walk — finds the
 // transcript rather than painting default between exons that took a color.
-function impliedUTRFeatures(parent: Feature, subs: Feature[]) {
+function impliedUTRFeatures(parent: Feature) {
   const refName = parent.get('refName')
   const strand = parent.get('strand') ?? 0
   const seen = new Set<string>()
-  return impliedUTRs(parent, subs).map(({ start, end, type, side, source }) => {
+  return impliedUTRs(parent).map(({ start, end, type, side, source }) => {
     const base =
       source === parent
         ? `${parent.id()}-utr-${side}`
@@ -48,7 +50,7 @@ function codingBeside(transcript: Feature) {
   const proteins = getSubfeatures(gene)
     .filter(isCDS)
     .map(cds => {
-      const rows = getSubfeatures(cds).filter(isCDS)
+      const rows = codingRows(cds)
       return (rows.length > 0 ? rows : [cds]).map(spanOf)
     })
   return mergeSpans(
@@ -94,9 +96,11 @@ function splitExon(exon: Feature, coding: Span[]) {
 export function getSubparts(f: Feature) {
   const subs = getSubfeatures(f)
   if (subs.some(isCDS)) {
-    return [...subs, ...impliedUTRFeatures(f, subs)].filter(
-      child => isCDS(child) || isUTR(child),
-    )
+    return [
+      ...codingRows(f),
+      ...utrsPastStopCodon(subs).filter(isUTR),
+      ...impliedUTRFeatures(f),
+    ]
   }
   const parts = isCDS(f) ? [] : subs.filter(child => !isIntron(child))
   const coding = codingBeside(f)

@@ -174,6 +174,152 @@ test('builds a gene from a file with gene_id but no gene_name', () => {
   expect([out[0]!.start, out[0]!.end]).toEqual([99, 400])
 })
 
+// NCBI's GTF of Arabidopsis, rice, a virus or a bacterium has a locus tag for its
+// gene_id and the symbol in `gene`, and that of human the symbol in both
+test.each([
+  ['gene_id "AT1G01020"; gene "ARV1";', 'gene_name', 'ARV1'],
+  ['gene_id "TP53"; gene "TP53";', 'gene_name', 'TP53'],
+  ['gene_id "ENSG01"; gene "x"; gene_name "TP53";', 'gene_name', 'TP53'],
+  ['gene_id "AT1G01020"; gene "ARV1";', 'gene_id', 'AT1G01020'],
+  ['gene_id "AT1G01020"; gene "ARV1"; tag "x";', 'tag', 'x'],
+])('a gene of %s aggregated by %s is named %s', (attributes, field, name) => {
+  const [gene] = aggregateGtfFeatures({
+    feats: parseGtfToFeatures(
+      [
+        {
+          line: `chr1\tRefSeq\texon\t100\t200\t.\t+\t.\t${attributes} transcript_id "t1";`,
+        },
+      ],
+      (_r, i) => `${i}`,
+    ),
+    aggregateField: field,
+    refName: 'chr1',
+    regionStart: 0,
+    regionEnd: 1000,
+  })
+  expect(gene!.name).toBe(name)
+})
+
+describe('a transcript whose CDS rows name several proteins', () => {
+  type Row = [type: string, start: number, end: number, protein?: string]
+  const childrenOf = (transcripts: Record<string, Row[]>) => {
+    const [gene] = aggregateGtfFeatures({
+      feats: parseGtfToFeatures(
+        Object.entries(transcripts).flatMap(([id, rows]) =>
+          rows.map(([type, start, end, protein]) => ({
+            line: `c\tRefSeq\t${type}\t${start}\t${end}\t.\t+\t0\tgene_id "g"; transcript_id "${id}";${protein ? ` protein_id "${protein}";` : ''}`,
+          })),
+        ),
+        (_r, i) => `${i}`,
+      ),
+      aggregateField: 'gene_name',
+      refName: 'c',
+      regionStart: 0,
+      regionEnd: 1e6,
+    })
+    return gene!.subfeatures!.map(f => ({
+      type: f.type,
+      name: f.name,
+      span: [f.start, f.end],
+      rows: f.subfeatures!.map(r => [r.type, r.start, r.end]),
+    }))
+  }
+
+  // NC_001781.1, RSV's M2 gene, as NCBI's GTF writes it
+  const m2: Row[] = [
+    ['transcript', 7609, 8568],
+    ['exon', 7609, 8568],
+    ['CDS', 7618, 8202, 'NP_056864.1'],
+    ['start_codon', 7618, 7620, 'NP_056864.1'],
+    ['stop_codon', 8203, 8205, 'NP_056864.1'],
+    ['CDS', 8171, 8440, 'NP_056865.3'],
+    ['start_codon', 8171, 8173, 'NP_056865.3'],
+    ['stop_codon', 8441, 8443, 'NP_056865.3'],
+  ]
+  const proteins = [
+    {
+      type: 'CDS',
+      name: 'NP_056864.1',
+      span: [7617, 8205],
+      rows: [
+        ['CDS', 7617, 8202],
+        ['start_codon', 7617, 7620],
+        ['stop_codon', 8202, 8205],
+      ],
+    },
+    {
+      type: 'CDS',
+      name: 'NP_056865.3',
+      span: [8170, 8443],
+      rows: [
+        ['CDS', 8170, 8440],
+        ['start_codon', 8170, 8173],
+        ['stop_codon', 8440, 8443],
+      ],
+    },
+  ]
+  const mRNA = (name: string) => ({
+    type: 'mRNA',
+    name,
+    span: [7608, 8568],
+    rows: [['exon', 7608, 8568]],
+  })
+
+  test('has a CDS per protein beside its mRNA, each with its own stop codon', () => {
+    expect(childrenOf({ t1: m2 })).toEqual([mRNA('t1'), ...proteins])
+  })
+
+  test('has each protein once where another transcript codes it too', () => {
+    expect(childrenOf({ t1: m2, t2: m2 })).toEqual([
+      mRNA('t1'),
+      ...proteins,
+      mRNA('t2'),
+    ])
+  })
+
+  test('has no mRNA left where the file gives it no row but those', () => {
+    expect(childrenOf({ t1: m2.filter(([, , , id]) => id) })).toEqual(proteins)
+  })
+
+  test('leaves a transcript wider than its coding rows as it is', () => {
+    const wide: Row[] = [
+      ['transcript', 7700, 9000],
+      ['CDS', 7800, 7900, 'p3'],
+    ]
+    expect(childrenOf({ t1: m2, t2: wide }).at(-1)).toEqual({
+      type: 'transcript',
+      name: 't2',
+      span: [7699, 9000],
+      rows: [['CDS', 7799, 7900]],
+    })
+  })
+
+  test('is whole where a CDS row names no protein', () => {
+    const [only, ...others] = childrenOf({ t1: [...m2, ['CDS', 8300, 8310]] })
+    expect(others).toEqual([])
+    expect(only).toMatchObject({ type: 'transcript', name: 't1' })
+  })
+
+  test('is not one of a set of isoforms, each naming a protein of its own', () => {
+    const isoform = (protein: string): Row[] => [
+      ['exon', 100, 400],
+      ['CDS', 100, 200, protein],
+      ['CDS', 300, 397, protein],
+      ['stop_codon', 398, 400, protein],
+    ]
+    expect(
+      childrenOf({ t1: isoform('p1'), t2: isoform('p2') }).map(f => [
+        f.type,
+        f.name,
+        f.rows.length,
+      ]),
+    ).toEqual([
+      ['transcript', 't1', 4],
+      ['transcript', 't2', 4],
+    ])
+  })
+})
+
 test('a transcript carrying the aggregate value names a gene the first left unnamed', () => {
   const gtf = [
     'chr1\ttest\texon\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1";',

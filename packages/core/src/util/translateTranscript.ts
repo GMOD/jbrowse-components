@@ -8,6 +8,7 @@ import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
 import { tagValues } from './tagValues.ts'
 import {
+  codingRows,
   featureType,
   getSubfeatures,
   isCDS,
@@ -55,23 +56,23 @@ export function isTransSpliced(transcript: Feature) {
 }
 
 /**
- * A transcript's CDS segments in genome coordinates, sorted and deduplicated. A
- * GFF3 file can repeat a CDS row, and the duplicated bases would stitch into
- * the translation and frameshift the protein. A standalone polyprotein CDS
- * carries cleavage products rather than CDS children, so its own span is the
- * one segment.
+ * A transcript's CDS segments in genome coordinates, sorted and deduplicated,
+ * the stop codon a GTF writes apart included (`codingRows`). A GFF3 file can
+ * repeat a CDS row, and the duplicated bases would stitch into the translation
+ * and frameshift the protein. A standalone polyprotein CDS carries cleavage
+ * products rather than CDS children, so its own span is the one segment.
  */
 export function transcriptCDS(transcript: Feature): CdsSegment[] {
   const seen = new Set<string>()
   const cds: CdsSegment[] = []
-  const sorted = getSubfeatures(transcript).toSorted(
+  const sorted = codingRows(transcript).toSorted(
     (a, b) => a.get('start') - b.get('start'),
   )
   for (const sub of sorted) {
     const start = sub.get('start')
     const end = sub.get('end')
     const key = `${start}-${end}`
-    if (isCDS(sub) && start < end && !seen.has(key)) {
+    if (start < end && !seen.has(key)) {
       seen.add(key)
       cds.push({ start, end, phase: sub.get('phase') ?? 0 })
     }

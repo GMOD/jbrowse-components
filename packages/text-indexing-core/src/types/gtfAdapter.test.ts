@@ -130,7 +130,7 @@ describe('indexGtf', () => {
 
   // NCBI's GTF repeats the gene's `gene` and `locus_tag` on every row of every
   // isoform
-  test('gene and locus_tag index once, on the gene', async () => {
+  test('gene and locus_tag index once, on the gene, which the symbol labels', async () => {
     const gene = 'gene_id "AT1G01020"; gene "ARV1"; locus_tag "AT1G01020";'
     const results = await index([
       `chr1\tRefSeq\texon\t6788\t7069\t.\t-\t.\t${gene} transcript_id "NM_099984.5";`,
@@ -138,9 +138,16 @@ describe('indexGtf', () => {
     ])
     expect(results.map(r => words(r))).toEqual([
       ['NM_099984.5'],
-      ['AT1G01020', 'ARV1'],
+      ['ARV1', 'AT1G01020'],
       ['NM_001331241.1'],
     ])
+  })
+
+  test('a gene_name labels a gene whose row has a gene attribute too', async () => {
+    const results = await index([
+      'chr1\tx\tgene\t100\t900\t.\t+\t.\tgene "abc"; gene_id "G1"; gene_name "ABC";',
+    ])
+    expect(results.map(r => words(r))).toEqual([['ABC', 'abc', 'G1']])
   })
 
   // UCSC's hg38.refGene.gtf writes RNU1-1 this way, and the track draws a gene

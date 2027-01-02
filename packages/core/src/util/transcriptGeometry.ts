@@ -103,28 +103,26 @@ function utrType(strand: number, left: boolean): ImpliedUTR['type'] {
 }
 
 // Where a transcript with no exon rows is known to be transcribed past its
-// CDS: under its stop_codon rows, and out to its own bounds on a side no UTR
-// row touches, since a gap beside a UTR or CDS piece may be an intron. An intron
-// the file names there is left out.
-function transcribedPastCDS(
+// coding bases: out to its own bounds on a side no UTR row touches, since a gap
+// beside a UTR or CDS piece may be an intron. An intron the file names there is
+// left out.
+function transcribedPastCoding(
   transcript: Feature,
   subs: Feature[],
   named: Span[],
   [codeStart, codeEnd]: Span,
 ) {
   const [start, end] = spanOf(transcript)
-  const stopCodon = subs.filter(isStopCodon).map(spanOf)
   const touched = (from: number, to: number) =>
     named.some(([utrStart, utrEnd]) => utrStart < to && utrEnd > from)
-  const left = Math.min(codeStart, ...stopCodon.map(([s]) => s))
-  const right = Math.max(codeEnd, ...stopCodon.map(([, e]) => e))
   return subtractSpans(
     [
-      ...stopCodon,
-      ...(start < left && !touched(start, codeStart)
-        ? [[start, left] as const]
+      ...(start < codeStart && !touched(start, codeStart)
+        ? [[start, codeStart] as const]
         : []),
-      ...(right < end && !touched(codeEnd, end) ? [[right, end] as const] : []),
+      ...(codeEnd < end && !touched(codeEnd, end)
+        ? [[codeEnd, end] as const]
+        : []),
     ],
     subs.filter(isIntron).map(spanOf),
   )
@@ -132,32 +130,23 @@ function transcribedPastCDS(
 
 /**
  * The untranslated stretches a coding transcript implies but does not name:
- * whatever of each exon lies outside the outer CDS bounds and under no UTR row.
- * Files often name one UTR and not the other, and a GTF's UTR rows leave out
- * the stop codon its CDS rows also leave out, so a side is filled piece by
- * piece rather than all or nothing. Where the transcript has no exons,
- * `transcribedPastCDS` stands in for them. Exons are the authority where they
+ * whatever of each exon lies outside `codingBounds` and under no UTR row. Files
+ * often name one UTR and not the other, so a side is filled piece by piece
+ * rather than all or nothing. Where the transcript has no exons,
+ * `transcribedPastCoding` stands in for them. Exons are the authority where they
  * exist, because bounds overhanging the exon union would invent a UTR over
  * untranscribed sequence, which malformed but real GFF does.
  *
  * The feature track draws these as synthesized subfeatures, the multiway
  * synteny lane draws them thin, and `transcribedSpans` counts them.
  */
-export function impliedUTRs(
-  transcript: Feature,
-  subs: Feature[] = getSubfeatures(transcript),
-): ImpliedUTR[] {
-  let codeStart = Infinity
-  let codeEnd = -Infinity
-  for (const sub of subs) {
-    if (isCDS(sub)) {
-      codeStart = Math.min(codeStart, sub.get('start'))
-      codeEnd = Math.max(codeEnd, sub.get('end'))
-    }
-  }
-  if (codeStart === Infinity || isCDS(transcript)) {
+export function impliedUTRs(transcript: Feature): ImpliedUTR[] {
+  const coding = isCDS(transcript) ? undefined : codingBounds(transcript)
+  if (!coding) {
     return []
   }
+  const [codeStart, codeEnd] = coding
+  const subs = getSubfeatures(transcript)
   const named = subs.filter(isUTR).map(spanOf)
   const strand = transcript.get('strand') ?? 0
   const out: ImpliedUTR[] = []
@@ -171,9 +160,10 @@ export function impliedUTRs(
   const pieces: { source: Feature; span: Span }[] =
     exons.length > 0
       ? exons.map(source => ({ source, span: spanOf(source) }))
-      : transcribedPastCDS(transcript, subs, named, [codeStart, codeEnd]).map(
-          span => ({ source: transcript, span }),
-        )
+      : transcribedPastCoding(transcript, subs, named, coding).map(span => ({
+          source: transcript,
+          span,
+        }))
   for (const { source, span } of pieces) {
     const [start, end] = span
     if (start < codeStart) {
@@ -192,8 +182,8 @@ export const FRAMESHIFT_GAP = 2
 
 /**
  * What a transcript transcribes, its introns out: its exon rows as the file
- * wrote them, else its CDS and UTR rows and `impliedUTRs`, merged into the
- * exons they tile, else an alignment's or a BED12's blocks.
+ * wrote them, else its CDS, stop codon and UTR rows and `impliedUTRs`, merged
+ * into the exons they tile, else an alignment's or a BED12's blocks.
  */
 export function transcribedSpans(transcript: Feature): Span[] {
   const subs = getSubfeatures(transcript)
@@ -206,8 +196,8 @@ export function transcribedSpans(transcript: Feature): Span[] {
     ? mergeSpans(
         [
           ...parts,
-          ...subs.filter(isUTR).map(spanOf),
-          ...impliedUTRs(transcript, subs).map((u): Span => [u.start, u.end]),
+          ...subs.filter(f => isStopCodon(f) || isUTR(f)).map(spanOf),
+          ...impliedUTRs(transcript).map((u): Span => [u.start, u.end]),
         ],
         FRAMESHIFT_GAP,
       )
@@ -240,31 +230,80 @@ export function codingBounds(transcript: Feature): Span | undefined {
       : undefined
 }
 
+// `row` over other bases, with its parent, which the row's color can come from
+function withSpan(row: Feature, start: number, end: number) {
+  return new SimpleFeature({
+    id: row.id(),
+    data: { ...row.toJSON(), start, end },
+    parent: row.parent?.(),
+  })
+}
+
+/**
+ * A coding transcript's children with the stop codon cut out of the UTR rows,
+ * where GENCODE's GTF counts it: `codingRows` has it.
+ */
+export function utrsPastStopCodon(subs: Feature[]) {
+  const stops = subs.filter(isStopCodon).map(spanOf)
+  const holdsStop = (sub: Feature) =>
+    stops.some(([s, e]) => s < sub.get('end') && e > sub.get('start'))
+  return stops.length === 0
+    ? subs
+    : subs.flatMap(sub =>
+        holdsStop(sub) && isUTR(sub)
+          ? subtractSpans([spanOf(sub)], stops).map(([start, end]) =>
+              withSpan(sub, start, end),
+            )
+          : [sub],
+      )
+}
+
 /**
  * A transcript's CDS rows in the order given, with the stop codon a GTF writes
- * apart joined to the row it touches, or a row of its own across an intron.
- * Rows that overlap, as a -1 frameshift's do, stay apart.
+ * apart joined to the row it touches, or a CDS row of its own after them where an
+ * intron splits it off. Rows that overlap, as a -1 frameshift's do, stay apart.
  */
 export function codingRows(transcript: Feature): Feature[] {
   const subs = getSubfeatures(transcript)
   const rows = subs.filter(isCDS)
   if (rows.length > 0) {
-    for (const stop of subs.filter(isStopCodon)) {
+    const minus = transcript.get('strand') === -1
+    const stops = subs.filter(isStopCodon)
+    for (const stop of stops) {
       const [start, end] = spanOf(stop)
       let joined = false
       // every row it touches, so a CDS row the file repeats stays a repeat
       for (const [i, row] of rows.entries()) {
-        if (row.get('start') <= end && start <= row.get('end')) {
+        const [rowStart, rowEnd] = spanOf(row)
+        if (rowStart <= end && start <= rowEnd) {
           joined = true
-          rows[i] = new SimpleFeature({
-            ...row.toJSON(),
-            start: Math.min(start, row.get('start')),
-            end: Math.max(end, row.get('end')),
-          })
+          // one that holds the codon stays the file's own row, color and all
+          if (start < rowStart || end > rowEnd) {
+            rows[i] = withSpan(
+              row,
+              Math.min(start, rowStart),
+              Math.max(end, rowEnd),
+            )
+          }
         }
       }
       if (!joined) {
-        rows.push(stop)
+        const ahead = stops
+          .map(spanOf)
+          .filter(([s, e]) => (minus ? s >= end : e <= start))
+          .reduce((sum, [s, e]) => sum + e - s, 0)
+        rows.push(
+          new SimpleFeature({
+            id: `${stop.id()}-CDS`,
+            data: {
+              ...stop.toJSON(),
+              id: rows[0]!.get('id'),
+              type: 'CDS',
+              phase: (3 - (ahead % 3)) % 3,
+            },
+            parent: stop.parent?.(),
+          }),
+        )
       }
     }
   }

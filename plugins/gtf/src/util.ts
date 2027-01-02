@@ -1,7 +1,10 @@
 import { isGeneLikeType } from '@jbrowse/core/util'
 import { doesIntersect2, overlappingRuns } from '@jbrowse/core/util/range'
 
-import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type {
+  SimpleFeatureSerialized,
+  SimpleFeatureSerializedNoId,
+} from '@jbrowse/core/util'
 
 export type Strand = '+' | '-' | '.' | '?'
 export interface FeatureLoc {
@@ -446,6 +449,73 @@ function nonEmptyString(value: unknown) {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
+const CODING_ROW = /^(cds|start_codon|stop_codon|selenocysteine)$/i
+
+// The protein a row codes part of, where the file says
+function proteinOf(row: SimpleFeatureSerializedNoId) {
+  return CODING_ROW.test(row.type ?? '')
+    ? nonEmptyString(row.protein_id)
+    : undefined
+}
+
+function isCDSRow(row: SimpleFeatureSerializedNoId) {
+  return row.type?.toLowerCase() === 'cds'
+}
+
+// The distinct proteins a transcript's CDS rows name, where each names one
+function proteinsNamed(transcript: SimpleFeatureSerialized) {
+  const named = new Set(transcript.subfeatures?.filter(isCDSRow).map(proteinOf))
+  return named.has(undefined) ? new Set<string | undefined>() : named
+}
+
+/**
+ * A gene's transcripts, where one read as several proteins, as RSV's M2 is, is
+ * an mRNA with a CDS per protein beside it: the shape `codingByProtein` in
+ * plugin-gff3 gives the same gene. Each protein once, however many transcripts
+ * code it. NCBI gives a protein with no mRNA, as measles V is, a transcript of
+ * its coding rows alone, which is that protein beside them.
+ */
+function codingByProtein(transcripts: SimpleFeatureSerialized[]) {
+  if (!transcripts.some(transcript => proteinsNamed(transcript).size > 1)) {
+    return transcripts
+  }
+  const seen = new Set<string | undefined>()
+  return transcripts.flatMap((transcript): SimpleFeatureSerialized[] => {
+    const rows = transcript.subfeatures ?? []
+    const proteins = proteinsNamed(transcript)
+    const rest = rows.filter(row => !proteins.has(proteinOf(row)))
+    // a transcript line wider than its coding rows states UTRs of its own
+    const onlyCoding =
+      rest.length === 0 &&
+      transcript.start === Math.min(...rows.map(row => row.start)) &&
+      transcript.end === Math.max(...rows.map(row => row.end))
+    if (proteins.size < (onlyCoding ? 1 : 2)) {
+      return [transcript]
+    }
+    const fresh = [...proteins].filter(protein => !seen.has(protein))
+    for (const protein of fresh) {
+      seen.add(protein)
+    }
+    return [
+      ...(onlyCoding
+        ? []
+        : [{ ...transcript, type: 'mRNA', subfeatures: rest }]),
+      ...fresh.map(protein => {
+        const own = rows.filter(row => proteinOf(row) === protein)
+        return {
+          ...own.find(isCDSRow)!,
+          start: Math.min(...own.map(row => row.start)),
+          end: Math.max(...own.map(row => row.end)),
+          phase: undefined,
+          name: protein,
+          subfeatures: own,
+          uniqueId: `${transcript.uniqueId}-${protein}`,
+        }
+      }),
+    ]
+  })
+}
+
 /**
  * Build the genes a GTF leaves implicit, by grouping transcripts and spanning
  * them. The parser hangs exons off the transcript, so an explicit `gene` line
@@ -460,9 +530,10 @@ function nonEmptyString(value: unknown) {
  * - `gene_name` (the default aggregate field, and the only one suitable as a
  *   label) is not unique within a reference sequence. A GENCODE chromosome holds
  *   hundreds of separate genes named `U6`, `Y_RNA` or `5S_rRNA`.
- * - Plenty of GTFs carry `gene_id` and no `gene_name` at all, UCSC's
- *   `genePredToGtf` and AUGUSTUS among them. Those genes are named by their
- *   `gene_id`.
+ * - Plenty of GTFs carry `gene_id` and no `gene_name` at all. NCBI's puts the
+ *   symbol in `gene`, its `gene_id` being a locus tag in many genomes. UCSC's
+ *   `genePredToGtf` and AUGUSTUS write neither, and those genes are named by
+ *   their `gene_id`.
  *
  * `gene_id` is not always unique either: UCSC's refGene gives every copy of
  * RNU1-1 the one id, 130 Mb apart on chr1. So a group splits into the runs that
@@ -512,9 +583,11 @@ export function aggregateGtfFeatures({
     for (const { start, end, items } of overlappingRuns(group)) {
       if (doesIntersect2(start, end, regionStart, regionEnd)) {
         const geneLine = items.find(f => f.type === 'gene')
-        const subfeatures = items.filter(f => f.type !== 'gene')
-        const name = items
-          .map(f => nonEmptyString(f[aggregateField]))
+        const subfeatures = codingByProtein(
+          items.filter(f => f.type !== 'gene'),
+        )
+        const name = [aggregateField, 'gene']
+          .flatMap(field => items.map(f => nonEmptyString(f[field])))
           .find(n => n !== undefined)
         out.push({
           ...geneLine,

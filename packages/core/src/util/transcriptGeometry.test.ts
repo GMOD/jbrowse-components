@@ -6,6 +6,7 @@ import {
   isUTR,
   spanOf,
   transcribedSpans,
+  utrsPastStopCodon,
 } from './transcriptGeometry.ts'
 
 function transcript(
@@ -167,9 +168,9 @@ test('with no exons, a side a UTR row touches implies nothing, since its gaps ma
   ).toEqual([])
 })
 
-// A GTF writes the stop codon outside its CDS and UTR rows alike, and AUGUSTUS
-// or a trimmed file may carry no exon rows to fill it from.
-describe('stop_codon rows with no exons imply what the exons would', () => {
+// A GTF writes the stop codon outside its CDS, and AUGUSTUS or a trimmed file may
+// carry no exon rows.
+describe('a stop_codon row is no part of an implied UTR, with exons or without', () => {
   type Row = [type: string, start: number, end: number]
   const utrRows = (rows: Row[], strand: number) =>
     impliedUTRs(
@@ -206,24 +207,15 @@ describe('stop_codon rows with no exons imply what the exons would', () => {
   ]
 
   test.each([
-    ['beside a 3UTR row', [...whole, ['3UTR', 233, 300]], [[230, 233]]],
-    ['with no 3UTR row', whole, [[230, 300]]],
+    ['beside a 3UTR row', [...whole, ['3UTR', 233, 300]], []],
+    ['inside a 3UTR row, as GENCODE', [...whole, ['3UTR', 230, 300]], []],
+    ['with no 3UTR row', whole, [[233, 300]]],
     [
       'split over an intron, beside a 3UTR row',
       [...split, ['3UTR', 201, 300]],
-      [
-        [98, 100],
-        [200, 201],
-      ],
+      [],
     ],
-    [
-      'split over an intron, with no 3UTR row',
-      split,
-      [
-        [98, 100],
-        [200, 300],
-      ],
-    ],
+    ['split over an intron, with no 3UTR row', split, [[201, 300]]],
     [
       'already inside the CDS',
       [
@@ -524,6 +516,54 @@ describe('a stop codon a GTF writes apart from its CDS', () => {
         [300, 301],
       ],
     })
+  })
+
+  test('is CDS rows with phases of their own where introns split it off', () => {
+    const rowsOf = (strand: number, rows: [string, number, number][]) => {
+      const tx = transcript(
+        rows.map(([type, start, end]) => ({ type, start, end })),
+        { strand },
+      )
+      return codingRows(tx).map(f => [
+        f.get('type'),
+        ...spanOf(f),
+        f.get('phase'),
+        f.parent?.() === tx,
+      ])
+    }
+    expect(
+      rowsOf(1, [
+        ['CDS', 150, 198],
+        ['stop_codon', 198, 199],
+        ['stop_codon', 300, 302],
+      ]),
+    ).toEqual([
+      ['CDS', 150, 199, undefined, true],
+      ['CDS', 300, 302, 2, true],
+    ])
+    expect(
+      rowsOf(-1, [
+        ['CDS', 300, 400],
+        ['stop_codon', 200, 202],
+        ['stop_codon', 150, 151],
+      ]),
+    ).toEqual([
+      ['CDS', 300, 400, undefined, true],
+      ['CDS', 200, 202, 0, true],
+      ['CDS', 150, 151, 1, true],
+    ])
+  })
+
+  // a GFF3 row's own color does not survive a copy
+  test('inside the CDS leaves the CDS and UTR rows as the file gave them', () => {
+    const tx = transcript([
+      { type: 'CDS', start: 150, end: 200 },
+      { type: 'stop_codon', start: 197, end: 200 },
+      { type: 'three_prime_UTR', start: 200, end: 250 },
+    ])
+    const [cds, , utr] = tx.get('subfeatures')!
+    expect(codingRows(tx)[0]).toBe(cds)
+    expect(utrsPastStopCodon(tx.get('subfeatures')!)[2]).toBe(utr)
   })
 
   test('changes nothing inside the CDS, or with no CDS', () => {

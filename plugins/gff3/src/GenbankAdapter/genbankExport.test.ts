@@ -1451,7 +1451,7 @@ describe('a GENCODE transcript saved as GenBank reads as the same protein', () =
       const { exported, before, after } = await roundTrip(
         locus({ cdna: sec, cuts: [...cuts], rows: secRows, strand }),
       )
-      expect(before).toBe('MAUKL')
+      expect(before).toBe('MAUKL*')
       expect(after).toBe('MAUKL*')
       expect(featureLines(exported, 'CDS')).toEqual([
         `     CDS             ${location}`,

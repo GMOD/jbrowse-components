@@ -75,8 +75,8 @@ describe('getSubparts implied UTRs', () => {
       expect(
         parts.map(f => [f.get('type'), f.get('start'), f.get('end')]),
       ).toEqual([
-        [utrType, 0, 100],
         ['CDS', 100, 500],
+        [utrType, 0, 100],
       ])
     },
   )
@@ -219,6 +219,40 @@ describe('getSubparts implied UTRs', () => {
   })
 })
 
+// AUGUSTUS leaves the stop codon out of its UTR rows and GENCODE counts it in
+// them; neither counts it in the CDS
+test.each([
+  ['beside', 403],
+  ['inside', 400],
+  ['with no', undefined],
+])('a stop codon %s a UTR row draws as coding', (_name, utrStart) => {
+  const row = (type: string, start: number, end: number) => ({
+    uniqueId: `${type}-${start}`,
+    refName: 'chr1',
+    type,
+    start,
+    end,
+  })
+  const tx = new SimpleFeature({
+    ...row('transcript', 100, 500),
+    strand: 1,
+    subfeatures: [
+      row('exon', 100, 500),
+      row('CDS', 100, 400),
+      row('stop_codon', 400, 403),
+      ...(utrStart === undefined ? [] : [row('UTR', utrStart, 500)]),
+    ],
+  })
+  const parts = getSubparts(tx)
+  expect(parts.map(f => [f.get('start'), f.get('end')])).toEqual([
+    [100, 403],
+    [403, 500],
+  ])
+  expect(parts[0]!.get('type')).toBe('CDS')
+  expect(parts[1]!.get('type')).toMatch(/UTR/)
+  expect(parts.every(f => f.parent?.() === tx)).toBe(true)
+})
+
 describe('getSubparts of a feature with no coding rows', () => {
   const partsOf = (type: string, ...types: string[]) =>
     typesOf(
@@ -355,6 +389,18 @@ describe('getSubparts of an mRNA whose gene holds its proteins beside it', () =>
       ['UTR', 300, 400],
       ['exon', 600, 700],
       ['UTR', 700, 1000],
+    ])
+  })
+
+  it("counts a protein's stop codon, which a GTF writes apart", () => {
+    const cds = row('CDS', 100, 603, [
+      row('CDS', 100, 600),
+      row('stop_codon', 600, 603),
+    ])
+    expect(partsOf('mRNA', [[0, 1000]], [cds])).toEqual([
+      ['UTR', 0, 100],
+      ['exon', 100, 603],
+      ['UTR', 603, 1000],
     ])
   })
 

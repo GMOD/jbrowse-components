@@ -17,6 +17,7 @@ import {
   isLooseTrackConfig,
   keyedInForce,
   matchFormat,
+  sequenceFormatOf,
   trackTypeForAdapter,
 } from '@jbrowse/add-track-core'
 
@@ -425,14 +426,16 @@ function checkTrack(
       manifest,
     )
   }
+  const index = currentTextSearch(track)?.adapter
   checkPluggable(
-    currentTextSearch(track)?.adapter,
+    index,
     manifest.textSearchAdapters,
     'text search adapter',
     `${where}.textSearch.adapter`,
     report,
     manifest,
   )
+  checkIndexAssemblies(index, `${where}.textSearch.adapter`, report, ctx)
   if (Array.isArray(track.displays)) {
     const trackType = trackTypeOf(track)
     for (const [i, display] of track.displays.entries()) {
@@ -494,14 +497,66 @@ function warnDisplayDefaults(
   }
 }
 
+// A sequence adapter written without a type gets one from its file's name, and
+// a name that says nothing leaves the assembly with no sequence to open.
+function checkSequenceFile(
+  assembly: Record<string, unknown>,
+  where: string,
+  report: Report,
+  ctx: Ctx,
+) {
+  const { sequence } = assembly
+  const adapter = isRecord(sequence) ? sequence.adapter : undefined
+  const flat = adapter === undefined
+  const { type, uri } = isRecord(adapter) ? adapter : assembly
+  if (
+    typeof uri === 'string' &&
+    (flat || type === undefined) &&
+    !sequenceFormatOf(fileNameOf(uri))
+  ) {
+    const message = `JBrowse does not know "${fileNameOf(uri)}" as a sequence file, so the assembly fails to load: give it a "sequence.adapter" with a "type", such as "IndexedFastaAdapter"`
+    const at = flat ? `${where}.uri` : `${where}.sequence.adapter.uri`
+    if (ctx.declaresPlugins) {
+      report.warn(
+        at,
+        `${message}, unless a plugin it declares guesses this extension`,
+      )
+    } else {
+      report.error(at, message)
+    }
+  }
+}
+
+// Search picks an index by assembly, so one naming none of the config's is
+// never read and its names are never found.
+function checkIndexAssemblies(
+  index: unknown,
+  where: string,
+  report: Report,
+  ctx: Ctx,
+) {
+  const names = isRecord(index)
+    ? listOf(index.assemblyNames).filter(n => typeof n === 'string')
+    : []
+  const [first] = names
+  if (first !== undefined && !names.some(n => ctx.assemblyNames.has(n))) {
+    report.warn(
+      `${where}.assemblyNames`,
+      `no assembly in this config is named ${names.map(n => `"${n}"`).join(' or ')}, so search never reads this index, unless a connection or a plugin supplies one${didYouMean(first, [...ctx.assemblyNames])}`,
+    )
+  }
+}
+
 function checkAssembly(
   assembly: Record<string, unknown>,
   index: number,
   manifest: ConfigManifest,
   report: Report,
+  ctx: Ctx,
 ) {
   const sequence = assembly.sequence
   const where = `assemblies[${index}].sequence`
+  checkSequenceFile(assembly, `assemblies[${index}]`, report, ctx)
   for (const holder of ['sequence', 'refNameAliases', 'cytobands']) {
     const node = assembly[holder]
     if (isRecord(node) && isRecord(node.adapter)) {
@@ -1811,7 +1866,7 @@ export function validateConfig(
   }
 
   for (const [i, assembly] of assemblies.entries()) {
-    checkAssembly(assembly, i, manifest, report)
+    checkAssembly(assembly, i, manifest, report, ctx)
     if (
       typeof assembly.name === 'string' &&
       assemblies.findIndex(a => a.name === assembly.name) < i
@@ -1854,6 +1909,16 @@ export function validateConfig(
     for (const [i, item] of listOf(list).entries()) {
       checkPluggable(item, group, label, `${key}[${i}]`, report, manifest)
     }
+  }
+  for (const [i, index] of listOf(
+    config.aggregateTextSearchAdapters,
+  ).entries()) {
+    checkIndexAssemblies(
+      index,
+      `aggregateTextSearchAdapters[${i}]`,
+      report,
+      ctx,
+    )
   }
 
   // Tracks are registered before the session is checked, so a session may

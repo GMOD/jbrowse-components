@@ -73,6 +73,82 @@ describe('validateConfig', () => {
     expect(errorsOf(adapterOf('FromConfigAdapter'))).toEqual([])
   })
 
+  it('reports a sequence file whose name gives no adapter', () => {
+    const withAssembly = (assembly: Record<string, unknown>) => ({
+      ...baseConfig(),
+      assemblies: [{ name: 'hg38', ...assembly }],
+    })
+    const adapter = (uri: string, type?: string) => ({
+      sequence: { adapter: { uri, ...(type ? { type } : {}) } },
+    })
+    const unknown = (where: string) => [
+      {
+        level: 'error',
+        where,
+        message: expect.stringContaining('"genome.fsa" as a sequence file'),
+      },
+    ]
+    expect(errorsOf(withAssembly({ uri: 'genome.fsa' }))).toEqual(
+      unknown('assemblies[0].uri'),
+    )
+    expect(errorsOf(withAssembly(adapter('genome.fsa')))).toEqual(
+      unknown('assemblies[0].sequence.adapter.uri'),
+    )
+    expect(
+      errorsOf(withAssembly(adapter('genome.fsa', 'IndexedFastaAdapter'))),
+    ).toEqual([])
+    for (const uri of ['hg38.fa', 'hg38.fa.gz', 'hg38.2bit', 'x.gbk?a=b']) {
+      expect(errorsOf(withAssembly({ uri }))).toEqual([])
+      expect(errorsOf(withAssembly(adapter(uri)))).toEqual([])
+    }
+    const plugin = {
+      ...withAssembly({ uri: 'genome.fsa' }),
+      plugins: [{ name: 'Fsa', url: 'https://example.com/fsa.js' }],
+    }
+    expect(errorsOf(plugin)).toEqual([])
+    expect(warningsOf(plugin)).toHaveLength(1)
+  })
+
+  it('warns on a search index that names no assembly of the config', () => {
+    const index = (assemblyNames: string[]) => ({
+      type: 'TrixTextSearchAdapter',
+      textSearchAdapterId: 'ix',
+      uri: 'trix/hg38.ix',
+      assemblyNames,
+    })
+    const aggregate = (names: string[]) => ({
+      ...baseConfig(),
+      aggregateTextSearchAdapters: [index(names)],
+    })
+    const perTrack = (names: string[]) => {
+      const config = baseConfig()
+      return {
+        ...config,
+        tracks: [
+          { ...config.tracks[0], textSearch: { adapter: index(names) } },
+        ],
+      }
+    }
+    expect(validateConfig(aggregate(['hg19'])).problems).toEqual([
+      {
+        level: 'warning',
+        where: 'aggregateTextSearchAdapters[0].assemblyNames',
+        message: expect.stringContaining('named "hg19"'),
+      },
+    ])
+    expect(validateConfig(perTrack(['hg19'])).problems).toEqual([
+      {
+        level: 'warning',
+        where: 'tracks[0].textSearch.adapter.assemblyNames',
+        message: expect.stringContaining('named "hg19"'),
+      },
+    ])
+    for (const names of [['hg38'], ['GRCh38'], ['hg19', 'hg38'], []]) {
+      expect(validateConfig(aggregate(names)).problems).toEqual([])
+      expect(validateConfig(perTrack(names)).problems).toEqual([])
+    }
+  })
+
   // with no assemblies listed a PAF-family adapter reads by PanSN name, so the
   // file says which genome each row belongs to
   it('accepts a synteny adapter that lists no assemblies', () => {

@@ -1,10 +1,9 @@
 import { isGeneRowType } from '../../../util/featureTypes.ts'
-import SimpleFeature from '../../../util/simpleFeature.ts'
 import {
   codingRows,
   getSubfeatures,
   isCDS,
-  isStopCodon,
+  utrsPastStopCodon,
 } from '../../../util/transcriptGeometry.ts'
 import {
   coreFeatureFields,
@@ -12,7 +11,6 @@ import {
   declaresCircular,
   formatStrand,
 } from './util.ts'
-import { utrsPastStopCodon } from './utrsPastStopCodon.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -91,36 +89,9 @@ function withStopCodonCoding(feature: Feature) {
   const coding = codingRows(feature)
   const children = getSubfeatures(feature)
   const subs = coding.length > 0 ? utrsPastStopCodon(children) : children
-  const cdsId = coding[0]?.get('id')
-  const minus = feature.get('strand') === -1
-  const stops = subs.filter(isStopCodon)
   let next = 0
-  return subs.flatMap(sub => {
-    if (isCDS(sub)) {
-      return coding[next++]!
-    } else if (coding.includes(sub)) {
-      // a piece across an intron, its phase counted from the codon's own start
-      const ahead = stops
-        .filter(stop =>
-          minus
-            ? stop.get('start') >= sub.get('end')
-            : stop.get('end') <= sub.get('start'),
-        )
-        .reduce((sum, stop) => sum + stop.get('end') - stop.get('start'), 0)
-      return [
-        new SimpleFeature({
-          ...sub.toJSON(),
-          uniqueId: `${sub.id()}-CDS`,
-          id: cdsId,
-          type: 'CDS',
-          phase: (3 - (ahead % 3)) % 3,
-        }),
-        sub,
-      ]
-    } else {
-      return sub
-    }
-  })
+  const rows = subs.map(sub => (isCDS(sub) ? coding[next++]! : sub))
+  return [...rows, ...coding.slice(next)]
 }
 
 // GFF3 requires a phase (0|1|2) on CDS features. When a non-GFF3 source omits

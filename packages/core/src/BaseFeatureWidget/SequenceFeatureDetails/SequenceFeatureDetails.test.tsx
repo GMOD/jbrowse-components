@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react'
 
 import { revcom } from '../../util/seqUtils.ts'
 import SequencePanel from './SequencePanel.tsx'
+import { translExceptColor } from './consts.ts'
 import { getAvailableModes } from './featureTypeUtil.ts'
 import { SequenceFeatureDetailsF } from './model.ts'
 import DLGAP3 from './test_data/DLGAP3.ts'
@@ -1370,6 +1371,49 @@ test('the protein reads a selenocysteine transl_except as U', () => {
     ),
   ).toContain('MUKK*')
 })
+
+// INSDC deposits the protein of a CDS with a /codon_start of 2 or 3 from its
+// first whole codon
+test.each([1, 2])(
+  'the protein of a CDS that opens inside a codon, at phase %s, starts at its first whole codon',
+  phase => {
+    const { getByTestId } = render(
+      <SequencePanel
+        model={SequenceFeatureDetailsF().create()}
+        mode="protein"
+        sequence={{ seq: `${'G'.repeat(phase)}AAATGAGGGTAA` }}
+        feature={{
+          refName: 'chr1',
+          uniqueId: 't1',
+          start: 0,
+          end: 12 + phase,
+          strand: 1,
+          type: 'mRNA',
+          subfeatures: [
+            {
+              refName: 'chr1',
+              type: 'CDS',
+              start: 0,
+              end: 12 + phase,
+              phase,
+              transl_except: `(pos:${phase + 4}..${phase + 6},aa:Sec)`,
+            },
+          ],
+        }}
+      />,
+    )
+    const panel = getByTestId('sequence_panel')
+    expect(getSequenceFasta(panel).split('\n')[1]).toBe('KUG*')
+    expect(
+      [...panel.querySelectorAll('span')]
+        .filter(
+          s => s.style.background.replaceAll(' ', '') === translExceptColor,
+        )
+        .map(s => s.textContent)
+        .join(''),
+    ).toBe('U')
+  },
+)
 
 test('a mature peptide or a later CDS row reads its first codon literally, and notes only the residues it holds', () => {
   const row = {

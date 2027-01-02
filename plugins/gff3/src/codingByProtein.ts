@@ -12,11 +12,29 @@ import {
 import type { OriginPiece } from './originSpanning.ts'
 import type { LazyGffFeature } from '@gmod/gff-nostream'
 
+// GENCODE puts a selenocysteine codon's row under the CDS row it is in, and a
+// GTF's start and stop codon saved as GFF3 are under theirs
+function isCodon(feature: LazyGffFeature) {
+  return /^(start|stop)_codon$|selenocysteine$/i.test(feature.type ?? '')
+}
+
 /** The distinct `protein_id`s of a feature's CDS children, where each has one */
 function proteinsNamed(features: LazyGffFeature[]) {
   const coding = features.filter(isCDS)
   const named = new Set(coding.map(f => getAttribute(f, 'protein_id')))
   return [...named].every(id => typeof id === 'string') ? named : new Set()
+}
+
+// The lines of one CDS and then the codon rows under them, each once where it
+// names several lines as its parents
+function withCodonsBeside(lines: OriginPiece[]): OriginPiece[] {
+  return [
+    ...lines.map(line => ({ ...line, subfeatures: [] })),
+    ...[...new Set(lines.flatMap(line => line.subfeatures))].map(codon => ({
+      ...codon,
+      childKey: `${codon.type}-${codon.start}`,
+    })),
+  ]
 }
 
 /**
@@ -69,7 +87,7 @@ export function codingByProtein(gene: LazyGffFeature): OriginPiece[] {
   const rows = children.map((child, childKey): OriginPiece => {
     const row = { ...child, childKey }
     // a polyprotein's CDS already holds its rows and its cleavage products
-    if (ids[childKey] !== undefined && row.subfeatures.length === 0) {
+    if (ids[childKey] !== undefined && row.subfeatures.every(isCodon)) {
       const lines = linesOf.get(ids[childKey]) ?? []
       linesOf.set(ids[childKey], lines)
       lines.push(row)
@@ -81,7 +99,7 @@ export function codingByProtein(gene: LazyGffFeature): OriginPiece[] {
     return !lines?.includes(row)
       ? [row]
       : row === lines[0]
-        ? [{ ...overLines(lines), childKey: `cds-${ids[i]}` }]
+        ? [{ ...overLines(withCodonsBeside(lines)), childKey: `cds-${ids[i]}` }]
         : []
   })
 }

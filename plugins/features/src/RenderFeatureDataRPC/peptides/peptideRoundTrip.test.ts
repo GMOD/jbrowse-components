@@ -1,7 +1,8 @@
-import { revcom } from '@jbrowse/core/util'
+import { SimpleFeature, revcom } from '@jbrowse/core/util'
 import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
 
 import { cdsInTranscriptionOrder } from '../collect/peptideMapping.ts'
+import { getSubparts } from '../filterSubparts.ts'
 import { aminoAcidsBySegment } from './aggregateAminoAcids.ts'
 import { processTranscriptFromSeq } from './peptideUtils.ts'
 
@@ -130,3 +131,39 @@ describe.each([1, -1])('strand %i', strand => {
     },
   )
 })
+
+test.each([1, -1])(
+  'a stop codon a GTF writes apart has its letter in the CDS box it draws in, on strand %s',
+  strand => {
+    const seq = strand === 1 ? 'ATGAAATAA' : 'TTATTTCAT'
+    const row = (type: string, start: number, end: number) => ({
+      refName: 'chr1',
+      type,
+      start: strand === 1 ? start : 9 - end,
+      end: strand === 1 ? end : 9 - start,
+    })
+    const transcript = new SimpleFeature({
+      ...row('transcript', 0, 9),
+      uniqueId: 't1',
+      strand,
+      subfeatures: [
+        row('exon', 0, 9),
+        row('CDS', 0, 6),
+        row('stop_codon', 6, 9),
+      ],
+    })
+    const letters = aminoAcidsBySegment(
+      cdsInTranscriptionOrder(transcript, strand),
+      processTranscriptFromSeq(seq, transcript)!.protein,
+      strand,
+    )
+    expect(
+      getSubparts(transcript).map(f =>
+        letters
+          .get(`${f.get('start')}-${f.get('end')}`)
+          ?.map(aa => aa.aminoAcid)
+          .join(''),
+      ),
+    ).toEqual(['MK*'])
+  },
+)
