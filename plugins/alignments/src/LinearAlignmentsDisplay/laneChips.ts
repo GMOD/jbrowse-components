@@ -1,15 +1,18 @@
 import {
+  GROUP_LABEL_HEIGHT,
   GROUP_LABEL_ICON_SIZE,
   GROUP_LABEL_INSET_X,
   HIDE_BUTTON_PX,
   TOGGLE_PX,
   chipWidth,
+  groupChipTops,
   groupSectionLabel,
   restoreSectionsLabel,
 } from '@jbrowse/display-kit/groupLabelStyle'
 
 import { laneExpandable } from './lanes.ts'
 
+import type { Keepout } from '../features/junctions/labelLayout.ts'
 import type { AlignmentLane } from './lanes.ts'
 
 export interface LaneChipHost {
@@ -60,6 +63,33 @@ export function laneHeightAction(
       }
 }
 
+// Px each lane's own chips take, and px the topmost chip on screen adds: the
+// first lane's band chips and the restore button.
+function laneChipParts(
+  host: LaneChipHost,
+  lanes: readonly AlignmentLane[],
+  bandLabels: (lane: number) => readonly string[],
+  hidden: number,
+) {
+  const bands = (lane: number) =>
+    bandLabels(lane).reduce((n, label) => n + chipWidth(label), 0)
+  return {
+    own: lanes.map((lane, i) => {
+      const action = laneHeightAction(host, lane)
+      return (
+        (i > 0 ? bands(i) : 0) +
+        chipWidth(
+          groupSectionLabel(host.groupChipLabel(lane.label)),
+          TOGGLE_PX + HIDE_BUTTON_PX,
+        ) +
+        (action ? chipWidth(action.text ?? '', GROUP_LABEL_ICON_SIZE) : 0)
+      )
+    }),
+    topmost:
+      bands(0) + (hidden > 0 ? chipWidth(restoreSectionsLabel(hidden), 0) : 0),
+  }
+}
+
 /**
  * Px the lanes' chip rows take from the content edge, for the axes to stand
  * past. The topmost chip on screen carries the first lane's band chips and the
@@ -72,22 +102,39 @@ export function laneChipsWidth(
   bandLabels: (lane: number) => readonly string[],
   hidden: number,
 ) {
-  const bands = (lane: number) =>
-    bandLabels(lane).reduce((n, label) => n + chipWidth(label), 0)
-  const restore = hidden > 0 ? chipWidth(restoreSectionsLabel(hidden), 0) : 0
-  const widest = Math.max(
-    0,
-    ...lanes.map((lane, i) => {
-      const action = laneHeightAction(host, lane)
-      return (
-        (i > 0 ? bands(i) : 0) +
-        chipWidth(
-          groupSectionLabel(host.groupChipLabel(lane.label)),
-          TOGGLE_PX + HIDE_BUTTON_PX,
-        ) +
-        (action ? chipWidth(action.text ?? '', GROUP_LABEL_ICON_SIZE) : 0)
-      )
-    }),
+  const { own, topmost } = laneChipParts(host, lanes, bandLabels, hidden)
+  return Math.ceil(GROUP_LABEL_INSET_X + topmost + Math.max(0, ...own))
+}
+
+/**
+ * The box each lane's chip row takes at its widest, every button counted, where
+ * `GroupLabelChips` draws it. `tops` are the lanes' screen tops.
+ */
+export function laneChipBoxes(
+  host: LaneChipHost,
+  lanes: readonly (AlignmentLane & { height: number })[],
+  tops: readonly number[],
+  canvasHeight: number,
+  bandLabels: (lane: number) => readonly string[],
+  hidden: number,
+): Keepout[] {
+  const { own, topmost } = laneChipParts(host, lanes, bandLabels, hidden)
+  const chipTops = groupChipTops(
+    lanes.map(({ height }, i) => ({ top: tops[i]!, height })),
+    canvasHeight,
   )
-  return Math.ceil(GROUP_LABEL_INSET_X + bands(0) + widest + restore)
+  const first = chipTops.findIndex(top => top !== undefined)
+  return chipTops.flatMap((chipTop, i) =>
+    chipTop === undefined
+      ? []
+      : [
+          {
+            right: Math.ceil(
+              GROUP_LABEL_INSET_X + own[i]! + (i === first ? topmost : 0),
+            ),
+            top: chipTop + 1,
+            bottom: chipTop + 1 + GROUP_LABEL_HEIGHT,
+          },
+        ],
+  )
 }

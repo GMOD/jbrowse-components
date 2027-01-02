@@ -137,7 +137,7 @@ import { nextHover } from './hoverState.ts'
 import { computeInsertSizeTicks } from './insertSizeTicks.ts'
 import { junctionViews } from './junctionViews.ts'
 import { widenedExonsInWindows } from './keyWindows.ts'
-import { laneChipsWidth } from './laneChips.ts'
+import { laneChipBoxes, laneChipsWidth } from './laneChips.ts'
 import {
   drawnLaneViews,
   laneViews,
@@ -1261,14 +1261,39 @@ function stateModelFactory(
 
       /**
        * #getter
-       * The boxes the junction counts keep clear of: each band chip row.
+       * The boxes the junction counts keep clear of: each band chip row and
+       * each lane's chips.
        */
       get junctionCountKeepouts() {
-        return this.bandChipRowsOnScreen.map(({ top, right }) => ({
-          right,
-          top,
-          bottom: top + GROUP_LABEL_HEIGHT,
-        }))
+        const { renderSections, scrollModel: scroll } = self
+        return [
+          ...this.bandChipRowsOnScreen.map(({ top, right }) => ({
+            right,
+            top,
+            bottom: top + GROUP_LABEL_HEIGHT,
+          })),
+          ...(self.showsGroupLabels
+            ? laneChipBoxes(
+                self,
+                renderSections,
+                renderSections.map(s => bandScreenTop(s.sectionTop, scroll)),
+                scroll.canvasHeight,
+                lane => this.headingBandLabels(lane),
+                self.hiddenGroups.size,
+              )
+            : []),
+        ]
+      },
+
+      /**
+       * #method
+       * The names of the band chips a lane's chip row carries.
+       */
+      headingBandLabels(lane: number) {
+        const row = bandChipsShown(self)
+          ? self.bandChips.heading.get(lane)
+          : undefined
+        return row ? bandRowLabels(row, self.readConnectionsMark) : []
       },
 
       /**
@@ -1320,17 +1345,11 @@ function stateModelFactory(
        * lane (`laneChipsWidth`).
        */
       get laneChipsLeft(): number {
-        const heading = bandChipsShown(self)
-          ? self.bandChips.heading
-          : undefined
         return self.showsGroupLabels
           ? laneChipsWidth(
               self,
               self.renderSections,
-              lane => {
-                const row = heading?.get(lane)
-                return row ? bandRowLabels(row, self.readConnectionsMark) : []
-              },
+              lane => this.headingBandLabels(lane),
               self.hiddenGroups.size,
             )
           : 0

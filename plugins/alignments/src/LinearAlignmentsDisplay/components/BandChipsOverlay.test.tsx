@@ -276,3 +276,36 @@ test('the count of an arc whose apex stands under the aggregate arcs chip is set
   expect(Math.abs(count!.y - chipTop)).toBeLessThan(GROUP_LABEL_HEIGHT)
   expect(count!.x).toBe(right + measureText(20, JUNCTION_LABEL_FONT_SIZE) / 2)
 })
+
+test('under Group by, a count whose arc peaks behind a lane’s chips is set right of them', () => {
+  const group = (key: string) => ({
+    key,
+    label: `HP: ${key}`,
+    data: junctionData([{ start: 0, end: 45_000, count: 20 }]),
+  })
+  const { display } = createTestAlignmentsDisplay({
+    config: {
+      junctions: { show: true, placement: 'above', labels: { show: true } },
+    },
+    regions: [{ start: 0, end: 50_000, groups: [group('1'), group('2')] }],
+    view: { bpPerPx: 37.5, offsetPx: 22_500 / 37.5 - 130 },
+  })
+  renderOverlays(display)
+  const chipTops = screen
+    .getAllByTestId('group-label-chip')
+    .map(chip => Number.parseFloat(chip.style.top))
+  const half = JUNCTION_LABEL_FONT_SIZE / 2
+  const boxes = display.junctionCountKeepouts
+  for (const top of chipTops) {
+    expect(boxes.some(box => box.top === top)).toBe(true)
+  }
+  const behind = display.junctionLabels.flatMap(label =>
+    boxes
+      .filter(box => label.y + half > box.top && label.y - half < box.bottom)
+      .map(box => label.x - label.width / 2 - box.right),
+  )
+  expect(behind.length).toBeGreaterThan(0)
+  for (const gap of behind) {
+    expect(gap).toBeGreaterThanOrEqual(0)
+  }
+})
