@@ -1,5 +1,7 @@
 import {
+  assertStartsOnSequence,
   canonicalRefNameOn,
+  clamp,
   getNotificationSink,
   getSession,
   localStorageSetItem,
@@ -99,8 +101,12 @@ export function parseInitHighlights(
 // said nothing, which is indistinguishable from the whole-genome default it was
 // written to override.
 //
-// Returns whether it navigated. False means the refName is in the assembly (an
-// unknown one throws out of `parseLocString`) but not on this axis, which is
+// A location past its sequence's end throws, as the linear view's does, and one
+// overshooting what the axis shows is clamped to it: the axis lays its regions
+// end to end, so an offset past one lands in the next.
+//
+// Returns whether it navigated. False means the location is in the assembly (an
+// unknown refName throws out of `parseLocString`) but not on this axis, which is
 // reachable exactly one way: the same init restricted the axis with
 // `regions` and then asked for a `loc` outside the restriction. The
 // caller reports it — the whole-genome plot that comes back otherwise looks like
@@ -119,13 +125,24 @@ export function navAxisToLoc(
     parsed.refName,
     assemblyManager,
   )
-  const index = view.displayedRegions.findIndex(r => r.refName === refName)
+  const sequence = assemblyManager
+    .get(assemblyName)
+    ?.getRegionForRefName(refName)
+  if (sequence) {
+    assertStartsOnSequence(parsed, sequence)
+  }
+  const index = view.displayedRegions.findIndex(
+    r =>
+      r.refName === refName &&
+      (parsed.start ?? r.start) < r.end &&
+      (parsed.end ?? r.end) > r.start,
+  )
   if (index === -1) {
     return false
   }
   const region = view.displayedRegions[index]!
-  const start = parsed.start ?? region.start
-  const end = parsed.end ?? region.end
+  const start = clamp(parsed.start ?? region.start, region.start, region.end)
+  const end = clamp(parsed.end ?? region.end, region.start, region.end)
   const offsetOf = (coord: number) =>
     region.reversed ? region.end - coord : coord - region.start
   const [lo, hi] = minmax(offsetOf(start), offsetOf(end))
