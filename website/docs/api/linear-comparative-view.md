@@ -41,7 +41,8 @@ composites at; `alignments`, the records the ribbons draw; `legend`, the
 key, and `legendAlpha`, the alpha the display draws its chips at;
 `config`, the display's config with its defaults filled; and `warnings`, the
 `rows` settings that cannot draw as written, as the display's notices name
-them, and the settings no table holds. With `laneGenes`,
+them, and the settings no table holds. The marks of `offscreen`, for what a
+lane matches out of view, are in none of these. With `laneGenes`,
 `genes` has each gene drawn on each lane, with the px it spans, its
 sub-row and its color, `geneParts` the boxes and introns of each, by its
 row in `genes`, `geneLegend` and `geneRamps` the key of their colors where

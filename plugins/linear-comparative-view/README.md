@@ -39,17 +39,18 @@ lower one, with its color and the alpha it composites at; `alignments`, the
 records the ribbons draw; `legend`, the key, and `legendAlpha`, the alpha the
 display draws its chips at; `config`, the display's config with its defaults
 filled; and `warnings`, the `rows` settings that cannot draw as written, as the
-display's notices name them, and the settings no table holds. With `laneGenes`,
-`genes` has each gene drawn on each lane, with the px it spans, its sub-row and
-its color, `geneParts` the boxes and introns of each, by its row in `genes`,
-`geneLegend` and `geneRamps` the key of their colors where more than one paints,
-and `genesMissing` the lanes whose gene file lacks their contig; a lane holding
-a gene draws a hairline, as the display's does. Positions are genomic on each
-lane, and px across the view's `width`, where a lane's own frame puts them. A
-segment's and a block's `region`, and a ribbon foot's `upperRegion` and
-`lowerRegion`, is the 0-based index of the anchor's region it is drawn on, read
-from its px; 0 on a mate lane, whose frame is one stretch of one contig. Heights
-are px down from the stack's top as the display lays it out over
+display's notices name them, and the settings no table holds. The marks of
+`offscreen`, for what a lane matches out of view, are in none of these. With
+`laneGenes`, `genes` has each gene drawn on each lane, with the px it spans, its
+sub-row and its color, `geneParts` the boxes and introns of each, by its row in
+`genes`, `geneLegend` and `geneRamps` the key of their colors where more than
+one paints, and `genesMissing` the lanes whose gene file lacks their contig; a
+lane holding a gene draws a hairline, as the display's does. Positions are
+genomic on each lane, and px across the view's `width`, where a lane's own frame
+puts them. A segment's and a block's `region`, and a ribbon foot's `upperRegion`
+and `lowerRegion`, is the 0-based index of the anchor's region it is drawn on,
+read from its px; 0 on a mate lane, whose frame is one stretch of one contig.
+Heights are px down from the stack's top as the display lays it out over
 `display.height`: `height` is the whole stack, each lane's `yTop` and `yBottom`
 bound its gene boxes, and each ribbon's bound its gutter, the height its `thin`
 flag and fade are measured at.
