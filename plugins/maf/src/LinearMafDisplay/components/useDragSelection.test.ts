@@ -25,11 +25,16 @@ function setup(rowsTop = 0) {
 function mouseEvent(
   x: number,
   y: number,
-  extra?: { shiftKey?: boolean; stopPropagation?: () => void },
+  extra?: {
+    button?: number
+    shiftKey?: boolean
+    stopPropagation?: () => void
+  },
 ) {
   return {
     clientX: x,
     clientY: y,
+    button: extra?.button ?? 0,
     shiftKey: extra?.shiftKey ?? false,
     target: { closest: () => null },
     currentTarget: {
@@ -208,6 +213,25 @@ test('a far drag yields a context coord instead of a click', () => {
     startX: 200,
     endX: 300,
   })
+})
+
+test("the right button's release leaves a drag going", () => {
+  const { onClick, result } = setup()
+  act(() => {
+    result.current.handleMouseDown(mouseEvent(200, 50))
+  })
+  act(() => {
+    result.current.handleMouseUp(mouseEvent(200, 50, { button: 2 }))
+  })
+  act(() => {
+    result.current.handleMouseMove(mouseEvent(300, 60))
+  })
+  act(() => {
+    result.current.handleMouseUp(mouseEvent(300, 60, { button: 2 }))
+  })
+  expect(onClick).not.toHaveBeenCalled()
+  expect(result.current.contextCoord).toBeUndefined()
+  expect(result.current.isDragging).toBe(true)
 })
 
 test('shift-press is reserved for the view and starts nothing', () => {
