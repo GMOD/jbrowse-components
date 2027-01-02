@@ -524,6 +524,24 @@ test("a link with no config= means the instance's own config.json", async () => 
   )
 })
 
+test('a link with config=none opens its session with no config', async () => {
+  const fetchConfig = jest.fn()
+  const createPluginManager = jest.fn().mockResolvedValue(pluginManager)
+
+  await launchFromLink(inlineLink(snapshot, 'config=none'), {
+    fetchConfig,
+    createPluginManager,
+    trustPlugins,
+  })
+
+  expect(fetchConfig).not.toHaveBeenCalled()
+  expect(createPluginManager).toHaveBeenCalledWith({
+    plugins: [],
+    connections: [],
+    defaultSession: snapshot,
+  })
+})
+
 // the deflated form, wrapped as the jbrowse:// link a web page hands the OS
 test('an encoded- session in a jbrowse:// link opens the same way', async () => {
   const fetchConfig = jest.fn().mockResolvedValue(config)

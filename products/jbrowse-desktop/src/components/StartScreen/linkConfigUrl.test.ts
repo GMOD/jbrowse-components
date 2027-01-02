@@ -39,6 +39,7 @@ test.each([
   `${page}?session=share-abc&password=pw`,
   `${page}?config=x/config.json&session=encoded-abc`,
   `${page}#session=json-%7B%7D`,
+  `${page}#config=none&session=json-%7B%7D`,
   'https://jbrowse.org/genomes/hg38/config.json',
 ])('the link dialog names the config launchFromLink fetches: %s', link => {
   expect(linkConfigUrl(new URL(link))).toBe(fetchedConfigUrl(link))

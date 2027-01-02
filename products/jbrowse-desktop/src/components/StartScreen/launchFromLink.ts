@@ -46,7 +46,7 @@ interface LaunchFromLinkDeps {
   fetchConfig: (url: string) => Promise<JBrowseConfig>
   // build a plugin manager around that config, or around no config at all when
   // the spec carries its own assemblies
-  createPluginManager: (config?: JBrowseConfig) => Promise<PluginManager>
+  createPluginManager: (config?: JBrowseConfigInput) => Promise<PluginManager>
   // vet plugins a link's own session asks for, the way fetchConfig vets a
   // config's: rejects when the user does not trust them
   trustPlugins: (plugins: PluginDefinition[]) => Promise<void>
@@ -71,7 +71,9 @@ async function launchSessionSnapshot(
   link: ParsedSessionSnapshotUrl,
   { fetchConfig, createPluginManager, trustPlugins }: LaunchFromLinkDeps,
 ) {
-  const config = await fetchLinkedConfig(link.configUrl, fetchConfig)
+  const config: JBrowseConfigInput = link.configUrl
+    ? await fetchLinkedConfig(link.configUrl, fetchConfig)
+    : {}
   // a `share-` snapshot comes from the share service the link's own config
   // names, decrypted with the password only the link holds
   const { sessionPlugins, sessionConnections, ...session } = linkData(

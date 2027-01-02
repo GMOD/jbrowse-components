@@ -255,7 +255,8 @@ export function parseSessionSpec(payload: string) {
 }
 
 export interface ParsedSessionSnapshotUrl {
-  configUrl: string
+  // absolute, or undefined for `config=none`
+  configUrl?: string
   /** the `session=` value as it is in the link, prefix included, undecoded */
   session: string
   /** a `share-` link's key; the share service never sees it */
@@ -271,8 +272,8 @@ export interface ParsedSessionSnapshotUrl {
  * with the config it applies to. Undefined for any other link.
  *
  * A link with no `config=` means the instance's own `config.json`, as it does
- * to the JBrowse Web page the link points at. A snapshot names assemblies and
- * tracks by id and holds none of them, so there is always a config to fetch.
+ * to the JBrowse Web page the link points at, and one with `config=none` means
+ * the snapshot holds its own assemblies.
  */
 export function parseSessionSnapshotUrl(
   input: string,
@@ -287,8 +288,7 @@ export function parseSessionSnapshotUrl(
   const link = readLinkSession(params)
   return link.type === 'imported'
     ? {
-        configUrl: new URL(params.get('config') ?? 'config.json', url.href)
-          .href,
+        configUrl: resolveConfig(params.get('config') || 'config.json', url),
         session: link.session,
         password: params.get('password') ?? undefined,
         sessionName: params.get('sessionName') ?? undefined,
