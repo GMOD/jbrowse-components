@@ -290,6 +290,12 @@ function isLinearGenomeView(view: {
   return view.type === 'LinearGenomeView'
 }
 
+interface NavigatingWidget {
+  view?: IAnyStateTreeNode
+  viewAssemblyName?: string
+  trackId?: string
+}
+
 /**
  * #api
  * Navigate a feature widget's view to `locString` on the genome the widget's
@@ -302,15 +308,13 @@ export function navToLoc(
   grow?: number,
 ) {
   const session = getSession(model)
-  const { view } = model
+  const { view, viewAssemblyName, trackId }: NavigatingWidget = model
   // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
   if (!view) {
     session.notify('No view associated with this widget anymore')
     return
   }
-  const assemblyName: string | undefined =
-    model.viewAssemblyName ?? getAssemblyName(view)
-  const trackId: string | undefined = model.trackId
+  const assemblyName = viewAssemblyName ?? getAssemblyName(view)
   const navigated =
     'navToLocString' in view
       ? view.navToLocString(locString, assemblyName, grow)

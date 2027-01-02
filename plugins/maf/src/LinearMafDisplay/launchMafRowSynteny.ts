@@ -12,7 +12,7 @@ import { ensureAssembly } from './openSampleInNewView.ts'
 import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { SampleNavigationTarget } from './openSampleInNewView.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type { AnyTrackConfig } from '@jbrowse/core/configuration'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -29,7 +29,7 @@ export interface MafSyntenyLaunchModel {
   referenceAssemblyName: string | undefined
   view: {
     tracks: {
-      configuration: AnyConfigurationModel
+      configuration: AnyTrackConfig
       displays: { type: string }[]
     }[]
   }
