@@ -167,6 +167,17 @@ function canImportScripts(
   }
 }
 
+// A content security policy without 'unsafe-eval' refuses every eval
+function canEval() {
+  try {
+    // eslint-disable-next-line no-eval
+    ;(0, eval)('0')
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function workerScriptLoadMessage(scriptUrl: string, error: unknown) {
   return `Failed to load ${scriptUrl} in the worker: ${error instanceof Error ? error.message : String(error)}`
 }
@@ -267,9 +278,10 @@ async function loadScript(
     await promisifiedLoadScript(scriptUrl, integrity, text !== undefined)
   } else {
     try {
-      if (text !== undefined) {
+      const importable = canImportScripts(scope)
+      if (text !== undefined && (!importable || canEval())) {
         evalScriptText(text, scriptUrl, globalName)
-      } else if (canImportScripts(scope)) {
+      } else if (importable) {
         await workerPrefetches.get(scriptUrl)
         scope.importScripts(scriptUrl)
       } else {

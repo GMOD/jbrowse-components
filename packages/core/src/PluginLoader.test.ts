@@ -322,6 +322,37 @@ describe('the registry scan', () => {
     )
   })
 
+  it('imports a scanned bundle where a content security policy refuses eval', async () => {
+    const url = 'https://example.com/reads.js'
+    const imported: string[] = []
+    scope.importScripts = (...urls: string[]) => {
+      for (const u of urls) {
+        imported.push(u)
+        scope.JBrowsePluginReads = { default: class Imported {} }
+      }
+    }
+    const evalSpy = jest.spyOn(globalThis, 'eval').mockImplementation(() => {
+      throw new EvalError('unsafe-eval is not an allowed source of script')
+    })
+    try {
+      const { records, registry } = await load([{ name: 'Reads', url }])
+      expect(records.map(r => r.plugin.name)).toEqual(['Imported'])
+      expect(registry).not.toHaveBeenCalled()
+      expect(imported).toEqual([url])
+
+      scope.importScripts = (...urls: string[]) => {
+        if (urls.length > 0) {
+          throw new ReferenceError('window is not defined')
+        }
+      }
+      await expect(load([{ name: 'Reads', url }])).rejects.toThrow(
+        `Failed to load ${url} in the worker: window is not defined`,
+      )
+    } finally {
+      evalSpy.mockRestore()
+    }
+  })
+
   it('publishes the whole registry when a bundle reads a computed key', async () => {
     const { registry, exports } = await load([
       { name: 'Reads', url: 'https://example.com/reads.js' },
