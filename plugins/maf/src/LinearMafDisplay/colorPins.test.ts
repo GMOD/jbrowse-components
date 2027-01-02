@@ -28,9 +28,9 @@ const RANK_ABGR_HEX = [
 
 // FNV-1a over the bytes of the 65,536-entry (reference, aligned) table.
 const BASE_TABLE_FNV = {
-  'light-false': '206ab465',
+  'light-false': 'b5c5fe7d',
   'light-true': 'd83f86f2',
-  'dark-false': 'b6c55a3c',
+  'dark-false': '3c2ffdc4',
   'dark-true': '17fb4e0c',
 }
 
