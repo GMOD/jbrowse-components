@@ -49,6 +49,24 @@ test('a haplotype row takes the walk of its phase, else its bare sample walk', (
   })
 })
 
+test('a first haplotype row takes a haploid #0# walk where no walk has its own phase', () => {
+  const rows = [
+    { name: 'CHM13 HP1', sampleName: 'CHM13', HP: 0 },
+    { name: 'CHM13 HP2', sampleName: 'CHM13', HP: 1 },
+    { name: 'HG002 HP1', sampleName: 'HG002', HP: 0 },
+  ]
+  const graph = walksOf(
+    { sample: 'CHM13', haplotype: 0, color: 'black' },
+    { sample: 'HG002', haplotype: 0, color: 'grey' },
+    { sample: 'HG002', haplotype: 1, color: 'orange' },
+  )
+  expect(colorsOf(withWalkColors(rows, [graph]))).toEqual({
+    'CHM13 HP1': 'black',
+    'CHM13 HP2': undefined,
+    'HG002 HP1': 'orange',
+  })
+})
+
 test('a sample row takes its walk where its walks share one color, and its own color first', () => {
   expect(
     colorsOf(

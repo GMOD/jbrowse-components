@@ -7,8 +7,8 @@ import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 /**
  * The color a graph display draws one haplotype walk in, as it publishes it
  * in `haplotypeColors`: PanSN's `sample`, and `haplotype` counting from 1
- * where a VCF's phase index counts from 0, absent for a walk named by its
- * bare sample. Plugin ABI: reference/PLUGIN_ABI_STABILITY.md.
+ * where a VCF's phase index counts from 0, or 0 for a haploid assembly, absent
+ * for a walk named by its bare sample. Plugin ABI: reference/PLUGIN_ABI_STABILITY.md.
  */
 export interface HaplotypeColor {
   sample: string
@@ -47,8 +47,9 @@ function bySample(published: readonly HaplotypeColor[]): WalkColors {
 
 /**
  * A row's walk color in one display: a haplotype row takes its own
- * haplotype's walk, else a walk named by its bare sample, as hover sync
- * falls back to the sample; a sample row takes its sample's color where
+ * haplotype's walk, else for the first haplotype a haploid assembly's
+ * (`#0#`), else a walk named by its bare sample, as hover sync falls back to
+ * the sample; a sample row takes its sample's color where
  * every walk of the sample shares one.
  */
 function walkColorOf(
@@ -63,6 +64,7 @@ function walkColorOf(
       : undefined
     : (
         ofSample.find(walk => walk.haplotype === HP + 1) ??
+        ofSample.find(walk => HP === 0 && walk.haplotype === 0) ??
         ofSample.find(walk => walk.haplotype === undefined)
       )?.color
 }

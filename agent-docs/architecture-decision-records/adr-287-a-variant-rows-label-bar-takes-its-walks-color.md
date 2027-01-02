@@ -40,7 +40,9 @@ leaves ADR-284's allele hues as they are.
 - **Matching follows the graph's hover sync** (`rowWalks.ts`): a haplotype
   row takes the walk of its phase, VCF `HP0` matching PanSN haplotype 1, else
   a walk named by its bare sample; a sample row takes its sample's color only
-  where every walk of the sample shares one. With two graph tracks, the first
+  where every walk of the sample shares one. For color alone, `HP0` with no
+  haplotype 1 also takes haplotype 0, a haploid assembly's `#0#` walk; hover
+  sync still looks only for `HP + 1`. With two graph tracks, the first
   in track order with a match wins, for both row types.
 - **The peers come from core's `viewDisplays`**, the lookup autoscale groups
   read, duck-typed on `haplotypeColors`. The published lists are compared by
