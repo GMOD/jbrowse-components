@@ -96,6 +96,9 @@ function globalFetchPlan<TArgs, TResult>(
         ctx,
         () => isOutrun(self, issue.signature),
         () => run(issue.args, ctx),
+        () => {
+          self.stopActiveFetch()
+        },
       )
       return result === undefined ? undefined : { result, gate }
     },

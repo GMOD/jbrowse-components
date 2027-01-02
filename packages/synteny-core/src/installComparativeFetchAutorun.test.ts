@@ -353,6 +353,37 @@ describe('installComparativeFetchAutorun', () => {
       },
     )
 
+    it('stops a fetch the moment the view is back, and asks again if it leaves', async () => {
+      const signals: AbortSignal[] = []
+      const { display, prepared } = await setup({
+        run: (_args, { signal }) => {
+          signals.push(signal)
+          return signals.length === 1
+            ? Promise.resolve('home')
+            : new Promise(() => {})
+        },
+      })
+      await settle()
+      const phase = () => comparativeDisplayPhase(display, PAINTED)
+      display.setViewKey('k2')
+      await settle()
+      expect(signals).toHaveLength(2)
+      expect(phase()).toBe('loading')
+
+      display.setViewKey('k1')
+      expect(signals[1]!.aborted).toBe(true)
+      expect(display.isLoading).toBe(false)
+      expect(phase()).toBe('ready')
+
+      // away again inside the debounce
+      display.setViewKey('k2')
+      expect(phase()).toBe('loading')
+      await settle()
+      expect(prepared).toHaveLength(3)
+      expect(signals[2]!.aborted).toBe(false)
+      expect(display.isLoading).toBe(true)
+    })
+
     it('does not commit a superseded fetch', async () => {
       const gates = [deferred<string>(), deferred<string>()]
       let n = 0

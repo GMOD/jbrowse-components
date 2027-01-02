@@ -189,6 +189,9 @@ const TestDisplay = types
       self.fetchCanceled = false
     },
     endFetch(_current: boolean) {},
+    stopActiveFetch() {
+      self.fetchRotation.cancel()
+    },
     setError(_error?: unknown) {},
     // `GlobalFetchMixin.commitFetchResult`
     commitFetchResult(commit: () => void, signature: FetchKey) {
@@ -349,6 +352,26 @@ describe('the phases', () => {
     expect(committed.map(c => c.result)).toEqual(['for a'])
     expect(display.committedBytes).toHaveLength(measured)
     expect(answers).toHaveLength(2)
+  })
+
+  it('stops a fetch the moment the view is back to what it holds', async () => {
+    const answers: ((result: unknown) => void)[] = []
+    const { display } = await setupPhases({
+      run: () =>
+        new Promise(resolve => {
+          answers.push(resolve)
+        }),
+    })
+    const stop = jest.spyOn(display.fetchRotation, 'cancel')
+    answers[0]!('for a')
+    await settle()
+    display.setSetting('b')
+    await settle()
+    expect(answers).toHaveLength(2)
+    expect(stop).not.toHaveBeenCalled()
+
+    display.setSetting('a')
+    expect(stop).toHaveBeenCalledTimes(1)
   })
 
   it('hands the commit what prepare captured, not a live re-read', async () => {

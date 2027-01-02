@@ -18,6 +18,7 @@ export interface KeyedFetchHost extends IStateTreeNode, FetchLifecycleHost {
   currentFetchKey: FetchKey | undefined
   loadedFetchKey: FetchKey | undefined
   commitFetchResult: (commit: () => void, key: FetchKey) => void
+  stopActiveFetch: () => void
 }
 
 /**

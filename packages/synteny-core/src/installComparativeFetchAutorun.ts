@@ -152,6 +152,9 @@ export function installComparativeFetchAutorun<TArgs, TResult>(
                 statusCallback: ctx.statusCallback,
               }),
           }),
+        () => {
+          self.stopActiveFetch()
+        },
       )
     },
     commit: (result, { args, key }) => {
