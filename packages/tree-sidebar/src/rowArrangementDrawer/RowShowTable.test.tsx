@@ -380,3 +380,18 @@ test('a rename to the row id shows the id over the label the file gave', () => {
   expect(display.rowLabels).toEqual({})
   expect(display.arrangedRows[0]!.label).toBe('Mother')
 })
+
+test("a row's copies move to the top with it", () => {
+  const WithCopies = Display.views(() => ({
+    get discoveredRows() {
+      return ['a', 'b', 'c', 'b~2'].map(name => ({ name }))
+    },
+    get rowAlias() {
+      return (name: string) => name.split('~')[0]
+    },
+  }))
+  const { display } = setup({}, WithCopies)
+  fireEvent.click(screen.getByRole('button', { name: 'b menu' }))
+  fireEvent.click(screen.getByText('Move to top'))
+  expect(display.rowSort).toEqual(['b', 'b~2', 'a', 'c'])
+})

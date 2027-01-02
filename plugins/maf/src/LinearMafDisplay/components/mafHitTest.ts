@@ -126,7 +126,8 @@ function rowsUnder(model: RowGeometry, mouseY: number) {
  * Only the part of the span over the rows viewport counts, so a drag inside
  * the bands covers no row. Each edge takes the row the hover names at that
  * pixel, so below a pixel per row the selection starts and ends on the rows
- * the tooltip showed there.
+ * the tooltip showed there. A drag reaching the top or bottom of the rows
+ * takes the first or last row on screen, which share that pixel with others.
  */
 export function rowSpanAtY(
   model: RowGeometry & Pick<MafHitTestModel, 'rowsHeight'>,
@@ -134,12 +135,20 @@ export function rowSpanAtY(
   y1: number,
 ) {
   const top = model.rowsTopOffset
+  const bottom = top + model.rowsHeight - 1
   const lo = Math.max(Math.min(y0, y1), top)
-  const hi = Math.min(Math.max(y0, y1), top + model.rowsHeight - 1)
+  const hi = Math.min(Math.max(y0, y1), bottom)
+  const dragged = lo < hi
   return lo <= hi
     ? {
-        startRow: Math.max(0, rowsUnder(model, lo).rowIndex),
-        endRow: Math.max(0, rowsUnder(model, hi).rowIndex + 1),
+        startRow:
+          dragged && lo === top
+            ? 0
+            : Math.max(0, rowsUnder(model, lo).rowIndex),
+        endRow:
+          dragged && hi === bottom
+            ? Math.round(model.rowsHeight / model.effectiveRowHeight)
+            : Math.max(0, rowsUnder(model, hi).rowIndex + 1),
       }
     : { startRow: 0, endRow: 0 }
 }

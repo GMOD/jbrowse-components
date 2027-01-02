@@ -32,7 +32,7 @@ export interface MafHoverHost extends MafGeneticCodeHost {
   detailOnScreen: ReadonlyMap<number, MafRegionData>
   framesInUse: boolean
   framesDataMap: ReadonlyMap<number, MafFrameRecord[]>
-  rowIndexBySrc: Map<string, number>
+  frameRowIndexBySrc: Map<string, number>
   rowPlan: RowPlan
   encodeBinBp: number
   effectiveRowHeight: number
@@ -64,7 +64,7 @@ export function mafHoverViews(self: MafHoverHost) {
         self.framesDataMap.get(displayedRegionIndex),
         bp,
         rowIndex,
-        self.rowIndexBySrc,
+        self.frameRowIndexBySrc,
       )
       return hit ? { name: hit.name } : undefined
     },

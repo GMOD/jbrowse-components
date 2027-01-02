@@ -67,6 +67,16 @@ test('a row navigates under its assemblyName, else a sample id that is an assemb
   ])
 })
 
+test("a copy row navigates in its sample's genome", () => {
+  const copy: MafRow = { name: 'hg38~2', label: 'Human copy 2' }
+  expect(
+    targets({ rows: [rows[0]!, copy] }).map(t => [t.rowIndex, t.assemblyName]),
+  ).toEqual([
+    [0, 'hg38'],
+    [1, 'hg38'],
+  ])
+})
+
 test('a target carries the span in its own genome and the sample label', () => {
   expect(targets()[0]).toMatchObject({
     rowIndex: 0,
