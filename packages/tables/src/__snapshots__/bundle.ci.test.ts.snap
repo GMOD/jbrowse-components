@@ -895,6 +895,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "laneGeneTracks": "array",
       "laneTracks": "array",
       "legend": "object",
+      "offscreen": "object",
       "ribbons": "object",
       "rows": "object",
       "type": "string",

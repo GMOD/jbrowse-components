@@ -204,7 +204,12 @@ function multiwayParity(
         anchor: fixture.anchor,
         // the on-screen key takes a band over the anchor lane, which the
         // export, keying in a gutter of its own, lays no lane under
-        settings: { ...display, legend: { show: false } },
+        // no table holds the off-screen marks, so the export keys none
+        settings: {
+          ...display,
+          legend: { show: false },
+          offscreen: { show: false },
+        },
         pins,
         hidden,
       })

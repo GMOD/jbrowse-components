@@ -206,7 +206,10 @@ test('the key explains a mark only while one is drawn', async () => {
   const ids = (d: Awaited<ReturnType<typeof shown>>) =>
     d.colorScales.map(s => s.id)
   const marked = await shown([AWAY])
-  expect(ids(marked)).toContain('offscreen-ends')
+  expect(ids(marked).filter(id => id !== 'lane-sequence')).toEqual([
+    'ribbons',
+    'offscreen-ends',
+  ])
   // no ribbon has the color, so the marks alone put it in the key
   const ribbons = marked.colorScales.find(s => s.id === 'ribbons')
   expect(

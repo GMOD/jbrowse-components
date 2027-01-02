@@ -3726,7 +3726,6 @@ export function stateModelFactory(
         )
         return [
           ...anchorLineKey(self.againstAnchor, self.anchorRule?.side),
-          ...offscreenEndKey(self.offscreenEnds.length > 0),
           ...fadedRibbonScales(
             declaresOneKey(geneColor, ribbonColor)
               ? mergeSharedFieldKey(
@@ -3738,6 +3737,8 @@ export function stateModelFactory(
               : drawn,
             self.opacityLevel,
           ),
+          // after the ribbons, whose title heads the key
+          ...offscreenEndKey(self.offscreenEnds.length > 0),
           ...this.laneTrackKey,
           ...constantKeyScales(
             laneTrackMarks(self.configuration.laneTracks),
