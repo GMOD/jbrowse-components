@@ -179,3 +179,18 @@ test('a mount-time session from an older release opens, its retired display rena
     ],
   })
 })
+
+test('a session naming a view that loads on demand points at createViewStateAsync', () => {
+  const session = {
+    name: 'v4',
+    views: [{ id: 'dotplot', type: 'DotplotView' }],
+  }
+  const message =
+    /names DotplotView, which JBrowse loads on demand.*createViewStateAsync/
+  expect(() => createViewState({ config: { assemblies }, session })).toThrow(
+    message,
+  )
+  expect(() =>
+    createViewState({ config: { assemblies, defaultSession: session } }),
+  ).toThrow(message)
+})

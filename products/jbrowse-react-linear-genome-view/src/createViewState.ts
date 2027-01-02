@@ -3,6 +3,7 @@ import { assembleLocString, expandLooseTrackConfig } from '@jbrowse/core/util'
 import { withPageBaseUri } from '@jbrowse/core/util/addRelativeUris'
 import {
   ONE_GENOME_SOURCE,
+  assertOpensSynchronously,
   destroyViewState,
   genomesOf,
   notifyPluginLoadFailures,
@@ -187,10 +188,14 @@ export default function createViewState(opts: ViewStateOptions): ViewModel {
       'jbrowseHub is fetched, so it needs useCreateViewState or createViewStateAsync',
     )
   }
-  return finishCreateViewState(
-    opts,
-    createModel(opts.plugins ?? [], opts.makeWorkerInstance),
-  )
+  const engine = createModel(opts.plugins ?? [], opts.makeWorkerInstance)
+  try {
+    return finishCreateViewState(opts, engine)
+  } catch (e) {
+    assertOpensSynchronously(engine.pluginManager, opts.defaultSession, e)
+    assertOpensSynchronously(engine.pluginManager, opts.session, e)
+    throw e
+  }
 }
 
 /**

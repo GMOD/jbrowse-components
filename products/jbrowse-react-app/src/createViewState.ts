@@ -8,6 +8,7 @@ import {
 import { withPageBaseUri } from '@jbrowse/core/util/addRelativeUris'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import {
+  assertOpensSynchronously,
   notifyPluginLoadFailures,
   registerLocalFiles,
   resolveLocalConfig,
@@ -73,7 +74,16 @@ export default function createViewState(
     runtimePlugins: plugins,
     makeWorkerInstance,
   })
-  return finishCreateViewState(opts, model, pluginManager)
+  try {
+    return finishCreateViewState(opts, model, pluginManager)
+  } catch (e) {
+    assertOpensSynchronously(
+      pluginManager,
+      opts.session ?? opts.config.defaultSession,
+      e,
+    )
+    throw e
+  }
 }
 
 /**

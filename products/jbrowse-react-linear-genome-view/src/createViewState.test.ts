@@ -7,7 +7,8 @@ import {
 } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import createViewState from './createViewState.ts'
+import createViewState, { createViewStateAsync } from './createViewState.ts'
+import { destroyViewState } from './index.ts'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -541,4 +542,111 @@ test('a restored session that will not load takes its engine down with it', () =
   } finally {
     destroyDrivers.mockRestore()
   }
+})
+
+test('a session naming a display that loads on demand points at createViewStateAsync', async () => {
+  const session = {
+    name: 'v4',
+    view: {
+      id: 'linearGenomeView',
+      type: 'LinearGenomeView',
+      tracks: [
+        {
+          type: 'AlignmentsTrack',
+          configuration: 'bam',
+          displays: [
+            {
+              type: 'LinearAlignmentsDisplay',
+              configuration: 'bam-LinearAlignmentsDisplay',
+            },
+          ],
+        },
+      ],
+    },
+  }
+  const bam = {
+    type: 'AlignmentsTrack',
+    trackId: 'bam',
+    name: 'bam',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'BamAdapter', uri: 'https://example.com/a.bam' },
+  }
+  const message =
+    /names LinearAlignmentsDisplay, which JBrowse loads on demand.*createViewStateAsync/
+  for (const given of [{ defaultSession: session }, { session }]) {
+    const opts = { assembly, tracks: [bam], ...given }
+    expect(() => createViewState(opts)).toThrow(message)
+    const state = await createViewStateAsync(opts)
+    expect(state.session.view.tracks).toHaveLength(1)
+    destroyViewState(state)
+  }
+})
+
+// each names a display that loads on demand and builds none of it here
+describe('a session that only mentions such a display opens', () => {
+  const type = 'LinearAlignmentsDisplay'
+  const lgv = { id: 'lgv', type: 'LinearGenomeView' }
+  const bam = {
+    type: 'AlignmentsTrack',
+    trackId: 'bam',
+    name: 'bam',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'BamAdapter', uri: 'https://example.com/a.bam' },
+  }
+  const launch = {
+    assembly: 'volvox',
+    loc: 'ctgA:1-100',
+    tracks: [{ trackId: 'bam', displaySnapshot: { type } }],
+  }
+
+  test.each([
+    [
+      'configured by a session track',
+      {
+        view: lgv,
+        sessionTracks: [
+          {
+            ...bam,
+            trackId: 'bam2',
+            displays: [{ type, displayId: 'bam2-LinearAlignmentsDisplay' }],
+          },
+        ],
+      },
+    ],
+    ['in launch tracks', { view: { ...lgv, ...launch } }],
+    ['in a v4 init', { view: { ...lgv, init: launch } }],
+  ])('%s', (_, rest) => {
+    // v5 says that a v4 init is deprecated
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const defaultSession = { name: 'mentions', ...rest }
+    const state = createViewState({ assembly, tracks: [bam], defaultSession })
+    expect(state.session.name).toBe('mentions')
+    warn.mockRestore()
+  })
+
+  test("in a full app session's second view, which this product leaves out", () => {
+    const display = { type, configuration: 'bam-LinearAlignmentsDisplay' }
+    const state = createViewState({
+      assembly,
+      tracks: [bam],
+      session: {
+        name: 'app',
+        views: [
+          lgv,
+          {
+            id: 'second',
+            type: 'LinearGenomeView',
+            tracks: [
+              {
+                type: 'AlignmentsTrack',
+                configuration: 'bam',
+                displays: [display],
+              },
+            ],
+          },
+        ],
+      },
+    })
+    expect(state.session.view.id).toBe('lgv')
+  })
 })
