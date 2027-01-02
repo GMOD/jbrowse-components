@@ -229,6 +229,18 @@ test("a single-genome track draws on its genome's arcs of a two-genome circle", 
   expect(display.viewportWithinLoadedData).toBe(true)
 }, 30000)
 
+test('a ring over a region that ends partway through a base loads', async () => {
+  const { view, display } = await wiggleSession()
+  await when(() => display.viewportWithinLoadedData)
+  view.setDisplayedRegions([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0.5, end: 1000.5 },
+  ])
+  await when(() => display.viewportWithinLoadedData, { timeout: 5000 })
+  expect([...display.loadedRegions.values()]).toMatchObject([
+    { refName: 'ctgA', start: 0, end: 1001 },
+  ])
+}, 30000)
+
 // The genes' rows pack at the coarse scale, which kept the one before for 500ms
 test('a circle its gene ring or a hidden chromosome refits packs at the new scale at once', async () => {
   const { view, display } = await ringTestSession(

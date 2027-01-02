@@ -66,6 +66,25 @@ export function wholeBaseRegions(
   return blocks.map(wholeBaseRegion)
 }
 
+/**
+ * Each of a view's displayed regions widened to whole bases, the same array
+ * where all are already. A fetch over part of a base never covers the block that
+ * asked for it.
+ */
+export function wholeBaseDisplayedRegions<
+  R extends { start: number; end: number },
+>(regions: R[]) {
+  return regions.every(
+    r => Math.floor(r.start) === r.start && Math.ceil(r.end) === r.end,
+  )
+    ? regions
+    : regions.map(r => ({
+        ...r,
+        start: Math.floor(r.start),
+        end: Math.ceil(r.end),
+      }))
+}
+
 export function blockKey(
   assemblyName: string,
   refName: string,

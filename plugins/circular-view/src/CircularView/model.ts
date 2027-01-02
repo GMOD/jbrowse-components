@@ -18,6 +18,7 @@ import {
   sum,
 } from '@jbrowse/core/util'
 import { joinStep } from '@jbrowse/core/util/TimeTraveller'
+import { wholeBaseDisplayedRegions } from '@jbrowse/core/util/blockTypes'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
   getConfAssemblyNamesOrNone,
@@ -346,7 +347,12 @@ function stateModelFactory(pluginManager: PluginManager) {
          * `regions` names the same thing by refName and is the
          * shorter form.
          */
-        displayedRegions: types.stripDefault(types.frozen<Region[]>(), []),
+        displayedRegions: types.stripDefault(
+          types.snapshotProcessor(types.frozen<Region[]>(), {
+            preProcessor: wholeBaseDisplayedRegions<Region>,
+          }),
+          [],
+        ),
         /**
          * #property
          * the regions the circle drew before the reader hid some of them

@@ -31,7 +31,10 @@ import {
 } from '@jbrowse/core/util/Base1DUtils'
 import { joinStep } from '@jbrowse/core/util/TimeTraveller'
 import { scaleBandHeights } from '@jbrowse/core/util/bandHeight'
-import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
+import {
+  wholeBaseDisplayedRegions,
+  wholeBaseRegions,
+} from '@jbrowse/core/util/blockTypes'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
 import calculateStaticBlocks, {
   MINIMUM_BLOCK_WIDTH,
@@ -129,7 +132,6 @@ import {
   readHighlight,
   regionsOrientation,
   sequenceBp,
-  wholeBaseDisplayedRegions,
 } from './util.ts'
 import { sessionTrackLabels, storedTrackLabels } from './viewPreferences.ts'
 import { visibleBlocksOf } from './visibleBlocks.ts'
@@ -462,7 +464,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
          */
         displayedRegions: types.stripDefault(
           types.snapshotProcessor(types.frozen<Region[]>(), {
-            preProcessor: wholeBaseDisplayedRegions,
+            preProcessor: wholeBaseDisplayedRegions<Region>,
           }),
           [],
         ),
