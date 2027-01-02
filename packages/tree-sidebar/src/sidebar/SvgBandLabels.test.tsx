@@ -2,7 +2,7 @@ import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import { render } from '@testing-library/react'
 
 import { RowLabelsOverlay } from './RowLabelsOverlay.tsx'
-import { bandLabelWidth } from './SvgBandLabels.tsx'
+import { SvgBandLabels, bandLabelWidth } from './SvgBandLabels.tsx'
 import { SvgTreeSidebar } from './SvgTreeSidebar.tsx'
 import { fittedLabel } from './fittedLabel.ts'
 
@@ -102,6 +102,46 @@ describe.each([
     const root = draw(false)
     expect(bandTexts(root)).toEqual(['AFR', 'EUR'])
     expect(root.textContent).not.toMatch(/[a-d]/)
+  })
+})
+
+describe('which way the names run', () => {
+  const drawn = (rowHeight: number, ...sizes: [string, number][]) => {
+    let at = 0
+    const { container } = render(
+      <svg>
+        <SvgBandLabels
+          bands={sizes.map(([key, count]) => ({
+            key,
+            label: key || '(no group)',
+            start: at,
+            end: (at += count),
+          }))}
+          rowHeight={rowHeight}
+          x={0}
+        />
+      </svg>,
+    )
+    return {
+      onEnd: container.querySelector('text[transform^="rotate"]') !== null,
+      names: bandTexts(container),
+    }
+  }
+
+  test('a thin band of rows with no group does not turn the rest', () => {
+    expect(drawn(20, ['AFR', 3], ['', 1]).onEnd).toBe(true)
+    expect(drawn(20, ['AFR', 3], ['EUR', 1]).onEnd).toBe(false)
+  })
+
+  test('a tall one does not hold up a name that fits only across', () => {
+    expect(drawn(15, ['Heart', 1], ['', 40]).onEnd).toBe(false)
+  })
+
+  test('the widest name across is whole', () => {
+    expect(drawn(20, ['dilute brown', 1], ['black', 1]).names).toEqual([
+      'dilute brown',
+      'black',
+    ])
   })
 })
 

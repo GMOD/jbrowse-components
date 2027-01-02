@@ -63,6 +63,7 @@ draws no link (`forestRoot`, which `treeLinks` and the hit index skip).
 tree, each band's name written up its rows: ggplot2's `strip.position = "left"`,
 ComplexHeatmap's `row_title`. Where writing the names across leaves more of them
 whole, as over bands of a few thin rows, the strip widens and they all go across.
+The band of rows with no value is not counted.
 A name with no room is cut short with an ellipsis, and whole on hover. `RowLabelsOverlay` and
 `SvgTreeSidebar` both draw it and move the row labels past it, so the SVG
 export draws what the screen does. It has no hide control.

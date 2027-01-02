@@ -25,7 +25,8 @@ function bandFontSize(text?: ExportTextStyle) {
  * How the bands' names are written, and the width that takes. They run up their
  * rows, in a strip as narrow as a line of text, unless writing them across
  * leaves more of them whole: a band of a few thin rows has the height for a line
- * and not for its name on end.
+ * and not for its name on end. The band of rows with no value is not counted, so
+ * a few stragglers do not turn the names of the groups.
  */
 function bandStrip(
   bands: readonly RowBand[],
@@ -35,19 +36,21 @@ function bandStrip(
   const fontSize = bandFontSize(text)
   const widest = ACROSS_MAX_EMS * fontSize
   const names = bands.map(band => ({
+    counts: band.key !== '',
     length: measureText(band.label, fontSize, text?.fontFamily),
     height: (band.end - band.start) * rowHeight,
   }))
   const holdingALine = names.filter(n => n.height >= fontSize)
   const across =
-    holdingALine.filter(n => n.length <= widest).length >
-    names.filter(n => n.length <= n.height - TEXT_PAD).length
+    holdingALine.filter(n => n.counts && n.length <= widest).length >
+    names.filter(n => n.counts && n.length <= n.height - TEXT_PAD).length
+  // what a name across may take, kept apart from `width`, which adding and then
+  // taking off the insets rounds to under the widest name
+  const roomAcross = Math.min(max(holdingALine.map(n => n.length)), widest)
   return {
     across,
-    width: across
-      ? Math.min(max(holdingALine.map(n => n.length)), widest) +
-        2 * ACROSS_INSET
-      : fontSize + 3,
+    roomAcross,
+    width: across ? roomAcross + 2 * ACROSS_INSET : fontSize + 3,
   }
 }
 
@@ -89,7 +92,7 @@ export function SvgBandLabels({
     return null
   }
   const fontSize = bandFontSize(text)
-  const { across, width } = bandStrip(bands, rowHeight, text)
+  const { across, roomAcross, width } = bandStrip(bands, rowHeight, text)
   const mid = width / 2
   const baselineDrop = fontSize * (TEXT_BASELINE_RATIO - 0.5)
   const top = first.start * rowHeight - scrollTop
@@ -114,7 +117,7 @@ export function SvgBandLabels({
         const room = !across
           ? height - TEXT_PAD
           : height >= fontSize
-            ? width - 2 * ACROSS_INSET
+            ? roomAcross
             : 0
         const label = fittedLabel(band.label, room, fontSize, text?.fontFamily)
         const cy = y + height / 2
