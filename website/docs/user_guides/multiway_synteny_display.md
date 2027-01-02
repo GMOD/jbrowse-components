@@ -94,6 +94,11 @@ both.
   way as drawn, blue where they run opposite ways, which is an inversion. A lane
   flipped to line up has red ribbons, and its header says it is flipped. **Color
   by**, under **Ribbons**, has the others.
+- **Skips and additions:** in a haplotype lane read from a graph, purple
+  (`Skips part of hg38`) is anchor sequence the haplotype passes over, and
+  yellow (`Adds sequence`) is sequence the anchor lacks. A change stays blank
+  beside an assembly gap, where the haplotype has that stretch elsewhere in the
+  window, or where both have the same length there.
 - **Hover** a ribbon to light the same alignment or ortholog group in every
   lane.
 - **Click** a ribbon for its details, and empty space to clear the outline. An
