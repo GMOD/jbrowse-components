@@ -221,6 +221,7 @@ export function wiggleAutoscaleRange(
     extent,
     ruleValues,
     scaleType,
+    symlogConstant,
   }: {
     quantile: number
     zero: boolean
@@ -228,6 +229,7 @@ export function wiggleAutoscaleRange(
     extent: Extent
     ruleValues: number[]
     scaleType: ScaleType
+    symlogConstant: number
   },
 ) {
   return walked
@@ -240,6 +242,7 @@ export function wiggleAutoscaleRange(
           extent,
           visibleEntries: walked.entries,
           scaleType,
+          symlogConstant,
         }),
         ruleValues,
       )

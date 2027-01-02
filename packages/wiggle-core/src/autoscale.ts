@@ -4,6 +4,9 @@ import {
   fenceOutliers,
   quantileExtent,
 } from '@jbrowse/core/util/quantileExtent'
+import { symlog, symlogInverse } from '@jbrowse/render-core/scoreScale'
+
+import { resolveSymlogConstant } from './normalize.ts'
 
 import type { Extent, SummaryField } from './summaryFields.ts'
 import type { ScaleType } from '@jbrowse/display-ui/yAxisConstants'
@@ -305,6 +308,40 @@ function logTop(spans: ScoreSpan[], stats: ScoreStats, quantile: number) {
   )
 }
 
+// `fenceOutliers` measured up a symlog axis. An unset constant derives from the
+// domain the fence leaves, and a wider domain flattens the bulk and pulls the
+// fence in, so the two settle between: each pass at least halves `c`'s log
+// distance to there, and where nothing is cut it starts there.
+function fenceSymlogOutliers(
+  {
+    extremes,
+    quantiles,
+    zero,
+  }: {
+    extremes: readonly [number, number]
+    quantiles: readonly [number, number]
+    zero: boolean
+  },
+  constant: number,
+): [number, number] {
+  const fencedAt = (c: number): [number, number] => {
+    const [low, high] = fenceOutliers({
+      extremes: [-Infinity, Infinity],
+      quantiles: [symlog(quantiles[0], c), symlog(quantiles[1], c)],
+      zero,
+    })
+    return [
+      Math.max(extremes[0], symlogInverse(low, c)),
+      Math.min(extremes[1], symlogInverse(high, c)),
+    ]
+  }
+  let c = resolveSymlogConstant(...extremes, constant)
+  for (let pass = 0; pass < 40; pass++) {
+    c = Math.sqrt(c * resolveSymlogConstant(...fencedAt(c), constant))
+  }
+  return fencedAt(c)
+}
+
 /**
  * #api
  * The domain the visible instances autoscale to: at a `quantile` of 1 their
@@ -313,7 +350,9 @@ function logTop(spans: ScoreSpan[], stats: ScoreStats, quantile: number) {
  * `high`s less the zeros where any is positive, so whiskers open to their
  * spread, a sparse window's empty bins lower no top, and a window of nothing
  * above 0 keeps the top it has. On a log scale the top's fence is measured in
- * log2 over the positive values (`logTop`) and the bottom is not fenced.
+ * log2 over the positive values (`logTop`) and the bottom is not fenced; on a
+ * symlog scale both fences are measured through the scale's own transform, at
+ * `symlogConstant`, which cuts nothing a linear axis reaching 0 would keep.
  */
 export function autoscaleDomainFromSpans({
   stats,
@@ -321,12 +360,14 @@ export function autoscaleDomainFromSpans({
   zero,
   spans,
   scaleType = 'linear',
+  symlogConstant = 0,
 }: {
   stats: ScoreStats
   quantile: number
   zero: boolean
   spans: ScoreSpan[]
   scaleType?: ScaleType
+  symlogConstant?: number
 }): [number, number] {
   if (scaleType === 'log' && quantile < 1 && stats.scoreMax > 0) {
     return [stats.scoreMin, logTop(spans, stats, quantile)]
@@ -345,14 +386,17 @@ export function autoscaleDomainFromSpans({
     const at = end === 'low' ? low : high
     return Number.isFinite(at) ? at : 0
   }
-  return fenceOutliers({
+  const ends = {
     extremes: [scoreMin, scoreMax],
     quantiles: [
       zero && scoreMin >= 0 ? 0 : quantileAt('low'),
       zero && scoreMax <= 0 ? 0 : quantileAt('high'),
     ],
     zero,
-  })
+  } as const
+  return scaleType === 'symlog'
+    ? fenceSymlogOutliers(ends, symlogConstant)
+    : fenceOutliers(ends)
 }
 
 /** `autoscaleDomainFromSpans` over the wiggle packer's datasets. */
@@ -364,6 +408,7 @@ export function autoscaleDomainFromStats({
   extent,
   visibleEntries,
   scaleType,
+  symlogConstant,
 }: {
   stats: ScoreStats
   quantile: number
@@ -372,6 +417,7 @@ export function autoscaleDomainFromStats({
   extent: Extent
   visibleEntries: Dataset[]
   scaleType?: ScaleType
+  symlogConstant?: number
 }): [number, number] {
   return autoscaleDomainFromSpans({
     stats,
@@ -379,5 +425,6 @@ export function autoscaleDomainFromStats({
     zero,
     spans: visibleEntries.map(d => datasetSpan(d, field, extent)),
     scaleType,
+    symlogConstant,
   })
 }

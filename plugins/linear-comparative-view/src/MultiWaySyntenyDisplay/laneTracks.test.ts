@@ -455,6 +455,17 @@ describe('the shared scale', () => {
     expect(scale!.domain![1]).toBeLessThan(600)
   })
 
+  test('cuts an outlier on a symlog scale through its constant', () => {
+    const values = [...Array.from({ length: 99 }, () => 2), 1000]
+    const topAt = (constant: number) =>
+      scalesOf([placementOf(held(0, values, values))], undefined, {
+        type: 'symlog',
+        constant,
+      })[0]!.domain![1]
+    expect(topAt(0)).toBe(70)
+    expect(topAt(0.1)).toBe(45)
+  })
+
   test('folds only the bp each lane shows', () => {
     const values = [...Array.from({ length: 50 }, () => 5), 90, 90]
     const shown = scalesOf([placementOf(held(0, values, values))], [0, 900])

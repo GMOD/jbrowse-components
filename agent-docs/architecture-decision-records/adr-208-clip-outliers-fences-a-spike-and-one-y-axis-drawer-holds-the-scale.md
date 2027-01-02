@@ -52,8 +52,34 @@ loses its height and wears red, and Hi-C's 0.95 wants the saturation.
 one lies below it, and never under one doubling. Twice the quantile is one doubling there, which cut ENCODE's
 BRCA1 ChIP peak of 460 at 16. The span is the values' own, not the drawn axis's,
 since one empty bin puts the bottom at 1, above most of a p-value track. The
-bottom is not fenced. A signed log axis and the coverage band's opt-in clip keep
-the linear fence.
+bottom is not fenced.
+
+**On a signed log axis both fences are measured in symlog's own units**
+(2027-01-02, `fenceSymlogOutliers`): `fenceOutliers` over the quantile ends put
+through the scale's transform at its `constant`, and the answer put back. One
+spike still leaves the values under it half the axis, now half of a log-like
+one, so on data of one sign the top is `q × (2 + q / constant)`, about 33 times
+the quantile `q` at the default constant. It had kept the linear fence, with no
+reason recorded, so picking Signed log for a tall peak raised the axis by
+nothing: five bins of 1000 over a background of 0 to 9 drew to 18 on both, and
+draw to 300 now. Each sign takes the same rule from its own quantile. The
+default constant is a thousandth of the domain, which the fence sets, so the two
+are solved together. Because the transform bends toward 0, an axis that reaches
+0 cuts nothing the linear fence keeps, and a large `constant` approaches the
+linear fence. The constant is the one the display's own range would draw with: a
+pinned end or a shared axis that widens the domain flattens the curve after the
+fence is set, as neither moves the linear or log fence.
+
+A wiggle heatmap keeps the linear fence on a signed log scale
+(`wiggleAutoscaleViews`), for the reason color ramps clip at the quantile: a
+saturated color hides nothing its key does not say, and the wider domain paled
+every row to make room for one peak. Its log scale keeps `logTop`. A mark
+display's color ramp resolves its own domain and never read this fence.
+
+The coverage band's opt-in clip keeps the linear fence on every scale. It has
+its own function over covered bins (`computeVisibleCoverageDomain`), which reads
+no scale type, and following symlog alone would leave its log axis the tighter
+of the two; both should move together if either does.
 
 **One row, one drawer widget, one config object.** Every control in the old
 submenu wrote `scales.y`, so one row, Y axis..., opens `ScoreAxisWidget` in the

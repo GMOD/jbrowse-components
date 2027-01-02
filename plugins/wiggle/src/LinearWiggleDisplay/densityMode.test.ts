@@ -180,6 +180,22 @@ describe('the density key where the scores run past its ends', () => {
     expect(svg).toContain('≥30')
   })
 
+  it('keeps the linear fence on a symlog scale, where bars take their own', () => {
+    const display = heatmap(spikedBothWays)
+    setConf(display, ['encoding', 'y', 'scale', 'type'], 'symlog')
+    expect(display.domain).toEqual([-30, 30])
+    expect(keyEnds(display)).toEqual(['≤-30', '≥30'])
+    display.setMark('bar')
+    expect(display.domain).toEqual([-1000, 1000])
+
+    const oneSided = heatmap(spiked)
+    setConf(oneSided, ['encoding', 'y', 'scale', 'type'], 'symlog')
+    setConf(oneSided, ['encoding', 'y', 'scale', 'constant'], 5)
+    expect(oneSided.domain).toEqual([0, 18])
+    oneSided.setMark('bar')
+    expect(oneSided.domain).toEqual([0, 35])
+  })
+
   it('marks the ends of a fixed domain the scores run past, and no other', () => {
     const display = heatmap(bins)
     const setDomain = (min: number, max: number) => {

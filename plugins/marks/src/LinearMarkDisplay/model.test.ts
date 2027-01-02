@@ -542,6 +542,23 @@ test('the fence encoding.y names is the one the domain takes', () => {
   ).createDisplay().display
   clipped.setRpcData(0, result([{ y: spiky }]), REGION)
   expect(clipped.domain![1]).toBeLessThan(10)
+
+  const symlogTop = (constant: number) => {
+    const { display } = createTestEnvironment(
+      [{ mark: 'bar', encoding: { y: 'score' } }],
+      REGION,
+      'BedAdapter',
+      {
+        encoding: {
+          y: { scale: { type: 'symlog', constant, fenceQuantile: 0.99 } },
+        },
+      },
+    ).createDisplay()
+    display.setRpcData(0, result([{ y: spiky }]), REGION)
+    return display.autoscaleRange![1]
+  }
+  expect(symlogTop(0)).toBeCloseTo(65.3, 1)
+  expect(symlogTop(0.1)).toBeCloseTo(44)
 })
 
 // Every value scale opens the one Y axis widget, which holds the scale type

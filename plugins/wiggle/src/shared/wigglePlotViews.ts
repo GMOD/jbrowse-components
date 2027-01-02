@@ -196,6 +196,8 @@ export interface WiggleAutoscaleHost {
   axisReachesZero: boolean
   scoreRuleValues: number[]
   scaleType: ScaleType
+  symlogConstant: number
+  isDensityMode: boolean
 }
 
 /**
@@ -218,7 +220,12 @@ export function wiggleAutoscaleViews(self: WiggleAutoscaleHost) {
         field: self.summaryField,
         extent: self.effectiveExtent,
         ruleValues: self.scoreRuleValues,
-        scaleType: self.scaleType,
+        // a heatmap keeps the linear fence on a symlog scale (ADR-208)
+        scaleType:
+          self.isDensityMode && self.scaleType === 'symlog'
+            ? 'linear'
+            : self.scaleType,
+        symlogConstant: self.symlogConstant,
       })
     },
   }

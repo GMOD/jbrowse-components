@@ -33,7 +33,8 @@ the track redraws as you change them. On an alignments track the row is
 
 <Figure src="/img/bigwig/y_axis_panel.png" caption="A BigWig's Y axis drawer with Max pinned and one labelled reference line. Bars past the pinned Max end in a red strip." />
 
-- **Scale:** signed log keeps zero and negative scores, which log cannot draw.
+- **Scale:** signed log gives tall peaks room as log does, and keeps zero and
+  negative scores, which log cannot draw.
 - **Min** and **Max**
   ([`encoding.y.scale.domainMin`](/docs/config/yscale/#slot-domainmin)): an
   empty field follows the data in view and shows where that end lands now.
@@ -44,7 +45,8 @@ the track redraws as you change them. On an alignments track the row is
   ([`encoding.y.scale.fenceQuantile`](/docs/config/yscale/#slot-fencequantile)),
   on by default, stops the axis short of a spike that would leave the other 99%
   of values under half of it, and marks the cut bars with a red strip. On a log
-  axis it measures in log units.
+  or signed log axis it measures in log units, so it cuts only a much taller
+  spike; a signed log heatmap is cut as on a linear scale.
 - **Share axis with** lists the other tracks in the view. Ticked ones autoscale
   over all of their data together as you pan and zoom
   ([`encoding.y.scale.share`](/docs/config/yscale/#slot-share)), alignments

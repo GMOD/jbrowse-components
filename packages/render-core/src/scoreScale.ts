@@ -25,7 +25,7 @@ export function scaleTypeCode(scaleType: string | undefined): ScaleTypeCode {
 
 // `Math.log1p` rather than a bare `log(1 + x)`, which loses precision
 // near zero; `scoreScale.slang` spells the same correction by hand.
-function symlog(x: number, c: number) {
+export function symlog(x: number, c: number) {
   return Math.sign(x) * Math.log1p(Math.abs(x / c))
 }
 
@@ -92,7 +92,7 @@ export function makeScoreNormalizer(
   }
 }
 
-function symlogInverse(y: number, c: number) {
+export function symlogInverse(y: number, c: number) {
   return Math.sign(y) * c * Math.expm1(Math.abs(y))
 }
 

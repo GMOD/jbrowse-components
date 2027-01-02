@@ -807,6 +807,7 @@ export type MarkStatsHost = MarkDrawnHost &
   ReturnType<typeof markStatsViews> & {
     fenceQuantile: number
     scaleType: ScaleType
+    symlogConstant: number
     scoreRules: ValueScaleRule[]
     axisReachesZero: boolean
   }
@@ -837,6 +838,7 @@ export function markAutoscaleViews(self: MarkStatsHost) {
               zero: self.axisReachesZero,
               spans: walked.stats.spans,
               scaleType,
+              symlogConstant: self.symlogConstant,
             }),
             reached,
           )

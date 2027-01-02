@@ -75,7 +75,8 @@ export function yScaleSlots({
      * values draws stops at that fence, and the bars past it show the red
      * clip strip. Each end's quantile is measured among the values on its
      * side of 0. A `log` axis fences the top alone, as far above the rest
-     * in log units as the rest is wide. The
+     * in log units as the rest is wide, and a `symlog` axis fences both ends
+     * in its own units, `constant` included, except in a wiggle heatmap. The
      * wiggle display starts at `0.99`, fencing a spike, and
      * the mark display and coverage band at `1`, the extremes. A color
      * ramp's `domainQuantile` clips at the quantile itself instead. The axis
@@ -85,7 +86,7 @@ export function yScaleSlots({
       type: 'number',
       defaultValue: fenceQuantile,
       description:
-        "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log axis, where a color ramp's domainQuantile clips at the quantile itself",
+        "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log or symlog axis, where a color ramp's domainQuantile clips at the quantile itself",
     },
     /**
      * #slot

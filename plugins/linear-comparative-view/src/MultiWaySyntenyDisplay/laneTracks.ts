@@ -774,6 +774,7 @@ export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
       quantile: setting.fenceQuantile,
       zero,
       scaleType: type,
+      symlogConstant: setting.constant,
       reached:
         types.includes('bar') && baselineReached(origin, type) ? [origin] : [],
     })

@@ -1,13 +1,18 @@
+import { SCALE_TYPE_SYMLOG } from '@jbrowse/render-core/scoreScale'
+
 import {
   autoscaleDomainFromSpans,
   autoscaleDomainFromStats,
   computeScoreStats,
   computeSpanStats,
 } from './autoscale.ts'
+import { unionRanges } from './autoscaleGroup.ts'
+import { makeScoreNormalizer, resolveSymlogConstant } from './normalize.ts'
 import { getNiceDomain } from './scale.ts'
 
 import type { Dataset, FeatureArrays, ScoreSpan } from './autoscale.ts'
 import type { Extent, SummaryField } from './summaryFields.ts'
+import type { ScaleType } from '@jbrowse/display-ui/yAxisConstants'
 
 function wiggleAutoscaleDomain(
   quantile: number,
@@ -510,5 +515,171 @@ describe('the outlier fence of a log axis', () => {
       zero: true,
     })
     expect(drawn[0]).toBeLessThan(0.05)
+  })
+})
+
+describe('the outlier fence of a symlog axis', () => {
+  const domainOf = (
+    values: number[],
+    {
+      scaleType = 'symlog',
+      symlogConstant = 0,
+      quantile = 0.99,
+      zero = true,
+    }: {
+      scaleType?: ScaleType
+      symlogConstant?: number
+      quantile?: number
+      zero?: boolean
+    } = {},
+  ) => {
+    const lane = Float32Array.from(values)
+    const spans: ScoreSpan[] = [
+      {
+        count: values.length,
+        starts: Uint32Array.from(values, (_, i) => i),
+        ends: Uint32Array.from(values, (_, i) => i + 1),
+        stride: 1,
+        endOffset: 0,
+        low: lane,
+        high: lane,
+        sortedBins: true,
+      },
+    ]
+    return autoscaleDomainFromSpans({
+      stats: computeSpanStats(spans)!,
+      quantile,
+      zero,
+      spans,
+      scaleType,
+      symlogConstant,
+    })
+  }
+  const heightOf = (v: number, [min, max]: [number, number], constant = 0) =>
+    makeScoreNormalizer(
+      min,
+      max,
+      SCALE_TYPE_SYMLOG,
+      resolveSymlogConstant(min, max, constant),
+    )(v)
+  const negated = (values: number[]) => values.map(v => -v)
+  const bulk = Array.from({ length: 1000 }, (_, i) => i % 10)
+  const spikes = new Array(5).fill(1000)
+  const spiked = [...bulk, ...spikes]
+
+  it('stops a spike where the rest draws at half the height', () => {
+    const domain = domainOf(spiked)
+    expect(domain[0]).toBe(0)
+    expect(domain[1]).toBeCloseTo(293.75, 1)
+    expect(heightOf(9, domain)).toBeCloseTo(0.5)
+    expect(domainOf(spiked, { scaleType: 'linear' })).toEqual([0, 18])
+  })
+
+  it('does not move as the spike grows', () => {
+    const top = domainOf(spiked)[1]
+    for (const size of [1e4, 1e6, 1e9]) {
+      expect(domainOf([...bulk, ...spikes.map(() => size)])[1]).toBeCloseTo(top)
+    }
+  })
+
+  it('treats all-negative data as its mirror image', () => {
+    const [min, max] = domainOf(negated(spiked))
+    expect(max).toBe(-0)
+    expect(min).toBeCloseTo(-domainOf(spiked)[1])
+  })
+
+  it('fences each side of mixed signs, and mirrors with them', () => {
+    const mixed = [...bulk, ...negated(bulk)]
+    const [min, max] = domainOf([...mixed, 5000, -5000])
+    expect(max).toBeCloseTo(999.66, 1)
+    expect(min).toBeCloseTo(-max)
+    const lopsided = [...spiked, ...bulk.map(v => -v / 3)]
+    const [low, high] = domainOf(lopsided)
+    expect(low).toBe(-3)
+    expect(high).toBeLessThan(1000)
+    expect(heightOf(9, [low, high]) - heightOf(-3, [low, high])).toBeCloseTo(
+      0.5,
+    )
+    const [mirrorLow, mirrorHigh] = domainOf(negated(lopsided))
+    expect(mirrorLow).toBeCloseTo(-high)
+    expect(mirrorHigh).toBe(3)
+  })
+
+  it('leaves the peaks of a window of nearly all zeros whole', () => {
+    expect(domainOf([...new Array(995).fill(0), ...spikes])).toEqual([0, 1000])
+    expect(domainOf([...new Array(995).fill(0), 1, 2, 3, -50, 40])).toEqual([
+      -50, 40,
+    ])
+  })
+
+  it('leaves a flat track, and a track of zeros, where they were', () => {
+    for (const zero of [true, false]) {
+      expect(domainOf(new Array(50).fill(7), { zero })).toEqual([7, 7])
+      expect(domainOf(new Array(50).fill(0), { zero })).toEqual([0, 0])
+    }
+  })
+
+  it('measures through the constant the scale draws with', () => {
+    // 9 * (2 + 9 / constant)
+    expect(domainOf(spiked, { symlogConstant: 1 })[1]).toBeCloseTo(99)
+    expect(domainOf(spiked, { symlogConstant: 1e-6 })).toEqual([0, 1000])
+    expect(domainOf(spiked, { symlogConstant: 1e6 })[1]).toBeCloseTo(18, 2)
+  })
+
+  it('without 0, spans out from the quantile ends', () => {
+    const values = [100, ...new Array(97).fill(105), 110, 500]
+    const [min, max] = domainOf(values, { zero: false })
+    expect(min).toBeCloseTo(100.23, 1)
+    expect(max).toBeCloseTo(115.24, 1)
+  })
+
+  it('clips nothing at a quantile of 1', () => {
+    expect(domainOf(spiked, { quantile: 1 })).toEqual([0, 1000])
+  })
+
+  it('a pinned end stands, and the other follows its fence', () => {
+    const drawn = (bounds: [number | undefined, number | undefined]) =>
+      getNiceDomain({
+        scaleType: 'symlog',
+        domain: domainOf(spiked),
+        bounds,
+        zero: true,
+      })
+    expect(drawn([undefined, undefined])).toEqual([0, 300])
+    expect(drawn([-5, undefined])).toEqual([-5, 300])
+    expect(drawn([undefined, 40])).toEqual([0, 40])
+  })
+
+  it('an axis two tracks share reaches the farther fence', () => {
+    const shared = unionRanges([domainOf(spiked), domainOf(negated(spiked))])!
+    expect(shared[1]).toBeCloseTo(293.75, 1)
+    expect(shared[0]).toBeCloseTo(-293.75, 1)
+  })
+
+  it('cuts nothing a linear axis keeps, and settles on the drawn constant', () => {
+    let seed = 7
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed / 2147483648
+    }
+    for (let trial = 0; trial < 300; trial++) {
+      const up = 10 ** (rand() * 8 - 4)
+      const down = trial % 3 === 0 ? 0 : 10 ** (rand() * 8 - 4)
+      const values = [
+        ...Array.from({ length: 200 }, () => rand() * up),
+        ...Array.from({ length: 200 }, () => -rand() * down),
+        up * 10 ** (rand() * 6),
+        -down * 10 ** (rand() * 6),
+      ]
+      const linear = domainOf(values, { scaleType: 'linear' })
+      const domain = domainOf(values)
+      expect(domain[0]).toBeLessThanOrEqual(linear[0] * (1 - 1e-6))
+      expect(domain[1]).toBeGreaterThanOrEqual(linear[1] * (1 - 1e-6))
+      const again = domainOf(values, {
+        symlogConstant: resolveSymlogConstant(...domain, 0),
+      })
+      expect(again[0]).toBeCloseTo(domain[0], 3)
+      expect(again[1] / domain[1]).toBeCloseTo(1, 5)
+    }
   })
 })
