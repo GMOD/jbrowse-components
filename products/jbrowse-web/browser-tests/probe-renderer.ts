@@ -8,17 +8,16 @@
 // differing — and the recipe for the second run ("omit --swiftshader") does not
 // do what it reads like:
 //
-//   headless, no flags            ANGLE (Google, Vulkan 1.3.0 (SwiftShader …))
+//   headless, no flags            no WebGL2 at all
 //   headless --use-gl=swiftshader ANGLE (Google, Vulkan 1.3.0 (SwiftShader …))
 //   headless --use-gl=angle       ANGLE (Intel, Mesa Intel(R) UHD Graphics 630)
-//   headless --disable-gpu        ANGLE (Google, Vulkan 1.3.0 (SwiftShader …))
 //
-// Measured 2026-08-11 on a box with two discrete GPUs. **Headless Chrome does
-// not pick up the machine's GPU on its own**, so "with and without
-// --swiftshader" is SwiftShader against SwiftShader and every pair agrees to two
-// decimals for a reason that has nothing to do with rendering — a check that
-// passes by proving nothing. `runner.ts --real-gpu` pushes `--use-gl=angle` and
-// is the flag that makes the comparison real.
+// Measured 2027-01-02 on Chrome 160, on a box with two GPUs; an older Chrome gave
+// SwiftShader with no flags. **Headless Chrome does not pick up the machine's GPU
+// on its own**, so `runner.ts` gives every headless webgl run SwiftShader, and
+// "with and without --swiftshader" compares SwiftShader with itself.
+// `runner.ts --real-gpu` pushes `--use-gl=angle` and is the flag that makes the
+// comparison real.
 //
 // Run it when that claim needs re-checking on a different box, a different
 // Chrome, or a headed run:
@@ -30,9 +29,9 @@ import puppeteer from 'puppeteer'
 const BASE = [...BASE_CHROME_ARGS, '--disable-popup-blocking']
 
 const CONFIGS: [string, string[]][] = [
-  ['no flags (runner without --swiftshader)', BASE],
+  ['no flags', BASE],
   [
-    '--use-gl=swiftshader (runner --swiftshader)',
+    '--use-gl=swiftshader (runner, headless webgl)',
     [...BASE, '--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
   ],
   ['--use-gl=angle (runner --real-gpu)', [...BASE, '--use-gl=angle']],

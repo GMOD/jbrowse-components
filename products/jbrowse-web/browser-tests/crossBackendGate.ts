@@ -24,9 +24,9 @@ const diffDir = path.resolve(__dirname, '__snapshots__', 'backend-diffs')
 //                               `cross_backend_gate` push job runs
 //
 // To exercise the machine's real GPU add `--real-gpu`. **Not** by dropping
-// `--swiftshader`, which is what this comment used to say: headless Chrome does
-// not select a GPU on its own and you get SwiftShader either way (measured,
-// `probe-renderer.ts`). The distinction is the whole rasterizer test below.
+// `--swiftshader`: headless Chrome does not select a GPU on its own, and the
+// runner gives it SwiftShader either way (measured, `probe-renderer.ts`). The
+// distinction is the whole rasterizer test below.
 //
 // It ran non-blocking over every suite until 2026-07-16 and was removed
 // (f3cb3b962b) because it only published drift logs nobody read while costing a

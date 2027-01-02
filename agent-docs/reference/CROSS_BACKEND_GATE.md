@@ -45,9 +45,10 @@ stays authoritative, because it compares no bytes.
 
 ## The rasterizer test needs `--real-gpu`
 
-Headless Chrome without `--swiftshader` still renders on SwiftShader, and so does
-`--disable-gpu` (the canvas2d backend), so "render it again without the flag"
-compares SwiftShader with itself. `runner.ts --real-gpu` (`--use-gl=angle`) makes
+Headless Chrome 160 launched with no GL flag has no WebGL2, and the page falls to
+Canvas2D, so `runner.ts` passes the SwiftShader flags on every headless webgl run.
+"Render it again without `--swiftshader`" therefore compares SwiftShader with
+itself. `runner.ts --real-gpu` (`--use-gl=angle`) makes
 the comparison real without `--headed`; `probe-renderer.ts` prints
 `UNMASKED_RENDERER_WEBGL`. Pair it with `--drift-report`.
 

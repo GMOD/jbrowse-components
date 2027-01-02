@@ -79,7 +79,7 @@ const { values } = parseArgs({
     // gate's.
     'drift-report': { type: 'boolean', default: false },
     // Force the webgl backend onto the machine's actual GPU. The opposite of
-    // --swiftshader, and NOT the same as omitting it — see
+    // --swiftshader, which a headless run takes by default — see
     // chromeArgsForRenderingBackend. Pair the two to run the rasterizer test the
     // threshold audit is built on.
     'real-gpu': { type: 'boolean', default: false },
@@ -161,34 +161,17 @@ type RenderingBackend = 'webgl' | 'webgpu' | 'canvas2d'
 
 function chromeArgsForRenderingBackend(backend?: RenderingBackend) {
   const chromeArgs = [...BASE_CHROME_ARGS, '--disable-popup-blocking']
-  // With neither flag the webgl backend takes whatever Chrome picks, which
-  // headless is SwiftShader — see the --real-gpu branch below, and don't read
-  // "no --swiftshader" as "real GPU". webgpu does not use Chrome at all
-  // (it requires Firefox Nightly, see runWithRenderingBackend), so neither needs
-  // extra chrome flags. --swiftshader forces the webgl backend to software-render
-  // so it can run on a GPU-less CI runner; modern Chrome needs
-  // --enable-unsafe-swiftshader to allow a WebGL context on SwiftShader.
+  // webgpu runs in Firefox Nightly (see runWithRenderingBackend), not here.
+  // Headless Chrome 160 has no WebGL2 at all without a flag, and the page then
+  // falls to Canvas2D, so a headless webgl run always names its rasterizer:
+  // SwiftShader, or the machine's GPU under --real-gpu. A headed run picks the
+  // GPU on its own. `probe-renderer.ts` prints what each set of flags gets.
   if (backend === 'canvas2d') {
     chromeArgs.push('--disable-gpu')
-  } else if (swiftshader) {
-    chromeArgs.push('--use-gl=swiftshader', '--enable-unsafe-swiftshader')
   } else if (realGpu) {
-    // **Headless Chrome does NOT pick the machine's GPU on its own.** Measured
-    // 2026-08-11 via WEBGL_debug_renderer_info, on a box with two real GPUs:
-    //
-    //   (no flags)              ANGLE (Google, Vulkan 1.3.0 (SwiftShader …))
-    //   --use-gl=swiftshader    ANGLE (Google, Vulkan 1.3.0 (SwiftShader …))
-    //   --use-gl=angle          ANGLE (Intel, Mesa Intel(R) UHD Graphics 630)
-    //
-    // So "run it again without --swiftshader" — which is how the threshold
-    // audit in crossBackendGate.ts describes getting a second rasterizer —
-    // silently compares SwiftShader against SwiftShader when run headless, and
-    // the two figures then agree for a reason that has nothing to do with the
-    // renderer. That is a check that passes by proving nothing, and the audit's
-    // whole decision rule ("identical across rasterizers ⇒ not antialiasing")
-    // rests on the comparison being real. `--real-gpu` makes it real without
-    // needing --headed (which also forces concurrency 1 and a display).
     chromeArgs.push('--use-gl=angle')
+  } else if (swiftshader || !headed) {
+    chromeArgs.push('--use-gl=swiftshader', '--enable-unsafe-swiftshader')
   }
   return chromeArgs
 }
