@@ -247,7 +247,11 @@ test.each([
 
 test('a file an agent opens over a session that could not be saved is refused without asking', async () => {
   const open = fakePluginManager('open')
-  Object.assign(open.rootModel!, { flushSession: async () => false })
+  const notifyError = jest.fn()
+  Object.assign(open.rootModel!, {
+    flushSession: async () => false,
+    session: { notifyError },
+  })
   jest.mocked(invokeIpc).mockClear()
   render(<Loader />)
   await screen.findByText('start screen')
@@ -271,9 +275,17 @@ test('a file an agent opens over a session that could not be saved is refused wi
     request: 'mcp-open-1',
     message: expect.stringContaining('could not be saved'),
   })
-  // the file is good, so there is no reason to forget it
-  expect(screen.getByText(/could not be saved/)).toBeTruthy()
-  expect(screen.queryByText('Remove from recent sessions')).toBeNull()
+  // among the session's own messages, which it would otherwise cover, and with
+  // no offer to forget the file, which is good
+  expect(notifyError.mock.calls).toEqual([
+    [
+      expect.stringContaining('could not be saved'),
+      expect.any(Error),
+      undefined,
+      undefined,
+    ],
+  ])
+  expect(screen.queryByRole('alert')).toBeNull()
 })
 
 test.each([true, false])(

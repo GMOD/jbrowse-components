@@ -225,12 +225,21 @@ const LoaderContents = observer(function LoaderContents() {
         request: target.request,
         message: e instanceof Error ? e.message : String(e),
       })
-      notifyError(
-        e,
+      const action =
         target.type === 'file' && !(e instanceof UnsavedSessionError)
           ? removeRecentAction(target.path)
-          : undefined,
-      )
+          : undefined
+      const session = desktopRootModel(installedRef.current)?.session
+      if (session) {
+        session.notifyError(
+          `${e}`,
+          e,
+          undefined,
+          action && { name: action.label, onClick: action.onClick },
+        )
+      } else {
+        notifyError(e, action)
+      }
     }),
   })
 
