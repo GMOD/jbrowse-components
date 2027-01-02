@@ -57,6 +57,9 @@ function runQuiet(command: string, args: string[], what: string) {
   }
 }
 
+const CONFIG_SCHEMA =
+  'products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'))
 
 // The `version.ts` files the release regenerates, alongside the manifests
@@ -127,6 +130,9 @@ function assertReleasePathsClean() {
     ...workspaceManifests(ROOT),
     ...versionFiles(),
     ...installPages(),
+    CONFIG_SCHEMA,
+    'website/static/schema',
+    'scripts/configSlotPaths.v*.txt',
   ]
   const dirty = capture('git', [
     'status',
@@ -291,7 +297,10 @@ function isOnOriginMain(sha: string) {
 
 // Tags only after Push is green on the release commit itself: Publish and
 // Release start on the tag and cannot un-ring it. assertCiGreen checks the
-// commit before the version bump; this checks the one that gets tagged.
+// commit before the version bump; this checks the one that gets tagged. When
+// another session pushes on top of it meanwhile, Push runs on their commit only,
+// or supersedes this one's pending run, and main moving past this one is the
+// answer.
 function waitForPushCi(sha: string, waitMs: number) {
   const short = sha.slice(0, 9)
   const started = Date.now()
@@ -299,14 +308,19 @@ function waitForPushCi(sha: string, waitMs: number) {
   let ghFailures = 0
   for (;;) {
     let latest: ReturnType<typeof latestPushRun>
+    let superseded = false
     try {
       latest = latestPushRun(sha)
+      if (!latest.id || latest.conclusion === 'cancelled') {
+        run('git', ['fetch', '-q', 'origin', 'next', 'main'])
+        superseded = capture('git', ['rev-parse', 'origin/next']) !== sha
+      }
       ghFailures = 0
     } catch (e) {
       ghFailures += 1
       if (ghFailures >= GH_ATTEMPTS) {
         throw new Error(
-          `gh failed ${GH_ATTEMPTS} times in a row reading Push on ${short}`,
+          `Reading Push on ${short} failed ${GH_ATTEMPTS} times in a row`,
           { cause: e },
         )
       }
@@ -314,7 +328,11 @@ function waitForPushCi(sha: string, waitMs: number) {
       continue
     }
     const { id, status, conclusion, url } = latest
-    if (status === 'completed') {
+    if (superseded && isOnOriginMain(sha)) {
+      console.log(`  ✓ main moved past ${short} with a later commit`)
+      return
+    }
+    if (status === 'completed' && !superseded) {
       if (
         conclusion !== 'success' &&
         !(conclusion === 'failure' && id && onlyMissedRunners(jobsOfRun(id)))
@@ -329,7 +347,7 @@ function waitForPushCi(sha: string, waitMs: number) {
       announced = id
     }
     const waited = Date.now() - started
-    if (!id && waited > APPEAR_MS) {
+    if (!id && !superseded && waited > APPEAR_MS) {
       throw new Error(`No Push run appeared for ${short} in 5 minutes.`)
     }
     if (waited > waitMs) {
@@ -355,7 +373,8 @@ function readReleaseDocs(releaseTag: string, changelogSince: string[]) {
   const paths = releaseDraftPaths(releaseTag)
   if (!fs.existsSync(paths.notes)) {
     throw new Error(
-      `No blogpost draft found at ${paths.notes}, please write one.`,
+      `No blogpost draft found at ${paths.notes}, please write one.\n` +
+        'A release that stopped after its commit has used its draft and lacks only the tag.',
     )
   }
   const review = `${DRAFTS_DIR}/${releaseTag}.review.md`
@@ -588,6 +607,12 @@ function main() {
   // Before the CI check, which is the slow one: an already-released version is
   // a local lookup and the commonest way to mistype a release.
   assertTagFree(releaseTag)
+  if (version === previousVersion) {
+    throw new Error(
+      `The tree is already at ${version} and ${releaseTag} is not tagged, so an earlier release stopped after its commit and lacks only the tag.\n` +
+        `Find it with git log --grep '^${releaseTag}$', and push it to next if it never got there. Once Push is green on it and main contains it: git tag -a ${releaseTag} -m ${releaseTag} <sha> && git push origin ${releaseTag}`,
+    )
+  }
 
   const waitMs = skipCiCheck ? 0 : ciWaitMs()
   if (skipCiCheck) {
@@ -670,7 +695,7 @@ function main() {
   const regenerated = dryRun
     ? []
     : [
-        'products/jbrowse-cli/src/commands/validate/configSchema.generated.ts',
+        CONFIG_SCHEMA,
         `website/static/schema/v${major}/config.json`,
         ...installPages(),
         ...(prerelease ? [] : [`scripts/configSlotPaths.v${major}.txt`]),
@@ -744,7 +769,8 @@ function main() {
           'There, rebase onto whatever landed and push:\n' +
           '  git fetch origin next && git rebase origin/next && git push origin HEAD:refs/heads/next\n' +
           `then, once Push is green and main has moved to it, tag the commit that was pushed: git tag -a ${releaseTag} -m ${releaseTag} <sha> && git push origin ${releaseTag}\n` +
-          `To abandon instead, while it is still the tip of main: git reset --keep ${releaseSha.slice(0, 9)}^`,
+          `If the rebase gave it a new sha, main here still holds the old one. While that is the tip of main: git reset --keep ${releaseSha.slice(0, 9)}^ && git merge --ff-only <sha>\n` +
+          'To abandon the release instead, run only that reset.',
         { cause: e },
       )
     }
@@ -764,7 +790,8 @@ function main() {
       throw new Error(
         `${e instanceof Error ? e.message : e}\n` +
           `${releaseTag} is PUSHED as ${releaseSha.slice(0, 9)} and untagged. Do not re-run pnpm release.\n` +
-          `Once Push is green on ${releaseSha.slice(0, 9)} (re-run it if it flaked), tag it:\n` +
+          "If Push failed on it and needs a fix, push that with PUSH_ONTO_RED=1, and once main has moved to the fix, tag the fix's commit in place of this one.\n" +
+          'If Push flaked, re-run it. Once Push is green and main contains the commit, tag it:\n' +
           `  git tag -a ${releaseTag} -m ${releaseTag} ${releaseSha} && git push origin ${releaseTag}`,
         { cause: e },
       )

@@ -187,8 +187,10 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    more. `--skip-ci-check` overrides the green-CI requirement.
 
    "Clean" means the files the release itself writes — `CHANGELOG.md`,
-   `website/blog`, the drafts directory, the manifests, the `version.ts` files
-   and the tutorials with a generated install command. Those are exactly what
+   `website/blog`, the drafts directory, the manifests, the `version.ts` files,
+   the tutorials with a generated install command, and the config schema
+   (`configSchema.generated.ts`, `website/static/schema/v5/config.json` and
+   `scripts/configSlotPaths.v5.txt`). Those are exactly what
    `git commit -- <paths>` would pick up, so an uncommitted edit to one could
    ride into the release commit or be destroyed by it. Anything else in the
    worktree is left alone, which matters when several people or agents share
@@ -219,16 +221,17 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    the web artifact and desktop binaries.
 
    Both first wait for Push to go green on the tagged commit and for the commit
-   to be on `main` (`.github/actions/require-push-ci`), so merge a maintenance
-   branch into `main` before tagging it. They then run
-   `scripts/check-tag-version.ts`, which fails the run if the tag disagrees with
-   **any** package version in the tree it points at. Neither workflow can
-   recover from getting this wrong — npm only allows unpublishing for 72 hours,
-   and the desktop jobs derive their upload target from `package.json`, so a
-   mismatched tag clobbers another release's assets. Each desktop job then
-   requires every artifact it is supposed to have built to be on disk before it
-   uploads any of them, so a packaging step that quietly produced nothing fails
-   its job instead of leaving a short release.
+   to be on `main` (`.github/actions/require-push-ci`). Merge a maintenance
+   branch into `main` before tagging a release on it. A v4 release cut from an
+   old tag runs that tag's own workflow, which has none of this and would take
+   npm's `latest` from v5. Both then run `scripts/check-tag-version.ts`, which
+   fails the run if the tag disagrees with **any** package version in the tree
+   it points at. Neither workflow can recover from getting this wrong — npm only
+   allows unpublishing for 72 hours, and the desktop jobs derive their upload
+   target from `package.json`, so a mismatched tag clobbers another release's
+   assets. Each desktop job then requires every artifact it is supposed to have
+   built to be on disk before it uploads any of them, so a packaging step that
+   quietly produced nothing fails its job instead of leaving a short release.
 
 5. **Publish the draft** once the desktop binaries have landed in it. That click
    is the go/no-go gate: it fires both the announcements below and the website
