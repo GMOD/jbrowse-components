@@ -29,7 +29,7 @@ import {
 } from '../../util/index.ts'
 import {
   getConfAssemblyNamesOrNone,
-  isSameAssemblyName,
+  shownAssemblyName,
   viewDisplayNames,
 } from '../../util/tracks.ts'
 import { isSessionModelWithConfigEditing } from '../../util/types/index.ts'
@@ -206,13 +206,10 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
        * `viewAssemblyNameFor`
        */
       get viewAssemblyName(): string | undefined {
-        const { assemblyManager } = getSession(self)
-        const shown = getContainingView(self).assemblyNames ?? []
-        const own = getConfAssemblyNamesOrNone(self.configuration)
-        return (
-          shown.find(name =>
-            own.some(o => isSameAssemblyName(o, name, assemblyManager)),
-          ) ?? shown[0]
+        return shownAssemblyName(
+          getContainingView(self).assemblyNames ?? [],
+          self.configuration,
+          getSession(self).assemblyManager,
         )
       },
 

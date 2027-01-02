@@ -17,6 +17,8 @@ export interface FeatureDetailsModel
   maxDepth: number | undefined
   sequenceFeatureDetails: SequenceFeatureDetailsModel
   view: { assemblyNames?: string[] } | undefined
+  /** the genome of `view` the widget's track is on, its first where absent */
+  viewAssemblyName?: string
   canonicalTranscripts?: CanonicalTranscripts
 }
 

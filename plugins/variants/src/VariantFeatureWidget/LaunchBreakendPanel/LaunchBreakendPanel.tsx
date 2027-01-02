@@ -11,7 +11,6 @@ import {
   makeFindJunctionsNear,
   navToLoc,
   placesBothEnds,
-  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -60,7 +59,7 @@ const LaunchBreakpointSplitViewPanel = observer(
     model: VariantFeatureWidgetModel
     feature: SimpleFeatureSerialized
   }) {
-    const assemblyName = widgetAssemblyName(model)
+    const assemblyName = model.viewAssemblyName
     const record = new SimpleFeature(feature)
     const ends = junctionEnds(record)
     return assemblyName &&

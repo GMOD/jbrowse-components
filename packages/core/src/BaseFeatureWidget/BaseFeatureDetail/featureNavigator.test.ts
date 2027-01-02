@@ -5,10 +5,16 @@ import { featureNavigator } from './featureNavigator.ts'
 
 import type { FeatureDetailsModel } from '../types.tsx'
 
-function setup(navTo: (loc: unknown, grow?: number) => void) {
+function setup(
+  navTo: (loc: unknown, grow?: number) => void,
+  assemblyNames = ['hg38'],
+  viewAssemblyName?: string,
+) {
   const navToLocString = jest.fn(() => Promise.resolve(true))
-  const view = { assemblyNames: ['hg38'], navTo, navToLocString }
-  const Widget = types.model('W', {}).volatile(() => ({ view }))
+  const view = { assemblyNames, navTo, navToLocString }
+  const Widget = types
+    .model('W', {})
+    .volatile(() => ({ view, viewAssemblyName }))
   const Session = types
     .model({
       rpcManager: types.optional(types.frozen(), {}),
@@ -28,7 +34,8 @@ function setup(navTo: (loc: unknown, grow?: number) => void) {
       notifyError: jest.fn(),
     }))
   const session = Session.create({})
-  // the navigator reads only `view` off the widget
+  // the navigator reads only these two off the widget, and a plugin's own model may
+  // have no viewAssemblyName
   const model = session.widget as unknown as FeatureDetailsModel
   return { locate: featureNavigator(model)!, navToLocString }
 }
@@ -44,6 +51,16 @@ test('navTo keeps the region list when the feature is displayed', () => {
     0.1,
   )
   expect(navToLocString).not.toHaveBeenCalled()
+})
+
+test("in a view of two genomes the feature is looked for on its track's", () => {
+  const navTo = jest.fn()
+  const { locate } = setup(navTo, ['hg38', 'mm10'], 'mm10')
+  locate(feature)!()
+  expect(navTo).toHaveBeenCalledWith(
+    { refName: 'chr1', start: 10, end: 20, assemblyName: 'mm10' },
+    0.1,
+  )
 })
 
 test('a feature outside every displayed region falls back to its locus', () => {

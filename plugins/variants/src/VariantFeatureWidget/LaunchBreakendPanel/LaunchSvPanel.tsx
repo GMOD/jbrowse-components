@@ -14,7 +14,6 @@ import {
   launchBreakpointSplitView,
   linearGenomeViewOf,
   navToLoc,
-  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -31,7 +30,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
   model: VariantFeatureWidgetModel
   feature: VCFFeatureSerialized
 }) {
-  const assemblyName = widgetAssemblyName(model)
+  const assemblyName = model.viewAssemblyName
   const { trackId } = model
   const record = new SimpleFeature(feature)
   const view = linearGenomeViewOf(model.view)

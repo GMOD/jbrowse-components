@@ -18,7 +18,6 @@ jest.mock('@jbrowse/sv-core', () => ({
   launchBreakpointSplitView: jest.fn(),
   linearGenomeViewOf: () => undefined,
   navToLoc: jest.fn(),
-  widgetAssemblyName: () => 'volvox',
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
@@ -27,10 +26,16 @@ jest.mock('@jbrowse/core/util', () => ({
 
 function launchedFrom(feature: VCFFeatureSerialized) {
   const pluginManager = new PluginManager([])
-  const widget = stateModelFactory(pluginManager).create(
-    { type: 'VariantFeatureWidget', trackId: 'calls' },
-    { pluginManager },
-  )
+  const widget = stateModelFactory(pluginManager)
+    .views(() => ({
+      get viewAssemblyName() {
+        return 'volvox'
+      },
+    }))
+    .create(
+      { type: 'VariantFeatureWidget', trackId: 'calls' },
+      { pluginManager },
+    )
   const { getByText } = render(
     <LaunchSvPanel model={widget} feature={feature} />,
   )

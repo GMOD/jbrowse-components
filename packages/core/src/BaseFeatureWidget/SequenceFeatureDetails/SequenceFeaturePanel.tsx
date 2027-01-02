@@ -80,7 +80,8 @@ const SequenceFeaturePanel = observer(function SequenceFeaturePanel({
             session={session}
             assemblyName={panelAssemblyName({
               feature,
-              viewAssemblyNames: model.view?.assemblyNames,
+              viewAssemblyName:
+                model.viewAssemblyName ?? model.view?.assemblyNames?.[0],
               assemblyManager: session.assemblyManager,
             })}
             feature={feature}

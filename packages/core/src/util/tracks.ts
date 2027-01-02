@@ -338,6 +338,24 @@ export function getConfAssemblyNamesOrNone(
 }
 
 /**
+ * The one of a view's assemblies, `shown`, that a track is on, as the view
+ * spells it: the first for a track on several, and the view's first for a track
+ * on none of them.
+ */
+export function shownAssemblyName(
+  shown: readonly string[],
+  conf: AnyConfiguration | undefined,
+  assemblyManager: AssemblyNameResolver,
+): string | undefined {
+  const own = conf ? getConfAssemblyNamesOrNone(conf) : []
+  return (
+    shown.find(name =>
+      own.some(o => isSameAssemblyName(o, name, assemblyManager)),
+    ) ?? shown[0]
+  )
+}
+
+/**
  * A track config as a frozen entry: `conf` itself, or a live node's snapshot.
  * Either way a slot at its default is absent, so a read supplies the default.
  */

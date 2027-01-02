@@ -6,6 +6,7 @@ import {
   DEFAULT_CANONICAL_TRANSCRIPTS,
   isCanonicalTranscriptsHost,
 } from '../util/isoformRank.ts'
+import { shownAssemblyName } from '../util/tracks.ts'
 import { ElementId } from '../util/types/mst.ts'
 import { SequenceFeatureDetailsF } from './SequenceFeatureDetails/model.ts'
 import { applyFormatDetails, formatDetailsMaxDepth } from './formatDetails.ts'
@@ -137,6 +138,20 @@ export function stateModelFactory(pluginManager: PluginManager) {
         return conf === undefined || isStateTreeNode(conf)
           ? conf
           : hydrateTrackConfig(getEnv(self).pluginManager, conf)
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * the genome of the widget's view that its track is on, open or closed
+       * since, as the track's own `viewAssemblyName` answers
+       */
+      get viewAssemblyName(): string | undefined {
+        return shownAssemblyName(
+          self.view?.assemblyNames ?? [],
+          self.trackConfiguration,
+          getSession(self).assemblyManager,
+        )
       },
     }))
     .views(self => ({

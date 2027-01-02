@@ -25,7 +25,8 @@ export function featureSequenceOpener(model: FeatureDetailsModel) {
         settings: model.sequenceFeatureDetails,
         assemblyName: panelAssemblyName({
           feature,
-          viewAssemblyNames: model.view?.assemblyNames,
+          viewAssemblyName:
+            model.viewAssemblyName ?? model.view?.assemblyNames?.[0],
           assemblyManager: session.assemblyManager,
         }),
         hoverTarget: model,

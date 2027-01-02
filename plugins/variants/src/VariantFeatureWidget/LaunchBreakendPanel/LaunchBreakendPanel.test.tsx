@@ -23,7 +23,6 @@ jest.mock('@jbrowse/sv-core', () => ({
   makeFindJunctionsNear: jest.fn(() => () => Promise.resolve([])),
   navToLoc: jest.fn(),
   placesBothEnds: jest.requireActual('@jbrowse/sv-core').placesBothEnds,
-  widgetAssemblyName: () => 'volvox',
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
@@ -66,7 +65,11 @@ function widgetOnTrack() {
       tracks: types.array(
         pluginManager.pluggableMstType('track', 'stateModel'),
       ),
-      widget: stateModelFactory(pluginManager),
+      widget: stateModelFactory(pluginManager).views(() => ({
+        get viewAssemblyName() {
+          return 'volvox'
+        },
+      })),
     })
     .actions(self => ({
       closeTrack() {

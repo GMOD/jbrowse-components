@@ -76,7 +76,7 @@ export function featureNavigator(model: FeatureDetailsModel) {
         const { assemblyManager } = session
         const assemblyName = panelAssemblyName({
           feature,
-          viewAssemblyNames: view.assemblyNames,
+          viewAssemblyName: model.viewAssemblyName ?? view.assemblyNames[0],
           assemblyManager,
         })
         const inView = view.assemblyNames.some(name =>

@@ -13,11 +13,11 @@ const assemblyManager = {
   has: (name: string) => ['hg38', 'mm10'].includes(name),
 }
 
-test('a feature with no assembly of its own takes the view first', () => {
+test("a feature with no assembly of its own takes its track's", () => {
   expect(
     panelAssemblyName({
       feature: feat(),
-      viewAssemblyNames: ['hg38', 'mm10'],
+      viewAssemblyName: 'hg38',
       assemblyManager,
     }),
   ).toBe('hg38')
@@ -29,7 +29,7 @@ test('a feature on the second row fetches from its own assembly', () => {
   expect(
     panelAssemblyName({
       feature: feat({ assemblyName: 'mm10' }),
-      viewAssemblyNames: ['hg38', 'mm10'],
+      viewAssemblyName: 'hg38',
       assemblyManager,
     }),
   ).toBe('mm10')
@@ -39,17 +39,17 @@ test('an aliased assembly resolves to its canonical name', () => {
   expect(
     panelAssemblyName({
       feature: feat({ assemblyName: 'GRCh38' }),
-      viewAssemblyNames: ['mm10'],
+      viewAssemblyName: 'mm10',
       assemblyManager,
     }),
   ).toBe('hg38')
 })
 
-test('an assembly the session cannot open loses to the view', () => {
+test("an assembly the session cannot open loses to the track's", () => {
   expect(
     panelAssemblyName({
       feature: feat({ assemblyName: 'nonexistent' }),
-      viewAssemblyNames: ['hg38'],
+      viewAssemblyName: 'hg38',
       assemblyManager,
     }),
   ).toBe('hg38')
@@ -58,12 +58,12 @@ test('an assembly the session cannot open loses to the view', () => {
 // the track config default is the literal string 'assemblyName', and a
 // half-built view pads its list with empty strings
 test.each([['assemblyName'], [''], [undefined], [42]])(
-  'a degenerate assemblyName %p takes the view first',
+  "a degenerate assemblyName %p takes its track's",
   value => {
     expect(
       panelAssemblyName({
         feature: feat({ assemblyName: value }),
-        viewAssemblyNames: ['hg38'],
+        viewAssemblyName: 'hg38',
         assemblyManager,
       }),
     ).toBe('hg38')
@@ -74,7 +74,7 @@ test('no view and no feature assembly is undefined, not a crash', () => {
   expect(
     panelAssemblyName({
       feature: feat(),
-      viewAssemblyNames: undefined,
+      viewAssemblyName: undefined,
       assemblyManager,
     }),
   ).toBeUndefined()

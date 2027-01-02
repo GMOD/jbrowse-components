@@ -7,14 +7,9 @@ import {
   parseSvAlt,
   readTranslocationMate,
 } from '@jbrowse/core/util/svAlt'
-import {
-  getConfAssemblyNamesOrNone,
-  isSameAssemblyName,
-  openAssemblyInLinearView,
-} from '@jbrowse/core/util/tracks'
+import { openAssemblyInLinearView } from '@jbrowse/core/util/tracks'
 
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
-import type { AnyConfiguration } from '@jbrowse/core/configuration'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -313,7 +308,8 @@ export function navToLoc(
     session.notify('No view associated with this widget anymore')
     return
   }
-  const assemblyName = widgetAssemblyName(model)
+  const assemblyName: string | undefined =
+    model.viewAssemblyName ?? getAssemblyName(view)
   const trackId: string | undefined = model.trackId
   const navigated =
     'navToLocString' in view
@@ -350,26 +346,6 @@ export interface ViewWithAssemblyNames {
  */
 export function getAssemblyName(view?: ViewWithAssemblyNames) {
   return view?.assemblyNames?.[0]
-}
-
-/**
- * #api
- * The genome of a feature widget's view that its track is on, as
- * `viewAssemblyNameFor` answers for a display, and the view's first where the
- * track names none of them. Read off `trackConfiguration`, which outlives the
- * track being closed.
- */
-export function widgetAssemblyName(model: IAnyStateTreeNode) {
-  const view: ViewWithAssemblyNames | undefined = model.view
-  const conf: AnyConfiguration | undefined = model.trackConfiguration
-  const own = conf ? getConfAssemblyNamesOrNone(conf) : []
-  return (
-    view?.assemblyNames?.find(name =>
-      own.some(o =>
-        isSameAssemblyName(o, name, getSession(model).assemblyManager),
-      ),
-    ) ?? getAssemblyName(view)
-  )
 }
 
 /**
