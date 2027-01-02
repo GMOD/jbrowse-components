@@ -139,7 +139,8 @@ follows is what nothing refuses.
   stays put until then. In a clean worktree pre-push fixes what is stale,
   commits that and pushes it. In the primary, or a worktree with tracked edits
   open, it writes no source file: it reports what is stale, blocks, and prints
-  the commands that fix it.
+  the commands that fix it. Run their last one, `git merge --ff-only push-<sha>`
+  in the primary: without the autofix, its `main` has diverged from `next`.
 - **When `next` is red, `main` has not moved.** Push the fix on top of `next`
   with `PUSH_ONTO_RED=1`, or re-run a flaked job: `gh run rerun <id> --failed`
   runs `promote` again too. Re-run only the newest run: re-running an older one

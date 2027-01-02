@@ -18,9 +18,8 @@
 #
 # ANYWHERE ELSE IT ONLY CHECKS, and blocks with the commands that fix what it
 # found. Several sessions share the primary checkout and the hook runs for
-# minutes, so a file that changed during the run may be another session's: the
-# hook used to commit such files, and to check them out over an unsaved edit.
-# The same goes for a checkout with uncommitted tracked edits, which a generator
+# minutes, so a file that changed during the run may be another session's. The
+# same goes for a checkout with uncommitted tracked edits, which a generator
 # would read, and for a push that is not of HEAD's branch, where there is nowhere
 # to commit a fix.
 #
@@ -49,25 +48,7 @@
 # that is far too slow per commit and about right per push, which is also the
 # moment the cost lands on other people rather than on you.
 #
-# WHAT IT COSTS. Measured warm on 2026-09-01, on a machine at load 6-12 with
-# other agents running, before the fixers were scoped:
-#   pnpm figures:check       1.5s
-#   pnpm autogen --check    22.5s  `config/model/api docs` alone is 21s and
-#                                  the other generators hide behind it in
-#                                  the pool
-#   pnpm check-docs          9.2s  31s of validators, pooled four at a time.
-#                                  Now the longest single gate here
-#   pnpm lint               10.1s  type-aware oxlint over the tree; scoped to
-#                                  a push's files it is the type program plus
-#                                  a little
-#   pnpm lint:eslint         5.6s  (127s without --cache)
-#   pnpm format              9.4s  whole tree; scoped it is well under a second
-#   pnpm build:esm           1.7s  incremental
-# Every gate here is CPU-bound and this machine runs several agents, so a wall
-# number swings by a factor of two with what else is running.
-# On 2026-10-28 at load ~60 the whole hook took 4m12s, and 6m36s once it
-# also linted the whole tree and ran the four `astro check`s.
-# git opens the SSH connection before this hook runs, so a run that long lets
+# git opens the SSH connection before this hook runs, so a run of minutes lets
 # GitHub close it: exit 141 and nothing pushed. WORKTREES.md has the keepalive.
 #
 # THE FIXERS RUN IN SEQUENCE, because they write to the same files: autogen
@@ -75,20 +56,10 @@
 # Only the read-only gates overlap them.
 #
 # A COLD `build:esm` is worse and happens once per checkout — tsc has no
-# .tsbuildinfo to reuse and takes a minute or more. Every run after that is the
-# 5s above. It compiles what we PUBLISH, which `pnpm typecheck` does not: the
+# .tsbuildinfo to reuse and takes a minute or more. Every run after that is a
+# few seconds. It compiles what we PUBLISH, which `pnpm typecheck` does not: the
 # Typecheck job runs it too now, so this is the local copy of that gate rather
 # than the only one there is.
-#
-# WHY IT EARNS THE WAIT. On 2026-08-10 the first two gates went red on main four
-# separate times in one day, every time because a figure or docs commit landed
-# without its regeneration. On 2026-08-13 the other three were found red on main
-# ALL AT ONCE, having drifted unseen for two days: 11 eslint errors across
-# several authors (oldest two days old), check-config-read-types up 147 -> 148,
-# and `build:esm` broken that morning by a node-only test helper compiled into
-# the browser bundle. None of it was visible to anyone, because work lands
-# locally here and these gates only ran on push — and main had not been pushed.
-# Every one was a one-line fix at the moment it landed.
 set -eu
 
 # git passes the remote's name (or its url, for an unnamed one) as $1. The
@@ -132,10 +103,11 @@ zero=0000000000000000000000000000000000000000
 range_files=
 manifest_edited=
 imports_added=
-refspecs=
+refs=0
 found=
 to_next=
-while read -r localref localsha remoteref remotesha; do
+while read -r _ localsha remoteref remotesha; do
+  refs=$((refs + 1))
   [ "$localsha" = "$zero" ] && continue
   # a tag names a commit that was pushed and checked as a branch
   case $remoteref in refs/tags/*) continue ;; esac
@@ -154,8 +126,6 @@ while read -r localref localsha remoteref remotesha; do
   fi
   pushed_sha=$localsha
   pushed_dst=$remoteref
-  refspecs=$refspecs$localref:$remoteref'
-'
   if [ "$remotesha" = "$zero" ]; then
     range_base=$(git merge-base "$localsha" HEAD@{upstream} 2>/dev/null || echo "$localsha^")
   else
@@ -259,8 +229,12 @@ trap 'rm -rf "$tmp"' EXIT
 
 # The uncommitted paths: tracked ones with an edit, then untracked ones. The
 # linters and the formatter read what this push changes less these, which are
-# someone's work in progress, whoever's it is.
-git diff HEAD --name-only >"$tmp/dirty"
+# someone's work in progress, whoever's it is. An edit can be staged and then
+# undone on disk, which only the second diff lists.
+{
+  git diff HEAD --name-only
+  git diff --cached --name-only
+} >"$tmp/dirty"
 branch=$(git symbolic-ref --quiet --short HEAD || true)
 no_fix=
 how=
@@ -269,15 +243,15 @@ if [ "$(git rev-parse --path-format=absolute --git-dir)" = \
   no_fix="this is the primary checkout, where a changed file may be another session's"
   tree=push-$(git rev-parse --short "$pushed_sha")
   how="From a clean worktree the hook fixes what it can, commits that and pushes:
-  git worktree add -b $tree .claude/worktrees/$tree $pushed_sha
+  cd $root && git worktree add -b $tree .claude/worktrees/$tree $pushed_sha
   cd .claude/worktrees/$tree && pnpm install --frozen-lockfile
   git push $remote HEAD:$pushed_dst
-In a checkout nobody else uses, fix them here, commit and push again:
-  pnpm autogen --fix-stale; pnpm lint --fix; pnpm lint:eslint --fix; pnpm format"
+Then bring this checkout's branch up to what was pushed:
+  cd $root && git merge --ff-only $tree"
 elif [ -s "$tmp/dirty" ]; then
   no_fix="this worktree has uncommitted edits"
   how="Commit or put aside those edits and push again, and the hook fixes what it can."
-elif [ -z "$branch" ] || [ "$(printf '%s' "$refspecs" | grep -c .)" != 1 ] ||
+elif [ -z "$branch" ] || [ "$refs" != 1 ] ||
   [ "$pushed_sha" != "$(git rev-parse HEAD)" ]; then
   no_fix="this push is not of the checked out branch's tip alone"
   how="Push that tip by itself, and the hook fixes what it can."
@@ -308,20 +282,13 @@ tr '\n' '\0' <"$tmp/scope" >"$tmp/scope.0"
 tr '\n' '\0' <"$tmp/scope-lint" >"$tmp/scope-lint.0"
 tr '\n' '\0' <"$tmp/scope-astro" >"$tmp/scope-astro.0"
 
-# What the fixers wrote, in a tree that held no tracked edit when they started.
-# The two review files are verdict logs a person's clicks write while a push
-# runs, and no fixer writes them.
+# Paths no fixer wrote: what was uncommitted at the start, and the two verdict
+# logs a person's clicks write while a push runs.
 {
   cat "$tmp/dirty"
   echo website/scripts/screenshot-review.json
   echo products/jbrowse-web/browser-tests/snapshot-review.json
 } >"$tmp/not-ours"
-changed_by_fixers() {
-  {
-    git diff HEAD --name-only
-    git ls-files --others --exclude-standard
-  } | grep -Fxv -f "$tmp/not-ours" || true
-}
 
 status=0
 
@@ -461,7 +428,7 @@ astatus=0
 if [ "$astatus" != 0 ]; then
   fixable=1
   echo >&2
-  echo "pre-push: pnpm autogen $autogen_mode failed" >&2
+  echo "pre-push: pnpm autogen $autogen_mode${autogen_flags:+ $autogen_flags} failed" >&2
   cat "$tmp/autogen.log" >&2
   status=$astatus
 fi
@@ -475,6 +442,14 @@ fi
 # The rest of check-docs has no writer at all, so this is the whole of what can
 # be healed there.
 if [ -z "$no_fix" ]; then
+  # autogen is the only fixer that creates files, and only when it says it is
+  # rewriting, so any other new file is this session's own
+  : >"$tmp/created"
+  if grep -q '^Checked in [0-9]*ms\. Rewriting ' "$tmp/autogen.log"; then
+    git ls-files --others --exclude-standard |
+      grep -Fxv -f "$tmp/not-ours" >"$tmp/created" || true
+  fi
+
   for ratchet in \
     check-remote-hosts:website/scripts/third-party-hosts.txt \
     check-captions:website/scripts/long-captions.txt; do
@@ -496,7 +471,7 @@ if [ -z "$no_fix" ]; then
   # The fixers wrote something, so the speculative check-docs above read a tree
   # that no longer exists. Discard it and ask again. The linters below still
   # overlap it.
-  if [ -n "$(changed_by_fixers)" ]; then
+  if [ -s "$tmp/created" ] || ! git diff --quiet HEAD; then
     kill "$docs_pid" 2>/dev/null || true
     wait "$docs_pid" 2>/dev/null || true
     eval "$cmd_check_docs" >"$tmp/docs.log" 2>&1 &
@@ -586,10 +561,25 @@ if [ "$fstatus" != 0 ]; then
   status=$fstatus
 fi
 
-# Read here rather than after the slow gates below, whose minutes would put
-# whatever this session wrote meanwhile into the commit.
+# Staged here rather than after the slow gates below, so that an edit saved
+# meanwhile stays out of the commit. In an index of the hook's own, which holds
+# the pushed commit and nothing this session stages during the run.
 auto=
-[ -z "$no_fix" ] && auto=$(changed_by_fixers)
+if [ -z "$no_fix" ]; then
+  auto=$({
+    git diff HEAD --name-only --diff-filter=a | grep -Fxv -f "$tmp/not-ours" || true
+    while IFS= read -r f; do
+      if [ -e "$f" ]; then
+        printf '%s\n' "$f"
+      fi
+    done <"$tmp/created"
+  })
+fi
+if [ -n "$auto" ]; then
+  GIT_INDEX_FILE="$tmp/index" git read-tree "$pushed_sha"
+  printf '%s\n' "$auto" | tr '\n' '\0' |
+    GIT_INDEX_FILE="$tmp/index" xargs -0 git add -- >&2
+fi
 
 # --- gates, no fixer --------------------------------------------------------
 
@@ -738,14 +728,10 @@ if [ -n "$auto" ]; then
   printf 'chore: pre-push autofix%s\n\nRegenerated by .githooks/pre-push while pushing:\n\n' \
     "$marker" >"$tmp/msg"
   printf '%s\n' "$auto" | sed 's/^/  /' >>"$tmp/msg"
-  # A pathspec commit, so it takes these paths only. A file a generator created
-  # is untracked, and a pathspec naming one fails the whole commit, so it is
-  # added first.
-  # --no-verify because the formatter has already run over every path in it.
-  printf '%s\n' "$auto" | tr '\n' '\0' |
-    xargs -0 git add -- >&2
-  printf '%s\n' "$auto" | tr '\n' '\0' |
-    xargs -0 git commit --quiet --no-verify -F "$tmp/msg" -- >&2
+  # --no-verify because the formatter has already run over every path in it. The
+  # reset brings this worktree's own index up to the new commit.
+  GIT_INDEX_FILE="$tmp/index" git commit --quiet --no-verify -F "$tmp/msg" >&2
+  printf '%s\n' "$auto" | tr '\n' '\0' | xargs -0 git reset --quiet -- >&2
   echo >&2
   echo "pre-push: committed what the fixers changed:" >&2
   printf '%s\n' "$auto" | sed 's/^/  /' >&2
