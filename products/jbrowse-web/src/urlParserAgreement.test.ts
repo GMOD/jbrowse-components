@@ -10,6 +10,7 @@ import { when } from 'mobx'
 
 import SessionLoader from './SessionLoader.ts'
 import { createSessionLoaderFromUrl } from './createSessionLoader.ts'
+import { resolveConfigPath } from './resolveConfigPath.ts'
 
 jest.mock('./makeWorkerInstance', () => () => {})
 
@@ -37,9 +38,9 @@ function setUrl(url: string) {
 // the part worth comparing — a parser that started treating `none` as a path
 // would fetch `<instance>/none`.
 function resolveConfigUrl(config: string | undefined) {
-  return config && config !== 'none'
-    ? new URL(config, window.location.href).href
-    : undefined
+  return config === 'none'
+    ? undefined
+    : new URL(resolveConfigPath(config), window.location.href).href
 }
 
 function fromAppCore(url: string): Resolved {
@@ -131,7 +132,7 @@ describe('the two URL parsers agree', () => {
     ],
     [
       'a session spec with every top-level array',
-      '/?session=spec-{"views":[],"sessionTracks":[{"trackId":"t"}],"sessionConnections":[{"connectionId":"c"}],"sessionAssemblies":[{"name":"a"}]}',
+      '/?config=none&session=spec-{"views":[],"sessionTracks":[{"trackId":"t"}],"sessionConnections":[{"connectionId":"c"}],"sessionAssemblies":[{"name":"a"}]}',
     ],
     [
       '&sessionName=',
@@ -167,6 +168,14 @@ describe('the two URL parsers agree', () => {
 // something subtly different — and the refusal has to name the reason, since it
 // is what the person pasting the link reads.
 describe('the disagreements are deliberate', () => {
+  test('a spec with its own assemblies and no config= loads config.json only in web', () => {
+    const { web, core } = bothResolve(
+      '/?session=spec-{"views":[],"sessionAssemblies":[{"name":"a"}]}',
+    )
+    expect(web.configUrl).toBe('http://localhost/config.json')
+    expect(core.configUrl).toBeUndefined()
+  })
+
   test.each([
     // the first three hand over a whole session, which parseSessionSnapshotUrl
     // reads instead

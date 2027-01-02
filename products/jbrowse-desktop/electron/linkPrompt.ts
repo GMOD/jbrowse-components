@@ -11,6 +11,8 @@ import { linkConfigRefusal } from '@jbrowse/core/util/jbrowseProtocol'
 // is actually deciding.
 const MAX_DISPLAY_LENGTH = 200
 
+const SPEC_PREFIX = 'spec-'
+
 interface LinkDescription {
   // the config the link builds its session on, which is what the user is asked
   // to trust. Not the page the link points at: any link can name any page, and
@@ -32,14 +34,28 @@ function linkParams(url: URL) {
   )
 }
 
+function bringsAssemblies(session: string) {
+  if (!session.startsWith(SPEC_PREFIX)) {
+    return false
+  }
+  try {
+    const { sessionAssemblies } = JSON.parse(
+      session.slice(SPEC_PREFIX.length),
+    ) as { sessionAssemblies?: unknown[] }
+    return !!sessionAssemblies?.length
+  } catch {
+    return false
+  }
+}
+
 /**
  * The config a JBrowse Web link builds its session on, as the renderer's
  * launchFromLink resolves it; linkConfigUrl.test.ts holds the two together.
  *
  * - `config=` resolves against the page, and `config=none` names none
- * - a spec or `&loc=` link without one names none
- * - a whole-session link without one uses its page's config.json
+ * - a spec without one that brings its own assemblies names none
  * - a link to a .json file is that config
+ * - any other link without one uses its page's config.json
  */
 export function linkConfigUrl(url: URL) {
   const params = linkParams(url)
@@ -49,11 +65,11 @@ export function linkConfigUrl(url: URL) {
     ? undefined
     : config
       ? new URL(config, url).href
-      : session && !session.startsWith('spec-')
-        ? new URL('config.json', url).href
+      : session && bringsAssemblies(session)
+        ? undefined
         : !session && url.pathname.endsWith('.json')
           ? url.href
-          : undefined
+          : new URL('config.json', url).href
 }
 
 function parseUrl(input: string) {

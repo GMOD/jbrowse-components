@@ -311,7 +311,6 @@ test('a spec on a .json url is still read as the spec link it is', async () => {
     { fetchConfig, createPluginManager, trustPlugins },
   )
 
-  expect(fetchConfig).not.toHaveBeenCalled()
   expect(mockLoadLinkSpec).toHaveBeenCalledWith(
     expect.objectContaining({ spec }),
     pluginManager,
