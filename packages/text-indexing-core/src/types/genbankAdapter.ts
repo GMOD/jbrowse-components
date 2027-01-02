@@ -51,17 +51,16 @@ export async function* indexGenbank({
   fetcher,
 }: IndexerOptions) {
   const { trackId } = config
-  const chunks: Buffer[] = []
-  for await (const chunk of readChunks({
-    file: inLocation,
-    outDir,
-    onStart,
-    onUpdate,
-    checkAbort,
-    fetcher,
-  })) {
-    chunks.push(chunk)
-  }
+  const chunks = await Array.fromAsync(
+    readChunks({
+      file: inLocation,
+      outDir,
+      onStart,
+      onUpdate,
+      checkAbort,
+      fetcher,
+    }),
+  )
   for (const { refName, length, circular, featureLines } of parseRecords(
     decodeGenbank(Buffer.concat(chunks)),
   )) {

@@ -210,7 +210,8 @@ describe('a grouped or long list', () => {
         },
       })
       await user.click(getByRole('combobox'))
-      await user.keyboard(`${typed}{Enter}`)
+      await user.keyboard(typed)
+      await user.keyboard('{Enter}')
       expect(onChange).toHaveBeenCalledWith('Genome1A')
     },
   )
