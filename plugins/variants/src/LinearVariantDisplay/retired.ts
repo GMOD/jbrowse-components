@@ -1,3 +1,4 @@
+import { refuseOnWrite } from '@jbrowse/core/configuration'
 import { isPlainObject } from '@jbrowse/core/util'
 import { retiredFilterState } from '@jbrowse/core/util/jexlFilters'
 import {
@@ -181,6 +182,23 @@ export const retiredTypes: RetiredDisplayType[] = [
   {
     type: 'LinearVariantMatrixDisplay',
     migrate: entry => ({ variantLayout: 'columns', ...entry }),
+  },
+  {
+    // v4's LD heatmap of a VariantTrack, none of whose settings a variant
+    // display reads. v4 wrote a stub of it into every VariantTrack it saved
+    type: 'LDDisplay',
+    migrate: entry => {
+      const stub =
+        'type' in entry &&
+        'displayId' in entry &&
+        Object.keys(entry).length === 2
+      if (!stub) {
+        refuseOnWrite(
+          'A VariantTrack no longer draws an LD heatmap (LDDisplay), which an LDTrack draws from a precomputed file',
+        )
+      }
+      return {}
+    },
   },
 ]
 

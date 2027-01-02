@@ -825,6 +825,7 @@ The plugin that provides `FeatureTrack` and `LinearBasicDisplay` registers as
 | the breakpoint split view's `matchedTrackFeatures` and `setMatchedTrackFeatures` | A plugin display on a `VariantTrack` draws curves by offering `junctionRecords` (`JunctionSource` in `@jbrowse/core/util/svAlt`) |
 | the breakpoint split view's `interactiveOverlay` and `setInteractiveOverlay` | The curves always take a hover and a click |
 | the dotplot's `squareViewProportional` | **Square view** puts both axes on the same bp per pixel |
+| `LDDisplay`, the LD heatmap of a `VariantTrack` | The track opens on its default display, with a console warning. An [`LDTrack`](/docs/config/ldtrack) draws LD from a precomputed file ([tutorial](/docs/tutorials/ld_human)) |
 | the LD display's `showRecombination` | It plotted `1 - r2` between adjacent SNPs, which is not a recombination rate |
 | `textSearchAdapterId` on a text search adapter | A config with the key loads and ignores it |
 | `validateWithHEAD` on an internet account | A config with the slot loads and ignores it. No request is sent to check a login before it is used |

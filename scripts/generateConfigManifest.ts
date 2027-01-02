@@ -826,12 +826,26 @@ function legacyValuesOf(configSchema, declaredSlots) {
 
 // The display types, retired names included, that a track's own preprocessing
 // removes from its \`displays\` (a reference sequence track's v4 GC content
-// display), so the entry and every setting in it are never read.
+// display), and the ones whose \`migrate\` keeps nothing (v4's LD heatmap of a
+// variant track), so the entry and every setting in it are never read.
 function droppedDisplaysOf(trackType) {
+  const emptied = new Set(
+    pm
+      .getTrackType(trackType)
+      .displayTypes.flatMap(d => d.retiredTypes)
+      .filter(r => {
+        const kept = unwarned(() => r.migrate?.({ type: r.type, height: 1 }))
+        return kept && Object.keys(kept).length === 0
+      })
+      .map(r => r.type),
+  )
   return pm
     .getDisplayElements()
     .flatMap(d => [d.name, ...(d.aliases ?? [])])
     .filter(type => {
+      if (emptied.has(type)) {
+        return true
+      }
       try {
         const { displays } = unwarned(() =>
           preprocessTrackConfigSnapshot(pm, {
@@ -889,7 +903,7 @@ function retiredTypeKeysOf(entry, slots) {
         },
       },
     )
-    migrate(probe)
+    unwarned(() => migrate(probe))
     const consumed = [...read].filter(
       key => key !== 'type' && !declared.has(key),
     )

@@ -615,7 +615,13 @@ function viewRows(deps: MigrationDeps, rows: MigrationRow[]) {
 
 export function migrationRows(deps: MigrationDeps): Migration {
   const rows: MigrationRow[] = []
-  const registered = new Set((deps.groups.displays ?? []).map(d => d.name))
+  const displays = deps.groups.displays ?? []
+  const registered = new Set(displays.map(d => d.name))
+  const successorOf = new Map(
+    displays.flatMap(d =>
+      (d.retiredTypes ?? []).map(r => [r.type, d.name] as const),
+    ),
+  )
   const typesByGroup: Record<string, string[]> = {}
   for (const [group, elements] of Object.entries(deps.groups)) {
     for (const element of elements) {
@@ -632,8 +638,14 @@ export function migrationRows(deps: MigrationDeps): Migration {
         retiredTypeRows(deps, element, meta, rows)
         sessionStateRows(deps, element, meta, rows)
       }
-      for (const display of entry?.droppedDisplays ?? []) {
-        if (!registered.has(display)) {
+      const dropped = entry?.droppedDisplays ?? []
+      for (const display of dropped) {
+        // a track that keeps the successor opens as it, as its own row says
+        const successor = successorOf.get(display)
+        if (
+          !registered.has(display) &&
+          (!successor || dropped.includes(successor))
+        ) {
           rows.push({
             group,
             owners: [element.name],

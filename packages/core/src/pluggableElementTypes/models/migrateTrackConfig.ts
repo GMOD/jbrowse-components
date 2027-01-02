@@ -122,7 +122,7 @@ export function migrateDisplayEntry(
       owner,
     ),
     type: display.name,
-    rank: isBareEntry(entry) ? 1 : retired ? 2 : 3,
+    rank: isBareEntry(entry) || isBareEntry(next) ? 1 : retired ? 2 : 3,
   }
 }
 
@@ -135,10 +135,10 @@ export function migrateDisplayEntry(
  * where a schema's own `preProcessSnapshot` never runs.
  *
  * Entries that collapse onto one type become one: an entry written for this
- * display beats one written for a retired type, a bare `{ type, displayId }`
- * stub yields to either, and among equals the first wins. The survivor takes
- * the first one's place and id, so the default display and the references a
- * session holds stay where they were.
+ * display beats one written for a retired type, a `{ type, displayId }` stub,
+ * or a retired entry that loads as one, yields to either, and among equals the
+ * first wins. The survivor takes the first one's place and id, so the default
+ * display and the references a session holds stay where they were.
  */
 export function migrateRetiredDisplays(
   pluginManager: PluginManager,

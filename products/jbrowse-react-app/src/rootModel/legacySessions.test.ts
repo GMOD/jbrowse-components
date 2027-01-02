@@ -643,6 +643,25 @@ test('a v4 wiggle display keeps the scale, field, grid and colors a reader set',
   ])
 })
 
+test('a v4 LD heatmap of a VCF opens the track on its own display, and the console says what draws LD', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const { display, notifications } = await load(
+    v4Session('VariantTrack', 'vcf', {
+      type: 'LDDisplay',
+      configuration: 'vcf-LDDisplay',
+      heightPreConfig: 400,
+      lineZoneHeight: 50,
+    }),
+  )
+  expect(display.type).toBe('LinearVariantDisplay')
+  expect(getConf(display, 'height')).toBe(
+    getConf((await launch('vcf', {})).display, 'height'),
+  )
+  expect(notifications).toEqual([])
+  expect(warn.mock.calls.flat().join(' ')).toContain('LDTrack')
+  warn.mockRestore()
+})
+
 test('a v4 variant display keeps its labels and descriptions off', async () => {
   const { display } = await load(
     v4Session('VariantTrack', 'vcf', {

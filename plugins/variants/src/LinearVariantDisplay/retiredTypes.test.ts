@@ -79,6 +79,32 @@ test.each([
   expect(entry!.variantLayout).toBeUndefined()
 })
 
+test('a v4 LD entry ahead of a configured one leaves it its settings', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  expect(
+    variantEntries([
+      { type: 'LDDisplay', displayId: 't-LDDisplay', ldMetric: 'dprime' },
+      { type: 'MultiLinearVariantDisplay', height: 350 },
+    ]),
+  ).toEqual([
+    {
+      type: 'LinearVariantDisplay',
+      displayId: 't-LinearVariantDisplay',
+      height: 350,
+    },
+  ])
+  warn.mockRestore()
+})
+
+test('the LD stub v4 wrote into every VariantTrack loads without a warning', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  expect(
+    variantEntries([{ type: 'LDDisplay', displayId: 't-LDDisplay' }]),
+  ).toHaveLength(1)
+  expect(warn).not.toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 test('the v4 multi-sample name loads as this display', () => {
   expect(
     variantEntries([

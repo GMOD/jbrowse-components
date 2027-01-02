@@ -84,7 +84,9 @@ an explicit id.
   schema registered against `GCContentTrack`, with nothing to migrate.
 - `LinearVariantDisplay` (`LinearMultiSampleVariantDisplay` until ADR-255):
   `MultiLinearVariantDisplay`, and `LinearVariantMatrixDisplay` in columns;
-  the arrangement, the sidebar and `jexlFilters`. A v4
+  the arrangement, the sidebar and `jexlFilters`. v4's `LDDisplay`, which
+  computed LD from a VCF, retires here with no settings, so the track stays
+  open. A v4
   layout's colors stay behind, since the colorBy palette wrote them.
 - `LinearWiggleDisplay`: `MultiLinearWiggleDisplay`, v4.3.0's rendering names
   and the `multixyplot` hosted jb2hubs configs carry folded into a plot and
