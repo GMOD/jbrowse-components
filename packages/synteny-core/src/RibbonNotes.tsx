@@ -83,7 +83,7 @@ const RibbonNotes = observer(function RibbonNotes({
   const picking = chips.length > 0
   const pickable = pickOutMenuItems(model).length > 0
   const offersPick = pickable && total - hidden > TANGLED_PER_PX * width
-  return (
+  return picking || offersPick || hidden > 0 ? (
     <div className={classes.notes}>
       {/* one line before and after the first pick, or the menu it opens would
           close under the reader choosing a second */}
@@ -159,7 +159,7 @@ const RibbonNotes = observer(function RibbonNotes({
         </Typography>
       ) : null}
     </div>
-  )
+  ) : null
 })
 
 export default RibbonNotes

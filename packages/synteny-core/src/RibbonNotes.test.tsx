@@ -26,8 +26,8 @@ function setup(total: number) {
 }
 
 test('a picture that reads is left alone', () => {
-  const { queryByTestId } = setup(27_000)
-  expect(queryByTestId('pick-out-note')).toBeNull()
+  const { container } = setup(27_000)
+  expect(container.innerHTML).toBe('')
 })
 
 test('a tangle offers a pick, and its menu stays open for a second', async () => {
