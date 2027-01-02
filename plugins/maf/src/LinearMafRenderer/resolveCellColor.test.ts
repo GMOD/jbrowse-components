@@ -91,3 +91,18 @@ test('a differing base paints the fill while the mismatches are off', () => {
   expect(at(false)).toBe(match)
   expect(at(true)).toBe(packedByLowerByte[byte('c')])
 })
+
+test.each(['N', 'n'])('no base mismatches a reference %s', ref => {
+  const at = (everyBase: boolean) =>
+    resolveCellPacked(
+      byte(ref),
+      byte('c'),
+      packMafCellColorConfig({
+        ...cfg,
+        paints: { mismatches: true, everyBase },
+      }),
+    )
+  const { match, packedByLowerByte } = packMafCellColorConfig(cfg)
+  expect(at(false)).toBe(match)
+  expect(at(true)).toBe(packedByLowerByte[byte('c')])
+})
