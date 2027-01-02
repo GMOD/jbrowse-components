@@ -41,8 +41,9 @@ export function useSessionSwap({
   onLoad,
 }: {
   // persist the open session; called immediately before it is replaced, which
-  // destroys it. Rejects to keep it open, where it could not be saved.
-  flush: () => Promise<void>
+  // destroys it. Rejects to keep it open, where it could not be saved. An agent's
+  // `request` has nobody to ask about that.
+  flush: (request?: string) => Promise<void>
   // install the loaded manager, tearing down the one it replaces
   onLoad: (pluginManager: PluginManager, request?: string) => void
 }) {
@@ -63,10 +64,14 @@ export function useSessionSwap({
         // superseded — with the newer manager's tree destroyed as the "previous".
         if (launch === generation.current) {
           try {
-            await flush()
+            await flush(request)
           } catch (e) {
             destroyPluginManager(pluginManager)
-            throw e
+            // another swap has the window, so this one has nothing to say
+            if (launch === generation.current) {
+              throw e
+            }
+            return
           }
         }
         if (launch !== generation.current) {

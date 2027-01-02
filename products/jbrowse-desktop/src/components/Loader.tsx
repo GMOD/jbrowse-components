@@ -50,6 +50,9 @@ function clearTarget() {
   deleteQueryParams(['config', 'specLink', 'launchPlan', 'request'])
 }
 
+/** The open session could not be saved, so what was asked for did not open */
+class UnsavedSessionError extends Error {}
+
 function loadLaunchTarget(target: LaunchTarget) {
   return target.type === 'file'
     ? loadPluginManager(target.path)
@@ -134,7 +137,7 @@ const LoaderContents = observer(function LoaderContents() {
       const saving = open.flushSession()
       const saved = open.sessionToSave()
       if (!(await saving)) {
-        throw new Error(
+        throw new UnsavedSessionError(
           `The open session could not be saved, so ${path} was not reopened over it`,
         )
       }
@@ -198,11 +201,11 @@ const LoaderContents = observer(function LoaderContents() {
   )
 
   const { swap, cancelSwap, swapping } = useSessionSwap({
-    flush: useEventCallback(async () => {
+    flush: useEventCallback(async (request?: string) => {
       const open = desktopRootModel(installedRef.current)
       const saved = (await open?.flushSession()) ?? true
-      if (!saved && !(await invokeIpc('confirmDiscard'))) {
-        throw new Error(
+      if (!saved && (request || !(await invokeIpc('confirmDiscard')))) {
+        throw new UnsavedSessionError(
           'The open session could not be saved, so nothing was opened over it',
         )
       }
@@ -231,7 +234,9 @@ const LoaderContents = observer(function LoaderContents() {
       })
       notifyError(
         e,
-        target.type === 'file' ? removeRecentAction(target.path) : undefined,
+        target.type === 'file' && !(e instanceof UnsavedSessionError)
+          ? removeRecentAction(target.path)
+          : undefined,
       )
     }),
   })

@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 
 import { destroyPluginManager } from './StartScreen/util.tsx'
 import { useSessionSwap } from './useSessionSwap.ts'
@@ -170,6 +170,29 @@ test('a swap superseded during its own flush is destroyed rather than installed'
   await first
 
   expect(mockDestroy).toHaveBeenCalledWith(pluginManagerA)
+  expect(onLoad).toHaveBeenCalledTimes(1)
+  expect(onLoad).toHaveBeenCalledWith(pluginManagerB, undefined)
+})
+
+test('a superseded swap whose session was kept open says nothing', async () => {
+  let keepOpen = (_e: Error) => {}
+  const asking = new Promise<void>((_resolve, reject) => {
+    keepOpen = reject
+  })
+  let flushes = 0
+  const { swap, onLoad } = setup({
+    flush: () => (++flushes === 1 ? asking : Promise.resolve()),
+  })
+  const first = swap(() => Promise.resolve(pluginManagerA))
+  await waitFor(() => {
+    expect(flushes).toBe(1)
+  })
+  await swap(() => Promise.resolve(pluginManagerB))
+  keepOpen(new Error('kept open'))
+  await first
+
+  expect(flushes).toBe(2)
+  expect(mockDestroy.mock.calls).toEqual([[pluginManagerA]])
   expect(onLoad).toHaveBeenCalledTimes(1)
   expect(onLoad).toHaveBeenCalledWith(pluginManagerB, undefined)
 })

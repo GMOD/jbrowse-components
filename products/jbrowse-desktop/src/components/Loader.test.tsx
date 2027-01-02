@@ -8,6 +8,7 @@ import {
   loadPluginManager,
   openSpecLink,
 } from './StartScreen/util.tsx'
+import { useLaunchTarget } from './useLaunchTarget.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -245,6 +246,37 @@ test.each([
     jest.mocked(invokeIpc).mockResolvedValue(undefined)
   },
 )
+
+test('a file an agent opens over a session that could not be saved is refused without asking', async () => {
+  const open = fakePluginManager('open')
+  Object.assign(open.rootModel!, { flushSession: async () => false })
+  jest.mocked(invokeIpc).mockClear()
+  render(<Loader />)
+  await screen.findByText('start screen')
+  act(() => {
+    setPluginManager(open)
+  })
+
+  const { swap, onError } = jest.mocked(useLaunchTarget).mock.calls.at(-1)![0]
+  const target = { type: 'file' as const, path: '/a', request: 'mcp-open-1' }
+  await act(async () => {
+    await swap(async () => fakePluginManager('file'), target.request).catch(
+      (e: unknown) => {
+        onError(e, target)
+      },
+    )
+  })
+
+  expect(screen.getByText('session open')).toBeTruthy()
+  expect(invokeIpc).not.toHaveBeenCalledWith('confirmDiscard')
+  expect(jest.mocked(useMcpRequests).mock.calls.at(-1)![2]).toEqual({
+    request: 'mcp-open-1',
+    message: expect.stringContaining('could not be saved'),
+  })
+  // the file is good, so there is no reason to forget it
+  expect(screen.getByText(/could not be saved/)).toBeTruthy()
+  expect(screen.queryByText('Remove from recent sessions')).toBeNull()
+})
 
 test.each([true, false])(
   'a close is told whether the session was saved: %s',
