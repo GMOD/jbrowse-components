@@ -44,8 +44,8 @@ function spelledAsSv(alt: string) {
 }
 
 // VCF 4.5 computes END rather than storing it: a DEL, DUP, INV or CNV allele
-// ends |SVLEN| bases past POS, SVLEN one value per ALT (one for all in files
-// older than 4.4)
+// ends |SVLEN| bases past POS. Every VCF version asks for one SVLEN per ALT; a
+// file giving several ALTs one value is read as giving it to each.
 function spannedEnd(
   feature: Feature,
   alt: string,

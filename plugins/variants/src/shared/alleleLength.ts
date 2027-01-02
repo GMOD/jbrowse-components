@@ -19,8 +19,8 @@ function statedBp(svlen: unknown) {
 //
 // `<DEL>`, `<DUP>` and `<INV>` are resolved into the span by `vcfRecordEnd` and fall
 // through to it. `<INS>` consumes no reference, so `vcfRecordEnd` pins it at 1 bp and
-// only SVLEN says how long it is, one value per ALT or, in files older than VCF
-// 4.4, one for all. Breakend ALTs are mate notation rather than sequence
+// only SVLEN says how long it is, one value per ALT; a file giving several ALTs
+// one value is read as giving it to each. Breakend ALTs are mate notation rather than sequence
 // (`G]chr17:198982]` is not 15 bp), and `isBreakend` is the predicate
 // `svClassOfAlt` and `getSOTerm` use. A `<CNV:TR>` allele is its runs summed,
 // since VCF 4.5 makes its SVLEN the reference allele's length.

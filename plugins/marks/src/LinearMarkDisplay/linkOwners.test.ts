@@ -449,3 +449,32 @@ test('a record a region holds by its far foot alone turns to stand on it, its br
   expect([...feet!]).toEqual([linkFeet(-1, 1), linkFeet(1, 0)])
   expect([...data.layers[0]!.x]).toEqual([500, 1200])
 })
+
+describe('in a view of more regions than the link shader places', () => {
+  const many = Array.from({ length: 1000 }, (_, i) => ({
+    refName: `ctg${i}`,
+    start: 0,
+    end: 1000,
+    assemblyName: 'volvox',
+  }))
+  const drawn = (a: number, b: number) => {
+    const out = createLinkOwners()(
+      new Map([
+        [a, payload([{ x: 10, x2: 20, ref: `ctg${b}`, region: b }])],
+        [b, payload([{ x: 20, x2: 10, ref: `ctg${a}`, region: a }])],
+      ]),
+      many,
+    )
+    return [lane(out, a)[0], lane(out, b)[0]]
+  }
+
+  test('a pair draws from the region that reaches the other', () => {
+    expect(drawn(0, 600)).toEqual([LINK_ELSEWHERE, 0])
+    expect(drawn(0, 5)).toEqual([5, LINK_ELSEWHERE])
+    expect(drawn(600, 601)).toEqual([601, LINK_ELSEWHERE])
+  })
+
+  test('a pair neither reaches keeps a stem at each foot', () => {
+    expect(drawn(200, 600)).toEqual([600, 200])
+  })
+})

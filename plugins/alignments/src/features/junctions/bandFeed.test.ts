@@ -217,6 +217,25 @@ test('a join between two displayed chromosomes draws from the region of its star
   )
 })
 
+test('a join to a late scaffold draws from the scaffold, its feet swapped with its ends', () => {
+  const [first, second] = TWO_CHROMOSOMES
+  const feeds = buildJunctionsBandFeeds({
+    junctions: [join([-1, 1])],
+    downJunctionKeys: new Set(),
+    displayed: [first!, { ...second!, displayedRegionIndex: 600 }],
+    regionCount: 1000,
+    colors: makeTestPalette(),
+  })
+  expect([...feeds.keys()]).toEqual([600])
+  const { x, x2, x2Region, feet } = feeds.get(600)!.crossUp.channels
+  expect([x[0], x2[0], x2Region[0], feet![0]]).toEqual([
+    1000,
+    9000,
+    0,
+    linkFeet(1, -1),
+  ])
+})
+
 test("the paint order puts a side's joins after its junctions within one reference, each the fewest reads first", () => {
   const heavy = { ...junction(100, 500), count: 200 }
   const light = { ...junction(200, 300), count: 2 }

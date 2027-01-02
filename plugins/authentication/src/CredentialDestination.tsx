@@ -38,7 +38,12 @@ export const CredentialDestination = observer(function CredentialDestination({
     ]),
   ]
   return (
-    <Typography component="div" sx={{ mt: 1, overflowWrap: 'anywhere' }}>
+    <Typography
+      component="div"
+      // a tour hides while one is up, so nothing covers where the login goes
+      data-login-destination=""
+      sx={{ mt: 1, overflowWrap: 'anywhere' }}
+    >
       {destinations.length
         ? 'Your login is sent to:'
         : "None of this account's domains is a web address, so your login is sent to none of them."}

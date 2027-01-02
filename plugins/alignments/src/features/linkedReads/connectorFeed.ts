@@ -3,6 +3,7 @@ import {
   normalizedRgbToABGR,
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
+import { drawsFromFar } from '@jbrowse/render-core/marks'
 import {
   CONNECTOR_ARROW,
   CONNECTOR_BOW,
@@ -56,6 +57,8 @@ export interface ConnectorHit {
   label: string
   hiddenSegmentsBetween?: HiddenSegment[]
   relation?: string
+  /** The channels' first end is `id2`'s (`turnedConnector`). */
+  turned?: true
 }
 
 /** One region's connectors as the connector mark reads them, and their reads. */
@@ -219,6 +222,40 @@ export function connectorInstance(
 }
 
 /**
+ * A placed connector drawn from its other end, the same curve. A first end's
+ * handle leaves along its read and a split's second end's against it
+ * (`CONNECTOR_LEADING_2`), so a split's second end comes first with its strand
+ * bit flipped. No loop turns, both its ends lying in one region, so its arrow is
+ * not carried.
+ */
+export function turnedConnector<
+  T extends Pick<
+    NonNullable<ReturnType<typeof connectorInstance>>,
+    'region' | 'x' | 'x2Region' | 'x2' | 'row' | 'row2' | 'bits'
+  >,
+>(placed: T): T {
+  const { region, x, x2Region, x2, row, row2, bits } = placed
+  const has = (bit: number) => (bits & bit) !== 0
+  return {
+    ...placed,
+    region: x2Region,
+    x: x2,
+    x2Region: region,
+    x2: x,
+    row: row2,
+    row2: row,
+    bits:
+      (has(CONNECTOR_MINUS_2) === has(CONNECTOR_LEADING_2)
+        ? 0
+        : CONNECTOR_MINUS_1) |
+      (has(CONNECTOR_MINUS_1) ? CONNECTOR_MINUS_2 : 0) |
+      (bits & CONNECTOR_STRAIGHT) |
+      (has(CONNECTOR_RUN_FIRST) ? CONNECTOR_RUN_LAST : 0) |
+      (has(CONNECTOR_RUN_LAST) ? CONNECTOR_RUN_FIRST : 0),
+  }
+}
+
+/**
  * The color a placed connector paints: its class's from the arc palette
  * `slotRgb`, or `colorThroughHidden` where it passes through a segment the
  * view never fetched, since it is then no junction of the read.
@@ -377,19 +414,25 @@ export function buildConnectorFeeds({
       arrows,
     )
     if (placed) {
-      let lanes = byRegion.get(placed.region)
+      const turns = drawsFromFar(
+        displayedRegions.length,
+        placed.region,
+        placed.x2Region,
+      )
+      const drawn = turns ? turnedConnector(placed) : placed
+      let lanes = byRegion.get(drawn.region)
       if (!lanes) {
         lanes = new Lanes()
-        byRegion.set(placed.region, lanes)
+        byRegion.set(drawn.region, lanes)
       }
       const opaque = normalizedRgbToABGR(
         ...connectorRgb(placed, palette, colors),
       )
-      lanes.x.push(placed.x)
-      lanes.x2.push(placed.x2)
-      lanes.x2Region.push(placed.x2Region)
-      lanes.row.push(placed.row)
-      lanes.row2.push(placed.row2)
+      lanes.x.push(drawn.x)
+      lanes.x2.push(drawn.x2)
+      lanes.x2Region.push(drawn.x2Region)
+      lanes.row.push(drawn.row)
+      lanes.row2.push(drawn.row2)
       lanes.bend.push(flooredBend(placed, featureHeight, rowPitch, dipFloorPx))
       lanes.width.push(placed.width)
       lanes.color.push(
@@ -397,7 +440,7 @@ export function buildConnectorFeeds({
           ? opaque
           : withAbgrAlpha(opaque, Math.round(placed.alpha * 255)),
       )
-      lanes.bits.push(placed.bits)
+      lanes.bits.push(drawn.bits)
       lanes.hits.push({
         id1: readIdAt(pair.e1.data, pair.e1.readIdx)!,
         id2: readIdAt(pair.e2.data, pair.e2.readIdx)!,
@@ -407,6 +450,7 @@ export function buildConnectorFeeds({
           : arcColorCategoryLabel(arcSlotCategory(placed.slot), labels),
         hiddenSegmentsBetween: pair.hiddenSegmentsBetween,
         relation: arcSplitRelation(arcSlotCategory(placed.slot)),
+        ...(turns ? { turned: true as const } : {}),
       })
     }
   }

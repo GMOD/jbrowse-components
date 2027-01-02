@@ -62,6 +62,7 @@ export {
 export { overlappingRuns } from './overlappingRuns.ts'
 export {
   type VcfSpanRecord,
+  alleleSvlen,
   firstNumericInfo,
   isTranslocationAllele,
   parseFiniteNumber,

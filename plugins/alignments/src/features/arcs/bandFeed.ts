@@ -2,7 +2,11 @@ import {
   normalizedRgbToABGR,
   withAbgrAlpha,
 } from '@jbrowse/core/util/colorBits'
-import { LINK_NO_REGION, linkFeet } from '@jbrowse/render-core/marks'
+import {
+  LINK_NO_REGION,
+  drawsFromFar,
+  linkFeet,
+} from '@jbrowse/render-core/marks'
 import { GLYPH_SQUARE } from '@jbrowse/render-core/shaders/pointMarkConsts'
 
 import { buildArcColorPalette } from '../../shaders/palettes.ts'
@@ -195,12 +199,16 @@ export interface ArcBandFeedInput {
   crossRegion: readonly CrossRegionArc[]
   /** The view's displayed regions, which a far foot resolves against. */
   displayed: readonly RegionInfo[]
+  /** How many regions the view displays, where `displayed` leaves some out. */
+  regionCount?: number
   colors: ColorPalette
 }
 
 /**
  * Every region's band feed. An arc draws from the region holding its near
- * foot, its far foot placed through the displayed region that holds it. One
+ * foot, its far foot placed through the displayed region that holds it. In a view
+ * too long for that foot to reach the other, it draws from the far one
+ * (`drawsFromFar`). One
  * whose far foot no displayed region holds, or with neither foot in the region
  * it was filed under, is placed along that region's own axis and clipped to
  * its block, as a per-block pass draws it. An endpoint square goes to the
@@ -210,6 +218,7 @@ export function buildArcBandFeeds({
   byRegion,
   crossRegion,
   displayed,
+  regionCount = displayed.length,
   colors,
 }: ArcBandFeedInput): Map<number, ArcBandFeed> {
   const palette = buildArcColorPalette(colors).map(([r, g, b]) =>
@@ -252,6 +261,21 @@ export function buildArcBandFeeds({
     support: number,
     hit: ArcHit,
   ) => {
+    if (drawsFromFar(regionCount, own, x2Region)) {
+      pushArc(
+        x2Region,
+        x2,
+        x,
+        own,
+        clipped,
+        yBp,
+        shapeType,
+        colorType,
+        support,
+        hit,
+      )
+      return
+    }
     const l = lanesOf(own)
     const color = colorOf(colorType, shapeType)
     const target = clipped
@@ -322,11 +346,17 @@ export function buildArcBandFeeds({
 
   for (const arc of crossRegion) {
     const crossesChromosomes = arc.p2.refName !== arc.p1.refName
+    // the hover reads the first end on the region the arc is filed under, so an
+    // arc between chromosomes turns whole
+    const turns =
+      crossesChromosomes &&
+      drawsFromFar(regionCount, arc.p1RegionIndex, arc.p2RegionIndex)
+    const [p1, p2] = turns ? [arc.p2, arc.p1] : [arc.p1, arc.p2]
     pushArc(
-      arc.p1RegionIndex,
-      arc.p1.bp,
-      arc.p2.bp,
-      arc.p2RegionIndex,
+      turns ? arc.p2RegionIndex : arc.p1RegionIndex,
+      p1.bp,
+      p2.bp,
+      turns ? arc.p1RegionIndex : arc.p2RegionIndex,
       false,
       arc.yBp,
       arc.shapeType,
@@ -334,15 +364,15 @@ export function buildArcBandFeeds({
       arc.support,
       {
         kind: 'arc',
-        x1: arc.p1.bp,
-        x2: arc.p2.bp,
+        x1: p1.bp,
+        x2: p2.bp,
         support: arc.support,
         colorType: arc.colorType,
         shapeType: arc.shapeType,
         spanBp: arc.spanBp,
-        bases: arc.bases,
+        bases: turns ? [arc.bases[1], arc.bases[0]] : arc.bases,
         skippedPieces: arc.skippedPieces,
-        ...(crossesChromosomes ? { endRefName: arc.p2.refName } : {}),
+        ...(crossesChromosomes ? { endRefName: p2.refName } : {}),
       },
     )
   }

@@ -111,3 +111,8 @@ test.each([
   getByText(/<b>lab<\/b>/)
   getByText('data.mylab.org')
 })
+
+test('carries the mark a tour hides by', () => {
+  const { container } = render(<CredentialDestination domains={['a.org']} />)
+  expect(container.querySelector('[data-login-destination]')).toBeTruthy()
+})

@@ -5,6 +5,12 @@ import type { JunctionClass } from './junctionClass.ts'
 export const JUNCTION_LABEL_FONT_SIZE = 9
 export const JUNCTION_LABEL_HALO_WIDTH = 2.5
 
+/**
+ * Half the height of a count's digits about its anchor, less than half its line:
+ * a chip may stand in the empty part.
+ */
+export const JUNCTION_DIGIT_HALF_PX = JUNCTION_LABEL_FONT_SIZE * 0.37
+
 const MIN_LABEL_SPAN_PX = 22
 const LABEL_PADDING_PX = 6
 
@@ -79,7 +85,7 @@ export interface Keepout {
 }
 
 function leftEdge(label: Label, span: Span, keepouts: readonly Keepout[]) {
-  const half = JUNCTION_LABEL_FONT_SIZE / 2
+  const half = JUNCTION_DIGIT_HALF_PX
   return keepouts.reduce(
     (edge, k) =>
       label.anchor.y + half > k.top && label.anchor.y - half < k.bottom

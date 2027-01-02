@@ -11,6 +11,7 @@ import { kindFootDirections, splitClassOf } from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 import {
   JUNCTION_LABEL_DIVIDER_CLEARANCE_PX,
+  JUNCTION_DIGIT_HALF_PX,
   JUNCTION_LABEL_FONT_SIZE,
   JUNCTION_LABEL_GAP_PX,
   JUNCTION_LABEL_REACH,
@@ -397,8 +398,8 @@ test('for random sets over one to four regions, some saturated, half under a chi
     const underChips = (l: { x: number; y: number; count: number }) =>
       keepouts.some(
         k =>
-          l.y + JUNCTION_LABEL_FONT_SIZE / 2 > k.top &&
-          l.y - JUNCTION_LABEL_FONT_SIZE / 2 < k.bottom &&
+          l.y + JUNCTION_DIGIT_HALF_PX > k.top &&
+          l.y - JUNCTION_DIGIT_HALF_PX < k.bottom &&
           l.x - width(l.count) / 2 < k.right - 1e-9,
       )
     const placed = layOutJunctionCounts(anchors, canvasWidth, regions, keepouts)
@@ -536,4 +537,16 @@ test('in an 8kb view a shared donor with a 5kb intron and an alternative accepto
     [40, true],
   ])
   expect(overprintingPairs(labels)).toEqual([])
+})
+
+test('a count just below a chip row stays at its apex', () => {
+  const at = (y: number) =>
+    layOutJunctionCounts(
+      [label('a', 100, 7, { y })],
+      800,
+      [],
+      [{ right: 300, top: 1, bottom: 17 }],
+    ).map(l => l.x)
+  expect(at(20.99)).toEqual([100])
+  expect(at(18)).toEqual([])
 })

@@ -43,7 +43,21 @@ describe('symbolicAlleleBp', () => {
     ])
   })
 
-  test('one SVLEN sizes every ALT, as files before VCF 4.4 write it', () => {
+  test('one SVLEN for several ALTs sizes each', () => {
     expect(symbolicAlleleBp(alts, { SVLEN: ['5000'] })).toEqual([5000, 5000])
   })
+
+  test.each(['<*>', '<NON_REF>', '<TRA>', 'G[chr2:100['])(
+    'one SVLEN is not the size of %s beside the allele it sizes',
+    other => {
+      expect(symbolicAlleleBp(['<DEL>', other], { SVLEN: ['-500'] })).toEqual([
+        500,
+        undefined,
+      ])
+      expect(symbolicAlleleBp([other, '<DEL>'], { SVLEN: ['-500'] })).toEqual([
+        undefined,
+        500,
+      ])
+    },
+  )
 })

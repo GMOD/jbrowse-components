@@ -16,7 +16,10 @@ import {
 } from '@testing-library/react'
 
 import { junctionData } from '../../RenderAlignmentDataRPC/pileupData.fixture.ts'
-import { JUNCTION_LABEL_FONT_SIZE } from '../../features/junctions/labelLayout.ts'
+import {
+  JUNCTION_DIGIT_HALF_PX,
+  JUNCTION_LABEL_FONT_SIZE,
+} from '../../features/junctions/labelLayout.ts'
 import { coverageBandTop } from '../sectionLayout.ts'
 import {
   createTestAlignmentsDisplay,
@@ -294,7 +297,7 @@ test('under Group by, a count whose arc peaks behind a lane’s chips is set rig
   const chipTops = screen
     .getAllByTestId('group-label-chip')
     .map(chip => Number.parseFloat(chip.style.top))
-  const half = JUNCTION_LABEL_FONT_SIZE / 2
+  const half = JUNCTION_DIGIT_HALF_PX
   const boxes = display.junctionCountKeepouts
   for (const top of chipTops) {
     expect(boxes.some(box => box.top === top)).toBe(true)
