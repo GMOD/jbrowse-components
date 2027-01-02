@@ -261,6 +261,8 @@ export interface IpcChannels extends ElectronMainChannels {
   // The renderer's answer to a flushSessionForClose push: whether the session
   // has been written. The close proceeds if so, and asks first if not.
   sessionFlushed: { args: [saved: boolean]; return: void }
+  // Asks whether to open another session over one that could not be saved
+  confirmDiscard: { args: []; return: boolean }
   loadThumbnail: { args: [name: string]; return: string | undefined }
   reset: { args: []; return: void }
   listQuickstarts: { args: []; return: string[] }

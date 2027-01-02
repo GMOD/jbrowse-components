@@ -40,9 +40,8 @@ export function useSessionSwap({
   flush,
   onLoad,
 }: {
-  // persist the open session; called immediately before it is replaced. Must not
-  // throw — a flush that failed has already reported itself, and losing the swap
-  // to it as well helps nobody.
+  // persist the open session; called immediately before it is replaced, which
+  // destroys it. Rejects to keep it open, where it could not be saved.
   flush: () => Promise<void>
   // install the loaded manager, tearing down the one it replaces
   onLoad: (pluginManager: PluginManager, request?: string) => void
@@ -63,7 +62,12 @@ export function useSessionSwap({
         // session could be installed and then replaced by the older one it
         // superseded — with the newer manager's tree destroyed as the "previous".
         if (launch === generation.current) {
-          await flush()
+          try {
+            await flush()
+          } catch (e) {
+            destroyPluginManager(pluginManager)
+            throw e
+          }
         }
         if (launch !== generation.current) {
           destroyPluginManager(pluginManager)

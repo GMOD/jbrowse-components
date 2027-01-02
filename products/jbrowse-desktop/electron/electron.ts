@@ -116,15 +116,15 @@ function loadTarget(win: BrowserWindow, target: LaunchTarget) {
     .catch(logError)
 }
 
-// The close guard's question when the session it held the window for did not
-// reach the disk
-async function confirmDiscard(parent: BrowserWindow) {
+// Asked before the window closes, or another session opens, over one that did
+// not reach the disk
+async function confirmDiscard(parent: BrowserWindow, discardLabel: string) {
   if (parent.isMinimized()) {
     parent.restore()
   }
   const { response } = await dialog.showMessageBox(parent, {
     type: 'warning',
-    buttons: ['Keep open', 'Close without saving'],
+    buttons: ['Keep open', discardLabel],
     defaultId: 0,
     cancelId: 0,
     title: 'Session not saved',
@@ -341,9 +341,12 @@ function runApp() {
     quitApp: () => {
       app.quit()
     },
-    confirmDiscard,
+    confirmDiscard: window => confirmDiscard(window, 'Close without saving'),
   })
   const wm = createWindowManager(closeGuard)
+  ipcHandle('confirmDiscard', () =>
+    wm.current ? confirmDiscard(wm.current, 'Open without saving') : false,
+  )
 
   // Every route that can carry a launch target funnels through here so a link
   // is confirmed exactly once, wherever it arrived from (cold launch, macOS

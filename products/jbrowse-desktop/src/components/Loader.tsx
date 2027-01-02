@@ -199,7 +199,13 @@ const LoaderContents = observer(function LoaderContents() {
 
   const { swap, cancelSwap, swapping } = useSessionSwap({
     flush: useEventCallback(async () => {
-      await desktopRootModel(installedRef.current)?.flushSession()
+      const open = desktopRootModel(installedRef.current)
+      const saved = (await open?.flushSession()) ?? true
+      if (!saved && !(await invokeIpc('confirmDiscard'))) {
+        throw new Error(
+          'The open session could not be saved, so nothing was opened over it',
+        )
+      }
     }),
     onLoad: installLaunch,
   })

@@ -213,6 +213,39 @@ test('reopening the open file keeps the session when its save fails', async () =
   jest.mocked(loadPluginManager).mockReset()
 })
 
+test.each([
+  { discard: false, shown: 'session open', destroyed: 'link' },
+  { discard: true, shown: 'session link', destroyed: 'open' },
+])(
+  'a link opens over a session that could not be saved only if told to discard it: $discard',
+  async ({ discard, shown, destroyed }) => {
+    const open = fakePluginManager('open')
+    Object.assign(open.rootModel!, { flushSession: async () => false })
+    const { setOpenLinkCallback } = open.rootModel as unknown as {
+      setOpenLinkCallback: jest.Mock<void, [(link: string) => Promise<void>]>
+    }
+    jest.mocked(openSpecLink).mockResolvedValue(fakePluginManager('link'))
+    jest.mocked(invokeIpc).mockResolvedValue(discard)
+    jest.mocked(destroyPluginManager).mockClear()
+    render(<Loader />)
+    await screen.findByText('start screen')
+    act(() => {
+      setPluginManager(open)
+    })
+
+    const opening = setOpenLinkCallback.mock.calls[0]![0]('https://x.org')
+    await act(() =>
+      discard ? opening : expect(opening).rejects.toThrow('could not be saved'),
+    )
+
+    expect(screen.getByText(shown)).toBeTruthy()
+    expect(jest.mocked(destroyPluginManager).mock.calls).toEqual([
+      [expect.objectContaining({ id: destroyed })],
+    ])
+    jest.mocked(invokeIpc).mockResolvedValue(undefined)
+  },
+)
+
 test.each([true, false])(
   'a close is told whether the session was saved: %s',
   async saved => {
