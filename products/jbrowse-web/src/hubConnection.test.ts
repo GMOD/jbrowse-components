@@ -212,6 +212,7 @@ describe('a JBrowse 2 hub', () => {
         ...track('wiggle', 'asmA'),
         category: ['Signal'],
         adapter: localAdapter,
+        textSearch: { adapter: 'file:///track.ix' },
       },
     ],
     aggregateTextSearchAdapters: [
@@ -255,7 +256,7 @@ describe('a JBrowse 2 hub', () => {
     await settled(session)
 
     expect(sessionAssemblyNames(session)).toEqual(['asmA', 'local'])
-    expect(session.connectionTextSearchAdapters.jb2).toHaveLength(2)
+    expect(session.connectionTextSearchAdapters.jb2).toHaveLength(3)
     expect(messages(session)).toEqual(['Successfully loaded'])
   })
 
