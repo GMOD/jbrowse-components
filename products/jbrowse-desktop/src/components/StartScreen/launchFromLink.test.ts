@@ -142,7 +142,9 @@ test('a spec carrying its own assemblies needs no config fetch', async () => {
 })
 
 test('a link whose load waits on a dialog returns its session to show it', async () => {
-  const session = observable({ DialogComponent: undefined })
+  const session = observable<{ DialogComponent?: string }>({
+    DialogComponent: undefined,
+  })
   mockLoadLinkSpec.mockReturnValue(new Promise(() => {}))
   const opened = jest.fn()
   const launched = launchFromLink(link, {
