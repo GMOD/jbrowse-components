@@ -43,6 +43,7 @@ import {
   onTrackAssembly,
 } from '@jbrowse/display-kit/foundationView'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
+import { isBlockCovered } from '@jbrowse/display-kit/planRegionFetch'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -663,6 +664,33 @@ export function stateModelFactory(
         return (
           self.cellDataRegionIndices.has(displayedRegionIndex) &&
           (fetchedAt === undefined || fetchedAt === self.host.bpPerPx)
+        )
+      },
+      /**
+       * #getter
+       * Whether the payload holds everything on screen, by the live blocks
+       * and by the settled ones the records band measures over, which trail
+       * a pan.
+       */
+      get recordsHeldOnScreen(): boolean {
+        const onTrack = onTrackAssembly(self)
+        const blocks = [
+          ...self.trackVisibleRegions,
+          ...self.host.settledDynamicBlocks.filter(b =>
+            onTrack(b.assemblyName),
+          ),
+        ]
+        return (
+          blocks.length > 0 &&
+          blocks.every(
+            block =>
+              block.displayedRegionIndex !== undefined &&
+              this.regionHasData(block.displayedRegionIndex) &&
+              isBlockCovered(
+                self.loadedRegions.get(block.displayedRegionIndex),
+                block,
+              ),
+          )
         )
       },
       /**

@@ -131,6 +131,16 @@ test('hidden rows under a too-large banner leave it room', () => {
   expect(display.height).toBe(BANNER_HEIGHT)
 })
 
+test('a grown track of few records leaves a too-large banner room', () => {
+  const { display } = recordsDisplayAt(SPARSE, 10, {}, NO_ROWS, {
+    heightMode: 'grow',
+  })
+  expect(display.height).toBeLessThan(BANNER_HEIGHT)
+  display.view.zoomTo(100)
+  stageByteEstimate(display, 1_500_000)
+  expect(display.height).toBe(BANNER_HEIGHT)
+})
+
 test('a grown track keeps its height while a pan waits for its records', () => {
   const { display } = recordsDisplayAt(PILE, 1, {}, NO_ROWS, {
     heightMode: 'grow',
@@ -142,12 +152,13 @@ test('a grown track keeps its height while a pan waits for its records', () => {
   load(0, 5000)
   const grown = display.height
   expect(grown).toBeGreaterThan(200)
-  display.view.setNewView(1, 30_000)
-  expect(display.viewportWithinLoadedData).toBe(false)
+  display.view.scrollTo(30_000)
   expect(display.height).toBe(grown)
   load(29_000, 35_000)
   display.setCellData(recordsCellData([['far', 30_100, 30_200, 'A -> G']]), [0])
-  expect(display.viewportWithinLoadedData).toBe(true)
+  // the fetch can land before the blocks the stack is measured over settle
+  expect(display.height).toBe(grown)
+  display.view.settleCoarseBlocks()
   expect(display.height).toBeLessThan(grown)
 })
 
@@ -166,7 +177,11 @@ test('the band takes no opening height from records a pan left behind', () => {
   display.setCellData(recordsCellData(dense), [0])
   expect(display.recordsHeightHeld).toBe(false)
   display.view.setNewView(2, 10_000)
-  expect(display.viewportWithinLoadedData).toBe(false)
+  expect(display.recordsHeightHeld).toBe(false)
+  // marked loaded by an earlier batch, whose payload this one replaced
+  display.setCellData(recordsCellData(dense), [])
+  display.setLoadedRegion(0, region, undefined)
+  expect(display.viewportWithinLoadedData).toBe(true)
   expect(display.recordsHeightHeld).toBe(false)
 })
 

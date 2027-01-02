@@ -1,5 +1,9 @@
 import { parseBreakend } from '@gmod/vcf'
-import { firstNumericInfo, spanningInfoEnd } from '@jbrowse/add-track-core'
+import {
+  isTranslocationAllele,
+  spanningInfoEnd,
+  translocationMatePos,
+} from '@jbrowse/add-track-core'
 
 import type { JunctionEnd, JunctionRecord } from './junctionTypes.ts'
 import type { Feature } from './simpleFeature.ts'
@@ -7,6 +11,8 @@ import type { Breakend } from '@gmod/vcf'
 
 export const SV_SYMBOLIC_ALLELES = [
   '<TRA',
+  '<CTX',
+  '<BND',
   '<DEL',
   '<INV',
   '<INS',
@@ -94,11 +100,10 @@ export function parseSvAlt(
     const info = feature.get('INFO') as
       | Record<string, (string | number)[]>
       | undefined
-    // a translocation's END is its mate's position, which may be on another
-    // contig; any other allele's END is where its span ends
+    // any allele but a translocation's ends its span at END
     const matePos =
-      (alt.startsWith('<TRA')
-        ? firstNumericInfo(info, 'END')
+      (isTranslocationAllele(alt)
+        ? translocationMatePos(info)
         : spanningInfoEnd(info, feature.get('start'))) ??
       spannedEnd(feature, alt, info?.SVLEN, alleleIndex)
     if (matePos === undefined) {
@@ -327,10 +332,11 @@ export function svClassOf(feature: Feature) {
 export function readTranslocationMate(info: {
   CHR2?: string[]
   END?: number[]
+  END2?: number[]
   STRANDS?: string[]
 }) {
   const chr = info.CHR2?.[0]
-  const pos = info.END?.[0]
+  const pos = translocationMatePos(info)
   if (chr === undefined || pos === undefined) {
     return undefined
   }
@@ -463,7 +469,9 @@ export function junctionEnds(
       ? symbolicKeeps(feature, alt)
       : [parsed.joinDirection, parsed.mateDirection ?? 0]
   const pastSpannedBase = (keeps: number) =>
-    parsed.joinDirection === undefined && !alt.startsWith('<TRA') && keeps === 1
+    parsed.joinDirection === undefined &&
+    !isTranslocationAllele(alt) &&
+    keeps === 1
       ? 1
       : 0
   return {

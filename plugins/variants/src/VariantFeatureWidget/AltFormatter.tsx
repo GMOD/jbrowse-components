@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { isTranslocationAllele } from '@jbrowse/add-track-core'
 import Formatter from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/Formatter'
 import { ActionLink } from '@jbrowse/core/ui'
 import { getBpDisplayStr } from '@jbrowse/core/util'
@@ -16,7 +17,7 @@ function getDetail({
   bp?: number
   mate?: string
 }) {
-  if (value === '<TRA>') {
+  if (isTranslocationAllele(value)) {
     return mate === undefined ? '' : ` (${mate})`
   }
   return value.startsWith('<') && bp !== undefined

@@ -150,6 +150,17 @@ test('a symbolic allele whose END is at or before POS ends where its SVLEN does,
   expect(junctionEnds(vcf(['<INV>'], { END: [999] }))).toBeUndefined()
 })
 
+test.each(['<TRA>', '<CTX>', '<BND>'])('a %s names its mate', alt => {
+  const mate = (info: Record<string, unknown>) =>
+    junctionEnds(vcf([alt], { CHR2: ['chr5'], ...info }))?.mate
+  expect(mate({ END: [300] })).toMatchObject({ refName: 'chr5', pos: 299 })
+  // as gnomAD writes it, END on the record's own contig
+  expect(mate({ END: [1001], END2: [300] })).toMatchObject({
+    refName: 'chr5',
+    pos: 299,
+  })
+})
+
 test('a translocation takes its directions from STRANDS, and none without it', () => {
   const tra = (info: Record<string, unknown[]>) =>
     junctionEnds(vcf(['<TRA>'], { CHR2: ['chr5'], END: [300], ...info }))

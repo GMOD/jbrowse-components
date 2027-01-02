@@ -31,10 +31,11 @@ export interface RowNavigationInputs {
  * reference bp range `[startBp, endBp)`. A row with no aligned base in the
  * range or no fetched block covering it contributes nothing, and so does one
  * whose genome the session has no assembly for and no `assemblyConfigLocation`
- * to load it from. A sample id that names a loaded assembly stands in for a
- * missing `assemblyName`, a copy row's sample for the copy. A target names its assembly canonically, the one
- * spelling its view and synteny track can key on; a name still to be loaded
- * from its `assemblyConfigLocation` keeps the spelling that config uses.
+ * to load it from. A sample id that names a loaded assembly, or for a copy row
+ * its sample's, stands in for a missing `assemblyName`. A target names its
+ * assembly canonically, the one spelling its view and synteny track can key
+ * on; a name still to be loaded from its `assemblyConfigLocation` keeps the
+ * spelling that config uses.
  */
 export function rowNavigationTargetsOf({
   rows,
