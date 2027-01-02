@@ -367,11 +367,13 @@ function addAcrossHoles(
       : lane1.spanOf(refName1, a.bp1, b.bp1)
     const s2 = !cut.crossing2
       ? lane2.spanOf(refName2, a.bp2, b.bp2)
-      : // a lane with no frame on the contig has no point, and the shape comes
-        // straight down
-        point
+      : point
         ? ([acrossPoint(a.bp1), acrossPoint(b.bp1)] as const)
-        : s1
+        : // straight down to a lane with no frame; where it has one, the point
+          // is out of reach
+          lane2.frame
+          ? undefined
+          : s1
     if (s1 && s2) {
       if (lane1Below) {
         builder.add(s2, s1, ink)

@@ -614,6 +614,18 @@ describe('an alignment that begins or ends with an indel', () => {
   })
 })
 
+test('a skip on a lane slid off its point slants to it, and is not drawn once that is out of reach', () => {
+  const footSlid = (bp: number) =>
+    draw([record('100000M2000D100000M')], {
+      windows: [{ start: 0, end: 202_000 }],
+      region: { start: 90_000, end: 130_000 },
+      frame: { min: 90_000 - bp, max: 130_000 - bp },
+    }).indels.map(({ foot }) => foot)
+  expect(footSlid(0)).toEqual([[200, 200]])
+  expect(footSlid(50_000)).toEqual([[1200, 1200]])
+  expect(footSlid(80_000)).toEqual([])
+})
+
 describe('a lane with no base on screen', () => {
   const inside = { region: { start: 14_000, end: 16_000 }, placed: false }
 
