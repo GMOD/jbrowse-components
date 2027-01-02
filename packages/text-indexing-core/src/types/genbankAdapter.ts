@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer'
 import { featureSpans, parseFeatureTable, parseRecords } from '@gmod/genbank'
 
 import { trixLine } from '../util.ts'
-import { readLines } from './common.ts'
+import { readChunks } from './common.ts'
 
 import type { IndexerOptions } from '../util.ts'
 
@@ -51,20 +51,19 @@ export async function* indexGenbank({
   fetcher,
 }: IndexerOptions) {
   const { trackId } = config
-  let bytes = ''
-  for await (const line of readLines({
+  const chunks: Buffer[] = []
+  for await (const chunk of readChunks({
     file: inLocation,
     outDir,
     onStart,
     onUpdate,
     checkAbort,
     fetcher,
-    encoding: 'latin1',
   })) {
-    bytes += `${line}\n`
+    chunks.push(chunk)
   }
   for (const { refName, length, circular, featureLines } of parseRecords(
-    decodeGenbank(Buffer.from(bytes, 'latin1')),
+    decodeGenbank(Buffer.concat(chunks)),
   )) {
     const groups = new Map<string, Group[]>()
     for (const entry of parseFeatureTable(featureLines)) {

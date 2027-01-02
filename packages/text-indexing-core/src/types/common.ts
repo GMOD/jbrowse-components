@@ -142,21 +142,7 @@ export async function* gunzipped(source: Readable): AsyncGenerator<Buffer> {
 const withoutCarriageReturn = (line: string) =>
   line.endsWith('\r') ? line.slice(0, -1) : line
 
-/**
- * The lines of a local or remote file, gzipped or not, closed when the caller
- * stops reading. `checkAbort` runs on each chunk, and progress counts the bytes
- * read from `file`, before any gunzipping. With the `encoding` `latin1` each
- * character is a byte, for a caller that decodes the file once it has it all.
- */
-export async function* readLines({
-  file,
-  outDir = '',
-  onStart,
-  onUpdate,
-  checkAbort,
-  fetcher = fetch,
-  encoding = 'utf8',
-}: {
+interface FileSource {
   file: string
   /** the directory a relative path starts from; the working directory if absent */
   outDir?: string
@@ -164,20 +150,17 @@ export async function* readLines({
   onUpdate?: (receivedBytes: number) => void
   checkAbort?: () => void
   fetcher?: Fetcher
-  encoding?: 'utf8' | 'latin1'
-}) {
-  const { source, totalBytes } = await openSource(file, outDir, fetcher)
-  onStart?.(totalBytes)
-  let receivedBytes = 0
-  source.on('data', (chunk: Buffer) => {
-    receivedBytes += chunk.length
-    onUpdate?.(receivedBytes)
-  })
+}
 
-  const decoder = new StringDecoder(encoding)
+/**
+ * The lines of a local or remote file, gzipped or not, closed when the caller
+ * stops reading. `checkAbort` runs on each chunk, and progress counts the bytes
+ * read from `file`, before any gunzipping.
+ */
+export async function* readLines(source: FileSource) {
+  const decoder = new StringDecoder('utf8')
   let pending = ''
-  for await (const chunk of gunzipped(source)) {
-    checkAbort?.()
+  for await (const chunk of readChunks(source)) {
     const text = decoder.write(chunk)
     // a line spanning many chunks is only split once it ends
     if (text.includes('\n')) {
@@ -193,6 +176,29 @@ export async function* readLines({
   pending += decoder.end()
   if (pending) {
     yield withoutCarriageReturn(pending)
+  }
+}
+
+/** The bytes `readLines` splits, in chunks, for a file decoded whole. */
+export async function* readChunks({
+  file,
+  outDir = '',
+  onStart,
+  onUpdate,
+  checkAbort,
+  fetcher = fetch,
+}: FileSource) {
+  const { source, totalBytes } = await openSource(file, outDir, fetcher)
+  onStart?.(totalBytes)
+  let receivedBytes = 0
+  source.on('data', (chunk: Buffer) => {
+    receivedBytes += chunk.length
+    onUpdate?.(receivedBytes)
+  })
+
+  for await (const chunk of gunzipped(source)) {
+    checkAbort?.()
+    yield chunk
   }
 }
 
