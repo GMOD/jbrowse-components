@@ -273,7 +273,7 @@ function checkTrackAliases(
             where,
             `"${alias}" is a trackId, which wins over an alias, so this alias never resolves`,
           )
-        } else if (ctx.trackAliases.has(alias)) {
+        } else if ((ctx.trackAliases.get(alias) ?? trackId) !== trackId) {
           report.error(
             where,
             `"${alias}" is an alias of "${ctx.trackAliases.get(alias)}" too, so it resolves to only one of them`,
@@ -911,7 +911,7 @@ function sessionContext(
       ...ctx.assemblyNames,
       ...assemblies.flatMap(a => assemblyNamesOf(a)),
     ]),
-    seenTrackIds: new Set(ctx.seenTrackIds),
+    seenTrackIds: new Set(),
     trackAliases: new Map(ctx.trackAliases),
     sequenceTrackIds: new Set([
       ...ctx.sequenceTrackIds,
@@ -922,6 +922,11 @@ function sessionContext(
   const at = `${where}.sessionTracks`
   for (const [i, track] of tracks.entries()) {
     checkTrack(track, `${at}[${i}]`, manifest, report, sessionCtx)
+  }
+  // After the session's own, since one repeating a config trackId is an edit
+  // of that track rather than a duplicate
+  for (const trackId of ctx.seenTrackIds) {
+    sessionCtx.seenTrackIds.add(trackId)
   }
   checkTrackAliases(tracks, at, report, sessionCtx)
   return sessionCtx

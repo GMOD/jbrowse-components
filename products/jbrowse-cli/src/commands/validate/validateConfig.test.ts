@@ -1986,6 +1986,26 @@ describe('validateConfig', () => {
       expect(errorsOf(config)).toEqual([])
     })
 
+    it('takes a session track repeating a config trackId as an edit, and two of one id as a duplicate', () => {
+      const base = baseConfig()
+      const edited = { ...base.tracks[0], aliases: ['old'] }
+      const { trackId } = edited
+      const configWith = (sessionTracks: unknown[]) => ({
+        ...base,
+        tracks: [edited],
+        defaultSession: {
+          name: 's',
+          sessionTracks,
+          views: [{ type: 'LinearGenomeView', tracks: [trackId] }],
+        },
+      })
+      expect(errorsOf(configWith([{ ...edited, name: 'Mine' }]))).toEqual([])
+      expect(errorsOf(configWith([]))).toEqual([])
+      expect(errorsOf(configWith([edited, edited])).map(e => e.where)).toEqual([
+        'defaultSession.sessionTracks[1].trackId',
+      ])
+    })
+
     it('keeps one session from seeing the next one tracks', () => {
       const config = {
         ...baseConfig(),
