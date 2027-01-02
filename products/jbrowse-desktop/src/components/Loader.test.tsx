@@ -3,7 +3,11 @@ import { act, render, screen } from '@testing-library/react'
 import { invokeIpc, onIpc } from '../ipc.ts'
 import { useMcpRequests } from '../mcp/useMcpRequests.ts'
 import Loader from './Loader.tsx'
-import { destroyPluginManager, loadPluginManager } from './StartScreen/util.tsx'
+import {
+  destroyPluginManager,
+  loadPluginManager,
+  openSpecLink,
+} from './StartScreen/util.tsx'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -48,6 +52,7 @@ function fakePluginManager(id: string) {
       setOpenLinkCallback: jest.fn(),
       setReturnToStartScreenCallback: jest.fn(),
       flushSession: jest.fn(),
+      sessionToSave: jest.fn(() => ({})),
     },
   } as unknown as PluginManager
 }
@@ -101,6 +106,82 @@ test('reopening the open file reads the edits its autosave had not written', asy
 
   expect(screen.getByText('session edited')).toBeTruthy()
   jest.mocked(loadPluginManager).mockReset()
+})
+
+// Installing a second plugin while the first one's reload fetches it, say
+test('reopening the open file reads it again after an edit made meanwhile', async () => {
+  const path = '/home/me/my.jbrowse'
+  let live = 'one plugin'
+  let disk = ''
+  const open = fakePluginManager('open')
+  const rootModel = open.rootModel as unknown as {
+    setOpenNewSessionCallback: jest.Mock<
+      void,
+      [(path: string) => Promise<void>]
+    >
+  }
+  Object.assign(open.rootModel!, {
+    sessionPath: path,
+    sessionToSave: () => ({ live }),
+    flushSession: async () => {
+      disk = live
+      return true
+    },
+  })
+  jest.mocked(destroyPluginManager).mockClear()
+  jest.mocked(loadPluginManager).mockImplementation(async () => {
+    const loaded = fakePluginManager(disk)
+    live = 'two plugins'
+    return loaded
+  })
+  render(<Loader />)
+  await screen.findByText('start screen')
+  act(() => {
+    setPluginManager(open)
+  })
+
+  const [openNewSession] = rootModel.setOpenNewSessionCallback.mock.calls[0]!
+  await act(() => openNewSession(path))
+
+  expect(screen.getByText('session two plugins')).toBeTruthy()
+  expect(jest.mocked(destroyPluginManager).mock.calls).toEqual([
+    [expect.objectContaining({ id: 'one plugin' })],
+    [open],
+  ])
+  jest.mocked(loadPluginManager).mockReset()
+})
+
+test('a link still loading does not open over what is picked after returning to the start screen', async () => {
+  const open = fakePluginManager('open')
+  const { setOpenLinkCallback, setReturnToStartScreenCallback } =
+    open.rootModel as unknown as {
+      setOpenLinkCallback: jest.Mock<void, [(link: string) => Promise<void>]>
+      setReturnToStartScreenCallback: jest.Mock<void, [() => void]>
+    }
+  let landed: (pm: PluginManager) => void = () => {}
+  jest.mocked(openSpecLink).mockReturnValue(
+    new Promise(resolve => {
+      landed = resolve
+    }),
+  )
+  render(<Loader />)
+  await screen.findByText('start screen')
+  act(() => {
+    setPluginManager(open)
+  })
+  const opening = setOpenLinkCallback.mock.calls[0]![0]('https://x.org')
+  act(() => {
+    setReturnToStartScreenCallback.mock.calls[0]![0]()
+  })
+  act(() => {
+    setPluginManager(fakePluginManager('picked'))
+  })
+  await act(async () => {
+    landed(fakePluginManager('link'))
+    await opening
+  })
+
+  expect(screen.getByText('session picked')).toBeTruthy()
 })
 
 test('reopening the open file keeps the session when its save fails', async () => {

@@ -2,7 +2,6 @@ import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import FetchMixin from './FetchMixin.ts'
-import { isOutrun } from './fetchInputs.ts'
 import { stableIdentityComputed } from './stableIdentityComputed.ts'
 
 import type { FetchLifecycleHost } from './FetchMixin.ts'
@@ -121,10 +120,8 @@ export default function KeyedFetchMixin() {
          * stale key or the reverse.
          */
         commitFetchResult(commit: () => void, key: FetchKey) {
-          if (!isOutrun(self, key)) {
-            commit()
-            self.loadedFetchKey = key
-          }
+          commit()
+          self.loadedFetchKey = key
         },
         /**
          * #action

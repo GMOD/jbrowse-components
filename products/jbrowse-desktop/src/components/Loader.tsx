@@ -4,6 +4,7 @@ import { deleteQueryParams, useQueryParam } from '@jbrowse/app-core'
 import { StyleThemeProvider } from '@jbrowse/core/ui/PaletteContext'
 import { resolveStyleTheme } from '@jbrowse/core/ui/styleTheme'
 import { createJBrowseThemeFromArgs } from '@jbrowse/core/ui/theme'
+import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { useEventCallback } from '@jbrowse/core/util/useEventCallback'
 import { storedThemeArgs } from '@jbrowse/product-core'
 import { setGpuOverride } from '@jbrowse/render-core/gpuDevice'
@@ -118,15 +119,34 @@ const LoaderContents = observer(function LoaderContents() {
       .catch(console.error)
   })
 
-  // the open session's own file is behind it by up to the autosave's throttle
+  // The open session's own file is behind it by up to the autosave's throttle,
+  // and the session stays editable while the file loads, which takes seconds
+  // where there are plugins to fetch. An edit made meanwhile, a second plugin
+  // install say, is in the file by the time the load ends but not in what was
+  // loaded, whose first autosave would write over it. So load again until
+  // nothing was edited.
   const loadFile = useEventCallback(async (path: string) => {
-    const open = desktopRootModel(installedRef.current)
-    if (open?.sessionPath === path && !(await open.flushSession())) {
-      throw new Error(
-        `The open session could not be saved, so ${path} was not reopened over it`,
-      )
+    for (;;) {
+      const open = desktopRootModel(installedRef.current)
+      if (open?.sessionPath !== path) {
+        return loadPluginManager(path)
+      }
+      const saving = open.flushSession()
+      const saved = open.sessionToSave()
+      if (!(await saving)) {
+        throw new Error(
+          `The open session could not be saved, so ${path} was not reopened over it`,
+        )
+      }
+      const loaded = await loadPluginManager(path)
+      if (
+        desktopRootModel(installedRef.current) !== open ||
+        isDataCurrent(saved, open.sessionToSave())
+      ) {
+        return loaded
+      }
+      destroyPluginManager(loaded)
     }
-    return loadPluginManager(path)
   })
 
   const handleSetPluginManager = useEventCallback((pm: PluginManager) => {
@@ -143,10 +163,12 @@ const LoaderContents = observer(function LoaderContents() {
     rootModel?.setOpenNewSessionCallback(async (path: string) => {
       await swap(() => loadFile(path))
     })
-    rootModel?.setOpenLinkCallback(async (link: string) => {
-      await swap(() => openSpecLink(link))
+    rootModel?.setOpenLinkCallback(async (link, signal) => {
+      await swap(() => openSpecLink(link, signal))
     })
     rootModel?.setReturnToStartScreenCallback(() => {
+      // or a link still loading would open over whatever is picked there
+      cancelSwap()
       // "Return to start screen": tear down the manager and leave none, so its
       // RPC workers + autosave loop don't leak behind the start screen
       replacePluginManager(undefined)
@@ -175,7 +197,7 @@ const LoaderContents = observer(function LoaderContents() {
     },
   )
 
-  const { swap, swapping } = useSessionSwap({
+  const { swap, cancelSwap, swapping } = useSessionSwap({
     flush: useEventCallback(async () => {
       await desktopRootModel(installedRef.current)?.flushSession()
     }),

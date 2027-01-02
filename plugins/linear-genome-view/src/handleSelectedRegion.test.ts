@@ -491,3 +491,39 @@ test('a search hit outrun before the view has a width neither moves it nor says 
   expect(trackLookup).not.toHaveBeenCalledWith('genes')
   expect(view.displayedRegions[0]!.refName).toBe('ctgB')
 })
+
+test.each<[string, (view: LinearGenomeViewModel) => void, string[]]>([
+  [
+    'the whole genome',
+    view => {
+      view.showAllRegionsInAssembly('volMyt1')
+    },
+    ['ctgA', 'ctgB'],
+  ],
+  [
+    'the import form',
+    view => {
+      view.clearView()
+    },
+    [],
+  ],
+  [
+    'a place already shown',
+    view => {
+      view.navTo({ refName: 'ctgA', start: 10, end: 20 })
+    },
+    ['ctgA'],
+  ],
+])(
+  'a location still loading does not take the view off %s',
+  async (_name, move, refNames) => {
+    const env = await setup()
+    const { view } = env
+    const loaded = holdGenome(env)
+    const slow = view.navToLocString('ctgB:11-20', 'volMyt1')
+    move(view)
+    loaded()
+    expect(await slow).toBe(false)
+    expect(view.displayedRegions.map(r => r.refName)).toEqual(refNames)
+  },
+)

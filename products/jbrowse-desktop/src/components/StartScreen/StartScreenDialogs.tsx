@@ -65,7 +65,7 @@ const StartScreenDialogs = observer(function StartScreenDialogs({
         />
       ) : dialog?.type === 'openLink' ? (
         <OpenLinkDialog
-          onSubmit={link => launch(() => openSpecLink(link))}
+          onSubmit={(link, signal) => launch(() => openSpecLink(link, signal))}
           onClose={onClose}
         />
       ) : dialog?.type === 'globalPlugins' ? (

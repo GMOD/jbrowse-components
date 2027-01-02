@@ -403,8 +403,8 @@ export default function RootModel({
               self.session?.notifyError('Session not found')
               return
             }
-            await flushOutgoingSession()
             await self.pluginManager.preloadSessionTypes(ret)
+            await flushOutgoingSession()
             if (latestActivation.get(self) !== activation) {
               return
             }
@@ -440,8 +440,8 @@ export default function RootModel({
           const activation = {}
           latestActivation.set(self, activation)
           await withErrorNotify(self, async () => {
-            await flushOutgoingSession()
             await self.pluginManager.preloadSessionTypes(rest)
+            await flushOutgoingSession()
             if (latestActivation.get(self) === activation) {
               openSnapshot(rest)
             }

@@ -96,6 +96,29 @@ test('the session a copy replaces is saved with an edit made just before', async
   })
 })
 
+test('the session a copy replaces is saved with an edit made while the copy loads', async () => {
+  const root = makeRoot()
+  const code = deferred<undefined>()
+  jest
+    .spyOn(root.pluginManager, 'preloadSessionTypes')
+    .mockReturnValue(code.promise)
+  let saved: unknown
+  jest.mocked(saveSessionSnapshot).mockImplementation(async session => {
+    saved = getSnapshot(session)
+    return undefined
+  })
+
+  const opening = root.openSessionCopy({ name: 'dropped' })
+  await Promise.resolve()
+  editTrackName(root, 'Edited name')
+  code.resolve(undefined)
+  await opening
+
+  expect(saved).toMatchObject({
+    trackConfigDeltas: { t1: { name: 'Edited name' } },
+  })
+})
+
 test('a failed save keeps the old session open and says why', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   const root = makeRoot()

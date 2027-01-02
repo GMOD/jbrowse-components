@@ -1,6 +1,6 @@
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { getSession } from '@jbrowse/core/util/mstUtils'
-import { types } from '@jbrowse/mobx-state-tree'
+import { isAlive, types } from '@jbrowse/mobx-state-tree'
 import { RenderLifecycleMixin } from '@jbrowse/render-core/RenderLifecycleMixin'
 import { regionDataMap } from '@jbrowse/render-core/regionDataMap'
 import { buildRenderBlocks } from '@jbrowse/render-core/renderBlock'
@@ -8,7 +8,7 @@ import { runInAction } from 'mobx'
 
 import FetchMixin from './FetchMixin.ts'
 import RegionTooLargeMixin from './RegionTooLargeMixin.ts'
-import { makeFetchInputs } from './fetchInputs.ts'
+import { makeFetchInputs, unlessOutrun } from './fetchInputs.ts'
 import { foundationDisplayPhase } from './foundationDisplayPhase.ts'
 import { foundationPaintInert } from './foundationPaintInert.ts'
 import {
@@ -586,7 +586,9 @@ export default function MultiRegionDisplayMixin() {
          * `fetchEachRegion.ts`. `work` calls `ctx.commitRegion` as it stores
          * each payload, which marks the region loaded under the span this
          * fetch issued and the `fetchInputs` captured here at issue, never
-         * re-read after the await.
+         * re-read after the await. A fetch for another place or zoom is stale
+         * to `work` once the view is back over data it holds, and its failure
+         * is dropped.
          */
         async fetchRegions(
           needed: IndexedRegion[],
@@ -596,10 +598,28 @@ export default function MultiRegionDisplayMixin() {
           const issued = new Map(
             needed.map(n => [n.displayedRegionIndex, n.region]),
           )
+          const { bpPerPx } = self.host
+          const stored = new Set<number>()
+          const answersScreen = () =>
+            self.trackVisibleRegions.some(
+              block =>
+                stored.has(block.displayedRegionIndex) ||
+                (self.host.bpPerPx === bpPerPx &&
+                  isBlockCovered(
+                    issued.get(block.displayedRegionIndex),
+                    block,
+                  )),
+            )
+          const screenHeld = () =>
+            !self.regionTooLarge &&
+            self.trackVisibleRegions.length > 0 &&
+            self.dataCurrent
+          const heldAtIssue = screenHeld()
+          const outrun = () => !heldAtIssue && screenHeld() && !answersScreen()
           await self.runFetch(async ctx => {
-            let committed = 0
-            await work({
+            const regionCtx: RegionFetchContext = {
               ...ctx,
+              isStale: () => ctx.isStale() || outrun(),
               commitRegion: (displayedRegionIndex, payload) => {
                 // an index this fetch did not issue has no span, so its
                 // commit is dropped and the region refetches
@@ -607,7 +627,7 @@ export default function MultiRegionDisplayMixin() {
                 if (region === undefined) {
                   checks.unknownRegion(displayedRegionIndex, issued.keys())
                 } else if (!ctx.isStale()) {
-                  committed++
+                  stored.add(displayedRegionIndex)
                   // one transaction, so a display lays out once; and here
                   // rather than at issue, so a setting changed back before
                   // anything lands finds the off-screen regions still valid
@@ -628,11 +648,19 @@ export default function MultiRegionDisplayMixin() {
                   })
                 }
               },
-            })
+            }
+            await unlessOutrun(ctx, outrun, () => work(regionCtx))
             // a refused batch, even a superseded one, still resets the
             // empty-fetch streak, which counts ungated fetches only
-            if (needed.length > 0 && (!ctx.isStale() || self.regionTooLarge)) {
-              checks.fetchEnded({ committed, gated: self.regionTooLarge })
+            if (
+              isAlive(self) &&
+              needed.length > 0 &&
+              (!ctx.isStale() || self.regionTooLarge)
+            ) {
+              checks.fetchEnded({
+                committed: stored.size,
+                gated: self.regionTooLarge,
+              })
             }
           })
         },

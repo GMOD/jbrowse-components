@@ -247,7 +247,7 @@ interface InstallFetchOptionsBase<TArgs, TResult>
    * declines against the still-A stamp; B then commits and stamps B, and that
    * write is what wakes the autorun to fetch A again. A closure variable would
    * leave data B under viewport A until the next input moved. A
-   * `KeyedFetchMixin` host drops B instead (`commitFetchResult`).
+   * `KeyedFetchMixin` host drops B instead (`unlessOutrun`).
    */
   loadedKey?: () => unknown
   /**

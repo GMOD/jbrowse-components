@@ -2,6 +2,7 @@ import { getSession } from '@jbrowse/core/util'
 import { installFetch } from '@jbrowse/core/util/installFetch'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { fetchMixinLifecycle } from '@jbrowse/display-kit/FetchMixin'
+import { isOutrun, unlessOutrun } from '@jbrowse/display-kit/fetchInputs'
 import { untracked } from 'mobx'
 
 import { renameRegionsForAdapter } from './renameRegionsForAdapter.ts'
@@ -127,23 +128,28 @@ export function installComparativeFetchAutorun<TArgs, TResult>(
         ? undefined
         : { args, key, adapterConfig: self.adapterConfig }
     },
-    run: ({ args, adapterConfig }, ctx) => {
+    run: ({ args, key, adapterConfig }, ctx) => {
       const sessionId = getRpcSessionId(self)
       const { assemblyManager } = getSession(self)
-      return run(args, {
-        ...ctx,
-        adapterConfig,
-        assemblyManager,
-        rename: regions =>
-          renameRegionsForAdapter({
-            assemblyManager,
-            sessionId,
+      return unlessOutrun(
+        ctx,
+        () => isOutrun(self, key),
+        () =>
+          run(args, {
+            ...ctx,
             adapterConfig,
-            regions,
-            signal: ctx.signal,
-            statusCallback: ctx.statusCallback,
+            assemblyManager,
+            rename: regions =>
+              renameRegionsForAdapter({
+                assemblyManager,
+                sessionId,
+                adapterConfig,
+                regions,
+                signal: ctx.signal,
+                statusCallback: ctx.statusCallback,
+              }),
           }),
-      })
+      )
     },
     commit: (result, { args, key }) => {
       self.commitFetchResult(() => {

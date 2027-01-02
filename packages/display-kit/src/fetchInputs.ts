@@ -1,9 +1,11 @@
+import { makeAbortError } from '@jbrowse/core/util/aborting'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { isObservable, toJS } from 'mobx'
 
 import { stableIdentityComputed } from './stableIdentityComputed.ts'
 
 import type { FetchKey, KeyedFetchHost } from './KeyedFetchMixin.ts'
+import type { FetchContext } from '@jbrowse/core/util/fetchContext'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -138,4 +140,27 @@ export function isOutrun(
     isDataCurrent(loadedFetchKey, currentFetchKey) &&
     !isDataCurrent(key, currentFetchKey)
   )
+}
+
+/**
+ * Runs a fetch, ending it as an abort where `outrun` says the view came back to
+ * data it already holds: the answer, a refusal or a failure would all replace
+ * what the view wants. An abort rather than `undefined`, which the skeleton
+ * counts as a run that failed and reads the held data again for.
+ */
+export async function unlessOutrun<T>(
+  ctx: Pick<FetchContext, 'isStale'>,
+  outrun: () => boolean,
+  run: () => Promise<T>,
+) {
+  const checkOutrun = () => {
+    if (!ctx.isStale() && outrun()) {
+      throw makeAbortError()
+    }
+  }
+  try {
+    return await run()
+  } finally {
+    checkOutrun()
+  }
 }

@@ -1,3 +1,4 @@
+import { makeAbortError } from '@jbrowse/core/util/aborting'
 import { preloadComponent } from '@jbrowse/core/util/preloadComponent'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { scheduleDetachedDestroy } from '@jbrowse/product-core'
@@ -55,8 +56,14 @@ export async function openLaunchPlan(plan: LaunchPlanJson) {
   return (await sessionBuilders()).openLaunchPlan(plan)
 }
 
-export async function openSpecLink(link: string) {
-  return (await sessionBuilders()).openSpecLink(link)
+// Rejects as aborted where the link dialog's Cancel came before it was built
+export async function openSpecLink(link: string, signal?: AbortSignal) {
+  const pluginManager = await (await sessionBuilders()).openSpecLink(link)
+  if (signal?.aborted) {
+    destroyPluginManager(pluginManager)
+    throw makeAbortError()
+  }
+  return pluginManager
 }
 
 /**

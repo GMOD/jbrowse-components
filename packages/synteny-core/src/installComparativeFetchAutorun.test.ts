@@ -316,6 +316,43 @@ describe('installComparativeFetchAutorun', () => {
   })
 
   describe('latest-wins', () => {
+    it.each<[string, (gate: ReturnType<typeof deferred<string>>) => void]>([
+      [
+        'answer',
+        gate => {
+          gate.resolve('elsewhere')
+        },
+      ],
+      [
+        'failure',
+        gate => {
+          gate.reject(new Error('elsewhere'))
+        },
+      ],
+    ])(
+      'drops the %s of a fetch the view came back from',
+      async (_name, end) => {
+        const elsewhere = deferred<string>()
+        let n = 0
+        const { display, committed } = await setup({
+          run: () => (n++ === 0 ? Promise.resolve('home') : elsewhere.promise),
+        })
+        await settle()
+        display.setViewKey('k2')
+        await settle()
+        expect(n).toBe(2)
+
+        display.setViewKey('k1')
+        end(elsewhere)
+        await settle()
+        expect(committed.map(c => c.result)).toEqual(['home'])
+        expect(display.error).toBeUndefined()
+        expect(display.isLoading).toBe(false)
+        expect(display.dataCurrent).toBe(true)
+        expect(n).toBe(2)
+      },
+    )
+
     it('does not commit a superseded fetch', async () => {
       const gates = [deferred<string>(), deferred<string>()]
       let n = 0

@@ -293,7 +293,8 @@ const latestRequest = new WeakMap<object, number>()
 /**
  * Makes this the navigation `model` was last asked for, and returns whether the
  * view has since been closed, detached or asked to go elsewhere. Claim before
- * the first await, or a slow request claims after the one that replaced it.
+ * the first await, or a slow request claims after the one that replaced it. A
+ * synchronous move claims too, so a search still out cannot undo it.
  */
 export function claimNavigation(model: LinearGenomeViewModel) {
   const request = (latestRequest.get(model) ?? 0) + 1

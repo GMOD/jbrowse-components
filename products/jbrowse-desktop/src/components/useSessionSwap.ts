@@ -80,9 +80,16 @@ export function useSessionSwap({
     },
   )
 
+  // Supersedes the swap in flight with nothing, for a route that leaves the
+  // session by another way than a swap.
+  const cancelSwap = useEventCallback(() => {
+    generation.current++
+    setSwapping(false)
+  })
+
   // `swapping` is what the Loader runs a progress bar off. The pushed route
   // keeps the open session on screen while it loads, so without it the window
   // shows nothing at all between accepting a link and the session changing
   // underneath — the navigating path it replaced put up a loading screen at once.
-  return { swap, swapping }
+  return { swap, cancelSwap, swapping }
 }

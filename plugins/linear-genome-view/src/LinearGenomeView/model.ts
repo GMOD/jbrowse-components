@@ -2609,6 +2609,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
             : undefined
           const regions = assembly ? pick(assembly) : []
           if (regions.length) {
+            claimNavigation(self as LinearGenomeViewModel)
             self.setDisplayedRegions([...regions])
             self.showAllRegions()
           }
@@ -2639,6 +2640,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * this "clears the view" and makes the view return to the import form
        */
       clearView() {
+        claimNavigation(self as LinearGenomeViewModel)
         self.setDisplayedRegions([])
         self.tracks.clear()
       },
@@ -2693,18 +2695,18 @@ export function stateModelFactory(pluginManager: PluginManager) {
           displayedRegions,
           grow,
         }
-        self.moveTo(
-          resolveNavEndpoint({
-            ...common,
-            location: firstLocation,
-            side: 'left',
-          }),
-          resolveNavEndpoint({
-            ...common,
-            location: lastLocation,
-            side: 'right',
-          }),
-        )
+        const left = resolveNavEndpoint({
+          ...common,
+          location: firstLocation,
+          side: 'left',
+        })
+        const right = resolveNavEndpoint({
+          ...common,
+          location: lastLocation,
+          side: 'right',
+        })
+        claimNavigation(self as LinearGenomeViewModel)
+        self.moveTo(left, right)
       },
     }))
     .actions(self => ({

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { ErrorMessage } from '@jbrowse/core/ui'
 import ConfirmDialog from '@jbrowse/core/ui/ConfirmDialog'
@@ -13,20 +13,24 @@ import { useIpcAction } from './StartScreen/dialogs/useIpcAction.ts'
 // and describes a session, which is everything Desktop needs to load it itself.
 // Anything else — an unreachable config, a `local-` session only the browser
 // that made it holds — surfaces as the dialog's own error rather than a
-// half-built session.
+// half-built session. Cancel while the link loads stops it from opening.
 const OpenLinkDialog = observer(function OpenLinkDialog({
   onSubmit,
   onClose,
 }: {
-  onSubmit: (link: string) => Promise<void>
+  onSubmit: (link: string, signal: AbortSignal) => Promise<void>
   onClose: () => void
 }) {
   const [link, setLink] = useState('')
+  const canceled = useRef<AbortController>(undefined)
   const {
     error,
     pending,
     onSubmit: submit,
-  } = useIpcAction(() => onSubmit(link), onClose)
+  } = useIpcAction(async () => {
+    canceled.current = new AbortController()
+    await onSubmit(link, canceled.current.signal)
+  }, onClose)
   return (
     <ConfirmDialog
       open
@@ -36,7 +40,10 @@ const OpenLinkDialog = observer(function OpenLinkDialog({
       submitText={pending ? 'Opening...' : 'OK'}
       submitDisabled={pending || !link.trim()}
       onSubmit={submit}
-      onCancel={onClose}
+      onCancel={() => {
+        canceled.current?.abort()
+        onClose()
+      }}
     >
       <DialogContentText>
         Paste a JBrowse Web link — for example the "Open in JBrowse Web" link in

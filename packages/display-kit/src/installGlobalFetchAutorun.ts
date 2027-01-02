@@ -8,7 +8,7 @@ import {
   autorunOnReadyView,
   lapseHeldFetchOnViewportChange,
 } from './displayAutoruns.ts'
-import { isOutrun } from './fetchInputs.ts'
+import { isOutrun, unlessOutrun } from './fetchInputs.ts'
 import { measurementOf, openGateCommit } from './gateCommit.ts'
 import { installClearHoverOnViewportChange } from './installClearHoverOnViewportChange.ts'
 import { heldDataAnswers } from './regionTooLargeUtils.ts'
@@ -92,14 +92,14 @@ function globalFetchPlan<TArgs, TResult>(
       // captured at issue, so the measurement is labelled with the viewport
       // and tier it was asked for
       const gate = openGateCommit(self)
-      const result = await run(issue.args, ctx)
+      const result = await unlessOutrun(
+        ctx,
+        () => isOutrun(self, issue.signature),
+        () => run(issue.args, ctx),
+      )
       return result === undefined ? undefined : { result, gate }
     },
     commit: ({ result, gate }, { args, signature }) => {
-      // before the gate, or a refusal raises its banner over the held data
-      if (isOutrun(self, signature)) {
-        return
-      }
       gate.commit(measurementOf(result))
       if (!isRegionRefused(result)) {
         self.commitFetchResult(() => {

@@ -193,7 +193,7 @@ export default function rootModelFactory({
       openNewSessionCallback: async (_path: string) => {
         console.error('openNewSessionCallback unimplemented')
       },
-      openLinkCallback: async (_link: string) => {
+      openLinkCallback: async (_link: string, _signal?: AbortSignal) => {
         console.error('openLinkCallback unimplemented')
       },
       returnToStartScreenCallback: () => {
@@ -212,7 +212,9 @@ export default function rootModelFactory({
        * Wired by the Loader to open a JBrowse Web link as a new session (the
        * Loader owns plugin-manager lifecycle, as with openNewSessionCallback).
        */
-      setOpenLinkCallback(cb: (arg: string) => Promise<void>) {
+      setOpenLinkCallback(
+        cb: (link: string, signal?: AbortSignal) => Promise<void>,
+      ) {
         self.openLinkCallback = cb
       },
       /**
@@ -282,6 +284,14 @@ export default function rootModelFactory({
          * reports a failure on the session it leaves open
          */
         reloadPlugins,
+        /**
+         * #action
+         * What a save now would write, pending track edits included. Two that
+         * differ say the session was edited between them.
+         */
+        sessionToSave() {
+          return getFinalSaveSession(self)
+        },
         /**
          * #action
          * Save now rather than waiting out the autosave's 1s throttle. Every
@@ -410,8 +420,11 @@ export default function rootModelFactory({
                         (_session, handleClose) => [
                           OpenLinkDialog,
                           {
-                            onSubmit: async (link: string) => {
-                              await self.openLinkCallback(link)
+                            onSubmit: async (
+                              link: string,
+                              signal: AbortSignal,
+                            ) => {
+                              await self.openLinkCallback(link, signal)
                             },
                             onClose: handleClose,
                           },
