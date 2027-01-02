@@ -1,9 +1,9 @@
 ---
-name: small-fixes-in-gene-labels-and-row-names
-description: "Gene track labels: an expanded lone gene has no way back, a name past its gene's end ignores the mouse, and names go missing at a circular origin or the left edge. Also, renaming a row to its own id shows the file's label."
+name: small-fixes-in-gene-labels
+description: "Gene track labels: an expanded lone gene has no way back, a name past its gene's end ignores the mouse, and names go missing at a circular origin or the left edge."
 ---
 
-# Small fixes in gene labels and row names
+# Small fixes in gene labels
 
 Found in the 2027-01-02 review. The placement code is
 `plugins/features/src/LinearBasicDisplay/components/labelPositioning.ts`.
@@ -33,10 +33,3 @@ then draws over. Reproduced with a test, and rare.
 
 With about 120 px of the gene left on screen, its name and badge disappear while
 its description stays. Seen while checking another fix.
-
-## Renaming a row to its own sample id shows the file's label
-
-`NameCell` (`packages/tree-sidebar/src/rowArrangementDrawer/RowShowTable.tsx`)
-reads the id typed as "no name of its own" and drops the entry, so a row the file
-labels goes back to that label. Reproduced with a test. Drop it only where the
-text is blank or matches what the row shows with no entry.
