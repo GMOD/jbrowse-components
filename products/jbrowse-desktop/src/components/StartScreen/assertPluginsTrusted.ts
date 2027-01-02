@@ -64,10 +64,12 @@ export async function assertPluginsTrusted(
   }
   if (untrusted.length > 0 && !(await checkPlugins(untrusted))) {
     const accepted = await confirm(
-      untrusted.map(p => ({
-        description: pluginDescriptionString(p),
-        url: resolvedUrl(p),
-      })),
+      untrusted
+        .filter(p => maybePluginUrl(p) !== undefined)
+        .map(p => ({
+          description: pluginDescriptionString(p),
+          url: resolvedUrl(p),
+        })),
     )
     if (!accepted) {
       throw new UntrustedPluginsError()

@@ -40,7 +40,7 @@ test('a plugin named only by its plugin store entry is checked, not refused', as
 
 test('unknown plugins the user accepts are allowed through', async () => {
   const d = deps(false, true)
-  await assertPluginsTrusted(untrusted, d)
+  await assertPluginsTrusted([...untrusted, { storePlugin: 'MsaView' }], d)
   expect(d.confirm).toHaveBeenCalledWith([
     { description: 'UMD plugin Evil', url: 'https://evil.example/p.js' },
   ])
