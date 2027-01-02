@@ -139,6 +139,41 @@ test("the ⋮'s Reset to defaults resets a lone plot's color, and touches no row
   expect(widget.drawerMenuItems()).toEqual([])
 })
 
+test("the ⋮'s Reset to defaults brings back the plot color Color by cleared", () => {
+  const PlotWithRows = types
+    .compose('PlotWithRows', Display, types.model({}))
+    .volatile(() => ({ plotColorIsCustom: false }))
+    .actions(self => ({
+      resetPlotColor() {
+        self.plotColorIsCustom = false
+      },
+      paintRowColors() {
+        self.plotColorIsCustom = true
+      },
+    }))
+    .views(self => ({
+      get rowArrangementPlotColor() {
+        return {}
+      },
+      get rowColorOverride() {
+        return { paintRowColors: self.paintRowColors }
+      },
+    }))
+  const { display, widget } = types
+    .model({ display: PlotWithRows, widget: widgetModelOver(PlotWithRows) })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: { id: 'd', type: 'DrawerTestDisplay', configuration: {} },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  display.colorRowsBy('group')
+  expect(display.plotColorIsCustom).toBe(true)
+  widget.drawerMenuItems()[0]!.onClick()
+  expect(display.plotColorIsCustom).toBe(false)
+  expect(display.rowColorChoice).toBe('')
+  expect(widget.drawerMenuItems()).toEqual([])
+})
+
 // Haplotype rows, each answering to its sample's name, which no row bears
 const HaplotypeDisplay = types
   .compose('HaplotypeDisplay', Display, types.model({}))

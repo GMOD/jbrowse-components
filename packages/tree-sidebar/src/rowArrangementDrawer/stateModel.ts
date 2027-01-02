@@ -243,17 +243,17 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
       /**
        * #action
        * "Reset to defaults": the pending hides go, then every `rows` member
-       * returns to the config's, pins and the Color by choice included, or
-       * the plot color where the drawer shows that alone.
+       * returns to the config's, pins and the Color by choice included, and
+       * the plot color with them, which Color by clears. Where the drawer
+       * shows the plot color alone, only that.
        */
       reset() {
         const display = self.liveDisplay()
         self.dropHidden()
-        if (display && !showsRowTable(display)) {
-          display.resetPlotColor?.()
-        } else {
-          display?.resetRowDefaults()
+        if (display && showsRowTable(display)) {
+          display.resetRowDefaults()
         }
+        display?.resetPlotColor?.()
       },
     }))
     .views(self => ({
@@ -267,11 +267,11 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
         const display = self.liveDisplay()
         const custom =
           !!display &&
-          (showsRowTable(display)
-            ? display.rowArrangementIsCustom ||
-              display.rowNarrowingClears ||
-              display.rowColorChoiceIsCustom
-            : !!display.plotColorIsCustom)
+          (!!display.plotColorIsCustom ||
+            (showsRowTable(display) &&
+              (display.rowArrangementIsCustom ||
+                display.rowNarrowingClears ||
+                display.rowColorChoiceIsCustom)))
         return [
           ...(custom
             ? [

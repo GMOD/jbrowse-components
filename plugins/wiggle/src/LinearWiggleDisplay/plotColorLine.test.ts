@@ -511,6 +511,21 @@ describe('the drawer under subtrack colors', () => {
     expect(display.rowColorChoiceIsCustom).toBe(false)
   })
 
+  it("the two resets the drawer makes return the config's plot color after Color by", () => {
+    const encoding = { color: { value: '#C8B414' } }
+    mockBase = { encoding }
+    const display = makeDisplay({ rows: false, encoding })
+    expect(display.plotColorIsCustom).toBe(false)
+    display.colorRowsBy('group')
+    expect(display.plotColorIsCustom).toBe(true)
+    display.resetRowDefaults()
+    display.resetPlotColor()
+    expect(display.plotColorIsCustom).toBe(false)
+    expect(display.colorSetting.value).toBe('#C8B414')
+    expect(display.rowColorPaintsMarks).toBe(false)
+    mockBase = {}
+  })
+
   it('None leaves a written plot color alone', () => {
     const display = createLoadedDisplay({
       config: {
