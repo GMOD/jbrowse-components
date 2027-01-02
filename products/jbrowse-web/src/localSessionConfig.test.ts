@@ -284,4 +284,20 @@ describe('a session this tab and the database both hold', () => {
       expect([...sessions.values()].map(s => s.name)).toEqual(names)
     },
   )
+
+  // the two autosaves of one state land moments apart, the row's second
+  test('starting over from a crash lists the session though it was never edited', async () => {
+    const { metadata } = saveRow(config, inRow, afternoon)
+    metadata.set('abc', { ...metadata.get('abc')!, edited: false })
+    mirrorInThisTab(inRow, { createdAt: morning })
+    sessionStorage.setItem(
+      'crashedSession',
+      JSON.stringify({ id: 'abc', message: 'boom', at: '' }),
+    )
+    await loadBoot(
+      { configSnapshot: {}, link: { type: 'local', id: 'abc' } },
+      async () => false,
+    )
+    expect(metadata.get('abc')?.edited).toBe(true)
+  })
 })

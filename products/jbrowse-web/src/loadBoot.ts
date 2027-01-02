@@ -483,11 +483,11 @@ async function readLocalSession(
  * If it crashes again the ErrorBoundary writes a fresh marker, so the offer
  * returns on the next boot.
  *
- * Starting fresh first saves the session as an ordinary autosave row, since
- * the new session is about to overwrite the sessionStorage copy. A session the
+ * Starting fresh first saves the session as an edited autosave row, since the
+ * new session is about to overwrite the sessionStorage copy, and a row never
+ * edited is left out of Recent sessions and deleted after a day. A session the
  * database refuses is offered again, marked `unsaved`, and a second refusal
- * lets it go. No sessionStorage copy, or one older than the row, means it is
- * already a row (readSavedCopies).
+ * lets it go.
  *
  * The URL then stops naming it, or the next reload would restore it with no
  * marker left to stop that.
@@ -499,8 +499,12 @@ async function reopensCrashedSession(
 ) {
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
-    const { tab, savedWith } = await readSavedCopies(crashed.id)
-    if (tab && !(await keepTabCopy(tab, savedWith ?? configKey(configPath)))) {
+    const { tab, row, savedWith } = await readSavedCopies(crashed.id)
+    const session = tab ?? row
+    const kept =
+      session &&
+      (await keepTabCopy(session, savedWith ?? configKey(configPath)))
+    if (tab && !kept) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
     }
   }
