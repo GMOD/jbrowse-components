@@ -8,6 +8,8 @@ import CloseIcon from '@mui/icons-material/Close'
 import { IconButton, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { RESIZE_ALL_HANDLE_HEIGHT } from '../consts.ts'
+
 import type { LinearGenomeViewModel } from '../index.ts'
 
 type LGV = LinearGenomeViewModel
@@ -27,7 +29,8 @@ const useStyles = makeStyles()(theme => ({
   centerLineText: {
     position: 'absolute',
     left: 0,
-    bottom: 0,
+    // clear of the handle resizing all tracks, which covers it
+    bottom: RESIZE_ALL_HANDLE_HEIGHT,
     display: 'flex',
     alignItems: 'center',
     gap: 2,
