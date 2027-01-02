@@ -226,6 +226,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lanestructureorder">**laneStructureOrder**</span><br><code>string[]</code> | the drawn genomes ordered by structure over the window in view, for "Order lanes by structure", each standing for its copy or piece lanes |
 | <span id="getter-lanestodescribe">**lanesToDescribe**</span><br><code>string[]</code> | the genomes the lanes draw that the session lacks, each once however many copy lanes it draws |
 | <span id="getter-laneassemblyconfs">**laneAssemblyConfs**</span><br><code>Map&lt;string, Record&lt;string, unknown&gt;&gt;</code> |  |
+| <span id="getter-hostnavigates">**hostNavigates**</span><br><code>boolean</code> | Whether the host is a linear view, which a lane's "Go to" moves. |
 | <span id="getter-canreanchor">**canReanchor**</span><br><code>boolean</code> |  |
 | <span id="getter-visiblebpspan">**visibleBpSpan**</span><br><code>number</code> | the bp the canvas spans: a lane's bpPerPx is this times its rung over `canvasWidthPx`, so the two read one width or every lane but the anchor is scaled against a box it doesn't fill |
 | <span id="getter-stackbpperpx">**stackBpPerPx**</span><br><code>number</code> | the zoom the stack is laid out at, which a gesture draws through `viewScale` until a restamp |

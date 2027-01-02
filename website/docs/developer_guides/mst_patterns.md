@@ -19,6 +19,10 @@ reads, and those need no entry in the dependency array:
 
 ```tsx
 useEffect(() => {
+  // a ring's view draws no guides
+  if (!hostIsLinearView(model)) {
+    return undefined
+  }
   const dispose = autorun(() => {
     const xJ = snp2 && model.locusViewportX(snp2.refName, snp2.start)
     const xI = snp1 && model.locusViewportX(snp1.refName, snp1.start)

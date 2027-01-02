@@ -10,7 +10,8 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 The MAF display's `alignments.mismatches` layer: how each species differs
 from the reference, as each differing base in its own color with its
 letter, insertion markers and deletion counts, drawn over whatever
-`encoding.color` fills the rows with. Alignments' `pileup.mismatches`.
+`encoding.color` fills the rows with. Alignments' `pileup.mismatches`. No
+base differs from a reference `N`.
 
 ## Example usage
 

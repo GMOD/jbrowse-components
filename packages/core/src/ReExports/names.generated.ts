@@ -488,7 +488,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/display-kit/floatingLabelHost': ['isFloatingLabelHost', 'isNamedFeatureHost'],
   '@jbrowse/display-kit/foundationDisplayPhase': ['composedDisplay', 'foundationDisplayPhase'],
   '@jbrowse/display-kit/foundationSvgReady': ['foundationDataSettled', 'foundationRemeasurePending', 'foundationSvgReady'],
-  '@jbrowse/display-kit/foundationView': ['containingHost', 'foundationCanRender', 'inJunctionReadingView', 'onTrackAssembly', 'scanFetchedRegions', 'trackCanvasWidthPx'],
+  '@jbrowse/display-kit/foundationView': ['containingHost', 'foundationCanRender', 'hostIsLinearView', 'inJunctionReadingView', 'onTrackAssembly', 'scanFetchedRegions', 'trackCanvasWidthPx'],
   '@jbrowse/display-kit/gateCommit': ['measurementOf', 'measurementOfEach', 'openGateCommit'],
   '@jbrowse/display-kit/GlobalFetchMixin': ['blockKeySignature', 'default'],
   '@jbrowse/display-kit/GroupByDialog': ['default'],

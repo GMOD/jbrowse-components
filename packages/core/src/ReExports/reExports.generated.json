@@ -5243,6 +5243,7 @@
       "names": [
         "containingHost",
         "foundationCanRender",
+        "hostIsLinearView",
         "inJunctionReadingView",
         "onTrackAssembly",
         "scanFetchedRegions",
