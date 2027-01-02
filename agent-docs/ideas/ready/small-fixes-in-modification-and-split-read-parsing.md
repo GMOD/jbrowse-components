@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-modification-and-split-read-parsing
-description: "ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, and a tooltip argument gives the wrong depth."
+description: "ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, a tooltip argument gives the wrong depth, and an empty split range prints backwards."
 ---
 
 # Small fixes in modification and split-read parsing
@@ -34,6 +34,14 @@ insertions report over depth 1 from one side of a boundary and 20 from the
 other. Reproduced with a test; the only caller, in MAF, passes the two as equal.
 Use `interbasePosition` for the depth lookup, keeping the published signature,
 and have the existing test check `interbaseDepth`.
+
+## A split whose two ends share a base prints its range backwards
+
+The junction and arc hovers read `chr1:2,001-2,000` for a split with no bases
+between its ends. Reproduced with a test. `formatLocationRange`
+(`alignments-core/src/locStrings.ts`) adds one to the start alone, so an empty
+range inverts. The junctions and arc cases in `AlignmentsTooltip.tsx` could print
+one position where `end` equals `start`.
 
 ## Ruled out
 

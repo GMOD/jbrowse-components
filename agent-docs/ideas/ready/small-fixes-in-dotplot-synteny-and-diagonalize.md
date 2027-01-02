@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Four synteny faults: a hover measures a cut deletion short, slices stay blank unmarked, many slices place slowly, and a dotplot zoom-out shows a stub."
+description: "Six synteny faults: a hover measures a cut deletion short, slices stay blank unmarked, many slices place slowly, a dotplot zoom-out shows a stub, a lane takes the wrong strain's name, and blastn ribbons can double."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
@@ -34,6 +34,20 @@ was cut, since an alignment ends on matches.
 
 A 100 Mb chain fetched at 100 bp/px and redrawn at 1000 covers only the old
 fetch window until the debounced refetch lands. Measured with a test.
+
+## A lane keyed by assemblyNameToPanSN takes another strain's name
+
+Opened on another strain, `rice_lanes` names its AGIS-1.0 lane Nipponbare, which
+the config does not know. Reproduced with a test. `assemblyByPanSNPrefix`
+(`comparative-adapters/src/util.ts`) maps only the track's `assemblyNames` and
+ignores the keys of `assemblyNameToPanSN`.
+
+## A by-name all-vs-all blastn can draw one ribbon twice
+
+Where the two directions of a pair differ in identity,
+`indexMultiGenomeRecords` (`comparative-adapters/src/multiGenomeIndex.ts`) keeps
+both, since identity separates records there for tblastx. Reproduced with a test.
+Get a real tblastx file as a fixture before changing it.
 
 ## Ruled out
 
