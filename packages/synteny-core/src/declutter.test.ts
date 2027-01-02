@@ -1,6 +1,7 @@
 import {
   floorZoom,
   isUntangled,
+  noShortFloor,
   shortFloorOf,
   widerEndPx,
 } from './declutter.ts'
@@ -44,6 +45,73 @@ test('scraps beside whole-arm chains are hidden', () => {
     px: 0.1,
     hidden: 400,
     total: 402,
+    whole: [],
+  })
+})
+
+// the alignments `on` names lie on one picked sequence apiece, the rest on none
+const pickOn = (names: string[], on: (i: number) => number) => ({
+  names,
+  onTarget: false,
+  at: on,
+})
+
+test('a pick made of short alignments draws whole, and one with long ones does not', () => {
+  const at = (i: number) => (i < 2 ? 0 : i >= MAMMALS.length - 10 ? 1 : -1)
+  const floorFor = (...names: string[]) =>
+    shortFloorOf(
+      axes(MAMMALS),
+      undefined,
+      pickOn(names, i => names.indexOf(['long', 'small'][at(i)]!)),
+    )
+  const plain = { px: 0.1, hidden: 400, total: 402, whole: [] }
+  expect(floorFor('long')).toEqual(plain)
+  const small = { px: 0.1, hidden: 390, total: 402, whole: ['small'] }
+  expect(floorFor('small')).toEqual(small)
+  expect(floorFor('long', 'small')).toEqual(small)
+})
+
+test('a pick holding most of the short alignments brings back none of the others', () => {
+  const pick = pickOn(['most'], i => (i >= 12 ? 0 : -1))
+  expect(shortFloorOf(axes(MAMMALS), undefined, pick)).toMatchObject({
+    px: 0.1,
+    hidden: 10,
+  })
+})
+
+test('a pick keeping just half its length draws whole', () => {
+  const half = (long: number): Row[] => [
+    ...MAMMALS,
+    [110_000_000, long],
+    ...many(4, 50_000, 120_000_000),
+  ]
+  const pick = pickOn(['half'], i => (i >= MAMMALS.length ? 0 : -1))
+  const wholeAt = (long: number) =>
+    shortFloorOf(axes(half(long)), undefined, pick).whole
+  expect(wholeAt(200_000)).toEqual(['half'])
+  expect(wholeAt(200_001)).toEqual([])
+})
+
+test('a pick with no alignments changes no count', () => {
+  const pick = pickOn(['absent'], () => -1)
+  expect(shortFloorOf(axes(MAMMALS), undefined, pick)).toMatchObject({
+    px: 0.1,
+    hidden: 400,
+  })
+})
+
+test('a picture with no floor still says how many it draws', () => {
+  expect(shortFloorOf(axes(CHAINS))).toEqual({
+    px: 0,
+    hidden: 0,
+    total: 2,
+    whole: [],
+  })
+  expect(noShortFloor(5, i => i > 1)).toEqual({
+    px: 0,
+    hidden: 0,
+    total: 3,
+    whole: [],
   })
 })
 
@@ -53,7 +121,7 @@ test('zooming in brings them back', () => {
 
 test('a distant pair, all of it short, keeps every alignment', () => {
   const floor = shortFloorOf(axes(many(500, 300)))
-  expect(floor).toEqual({ px: 0, hidden: 0, total: 500 })
+  expect(floor).toEqual({ px: 0, hidden: 0, total: 500, whole: [] })
 })
 
 test('a floor the span cannot afford whole steps down', () => {
@@ -108,9 +176,13 @@ test('a million alignments are measured well inside a second', () => {
 })
 
 test('hiding one of many is no untangling', () => {
-  expect(isUntangled({ px: 0.1, hidden: 1, total: 5001 }, 1000)).toBe(false)
-  expect(isUntangled({ px: 0.1, hidden: 70_000, total: 70_385 }, 1000)).toBe(
-    true,
+  expect(
+    isUntangled({ px: 0.1, hidden: 1, total: 5001, whole: [] }, 1000),
+  ).toBe(false)
+  expect(
+    isUntangled({ px: 0.1, hidden: 70_000, total: 70_385, whole: [] }, 1000),
+  ).toBe(true)
+  expect(isUntangled({ px: 0, hidden: 0, total: 5, whole: [] }, 1000)).toBe(
+    false,
   )
-  expect(isUntangled({ px: 0, hidden: 0, total: 5 }, 1000)).toBe(false)
 })

@@ -4,6 +4,7 @@
 // 391 of 71,026 alignments span 98% of what all of them do), and each still
 // paints a 1 px hairline across the band. A leaf module, so a display and a
 // figure's tables resolve the same floor.
+import type { PickLane } from './pickOut.ts'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 
 // An alignment is too short to see where its wider end is below this width. Well
@@ -26,6 +27,10 @@ const FLOOR_STEPS = [1, 1 / 2, 1 / 4, 1 / 8]
 // seven of our figures, most drawing a ribbon per gene pair, it was 3% to 42%.
 // The pairs it clears hide 98% or more.
 const HIDDEN_SHARE = 0.5
+
+// A picked sequence draws whole where the floor keeps no more than this share of
+// its summed alignment length.
+const PICK_KEPT = 0.5
 
 // Fewer alignments than this are no tangle, so all of them draw.
 const DECLUTTER_MIN_FEATURES = 100
@@ -50,12 +55,22 @@ export interface ShortFloor {
   // how many it hides, and of how many the reader's filter admits
   hidden: number
   total: number
+  // the picked sequences it leaves alone
+  whole: readonly string[]
 }
 
-export const NO_SHORT_FLOOR: ShortFloor = {
-  px: 0,
-  hidden: 0,
-  total: 0,
+/** What a display of `n` alignments reports where no floor hides any. */
+export function noShortFloor(
+  n: number,
+  passes: (i: number) => boolean = () => true,
+): ShortFloor {
+  let total = 0
+  for (let i = 0; i < n; i++) {
+    if (passes(i)) {
+      total++
+    }
+  }
+  return { px: 0, hidden: 0, total, whole: [] }
 }
 
 // The span `picks` covers, in bins: a bin inside an alignment counts whole, and
@@ -127,19 +142,56 @@ export function widerEndPx(
 }
 
 /**
+ * The picked sequences `px` would take half or more of, which draw whole
+ * instead, and how many alignments under it they hold. A chromosome keeps its
+ * long alignments and stays clear; a plastid's are all short. `widthPxOf` is
+ * negative for an alignment the reader's filter refuses.
+ */
+export function wholePicks(
+  { names, at }: PickLane,
+  n: number,
+  lengthOf: (i: number) => number,
+  widthPxOf: (i: number) => number,
+  px: number,
+) {
+  const tallies = names.map(name => ({ name, length: 0, kept: 0, short: 0 }))
+  for (let i = 0; i < n; i++) {
+    const width = widthPxOf(i)
+    const tally = width >= 0 ? tallies[at(i)] : undefined
+    if (tally) {
+      const length = lengthOf(i)
+      tally.length += length
+      if (width < px) {
+        tally.short++
+      } else {
+        tally.kept += length
+      }
+    }
+  }
+  const whole = tallies.filter(t => t.kept <= PICK_KEPT * t.length)
+  return {
+    names: whole.map(t => t.name),
+    short: whole.reduce((sum, t) => sum + t.short, 0),
+  }
+}
+
+/**
  * The automatic floor over the alignments `passes` admits, given their spans on
- * the two genomes and each one's `floorZoom`. O(n) per step tried.
+ * the two genomes, query first, and each one's `floorZoom`. O(n) per step tried.
+ * A pick moves no floor, or picking one chromosome could bring back the short
+ * alignments of all the others.
  */
 export function shortFloorOf(
   axes: readonly [AxisSpans, AxisSpans],
   passes: (i: number) => boolean = () => true,
+  pick?: PickLane,
 ): ShortFloor {
   const n = axes[0].starts.length
   if (
     n < DECLUTTER_MIN_FEATURES ||
     !axes.every(a => Number.isFinite(a.bpPerPx))
   ) {
-    return NO_SHORT_FLOOR
+    return noShortFloor(n, passes)
   }
   // the reader's refusals take a width no floor admits
   const widths = new Float64Array(n)
@@ -153,7 +205,7 @@ export function shortFloorOf(
       narrowest = Math.min(narrowest, width)
     }
   }
-  const none = { ...NO_SHORT_FLOOR, total }
+  const none = { px: 0, hidden: 0, total, whole: [] }
   if (total < DECLUTTER_MIN_FEATURES || narrowest >= SHORT_PX) {
     return none
   }
@@ -168,8 +220,21 @@ export function shortFloorOf(
     return none
   }
   const px = step * SHORT_PX
-  const hidden = widths.reduce((c, w) => (w >= 0 && w < px ? c + 1 : c), 0)
-  return hidden < HIDDEN_SHARE * total ? none : { px, hidden, total }
+  const short = widths.reduce((c, w) => (w >= 0 && w < px ? c + 1 : c), 0)
+  if (short < HIDDEN_SHARE * total) {
+    return none
+  }
+  const { starts, ends } = axes[pick?.onTarget ? 1 : 0]
+  const whole = pick
+    ? wholePicks(
+        pick,
+        n,
+        i => Math.abs(ends[i]! - starts[i]!),
+        i => widths[i]!,
+        px,
+      )
+    : { names: [], short: 0 }
+  return { px, hidden: short - whole.short, total, whole: whole.names }
 }
 
 /**

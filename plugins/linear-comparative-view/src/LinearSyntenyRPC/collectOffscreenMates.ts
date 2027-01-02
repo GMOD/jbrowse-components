@@ -5,6 +5,7 @@ import {
   findRegionEntries,
   makeStringDict,
   renameDictLane,
+  wholePicks,
   writeFeatureChannels,
 } from '@jbrowse/synteny-core'
 
@@ -14,6 +15,7 @@ import type {
   AttributeRange,
   BpRegionIndex,
   FilterExtras,
+  PickLane,
   PlacedBlock,
 } from '@jbrowse/synteny-core'
 
@@ -281,7 +283,11 @@ type MateFilterArgs = {
   // the query row's zoom and the target row's, which the automatic floor reads
   // a mark's width at
   zooms?: readonly number[]
-} & Omit<FilterExtras, 'lengthOf' | 'widerEndPxOf'>
+  // the automatic floor, and the picked sequences it draws whole as they lie on
+  // the marks
+  floorPx?: number
+  wholeIn?: (lanes: FetchedOffscreenMates) => PickLane | undefined
+} & Omit<FilterExtras, 'lengthOf' | 'widerEndPxOf' | 'floored'>
 
 /**
  * The view's `filter` over the placed entries, tested as the ribbons are, or
@@ -292,7 +298,7 @@ type MateFilterArgs = {
 export function offscreenMateFilter(
   data: FetchedOffscreenMates,
   predicates: readonly FieldPredicate[],
-  { axis, zooms, ...extras }: MateFilterArgs,
+  { axis, zooms, floorPx = 0, wholeIn, ...extras }: MateFilterArgs,
 ) {
   const lanes =
     axis === 'query'
@@ -304,17 +310,28 @@ export function offscreenMateFilter(
           mateRefNameDict: data.refNameDict,
           mateRefNameIds: data.refNameIds,
         }
+  const lengthOf = (i: number) => data.lengths[i]!
+  const widerEndPxOf = zooms
+    ? (i: number) =>
+        Math.max(
+          data.lengths[i]! / zooms[axis === 'query' ? 0 : 1]!,
+          (data.mateEnds[i]! - data.mateStarts[i]!) /
+            zooms[axis === 'query' ? 1 : 0]!,
+        )
+    : undefined
+  // a chromosome with no ribbon here reads as whole, so its marks are judged by
+  // their own lengths
+  const pick = wholeIn?.(lanes)
+  const whole =
+    pick && widerEndPxOf
+      ? wholePicks(pick, data.starts.length, lengthOf, widerEndPxOf, floorPx)
+          .names
+      : []
   return comparativeFilter(predicates, lanes, {
     ...extras,
-    lengthOf: i => data.lengths[i]!,
-    widerEndPxOf: zooms
-      ? i =>
-          Math.max(
-            data.lengths[i]! / zooms[axis === 'query' ? 0 : 1]!,
-            (data.mateEnds[i]! - data.mateStarts[i]!) /
-              zooms[axis === 'query' ? 1 : 0]!,
-          )
-      : undefined,
+    lengthOf,
+    floored: pick && (i => !whole.includes(pick.names[pick.at(i)]!)),
+    widerEndPxOf,
   })
 }
 

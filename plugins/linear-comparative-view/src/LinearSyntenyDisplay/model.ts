@@ -14,7 +14,6 @@ import {
   LodTierInfoMixin,
   NO_CIGAR_OPS,
   bandGroundColor,
-  NO_SHORT_FLOOR,
   bucketBpPerPx,
   coarseWalkIsApproximate,
   cappedMeanWidthPx,
@@ -25,13 +24,15 @@ import {
   fetchWindowSignature,
   lodTierAt,
   PICKED_OUT_REST,
-  leftGreyBy,
+  leftGreyOf,
+  pickIn,
   refNamePositionFor,
   regionSignature,
   rowFetchRegions,
   swappedAssembliesWarning,
   floorZoom,
   isUntangled,
+  noShortFloor,
   shortFloorOf,
   unreadFilterWarnings,
   widerEndPx,
@@ -428,22 +429,41 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
     }))
     .views(self => ({
       /**
+       * #method
+       * Which picked sequence each alignment of `lanes` lies on, or undefined
+       * where this level picks none out. `picked` is all of them unless said
+       */
+      pickIn(
+        lanes: Parameters<typeof pickIn>[2],
+        picked: readonly string[] = self.view.pickedOut,
+      ) {
+        return self.picksElsewhere
+          ? undefined
+          : pickIn(
+              self.paintedField,
+              picked,
+              lanes,
+              self.paintedRefNamePosition,
+            )
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * Which of the fetched alignments the view's pick leaves grey
+       */
+      get leftGrey() {
+        return leftGreyOf(self.featureData && self.pickIn(self.featureData))
+      },
+      /**
        * #getter
        * The geometry as it draws: what was fetched, the ribbons a pick leaves
        * grey moved beneath the picked. Every reader of an instance index reads
        * this one.
        */
       get instanceData(): SyntenyGeometry | undefined {
-        const { fetchedInstances, featureData } = self
-        const grey =
-          featureData &&
-          !self.picksElsewhere &&
-          leftGreyBy(
-            self.paintedField,
-            self.view.pickedOut,
-            featureData,
-            self.paintedRefNamePosition,
-          )
+        const { fetchedInstances } = self
+        const grey = this.leftGrey
         return fetchedInstances && grey
           ? withDrawnUnder(fetchedInstances, grey)
           : fetchedInstances
@@ -698,11 +718,22 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       /**
        * #getter
        * The alignments hidden as too short to see at this zoom, of those the
-       * view's `filter` and "Hide this feature" leave
+       * view's `filter` and "Hide this feature" leave. A picked
+       * sequence it would take half or more of draws whole
        */
       get shortFloor(): ShortFloor {
+        const { featureData } = self
         const axes = self.view.declutter ? this.alignmentAxes : undefined
-        return axes ? shortFloorOf(axes, this.drawnRows) : NO_SHORT_FLOOR
+        return axes
+          ? shortFloorOf(
+              axes,
+              this.drawnRows,
+              featureData && self.pickIn(featureData),
+            )
+          : noShortFloor(
+              this.connectedViews ? this.numFeats : 0,
+              this.drawnRows,
+            )
       },
       /**
        * #getter
@@ -717,9 +748,17 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * while there is no floor, so a zoom then recolors nothing
        */
       get drawnExtras(): FilterExtras {
-        const axes = this.shortFloor.px > 0 ? this.alignmentAxes : undefined
+        const { featureData } = self
+        const { px, whole } = this.shortFloor
+        const axes = px > 0 ? this.alignmentAxes : undefined
         return axes
-          ? { ...this.filterExtras, widerEndPxOf: i => widerEndPx(axes, i) }
+          ? {
+              ...this.filterExtras,
+              widerEndPxOf: i => widerEndPx(axes, i),
+              floored: leftGreyOf(
+                featureData && self.pickIn(featureData, whole),
+              ),
+            }
           : this.filterExtras
       },
       /**
@@ -832,10 +871,13 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       get mateMarks() {
         const data = this.geometryCurrent ? self.featureData : undefined
         const predicates = this.drawnPredicates
+        const { px, whole } = this.shortFloor
         const extras = {
           trackId: this.trackId,
           referenceSide: self.referenceSide,
           zooms: this.alignmentAxes?.map(a => a.bpPerPx),
+          floorPx: px,
+          wholeIn: (lanes: FetchedOffscreenMates) => self.pickIn(lanes, whole),
         }
         const colored = (mates: FetchedOffscreenMates) => ({
           ...mates,

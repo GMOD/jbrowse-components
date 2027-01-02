@@ -36,6 +36,14 @@ in that picture.
   under 100 alignments. Seven of the 61 figures that open these views lost 3% to
   42% of their ribbons to it, most of them one per gene pair, and were no
   clearer. With this none of them changes (five did not load in the check).
+- **A picked sequence draws whole where the floor would keep half or less of its
+  summed alignment length**
+  ([ADR-312](adr-312-a-chromosome-is-picked-out-over-grey-through-the-color-scale.md)).
+  The floor is measured as if nothing were picked, and each pick is judged on its
+  own. Over hg38 and mm39 at 1300 px, chr1 draws its 22 long ribbons and mm39
+  chrM, all short, goes from none to 393. Drawing every pick whole gave chr1
+  5,390, a tangle again, and one floor for the picks together hid chrM beside
+  chr1.
 - **The view says so**: "Showing 385 of 71,026 alignments · Show all".
   `render.declutter: false` is the setting behind it.
 - **Where that leaves fewer ribbons than the band has pixels, nothing fades.** It

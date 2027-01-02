@@ -14,9 +14,15 @@ jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 const GENOME = 100_000_000
 const SHORT = 150
 
-function row(start: number, length: number, name: string) {
+function row(
+  start: number,
+  length: number,
+  name: string,
+  query = 'ctgA',
+  target = 'ctgB',
+) {
   const end = start + length
-  return `ctgA\t${GENOME}\t${start}\t${end}\t+\tctgB\t${GENOME}\t${start}\t${end}\t${length}\t${length}\t60\tid:Z:${name}`
+  return `${query}\t${GENOME}\t${start}\t${end}\t+\t${target}\t${GENOME}\t${start}\t${end}\t${length}\t${length}\t60\tid:Z:${name}`
 }
 
 const PAF = [
@@ -25,13 +31,22 @@ const PAF = [
   ...Array.from({ length: SHORT }, (_, i) => row(i * 500_000, 300, `s${i}`)),
 ].join('\n')
 
-beforeEach(() => {
-  fetchMock.mockResponse(() => Promise.resolve(PAF))
-})
+// a contig no alignment of which is wide enough to see
+const SMALL = 33_000
+const PLASTID = [0, 6000, 12_000].map(s => row(s, 5000, `p${s}`, 'ctgS'))
 
-async function open(settings: Record<string, unknown> = {}) {
+async function open(
+  settings: Record<string, unknown> = {},
+  more: string[] = [],
+  offscreen: string[] = [],
+) {
+  fetchMock.mockResponse(() =>
+    Promise.resolve([PAF, ...more, ...offscreen].join('\n')),
+  )
   const session = createTestSession()
-  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: GENOME }))
+  session.addAssemblyConf(
+    sequenceAssembly('volvox', { ctgA: GENOME, ctgS: SMALL }),
+  )
   session.addAssemblyConf(sequenceAssembly('volvox2', { ctgB: GENOME }))
   session.addSessionTrackConf({
     type: 'SyntenyTrack',
@@ -40,7 +55,10 @@ async function open(settings: Record<string, unknown> = {}) {
     assemblyNames: ['volvox', 'volvox2'],
     adapter: {
       type: 'PAFAdapter',
-      pafLocation: { uri: 'rows.paf', locationType: 'UriLocation' },
+      pafLocation: {
+        uri: `rows${more.length}-${offscreen.length}.paf`,
+        locationType: 'UriLocation',
+      },
       queryAssembly: 'volvox',
       targetAssembly: 'volvox2',
     },
@@ -54,7 +72,9 @@ async function open(settings: Record<string, unknown> = {}) {
   await when(() => view.levels[0]?.tracks.length === 1, { timeout: 5000 })
   const display = view.levels[0]!.tracks[0]!
     .displays[0]! as LinearSyntenyDisplayModel
-  await when(() => display.numFeats === SHORT + 2, { timeout: 10000 })
+  await when(() => display.numFeats === SHORT + 2 + more.length, {
+    timeout: 10000,
+  })
   return { view, display }
 }
 
@@ -80,9 +100,62 @@ test('the short alignments go unpainted and are counted', async () => {
 test('showing all paints them again', async () => {
   const { view, display } = await open()
   view.setDeclutter(false)
-  expect(view.shortAlignments.hidden).toBe(0)
+  // the corner offers a pick by how many draw
+  expect(view.shortAlignments).toEqual({ hidden: 0, total: SHORT + 2 })
   expect(inked(display)).toBe(SHORT + 2)
   expect(view.fadeThinAlignments).toBe(true)
+}, 30000)
+
+test('a small contig picked out draws whole, and a chromosome keeps its floor', async () => {
+  const { view, display } = await open({}, PLASTID)
+  const total = SHORT + 2 + PLASTID.length
+  expect(view.shortAlignments).toEqual({ hidden: total - 2, total })
+  view.togglePickedOut('query', 'ctgA')
+  expect(view.shortAlignments).toEqual({ hidden: total - 2, total })
+  expect(inked(display)).toBe(2)
+  // beside the chromosome, and alone
+  for (const toggled of ['ctgS', 'ctgA']) {
+    view.togglePickedOut('query', toggled)
+    expect(view.shortAlignments).toEqual({ hidden: SHORT, total })
+    expect(inked(display)).toBe(2 + PLASTID.length)
+  }
+  view.setDeclutter(false)
+  expect(view.shortAlignments).toEqual({ hidden: 0, total })
+}, 30000)
+
+test('the off-screen marks follow the floor, with a pick and without', async () => {
+  // ctgC is on neither row
+  const { view, display } = await open({}, PLASTID, [
+    row(96_000_000, 3_000_000, 'long', 'ctgA', 'ctgC'),
+    row(1_000_000, 300, 'short', 'ctgA', 'ctgC'),
+    row(20_000, 5000, 'plastid', 'ctgS', 'ctgC'),
+  ])
+  const marks = () => [...display.mateMarks!.offscreenMates.lengths]
+  expect(marks()).toEqual([3_000_000])
+  view.togglePickedOut('query', 'ctgA')
+  expect(marks()).toEqual([3_000_000])
+  view.togglePickedOut('query', 'ctgS')
+  expect(marks().sort((a, b) => a - b)).toEqual([5000, 3_000_000])
+  view.setDeclutter(false)
+  expect(marks()).toHaveLength(3)
+}, 30000)
+
+test('a pan and a small zoom under a pick measure no floor again', async () => {
+  const { view, display } = await open({}, PLASTID)
+  view.togglePickedOut('query', 'ctgS')
+  let runs = 0
+  const stop = reaction(
+    () => [display.shortFloor, display.drawnExtras],
+    () => {
+      runs++
+    },
+  )
+  for (const v of view.views) {
+    v.zoomTo(v.bpPerPx * 0.99)
+    v.horizontalScroll(5)
+  }
+  stop()
+  expect(runs).toBe(0)
 }, 30000)
 
 test('a filter that admits only short alignments still draws them', async () => {

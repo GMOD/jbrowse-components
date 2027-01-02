@@ -87,26 +87,42 @@ interface NameLanes {
   mateRefNameIds: ArrayLike<number>
 }
 
-/**
- * Whether a pick leaves an alignment grey, which is what draws it beneath the
- * picked, or undefined where nothing is picked. `side` is `reference` resolved.
- */
-export function leftGreyBy(
+/** The picked sequences as one fetch's alignments lie on them. */
+export interface PickLane {
+  // one name for each, where a config may pick a sequence under two aliases
+  names: readonly string[]
+  onTarget: boolean
+  // where in `names` an alignment's sequence is, -1 for one left grey
+  at: (i: number) => number
+}
+
+/** `picked` over `lanes`, or undefined for none. `side` is `reference` resolved. */
+export function pickIn(
   side: string | undefined,
   picked: readonly string[],
   lanes: NameLanes,
   position?: (refName: string) => number | undefined,
-) {
-  const index = pickedOutIndex(picked, position)
+): PickLane | undefined {
+  const last = pickedOutIndex(picked, position)
+  const names = picked.filter((name, i) => last?.(name) === i)
+  const index = pickedOutIndex(names, position)
   if (!index) {
     return undefined
   }
-  const [dict, ids] =
-    side === 'target'
-      ? [lanes.mateRefNameDict, lanes.mateRefNameIds]
-      : [lanes.refNameDict, lanes.refNameIds]
-  const grey = dict.map(name => index(name) < 0)
-  return (i: number) => grey[ids[i]!]!
+  const onTarget = side === 'target'
+  const [dict, ids] = onTarget
+    ? [lanes.mateRefNameDict, lanes.mateRefNameIds]
+    : [lanes.refNameDict, lanes.refNameIds]
+  const at = dict.map(index)
+  return { names, onTarget, at: i => at[ids[i]!]! }
+}
+
+/**
+ * Whether a pick leaves an alignment grey, which is what draws it beneath the
+ * picked, or undefined where nothing is picked.
+ */
+export function leftGreyOf(pick: PickLane | undefined) {
+  return pick && ((i: number) => pick.at(i) < 0)
 }
 
 /**

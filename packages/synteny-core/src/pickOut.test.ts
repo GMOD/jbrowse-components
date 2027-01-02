@@ -1,7 +1,8 @@
 import {
   PICKED_OUT_REST,
-  leftGreyBy,
+  leftGreyOf,
   opacityDefaultUnder,
+  pickIn,
   pickedOutNames,
   withPickToggled,
 } from './pickOut.ts'
@@ -87,11 +88,13 @@ const lanes = {
 test('an alignment is grey by the side colored, its file name read as an alias', () => {
   const position = (name: string) =>
     ({ '1': 0, chr1: 0, '2': 1, chr2: 1 })[name]
-  const query = leftGreyBy('query', ['chr2'], lanes, position)!
+  const query = leftGreyOf(pickIn('query', ['chr2'], lanes, position))!
   expect([0, 1, 2].map(query)).toEqual([true, false, true])
-  const target = leftGreyBy('target', ['chrA'], lanes)!
+  const target = leftGreyOf(pickIn('target', ['chrA'], lanes))!
   expect([0, 1, 2].map(target)).toEqual([false, false, true])
-  expect(leftGreyBy('query', [], lanes)).toBeUndefined()
+  expect(leftGreyOf(pickIn('query', [], lanes))).toBeUndefined()
+  // one sequence under two names is one pick
+  expect(pickIn('query', ['1', 'chr1'], lanes, position)!.names).toHaveLength(1)
 })
 
 test('a pick raises a low default opacity and lowers none', () => {

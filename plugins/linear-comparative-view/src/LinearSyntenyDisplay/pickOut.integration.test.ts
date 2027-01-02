@@ -221,6 +221,7 @@ test('a level without the picked genome is all rest', async () => {
   expect(inColor(display, 'query')).toHaveLength(2)
   view.togglePickedOut('reference', 'ctgX')
   expect(inColor(display, 'query')).toEqual([])
+  expect(display.pickIn(display.featureData!)).toBeUndefined()
 }, 20000)
 
 test('an opacity reset during a pick is no setting', async () => {

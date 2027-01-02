@@ -1,5 +1,9 @@
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
-import { PRESET_ATTRIBUTES, buildBpRegionIndex } from '@jbrowse/synteny-core'
+import {
+  PRESET_ATTRIBUTES,
+  buildBpRegionIndex,
+  pickIn,
+} from '@jbrowse/synteny-core'
 
 import {
   admittedOffscreenMates,
@@ -254,6 +258,31 @@ test('length is one of the fields, read off the unclamped block', () => {
     { axis: 'query' },
   )
   expect([...out.lengths]).toEqual([300])
+})
+
+test('a picked contig of short marks keeps them, and one with a long mark keeps that', () => {
+  const c = collector()
+  add(c, 'chr1', 0, 5000, 'big', 0, 5000)
+  for (const start of [100, 300, 500]) {
+    add(c, 'chr1', start, start + 100, 'big', 0, 100)
+  }
+  add(c, 'chr1', 600, 700, 'small', 0, 100)
+  add(c, 'chr1', 800, 900, 'small', 0, 100)
+  const fetched = c.finish()
+  const kept = (axis: 'query' | 'target', ...picked: string[]) => [
+    ...admittedOffscreenMates(fetched, [{ field: 'widerEndPx', gte: 0.1 }], {
+      axis,
+      zooms: [10_000, 10_000],
+      floorPx: 0.1,
+      wholeIn: lanes => pickIn('query', picked, lanes),
+    }).lengths,
+  ]
+  expect(kept('target')).toEqual([5000])
+  expect(kept('target', 'big')).toEqual([5000])
+  expect(kept('target', 'small')).toEqual([5000, 100, 100])
+  expect(kept('target', 'big', 'small')).toEqual([5000, 100, 100])
+  // no query sequence is called that
+  expect(kept('query', 'small')).toEqual([5000])
 })
 
 // On the target axis an entry is anchored on its target contig and its mate

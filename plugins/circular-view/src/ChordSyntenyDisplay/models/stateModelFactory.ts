@@ -11,17 +11,18 @@ import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   PRESET_ATTRIBUTES,
-  NO_SHORT_FLOOR,
   cappedMeanWidthPx,
   comparativeFilter,
   createComparativeColorFunction,
-  leftGreyBy,
+  leftGreyOf,
+  pickIn,
   declaredAttributes,
   featureAttributeRanges,
   featureColorInputs,
   getMate,
   floorZoom,
   isUntangled,
+  noShortFloor,
   shortFloorOf,
   unreadFilterWarnings,
   widerEndPx,
@@ -267,9 +268,9 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       },
       /**
        * #getter
-       * each alignment's span at its own end and at its mate's, which is its
-       * own again for one with no mate. A sequence is told by its assembly too,
-       * since two genomes share the name chr1
+       * each alignment's span on the first genome and on the second, which is
+       * the same again for one with no mate. A sequence is told by its assembly
+       * too, since two genomes share the name chr1
        */
       get alignmentSpans() {
         const ids = new Map<string, number>()
@@ -285,8 +286,12 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
         })
         const ends = this.alignmentEnds
         return {
-          own: spansOf(ends.map(e => e.own)),
-          mate: spansOf(ends.map(e => e.mate ?? e.own)),
+          first: spansOf(
+            ends.map(e => (e.ownIsFirst ? e.own : (e.mate ?? e.own))),
+          ),
+          second: spansOf(
+            ends.map(e => (e.ownIsFirst ? (e.mate ?? e.own) : e.own)),
+          ),
         }
       },
       /**
@@ -299,7 +304,8 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       /**
        * #getter
        * the alignments hidden as too short to see at this zoom, of those the
-       * view's `filter` admits
+       * view's `filter` admits. A picked sequence it would take half or more
+       * of draws whole
        */
       get shortFloor(): ShortFloor {
         const { view } = self
@@ -310,12 +316,10 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
           this.filterExtras,
         )
         // one with an end off the circle never draws, so it keeps no span
+        const draws = (i: number) => xSlice[i]! >= 0 && (!passes || passes(i))
         return view.declutter
-          ? shortFloorOf(
-              this.alignmentAxes,
-              i => xSlice[i]! >= 0 && (!passes || passes(i)),
-            )
-          : NO_SHORT_FLOOR
+          ? shortFloorOf(this.alignmentAxes, draws, this.pickIn())
+          : noShortFloor(xSlice.length, draws)
       },
       /**
        * #getter
@@ -329,11 +333,11 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
        * both spans of each alignment at the zoom the floor reads
        */
       get alignmentAxes(): [AxisSpans, AxisSpans] {
-        const { own, mate } = this.alignmentSpans
+        const { first, second } = this.alignmentSpans
         const bpPerPx = this.floorZoom
         return [
-          { ...own, bpPerPx },
-          { ...mate, bpPerPx },
+          { ...first, bpPerPx },
+          { ...second, bpPerPx },
         ]
       },
       /**
@@ -378,6 +382,7 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
           filterExtras: {
             ...this.filterExtras,
             widerEndPxOf: (i: number) => widerEndPx(this.alignmentAxes, i),
+            floored: leftGreyOf(this.pickIn(this.shortFloor.whole)),
           },
         })
         return Uint32Array.from(self.features ?? [], (_, i) => color(i))
@@ -431,20 +436,28 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
         return feet
       },
       /**
-       * #getter
-       * whether an alignment is one a pick leaves grey, undefined for no pick
+       * #method
+       * which picked sequence each alignment lies on, undefined for no pick.
+       * `picked` is all of them unless said
        */
-      get leftGrey() {
-        const { pickedField, pickedOut } = self.view
+      pickIn(picked: readonly string[] = self.view.pickedOut) {
+        const { pickedField } = self.view
         const genome = self.trackAssemblyNames[pickedField === 'target' ? 1 : 0]
-        return leftGreyBy(
+        return pickIn(
           pickedField,
-          pickedOut,
+          picked,
           this.colorInputs,
           genome === undefined
             ? undefined
             : getSession(self).assemblyManager.get(genome)?.getRefNamePosition,
         )
+      },
+      /**
+       * #getter
+       * whether an alignment is one a pick leaves grey, undefined for no pick
+       */
+      get leftGrey() {
+        return leftGreyOf(this.pickIn())
       },
       /**
        * #getter

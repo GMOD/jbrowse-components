@@ -181,10 +181,11 @@ export {
   fadesThinAt,
 } from './fadeThin.ts'
 export {
-  NO_SHORT_FLOOR,
   floorZoom,
   isUntangled,
+  noShortFloor,
   shortFloorOf,
+  wholePicks,
   widerEndPx,
   withShortFloor,
 } from './declutter.ts'
@@ -498,6 +499,6 @@ export type {
   ViewColorSettings,
   ViewParts,
 } from './comparativeTables.ts'
-export { PICKED_OUT_REST, leftGreyBy } from './pickOut.ts'
-export type { NameField, PickableGenome } from './pickOut.ts'
+export { PICKED_OUT_REST, leftGreyOf, pickIn } from './pickOut.ts'
+export type { NameField, PickLane, PickableGenome } from './pickOut.ts'
 export { pickOutMenuItem, pickOutMenuItems } from './pickOutMenuItems.ts'

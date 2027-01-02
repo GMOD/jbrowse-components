@@ -150,6 +150,23 @@ describe('the alignments too short to see', () => {
     expect(circle.fadeThinAlignments).toBe(false)
   }, 40000)
 
+  test('draw where they are most of a chromosome picked out', async () => {
+    const small = {
+      ...scraps[0]!,
+      uniqueId: 'small',
+      refName: 'ctgB',
+      mate: { ...scraps[0]!.mate, refName: 'ctgA' },
+    }
+    const { circle, display } = await launch({}, [...features, small])
+    expect(circle.shortAlignments).toEqual({ hidden: 151, total: 152 })
+    // both genomes have a ctgA and a ctgB, and on B these are the other way round
+    circle.togglePickedOut('query', 'ctgA')
+    expect(circle.shortAlignments).toEqual({ hidden: 151, total: 152 })
+    circle.togglePickedOut('query', 'ctgB')
+    expect(circle.shortAlignments).toEqual({ hidden: 150, total: 152 })
+    expect(inked(display.ribbonLanes.color)).toBe(2)
+  }, 40000)
+
   // the long one's mate is on a sequence the circle leaves out
   test('draw where the long alignment cannot', async () => {
     const offCircle = [
@@ -177,7 +194,7 @@ describe('the alignments too short to see', () => {
       { render: { declutter: false } },
       features,
     )
-    expect(circle.shortAlignments.hidden).toBe(0)
+    expect(circle.shortAlignments).toEqual({ hidden: 0, total: 151 })
     expect(inked(display.ribbonLanes.color)).toBe(151)
   }, 40000)
 })

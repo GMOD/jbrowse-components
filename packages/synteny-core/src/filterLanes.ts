@@ -19,6 +19,8 @@ export interface FilterExtras {
   lengthOf?: (index: number) => number
   // its on-screen width at its wider end, which the automatic floor tests
   widerEndPxOf?: (index: number) => number
+  // whether the floor may hide it, false on a picked sequence drawn whole
+  floored?: (index: number) => boolean
   // the track every record of this payload came from
   trackId?: string
   // which of the two sequence lanes the view's anchor assembly is on, as the
@@ -37,6 +39,7 @@ export function comparativeLaneOf(
   {
     lengthOf,
     widerEndPxOf,
+    floored,
     trackId,
     referenceSide = 'query',
   }: FilterExtras = {},
@@ -48,7 +51,12 @@ export function comparativeLaneOf(
       case 'length':
         return lengthOf ? { kind: 'get', get: lengthOf } : undefined
       case 'widerEndPx':
-        return widerEndPxOf ? { kind: 'get', get: widerEndPxOf } : undefined
+        return widerEndPxOf
+          ? {
+              kind: 'get',
+              get: i => (floored?.(i) === false ? Infinity : widerEndPxOf(i)),
+            }
+          : undefined
       case 'track':
         return trackId === undefined
           ? undefined

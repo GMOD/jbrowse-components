@@ -11,7 +11,6 @@ import { measureText } from '@jbrowse/core/util/measureText'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   axesNamePositionFor,
-  NO_SHORT_FLOOR,
   autoFadeWidthOf,
   axisNamePosition,
   bandGroundColor,
@@ -23,8 +22,10 @@ import {
   drawnRows,
   fadesThinAt,
   floorZoom,
-  leftGreyBy,
+  leftGreyOf,
+  pickIn,
   isUntangled,
+  noShortFloor,
   indelsDrawingOf,
   instancePlacements,
   isInstanceInvisible,
@@ -103,6 +104,7 @@ import type {
   FilterArg,
   IndelsArg,
   OpacityArg,
+  PickLane,
   RefNamePosition,
   SyntenyColorPaint,
   RibbonInterpolation,
@@ -196,6 +198,8 @@ function offscreenLane(
     paint,
     filter,
     zooms,
+    floorPx,
+    wholeIn,
     offsetPx,
     width,
     culled,
@@ -207,6 +211,8 @@ function offscreenLane(
     paint: SyntenyColorPaint
     filter: readonly FieldPredicate[]
     zooms: readonly number[]
+    floorPx: number
+    wholeIn: (lanes: FetchedOffscreenMates) => PickLane | undefined
     offsetPx: number
     width: number
     culled: CulledRibbonMateData | undefined
@@ -225,10 +231,11 @@ function offscreenLane(
     axis === 'query' ? 'top' : 'bottom',
   )
   const grey = offscreenMateColors(bandGroundColor()).markColor
+  const filterArgs = { axis, zooms, floorPx, wholeIn }
   return {
     fetched: colored(fetched),
-    data: colored(admittedOffscreenMates(fetched, filter, { axis, zooms })),
-    passes: offscreenMateFilter(fetched, filter, { axis, zooms }),
+    data: colored(admittedOffscreenMates(fetched, filter, filterArgs)),
+    passes: offscreenMateFilter(fetched, filter, filterArgs),
     culled:
       culled && culled.starts.length > 0 && datasetMayHide(culled, mateBand)
         ? culled
@@ -547,6 +554,14 @@ export async function syntenyTables(
       .map(mates => categoryRanges(mates.attributeRanges))
       .reduce(widenAttributeRanges, featureData.attributeRanges),
   })
+  const namePosition = axesNamePositionFor(settings.field, [q, t])
+  const picks = pickIn(
+    settings.field,
+    settings.pickedOut,
+    featureData,
+    namePosition,
+  )
+  const grey = leftGreyOf(picks)
   const filterExtras = {
     lengthOf: (i: number) =>
       Math.abs(featureData.ends[i]! - featureData.starts[i]!),
@@ -554,29 +569,26 @@ export async function syntenyTables(
   }
   const zooms = [floorZoom(q.bpPerPx), floorZoom(t.bpPerPx)] as const
   const axes = alignmentAxesOf(featureData, zooms)
+  const passes = comparativeFilter(config.filter, featureData, filterExtras)
   const shortFloor = readConfObject(view.render, 'declutter')
-    ? shortFloorOf(
-        axes,
-        comparativeFilter(config.filter, featureData, filterExtras),
-      )
-    : NO_SHORT_FLOOR
+    ? shortFloorOf(axes, passes, picks)
+    : noShortFloor(featureData.starts.length, passes)
   const filter = withShortFloor(config.filter, shortFloor.px)
+  const wholeIn = (lanes: Parameters<typeof pickIn>[2]) =>
+    pickIn(settings.field, shortFloor.whole, lanes, namePosition)
   const colorArgs = {
     field: settings.field,
     trackColor: settings.trackColor,
-    namePosition: axesNamePositionFor(settings.field, [q, t]),
+    namePosition,
     attributeRanges: settings.attributeRanges,
     paint: settings.paint,
     opacity: settings.fade,
     filter,
-    filterExtras,
+    filterExtras: {
+      ...filterExtras,
+      floored: leftGreyOf(wholeIn(featureData)),
+    },
   }
-  const grey = leftGreyBy(
-    settings.field,
-    settings.pickedOut,
-    featureData,
-    colorArgs.namePosition,
-  )
   const instanceData = grey
     ? withDrawnUnder(fetchedInstances, grey)
     : fetchedInstances
@@ -787,6 +799,8 @@ export async function syntenyTables(
       paint: settings.paint,
       filter,
       zooms,
+      floorPx: shortFloor.px,
+      wholeIn,
       offsetPx: queryFrame.offsetPx,
       width: query.width,
       culled: { ...culled.onQueryAxis, colors: culledColors },
@@ -799,6 +813,8 @@ export async function syntenyTables(
       paint: settings.paint,
       filter,
       zooms,
+      floorPx: shortFloor.px,
+      wholeIn,
       offsetPx: targetFrame.offsetPx,
       width: target.width,
       culled: featureData.targetQueried
