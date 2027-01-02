@@ -7,30 +7,13 @@ export function rowFieldValue(row: object, field: string) {
 }
 
 // Row fields that identify a source rather than describe it. They drive their
-// own handling (join key, hidden columns) so the grid, the row color fields and bulk
-// import/export all exclude them from the auto-derived "extra" attribute list.
+// own handling (join key, hidden columns) so the drawer's table
+// and the row color fields exclude them from the auto-derived attribute list.
 // Each site spreads from this so a new plumbing field is added in one place.
 export const IDENTITY_FIELDS = ['name', 'source', 'baseUri'] as const
 
-// Heterogeneous rows can contribute different keys, so union across all rows
-// rather than peeking at just the first.
-function unionFields<T extends object>(
-  rows: T[],
-  reserved: ReadonlySet<string>,
-  include: (value: unknown) => boolean,
-): string[] {
-  const out = new Set<string>()
-  for (const row of rows) {
-    for (const [key, value] of Object.entries(row)) {
-      if (!reserved.has(key) && include(value)) {
-        out.add(key)
-      }
-    }
-  }
-  return [...out]
-}
-
-// Fields worth giving a column, i.e. carrying a value on at least one row.
+// Fields worth giving a column, i.e. carrying a value on at least one row,
+// unioned across all rows since they can contribute different keys.
 //
 // A key explicitly assigned `undefined` still shows up in Object.keys, and rows
 // are commonly built by mapping a fixed field list (multi-wiggle's setRpcData
@@ -41,16 +24,13 @@ export function extraColumns<T extends object>(
   rows: T[],
   reserved: ReadonlySet<string>,
 ): string[] {
-  return unionFields(rows, reserved, value => value !== undefined)
-}
-
-// Every field a row can carry, whether or not any row has set one. This is the
-// row *shape* rather than the row data: the CSV export needs it so a field
-// nobody has filled in yet still appears as a header the user can fill in,
-// which is how the bulk editor advertises what is settable.
-export function allFieldNames<T extends object>(
-  rows: T[],
-  reserved: ReadonlySet<string>,
-): string[] {
-  return unionFields(rows, reserved, () => true)
+  const out = new Set<string>()
+  for (const row of rows) {
+    for (const [key, value] of Object.entries(row)) {
+      if (!reserved.has(key) && value !== undefined) {
+        out.add(key)
+      }
+    }
+  }
+  return [...out]
 }
