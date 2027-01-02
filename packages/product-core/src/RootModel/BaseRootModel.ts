@@ -199,6 +199,7 @@ export function BaseRootModelFactory<
        * id, so the autosave leaves the original whole.
        */
       setSession(sessionSnapshot?: SnapshotIn<IAnyType>) {
+        const saved = sessionSnapshot as Record<string, unknown> | undefined
         replaceSession({
           pluginManager,
           sessionModelType,
@@ -210,8 +211,8 @@ export function BaseRootModelFactory<
             return self.session
           },
           keepOriginal:
-            keepOriginal && typeof sessionSnapshot?.id === 'string'
-              ? () => keepOriginal(sessionSnapshot, self)
+            keepOriginal && typeof saved?.id === 'string'
+              ? () => keepOriginal(saved, self)
               : undefined,
         })
       },

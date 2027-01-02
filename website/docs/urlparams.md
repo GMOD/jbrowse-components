@@ -182,10 +182,11 @@ whose value pretty-printed is:
 
 `&sessionName=My%20Custom%20Session` names the session in the header bar, for
 any launch type but [`&session=local-`](#sessionlocal-), which keeps the name
-the session is saved under. Without it a [`&hubURL=`](#huburl) link is named
-after its first hub, a session the link holds or the config's `defaultSession`
-keeps its own name, and a link that opens a view gets a name with the time in
-it.
+the session is saved under. Without it:
+
+- a [`&hubURL=`](#huburl) link is named after its first hub
+- a session the link holds, or the config's `defaultSession`, keeps its own name
+- a link that opens a view gets a name with the time in it
 
 ### &tour=
 
@@ -1297,8 +1298,10 @@ last changes are lost once another tab saves that session.
 Each session is recorded with the URL of its config, and **Recent sessions**
 lists the ones saved with the config that is open. A link naming a session saved
 with a different config opens a copy of it, so the original keeps tracks this
-config does not have. So does one whose track has left the config, or whose
-track or view cannot be loaded, and a warning names what the copy is missing.
+config does not have.
+
+A session also opens as a copy if one of its tracks has left the config, or a
+track or view cannot be loaded. A warning names what the copy is missing.
 
 ### &session=share-
 
