@@ -4,6 +4,7 @@ import {
   toUrlSafeB64,
 } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
+import { observable, runInAction } from 'mobx'
 
 import { launchFromLink, launchFromPlan } from './launchFromLink.ts'
 
@@ -138,6 +139,30 @@ test('a spec carrying its own assemblies needs no config fetch', async () => {
     expect.objectContaining({ spec: selfContained }),
     pluginManager,
   )
+})
+
+test('a link whose load waits on a dialog returns its session to show it', async () => {
+  const session = observable({ DialogComponent: undefined })
+  mockLoadLinkSpec.mockReturnValue(new Promise(() => {}))
+  const opened = jest.fn()
+  const launched = launchFromLink(link, {
+    fetchConfig: jest.fn().mockResolvedValue(config),
+    createPluginManager: jest
+      .fn()
+      .mockResolvedValue({ rootModel: { session } }),
+    trustPlugins,
+  }).then(opened)
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+  expect(mockLoadLinkSpec).toHaveBeenCalled()
+  expect(opened).not.toHaveBeenCalled()
+
+  runInAction(() => {
+    session.DialogComponent = 'login'
+  })
+  await launched
+  expect(opened).toHaveBeenCalled()
 })
 
 // the hub still opens, at its own default location; the notice says why the

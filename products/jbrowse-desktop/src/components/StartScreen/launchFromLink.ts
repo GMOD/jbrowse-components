@@ -17,6 +17,7 @@ import {
 } from '@jbrowse/launch-args/trackIds'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { decodeSessionFromUrl } from '@jbrowse/product-core'
+import { when } from 'mobx'
 
 import { assertReadsNoLocalFiles, linkData } from './linkData.ts'
 
@@ -148,7 +149,15 @@ export async function launchFromLink(
     ? await fetchLinkedConfig(parsed.configUrl, fetchConfig)
     : undefined
   const pluginManager = await createPluginManager(config)
-  await loadLinkSpec({ ...parsed, spec }, pluginManager)
+  const loaded = loadLinkSpec({ ...parsed, spec }, pluginManager)
+  // a dialog the load waits on, such as a login for its track hub, is drawn
+  // once the session this returns is on screen
+  const asking = when(() => !!pluginManager.rootModel?.session?.DialogComponent)
+  try {
+    await Promise.race([loaded, asking])
+  } finally {
+    asking.cancel()
+  }
   return pluginManager
 }
 
