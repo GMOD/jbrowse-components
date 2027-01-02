@@ -6,7 +6,10 @@ import {
 } from '../../VcfFeature/util.ts'
 import { complexPartsText } from '../../shared/complexParts.ts'
 import { decodeGenotype } from '../../shared/genotypeCodec.ts'
-import { splitPhasedAlleles } from '../../shared/getPhasedColor.ts'
+import {
+  isPhasedOrHaploid,
+  splitPhasedAlleles,
+} from '../../shared/getPhasedColor.ts'
 import { carrierSummary } from '../recordCarriers.ts'
 
 import type { VariantFeatureInfo } from '../../shared/types.ts'
@@ -108,7 +111,9 @@ function carriedInsertedBp(
   const alleles =
     HP === undefined
       ? genotype.split(/[/|]/)
-      : [splitPhasedAlleles(genotype)[HP]]
+      : isPhasedOrHaploid(genotype)
+        ? [splitPhasedAlleles(genotype)[HP]]
+        : []
   return Math.max(0, ...alleles.map(a => insertedBp[Number(a) - 1] ?? 0))
 }
 

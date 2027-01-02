@@ -127,6 +127,12 @@ describe('symbolic insertions read their SVLEN', () => {
     ).toEqual([40, 900])
   })
 
+  it('gives one SVLEN to every symbolic insertion, and to no sequence', () => {
+    expect(
+      getInsertedBp(ins({ SVLEN: [250] }, ['<INS>', '<INS:ME:ALU>', 'ACCC'])),
+    ).toEqual([250, 250, 3])
+  })
+
   it('is empty for an insertion that declares no length', () => {
     expect(getInsertedBp(ins({}))).toEqual([])
     expect(getInsertedBp(ins({ SVLEN: ['.'] }))).toEqual([])

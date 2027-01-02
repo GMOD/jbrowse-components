@@ -5,17 +5,12 @@ import { TANDEM_REPEAT, runsBp, tandemAlleles } from './tandemRepeatRuns.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
-// The bases an insertion ALT states in its SVLEN, paired by ALT index.
-function statedInsertionBp(
-  info: Record<string, unknown> | undefined,
-  altIndex: number,
-) {
-  const svlen = Array.isArray(info?.SVLEN) ? info.SVLEN : undefined
-  const len = parseFiniteNumber(svlen?.[altIndex])
+function statedBp(svlen: unknown) {
+  const len = parseFiniteNumber(svlen)
   return len ? Math.abs(len) : undefined
 }
 
-// What each ALT measures in bp, 0 for one the reference span already says.
+// What each ALT measures in bp.
 //
 // An insertion's own SVLEN wins wherever the record states it, over the ALT
 // string as much as over the span: it is the caller's answer, and a caller's
@@ -24,13 +19,15 @@ function statedInsertionBp(
 //
 // `<DEL>`, `<DUP>` and `<INV>` are resolved into the span by `vcfRecordEnd` and fall
 // through to it. `<INS>` consumes no reference, so `vcfRecordEnd` pins it at 1 bp and
-// only SVLEN says how long it is. Breakend ALTs are mate notation rather than
-// sequence (`G]chr17:198982]` is not 15 bp), and `isBreakend` is the predicate
+// only SVLEN says how long it is, one value per ALT or, in files older than VCF
+// 4.4, one for all. Breakend ALTs are mate notation rather than sequence
+// (`G]chr17:198982]` is not 15 bp), and `isBreakend` is the predicate
 // `svClassOfAlt` and `getSOTerm` use. A `<CNV:TR>` allele is its runs summed,
 // since VCF 4.5 makes its SVLEN the reference allele's length.
 function altLengths(feature: Feature, span: number) {
   const alt = (feature.get('ALT') as string[] | undefined) ?? []
   const info = feature.get('INFO') as Record<string, unknown> | undefined
+  const svlen: unknown[] = Array.isArray(info?.SVLEN) ? info.SVLEN : []
   const tandem = alt.includes(TANDEM_REPEAT)
     ? tandemAlleles(alt, info)
     : undefined
@@ -39,11 +36,11 @@ function altLengths(feature: Feature, span: number) {
     return runs
       ? runsBp(runs)
       : a.startsWith('<INS')
-        ? span + (statedInsertionBp(info, i) ?? 0)
+        ? span + (statedBp(svlen.length === 1 ? svlen[0] : svlen[i]) ?? 0)
         : a.startsWith('<') || isBreakend(a)
           ? 0
           : a.length > span
-            ? span + (statedInsertionBp(info, i) ?? a.length - span)
+            ? span + (statedBp(svlen[i]) ?? a.length - span)
             : a.length
   })
 }

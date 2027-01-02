@@ -152,6 +152,7 @@ describe('a cell hit', () => {
     ['1|3', 0, ''],
     ['3', 0, '500bp'],
     ['2/3', 0, ''],
+    ['0/2|3', 1, ''],
   ])(
     'at a multiallelic site %s on haplotype %s inserts "%s"',
     (genotype, HP, insertion) => {
