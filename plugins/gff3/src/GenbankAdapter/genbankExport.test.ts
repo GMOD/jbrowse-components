@@ -1440,6 +1440,76 @@ describe('a GENCODE transcript saved as GenBank reads as the same protein', () =
     ])
   })
 
+  test.each([
+    ['one row', ['11\t28']],
+    ['two rows', ['11\t18', '19\t28']],
+  ])(
+    "GENCODE GFF3's selenocysteine row, under a CDS of %s, is the codon alone",
+    async (_, spans) => {
+      const row = (type: string, span: string, attributes: string) =>
+        [refName, '.', type, span, '.', '+', '.', attributes].join('\t')
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gencode-gff3-'))
+      const file = path.join(dir, 'sec.gff3')
+      fs.writeFileSync(
+        file,
+        [
+          '##gff-version 3',
+          row('transcript', '11\t40', 'ID=t'),
+          row('exon', '11\t40', 'Parent=t'),
+          ...spans.map(span => row('CDS', span, 'ID=cds;Parent=t')),
+          row('start_codon', '11\t13', 'Parent=t'),
+          row('stop_codon', '26\t28', 'Parent=t'),
+          row('stop_codon_redefined_as_selenocysteine', '17\t19', 'Parent=cds'),
+        ].join('\n'),
+      )
+      const [transcript] = await fetch(
+        new Gff3Adapter(
+          gff3ConfigSchema.create({ gffLocation: { localPath: file } }),
+        ),
+        refName,
+        0,
+        50,
+      ).finally(() => {
+        fs.rmSync(dir, { recursive: true, force: true })
+      })
+      const exported = await save(new SimpleFeature(transcript!.toJSON()), 1)
+      expect(exported).toContain('/transl_except=(pos:7..9,aa:Sec)\n')
+      expect(exported).not.toContain('misc_feature')
+    },
+  )
+
+  test("a UTR leaves out the stop codon that GENCODE's GTF counts in it", async () => {
+    const { exported } = await roundTrip(
+      locus({
+        cdna: sec,
+        rows: [...secRows, ['three_prime_UTR', 21, 28]],
+        strand: -1,
+      }),
+    )
+    expect(
+      ['CDS', "3'UTR"].flatMap(key => featureLines(exported, key)),
+    ).toEqual([
+      '     CDS             complement(5..22)',
+      "     3'UTR           complement(1..4)",
+    ])
+  })
+
+  test("RefSeq GFF3's /anticodon with no residue takes its place in the record", async () => {
+    const exported = await save(
+      new SimpleFeature({
+        uniqueId: 'trna',
+        refName,
+        type: 'tRNA',
+        start: 300,
+        end: 372,
+        strand: -1,
+        anticodon: '(pos:complement(335..337))',
+      }),
+      1,
+    )
+    expect(exported).toContain('/anticodon=(pos:complement(35..37))\n')
+  })
+
   test("RefSeq GFF3's /transl_except loses its accession and keeps its place", async () => {
     const { exported, after } = await roundTrip(
       locus({

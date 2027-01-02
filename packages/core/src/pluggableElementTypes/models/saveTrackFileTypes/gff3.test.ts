@@ -822,6 +822,26 @@ describe("a GTF's stop codon", () => {
     ])
   })
 
+  it("is cut out of a UTR row that counts it, as GENCODE's GTF has it", () => {
+    expect(
+      savedRows(1, [
+        ['CDS', 60, 97, 0],
+        ['stop_codon', 97, 99, 0],
+        ['stop_codon', 200, 201, 1],
+        ['UTR', 30, 60],
+        ['UTR', 97, 99],
+        ['UTR', 200, 240],
+      ]).filter(row => row.startsWith('UTR')),
+    ).toEqual(['UTR 31..60 . Parent=t', 'UTR 202..240 . Parent=t'])
+    expect(
+      savedRows(-1, [
+        ['CDS', 63, 100, 0],
+        ['stop_codon', 60, 63, 0],
+        ['UTR', 30, 63],
+      ]).filter(row => row.startsWith('UTR')),
+    ).toEqual(['UTR 31..60 . Parent=t'])
+  })
+
   it('leaves a CDS that holds it already as it was', () => {
     expect(
       savedRows(1, [

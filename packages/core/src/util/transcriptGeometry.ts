@@ -58,6 +58,13 @@ export function isStopCodon(feature: Feature) {
   return featureType(feature).toLowerCase() === 'stop_codon'
 }
 
+// GENCODE's GFF3 gives a selenocysteine codon a row of type
+// `stop_codon_redefined_as_selenocysteine`, and its GTF and Ensembl's one of
+// type `Selenocysteine`
+export function isSelenocysteine(feature: Feature) {
+  return featureType(feature).toLowerCase().endsWith('selenocysteine')
+}
+
 // The child shapes whose gaps are introns: exon/CDS on an annotation,
 // match_part on a sequence alignment, and block on a BED12 the gene heuristic
 // declined to promote — an unstranded one, or a track with

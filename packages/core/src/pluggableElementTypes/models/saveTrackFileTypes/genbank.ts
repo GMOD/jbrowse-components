@@ -15,10 +15,16 @@ import {
   getSubfeatures,
   isCDS,
   isExon,
+  isSelenocysteine,
+  isStopCodon,
 } from '../../../util/transcriptGeometry.ts'
 import { transcriptGeneticCodeId } from '../../../util/translateTranscript.ts'
 import { impliedExonSpans } from './impliedExonSpans.ts'
-import { coreFeatureFields, formatAttributeValue } from './util.ts'
+import {
+  coreFeatureFields,
+  formatAttributeValue,
+  utrsPastStopCodon,
+} from './util.ts'
 
 import type {
   AbstractSessionModel,
@@ -400,7 +406,7 @@ function locatedLines(key: string, value: unknown, frame: RecordFrame) {
     .filter(Boolean)
     .map(v =>
       qualifierLine(
-        `/${key}=${v.replace(/(?<=pos:).*?(?=,aa:)/, location =>
+        `/${key}=${v.replace(/(?<=pos:).*?(?=,(?:aa|seq):|\)$)/, location =>
           location
             .replaceAll(/[A-Za-z_][\w.]*:/g, '')
             .replaceAll(/\d+/g, n => String(recordPosition(Number(n), frame))),
@@ -505,14 +511,14 @@ function codonStart(feats: Feature[], strand: number, transSpliced: boolean) {
   return (first.get('phase') ?? 0) + 1
 }
 
-function isSelenocysteine(f: Feature) {
-  return /selenocysteine$/i.test(featureType(f))
-}
-
 // GTF and GENCODE give a codon a row of its own, which GenBank says with the
 // CDS's location and qualifiers
 function isCodonRow(f: Feature) {
-  return /^(start|stop)_codon$/i.test(featureType(f)) || isSelenocysteine(f)
+  return (
+    featureType(f).toLowerCase() === 'start_codon' ||
+    isStopCodon(f) ||
+    isSelenocysteine(f)
+  )
 }
 
 // A transcript's selenocysteine rows as /transl_except values, one per codon: a
@@ -710,16 +716,25 @@ export function formatFeatWithSubfeatures({
     rows.length > 0
       ? withOpenEnds(rows, strand, missingEndTags('cds', [feature, rows[0]!]))
       : rows
-  const sansCDS = subfeatures.filter(
+  // GENCODE's GFF3 puts a selenocysteine row under the CDS it is in
+  const codes = key === 'CDS' || subfeatures.some(isCDS)
+  const sansCDS = (codes ? utrsPastStopCodon(subfeatures) : subfeatures).filter(
     f =>
       !(isCDS(f) && getSubfeatures(f).length === 0) &&
       !isExon(f) &&
-      !(cds.length > 0 && isCodonRow(f)) &&
+      !(codes && isCodonRow(f)) &&
       !pieces.includes(f),
   )
   const ownCDS = key === 'CDS' && cds.length > 0
   const whole = ownCDS ? feature : cds[0]
   const phase = feature.get('phase')
+  const extra = translationQualifiers({
+    transcript: feature,
+    whole: whole ?? feature,
+    cds: whole ? cds : [feature],
+    strand,
+    geneticCodeId,
+  })
   const primary = ownCDS
     ? []
     : [
@@ -730,16 +745,7 @@ export function formatFeatWithSubfeatures({
           parentLocusTag: locusTag,
           key,
           ...(key === 'CDS'
-            ? {
-                codonStart: phase ? phase + 1 : undefined,
-                extra: translationQualifiers({
-                  transcript: feature,
-                  whole: feature,
-                  cds: [feature],
-                  strand,
-                  geneticCodeId,
-                }),
-              }
+            ? { codonStart: phase ? phase + 1 : undefined, extra }
             : {}),
           frame,
         }),
@@ -751,13 +757,7 @@ export function formatFeatWithSubfeatures({
         gene,
         locusTag,
         strand,
-        extra: translationQualifiers({
-          transcript: feature,
-          whole,
-          cds,
-          strand,
-          geneticCodeId,
-        }),
+        extra,
         frame,
       })
     : []

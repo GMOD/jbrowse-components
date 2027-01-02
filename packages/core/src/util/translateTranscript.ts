@@ -8,10 +8,10 @@ import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
 import { tagValues } from './tagValues.ts'
 import {
-  featureType,
   getSubfeatures,
   isCDS,
   isExon,
+  isSelenocysteine,
 } from './transcriptGeometry.ts'
 
 import type { TranslExcept } from './geneticCodes.ts'
@@ -98,13 +98,9 @@ export function transcriptGeneticCodeId(
   )
 }
 
-// GENCODE's GFF3 gives a selenocysteine codon a row of type
-// `stop_codon_redefined_as_selenocysteine`, and its GTF and Ensembl's one of
-// type `Selenocysteine`: written here as the `transl_except` NCBI would give
+// selenocysteine rows, written as the `transl_except` NCBI would give
 function selenocysteineRows(transcript: Feature) {
-  const rows = getSubfeatures(transcript).filter(f =>
-    /selenocysteine$/i.test(featureType(f)),
-  )
+  const rows = getSubfeatures(transcript).filter(isSelenocysteine)
   return rows.length
     ? rows
         .map(f => `(pos:${f.get('start') + 1}..${f.get('end')},aa:Sec)`)

@@ -11,6 +11,7 @@ import {
   formatAttributeValue,
   declaresCircular,
   formatStrand,
+  utrsPastStopCodon,
 } from './util.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -87,8 +88,9 @@ function formatAttributes(
  * GFF3 counts it. The `stop_codon` row stays beside it, as in GENCODE's GFF3.
  */
 function withStopCodonCoding(feature: Feature) {
-  const subs = getSubfeatures(feature)
   const coding = codingRows(feature)
+  const children = getSubfeatures(feature)
+  const subs = coding.length > 0 ? utrsPastStopCodon(children) : children
   const cdsId = coding[0]?.get('id')
   const minus = feature.get('strand') === -1
   const stops = subs.filter(isStopCodon)
