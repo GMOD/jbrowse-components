@@ -84,7 +84,7 @@ const LaunchBreakpointSplitViewPanel = observer(
             assemblyName,
             feature: record,
             findJunctionsNear: track
-              ? makeFindJunctionsNear(track, assemblyName)
+              ? makeFindJunctionsNear(track, assemblyName, filters)
               : undefined,
             // with no view to copy tracks from, one view per callset, since a
             // reused one keeps the tracks it opened with

@@ -6,6 +6,8 @@ import { types } from '@jbrowse/mobx-state-tree'
 import {
   SHOW_BOTH_BREAKENDS,
   launchBreakpointSplitView,
+  linearGenomeViewOf,
+  makeFindJunctionsNear,
 } from '@jbrowse/sv-core'
 import { fireEvent, render } from '@testing-library/react'
 
@@ -18,8 +20,8 @@ jest.mock('@jbrowse/sv-core', () => ({
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
-  linearGenomeViewOf: () => undefined,
-  makeFindJunctionsNear: () => () => Promise.resolve([]),
+  linearGenomeViewOf: jest.fn(),
+  makeFindJunctionsNear: jest.fn(() => () => Promise.resolve([])),
   navToLoc: jest.fn(),
   placesBothEnds: jest.requireActual('@jbrowse/sv-core').placesBothEnds,
 }))
@@ -112,6 +114,22 @@ test('the split view follows a chain through the track the record came from, and
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
   ).toBeUndefined()
+})
+
+test('the chain skips the records the track hides', () => {
+  const filters = [{ field: 'QUAL', gte: 30 }]
+  jest.mocked(linearGenomeViewOf).mockReturnValueOnce({
+    getTrack: () => ({ displays: [{ filters }] }),
+  } as unknown as ReturnType<typeof linearGenomeViewOf>)
+  const { getByText } = render(
+    <LaunchBreakendPanel
+      model={widgetOnTrack().widget}
+      feature={record}
+      locStrings={['ctgB:500']}
+    />,
+  )
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
+  expect(jest.mocked(makeFindJunctionsNear).mock.lastCall![2]).toBe(filters)
 })
 
 test('a record with no linear view to copy tracks from opens its own track', () => {
