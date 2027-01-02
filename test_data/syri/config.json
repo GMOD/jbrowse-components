@@ -93,7 +93,16 @@
                   "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"]
                 }
               },
-              "opacity": 0.7
+              "opacity": {
+                "field": "syri",
+                "scale": {
+                  "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"],
+                  "range": [0.5, 1, 1, 1, 1, 1]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "bump"
             }
           }
         }
@@ -119,7 +128,9 @@
           "itemRgb",
           "query"
         ],
-        "geneHeuristic": { "enabled": false }
+        "geneHeuristic": {
+          "enabled": false
+        }
       },
       "displays": [
         {
@@ -184,7 +195,13 @@
               "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"]
             }
           },
-          "opacity": 0.9
+          "opacity": {
+            "field": "syri",
+            "scale": {
+              "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"],
+              "range": [0.5, 1, 1, 1, 1, 1]
+            }
+          }
         },
         "filter": [
           {

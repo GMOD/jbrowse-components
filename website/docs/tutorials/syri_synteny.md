@@ -225,7 +225,13 @@ The config now opens on all six:
               "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"]
             }
           },
-          "opacity": 0.9
+          "opacity": {
+            "field": "syri",
+            "scale": {
+              "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"],
+              "range": [0.5, 1, 1, 1, 1, 1]
+            }
+          }
         },
         "filter": [{ "field": "length", "gte": 10000 }],
         "mark": { "interpolate": "bump" },
@@ -245,8 +251,8 @@ The config now opens on all six:
 - A larger inversion on chromosome 3 is in the bottom band alone, so Sha is the
   one that differs there.
 
-Regions under 10 kb are hidden. The long ribbons join two chromosomes; plotsr
-hides them unless given `--itx`.
+Syntenic ribbons are faded, and regions under 10 kb are hidden. The long ribbons
+join two chromosomes; plotsr hides them unless given `--itx`.
 
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 
@@ -290,6 +296,9 @@ The `--pair` runs place every accession on Col-0, beside any other Col-0 track:
 - The band between two lanes comes from the run between those two accessions.
   Cvi's label says it is inverted against Col-0, and the grey band above it says
   it matches Ler.
+- A tick at the top of a band is a region whose other end is out of view, mostly
+  on another chromosome. Hover it for where. Ler's ticks line up with its row,
+  since both are read against Col-0.
 
 SyRI compares each query with the reference, so an inversion in the reference
 turns every row orange. Here Col-0 has the newer arrangement:
