@@ -6,7 +6,12 @@ import {
   makeRadioSubMenu,
 } from '@jbrowse/core/ui/menuItems'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
-import { getDialogHost, getSession, pluralize } from '@jbrowse/core/util'
+import {
+  getDialogHost,
+  getSession,
+  pluralize,
+  viewAssemblyNameFor,
+} from '@jbrowse/core/util'
 import { SV_TYPE_FIELD } from '@jbrowse/core/util/categoricalField'
 import { filterFieldNarrowing } from '@jbrowse/core/util/jexlFilters'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
@@ -534,7 +539,7 @@ function complexPartMenuItems(
       icon: ArrowForwardIcon,
       onClick: () => {
         self.view
-          .navToLocString(locString, undefined, 0.2)
+          .navToLocString(locString, viewAssemblyNameFor(self), 0.2)
           .catch((e: unknown) => {
             getSession(self).notifyError(`${e}`, e)
           })

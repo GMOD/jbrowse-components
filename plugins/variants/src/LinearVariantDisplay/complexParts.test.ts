@@ -1,5 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { findMenuItem } from '@jbrowse/display-test-utils'
+import { clickMenuItem } from '@jbrowse/display-test-utils'
 
 import { getSOTermAndDescription } from '../VcfFeature/util.ts'
 import { complexPartsOf, complexPartsText } from '../shared/complexParts.ts'
@@ -87,5 +87,13 @@ test('the menu goes to a part elsewhere, and offers none for one inside the reco
     .filter(label => label.startsWith('Go to'))
   expect(labels).toHaveLength(1)
   expect(labels[0]).toContain('Go to DUP, INV at chrY:4,980,390')
-  expect(findMenuItem(display.contextMenuItems(), labels[0]!)).toBeDefined()
+  const navToLocString = jest
+    .spyOn(display.view, 'navToLocString')
+    .mockResolvedValue(true)
+  clickMenuItem(display.contextMenuItems(), labels[0]!)
+  expect(navToLocString).toHaveBeenCalledWith(
+    expect.stringContaining('chrY'),
+    display.view.assemblyNames[0],
+    0.2,
+  )
 })
