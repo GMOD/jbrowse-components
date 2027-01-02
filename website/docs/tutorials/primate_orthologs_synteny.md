@@ -16,7 +16,7 @@ annotations that way and look at the neighbourhood of _TP53_.
 For bacteria, whose annotations need other settings, see
 [](/docs/tutorials/ecoli_orthologs_synteny).
 
-<Figure caption="The TP53 neighbourhood on human chr17 over seven other primates. A ribbon joins genes with the same symbol, blue where two lanes run opposite ways." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+<Figure caption="The TP53 neighbourhood on human chr17 over seven other primates. A ribbon joins genes with the same symbol." src="/img/multiway_synteny/primate_tp53_lanes.png" />
 
 ## Prerequisites
 
@@ -235,7 +235,8 @@ that genome's coordinates:
   names the chromosome and span, with `reversed vs` where the lane runs against
   human.
 - Ribbons are colored by strand (**Color by → Strand**, under **Ribbons** on the
-  track menu): red where the two lanes agree, blue where they run opposite ways.
+  track menu): red where a gene runs the same way in both lanes as drawn, blue
+  where it is inverted. The figures here have grey in place of red.
 
 This session opens the _TP53_ neighbourhood on the hosted copy, the figure at
 the top of the page. In your own build, go to `NC_000017.11:7,400,000-7,700,000`
@@ -263,21 +264,19 @@ on `human`:
 }
 ```
 
-The siamang lane is flipped, so its blue ribbons still run straight.
+Siamang's chromosome runs against human's here. JBrowse draws the lane flipped,
+so its ribbons run straight and take the same color as the rest.
 
 Where a genome has the window's genes on two contigs, the lane shows the contig
 with more of them. To switch, pick **Show ⟨contig⟩ in this lane** on the header
 menu.
 
-Navigate to `chr17:34,000,000-38,000,000` on 17q, where the ribbons differ in
-three ways:
+Navigate to `chr17:34,000,000-38,000,000` on 17q:
 
-- A band blue from end to end joins two lanes that run opposite ways across the
-  whole window.
-- A block colored unlike the rest of its band is inverted against it.
+- A blue block, whose ribbons cross, is inverted against the lane above.
 - A paler ribbon skips a lane that lacks its gene.
 
-<Figure caption="17q over the other primates, ribbons colored by strand. The AATF to HNF1B block changes color against its neighbours at Sumatran orangutan, siamang and rhesus." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates. Blue ribbons are inverted: the AATF to HNF1B block, at Sumatran orangutan, siamang and rhesus." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Reproduce it end to end
 

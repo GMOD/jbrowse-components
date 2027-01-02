@@ -756,6 +756,16 @@ const ECOLI_INVERSION_DOTPLOT = sessionSpec(
   },
 )
 
+// Grey where genes line up, so the only color among the ribbons is an inversion
+const INVERSIONS_OVER_GREY = {
+  encoding: {
+    color: {
+      field: 'strand',
+      scale: { domain: ['1', '-1'], range: ['#bbbbbb', 'cornflowerblue'] },
+    },
+  },
+}
+
 export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -1049,25 +1059,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportHeight: 694,
-    // the citrus pill in the band over its lane, the tomato one on its
-    // lane's empty stretch
+    // on the tomato lane's empty stretch
     annotations: [
-      {
-        type: 'text',
-        text: 'blue: citrus runs reversed',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: 'grape_peach_cacao_blocks',
-          lane: 'citrus',
-          loc: 'chr11:812,500',
-          fracY: 0,
-          // up into the blue ribbons over the lane
-          dy: -16,
-        },
-        dx: 260,
-        dy: 0,
-      },
       {
         type: 'text',
         text: 'grey: its ortholog is out of view',
@@ -1200,8 +1193,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 700,
   },
 
-  // Strand color is what shows siamang's lane as inverted, since the flipped
-  // lane draws it straight.
   {
     mode: 'url',
     name: 'multiway_synteny/primate_tp53_lanes',
@@ -1216,7 +1207,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
             tracks: [
               {
                 trackId: 'primate_orthologs',
-                ribbons: { encoding: { color: 'strand' } },
+                ribbons: INVERSIONS_OVER_GREY,
                 height: 620,
               },
             ],
@@ -1230,24 +1221,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 833,
-    annotations: [
-      {
-        type: 'text',
-        text: 'Siamang drawn flipped',
-        leader: true,
-        fontSize: 16,
-        // a straight blue ribbon in the Bornean orangutan-siamang band, sixth of
-        // seven;
-        // the pill sits in the white gap right of it
-        anchor: {
-          trackId: 'primate_orthologs',
-          loc: 'chr17:7,480,000',
-          fracY: 0.77,
-        },
-        dx: 265,
-        dy: 5,
-      },
-    ],
   },
 
   {
@@ -1317,7 +1290,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
             tracks: [
               {
                 trackId: 'primate_orthologs',
-                ribbons: { encoding: { color: 'strand' } },
+                ribbons: INVERSIONS_OVER_GREY,
                 height: 620,
               },
             ],
@@ -1330,23 +1303,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 860,
-    // the AATF-HNF1B block crosses itself in the gorilla-Sumatran orangutan
-    // band, the fourth of seven; fracY picks that band
-    annotations: [
-      {
-        type: 'text',
-        text: 'Orangutan: inverted vs its flanks',
-        leader: true,
-        fontSize: 16,
-        anchor: {
-          trackId: 'primate_orthologs',
-          loc: 'chr17:37,300,000',
-          fracY: 0.5,
-        },
-        dx: -420,
-        dy: -20,
-      },
-    ],
   },
 
   // No highlight on the O-antigen cluster: a K-12 highlight spans every lane,

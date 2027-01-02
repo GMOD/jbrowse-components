@@ -69,11 +69,7 @@ test.each([800, 160])(
       scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
     )
     expect(labels).toEqual(
-      expect.arrayContaining([
-        'Same orientation as lane above',
-        'Inverted vs lane above',
-        'Lane sequence',
-      ]),
+      expect.arrayContaining(['Same direction', 'Inverted', 'Lane sequence']),
     )
     const row = renderRow(display)
     expect(

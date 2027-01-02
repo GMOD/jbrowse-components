@@ -71,7 +71,7 @@ function gutter(display: MultiWaySyntenyDisplayModel, row: number) {
   }))
 }
 
-test('each lane of a three-mate star takes its strand against the anchor', async () => {
+test('a star’s lanes flipped against the anchor keep the color of ribbons drawn straight', async () => {
   const display = await starDisplay()
   expect(display.rowAssemblies).toEqual([B, C, D])
   expect(
@@ -89,11 +89,10 @@ test('each lane of a three-mate star takes its strand against the anchor', async
   display.setRibbonColorField('strand')
   const alpha = Math.round(255 * RIBBON_OPACITY)
   const pos = withAbgrAlpha(cssColorToABGR(colorSchemes.strand.posColor), alpha)
-  const neg = withAbgrAlpha(cssColorToABGR(colorSchemes.strand.negColor), alpha)
   const gutters = [0, 1, 2].map(row => gutter(display, row))
   expect(gutters.map(ribbons => ribbons.length)).toEqual([4, 4, 4])
   expect(
     gutters.map(ribbons => [...new Set(ribbons.map(r => r.color))]),
-  ).toEqual([[pos], [neg], [neg]])
+  ).toEqual([[pos], [pos], [pos]])
   expect(gutters.flat().some(r => r.crossed)).toBe(false)
 })

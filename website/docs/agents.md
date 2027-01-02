@@ -16,7 +16,7 @@ multi-way synteny display over the other primates, ribbons colored by strand.
 The data is in https://jbrowse.org/demos/primate_orthologs/config.json
 ```
 
-<Figure src="/img/multiway_synteny/primate_tp53_lanes.png" caption="TP53 on human chr17, with a lane of genes per primate and a ribbon joining genes of the same symbol, blue where two lanes run opposite ways." />
+<Figure src="/img/multiway_synteny/primate_tp53_lanes.png" caption="TP53 on human chr17, with a lane of genes per primate and a ribbon joining genes of the same symbol." />
 
 ## Which route to use
 

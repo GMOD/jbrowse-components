@@ -1,16 +1,16 @@
 ---
 id: ribboncolor
 title: RibbonColor
-description: "The multi-way synteny display's ribbons.encoding.color: one color for every ribbon, or a field each ribbon carries: the record's strand (the default, while the channel names neither a field nor a…"
+description: "The multi-way synteny display's ribbons.encoding.color: one color for every ribbon, or a field each ribbon carries: strand, whether it is drawn crossed (the default, while the channel names neither a…"
 sidebar_label: Display setting -> RibbonColor
 ---
 
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `linear-comparative-view` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/ribbonColorConfigSchema.ts).
 
 The multi-way synteny display's `ribbons.encoding.color`: one color for
-every ribbon, or a field each ribbon carries: the record's strand (the
-default, while the channel names neither a field nor a color), a
-measurement through its preset (`identity`, `mapq`, `dnds`,
+every ribbon, or a field each ribbon carries: `strand`, whether it is
+drawn crossed (the default, while the channel names neither a field nor a
+color), a measurement through its preset (`identity`, `mapq`, `dnds`,
 `syntenicDepth`), or a column the table declares in `attributeColumns`,
 through the same slots as the synteny view's
 [SyntenyColor](../syntenycolor). A string is the field.
@@ -87,7 +87,7 @@ A setting written to it replaces it whole: a member left out returns to its defa
 | <span id="slot-value">**value**</span><br>[`maybeColor`](/docs/config_guides/slot_types#the-maybe-types) | The color of every ribbon while no field paints. |
 | <span id="slot-scale">**scale**</span><br>[RibbonColorScale sub-schema](#slot-scaletype) | How the field's values map to colors, Vega-Lite's scale object. |
 | <span id="slot-legend">**legend**</span><br>[RibbonColorLegend sub-schema](#slot-legendtitle) | The key this channel draws. |
-| <span id="slot-field">**field**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | field to color each ribbon by: strand reads the relative strand between the two lanes the ribbon joins (the two placements' orientations multiplied out, not the drawn twist, so a flipped lane still shows its inversions); identity and dnds paint their preset ramps, mapq its bins and syntenicDepth one-to-one against shared orthologs, as the synteny view's do; any other name is a column the table declares in attributeColumns, a ramp over the values seen for numbers and one color per label for text (or the color a color column put beside it) |
+| <span id="slot-field">**field**</span><br>[`string`](/docs/config_guides/slot_types#string) = <code>''</code> | field to color each ribbon by: strand reads whether the two ends of the ribbon run opposite ways as drawn, so an inversion is colored and a lane flipped as a whole is not; identity and dnds paint their preset ramps, mapq its bins and syntenicDepth one-to-one against shared orthologs, as the synteny view's do; any other name is a column the table declares in attributeColumns, a ramp over the values seen for numbers and one color per label for text (or the color a color column put beside it) |
 | <span id="slot-scaletype">**scale.type**</span><br>[`maybeStringEnum`](/docs/config_guides/slot_types#the-maybe-types) ('linear', 'threshold', 'ordinal') | linear runs a number along a ramp, threshold bins it at the cuts domain lists, and ordinal paints a column's values one color each, numbers included (a measurement keeps its preset); a written type wins over the values, so a text value under linear or threshold paints as missing; unset, a measurement uses its preset scale and a column linear for numbers and ordinal once a value is text |
 | <span id="slot-scaledomain">**scale.domain**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | a text column's labels that take the palette first, in order, and lead the key, the rest following sorted, strand's values (1, -1) in the order range colors them, or a threshold's cuts; a label left out takes a color no listed label or label met before it paints, the first time the view meets it, and keeps it. On query, target or reference, with unknown set, the sequences picked out: each keeps its color, and every other alignment paints unknown, beneath them in the linear synteny and circular views |
 | <span id="slot-scalerange">**scale.range**</span><br>[`colorArray`](/docs/config_guides/slot_types#colorarray) = <code>[]</code> | CSS colors a text column's labels or strand's values take, in domain order, continuing past its end into the scheme where one is set, else the default palette; with no domain, each label takes one of them by its name; on a ramp (identity, dnds or a numeric column), its stops, evenly spaced, in place of the field's default stops; under threshold, one per interval; on query, target or reference, the picked-out sequences in domain order |

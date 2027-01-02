@@ -291,9 +291,9 @@ describe('the key’s lines', () => {
   })
 
   test('have room for the anchor’s line, whether or not it is drawn', async () => {
-    const star = await twoLanes(true, 600)
+    const star = await twoLanes(true, 500)
     const { keyRows } = star
-    expect(keyRows).toBe((await twoLanes(false, 600)).keyRows + 1)
+    expect(keyRows).toBe((await twoLanes(false, 500)).keyRows + 1)
     expect(keyRows).toBeGreaterThanOrEqual(
       keyRowsOf(labels(star), star.canvasWidthPx - 16),
     )

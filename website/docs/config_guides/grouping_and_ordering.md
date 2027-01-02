@@ -167,9 +167,9 @@ config.
 }
 ```
 
-<Figure src="/img/multiway_synteny/lgv_track_lanes_colored.png" caption="A grape locus over seven genomes, lanes pinned by retention, ribbons red where a lane runs the same way as the one above and blue where it is inverted." />
+<Figure src="/img/multiway_synteny/lgv_track_lanes_colored.png" caption="A grape locus over seven genomes, lanes pinned by retention, with a ribbon joining each gene to its match in the next lane." />
 
-Ribbons are colored by the relative strand of the two lanes they join, until
+Ribbons are colored by strand, blue where a gene is inverted, until
 [`ribbons.encoding.color`](/docs/config/multiwaysyntenydisplay) names another
 field.
 

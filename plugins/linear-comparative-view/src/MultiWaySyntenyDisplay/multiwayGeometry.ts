@@ -479,9 +479,18 @@ class RibbonBuilder {
   }
 }
 
+/** -1 where the lane draws the stretch right to left */
+function turnOf(
+  lane: Lane,
+  { refName, start, end }: { refName: string; start: number; end: number },
+) {
+  return lane.turned(refName, start, end) ? -1 : 1
+}
+
 /**
  * A hovered ribbon's tooltip in the lines the synteny views print a block in:
- * the two lanes it joins, `Inverted`, then the channels its record carries.
+ * the two lanes it joins, `Inverted` where it is drawn crossed, as the strand
+ * color and its key say, then the channels its record carries.
  * A ribbon whose lanes do not each name one placement keeps `label`. An
  * array record's ribbon is never inverted and says it pairs no copies.
  */
@@ -515,7 +524,11 @@ export function ribbonTooltip(
           })),
           inverted:
             !isArrayRecord(record) &&
-            sides[0]!.orientation * sides[1]!.orientation < 0,
+            sides.reduce(
+              (strand, { lane, placement, orientation }) =>
+                strand * orientation * turnOf(lane, placement),
+              1,
+            ) < 0,
           attributes,
         })
       : [label, ...attributeTooltipLines(attributes)]
@@ -1399,8 +1412,15 @@ export function buildRibbonGeometry({
       spans.forEach((s1, i) => {
         far.spans.forEach((s2, j) => {
           const record = farLane.isAnchor ? features[i]! : far.features[j]!
+          const strand = orientations[i]! * far.orientations[j]!
           const painted = statedTogether(intervals[i], far.intervals[j])
-            ? paintOf(record, orientations[i]! * far.orientations[j]!)
+            ? paintOf(
+                record,
+                strand,
+                strand *
+                  turnOf(upper, intervals[i]!) *
+                  turnOf(farLane, far.intervals[j]!),
+              )
             : undefined
           const block =
             painted !== undefined &&
@@ -1417,16 +1437,21 @@ export function buildRibbonGeometry({
               records: new Set(sourceBlocks.values()),
               filter: [],
             })
-            const fill = paintBlockOf(block, reversed ? -1 : 1)
+            const own = {
+              refName: block.get('refName'),
+              start: block.get('start'),
+              end: block.get('end'),
+            }
+            const [top, bottom] = upper.isAnchor
+              ? [own, blockMate]
+              : [blockMate, own]
+            const blockStrand = reversed ? -1 : 1
+            const fill = paintBlockOf(
+              block,
+              blockStrand,
+              blockStrand * turnOf(upper, top) * turnOf(farLane, bottom),
+            )
             if (fill !== undefined) {
-              const own = {
-                refName: block.get('refName'),
-                start: block.get('start'),
-                end: block.get('end'),
-              }
-              const [top, bottom] = upper.isAnchor
-                ? [own, blockMate]
-                : [blockMate, own]
               const idx = targets.length
               linkTarget.set(block.id(), idx)
               targets.push({
@@ -1527,8 +1552,21 @@ export function buildRibbonGeometry({
         link.get('end'),
       )
       const s2 = lower.spanOf(mate.refName, mate.start, mate.end)
+      const strand = link.get('strand') === -1 ? -1 : 1
       const fill =
-        s1 && s2 ? paintOf(link, link.get('strand') === -1 ? -1 : 1) : undefined
+        s1 && s2
+          ? paintOf(
+              link,
+              strand,
+              strand *
+                turnOf(upper, {
+                  refName: link.get('refName'),
+                  start: link.get('start'),
+                  end: link.get('end'),
+                }) *
+                turnOf(lower, mate),
+            )
+          : undefined
       if (s1 && s2 && fill !== undefined) {
         const idx = targets.length
         linkTarget.set(link.id(), idx)

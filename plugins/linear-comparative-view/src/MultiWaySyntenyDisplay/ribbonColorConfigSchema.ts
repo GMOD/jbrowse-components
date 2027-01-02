@@ -46,9 +46,9 @@ export function paintedRibbonColor(setting: SyntenyColorSnapshot) {
  * #config RibbonColor
  * #category display
  * The multi-way synteny display's `ribbons.encoding.color`: one color for
- * every ribbon, or a field each ribbon carries: the record's strand (the
- * default, while the channel names neither a field nor a color), a
- * measurement through its preset (`identity`, `mapq`, `dnds`,
+ * every ribbon, or a field each ribbon carries: `strand`, whether it is
+ * drawn crossed (the default, while the channel names neither a field nor a
+ * color), a measurement through its preset (`identity`, `mapq`, `dnds`,
  * `syntenicDepth`), or a column the table declares in `attributeColumns`,
  * through the same slots as the synteny view's
  * [SyntenyColor](../syntenycolor). A string is the field.
@@ -109,7 +109,7 @@ export const ribbonColorConfigSchema = ConfigurationSchema(
     ...colorFieldSlot({
       fieldType: 'string',
       field:
-        "field to color each ribbon by: strand reads the relative strand between the two lanes the ribbon joins (the two placements' orientations multiplied out, not the drawn twist, so a flipped lane still shows its inversions); identity and dnds paint their preset ramps, mapq its bins and syntenicDepth one-to-one against shared orthologs, as the synteny view's do; any other name is a column the table declares in attributeColumns, a ramp over the values seen for numbers and one color per label for text (or the color a color column put beside it)",
+        "field to color each ribbon by: strand reads whether the two ends of the ribbon run opposite ways as drawn, so an inversion is colored and a lane flipped as a whole is not; identity and dnds paint their preset ramps, mapq its bins and syntenicDepth one-to-one against shared orthologs, as the synteny view's do; any other name is a column the table declares in attributeColumns, a ramp over the values seen for numbers and one color per label for text (or the color a color column put beside it)",
     }),
     /**
      * #slot scale

@@ -55,7 +55,7 @@ export const ribbonsConfigSchema = ConfigurationSchema(
       {
         /**
          * #slot encoding.color
-         * `{ value }` paints every ribbon; `"strand"` the record's strand,
+         * `{ value }` paints every ribbon; `"strand"` an inversion,
          * `"identity"` a preset ramp and `"group"` a declared column.
          */
         color: ribbonColorConfigSchema,

@@ -1121,9 +1121,9 @@ test('the ribbon key lists only the orientations a ribbon draws, and nothing whe
       )
   expect(ribbonLabels()).toEqual([])
   drawOneRibbon(display, 1)
-  expect(ribbonLabels()).toEqual(['Same orientation as lane above'])
+  expect(ribbonLabels()).toEqual(['Same direction'])
   drawOneRibbon(display, -1)
-  expect(ribbonLabels()).toEqual(['Inverted vs lane above'])
+  expect(ribbonLabels()).toEqual(['Inverted'])
 })
 
 test('the ribbon key gains a color drawn past the screen once a pan to it settles, and not before', async () => {
@@ -1186,7 +1186,7 @@ test('the ribbon key gains a color drawn past the screen once a pan to it settle
       .flatMap(scale =>
         scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
       )
-  const same = 'Same orientation as lane above'
+  const same = 'Same direction'
   const linkCount = () => {
     const cell = display.ribbonGeometry.cells.get('ribbons:1')
     return cell?.kind === 'ribbons' ? cell.data.instanceCount : 0
@@ -1199,7 +1199,7 @@ test('the ribbon key gains a color drawn past the screen once a pan to it settle
   lgv.settleCoarseBlocks()
   await when(() => display.viewMap.offset === 0, { timeout: 5000 })
   expect(linkCount()).toBe(2)
-  expect(labels()).toEqual([same, 'Inverted vs lane above'])
+  expect(labels()).toEqual([same, 'Inverted'])
 })
 
 test('genes and ribbons painted by one field in the same colors key once, under the field', () => {

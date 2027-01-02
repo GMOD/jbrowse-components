@@ -154,7 +154,7 @@ test('each surface gets its own help text where the mode reads differently there
     const item = colorByMenuItems(target({ surface }))[index]!
     return 'helpText' in item ? item.helpText : undefined
   }
-  expect(helpOf('lanes', 1)).toContain('lane above')
+  expect(helpOf('lanes', 1)).toContain('lane flipped')
   expect(helpOf('ribbons', 1)).toBeUndefined()
 })
 

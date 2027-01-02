@@ -11,7 +11,7 @@ view's genome is the **anchor**, on top.
 Each other lane shows the part of its genome that matches the anchor's window,
 in that genome's coordinates.
 
-<Figure caption="TP53 on human chr17 with a lane per primate. Red ribbons join genes running the same way, and blue ones join a lane to one that runs the other way." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+<Figure caption="TP53 on human chr17 with a lane per primate. Grey ribbons join matching genes, and the chip on the siamang lane says it is drawn flipped." src="/img/multiway_synteny/primate_tp53_lanes.png" />
 
 Use it to browse one genome and see several others at the same place, with your
 other tracks above. For the other ways to compare genomes:
@@ -90,9 +90,10 @@ both.
 
 ## Ribbons
 
-- **Strand** is the color at first: red where the two lanes run the same way,
-  blue where one is reversed. A flipped lane has straight ribbons that are still
-  blue. **Color by**, under **Ribbons**, has the others.
+- **Strand** is the color at first: red where a ribbon's two ends run the same
+  way as drawn, blue where they run opposite ways, which is an inversion. A lane
+  flipped to line up has red ribbons, and its header says it is flipped. **Color
+  by**, under **Ribbons**, has the others.
 - **Hover** a ribbon to light the same alignment or ortholog group in every
   lane.
 - **Click** a ribbon for its details, and empty space to clear the outline. An
@@ -113,9 +114,9 @@ both.
 ### Which lanes a ribbon joins {#ribbon-endpoints-by-source}
 
 This depends on the track's source, and changes what blue means: inverted
-against the anchor, or against the lane above. The key says which. Where lanes
-are read against the anchor, the black line above each lane is the anchor again,
-and the key names it.
+against the anchor, or against the lane above. Where lanes are read against the
+anchor, the black line above each lane is the anchor again, and the key names
+it.
 
 | Source                                                                 | A ribbon joins                                                                                    | Worked through in                                                                                                                                                                                     |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

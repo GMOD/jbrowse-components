@@ -37,7 +37,7 @@ import {
   KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
-import { NO_OPS } from './alignmentOps.ts'
+import { NO_OPS, lanePairKey } from './alignmentOps.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { buildLanes, laneGeometry } from './laneStack.ts'
 import { laneStackOn } from './laneStage.ts'
@@ -202,12 +202,14 @@ function regionStack({
   assemblyNames = ['grape', 'peach'],
   anchorRow = 0,
   peach = peachFrame,
+  wholePx = false,
 }: {
   features: Feature[]
   regions: { start: number; end: number; reversed?: boolean }[]
   assemblyNames?: string[]
   anchorRow?: number
   peach?: RowFrame
+  wholePx?: boolean
 }) {
   const bp = regions.reduce((sum, r) => sum + r.end - r.start, 0)
   return laneStackOn(
@@ -220,7 +222,7 @@ function regionStack({
         })),
         bpPerPx: bp / WIDTH,
         offsetPx: 0,
-        wholePx: false,
+        wholePx,
       },
       originPx: 0,
       width: WIDTH,
@@ -851,32 +853,189 @@ describe('the ribbons', () => {
     expect(data.colors[1]).toBe(withAbgrAlpha(cssColorToABGR(reverse), alpha))
   })
 
-  // g2 is an inversion drawn uncrossed; g1 runs forward, drawn crossed
-  test('color by strand reads the record, not the drawn twist, on a flipped lane', () => {
-    const s = stack({
-      features: [
-        pairFeature('g1', 100, 200),
-        pairFeature('g2', 300, 400, { strand: -1 }),
-      ],
-      peach: { ...peachFrame, flipped: true },
-    })
+  const [same, inverted] = UNIVERSAL_FIELD_PRESETS.strand.scale.range
+  // each ribbon of the first gutter, by the strand color it takes and whether
+  // it is drawn crossed
+  const strandColorsOf = (
+    s: ReturnType<typeof stack>,
+    opts: Partial<Parameters<typeof buildRibbonGeometry>[0]> = {},
+    key = 'ribbons:0',
+  ) => {
     const { cells } = buildRibbonGeometry({
       stack: s,
       laneLinks: undefined,
       ribbonColor: 'rgb(130,130,130)',
-      opacity: { value: 0.4 },
+      opacity: { value: 1 },
       ribbonColorField: 'strand',
       drawCurves: false,
+      ...opts,
     })
-    const data = ribbonData(cells, 'ribbons:0')
-    const crossed = (i: number) =>
-      Math.sign(data.bp2[i]! - data.bp1[i]!) !==
-      Math.sign(data.bp3[i]! - data.bp4[i]!)
-    expect([crossed(0), crossed(1)]).toEqual([true, false])
-    const alpha = Math.round(0.4 * 255)
-    const [forward, reverse] = UNIVERSAL_FIELD_PRESETS.strand.scale.range
-    expect(data.colors[0]).toBe(withAbgrAlpha(cssColorToABGR(forward), alpha))
-    expect(data.colors[1]).toBe(withAbgrAlpha(cssColorToABGR(reverse), alpha))
+    const { bp1, bp2, bp3, bp4, colors, instanceCount } = ribbonData(cells, key)
+    return Array.from({ length: instanceCount }, (_, i) => ({
+      color: [same, inverted].find(c => cssColorToABGR(c) === colors[i]),
+      crossed: bp2[i]! > bp1[i]! !== bp3[i]! > bp4[i]!,
+    }))
+  }
+  const straight = { color: same, crossed: false }
+  const twisted = { color: inverted, crossed: true }
+  const forwardThenInverted = () => [
+    pairFeature('g1', 100, 200),
+    pairFeature('g2', 300, 400, { strand: -1 }),
+  ]
+  const flippedPeach = { ...peachFrame, flipped: true }
+
+  test('color by strand marks the ribbon drawn crossed, whichever way its lane is turned', () => {
+    const features = forwardThenInverted()
+    expect(strandColorsOf(stack({ features }))).toEqual([straight, twisted])
+    expect(strandColorsOf(stack({ features, peach: flippedPeach }))).toEqual([
+      twisted,
+      straight,
+    ])
+  })
+
+  test('color by strand follows an anchor drawn right to left, whole or one region of it', () => {
+    const features = [pairFeature('g1', 100, 200), pairFeature('g2', 600, 700)]
+    const whole = [{ start: 0, end: 1000, reversed: true }]
+    expect(
+      strandColorsOf(
+        regionStack({ features, regions: whole, peach: flippedPeach }),
+      ),
+    ).toEqual([straight, straight])
+    expect(
+      strandColorsOf(
+        regionStack({
+          features,
+          regions: [
+            { start: 0, end: 500 },
+            { start: 500, end: 1000, reversed: true },
+          ],
+        }),
+      ),
+    ).toEqual([straight, twisted])
+  })
+
+  test('a gene whose anchor end rounds to one px keeps its color in a view drawn right to left', () => {
+    const colors = strandColorsOf(
+      regionStack({
+        features: [
+          pairFeature('wide', 100, 200),
+          pairFeature('tiny', 500.1, 500.2),
+          pairFeature('tinyInverted', 700.1, 700.2, { strand: -1 }),
+        ],
+        regions: [{ start: 0, end: 1000, reversed: true }],
+        peach: flippedPeach,
+        wholePx: true,
+      }),
+    ).map(({ color }) => color)
+    expect(colors).toEqual([same, same, inverted])
+  })
+
+  test('two regions drawn right to left, in ascending order, leave a pair across both uninverted', () => {
+    const [ribbon] = strandColorsOf(
+      regionStack({
+        features: [pairFeature('g1', 100, 900)],
+        regions: [
+          { start: 0, end: 500, reversed: true },
+          { start: 500, end: 1000, reversed: true },
+        ],
+        peach: flippedPeach,
+      }),
+    )
+    expect(ribbon?.color).toBe(same)
+  })
+
+  test('a strand color that is transparent hides the ribbons drawn that way, whatever their record’s strand', () => {
+    const drawn = (peach: RowFrame) => {
+      const { targets } = buildRibbonGeometry({
+        stack: stack({ features: forwardThenInverted(), peach }),
+        laneLinks: undefined,
+        ribbonColor: 'grey',
+        ribbonColorField: 'strand',
+        paint: { range: ['transparent', 'blue'] },
+        drawCurves: false,
+      })
+      return targets.map(t => t.groupKey)
+    }
+    expect(drawn(peachFrame)).toEqual(['g2'])
+    expect(drawn(flippedPeach)).toEqual(['g1'])
+  })
+
+  test('color by strand reads each contig of a lane by its own turn', () => {
+    const s = stack({
+      features: [
+        pairFeature('g1', 100, 200),
+        pairFeature('g2', 300, 400, { mateRef: 'Pp2', strand: -1 }),
+      ],
+      peach: {
+        ...peachFrame,
+        beside: [{ ...flippedPeach, refName: 'Pp2' }],
+      },
+    })
+    expect(strandColorsOf(s)).toEqual([straight, straight])
+  })
+
+  test('color by strand reads a ribbon between two mate lanes by how both are turned', () => {
+    const link = new SimpleFeature({
+      uniqueId: 'link',
+      assemblyName: 'peach',
+      refName: 'Pp1',
+      start: 1100,
+      end: 1200,
+      strand: -1,
+      mate: {
+        assemblyName: 'cacao',
+        refName: 'Tc1',
+        start: 1100,
+        end: 1200,
+      },
+    })
+    const between = (peach: RowFrame, cacao: RowFrame) =>
+      strandColorsOf(
+        stack({
+          features: [
+            pairFeature('g1', 100, 200),
+            pairFeature('g2', 100, 200, { mate: 'cacao', mateRef: 'Tc1' }),
+          ],
+          assemblyNames: ['grape', 'peach', 'cacao'],
+          peach,
+          cacao,
+        }),
+        {
+          laneLinks: new Map([
+            [lanePairKey('peach', 'cacao'), { links: [link], ops: NO_OPS }],
+          ]),
+        },
+        'ribbons:1',
+      )
+    const flippedCacao = { ...cacaoFrame, flipped: true }
+    expect(between(peachFrame, cacaoFrame)).toEqual([twisted])
+    expect(between(peachFrame, flippedCacao)).toEqual([straight])
+    expect(between(flippedPeach, flippedCacao)).toEqual([twisted])
+  })
+
+  test('a strand filter keeps the same ribbons when their lane flips', () => {
+    const kept = (peach: RowFrame) =>
+      strandColorsOf(stack({ features: forwardThenInverted(), peach }), {
+        filter: [{ field: 'strand', equal: -1 }],
+      })
+    expect(kept(peachFrame)).toEqual([twisted])
+    expect(kept(flippedPeach)).toEqual([straight])
+  })
+
+  test('a hovered ribbon reads Inverted where it is drawn crossed', () => {
+    const s = stack({ features: forwardThenInverted(), peach: flippedPeach })
+    const { targets, pairs } = buildRibbonGeometry({
+      stack: s,
+      laneLinks: undefined,
+      ribbonColor: 'grey',
+      drawCurves: false,
+    })
+    const inverts = targets.map((target, i) => {
+      const pair = pairs.get('ribbons:0')![i]!
+      const sides = ribbonSides(s.lanes[0]!, s.lanes[1]!, target, pair)
+      return ribbonTooltip('', sides, pair.record, {}).includes('Inverted')
+    })
+    expect(inverts).toEqual([true, false])
   })
 
   test('color by strand paints the range ribbonColor writes', () => {
@@ -2530,6 +2689,31 @@ describe("a source's block under the pairs it chains", () => {
     expect(opaque(under.colors[0])).toBe(opaque(pairs.colors[0]))
     expect(opaque(under.colors[1])).toBe(opaque(pairs.colors[2]))
     expect(opaque(under.colors[0])).not.toBe(opaque(under.colors[1]))
+  })
+
+  test('color by strand paints a block by how it is drawn, as its pairs are', () => {
+    for (const flipped of [false, true]) {
+      const { cells } = buildRibbonGeometry({
+        stack: stack({
+          features: [
+            pairIn('g1', 100, 200, forward),
+            pairIn('g3', 500, 600, { ...against, strand: -1 }),
+          ],
+          peach: { ...peachFrame, flipped },
+        }),
+        laneLinks: undefined,
+        ribbonColor: 'grey',
+        ribbonColorField: 'strand',
+        drawCurves: false,
+      })
+      const opaque = (key: string) =>
+        [...ribbonData(cells, key).colors].map(c => withAbgrAlpha(c, 255))
+      const [same, inverted] =
+        UNIVERSAL_FIELD_PRESETS.strand.scale.range.map(cssColorToABGR)
+      const drawn = flipped ? [inverted, same] : [same, inverted]
+      expect(opaque('underlay:0')).toEqual(drawn)
+      expect(opaque('ribbons:0')).toEqual(drawn)
+    }
   })
 
   test('the cells list in the order the layers draw', () => {

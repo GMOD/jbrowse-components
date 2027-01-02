@@ -341,12 +341,12 @@ describe('an array record paints apart', () => {
         e => [e.label, e.color],
       ),
     ).toEqual([
-      ['Same orientation as hg38', 'tomato'],
-      ['Inverted vs hg38', 'cornflowerblue'],
+      ['Same direction', 'tomato'],
+      ['Inverted', 'cornflowerblue'],
       ['Repeat, copies not paired', none],
     ])
     expect(
       ribbonColorKey('strand', {}, { against: 'hg38' }).map(e => e.label),
-    ).toEqual(['Same orientation as hg38', 'Inverted vs hg38'])
+    ).toEqual(['Same direction', 'Inverted'])
   })
 })

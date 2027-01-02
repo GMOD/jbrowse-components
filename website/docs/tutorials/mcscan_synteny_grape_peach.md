@@ -373,7 +373,7 @@ per column, each in the coordinates of its genome:
 }
 ```
 
-<Figure caption="The grape locus over six genomes. A ribbon joins a gene to its ortholog in the next lane, blue where the two lanes run opposite ways." src="/img/multiway_synteny/lgv_track_lanes.png" />
+<Figure caption="The grape locus over six genomes. A ribbon joins a gene to its ortholog in the next lane." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
 Each lane's gene models come from a gene track on that genome's assembly
 ([lane options](/docs/user_guides/multiway_synteny_display)).

@@ -275,6 +275,7 @@ export function laneStackOn(
     | 'anchorSpans'
     | 'axisSpanOf'
     | 'axisSegmentsOf'
+    | 'axisTurned'
     | 'anchorRegionSpans'
     | 'anchorBpPerPx'
     | 'width'
@@ -303,6 +304,12 @@ export function laneStackOn(
       return span && start > end ? [span[1], span[0]] : span
     },
     axisSegmentsOf,
+    axisTurned: (refName, start, end) => {
+      const cut = cutTo(anchorSpan, refName, start, end)
+      return (
+        !!cut && !!axisPlacement(layout, refName, cut.start, cut.end)?.turned
+      )
+    },
     anchorRegionSpans: anchorSpan
       ? axisSegmentsOf(
           anchorSpan.refName,

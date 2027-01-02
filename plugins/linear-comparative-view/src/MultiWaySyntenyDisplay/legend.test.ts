@@ -217,20 +217,20 @@ test('the ribbon key is the strand pair, in the genes’ strand colors', () => {
   const [forward, reverse] = UNIVERSAL_FIELD_PRESETS.strand.scale.range
   expect(ribbonColorKey('strand')).toEqual([
     expect.objectContaining({
-      label: 'Same orientation as lane above',
+      label: 'Same direction',
       color: forward,
     }),
     expect.objectContaining({
-      label: 'Inverted vs lane above',
+      label: 'Inverted',
       color: reverse,
     }),
   ])
 })
 
-test('the strand key names the genome each lane is read against', () => {
+test('the strand key says the same of lanes read against an anchor, whose line has its own key', () => {
   expect(
     ribbonColorKey('strand', {}, { against: 'hg38' }).map(e => e.label),
-  ).toEqual(['Same orientation as hg38', 'Inverted vs hg38'])
+  ).toEqual(['Same direction', 'Inverted'])
 })
 
 test('a graph source names the shared graph node, and a configured name still wins', () => {
@@ -637,8 +637,8 @@ test('a jexl color names a gene that carries only an ID by its ID', () => {
 
 test('the one-line key wraps whole entries to a further line only where they overrun the width, and wraps the label of an entry wider than a line', () => {
   const marks = [
-    'Same orientation as hg38',
-    'Inverted vs hg38',
+    'Same graph node as haplotype above',
+    'Same graph node, inverted',
     'Haplotype sequence',
     'Dashed: ends adjacent, no haplotype sequence',
   ]

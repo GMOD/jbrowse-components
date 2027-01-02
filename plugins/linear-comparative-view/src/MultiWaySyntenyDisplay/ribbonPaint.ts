@@ -5,6 +5,7 @@ import {
 } from '@jbrowse/core/util/fieldPredicate'
 import {
   attributeOf,
+  comparativeFilter,
   createAttributeChannels,
   createComparativeColorFunction,
   featureAttributeRanges,
@@ -72,6 +73,8 @@ function recordBp(record: Feature) {
  * written once into lanes the functions index, so a ribbon reads its record
  * as two-way synteny reads it. A record joins pairs of either strand, so each
  * call writes the pair's strand into the record's slot before reading it.
+ * Painted by strand, a ribbon takes the color of `drawn`, the way it runs on
+ * screen, while `filter` tests the pair's own strand, which no lane flip changes.
  * A paint and filter reading no attribute share one slot, and `records` go
  * unread. Undefined is a ribbon core paints at zero alpha, one the `filter`
  * drops or the fade clears, which draws nothing and offers no hover target,
@@ -95,7 +98,7 @@ export function ribbonPaintOf({
   opacity: SyntenyOpacitySnapshot
   filter: readonly FieldPredicate[]
   paint?: SyntenyColorPaint
-}): (record: Feature, strand: number) => number | undefined {
+}): (record: Feature, strand: number, drawn?: number) => number | undefined {
   const fade = opacityFadeOf(opacity)
   // a filter's `length` is the record's bp, whatever the source calls length
   const read = [
@@ -132,6 +135,9 @@ export function ribbonPaintOf({
     attributeRanges: fetchRanges,
   }
   let current: Feature | undefined
+  const passes = comparativeFilter(filter, data, {
+    lengthOf: () => recordBp(current!),
+  })
   const colorAt = createComparativeColorFunction({
     field: paintedField(field),
     data,
@@ -140,27 +146,28 @@ export function ribbonPaintOf({
     attributeRanges,
     paint: { ...paint, invalid: paint.invalid ?? ribbonColor },
     opacity: fade,
-    filter,
-    filterExtras: {
-      lengthOf: () => recordBp(current!),
-    },
   })
   const level = opacityLevel(opacity, RIBBON_OPACITY, attributeRanges)
   const repeat =
     paintedField(field) === 'strand'
       ? cssColorToABGR(noStrandLevel(paint).color)
       : undefined
-  return (record, strand) => {
+  return (record, strand, drawn = strand) => {
     const i = index.get(record) ?? 0
     current = record
     strands[i] = strand
+    if (passes && !passes(i)) {
+      return undefined
+    }
+    strands[i] = drawn
     const painted = colorAt(i)
     const alpha = painted >>> 24
-    return alpha === 0
-      ? undefined
-      : withAbgrAlpha(
-          repeat !== undefined && isArrayRecord(record) ? repeat : painted,
-          Math.round(alpha * level),
-        )
+    if (alpha === 0) {
+      return undefined
+    }
+    return withAbgrAlpha(
+      repeat !== undefined && isArrayRecord(record) ? repeat : painted,
+      Math.round(alpha * level),
+    )
   }
 }

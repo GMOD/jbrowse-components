@@ -104,10 +104,7 @@ test('an all-vs-all PAF stacks a lane per genome, with ribbons down each gutter'
   expect(t.alignments.assembly[linked]).toBe('volvox_ins')
   expect(t.alignments.mateAssembly[linked]).toBe('volvox_del')
   expect(column(t.alignments, 'identity')[linked]).toBe(1)
-  expect(t.legend.label).toEqual([
-    'Same orientation as lane above',
-    'Lane sequence',
-  ])
+  expect(t.legend.label).toEqual(['Same direction', 'Lane sequence'])
   expect(t.legendAlpha).toBe(1)
 })
 
@@ -313,7 +310,7 @@ test('an anchor region on a contig the file lacks says so', async () => {
   expect(empty.ribbons.alignment).toEqual([])
 })
 
-test('ribbons color by strand, keyed against the lane above', async () => {
+test('ribbons color by strand, with a key', async () => {
   const t = await engine.multiway({
     ...ALL_VS_ALL,
     display: {
@@ -330,10 +327,7 @@ test('ribbons color by strand, keyed against the lane above', async () => {
       filter: [],
     },
   })
-  expect(t.legend.label).toEqual([
-    'Same orientation as lane above',
-    'Lane sequence',
-  ])
+  expect(t.legend.label).toEqual(['Same direction', 'Lane sequence'])
   expect(new Set(t.ribbons.color.map(keyChip))).toEqual(
     new Set([t.legend.color[0]]),
   )
@@ -485,9 +479,9 @@ test('a lane reading backwards against the anchor flips, its ribbons run straigh
   expect(t.lanes.flipped).toEqual([false, true])
   expect([t.segments.x1[1], t.segments.x2[1]]).toEqual([720, 0])
   expect(t.ribbons.upperX1).toEqual(t.ribbons.lowerX1)
-  expect(t.legend.label).not.toContain('Same orientation as lane above')
+  expect(t.legend.label).not.toContain('Inverted')
   expect(new Set(t.ribbons.color.map(keyChip))).toEqual(
-    new Set([t.legend.color[t.legend.label.indexOf('Inverted vs lane above')]]),
+    new Set([t.legend.color[t.legend.label.indexOf('Same direction')]]),
   )
   expect(new Set(t.ribbons.gutter)).toEqual(new Set([0]))
 })

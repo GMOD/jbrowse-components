@@ -232,10 +232,10 @@ under the human axis, fitted to the stretch that aligns to the window:
 }
 ```
 
-Every ribbon joins a lane to hg38, red where that genome runs the same way and
-blue where it runs the other way. JBrowse draws a reversed lane flipped, so its
-ribbons stay straight
-([reading a lane header](/docs/user_guides/multiway_synteny_display#reading-a-lane-header)).
+Every ribbon joins a lane to hg38, red where the two run the same way and blue
+where the lane is inverted. JBrowse draws a lane that runs against hg38 flipped,
+so its ribbons stay straight and red, and says so on
+[the lane's header](/docs/user_guides/multiway_synteny_display#reading-a-lane-header).
 
 ## Stack each genome against its neighbour
 
@@ -342,14 +342,13 @@ the page:
 }
 ```
 
-- **Blue ribbon:** the lane runs against the lane above it. Flipping a lane does
-  not change its colors.
-- **Wide block colored unlike its flanks:** an inversion against them.
+- **Wide blue block:** an inversion against the lane above.
 - **Thin crossing ribbons:** duplicated copies.
+- **`lane flipped`:** the lane runs against human over most of the window.
 
 This window lies inside a larger inversion, about 41 Mb of chr17 that chimpanzee
-and bonobo have reversed against human. So human's ribbons to chimpanzee are
-blue on both sides of _MAPT_ and red over it.
+and bonobo have reversed against human. So JBrowse flips the chimpanzee lane,
+and over _MAPT_, which runs the same way in both, the ribbons are blue.
 
 Compared with human, the lanes from chimpanzee to Bornean orangutan have _MAPT_
 inverted within its flanks, and siamang has it the human way round.

@@ -38,7 +38,7 @@ export const COLOR_MODES: ColorModeEntry[] = [
     label: 'Strand',
     surfaceHelpText: {
       lanes:
-        "Each ribbon by the record's strand against the lane above, so a lane drawn flipped still shows its inversions.",
+        'Each ribbon by whether its two ends run the same way as drawn, so an inversion stands out in a lane flipped to line up.',
     },
   },
   {

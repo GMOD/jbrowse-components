@@ -201,6 +201,11 @@ export interface Lane {
    * twice where none is
    */
   pointOf: (refName: string, bp: number) => Span | undefined
+  /**
+   * an ascending interval is drawn right to left, most of it where the anchor's
+   * regions run both ways; the px of a short one can round to a point
+   */
+  turned: (refName: string, start: number, end: number) => boolean
   /** `spanOf` of each piece of an ascending interval, cut at every hole */
   spansOf: (refName: string, start: number, end: number) => Span[]
   /**
@@ -270,6 +275,8 @@ export interface BuildLanesOpts {
   rowFrames: Map<string, RowFrame | undefined>
   axisSpanOf: (refName: string, start: number, end: number) => Span | undefined
   axisSegmentsOf: (refName: string, start: number, end: number) => LaneSegment[]
+  /** unset, no anchor region is drawn right to left */
+  axisTurned?: (refName: string, start: number, end: number) => boolean
   anchorRegionSpans: Span[]
   anchorBpPerPx: number
   /** takes a canonical refName */
@@ -431,6 +438,7 @@ export function buildLanes({
   rowFrames,
   axisSpanOf,
   axisSegmentsOf,
+  axisTurned = () => false,
   anchorRegionSpans,
   anchorBpPerPx,
   contigOf,
@@ -573,6 +581,10 @@ export function buildLanes({
               const f = frameOn(refName)
               return f && framePoint(f, bp, width)
             },
+        turned: isAnchor
+          ? (refName: string, start: number, end: number) =>
+              axisTurned(canon(refName), start, end)
+          : (refName: string) => !!frameOn(refName)?.flipped,
         spansOf,
         segmentsOf,
         ...(read ? { read } : {}),

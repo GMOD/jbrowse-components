@@ -284,16 +284,14 @@ export function ribbonColorKey(
         value: 'same',
         label:
           same!.label ??
-          (graphNodes
-            ? `Same graph node as ${against}`
-            : `Same orientation as ${against}`),
+          (graphNodes ? `Same graph node as ${against}` : 'Same direction'),
         color: same!.color,
       },
       {
         value: 'inverted',
         label:
           inverted!.label ??
-          (graphNodes ? 'Same graph node, inverted' : `Inverted vs ${against}`),
+          (graphNodes ? 'Same graph node, inverted' : 'Inverted'),
         color: inverted!.color,
       },
       ...(repeats

@@ -18,7 +18,7 @@ Below are five strains of _E. coli_ at the _yih_ genes, for breaking down a
 sugar from plants. Strain IAI39 has them at another place on its chromosome, in
 reverse.
 
-<Figure caption="The yih genes in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next; it is blue where one of them is inverted." src="/img/pangenome/pggb_rows_yih.png" />
+<Figure caption="The yih genes in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next. The chip on IAI39 says its row is drawn flipped." src="/img/pangenome/pggb_rows_yih.png" />
 
 The [Minigraph-Cactus tutorial](/docs/tutorials/pangenome_cactus) builds a graph
 of the same strains on K12, and that graph leaves IAI39 out here.
@@ -195,7 +195,8 @@ yih genes (pggb)**.
 - **CFT073 has other genes** where K12 has _yihO_ to _yihT_, and lacks the _frv_
   genes.
 - **IAI39 has every gene**, at 3.22 to 3.26 Mb of its chromosome where K12 has
-  them at 4.06 to 4.10 Mb. Its ribbon is blue because the stretch is inverted.
+  them at 4.06 to 4.10 Mb. The stretch is inverted there, so JBrowse draws the
+  row flipped.
 
 To see the same place in the Minigraph-Cactus graph:
 

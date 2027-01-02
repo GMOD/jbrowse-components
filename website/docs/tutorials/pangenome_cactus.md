@@ -15,7 +15,7 @@ reference leaves out the genes that reference lacks. Aligned into one pangenome,
 several assemblies show which genes each has. Below are five strains of _E.
 coli_ around the _lac_ operon, the lactose genes.
 
-<Figure caption="The genes around the lac operon in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next; it is blue where one of them is inverted." src="/img/pangenome_cactus/rows_lac.png" />
+<Figure caption="The genes around the lac operon in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next. The chip on IAI39 says its row is drawn flipped." src="/img/pangenome_cactus/rows_lac.png" />
 
 We build the pangenome and draw it as rows, as variants and as a graph, then map
 a sixth strain's reads through it. To use your own assemblies, list them in the
@@ -285,9 +285,8 @@ JBrowse Web**. It shows this track at the _lac_ operon, with K12 as the top row.
 - **CFT073 lacks two groups of genes**, _cyn_ (breaking down cyanate) and _mhp_
   (phenylpropanoid acids). The ribbons from K12 leave a gap over each group.
 - **Sakai has two genes the others lack**, between _lacI_ and _mhpR_.
-- **IAI39 has every gene, in reverse.** Its ribbon is blue because the stretch
-  is inverted. JBrowse draws the row from right to left, so the genes line up,
-  and says so beside the row's name.
+- **IAI39 has every gene, in reverse.** JBrowse draws the row from right to
+  left, so the genes line up, and says so beside the row's name.
 
 The ribbons are the graph's alignment, which the variants and the graph below
 also come from. Where a gene has near-identical copies, a graph can

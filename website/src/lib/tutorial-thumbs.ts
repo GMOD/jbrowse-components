@@ -413,8 +413,7 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     fit: 'contain',
   },
   hg38_vertebrates_synteny: {
-    // The gorilla and orangutan lanes, blue where the two run opposite ways,
-    // clear of both callouts.
+    // The gorilla and orangutan lanes, clear of both callouts.
     src: 'multiway_synteny/t2t_apes_cactus_mapt.png',
     caption:
       'The region around MAPT in human and six other apes, each compared with the one above it.',

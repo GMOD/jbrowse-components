@@ -143,7 +143,9 @@ alignment empties one lane.
   overlap can list a shape twice, as they draw its ribbons twice.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
-- Strand is the record's, never the drawn twist.
+- Strand colors say the drawn twist, by each lane's `turned` and never by px,
+  which round. `ribbons.filter` and the tables' `strand` say the record's
+  (ADR-313).
 - A lane `rows.spans` names (`rowSpans.ts`) skips all of this. Its decision is
   fixed, rung 1 with its span's first base on the anchor span's (or the
   displayed region's) start, and it goes in through the `frozen` path, so no

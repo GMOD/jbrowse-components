@@ -52,6 +52,11 @@ interface AxisPlacement {
   turned: boolean
 }
 
+interface AxisPiece extends LaneSegment {
+  /** its region is drawn right to left, which px rounded to one cannot say */
+  reversed: boolean
+}
+
 /**
  * One piece per displayed region the interval meets, so it opens a gap at the
  * seam between two regions of one refName rather than bridging it, each in px
@@ -65,7 +70,19 @@ export function axisSegments(
   end: number,
   originPx = view.offsetPx,
 ): LaneSegment[] {
-  const out: LaneSegment[] = []
+  return axisPieces(view, refName, start, end, originPx).map(
+    ({ start, end, px }) => ({ start, end, px }),
+  )
+}
+
+function axisPieces(
+  view: AnchorLayout,
+  refName: string,
+  start: number,
+  end: number,
+  originPx: number,
+): AxisPiece[] {
+  const out: AxisPiece[] = []
   let before = 0
   for (const region of view.displayedRegions) {
     const s = Math.max(start, region.start)
@@ -73,7 +90,12 @@ export function axisSegments(
     if (region.refName === refName && (s < e || (start === end && s === e))) {
       const px = (bp: number) =>
         layoutPx(view, before + bpOffsetInRegion(region, bp)) - originPx
-      out.push({ start: s, end: e, px: [px(s), px(e)] })
+      out.push({
+        start: s,
+        end: e,
+        px: [px(s), px(e)],
+        reversed: !!region.reversed,
+      })
     }
     before += region.end - region.start
   }
@@ -90,7 +112,7 @@ export function axisPlacement(
   start: number,
   end: number,
 ): AxisPlacement | undefined {
-  const pieces = axisSegments(view, refName, start, end, 0)
+  const pieces = axisPieces(view, refName, start, end, 0)
   if (!pieces.length) {
     return undefined
   }
@@ -105,7 +127,7 @@ export function axisPlacement(
     x1: from.px[0],
     x2: to.px[1],
     centre: { refName, coord: (longest.start + longest.end) / 2 },
-    turned: longest.px[0] > longest.px[1],
+    turned: longest.reversed,
   }
 }
 

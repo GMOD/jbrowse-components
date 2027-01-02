@@ -148,10 +148,9 @@ other genomes share it:
 5. Click **Draw these lanes**, then drag the lanes by their labels into the
    order you want.
 
-Every chain here aligns to hg38. A ribbon is red where its lane runs the same
-way as hg38 and blue where it is inverted, whichever lane is drawn above it.
-Chimp, orangutan and rhesus have the segment the same way round as hs1, so hg38
-is the one that differs.
+Every chain here aligns to hg38, so a blue ribbon is inverted against hg38,
+whichever lane is drawn above it. Chimp, orangutan and rhesus have the segment
+the same way round as hs1, so hg38 is the one that differs.
 
 <Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The blue ribbon that starts left of TNNT3 is the segment inverted against hg38." />
 
