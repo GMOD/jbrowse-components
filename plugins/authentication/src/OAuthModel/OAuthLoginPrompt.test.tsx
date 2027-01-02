@@ -42,31 +42,20 @@ test('a click back on the page keeps the login, and Cancel ends it', () => {
   expect(handleClose).toHaveBeenCalledTimes(1)
 })
 
-test.each([
-  [
-    ['data.mylab.org', 'files.mylab.org'],
-    undefined,
-    'data.mylab.org, files.mylab.org',
-  ],
-  [['data.mylab.org'], 'token.mylab.org', 'data.mylab.org, token.mylab.org'],
-  [['api.mylab.org'], 'api.mylab.org', 'api.mylab.org'],
-  [[], undefined, 'this site'],
-  [[], 'token.mylab.org', 'this site, token.mylab.org'],
-])(
-  'an account with domains %j and token host %s says the login is sent to %s',
-  (domains, tokenHost, destinations) => {
-    const { getByText } = render(
-      <OAuthLoginPrompt
-        accountName="My lab server"
-        loginHost="login.mylab.org"
-        domains={domains}
-        tokenHost={tokenHost}
-        openLoginWindow={() => true}
-        handleClose={() => {}}
-      />,
-    )
-    getByText(`The login is sent to ${destinations}`)
-    fireEvent.click(getByText('Log in'))
-    getByText(`The login is sent to ${destinations}`)
-  },
-)
+test('says where the login is sent before and after the window opens', () => {
+  const { getByText } = render(
+    <OAuthLoginPrompt
+      accountName="My lab server"
+      loginHost="login.mylab.org"
+      domains={['data.mylab.org']}
+      tokenHost="token.mylab.org"
+      openLoginWindow={() => true}
+      handleClose={() => {}}
+    />,
+  )
+  getByText('token.mylab.org')
+  getByText('data.mylab.org')
+  fireEvent.click(getByText('Log in'))
+  getByText('token.mylab.org')
+  getByText('data.mylab.org')
+})

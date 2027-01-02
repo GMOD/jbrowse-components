@@ -65,6 +65,10 @@ describe('host entries', () => {
     ).toBe(false)
   })
 
+  it('matches nothing for a lone dot, a host with a trailing dot included', () => {
+    expect(uriMatchesDomains('https://mylab.org./x.bam', ['.'])).toBe(false)
+  })
+
   it('matches an entry naming a port, and one omitting it', () => {
     expect(
       uriMatchesDomains('http://localhost:8080/x.bam', ['localhost']),

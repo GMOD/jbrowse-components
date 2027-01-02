@@ -97,7 +97,7 @@ test('opens a bigwig track that needs external token authentication', async () =
   fireEvent.change(await findByTestId('entry-externalToken'), {
     target: { value: 'testentry' },
   })
-  expect(await findByText('Sent to this site')).toBeTruthy()
+  expect(await findByText('this site')).toBeTruthy()
   fireEvent.click(await f0.findByText('Add'))
 
   await waitFor(() => {

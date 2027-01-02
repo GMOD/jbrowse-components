@@ -22,7 +22,7 @@ export const ExternalTokenEntryForm = observer(function ExternalTokenEntryForm({
       open
       maxWidth="xl"
       data-testid="externalToken-form"
-      title={`Enter token for ${accountName}`}
+      titleNode={`Enter token for ${accountName}`}
       submitText="Add"
       submitDisabled={!token}
       onCancel={() => {

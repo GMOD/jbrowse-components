@@ -24,7 +24,7 @@ export const HTTPBasicLoginForm = observer(function HTTPBasicLoginForm({
       open
       maxWidth="xl"
       data-testid="login-httpbasic"
-      title={`Log in for ${accountName}`}
+      titleNode={`Log in for ${accountName}`}
       // an incomplete submit used to close as if cancelled, which the account
       // reports as "User cancelled entry" — a failed login the user never made
       submitDisabled={!username || !password}

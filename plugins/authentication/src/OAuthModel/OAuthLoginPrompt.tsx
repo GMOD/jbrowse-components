@@ -39,7 +39,7 @@ export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
       maxWidth="xs"
       fullWidth
       data-testid="oauth-login-prompt"
-      title={`Log in to ${accountName}`}
+      titleNode={`Log in to ${accountName}`}
       submitText={status === 'waiting' ? 'Open again' : 'Log in'}
       onCancel={handleClose}
       // coming back from the login window is a click on this page
@@ -68,11 +68,7 @@ export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
           a new window.
         </Typography>
       )}
-      <CredentialDestination
-        label="The login is sent to"
-        domains={domains}
-        tokenHost={tokenHost}
-      />
+      <CredentialDestination domains={domains} tokenHost={tokenHost} />
       {status === 'blocked' ? (
         <Alert severity="error">
           The browser blocked the login window. Allow popups for this site and

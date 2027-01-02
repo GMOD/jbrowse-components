@@ -227,8 +227,8 @@ registered with it:
   the browser calls it directly.
 
 The first file that needs the account opens a dialog, and its **Log in** button
-opens the provider's page in a new window. JBrowse Desktop opens the page
-without asking first.
+opens the provider's page in a new window. The dialog lists where the login is
+sent.
 
 [](/docs/config/oauthinternetaccount) lists `scopes`, `responseType` and the
 rest.

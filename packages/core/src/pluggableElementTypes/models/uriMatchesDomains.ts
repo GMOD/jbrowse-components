@@ -59,6 +59,9 @@ export function uriMatchesDomains(uri: string, domains: string[]) {
     // old `includes` test and so worked; taken literally here it is a hostname
     // no URL can have, and the account would have gone quietly unused.
     const lower = domain.toLowerCase().replace(/^\./, '')
-    return hosts.some(host => host === lower || host.endsWith(`.${lower}`))
+    return (
+      lower !== '' &&
+      hosts.some(host => host === lower || host.endsWith(`.${lower}`))
+    )
   })
 }
