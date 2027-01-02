@@ -61,4 +61,6 @@ test('a leave is a mouseout from the canvas bound for the strip', () => {
   pointer.move(100, 50, 0, 0, root)
   pointer.leave()
   expect(related).toEqual([strip])
+  // left where it was, a strip outside the view stops redrawing
+  expect([strip.style.left, strip.style.top]).toEqual(['0px', '0px'])
 })
