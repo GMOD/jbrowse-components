@@ -27,12 +27,19 @@ jest.mock('./ipc.ts', () => ({
 const JobsManager = jobsModelFactory()
 
 // the real snackbar, so the toasts a user would see are what these read
-function makeSession(tracks: Track[]) {
+function makeSession(
+  tracks: Track[],
+  edits: Record<string, Partial<Track>> = {},
+) {
   return types
     .compose(SnackbarModel(), types.model({}))
     .views(() => ({
       get trackBasesById() {
         return new Map(tracks.map(t => [t.trackId, t]))
+      },
+      getTrackById(trackId: string) {
+        const base = tracks.find(t => t.trackId === trackId)
+        return base && { ...base, ...edits[trackId] }
       },
     }))
     .create()
@@ -73,12 +80,14 @@ function makeEntry(overrides: Partial<TextJobsEntry> = {}): TextJobsEntry {
 
 function setup({
   tracks = [makeTrack('t1', 'Gff3TabixAdapter')],
+  edits = {},
   call = jest.fn().mockResolvedValue(OUT_DIR),
 }: {
   tracks?: Track[]
+  edits?: Record<string, Partial<Track>>
   call?: jest.Mock
 } = {}) {
-  const session = makeSession(tracks)
+  const session = makeSession(tracks, edits)
   sessions.push(session)
 
   // replace-by-index, not a mutation of the found entry, so this fake
@@ -451,4 +460,17 @@ test('a Cancel the worker saw too late is still reported as a cancellation', asy
     'Cancelled indexing t1',
   ])
   expect(tracks[0]!.textSearch).toBeUndefined()
+})
+
+test('indexes the track as edited, and writes the index to its base', async () => {
+  const textSearch = { attributes: ['Name', 'product'] }
+  const { jobsManager, call, session, drained } = setup({
+    edits: { t1: { textSearch } },
+  })
+  jobsManager.queueJob(makeEntry(textSearch))
+  await drained()
+  expect(call.mock.calls[0][2].track.textSearch).toEqual(textSearch)
+  expect(session.trackBasesById.get('t1')).toMatchObject({
+    textSearch: { ...textSearch, adapter: { type: 'TrixTextSearchAdapter' } },
+  })
 })

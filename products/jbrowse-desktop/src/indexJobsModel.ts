@@ -7,6 +7,7 @@ import {
   statusReading,
 } from '@jbrowse/core/util'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
 import { getParent, isAlive, types } from '@jbrowse/mobx-state-tree'
 import {
   currentTextSearch,
@@ -22,7 +23,10 @@ import {
 import { invokeIpc } from './ipc.ts'
 
 import type { DesktopRootModel } from './rootModel/rootModel.ts'
-import type { TrackConfigEntry } from '@jbrowse/core/configuration'
+import type {
+  AnyTrackConfig,
+  TrackConfigEntry,
+} from '@jbrowse/core/configuration'
 import type RpcManager from '@jbrowse/core/rpc/RpcManager'
 import type { SnackbarMessage } from '@jbrowse/core/ui/SnackbarModel'
 import type { RpcStatus } from '@jbrowse/core/util'
@@ -40,6 +44,7 @@ type JobsSession = IAnyStateTreeNode &
     | 'removeSnackbarEntry'
   > & {
     trackBasesById: Map<string, TrackConfigEntry>
+    getTrackById: (trackId: string) => AnyTrackConfig | undefined
   }
 
 // the slice of the root model (this manager's MST parent) that it reaches for
@@ -170,11 +175,19 @@ export default function jobsModelFactory() {
         return this.root.jbrowse.rpcManager
       },
       /**
-       * #getter
-       * Each track's base: its sessionTracks entry, else its config.json entry
+       * #method
+       * The track to index, with the session's edits. None without a base,
+       * which is where the finished index is written.
        */
-      get tracks() {
-        return [...this.session.trackBasesById.values()]
+      trackToIndex(trackId: string) {
+        const { session } = this
+        const edited = session.trackBasesById.has(trackId)
+          ? session.getTrackById(trackId)
+          : undefined
+        return findTrackConfigToIndex(
+          edited ? [toTrackConfigEntry(edited)] : [],
+          trackId,
+        )
       },
       /**
        * #getter
@@ -268,9 +281,9 @@ export default function jobsModelFactory() {
         try {
           self.showProgress(name, controller)
           self.reportStatus(undefined)
-          // inside the try: a since-deleted track makes findTrackConfigToIndex
-          // throw, and the catch reports it
-          const track = toJS(findTrackConfigToIndex(self.tracks, trackId))
+          // inside the try: a since-deleted track makes trackToIndex throw, and
+          // the catch reports it
+          const track = toJS(self.trackToIndex(trackId))
           const userData = await invokeIpc('userData')
           const outLocation = await self.rpcManager.call(
             'indexTracksSessionId',
