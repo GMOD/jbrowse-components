@@ -292,8 +292,8 @@ describe('BED export', () => {
     ])
   })
 
-  // NCBI's GenBank keeps a ribosomal slippage's CDS beside the mRNA, whose
-  // intron only the mRNA's exons say
+  // a CDS that fits none of its gene's mRNAs stays beside them, and only the
+  // mRNA's exons say the intron
   it('writes a gene holding its CDS beside its mRNA as the CDS rows, its bounds being no exon', () => {
     const f = createFeature({
       id: 'gene',
