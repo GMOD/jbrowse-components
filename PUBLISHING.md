@@ -179,18 +179,21 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
 3. **Run** `pnpm release <patch|minor|major>`. It checks you're on a clean, up
    to date `main` with green CI, bumps every package version and `version.ts`,
    prepends the PR changelog to `CHANGELOG.md`, turns the draft into a dated
-   `website/blog/*.md` post, updates `website/src/config.ts`, then commits,
-   tags, and pushes.
+   `website/blog/*.md` post, regenerates what embeds the version (the config
+   schema and the tutorials' install commands), then commits, pushes to `next`,
+   waits for Push to go green and `main` to move, and tags that commit.
 
    It doesn't re-run lint/tests locally; the push build already covers those and
    more. `--skip-ci-check` overrides the green-CI requirement.
 
    "Clean" means the files the release itself writes — `CHANGELOG.md`,
-   `website/src/config.ts`, `website/blog`, the drafts directory, the manifests
-   and the `version.ts` files. Those are exactly what `git commit -- <paths>`
-   would pick up, so an uncommitted edit to one could ride into the release
-   commit or be destroyed by it. Anything else in the worktree is left alone,
-   which matters when several people or agents share one.
+   `website/blog`, the drafts directory, the manifests, the `version.ts` files
+   and the tutorials with a generated install command. Those are exactly what
+   `git commit -- <paths>` would pick up, so an uncommitted edit to one could
+   ride into the release commit or be destroyed by it. Anything else in the
+   worktree is left alone, which matters when several people or agents share
+   one. The pre-push hook's checks still read the whole tree, so have no
+   session's edits open there.
 
    The commit you're releasing has to be pushed and have a **finished** run.
    `push.yml` runs on `next` and moves `main` to a commit that passes. It does
@@ -205,9 +208,9 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    tag and push with no chance to intervene. If the **push** at the end fails
    anyway (someone pushed to `next` during the install), the commit is local and
    untagged: follow the recovery it prints, don't re-run, which would cut a
-   second release commit on top of the first. A push that failed only because
-   the pre-push hook pushed an autofix commit on top has landed; the release
-   sees that, waits for Push on the autofix commit and tags it.
+   second release commit on top of the first. The pre-push hook only checks in
+   the primary checkout. In a linked worktree it may push an autofix commit on
+   top, and the release then waits for Push on that commit and tags it.
 
 4. **CI runs off the `v*` tag**, unattended: `publish.yml` → npm (`next` for
    prereleases, else `latest`), building every package once with
@@ -215,16 +218,17 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    `release.yml` → draft GitHub release with the notes already filled in, plus
    the web artifact and desktop binaries.
 
-   Both first wait for Push to go green on the tagged commit
-   (`.github/actions/require-push-ci`), then run `scripts/check-tag-version.ts`,
-   which fails the run if the tag disagrees with **any** package version in the
-   tree it points at. Neither workflow can recover from getting this wrong — npm
-   only allows unpublishing for 72 hours, and the desktop jobs derive their
-   upload target from `package.json`, so a mismatched tag clobbers another
-   release's assets. Each desktop job then requires every artifact it is
-   supposed to have built to be on disk before it uploads any of them, so a
-   packaging step that quietly produced nothing fails its job instead of leaving
-   a short release.
+   Both first wait for Push to go green on the tagged commit and for the commit
+   to be on `main` (`.github/actions/require-push-ci`), so merge a maintenance
+   branch into `main` before tagging it. They then run
+   `scripts/check-tag-version.ts`, which fails the run if the tag disagrees with
+   **any** package version in the tree it points at. Neither workflow can
+   recover from getting this wrong — npm only allows unpublishing for 72 hours,
+   and the desktop jobs derive their upload target from `package.json`, so a
+   mismatched tag clobbers another release's assets. Each desktop job then
+   requires every artifact it is supposed to have built to be on disk before it
+   uploads any of them, so a packaging step that quietly produced nothing fails
+   its job instead of leaving a short release.
 
 5. **Publish the draft** once the desktop binaries have landed in it. That click
    is the go/no-go gate: it fires both the announcements below and the website
@@ -352,9 +356,9 @@ npm install @jbrowse/react-linear-genome-view@next
 **What it deliberately does not do.** No blog post — so a draft already sitting
 in `website/release_announcement_drafts/` is neither required nor consumed, and
 stays put for the stable release that takes it. No `CHANGELOG.md` entry. On the
-CI side the `latest/` deploy, the `storybook/*` deploy and the announcements are
-gated off, and publishing the draft does not redeploy the website: both
-`announce.yml` and `update-docs.yml` check the prerelease flag.
+CI side the `latest/` deploy and the announcements are gated off, and publishing
+the draft does not redeploy the website: both `announce.yml` and
+`update-docs.yml` check the prerelease flag.
 
 The download page reads its version off `jbrowse-web/package.json`, so the
 version bump moves it to the new release candidate. The assets are public only
