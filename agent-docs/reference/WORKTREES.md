@@ -155,8 +155,8 @@ follows is what nothing refuses.
   ServerAliveCountMax=60"`.
 
 - **The pre-push hook's fixes are not tested.** It commits what its linters,
-  formatter and `autogen --fix-stale` rewrote, and only `build:esm` and
-  whole-tree oxlint run after them, so a fix that breaks website types
+  formatter and `autogen --fix-stale` rewrote, and only `build:esm` and the
+  docs checks run after them, so a fix that breaks website types
   (`.dataset` on a `querySelector` `Element`) or a jsdom test (`CSS.escape`)
   lands unread. After a push whose hook reported fixes, re-run the touched
   suites and `pnpm --filter @jbrowse/website-astro typecheck`, then repair so

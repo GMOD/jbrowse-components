@@ -731,7 +731,8 @@ if [ -n "$auto" ]; then
   # --no-verify because the formatter has already run over every path in it. The
   # reset brings this worktree's own index up to the new commit.
   GIT_INDEX_FILE="$tmp/index" git commit --quiet --no-verify -F "$tmp/msg" >&2
-  printf '%s\n' "$auto" | tr '\n' '\0' | xargs -0 git reset --quiet -- >&2
+  printf '%s\n' "$auto" | tr '\n' '\0' | xargs -0 git reset --quiet -- >&2 ||
+    echo "pre-push: this worktree's index is behind the commit; run git reset before you commit again." >&2
   echo >&2
   echo "pre-push: committed what the fixers changed:" >&2
   printf '%s\n' "$auto" | sed 's/^/  /' >&2
