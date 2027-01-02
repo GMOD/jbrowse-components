@@ -113,14 +113,15 @@ function tagRows<T extends Source>(
     ? rows
     : rows.map(row => {
         const sample = row.sampleName ?? row.name
-        const tags: Record<string, string> = {}
+        const tags: Record<string, string | undefined> = {}
         for (const field of fields) {
           const { genotypes, spanning } = sites[field]!
-          const value = Object.hasOwn(genotypes, sample)
-            ? rowGenotypeClass(genotypes[sample]!, haplotypeOf(row), spanning)
-            : undefined
-          if (value !== undefined) {
-            tags[field] = value
+          if (Object.hasOwn(genotypes, sample)) {
+            tags[field] = rowGenotypeClass(
+              genotypes[sample]!,
+              haplotypeOf(row),
+              spanning,
+            )
           }
         }
         return { ...row, ...tags }
@@ -134,7 +135,8 @@ export function withSiteGenotypes(sources: Source[], sites: SiteGenotypes) {
 
 /**
  * Rows drawn per haplotype, each site attribute the row's own allele where
- * its sample's genotype says which haplotype carries which.
+ * its sample's genotype says which haplotype carries which. A haplotype the
+ * sample lacks there has none, not the sample's.
  */
 export function withSiteAlleles(rows: ProcessedSource[], sites: SiteGenotypes) {
   return tagRows(rows, sites, row => row.HP)

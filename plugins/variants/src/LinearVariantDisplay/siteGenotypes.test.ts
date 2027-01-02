@@ -231,6 +231,24 @@ test('an unphased call tells no haplotype apart, and a haploid one has no second
   expect(withSiteGenotypes(rows, {})).toBe(rows)
 })
 
+// S0 and S1 are haploid at this record and diploid elsewhere on screen
+test('a haplotype the sample does not have joins no genotype group', () => {
+  const display = grouped('DEL1', { rows: { field: 'haplotype' } })
+  display.setCellData({ ...payload(), genotypeDict: ['0', '0|1', '1|0', '1'] })
+  display.groupRowsByGenotype('v1')
+  expect(
+    display.rowBands.map(b => [
+      b.label,
+      display.drawnRows.slice(b.start, b.end).map(r => r.name),
+    ]),
+  ).toEqual([
+    ['1', ['S1 HP1', 'S2 HP2', 'S3 HP1']],
+    ['0', ['S0 HP1', 'S2 HP1', 'S3 HP2']],
+    ['(no DEL1)', ['S0 HP2', 'S1 HP2']],
+  ])
+  expect(display.sourceMap.get('S1 HP2')!.DEL1).toBeUndefined()
+})
+
 test('a config naming a site reads it, and the samples wait for it', async () => {
   const { display, mockRpcCall } = createTestEnvironment({
     displayConfig: {
