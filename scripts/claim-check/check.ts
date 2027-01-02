@@ -21,6 +21,7 @@ import {
   alleleProblems,
   asker,
   isReference,
+  holdsText,
   testText,
   valueProblems,
 } from './fieldTests.ts'
@@ -729,7 +730,7 @@ export function checkClaim(
     ],
     assumes: [
       ...assumes,
-      `the claim asks for ${claim.type === 'presence' ? testText(claim.holds) : quantityText(claim.value)}${where.length > 0 ? `, of features with ${where.map(testText).join(' and ')}` : ''}`,
+      `the claim asks for ${claim.type === 'presence' ? holdsText(claim.holds) : quantityText(claim.value)}${where.length > 0 ? `, of features with ${where.map(testText).join(' and ')}` : ''}`,
       ...(answered.length > 0
         ? [
             `of the window's ${region.end - region.start} bp: ${grouped(answered, row => evidence(rows.get(row)!, claim))}`,

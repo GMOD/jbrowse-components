@@ -420,7 +420,7 @@ test('a verdict says what the claim asked for', () => {
     ),
   ]).toEqual(
     [
-      'score at least 2',
+      'score at least 2 somewhere',
       'score at most 20',
       'score 9',
       'GT with at least 1 ALT copy',

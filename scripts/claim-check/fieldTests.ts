@@ -149,10 +149,16 @@ export function testText(test: Test) {
   return 'copies' in test
     ? `GT with at least ${test.copies === 1 ? '1 ALT copy' : `${test.copies} ALT copies`}`
     : 'is' in test
-      ? `${test.field} ${test.is.join(' or ')}${test.anywhere ? ' somewhere' : ''}`
+      ? `${test.field} ${test.is.join(' or ')}`
       : 'atLeast' in test
         ? `${test.field} at least ${test.atLeast}`
         : `${test.field} at most ${test.atMost}`
+}
+
+/** As `testText`, saying which tests one feature of a row is enough for. */
+export function holdsText(test: Test) {
+  const somewhere = 'atLeast' in test || ('is' in test && test.anywhere)
+  return `${testText(test)}${somewhere ? ' somewhere' : ''}`
 }
 
 /**
