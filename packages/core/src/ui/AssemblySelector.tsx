@@ -97,8 +97,18 @@ const AssemblySelector = observer(function AssemblySelector({
       getOptionKey={name => name}
       filterOptions={(names, state) => {
         const typed = state.inputValue.trim().toLowerCase()
-        const exact = names.filter(n => labelOf(n).toLowerCase() === typed)
-        return exact.length ? exact : search(names, state)
+        const matching = (namesOf: (name: string) => string[]) =>
+          names.filter(n => namesOf(n).some(s => s.toLowerCase() === typed))
+        const labeled = matching(n => [labelOf(n)])
+        const named = matching(n => [
+          n,
+          ...(assemblyManager.get(n)?.aliases ?? []),
+        ])
+        return labeled.length
+          ? labeled
+          : named.length
+            ? named
+            : search(names, state)
       }}
       onChange={(_event, name) => {
         if (name) {

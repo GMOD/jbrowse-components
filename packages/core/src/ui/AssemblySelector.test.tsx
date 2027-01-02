@@ -195,6 +195,26 @@ describe('a grouped or long list', () => {
     expect(onChange).toHaveBeenCalledWith('Genome1A')
   })
 
+  test.each(['genome1a', 'GCA_1.1'])(
+    'the whole name or alias %s picks its assembly over a display name holding it, listed first',
+    async typed => {
+      const { getByRole, onChange, user } = renderPicker({
+        'Genome1A.v2': {
+          displayName: 'Genome1A GCA_1.1 second version',
+          category: ['Current'],
+        },
+        Genome1A: {
+          displayName: 'First version',
+          category: ['Older'],
+          aliases: ['GCA_1.1'],
+        },
+      })
+      await user.click(getByRole('combobox'))
+      await user.keyboard(`${typed}{Enter}`)
+      expect(onChange).toHaveBeenCalledWith('Genome1A')
+    },
+  )
+
   test('Enter on text that matches nothing does not submit', async () => {
     const { getByRole, onChange, onSubmit, user } = renderPicker(versions)
     await user.click(getByRole('combobox'))
