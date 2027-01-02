@@ -39,11 +39,11 @@ a file, and fails on a key it does not know.
   the display's `filter`.
 - A `jexl:` color on a quantitative track, such as
   `"renderers": { "XYPlotRenderer": { "color": "jexl:..." } }`, is not
-  converted, and the track does not open with one. `jbrowse validate` does not
-  report it. Use a plain color, a [`threshold` scale](/docs/config/wigglecolor/)
-  for a color that depends on the score, or a
-  [mark display](/docs/config_guides/mark_display), whose color takes a `jexl:`
-  callback.
+  converted: the track opens in its default color, and the console and
+  `jbrowse validate` name the setting. Use a plain color, a
+  [`threshold` scale](/docs/config/wigglecolor/) for a color that depends on the
+  score, or a [mark display](/docs/config_guides/mark_display), whose color
+  takes a `jexl:` callback.
 - `BigWigAdapter`'s `resolutionMultiplier` is dropped, and the track's
   [`data.resolution`](/docs/config/wiggledata/) is its inverse: write
   `"displayDefaults": { "data": { "resolution": 1000 } }` for a multiplier of

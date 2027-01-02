@@ -489,6 +489,7 @@ alignments, LGVSynteny and MAF displays holds it at `coverage.encoding.y`.
 | `summaryScoreMode: 'avg'`, `'min'`, `'max'` | `encoding.y.field: 'score'`, `'minScore'`, `'maxScore'`, with `mark.extent: 'none'` |
 | `summaryScoreMode: 'whiskers'` | `encoding.y.field: 'score'` with `mark.extent: 'min-max'` |
 | `posColor`, `negColor` | `encoding.color: { scale: { range: [neg, pos] } }` |
+| a `jexl:` callback in `color`, `posColor` or `negColor`, which does not migrate | `encoding.color: { scale: { type: 'threshold', domain: [5], range: ['blue', 'red'] } }` for a color by score. The track opens in its default color, and the console names it |
 | `bicolorPivotValue: p`, which does not migrate | `origin: p`, where the two colors split and the bars start |
 | `setPosColor`, `setNegColor`, `setColor` | `applyPlot({ encoding: { color } })` |
 

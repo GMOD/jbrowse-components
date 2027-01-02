@@ -78,7 +78,11 @@ export interface ConfigurationSchemaDefinition {
   [n: string]: ConfigSlotDefinition | string | number | IAnyType
 }
 
-export type RetiredSpelling = (value: unknown) => Record<string, unknown>
+/** `owner` is what a notice calls the config being loaded, `Track "genes"`. */
+export type RetiredSpelling = (
+  value: unknown,
+  owner?: string,
+) => Record<string, unknown>
 
 export interface ConfigurationSchemaOptions<
   BASE_SCHEMA extends AnyConfigurationSchemaType | undefined,

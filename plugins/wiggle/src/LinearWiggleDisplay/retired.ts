@@ -1,3 +1,5 @@
+import { refuseOnWrite } from '@jbrowse/core/configuration'
+import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import {
   RETIRED_ROW_STATE_KEYS,
   liftRetiredRowState,
@@ -88,6 +90,25 @@ export const retiredTypes: RetiredDisplayType[] = [
 
 const SAME_NAME = ['displayCrossHatches']
 
+const COLOR_KEYS = ['color', 'posColor', 'negColor']
+
+// None of this display's colors takes a callback (ADR-155), which v4's did
+function withoutColorCallbacks(
+  settings: DisplayEntry,
+  at: string,
+  owner = 'A quantitative display',
+) {
+  const callbacks = COLOR_KEYS.filter(key => isJexl(settings[key]))
+  for (const key of callbacks) {
+    refuseOnWrite(
+      `${owner}: ${at}${key} is a callback, which v5's quantitative colors do not take`,
+    )
+  }
+  return Object.fromEntries(
+    Object.entries(settings).filter(([key]) => !callbacks.includes(key)),
+  )
+}
+
 // v4's two colors are the pair about the origin, which bars draw solid either
 // side of it and a density plot fades to from white, as v4's renderers did.
 function colorOf({ color, posColor, negColor }: DisplayEntry) {
@@ -140,22 +161,30 @@ const V4_RENDERERS = ['XYPlotRenderer', 'LinePlotRenderer', 'DensityRenderer']
  * `negColor` lifts as the display state it was, through `retiredState`.
  */
 export const retiredConfigSpellings = {
-  renderers: (renderers: unknown) => {
+  renderers: (renderers: unknown, owner?: string) => {
     const block = isRecord(renderers) ? renderers : {}
-    const named = V4_RENDERERS.map(name => block[name]).filter(isRecord)
-    const density = block.DensityRenderer
+    const named = V4_RENDERERS.flatMap((name): DisplayEntry[] => {
+      const settings = block[name]
+      if (!isRecord(settings)) {
+        return []
+      }
+      const { color, ...rest } = withoutColorCallbacks(
+        settings,
+        `renderers.${name}.`,
+        owner,
+      )
+      // a DensityRenderer's one color is what its cells faded to
+      return typeof color === 'string'
+        ? name === 'DensityRenderer'
+          ? [{ ...rest, posColor: color, negColor: color }]
+          : [{ ...rest, color }]
+        : [rest]
+    })
     return merged(
       named
         .map(r => summaryOf(r.summaryScoreMode))
         .find(a => 'encoding' in a) ?? {},
-      named
-        .map(r =>
-          // a DensityRenderer's one color is what its cells faded to
-          r === density && typeof r.color === 'string'
-            ? colorOf({ posColor: r.color, negColor: r.color })
-            : colorOf(r),
-        )
-        .find(lifted => 'encoding' in lifted) ?? {},
+      named.map(colorOf).find(lifted => 'encoding' in lifted) ?? {},
     )
   },
 }
@@ -176,13 +205,13 @@ export const retiredState: RetiredDisplayState = {
     ...SAME_NAME,
     ...RETIRED_ROW_STATE_KEYS,
   ],
-  lift: instance =>
+  lift: (instance, owner) =>
     merged(
       typeof instance.rendererTypeNameState === 'string'
         ? { defaultRendering: instance.rendererTypeNameState }
         : {},
       valueScaleOf(WIGGLE_Y_PATHS.members)(instance),
-      colorOf(instance),
+      colorOf(withoutColorCallbacks(instance, '', owner)),
       summaryOf(instance.summaryScoreMode),
       instance.resolution === undefined
         ? {}

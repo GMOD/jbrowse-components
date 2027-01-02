@@ -128,6 +128,39 @@ describe('v4 display state written in a config entry', () => {
     expect(readConfObject(conf, ['rows', 'sort'])).toEqual(['b', 'a'])
   })
 
+  test('a v4 color callback is left out, naming the track and the setting', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const callback = "jexl:get(feature,'score')>5?'red':'blue'"
+    const conf = load({
+      type: 'LinearWiggleDisplay',
+      posColor: callback,
+      renderers: {
+        XYPlotRenderer: { color: callback, summaryScoreMode: 'max' },
+      },
+    })
+    expect(readConfObject(conf, ['encoding', 'color', 'value'])).toBe(
+      readConfObject(load({ type: 'LinearWiggleDisplay' }), [
+        'encoding',
+        'color',
+        'value',
+      ]),
+    )
+    expect(readConfObject(conf, ['encoding', 'y', 'field'])).toBe('maxScore')
+    expect(warn.mock.calls.flat()).toEqual([
+      expect.stringMatching(
+        /Track "t": renderers.XYPlotRenderer.color is a callback/,
+      ),
+      expect.stringMatching(/Track "t": posColor is a callback/),
+    ])
+    warn.mockRestore()
+    expect(() =>
+      load({
+        type: 'LinearWiggleDisplay',
+        encoding: { color: { value: callback } },
+      }),
+    ).toThrow(/takes no jexl: callback/)
+  })
+
   test('an entry with none of them is left alone', () => {
     const pm = new PluginManager()
     registerLinearWiggleDisplay(pm)

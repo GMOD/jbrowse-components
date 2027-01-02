@@ -1,6 +1,7 @@
 import { COVERAGE_Y_PATHS } from '@jbrowse/alignments-core/coverageBandConfigSchema'
 import { applyRetiredSpellings } from '@jbrowse/core/configuration'
 import { isPlainObject, isValidTag } from '@jbrowse/core/util'
+import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import {
   retiredAxisSpellings,
   retiredScaleSpellings,
@@ -179,7 +180,8 @@ function mismatchFadeOf(on: unknown) {
 }
 
 // v4's `renderers` block held the pileup renderer's own settings. Its color
-// was a callback into the plugin's jexl functions, which went (ADR-163).
+// was a callback into the plugin's jexl functions, which went (ADR-163), and a
+// height callback drops, as a feature's does.
 function rendererSlotsOf(renderers: unknown): DisplayEntry {
   const pileup = isPlainObject(renderers) ? renderers.PileupRenderer : undefined
   if (!isPlainObject(pileup)) {
@@ -191,7 +193,7 @@ function rendererSlotsOf(renderers: unknown): DisplayEntry {
     ...(mismatchAlpha !== undefined ? mismatchFadeOf(mismatchAlpha) : {}),
   }
   const slots = {
-    ...(height !== undefined ? { mark: { height } } : {}),
+    ...(height !== undefined && !isJexl(height) ? { mark: { height } } : {}),
     ...(maxHeight !== undefined ? { maxLayoutHeight: maxHeight } : {}),
     ...(Object.keys(mismatches).length > 0 ? { mismatches } : {}),
   }

@@ -96,14 +96,15 @@ function migrateDisplay(
     return { ...display, type: displayType.name }
   }
   const meta = getConfigurationSchemaMetadata(displayType.configSchema)
+  const owner = trackConfigId && `Track "${trackConfigId}"`
   const lifted: DisplayEntry = {
-    ...state?.lift(display),
+    ...state?.lift(display, owner),
     ...(typeof display.heightPreConfig === 'number' && meta?.definition.height
       ? { height: display.heightPreConfig }
       : {}),
   }
   const migrated = retired?.migrate?.(lifted) ?? lifted
-  const settings = meta ? liftRetiredSpellings(meta, migrated) : migrated
+  const settings = meta ? liftRetiredSpellings(meta, migrated, owner) : migrated
   const displayId =
     retired && configuration === `${trackConfigId}-${retired.type}`
       ? `${trackConfigId}-${displayType.name}`

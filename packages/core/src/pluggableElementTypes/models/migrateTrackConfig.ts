@@ -42,7 +42,11 @@ const isBareEntry = (entry: DisplayConfigSnapshot) =>
  * session did. The schema declares none of these, and what the entry spells in
  * a slot wins over them.
  */
-function liftDisplayState(display: DisplayType, entry: DisplayConfigSnapshot) {
+function liftDisplayState(
+  display: DisplayType,
+  entry: DisplayConfigSnapshot,
+  owner: string,
+) {
   const { retiredState, configSchema } = display
   const meta = getConfigurationSchemaMetadata(configSchema)
   const keys = (retiredState?.keys ?? []).filter(
@@ -61,7 +65,7 @@ function liftDisplayState(display: DisplayType, entry: DisplayConfigSnapshot) {
     )
   return mergeConfSettings(
     configSchema,
-    retiredState.lift(pick(true)),
+    retiredState.lift(pick(true), owner),
     pick(false),
   )
 }
@@ -75,7 +79,7 @@ interface Migrated {
 /**
  * One display entry as the display that draws it now, whether a track config's
  * `displays` or a launch wrote it: a retired type's settings through its
- * `migrate`, then the display-state props and the retired spellings.
+ * `migrate`, then the retired spellings and the display-state props.
  */
 export function migrateDisplayEntry(
   pluginManager: PluginManager,
@@ -109,10 +113,14 @@ export function migrateDisplayEntry(
           }),
     }
   }
-  next = liftDisplayState(display, next)
+  const owner = `Track "${String(trackId)}"`
   const meta = getConfigurationSchemaMetadata(display.configSchema)
   return {
-    entry: meta ? liftRetiredSpellings(meta, next) : next,
+    entry: liftDisplayState(
+      display,
+      meta ? liftRetiredSpellings(meta, next, owner) : next,
+      owner,
+    ),
     type: display.name,
     rank: isBareEntry(entry) ? 1 : retired ? 2 : 3,
   }

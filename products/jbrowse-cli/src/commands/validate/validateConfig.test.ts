@@ -982,6 +982,35 @@ describe('validateConfig', () => {
     expect(warningsOf(config)[0]?.message).toContain('legacy key')
   })
 
+  it('names a v4 color callback on a quantitative track, which v5 leaves out', () => {
+    const config = baseConfig()
+    config.tracks[0] = {
+      ...config.tracks[0]!,
+      type: 'QuantitativeTrack',
+      adapter: { type: 'BigWigAdapter', uri: 'coverage.bw' },
+      // @ts-expect-error the v4 spelling
+      displays: [
+        {
+          type: 'LinearWiggleDisplay',
+          posColor: "jexl:get(feature,'score')>5?'red':'blue'",
+          renderers: {
+            XYPlotRenderer: {
+              color: "jexl:get(feature,'score')>5?'red':'blue'",
+            },
+          },
+        },
+      ],
+    }
+    expect(errorsOf(config)).toEqual([])
+    const named = warningsOf(config).filter(w =>
+      w.message.includes('takes no color callback'),
+    )
+    expect(named.map(w => w.where)).toEqual([
+      'tracks[0].displays[0].renderers.XYPlotRenderer.color',
+      'tracks[0].displays[0].posColor',
+    ])
+  })
+
   it('warns on a legacy key in displayDefaults as on a display', () => {
     const config = baseConfig()
     config.tracks[0] = {

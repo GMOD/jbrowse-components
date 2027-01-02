@@ -43,6 +43,7 @@ import {
   UNIVERSAL_FIELD_PRESETS,
   withImpliedField,
 } from './markRules/colorScale.ts'
+import { isJexl } from './markRules/jexlStrings.ts'
 import { markProblems } from './markRules/markProblems.ts'
 import { markTypeOf } from './markRules/markVocabulary.ts'
 import {
@@ -1584,7 +1585,38 @@ function displayNodeOf(
     : undefined
 }
 
+// v4's quantitative renderers took a color callback, as did the same keys on the
+// display. The app leaves one out, as the wiggle plugin's `retired.ts` does; one
+// in a v5 color is refused.
+function checkV4WiggleCallbacks(
+  { written, where }: DisplayNode,
+  report: Report,
+) {
+  const display =
+    typeof written.type === 'string'
+      ? typeEntry(configManifest.displays, written.type)?.[0]
+      : undefined
+  const renderers = isRecord(written.renderers) ? written.renderers : {}
+  const places: (readonly [string, unknown])[] = [
+    ...['XYPlotRenderer', 'LinePlotRenderer', 'DensityRenderer'].map(
+      name => [`${where}.renderers.${name}`, renderers[name]] as const,
+    ),
+    ...(display === 'LinearWiggleDisplay' ? [[where, written] as const] : []),
+  ]
+  for (const [at, settings] of places) {
+    for (const key of ['color', 'posColor', 'negColor']) {
+      if (isRecord(settings) && isJexl(settings[key])) {
+        report.warn(
+          `${at}.${key}`,
+          'a quantitative display takes no color callback, so the track opens without this one. A `scale` under `encoding.color` colors by the score',
+        )
+      }
+    }
+  }
+}
+
 const DISPLAY_CHECKS = [
+  checkV4WiggleCallbacks,
   checkScaleSlots,
   checkAlignmentsFilters,
   checkRowFilters,

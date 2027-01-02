@@ -116,3 +116,14 @@ test('readConnections.encoding.strokeWidth reads a bare number as its value', ()
     ),
   ).toBe(2)
 })
+
+test('a v4 read height callback loads as the default height, which v5 takes as a number', () => {
+  const height = ['pileup', 'mark', 'height'] as const
+  const conf = create({
+    renderers: {
+      PileupRenderer: { height: "jexl:get(feature,'score')", maxHeight: 900 },
+    },
+  })
+  expect(readConfObject(conf, height)).toBe(readConfObject(create({}), height))
+  expect(readConfObject(conf, ['pileup', 'maxLayoutHeight'])).toBe(900)
+})

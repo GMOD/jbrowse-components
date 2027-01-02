@@ -495,6 +495,7 @@ function underWritten(
 export function liftRetiredSpellings(
   schema: ConfigurationSchemaMetadata,
   snapshot: Record<string, unknown>,
+  owner?: string,
 ) {
   const { retired, declared, definition } = schema
   return isPlainObject(snapshot) &&
@@ -505,6 +506,7 @@ export function liftRetiredSpellings(
         membersInCanonicalSpelling(schema, snapshot),
         name => declared.has(name),
         definition,
+        owner,
       )
     : snapshot
 }
@@ -568,6 +570,7 @@ export function applyRetiredSpellings(
   snapshot: Record<string, unknown>,
   takes: (name: string) => boolean = () => true,
   definition?: Record<string, unknown>,
+  owner?: string,
 ) {
   const present = Object.keys(retired).filter(key => key in snapshot)
   if (present.length === 0) {
@@ -580,7 +583,9 @@ export function applyRetiredSpellings(
   for (const key of present.filter(key => snapshot[key] !== undefined)) {
     const value = snapshot[key]
     const lifted =
-      value === null ? asReset(retired[key]!(null)) : retired[key]!(value)
+      value === null
+        ? asReset(retired[key]!(null))
+        : retired[key]!(value, owner)
     for (const [name, value] of Object.entries(lifted)) {
       if (takes(name)) {
         out[name] = memberUnderWritten(definition, name, out[name], value)

@@ -26,11 +26,12 @@ export interface RetiredDisplayType {
  * Display-instance props an old session carries that are config slots now.
  * `lift` answers the slots they become, which the session migration writes
  * into the track's config; `keys` lists them, so the instance sheds them and
- * `jbrowse validate` reports them as stale rather than dead.
+ * `jbrowse validate` reports them as stale rather than dead. `owner` is what a
+ * notice calls the track, as a `RetiredSpelling` takes it.
  */
 export interface RetiredDisplayState {
   keys: readonly string[]
-  lift: (instance: DisplayEntry) => DisplayEntry
+  lift: (instance: DisplayEntry, owner?: string) => DisplayEntry
 }
 
 export default class DisplayType extends LazyStateModelElement {

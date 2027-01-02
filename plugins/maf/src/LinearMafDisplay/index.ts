@@ -31,7 +31,7 @@ export default function LinearMafDisplayF(pluginManager: PluginManager) {
       // what jbrowse-plugin-mafviewer's display kept of the arrangement
       retiredState: {
         keys: ['treeAreaWidth', 'subtreeFilter'],
-        lift: liftRetiredRowState,
+        lift: instance => liftRetiredRowState(instance),
       },
     })
   })
