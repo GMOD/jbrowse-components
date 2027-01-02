@@ -28,9 +28,24 @@ test('main moves only after every job that does not itself wait for promote', ()
   )
 })
 
-// Runs the release gate's script with a green Push run and one answer per poll
-// for where the tagged commit sits against main. Each wait lasts an hour.
-function runGate(compareStatuses: string[]) {
+interface PushRun {
+  headBranch: string
+  status: string
+  conclusion: string
+}
+
+const pushRun = (headBranch: string, conclusion: string): PushRun => ({
+  headBranch,
+  conclusion,
+  status: conclusion === '' ? 'in_progress' : 'completed',
+})
+
+// Runs the release gate's script over the Push runs of the tagged commit and
+// one answer per poll for where it sits against main. Each wait lasts an hour.
+function runGate(
+  compareStatuses: string[],
+  runs = [pushRun('next', 'success')],
+) {
   const script = readFileSync(
     path.join(__dirname, '../.github/actions/require-push-ci/action.yml'),
     'utf8',
@@ -41,13 +56,14 @@ function runGate(compareStatuses: string[]) {
   }
   writeFileSync(path.join(bin, 'answers'), `${compareStatuses.join('\n')}\n`)
   writeFileSync(path.join(bin, 'waits'), '')
+  writeFileSync(path.join(bin, 'runs'), JSON.stringify(runs))
   stub('sleep', `echo >>${bin}/waits`)
   stub('date', `echo $(( $(wc -l <${bin}/waits) * 3600 ))`)
   stub(
     'gh',
     `case "$*" in
   *compare/main...abc*) sed -n "$(( $(wc -l <${bin}/waits) + 1 ))p" ${bin}/answers ;;
-  *) echo 'true completed success' ;;
+  *) for query; do :; done; jq -r "$query" ${bin}/runs ;;
 esac`,
   )
   const { status } = spawnSync('bash', ['-c', script], {
@@ -70,4 +86,21 @@ test('a tag is released only once its commit is on main, however green it is', (
   expect(runGate(['ahead', 'identical'])).toBe(0)
   expect(runGate(['ahead', 'ahead', 'ahead'])).toBe(1)
   expect(runGate([])).toBe(1)
+})
+
+test("a tag's own green run does not stand in for one that failed on next", () => {
+  const tag = pushRun('v1.0.0', 'success')
+  const other = pushRun('feature', 'success')
+  expect(runGate(['behind'], [pushRun('next', 'failure'), tag])).toBe(1)
+  expect(runGate(['behind'], [pushRun('next', ''), tag])).toBe(1)
+  expect(runGate(['behind'], [other])).toBe(1)
+  expect(runGate(['behind'], [pushRun('v1.0.0', 'failure')])).toBe(1)
+  expect(runGate(['behind'], [tag])).toBe(0)
+  expect(runGate(['behind'], [pushRun('next', 'cancelled'), tag])).toBe(0)
+  expect(
+    runGate(
+      ['behind'],
+      [pushRun('next', 'failure'), pushRun('main', 'success')],
+    ),
+  ).toBe(0)
 })

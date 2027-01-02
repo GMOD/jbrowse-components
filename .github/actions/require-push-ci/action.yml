@@ -1,7 +1,7 @@
 name: Require Push CI
 description:
-  Block until a Push run on this tag's commit succeeds and the commit is on
-  main, and fail if the tag's own run concludes anything else
+  Block until Push succeeds on this tag's commit and the commit is on main, and
+  fail if Push fails on it
 
 inputs:
   token:
@@ -23,10 +23,13 @@ inputs:
 # attests as the source the artifact was built from. All three would quietly
 # become 'main'. So the tag trigger stays and the wait happens here.
 #
-# A green run is not enough: a tag's own run skips the Windows Electron test, so
-# a commit that went red on next can be green here. main moves only to a commit
-# that passed everything, so the commit has to be on main too. A tag pushed a
-# moment before promote moves main waits for it.
+# The tag's own run skips the Windows Electron test, so it can be green on a
+# commit that failed on next. It counts only when next and main have no run of
+# their own for the commit, or a cancelled one, as when a later push superseded
+# it. A failed run re-run to green passes, since GitHub keeps the last attempt.
+#
+# The commit has to be on main too, which moves only to a commit that passed
+# everything. A tag pushed a moment before promote moves main waits for it.
 #
 # Fails closed. A release blocked by a plumbing failure is a re-run; a publish
 # that raced its own CI is unpublishable after 72 hours.
@@ -44,20 +47,17 @@ runs:
         set -euo pipefail
         deadline=$(( $(date +%s) + TIMEOUT_MINUTES * 60 ))
         while :; do
-          # next's run counts, and main's for a commit pushed straight there:
-          # pnpm release only tags a commit once Push is green on it, and the
-          # same sha is the same code. The tag's own
-          # run still deploys code/jb2/<tag>, so it keeps running, but nothing
-          # waits ten more minutes for it to re-test what already passed.
-          info=$(gh run list --workflow push.yml --commit "$SHA" \
+          # pnpm release tags a commit once next's run is green on it, so this
+          # does not wait ten more minutes for the tag's run to test it again.
+          push=$(gh run list --workflow push.yml --commit "$SHA" \
             --json status,conclusion,headBranch \
-            --jq '[.[] | select(.headBranch == env.TAG or .headBranch == "next" or .headBranch == "main")] as $runs
-                  | ($runs | map(select(.conclusion == "success")) | length > 0) as $green
-                  | ($runs | map(select(.headBranch == env.TAG))[0] // {}) as $tag
-                  | "\($green) \($tag.status // "not-started") \($tag.conclusion // "none")"')
-          read -r green status conclusion <<<"$info"
+            --jq 'map(select(.headBranch == "next" or .headBranch == "main") | select(.conclusion != "cancelled")) as $branch
+                  | (if $branch == [] then map(select(.headBranch == env.TAG)) else $branch end) as $runs
+                  | if any($runs[]; .conclusion == "success") then "green"
+                    elif $runs == [] or any($runs[]; .status != "completed") then "unfinished"
+                    else "red" end')
           on_main=false
-          if [ "$green" = true ]; then
+          if [ "$push" = green ]; then
             case $(gh api "repos/$GH_REPO/compare/main...$SHA" --jq .status) in
               identical | behind) on_main=true ;;
             esac
@@ -66,14 +66,14 @@ runs:
             echo "Push CI succeeded on $SHA, which is on main."
             exit 0
           fi
-          if [ "$green" = false ] && [ "$status" = completed ]; then
-            echo "::error::Push CI concluded '$conclusion' for $TAG ($SHA). Not releasing."
+          if [ "$push" = red ]; then
+            echo "::error::Push CI is red on $SHA, so $TAG is not released. If it flaked, re-run it and then this job. If it needs a fix, tag the fix's commit."
             exit 1
           fi
           if [ "$(date +%s)" -ge "$deadline" ]; then
-            echo "::error::Waited ${TIMEOUT_MINUTES}m for $TAG ($SHA): passed Push CI: $green, on main: $on_main. Not releasing."
+            echo "::error::Waited ${TIMEOUT_MINUTES}m for $TAG ($SHA): Push CI $push, on main: $on_main. Not releasing."
             exit 1
           fi
-          echo "$TAG passed Push CI: $green, on main: $on_main; waiting."
+          echo "$TAG: Push CI $push, on main: $on_main; waiting."
           sleep 30
         done
