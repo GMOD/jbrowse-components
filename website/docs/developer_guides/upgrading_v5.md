@@ -53,6 +53,8 @@ it was built with.
 | `CJS plugins are no longer loaded` | [Other removals](#removals-with-no-replacement) |
 | `X ignored unknown key(s)` | [A view reports an unknown key](#a-view-reports-an-unknown-key) |
 | `X nests its settings under "init", which is deprecated` | [Every setting goes directly on the view object](#every-setting-goes-directly-on-the-view-object) |
+| `createViewState cannot open this session` | [`createViewState` options and timing](#createviewstate-options-and-timing) |
+| `Cannot read properties of undefined (reading 'session')` in a component that calls `useCreateViewState` | [`createViewState` options and timing](#createviewstate-options-and-timing) |
 | A menu item or panel is missing, with no error | [Display types merged](#display-types-merged), then [What to check](#what-to-check-in-your-own-plugin) |
 
 ## A state model is a lazy loader, so extending one is asynchronous
@@ -367,6 +369,7 @@ A plugin reaches both of these at run time, so no build reports a missing one.
 | v4 | v5 |
 | --- | --- |
 | `session.addTrackConf(conf)` | `session.addSessionTrackConf(conf)` for a track your plugin adds for one user, or `session.publishTrackConf(conf)` where an admin adds it for the whole site. The old name is a deprecated alias of the first, so it no longer writes to `config.json` |
+| the `SessionWithAddTracks` type | `SessionWithAddSessionTrack`, also from `@jbrowse/core/util`. The `isSessionWithAddTracks` guard still works and is deprecated for `isSessionWithAddSessionTrack` |
 | `session.getReferring(conf)` | `session.getReferring(trackId)`. Passed the config object it returns `[]` with no error, so the caller concludes that no view shows the track |
 | `session.removeReferring` | none |
 | `session.prepareToBreakConnection` | `session.teardownConnection(conf)`, which closes the connection's tracks without a confirmation. `breakConnection` leaves them open |
@@ -553,6 +556,8 @@ live linear genome view:
 | `colorByCDS`, `setColorByCDS` | the `translation.frame` setting, `setTranslationFrame` |
 | `visibleRegions` with `offsetPx`, `widthPx` or `displayedRegionIndex` | `visibleBlocks` for screen positions in fractional bp, or `dynamicBlocks.contentBlocks` for v4's blocks. `visibleRegions` is now `{ assemblyName, refName, start, end }` in whole bases, and a missing field draws at NaN |
 | `navToSearchString({ input, assembly })` | `navToLocString(input, assemblyName)` |
+| `setInit(init)`, on the other views too | `setLaunch(launch)`, with the same keys |
+| `HeaderComponent`, `MiniControlsComponent`, overridden to change or hide them | none. An override is never called and nothing reports it. `header: { show: false }` on the view hides the header |
 
 The other views:
 
@@ -705,6 +710,8 @@ rules.
 
 ## Embedded components
 
+The v5 packages need React 19. v4 also ran on React 18.
+
 ### `createViewState` has no `onChange`
 
 v5 ignores the option, with a console warning. To follow where the view is, use
@@ -733,6 +740,15 @@ so the menus come back. Pass `menuBar: { show: false }` to `<JBrowse>`,
   function.
 - **Linear and app**: `createViewState` stays synchronous, and
   `createViewStateAsync` is new.
+- **A session that lists a track's `displays`**, as the v4 examples'
+  `defaultSession` did, or a view such as the dotplot, loads code on demand. The
+  synchronous `createViewState` throws on one. Call
+  `await createViewStateAsync(options)` with the same options, or
+  `useCreateViewState(options)` in a React component.
+- **`useCreateViewState`** returns `undefined` until the view is built. The
+  components draw nothing until then, so
+  `<JBrowseLinearGenomeView viewState={state} />` needs no change. Code of your
+  own that reads `state.session` does: write `state?.session`.
 - **`view`** is a new option on the linear and circular packages:
   `createViewState({ assembly, tracks, view: { loc } })`. The linear view's
   `location` and `highlight` options still work.
@@ -797,6 +813,8 @@ The plugin that provides `FeatureTrack` and `LinearBasicDisplay` registers as
 | the `lollipop` plugin and `LinearLollipopDisplay` | The display is dropped with a console warning and the track opens on its default. `LinearMarkDisplay` draws a [lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop) |
 | the `arc` plugin, and its jexl functions `logThickness` and `defaultPairedArcColor` | `LinearArcDisplay` and `LinearPairedArcDisplay` migrate to `LinearMarkDisplay` |
 | dockview: `DockviewLayout`, `DockviewContext`, `JBrowseViewTab`, `JBrowseViewPanel`, both header-action components and the `dockview-react` dependency | The layout is a MobX-state-tree model. A session with `dockviewLayout` or `panelViewAssignments` keeps every view and loses the arrangement |
+| `textSearchManager` and `assembly` passed to `fetchResults` of `@jbrowse/plugin-linear-genome-view` | Pass `session` and `assemblyName`. A v4 call throws on `session.assemblyManager` |
+| `@jbrowse/react-app2/esm/workerPolyfill` and `@jbrowse/react-linear-genome-view2/esm/workerPolyfill` | Delete the import. The package's `esm/rpcWorker` needs no polyfill |
 | `getPortableSettings` on a display | Nothing calls it, so a display-type switch keeps no settings. Pass them as `replaceDisplay`'s third argument, or call `applyDisplaySettings` |
 | `CircularView.resizeWidth`, `SpreadsheetView.resizeWidth` | Call `setWidth` |
 | the breakpoint split view's `matchedTrackFeatures` and `setMatchedTrackFeatures` | A plugin display on a `VariantTrack` draws curves by offering `junctionRecords` (`JunctionSource` in `@jbrowse/core/util/svAlt`) |
