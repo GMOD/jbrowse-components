@@ -1,20 +1,12 @@
 ---
 name: small-fixes-in-display-fetch-and-export-readiness
-description: "Display-kit faults: exports and waitReady sample too early, a pan waits on an abandoned fetch, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
+description: "Display-kit faults: exports and waitReady sample too early, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
 ---
 
 # Small fixes in display fetching and export readiness
 
 Several are a rule that one fetch family has and the coarse tier or the global
 family lacks; `foundationParity.test.ts` is the place to pin them.
-
-## Panning away during a slow load waits for the old fetch
-
-With a 3 s fetch, scrolling 5 Mb away 100 ms in leaves the signal unaborted and
-the new region lands after about 6 s; typing a location does cancel. Reproduced
-with a test. In `planRegionFetch.ts`, the `inFlight` return should apply only
-while a visible block overlaps a span the running fetch was issued for, which
-needs `fetchRegions` to publish those spans.
 
 ## An export right after zooming in from the banner exports the banner
 

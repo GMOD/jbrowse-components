@@ -101,7 +101,7 @@ export interface RegionFetchInputs {
    */
   gateBlocked: boolean
   /**
-   * A fetch is in flight. A **thunk** so it is read only past the gates above
+   * A fetch is in flight for somewhere on screen. A **thunk** so it is read only past the gates above
    * it, and tracked there: the flip at fetch start costs one idle run of the
    * plan, and `fetchGeneration` at fetch end is the re-trigger.
    */

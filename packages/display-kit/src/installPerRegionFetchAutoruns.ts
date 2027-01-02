@@ -37,7 +37,7 @@ export interface PerRegionFetchHost extends FetchSkeletonHost {
   // required where the skeleton leaves it optional: the plan takes it as a term
   fetchCanceled: boolean
   fetchGeneration: number
-  isLoading: boolean
+  loadingOnScreen: boolean
   awaitingPrerequisite: boolean
   gateSkipsMeasuredViewport: boolean
   fetchSuspended: boolean
@@ -71,7 +71,7 @@ function planVisibleRegionFetch(
       | 'gateSkipsMeasuredViewport'
       | 'fetchSuspended'
       | 'regionTooLarge'
-      | 'isLoading'
+      | 'loadingOnScreen'
       | 'loadedRegions'
       | 'isCacheValid'
     >,
@@ -88,7 +88,7 @@ function planVisibleRegionFetch(
     gateBlocked: self.regionTooLarge,
     // tracked: costs one idle run at fetch start; `fetchGeneration` re-fires
     // at the end
-    isLoading: () => self.isLoading,
+    isLoading: () => self.loadingOnScreen,
     // tracked, behind a thunk: un-minimizing re-fires the fetch, and a
     // minimized track never reaches the viewport reads, so it skips pans
     minimized: () => getContainingTrack(self).minimized,
@@ -160,7 +160,7 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
   // Install order does not matter: `leadingEdgeAutorun`'s first run is a
   // microtask, after every autorun above has made its first pass.
   //
-  // #autorun the viewport, `fetchGeneration` after a fetch ends, or `reloadCounter` on a user retry | `fetchNeeded(needed)` for the visible blocks loaded data doesn't cover, at once for a pan past data that landed. While `regionTooLarge` holds it runs that same fetch once per settled viewport — the fetch stops at whichever gate rejected it, and there is no measurement-only path. Skipped while `error` / `fetchCanceled` is set, while a fetch is in flight, and while the track is minimized
+  // #autorun the viewport, `fetchGeneration` after a fetch ends, or `reloadCounter` on a user retry | `fetchNeeded(needed)` for the visible blocks loaded data doesn't cover, at once for a pan past data that landed. While `regionTooLarge` holds it runs that same fetch once per settled viewport — the fetch stops at whichever gate rejected it, and there is no measurement-only path. Skipped while `error` / `fetchCanceled` is set, while a fetch for somewhere on screen is in flight, and while the track is minimized
   autorunOnReadyView(
     self,
     view => {
@@ -199,10 +199,10 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
       name: 'FetchVisibleRegions',
       delay: 600,
       idleLeading: true,
-      // a pan past data that landed; a zoom, a changed setting or a fetch that
-      // stored nothing waits
+      // a pan past data that landed; a zoom, a changed setting, a fetch that
+      // stored nothing or one the view has left waits
       skipWait: view =>
-        self.isLoading ||
+        self.loadingOnScreen ||
         (!self.regionTooLarge &&
           view.bpPerPx === lastFetch?.bpPerPx &&
           lastFetch.needed.every(

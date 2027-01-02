@@ -155,6 +155,41 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     expect(await quiet(display)).toBe(3)
   })
 
+  it('does not wait out a slow fetch for a place the view has left', async () => {
+    const { display, view, control } = await justFetched()
+    control.fetchDelayMs = 3000
+    view.scrollTo(view.offsetPx + view.width * 4)
+    await jest.advanceTimersByTimeAsync(100)
+    expect(display.fetchLog).toHaveLength(3)
+    view.scrollTo(view.offsetPx + view.width * 4)
+    await jest.advanceTimersByTimeAsync(700)
+    expect(display.fetchLog).toHaveLength(4)
+    await jest.advanceTimersByTimeAsync(3000)
+    expect(display.viewportWithinLoadedData).toBe(true)
+    expect(await quiet(display)).toBe(4)
+  })
+
+  it('waits for a slow fetch that still overlaps the screen', async () => {
+    const { display, view, control } = await justFetched()
+    control.fetchDelayMs = 3000
+    view.scrollTo(view.offsetPx + view.width * 4)
+    await jest.advanceTimersByTimeAsync(100)
+    view.scrollTo(view.offsetPx + view.width)
+    await jest.advanceTimersByTimeAsync(2000)
+    expect(display.fetchLog).toHaveLength(3)
+  })
+
+  it('replaces a fetch the view keeps leaving no faster than the debounce', async () => {
+    const { display, view, control } = await justFetched()
+    control.fetchDelayMs = 3000
+    for (let i = 0; i < 20; i++) {
+      view.scrollTo(view.offsetPx + view.width * (i % 2 ? -4 : 4))
+      await jest.advanceTimersByTimeAsync(100)
+    }
+    // 2 s of jumps
+    expect(display.fetchLog.length - 2).toBeLessThanOrEqual(5)
+  })
+
   it('still coalesces a zoom out that follows a fetch within the debounce', async () => {
     const { display, view } = await justFetched()
     view.zoomTo(view.bpPerPx * 4)

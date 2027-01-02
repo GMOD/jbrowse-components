@@ -86,6 +86,11 @@ export default function MultiRegionDisplayMixin() {
        * `ctx.commitRegion`. Displays read payloads through `regionPayloads`.
        */
       loadedRegions: regionDataMap<LoadedRegion>('loadedRegions'),
+      /**
+       * #volatile
+       * The spans the last fetch was issued for, by `displayedRegionIndex`.
+       */
+      fetchSpans: undefined as ReadonlyMap<number, Region> | undefined,
     }))
     .views(self => ({
       /**
@@ -168,6 +173,30 @@ export default function MultiRegionDisplayMixin() {
               ),
             )
           : false
+      },
+
+      /**
+       * #getter
+       * A fetch is running for somewhere on screen, which the fetch plan waits
+       * out. One for a place the view has left is replaced instead.
+       */
+      get loadingOnScreen(): boolean {
+        // first, so an idle display reads nothing more
+        if (!self.isLoading) {
+          return false
+        }
+        const { fetchSpans } = self
+        return (
+          fetchSpans === undefined ||
+          this.trackVisibleRegions.some(block => {
+            const span = fetchSpans.get(block.displayedRegionIndex)
+            return (
+              span?.refName === block.refName &&
+              span.start < block.end &&
+              block.start < span.end
+            )
+          })
+        )
       },
 
       /**
@@ -577,6 +606,14 @@ export default function MultiRegionDisplayMixin() {
        */
       fetchNeeded(_needed: IndexedRegion[]) {},
     }))
+    .actions(self => ({
+      /**
+       * #action
+       */
+      setFetchSpans(spans: ReadonlyMap<number, Region>) {
+        self.fetchSpans = spans
+      },
+    }))
     .actions(self => {
       const checks = makeCommitChecks(self)
       return {
@@ -598,6 +635,7 @@ export default function MultiRegionDisplayMixin() {
           const issued = new Map(
             needed.map(n => [n.displayedRegionIndex, n.region]),
           )
+          self.setFetchSpans(issued)
           const { bpPerPx } = self.host
           const stored = new Set<number>()
           const answersScreen = () =>

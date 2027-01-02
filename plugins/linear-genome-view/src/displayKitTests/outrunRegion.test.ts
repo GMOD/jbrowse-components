@@ -117,12 +117,12 @@ test('a refusal the view came back from raises no banner over what it holds', as
   await expectHeld(display)
 })
 
-test('a fetch the view has passed still lands where nothing is held', async () => {
+test('a fetch the view has partly passed still lands where nothing is held', async () => {
   const { display, view } = await loaded()
   const home = view.offsetPx
   view.scrollTo(home + view.width * 4)
   await jest.advanceTimersByTimeAsync(1000)
-  view.scrollTo(home + view.width * 8)
+  view.scrollTo(home + view.width * 5)
   await jest.advanceTimersByTimeAsync(2500)
   expect(display.loadedData.get(0)).toBe('elsewhere')
 })
