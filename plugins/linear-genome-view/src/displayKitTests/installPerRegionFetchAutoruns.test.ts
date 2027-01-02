@@ -229,6 +229,26 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     expect(display.fetchLog.length - before).toBeLessThanOrEqual(5)
   })
 
+  it('holds an export after a zoom in from the banner until the new view is measured', async () => {
+    const { display, view, control } = setup({
+      measuresBytes: true,
+      estimateBytes: 1e12,
+    })
+    view.zoomTo(50)
+    await quiet(display)
+    expect(display.regionTooLarge).toBe(true)
+    expect(display.svgReady).toBe(true)
+
+    control.estimateBytes = 100
+    control.fetchDelayMs = 1000
+    view.zoomTo(30)
+    expect(display.regionTooLarge).toBe(true)
+    expect(display.svgReady).toBe(false)
+    await quiet(display)
+    expect(display.regionTooLarge).toBe(false)
+    expect(display.svgReady).toBe(true)
+  })
+
   it('re-measures no faster than the debounce while a banner covers held data', async () => {
     const { display, view, control } = setup({
       measuresBytes: true,

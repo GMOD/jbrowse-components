@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-display-fetch-and-export-readiness
-description: "Display-kit faults: exports and waitReady sample too early, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
+description: "Display-kit faults: a settings change on Hi-C, LD or multi-way synteny reads as finished, waitReady can answer on a stale too-large banner, a summary-tier export can draw the previous read, and the testing-library mock remounts on rerender."
 ---
 
 # Small fixes in display fetching and export readiness
@@ -8,12 +8,14 @@ description: "Display-kit faults: exports and waitReady sample too early, three 
 Several are a rule that one fetch family has and the coarse tier or the global
 family lacks; `foundationParity.test.ts` is the place to pin them.
 
-## An export right after zooming in from the banner exports the banner
+## `jb.waitReady` right after zooming in from the banner answers on the banner
 
-`awaitSvgReady` resolves at once while the refetch at the new zoom is still
-running, and `jb.waitReady` has the same gap. Reproduced with a test on a gated
-per-region display. `foundationSvgReady` should treat
-`gateSkipsMeasuredViewport`, not `regionTooLarge`, as terminal.
+The SVG export waits for the new measurement (`foundationSvgReady`), but
+`waitReady` and the capture tools read `displayPhase`, which stays `tooLarge`
+until it lands. With a fetch slower than the settle hold they answer early.
+Reproduced with a test for the phase. Ranking a banner whose
+`gateSkipsMeasuredViewport` is false as `loading` would fix it, and would also
+take the banner down on screen during each re-measure, so look at that first.
 
 ## A settings change on Hi-C, LD or multi-way synteny reads as finished
 
@@ -33,14 +35,6 @@ landed. Reproduced with a test. Move the coverage and key test out of
 `heldAnswers` into a getter that both the fetch and `coarseTierSvgReady` read;
 two tests in `CoarseTierMixin.test.ts` assert the current answer and need real
 stamps.
-
-## Hi-C, dotplot and pairwise synteny wait a full debounce when idle
-
-A jump after the view has sat still waits 1000 ms (Hi-C, dotplot) or 500 ms
-(synteny) before the fetch starts, where per-region and multi-way displays start
-at once. From reading the call sites. Pass `idleLeading` for the three, which
-means adding it to `installComparativeFetchAutorun`; leave LD out, since its key
-follows every pan frame.
 
 ## The testing-library mock remounts on the first `rerender`
 

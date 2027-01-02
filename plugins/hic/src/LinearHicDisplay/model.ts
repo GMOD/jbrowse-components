@@ -698,6 +698,7 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
             self.setRpcData(result)
           },
           delay: 1000,
+          idleLeading: true,
           name: 'LinearHicDisplayRender',
         })
       },

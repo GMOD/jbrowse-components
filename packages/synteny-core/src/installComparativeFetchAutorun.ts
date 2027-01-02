@@ -102,6 +102,7 @@ export function installComparativeFetchAutorun<TArgs, TResult>(
   {
     name,
     delay,
+    idleLeading,
     gate,
     prepare,
     run,
@@ -109,12 +110,14 @@ export function installComparativeFetchAutorun<TArgs, TResult>(
   }: FetchPhases<TArgs, TResult, ComparativeFetchContext> & {
     name: string
     delay: number
+    idleLeading?: boolean
     gate: () => boolean
   },
 ) {
   installFetch<ComparativeIssue<TArgs>, TResult>(self, {
     name,
     delay,
+    idleLeading,
     rotation: self.fetchRotation,
     contract: `${name}'s installComparativeFetchAutorun`,
     gate,

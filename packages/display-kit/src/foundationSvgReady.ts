@@ -7,6 +7,12 @@ import { computeSvgReady } from '@jbrowse/core/svg/svgReady'
 export interface SvgReadyFoundation {
   error: unknown
   regionTooLarge: boolean
+  /**
+   * `RegionTooLargeMixin`'s: the banner describes the viewport on screen. Only
+   * then is it a terminal. One standing over a view that has since moved is
+   * about to be measured again, and may lift.
+   */
+  gateSkipsMeasuredViewport: boolean
   /** `FetchMixin`'s: this display will never fetch here, so nothing is coming */
   fetchInert: boolean
   /**
@@ -58,7 +64,10 @@ export function foundationSvgReady(
   dataCurrent = () => self.dataCurrent,
 ): boolean {
   return computeSvgReady(terminalsOf(self), () => {
-    return self.viewportEmpty || (dataCurrent() && !self.awaitingDependentData)
+    return (
+      self.viewportEmpty ||
+      (!self.regionTooLarge && dataCurrent() && !self.awaitingDependentData)
+    )
   })
 }
 
@@ -80,14 +89,14 @@ export function foundationDataSettled(
   dataCurrent = () => self.dataCurrent,
 ): boolean {
   return computeSvgReady(terminalsOf(self), () => {
-    return self.viewportEmpty || dataCurrent()
+    return self.viewportEmpty || (!self.regionTooLarge && dataCurrent())
   })
 }
 
 function terminalsOf(self: SvgReadyFoundation) {
   return {
     error: self.error,
-    regionTooLarge: self.regionTooLarge,
+    regionTooLarge: self.gateSkipsMeasuredViewport,
     extraTerminal: self.fetchInert,
     fetchCanceled: self.fetchCanceled,
   }

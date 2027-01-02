@@ -90,7 +90,7 @@ export default function MultiRegionDisplayMixin() {
        * #volatile
        * The spans the last fetch was issued for, by `displayedRegionIndex`.
        */
-      fetchSpans: undefined as ReadonlyMap<number, Region> | undefined,
+      fetchSpans: new Map<number, Region>() as ReadonlyMap<number, Region>,
     }))
     .views(self => ({
       /**
@@ -181,15 +181,10 @@ export default function MultiRegionDisplayMixin() {
        * out. One for a place the view has left is replaced instead.
        */
       get loadingOnScreen(): boolean {
-        // first, so an idle display reads nothing more
-        if (!self.isLoading) {
-          return false
-        }
-        const { fetchSpans } = self
         return (
-          fetchSpans === undefined ||
+          self.isLoading &&
           this.trackVisibleRegions.some(block => {
-            const span = fetchSpans.get(block.displayedRegionIndex)
+            const span = self.fetchSpans.get(block.displayedRegionIndex)
             return (
               span?.refName === block.refName &&
               span.start < block.end &&
@@ -606,14 +601,6 @@ export default function MultiRegionDisplayMixin() {
        */
       fetchNeeded(_needed: IndexedRegion[]) {},
     }))
-    .actions(self => ({
-      /**
-       * #action
-       */
-      setFetchSpans(spans: ReadonlyMap<number, Region>) {
-        self.fetchSpans = spans
-      },
-    }))
     .actions(self => {
       const checks = makeCommitChecks(self)
       return {
@@ -635,7 +622,7 @@ export default function MultiRegionDisplayMixin() {
           const issued = new Map(
             needed.map(n => [n.displayedRegionIndex, n.region]),
           )
-          self.setFetchSpans(issued)
+          self.fetchSpans = issued
           const { bpPerPx } = self.host
           const stored = new Set<number>()
           const answersScreen = () =>

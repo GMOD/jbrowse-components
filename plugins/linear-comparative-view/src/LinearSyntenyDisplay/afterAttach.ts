@@ -25,6 +25,7 @@ export function doAfterAttach(
   installComparativeFetchAutorun(self, {
     name: 'SyntenyFetch',
     delay: RPC_DEBOUNCE_MS,
+    idleLeading: true,
     // A synteny level draws between two adjacent genome views; this display
     // only depends on those two, not the whole stack. `fetchInert` is the
     // shared gate: the loading overlay and the SVG export read the same one,

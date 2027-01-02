@@ -1,4 +1,3 @@
-import { stageByteEstimate } from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
 import {
@@ -157,7 +156,10 @@ test('a region that will never land does not hold a declared run shut for ever',
   const refused = await twoRegionsListed()
   refused.setRpcData(0, workerResult(refused, TWO_SOURCES), REGION)
   expect(refused.autoClusterReady).toBe(false)
-  stageByteEstimate(refused, refused.gateByteLimit * 4)
+  refused.commitFetchBytes(
+    [refused.gateByteLimit * 4],
+    refused.gateFetchState(),
+  )
   expect(refused.regionTooLarge).toBe(true)
   expect(refused.autoClusterReady).toBe(true)
 

@@ -55,7 +55,7 @@ function createDisplay() {
 test('a refused fetch shows the banner and counts as painted', () => {
   const { display, view } = createDisplay()
   view.zoomTo(2000)
-  stageByteEstimate(display, 50_000_000)
+  display.commitFetchBytes([50_000_000], display.gateFetchState())
   expect(display.regionTooLarge).toBe(true)
   expect(display.displayPhase).toBe('tooLarge')
   expect(display.svgReady).toBe(true)

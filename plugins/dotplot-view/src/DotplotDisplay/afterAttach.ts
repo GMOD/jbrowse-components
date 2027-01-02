@@ -74,6 +74,7 @@ export function doAfterAttach(
   installComparativeFetchAutorun(self, {
     name: 'DotplotFetch',
     delay: RPC_DEBOUNCE_MS,
+    idleLeading: true,
     gate: () => self.view.initialized,
     // The installer reads `currentFetchKey` (LOD tier, both axes' zoom and
     // displayed-region order, the snapped h-axis fetch window) beside the
