@@ -78,6 +78,9 @@ store cannot be reached:
 }
 ```
 
+An `integrity` hash in such an entry covers only the fallback url. Beside a
+`storePlugin` with no url, it is not read, and `jbrowse validate` reports it.
+
 ## `cjsUrl`
 
 A plugin entry naming `cjsUrl` fails that plugin by name, and the config opens

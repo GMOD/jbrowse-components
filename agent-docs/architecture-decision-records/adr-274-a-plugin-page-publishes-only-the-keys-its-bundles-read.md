@@ -64,5 +64,10 @@ and immutable caching, cold loads, medians of 9-11:
   from the HTML would need a key-to-chunk map in the page.
 - **Desktop and the embedded products still publish the whole registry**; they
   install no loader map.
+- **Where a content security policy refuses `eval`, a worker that can
+  `importScripts` runs the bundle from its url** (2027-01-02), as v4 did, after
+  the same scan. It downloads the bundle twice. The embedded products' module
+  workers cannot, so there the policy has to allow `'unsafe-eval'`, as it does
+  for any plugin with an `integrity` hash.
 - **ESM plugins get the whole registry.** Following an ESM entry's static
   chunk imports would cover them; three of the 16 store plugins are ESM.

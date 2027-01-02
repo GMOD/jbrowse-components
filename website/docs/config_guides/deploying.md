@@ -234,6 +234,44 @@ Keep both
 [off BGZF data files](/docs/config_guides/serving_data#indexed-binary-files-do-not-work-on-my-server),
 which JBrowse cannot read once a server compresses them again.
 
+## Content security policy
+
+JBrowse Web runs under a `Content-Security-Policy` header that refuses inline
+script. Its `script-src` needs:
+
+- **`'self'`**, for JBrowse's own scripts.
+- **`'wasm-unsafe-eval'`**, for the WebAssembly that unpacks compressed data
+  files.
+- **The origin of each plugin** that `config.json` loads from another site.
+- **`'unsafe-eval'`**, for a UMD plugin with an `integrity` hash. A UMD build
+  from the plugin store comes with one.
+
+A `connect-src` in the policy, or a `default-src` without one, must also allow:
+
+- **The origin of each plugin that has an `integrity` hash**, because the worker
+  fetches that plugin.
+- **`https://jbrowse.org`**, for a `storePlugin` entry, which JBrowse looks up
+  in the plugin store there.
+
+With no plugins:
+
+```text
+Content-Security-Policy: script-src 'self' 'wasm-unsafe-eval'
+```
+
+This policy blocks the short scripts inside JBrowse's own `index.html`, and the
+browser console shows an error for each. JBrowse still opens, but it requests
+`config.json` only after its main script has loaded, and the loading screen does
+not use a saved theme or outline the tracks.
+
+The policy also stops a script you add to `index.html`, such as the ones on this
+page that set `window.__jbrowseConfigPath` or `window.__jbrowseCacheBuster`,
+unless it lists the script's hash. It stops the
+[Google Analytics script](/docs/config_guides/disable_analytics#what-is-sent)
+that JBrowse Web adds to the page too. An
+[embedded component](/docs/embedded_components#the-rpc-worker) that loads a UMD
+plugin in its worker needs `'unsafe-eval'` as well.
+
 ## Cache-busting in index.html
 
 On a host that caches `config.json` too long and cannot send `no-cache`, this

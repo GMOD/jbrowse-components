@@ -12,6 +12,10 @@ most state models load later, and extension points register differently.
 ## For everyone
 
 - **Web**: `jbrowse upgrade` updates an installation in place.
+- **A plugin entry with an `integrity` hash**: the plugin's host must send CORS
+  headers. A
+  [content security policy](/docs/config_guides/deploying#content-security-policy)
+  needs `'unsafe-eval'`, and that host in `script-src` and `connect-src`.
 - **Desktop**: updates itself.
 - **Embedded**: bump `@jbrowse/react-linear-genome-view2`,
   `@jbrowse/react-circular-genome-view2` and `@jbrowse/react-app2` to their v5
