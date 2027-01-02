@@ -1,8 +1,7 @@
 import { checkPlugins } from '@jbrowse/core/checkPlugins'
-import { fetchJson } from '@jbrowse/core/util'
-import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
 
 import { invokeIpc } from '../../ipc.ts'
+import { fetchConfigJson } from '../fetchConfigJson.ts'
 import { assertPluginsTrusted } from './assertPluginsTrusted.ts'
 
 import type { JBrowseConfig } from './types.ts'
@@ -14,8 +13,8 @@ import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
 /**
  * Fetch one remote config and make it loadable here: rebase its relative uris on
- * where it was served from, and record that url so "export to web" can reuse it
- * as the session base (?config=<sourceConfigUrl>).
+ * where it was served from, and record the url asked for so "export to web" can
+ * reuse it as the session base (?config=<sourceConfigUrl>).
  *
  * This is the only way a config the user did not open from their own disk enters
  * Desktop, so it is where the plugins in one get vetted — gating the funnel
@@ -26,9 +25,7 @@ import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
  * unvetted one must not get that far. See assertPluginsTrusted.
  */
 export async function fetchConfig(url: string) {
-  const ret = await fetchJson(url)
-  addRelativeUris(ret as Record<string, unknown>, new URL(url))
-  const cfg = ret as JBrowseConfig
+  const cfg = await fetchConfigJson<JBrowseConfig>(url)
   cfg.configuration = {
     ...cfg.configuration,
     sourceConfigUrl: url,

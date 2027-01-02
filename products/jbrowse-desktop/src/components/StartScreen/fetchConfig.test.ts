@@ -1,3 +1,5 @@
+import { resolvedPluginUrl } from '@jbrowse/core/pluginDefinitions'
+
 import type { JBrowseConfig } from './types.ts'
 
 // fetchConfig is the single door a config the user did not open from disk comes
@@ -19,8 +21,7 @@ Object.defineProperty(window, 'require', {
 
 // stub the network rather than mocking @jbrowse/core/util: spreading that
 // module's namespace to keep its other exports evaluates every getter on it,
-// including ones with import side effects that blow up under jest. fetchJson is
-// a thin wrapper over global fetch, so this reaches the same seam.
+// including ones with import side effects that blow up under jest.
 const mockFetch = jest.fn()
 globalThis.fetch = mockFetch
 const respondWith = (body: unknown) => {
@@ -82,6 +83,47 @@ test('a store-known plugin loads without bothering the user', async () => {
   })
   expect(mockInvoke).not.toHaveBeenCalled()
 })
+
+test.each([
+  [
+    'another folder',
+    'https://elsewhere.example/data/config.json',
+    'https://elsewhere.example/data/',
+  ],
+  [
+    'signed storage',
+    'https://assets.example/123/uuid-1?sp=r&sig=abc',
+    'https://example.org/',
+  ],
+])(
+  'a config redirected to %s reads its files, and names its plugins, where they are',
+  async (_, served, folder) => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      redirected: true,
+      url: served,
+      json: async () => ({
+        plugins: [{ name: 'Hub', umdLoc: { uri: 'plugin.js' } }],
+        tracks: [{ trackId: 't', uri: 'a.bam' }],
+      }),
+    })
+    mockCheckPlugins.mockResolvedValue(false)
+    mockInvoke.mockResolvedValue(true)
+
+    const config = await fetchConfig(url)
+
+    const { uri, baseUri } = config.tracks[0] as unknown as {
+      uri: string
+      baseUri: string
+    }
+    expect(new URL(uri, baseUri).href).toBe(`${folder}a.bam`)
+    expect(config.configuration?.sourceConfigUrl).toBe(url)
+    expect(resolvedPluginUrl(config.plugins![0]!)).toBe(`${folder}plugin.js`)
+    expect(mockInvoke).toHaveBeenCalledWith('confirmUntrustedPlugins', [
+      { description: 'UMD plugin Hub', url: `${folder}plugin.js` },
+    ])
+  },
+)
 
 // the common case: jbrowse.org demo configs, favorites with no plugins at all
 test('a config with no plugins needs neither a check nor a prompt', async () => {

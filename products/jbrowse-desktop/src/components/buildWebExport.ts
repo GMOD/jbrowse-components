@@ -1,6 +1,5 @@
 import { resolveShareUrl } from '@jbrowse/app-core'
-import { encodeSessionParam, fetchJson } from '@jbrowse/core/util'
-import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
+import { encodeSessionParam } from '@jbrowse/core/util'
 
 import packageJSON from '../../package.json' with { type: 'json' }
 import {
@@ -8,6 +7,7 @@ import {
   buildWebExportUrl,
   planWebExport,
 } from '../webExport/planWebExport.ts'
+import { fetchConfigJson } from './fetchConfigJson.ts'
 
 import type {
   HostedBaseConfig,
@@ -38,19 +38,17 @@ export async function prepareExport(
   const sourceConfigUrl = snapshot.configuration?.sourceConfigUrl
   // If the hosted base config can't be fetched (hub down, offline), fall back
   // to a self-contained export rather than failing the whole operation —
-  // planWebExport treats a missing baseConfig as "no usable base".
+  // planWebExport treats a missing baseConfig as "no usable base". Its relative
+  // uris are stamped as desktop did when it first loaded this config (see
+  // fetchConfig), or planWebExport would read each one in an assembly as an edit.
   const baseConfig = sourceConfigUrl
-    ? await fetchJson<HostedBaseConfig>(sourceConfigUrl).catch((e: unknown) => {
-        console.error(e)
-        return undefined
-      })
+    ? await fetchConfigJson<HostedBaseConfig>(sourceConfigUrl).catch(
+        (e: unknown) => {
+          console.error(e)
+          return undefined
+        },
+      )
     : undefined
-  if (baseConfig && sourceConfigUrl) {
-    // Stamp baseUri onto the base's relative-URI locations the same way desktop
-    // did when it first loaded this config (see fetchConfig), so planWebExport
-    // doesn't read every relative-URI location in an assembly as an edit.
-    addRelativeUris(baseConfig, new URL(sourceConfigUrl))
-  }
   const plan = planWebExport(
     snapshot,
     baseConfig && { config: baseConfig, assemblyForm },
