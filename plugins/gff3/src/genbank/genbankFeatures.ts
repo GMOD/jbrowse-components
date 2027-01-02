@@ -116,7 +116,7 @@ function codingPieces(refName: string, placed: Placed) {
     Number(placed.entry.qualifiers.get('codon_start')?.[0] ?? 1),
   )
   return placed.spans.map((s, i) =>
-    feature(refName, 'CDS', s, placed.attributes, [], phases[i]),
+    feature(refName, placed.entry.key, s, placed.attributes, [], phases[i]),
   )
 }
 
@@ -162,7 +162,7 @@ function ownCoding(refName: string, placed: Placed) {
 function folded(refName: string, placed: Placed) {
   const { entry, spans, attributes } = placed
   const pieces =
-    entry.key === 'CDS'
+    entry.key === 'CDS' || PEPTIDE_KEYS.has(entry.key)
       ? codingPieces(refName, placed)
       : spans.map(s => feature(refName, entry.key, s, attributes))
   const [only] = pieces

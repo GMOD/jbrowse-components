@@ -8,6 +8,7 @@ import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
 import { tagValues } from './tagValues.ts'
 import {
+  featureType,
   getSubfeatures,
   isCDS,
   isExon,
@@ -154,6 +155,11 @@ function isOpenAt5Prime(feature: Feature) {
   )
 }
 
+// GenBank's signal and transit peptides begin their protein
+function isNTerminal(feature: Feature) {
+  return /^(sig|transit)_peptide$/i.test(featureType(feature))
+}
+
 /**
  * Whether a transcript's first coding base is known not to begin its start
  * codon, so its first codon reads as the residue it codes for: its 5'-most CDS
@@ -169,7 +175,7 @@ export function lacksStartCodon(transcript: Feature) {
   const first =
     (transcript.get('strand') === -1 ? rows.at(-1) : rows[0]) ?? transcript
   return (
-    !isCDS(first) ||
+    (!isCDS(first) && !isNTerminal(first)) ||
     first.get('continuesCDS') === true ||
     isOpenAt5Prime(first) ||
     cutAt5Prime(transcript) ||

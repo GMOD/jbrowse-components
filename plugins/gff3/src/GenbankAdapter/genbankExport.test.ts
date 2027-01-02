@@ -778,8 +778,8 @@ describe('SARS-CoV-2 NC_045512.2 ORF1ab, a gene with two CDS and no mRNA', () =>
       16236,
       1,
       [
-        ['mat_peptide', 13441, 13468, 1],
-        ['mat_peptide', 13467, 16236, 1],
+        ['mat_peptide', 13441, 13468, 1, 0],
+        ['mat_peptide', 13467, 16236, 1, 0],
       ],
     ])
     const exported = await exportRecord(found)

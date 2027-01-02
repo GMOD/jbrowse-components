@@ -1,7 +1,13 @@
 import { revlist } from '../../util/revlist.ts'
 import { revcom } from '../../util/seqUtils.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
-import { codingRows, transcribedSpans } from '../../util/transcriptGeometry.ts'
+import {
+  codingRows,
+  featureType,
+  getSubfeatures,
+  isCDS,
+  transcribedSpans,
+} from '../../util/transcriptGeometry.ts'
 import { isCoding } from './featureTypeUtil.ts'
 import { displayStrand } from './util.ts'
 
@@ -28,8 +34,15 @@ function codingAndExonicBlocks(feature: SimpleFeatureSerialized) {
   const transcript = new SimpleFeature(feature)
   const relative = (blocks: Feat[]) =>
     blocks.map(b => ({ ...b, start: b.start - start, end: b.end - start }))
+  // GenBank's join of a peptide's pieces is read as those, each of its own type
+  const coding =
+    isCoding(feature) && !isCDS(transcript)
+      ? getSubfeatures(transcript).filter(
+          f => featureType(f) === featureType(transcript),
+        )
+      : codingRows(transcript)
   const rows = filterSuccessiveElementsWithSameStartAndEndCoord(
-    codingRows(transcript)
+    coding
       .map(row => ({
         start: row.get('start'),
         end: row.get('end'),

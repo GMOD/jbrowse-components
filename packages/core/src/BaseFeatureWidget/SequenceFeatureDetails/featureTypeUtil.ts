@@ -19,7 +19,13 @@ import type { SeqType, SequenceDisplayMode } from './sequenceModes.ts'
 
 // these predicates only ever read type/subfeatures, so they accept a bare
 // subfeature (no guaranteed uniqueId) as readily as a full feature
-const codingTypes = new Set(['cds', 'mature_protein_region_of_cds'])
+const codingTypes = new Set([
+  'cds',
+  'mature_protein_region_of_cds',
+  'mat_peptide',
+  'sig_peptide',
+  'transit_peptide',
+])
 
 export function isCoding(feature: SimpleFeatureSerializedNoId) {
   return codingTypes.has(feature.type?.toLowerCase() ?? '')

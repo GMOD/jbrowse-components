@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react'
 
 import { revcom } from '../../util/seqUtils.ts'
 import SequencePanel from './SequencePanel.tsx'
+import { getAvailableModes } from './featureTypeUtil.ts'
 import { SequenceFeatureDetailsF } from './model.ts'
 import DLGAP3 from './test_data/DLGAP3.ts'
 import NCDN from './test_data/NCDN.ts'
@@ -1393,6 +1394,51 @@ test('a mature peptide or a later CDS row reads its first codon literally, and n
   )
   expect(later).toContain('LG*')
   expect(later).not.toContain('selenocysteine')
+})
+
+test.each([
+  ['mat_peptide', 'LGK'],
+  ['sig_peptide', 'MGK'],
+  ['transit_peptide', 'MGK'],
+])(
+  'a GenBank %s reads as %s, a join of them without the intron',
+  (type, expected) => {
+    const row = { refName: 'chr1', type, strand: 1 }
+    const whole = { ...row, uniqueId: 'p', start: 0, end: 9 }
+    expect(getAvailableModes(whole)).toContain('protein')
+    expect(renderedProtein(whole, 'CTGGGAAAA')).toContain(expected)
+    const joined = {
+      ...row,
+      uniqueId: 'p',
+      start: 0,
+      end: 15,
+      subfeatures: [
+        { ...row, start: 0, end: 4, phase: 0 },
+        { ...row, start: 10, end: 15, phase: 2 },
+      ],
+    }
+    expect(renderedProtein(joined, 'CTGGttttttGAAAA')).toContain(expected)
+  },
+)
+
+test('a GenBank sig_peptide holds its start codon unless it is open there', () => {
+  const row = { uniqueId: 'p', refName: 'chr1', type: 'sig_peptide' }
+  const sig = { ...row, start: 0, end: 9, strand: 1 }
+  expect(renderedProtein(sig, 'GTGAAACGT', 11)).toContain('MKR')
+  expect(
+    renderedProtein({ ...sig, start_range: ['.', '1'] }, 'GTGAAACGT', 11),
+  ).toContain('VKR')
+})
+
+test('a UniProt Propeptide on a protein assembly reads as Genomic', () => {
+  expect(
+    getAvailableModes({
+      refName: 'P01308',
+      type: 'Propeptide',
+      start: 56,
+      end: 87,
+    })[0],
+  ).toBe('genomic')
 })
 
 test('the protein of a CDS open at its 5′ end reads its first codon literally', () => {
