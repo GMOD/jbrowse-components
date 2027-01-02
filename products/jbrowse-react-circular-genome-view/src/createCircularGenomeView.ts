@@ -1,6 +1,7 @@
 import {
   createEmbeddedController,
   searchIndexKey,
+  warnUnknownOptions,
   withHostOverrides,
 } from '@jbrowse/product-core'
 
@@ -153,11 +154,29 @@ export function createCircularGenomeView(
   el: HTMLElement,
   opts: CreateCircularGenomeViewOptions,
 ): CircularGenomeViewController {
+  const {
+    assembly,
+    session,
+    aggregateTextSearchAdapters,
+    internetAccounts,
+    plugins,
+    makeWorkerInstance,
+    configuration,
+    onError,
+    // read off `opts` as the view's state and its observers
+    tracks: _tracks,
+    regions: _regions,
+    localFiles: _localFiles,
+    onFeatureSelect: _onFeatureSelect,
+    onSessionChange: _onSessionChange,
+    ...unread
+  } = opts
+  warnUnknownOptions('createCircularGenomeView', unread)
   return createEmbeddedController(el, {
-    assembly: opts.assembly,
-    session: opts.session,
+    assembly,
+    session,
     state: opts,
-    onError: opts.onError,
+    onError,
     Component: JBrowseCircularGenomeView,
     observers: {
       onFeatureSelect: opts.onFeatureSelect,
@@ -178,15 +197,15 @@ export function createCircularGenomeView(
         tracks,
         aggregateTextSearchAdapters: withHostOverrides(
           resolved.aggregateTextSearchAdapters,
-          opts.aggregateTextSearchAdapters,
+          aggregateTextSearchAdapters,
           searchIndexKey,
         ),
         localFiles,
-        internetAccounts: opts.internetAccounts,
-        plugins: opts.plugins,
-        makeWorkerInstance: opts.makeWorkerInstance,
-        configuration: opts.configuration,
-        session: opts.session,
+        internetAccounts,
+        plugins,
+        makeWorkerInstance,
+        configuration,
+        session,
         view,
       }),
   })

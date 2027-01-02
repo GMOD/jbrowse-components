@@ -1,6 +1,7 @@
 import {
   createEmbeddedController,
   searchIndexKey,
+  warnUnknownOptions,
   withHostOverrides,
 } from '@jbrowse/product-core'
 
@@ -133,11 +134,30 @@ export function createLinearGenomeView(
   el: HTMLElement,
   opts: CreateLinearGenomeViewOptions,
 ): LinearGenomeViewController {
+  const {
+    assembly,
+    session,
+    aggregateTextSearchAdapters,
+    internetAccounts,
+    plugins,
+    makeWorkerInstance,
+    configuration,
+    onError,
+    // read off `opts` as the view's state and its observers
+    tracks: _tracks,
+    location: _location,
+    localFiles: _localFiles,
+    onLocationChange: _onLocationChange,
+    onFeatureSelect: _onFeatureSelect,
+    onSessionChange: _onSessionChange,
+    ...unread
+  } = opts
+  warnUnknownOptions('createLinearGenomeView', unread)
   return createEmbeddedController(el, {
-    assembly: opts.assembly,
-    session: opts.session,
+    assembly,
+    session,
     state: opts,
-    onError: opts.onError,
+    onError,
     Component: JBrowseLinearGenomeView,
     observers: toSessionObservers(opts),
     // a gene-name hit opens the track it was found in only for a host that
@@ -155,15 +175,15 @@ export function createLinearGenomeView(
         tracks,
         aggregateTextSearchAdapters: withHostOverrides(
           resolved.aggregateTextSearchAdapters,
-          opts.aggregateTextSearchAdapters,
+          aggregateTextSearchAdapters,
           searchIndexKey,
         ),
         localFiles,
-        internetAccounts: opts.internetAccounts,
-        plugins: opts.plugins,
-        makeWorkerInstance: opts.makeWorkerInstance,
-        configuration: opts.configuration,
-        session: opts.session,
+        internetAccounts,
+        plugins,
+        makeWorkerInstance,
+        configuration,
+        session,
         view,
       }),
   })

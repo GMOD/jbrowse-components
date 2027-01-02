@@ -309,3 +309,24 @@ test('destroy is idempotent, and works before the first build settles', async ()
   }).not.toThrow()
   await controller.whenReady()
 })
+
+test('an option nothing reads is named, and a known one is not', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const known = {
+    assembly,
+    tracks: [],
+    regions: ['ctgA'],
+    onSessionChange: () => {},
+    onError: () => {},
+  }
+  createCircularGenomeView(document.createElement('div'), known).destroy()
+  expect(warn).not.toHaveBeenCalled()
+
+  const v4 = { ...known, onChange: () => {}, height: 400 }
+  createCircularGenomeView(document.createElement('div'), v4).destroy()
+  expect(warn).toHaveBeenCalledTimes(1)
+  expect(warn.mock.lastCall?.[0]).toContain(
+    'createCircularGenomeView does not take onChange, height',
+  )
+  warn.mockRestore()
+})
