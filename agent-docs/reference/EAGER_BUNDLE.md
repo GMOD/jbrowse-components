@@ -133,7 +133,7 @@ Interning `ConfigSlot` types: the duplicates go and registration time does not m
 (at most 26 KB, and a missing type is pruned silently); core utility tidy (6 KB);
 lazy HAL classes (0-6 KB for a round trip before the first frame); terser with
 unsafe options (3 KB); `unzip`, bgzf and pako (28 KB, but most sessions load zipped
-data); async menu items (24.6 KB, a plugin-facing change); stripping slot
+data); async menu items (20 KB at most, below); stripping slot
 `description` strings (12 KB, and "Edit plot", `jb.describeSlots` and desktop's MCP
 read them). `splitChunks: { chunks: 'all' }` is on: 41 KB off a load, no time.
 Its `ui` group shares the small MUI modules that fall under webpack's 20 KB split
@@ -148,6 +148,15 @@ modules displays share, 110 KB more and 36 KB less).
 is 17 KB on the empty page and 36 KB on the four-track one, across 32 and 57 files,
 so no one split saves much. A getter is synchronous and cannot wait for a chunk; an
 action can `import()` its helper with nothing from mobx-state-tree.
+
+**A menu builder that returns a promise**: plugins extend a menu as
+`[...superTrackMenuItems(), mine]`, which throws on one. At least 15 projects do, four
+of them in the store (Apollo, MsaView, Protein3d, TView).
+
+**A state model loader for a widget**, as views and displays have: `session.addWidget`
+returns the model at once, and Taxonium and others open `AddTrackWidget` through it at
+mount. The track selector's model is 6.0 KB unrun on a page with no drawer, but jb2hubs
+sessions open with the selector showing, which leaves the add-track form's 1.7 KB.
 
 **A cold load to a first alignments paint**, at 80 ms RTT. Boot CPU is diffuse (no
 app function above about 20 ms), and on a hub the cost is round trips.
