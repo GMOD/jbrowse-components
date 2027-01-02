@@ -1174,6 +1174,54 @@ test('a partial CDS that fits two mRNAs is one joined CDS beside them, and saves
   }
 })
 
+test('a long non-coding RNA saves as ncRNA and reads back with its exons, symbol and class', async () => {
+  const row = (uniqueId: string, type: string, [start, end]: number[]) => ({
+    uniqueId,
+    refName: 'r',
+    strand: 1,
+    type,
+    start: start!,
+    end: end!,
+  })
+  const exported = await exportRecord([
+    new SimpleFeature({
+      ...row('g', 'gene', [0, 300]),
+      name: 'XIST',
+      subfeatures: [
+        {
+          ...row('t', 'lnc_RNA', [0, 300]),
+          name: 'NR_1.1',
+          transcript_id: 'NR_1.1',
+          subfeatures: [
+            row('e1', 'exon', [0, 100]),
+            row('e2', 'exon', [200, 300]),
+          ],
+        },
+      ],
+    }),
+  ])
+  expect(featureLines(exported, 'ncRNA')).toEqual([
+    '     ncRNA           join(1..100,201..300)',
+  ])
+  const [gene] = (await readRecord(exported, 'r', 300)).filter(
+    f => f.get('type') === 'gene',
+  )
+  const [rna] = gene!.get('subfeatures')!
+  expect(rna!.get('transcript_id')).toBe('NR_1.1')
+  expect(rna!.get('gene')).toBe('XIST')
+  expect(rna!.get('ncrna_class')).toBe('lncRNA')
+  expect(shape(rna!)).toEqual([
+    'ncRNA',
+    0,
+    300,
+    1,
+    [
+      ['exon', 0, 100, 1],
+      ['exon', 200, 300, 1],
+    ],
+  ])
+})
+
 describe('a `transcript` with no CDS, as NCBI’s GFF3 types NR_176326.1', () => {
   const row = (
     uniqueId: string,

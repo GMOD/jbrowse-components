@@ -759,6 +759,26 @@ describe('INSDC feature keys', () => {
     expect(result).toContain('/ncRNA_class="antisense_RNA"')
   })
 
+  it.each([
+    ['lnc_RNA', 'ncRNA', 'lncRNA'],
+    ['lncRNA', 'ncRNA', 'lncRNA'],
+    ['snoRNA', 'ncRNA', 'snoRNA'],
+    ['primary_transcript', 'precursor_RNA', undefined],
+  ])('writes a GFF3 %s as %s, of class %s', (type, key, ncrnaClass) => {
+    const result = formatFeatWithSubfeatures({
+      feature: createFeature({
+        id: 'n1',
+        refName: 'chr1',
+        start: 0,
+        end: 100,
+        type,
+      }),
+      minPos: 0,
+    })
+    expect(result).toMatch(new RegExp(`^ {5}${key} `))
+    expect(/\/ncRNA_class="(.*)"/.exec(result)?.[1]).toBe(ncrnaClass)
+  })
+
   it('takes the symbol from /gene over a /label that names the feature', () => {
     const gene = createFeature({
       id: 'g1',

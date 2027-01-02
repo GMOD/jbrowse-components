@@ -312,6 +312,7 @@ const SO_TO_INSDC: Record<string, string> = {
   primer_binding_site: 'primer_bind',
   transcript: 'mRNA',
   pseudogene: 'gene',
+  primary_transcript: 'precursor_RNA',
   promoter: 'regulatory',
   enhancer: 'regulatory',
   terminator: 'regulatory',
@@ -321,6 +322,33 @@ const SO_TO_INSDC: Record<string, string> = {
   SNV: 'variation',
   SNP: 'variation',
 }
+
+// The RNAs INSDC writes as ncRNA, and the /ncRNA_class it requires there. Most
+// are spelled as GFF3 types them.
+const NCRNA_CLASS = new Map([
+  ['lnc_RNA', 'lncRNA'],
+  ...[
+    'lncRNA',
+    'miRNA',
+    'snRNA',
+    'snoRNA',
+    'scaRNA',
+    'scRNA',
+    'piRNA',
+    'siRNA',
+    'circRNA',
+    'antisense_RNA',
+    'guide_RNA',
+    'ribozyme',
+    'hammerhead_ribozyme',
+    'RNase_MRP_RNA',
+    'RNase_P_RNA',
+    'SRP_RNA',
+    'telomerase_RNA',
+    'vault_RNA',
+    'Y_RNA',
+  ].map(type => [type, type] as const),
+])
 
 // The keys whose group shares one /gene symbol. A feature with children is not
 // a gene by having them: threading the symbol off any parent labelled an hgPcr
@@ -341,7 +369,7 @@ const GENE_GROUP_KEYS = new Set([
 ])
 
 export function insdcFeatureKey(type: string) {
-  const mapped = SO_TO_INSDC[type] ?? type
+  const mapped = NCRNA_CLASS.has(type) ? 'ncRNA' : (SO_TO_INSDC[type] ?? type)
   return INSDC_KEYS.has(mapped) ? mapped : 'misc_feature'
 }
 
@@ -781,6 +809,7 @@ export function formatFeatWithSubfeatures({
     strand,
     geneticCodeId,
   })
+  const ncrnaClass = NCRNA_CLASS.get(`${type}`)
   const primary = ownCDS
     ? []
     : [
@@ -792,7 +821,9 @@ export function formatFeatWithSubfeatures({
           key,
           ...(key === 'CDS'
             ? { codonStart: phase ? phase + 1 : undefined, extra }
-            : {}),
+            : ncrnaClass && feature.get('ncrna_class') === undefined
+              ? { extra: { ncrna_class: ncrnaClass } }
+              : {}),
           frame,
         }),
       ]
