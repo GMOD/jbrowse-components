@@ -141,7 +141,19 @@ export async function run(args?: string[]) {
       if (flags.json) {
         console.log(
           JSON.stringify(
-            { file, ok: result.errorCount === 0, ...result },
+            {
+              file,
+              ok: result.errorCount === 0,
+              ...result,
+              problems: result.problems.map(
+                ({ level, where, message, rule }) => ({
+                  level,
+                  where,
+                  message,
+                  rule,
+                }),
+              ),
+            },
             null,
             2,
           ),

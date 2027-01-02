@@ -8,7 +8,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import { configJsonSchema } from './configSchema.generated.ts'
 import { isRecord } from './isRecord.ts'
 import { misnamedByTitle } from './misnamed.ts'
-import { didYouMeanKey } from './suggest.ts'
+import { briefGuess, didYouMeanKey, suggestKey } from './suggest.ts'
 
 import type { Misnamed, Problem } from './types.ts'
 import type { ErrorObject, ValidateFunction } from 'ajv/dist/2020.js'
@@ -279,16 +279,36 @@ export function createSchemaValidator(
     return Array.isArray(branches) ? branches.filter(isRecord) : []
   }
 
+  function titleOf(schema: Schema) {
+    return typeof schema.title === 'string' ? schema.title : ''
+  }
+
+  function guessKey(key: string, schema: Schema, accepted: string[]) {
+    return suggestKey(key, accepted, misnamed.get(titleOf(schema)), members =>
+      declaresPath(schema, members),
+    )
+  }
+
+  function unknownKeyBrief(key: string, schema: Schema, accepted: string[]) {
+    const hit = guessKey(key, schema, accepted)
+    return `unknown setting "${key}".${
+      key === 'sequenceAdapter'
+        ? ' Delete it: the sequence comes from the assembly'
+        : hit
+          ? briefGuess(hit)
+          : ` It takes ${listed(accepted)}`
+    }`
+  }
+
   function unknownKeyMessage(
     key: string,
     schema: Schema,
     accepted: string[],
     untyped: boolean,
   ): string {
-    const title = typeof schema.title === 'string' ? schema.title : ''
-    const guess = didYouMeanKey(key, accepted, misnamed.get(title), members =>
-      declaresPath(schema, members),
-    )
+    const title = titleOf(schema)
+    const hit = guessKey(key, schema, accepted)
+    const guess = hit ? ` — did you mean ${hit}?` : ''
     if (key === 'sequenceAdapter' && !title.endsWith('Snapshot')) {
       return `${SEQUENCE_FROM_ASSEMBLY}, and this adapter declares no \`sequenceAdapter\` slot, so the one written here is never read — delete it`
     }
@@ -583,7 +603,11 @@ export function createSchemaValidator(
     depth: number,
   ) {
     const covered = new Set<string>()
-    const emit = (where: string, message: string, rule?: string) => {
+    const emit = (
+      where: string,
+      message: string,
+      extra: Pick<Problem, 'rule' | 'brief' | 'unknownSetting'> = {},
+    ) => {
       const key = `${where}\0${message}`
       if (!covered.has(key)) {
         covered.add(key)
@@ -591,7 +615,7 @@ export function createSchemaValidator(
           level: 'error',
           where,
           message,
-          ...(rule ? { rule } : {}),
+          ...extra,
         })
       }
     }
@@ -621,7 +645,9 @@ export function createSchemaValidator(
       const where = pathOf(error.instancePath)
       const requirement = requirementOf(error)
       if (requirement) {
-        emit(join(where, requirement.slot), requirement.message, requirement.id)
+        emit(join(where, requirement.slot), requirement.message, {
+          rule: requirement.id,
+        })
       }
       if (error.keyword === 'if' || statesRequirement(error, errors)) {
         continue
@@ -642,18 +668,23 @@ export function createSchemaValidator(
           const key = String(
             error.params.additionalProperty ?? error.params.unevaluatedProperty,
           )
+          const accepted = acceptedKeys(parent)
           emit(
             join(where, key),
             withMeaning(
               unknownKeyMessage(
                 key,
                 parent,
-                acceptedKeys(parent),
+                accepted,
                 typeOf(error.data) === undefined,
               ),
               parent,
               false,
             ),
+            {
+              brief: unknownKeyBrief(key, parent, accepted),
+              unknownSetting: true,
+            },
           )
           break
         }
@@ -687,13 +718,8 @@ export function createSchemaValidator(
             !Array.isArray(value) &&
             branches.every(isScalar)
           ) {
-            emit(
-              where,
-              withMeaning(
-                `expected ${branches.map(describe).join(' or ')}, got ${JSON.stringify(value)}`,
-                parent,
-              ),
-            )
+            const brief = `expected ${branches.map(describe).join(' or ')}, got ${JSON.stringify(value)}`
+            emit(where, withMeaning(brief, parent), { brief })
             break
           }
           if (depth > 8) {
@@ -710,10 +736,14 @@ export function createSchemaValidator(
           if (!fn(value) && fn.errors?.length) {
             const nested: Problem[] = []
             explain(value, fn.errors, nested, depth + 1)
-            for (const p of nested) {
+            for (const { where: at, message, ...p } of nested) {
               emit(
-                join(where, p.where).replaceAll('.[', '['),
-                p.where === '' ? withMeaning(p.message, parent) : p.message,
+                join(where, at).replaceAll('.[', '['),
+                at === '' ? withMeaning(message, parent) : message,
+                {
+                  brief: p.brief ?? (at === '' ? message : undefined),
+                  unknownSetting: p.unknownSetting,
+                },
               )
             }
           } else {
@@ -732,15 +762,11 @@ export function createSchemaValidator(
         case 'type':
         case 'enum':
         case 'const':
-        case 'exclusiveMinimum':
-          emit(
-            where,
-            withMeaning(
-              `expected ${describe(parent)}, got ${JSON.stringify(error.data)}${bareFieldHint(error.data, parent)}${partHint(error.data, parent)}`,
-              parent,
-            ),
-          )
+        case 'exclusiveMinimum': {
+          const brief = `expected ${describe(parent)}, got ${JSON.stringify(error.data)}${bareFieldHint(error.data, parent)}${partHint(error.data, parent)}`
+          emit(where, withMeaning(brief, parent), { brief })
           break
+        }
         case 'not':
           emit(
             where,

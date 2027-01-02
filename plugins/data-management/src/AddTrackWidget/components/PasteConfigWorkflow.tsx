@@ -98,7 +98,11 @@ const PasteConfigAddTrackWorkflow = observer(
             })()
           }}
         >
-          {problems.length > 0 ? 'Add anyway' : 'Submit'}
+          {problems.length > 0
+            ? 'Add anyway'
+            : submitting
+              ? 'Checking…'
+              : 'Submit'}
         </Button>
       </div>
     )

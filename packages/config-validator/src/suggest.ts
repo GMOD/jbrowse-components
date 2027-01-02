@@ -96,6 +96,11 @@ export function suggestKey(
     : undefined
 }
 
+/** The suggestion as a sentence of its own, as a problem's `brief` ends. */
+export function briefGuess(hit: string | undefined) {
+  return hit ? ` Did you mean ${hit}?` : ''
+}
+
 export function didYouMeanKey(
   key: string,
   accepted: string[],

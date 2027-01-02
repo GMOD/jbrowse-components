@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom'
 
+import { validateConfig } from '@jbrowse/config-validator'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 
@@ -9,6 +10,12 @@ import * as check from './checkPastedTracks.ts'
 import type { AddTrackModel } from '../model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
+
+// the first check compiles the schema, which a loaded machine takes longer over
+// than a test may
+beforeAll(() => {
+  validateConfig({})
+}, 60_000)
 
 afterEach(() => {
   jest.restoreAllMocks()
@@ -64,8 +71,9 @@ test('a misspelled setting is listed, and "Add anyway" adds the track', async ()
   const { session, paste, findByText, getByText, getByRole } = setup()
   paste(misspelled)
   fireEvent.click(getByText('Submit'))
+  expect(getByText('Checking…')).toBeDisabled()
   const anyway = await findByText('Add anyway')
-  expect(getByRole('alert')).toHaveTextContent(/heigth.*did you mean "height"/)
+  expect(getByRole('alert')).toHaveTextContent(/heigth.*Did you mean "height"/)
   expect(session.getTrackById('genes')).toBeUndefined()
   fireEvent.click(anyway)
   await waitFor(() => {

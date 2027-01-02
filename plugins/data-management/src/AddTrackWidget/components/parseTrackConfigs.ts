@@ -5,6 +5,7 @@ export interface PastedTrackConf {
   type?: string
   name?: string
   assemblyNames?: string[]
+  displayDefaults?: unknown
 }
 
 function asTrackConf(value: unknown, label: string): PastedTrackConf {

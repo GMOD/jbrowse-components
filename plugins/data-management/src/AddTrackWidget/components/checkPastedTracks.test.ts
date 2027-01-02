@@ -1,13 +1,27 @@
+import { validateConfig } from '@jbrowse/config-validator'
 import Plugin from '@jbrowse/core/Plugin'
 import PluginManager from '@jbrowse/core/PluginManager'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
-import { AdapterType } from '@jbrowse/core/pluggableElementTypes'
+import {
+  AdapterType,
+  DisplayType,
+  TrackType,
+  createBaseTrackConfig,
+  createBaseTrackModel,
+} from '@jbrowse/core/pluggableElementTypes'
 import { getEnv } from '@jbrowse/core/util'
+import { types } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 import { checkPastedTracks } from './checkPastedTracks.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
+
+// the first check compiles the schema, which a loaded machine takes longer over
+// than a test may
+beforeAll(() => {
+  validateConfig({})
+}, 60_000)
 
 function setup() {
   const session = createTestSession()
@@ -51,23 +65,64 @@ test('names a misspelled display setting', async () => {
   ])
   expect(rest).toEqual([])
   expect(problem?.where).toBe('displays[0].heigth')
-  expect(problem?.message).toMatch(/did you mean "height"/)
+  expect(problem?.message).toBe(
+    'unknown setting "heigth". Did you mean "height"?',
+  )
 })
 
 test('names a misspelled adapter key', async () => {
   const problems = await check([
     { ...genes, adapter: { type: 'Gff3TabixAdapter', urii: 'a.gff.gz' } },
   ])
-  expect(problems.find(p => p.where === 'adapter.urii')?.message).toMatch(
-    /did you mean "uri"/,
+  expect(problems.find(p => p.where === 'adapter.urii')?.message).toBe(
+    'unknown setting "urii". Did you mean "uri"?',
   )
 })
 
 test('names an adapter type and an assembly the session lacks', async () => {
   const problems = await check([
-    { ...genes, adapter: { type: 'Gff3TabixAdaptr' }, assemblyNames: ['hg38'] },
+    {
+      ...genes,
+      adapter: { type: 'Gff3TabixAdaptr' },
+      assemblyNames: ['volMt1'],
+    },
   ])
-  expect(problems.map(p => p.where)).toEqual(['assemblyNames', 'adapter.type'])
+  expect(problems).toEqual([
+    {
+      where: 'assemblyNames',
+      message:
+        'assembly "volMt1" is not in this session. Did you mean "volMyt1"?',
+    },
+    {
+      where: 'adapter.type',
+      message:
+        'adapter type "Gff3TabixAdaptr" is not known. Did you mean "Gff3TabixAdapter"?',
+    },
+  ])
+})
+
+test('names a track type nothing registers', async () => {
+  expect(await check([{ ...genes, type: 'FeaturTrack' }])).toEqual([
+    {
+      where: 'type',
+      message:
+        'track type "FeaturTrack" is not known. Did you mean "FeatureTrack"?',
+    },
+  ])
+})
+
+test('lists what the type takes only where nothing is near', async () => {
+  const problems = await check([
+    { ...genes, adapter: { ...genes.adapter, somethingElse: 1 } },
+  ])
+  expect(problems).toEqual([
+    {
+      where: 'adapter.somethingElse',
+      message: expect.stringMatching(
+        /^unknown setting "somethingElse"\. It takes type, .* and \w+$/,
+      ),
+    },
+  ])
 })
 
 test('leads with the trackId where several were pasted', async () => {
@@ -105,6 +160,76 @@ test("a loaded plugin's adapter type is known and its settings go unjudged", asy
   const track = { ...genes, adapter: { type: 'ScoreAdapter', anything: 1 } }
   expect(await check([track], pluginManager)).toEqual([])
   expect((await check([track])).map(p => p.where)).toEqual(['adapter.type'])
+})
+
+test("a plugin's display on a core track type may read any displayDefaults", async () => {
+  class GlyphPlugin extends Plugin {
+    name = 'GlyphPlugin'
+    install(pluginManager: PluginManager) {
+      const configSchema = createBaseTrackConfig(pluginManager)
+      for (const name of ['FeatureTrack', 'VariantTrack']) {
+        pluginManager.addTrackType(
+          () =>
+            new TrackType({
+              name,
+              configSchema,
+              stateModel: createBaseTrackModel(
+                pluginManager,
+                name,
+                configSchema,
+              ),
+            }),
+        )
+      }
+      pluginManager.addDisplayType(
+        () =>
+          new DisplayType({
+            name: 'GlyphDisplay',
+            configSchema: ConfigurationSchema('GlyphDisplay', {}),
+            stateModel: types.model({}),
+            trackType: 'FeatureTrack',
+            viewType: 'LinearGenomeView',
+            ReactComponent: () => null,
+          }),
+      )
+    }
+  }
+  const pluginManager = new PluginManager([new GlyphPlugin()])
+  pluginManager.createPluggableElements()
+  pluginManager.configure()
+  const wheres = async (track: unknown, pm?: PluginManager) =>
+    (await check([track], pm)).map(p => p.where)
+
+  const unknown = { ...genes, displayDefaults: { glyph: 'x', height: 'tall' } }
+  const bare = {
+    trackId: 'bare',
+    uri: 'https://example.com/a.bb',
+    assemblyNames: ['volMyt1'],
+    displayDefaults: { glyph: 'x' },
+  }
+  const named = {
+    ...genes,
+    displayDefaults: { type: 'GlyphDisplay', height: 'tall' },
+  }
+  expect(await wheres(unknown, pluginManager)).toEqual([
+    'displayDefaults.height',
+  ])
+  expect(await wheres(bare, pluginManager)).toEqual([])
+  expect(await wheres(named, pluginManager)).toEqual([])
+
+  expect(await wheres(unknown)).toEqual([
+    'displayDefaults.glyph',
+    'displayDefaults.height',
+  ])
+  expect(await wheres(bare)).toEqual(['displayDefaults.glyph'])
+  expect(await wheres(named)).toContain('displayDefaults.type')
+  // another core type gains nothing from it
+  expect(
+    await wheres(
+      { ...unknown, type: 'VariantTrack', displayDefaults: { glyph: 'x' } },
+      pluginManager,
+    ),
+  ).toEqual(['displayDefaults.glyph'])
 })
 
 test('a lane may name a track the session already has', async () => {

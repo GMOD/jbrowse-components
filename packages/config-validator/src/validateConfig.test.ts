@@ -63,7 +63,7 @@ describe('validateConfig', () => {
       ...config,
       tracks: [{ ...config.tracks[0], adapter: { type } }],
     })
-    expect(errorsOf(adapterOf('BamAdapter'))).toEqual([
+    expect(errorsOf(adapterOf('BamAdapter'))).toMatchObject([
       {
         level: 'error',
         where: 'tracks[0].adapter',
@@ -129,14 +129,14 @@ describe('validateConfig', () => {
         ],
       }
     }
-    expect(validateConfig(aggregate(['hg19'])).problems).toEqual([
+    expect(validateConfig(aggregate(['hg19'])).problems).toMatchObject([
       {
         level: 'warning',
         where: 'aggregateTextSearchAdapters[0].assemblyNames',
         message: expect.stringContaining('named "hg19"'),
       },
     ])
-    expect(validateConfig(perTrack(['hg19'])).problems).toEqual([
+    expect(validateConfig(perTrack(['hg19'])).problems).toMatchObject([
       {
         level: 'warning',
         where: 'tracks[0].textSearch.adapter.assemblyNames',
@@ -2167,7 +2167,7 @@ describe('validateConfig', () => {
       ],
     })
     expect(errorsOf(track({ facet: 'population' }))).toEqual([])
-    expect(errorsOf(track({ facett: 'population' }))).toEqual([
+    expect(errorsOf(track({ facett: 'population' }))).toMatchObject([
       {
         level: 'error',
         where: 'tracks[1].displayDefaults.facett',

@@ -207,6 +207,13 @@ export interface Problem {
    * reworded; this is what a caller keys on.
    */
   rule?: string
+  /**
+   * What is wrong and what was likely meant, for the add-track form, where
+   * `message` says more than that. The command prints `message` alone.
+   */
+  brief?: string
+  /** The setting itself is undeclared, rather than its value being wrong. */
+  unknownSetting?: true
 }
 
 export interface ValidationResult {

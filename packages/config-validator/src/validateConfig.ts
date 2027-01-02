@@ -50,7 +50,13 @@ import {
   coreSchemaValidator,
   SEQUENCE_FROM_ASSEMBLY,
 } from './schemaValidate.ts'
-import { didYouMean, didYouMeanKey, suggest } from './suggest.ts'
+import {
+  briefGuess,
+  didYouMean,
+  didYouMeanKey,
+  suggest,
+  suggestKey,
+} from './suggest.ts'
 
 import type { FieldPredicate } from './alignmentsFilterRules/filterRuleFacts.ts'
 import type { LaneTrackProblem } from './laneTrackRules/laneTrackRules.ts'
@@ -83,8 +89,8 @@ class Report {
     }
   }
 
-  error(where: string, message: string) {
-    this.add({ level: 'error', where, message })
+  error(where: string, message: string, brief?: string) {
+    this.add({ level: 'error', where, message, brief })
   }
 
   // A defaults key two displays read differently would get one message per
@@ -93,8 +99,8 @@ class Report {
     this.add(problem, `${problem.where}\n${problem.rule ?? ''}`)
   }
 
-  warn(where: string, message: string) {
-    this.add({ level: 'warning', where, message })
+  warn(where: string, message: string, brief?: string) {
+    this.add({ level: 'warning', where, message, brief })
   }
 
   note(message: string) {
@@ -145,22 +151,29 @@ function warnSlots(
       report.warn(
         `${where}.${key}`,
         `\`sequenceAdapter\` is set by hand. ${SEQUENCE_FROM_ASSEMBLY}, so this is only needed to read some OTHER sequence — and it pins the track to that source even when the assembly changes. Delete it unless that is what you meant`,
+        `"sequenceAdapter" is set by hand, which ties the track to one sequence. Delete it unless that is what you meant`,
       )
     } else if (entry.legacyValues?.[key]?.includes(value)) {
       report.warn(
         `${where}.${key}`,
         `${JSON.stringify(value)} is a legacy value of "${key}" that a migration rewrites — the config loads, but the current spelling is one of the enum's members`,
+        `${JSON.stringify(value)} is an old value of "${key}", and still loads`,
       )
     } else if (
       !declared.has(key) &&
       !WRITTEN_FOR_V4.has(key) &&
       entry.legacyKeys?.includes(key)
     ) {
+      const dropped = entry.droppedKeys?.includes(key)
+      const moved = entry.movedKeys?.[key]?.map(p => `"${p}"`).join(', ')
       report.warn(
         `${where}.${key}`,
-        entry.droppedKeys?.includes(key)
+        dropped
           ? `"${key}" is a legacy key that is never read. ${key === 'sequenceAdapter' ? `${SEQUENCE_FROM_ASSEMBLY}. ` : ''}The config loads, and the key can be deleted`
-          : `"${key}" is a legacy key that a migration rewrites into ${entry.movedKeys?.[key]?.map(p => `"${p}"`).join(', ') ?? 'current slots'} — the config loads, but check the settings inside it landed`,
+          : `"${key}" is a legacy key that a migration rewrites into ${moved ?? 'current slots'} — the config loads, but check the settings inside it landed`,
+        dropped
+          ? `"${key}" is an old setting that is never read. Delete it`
+          : `"${key}" is an old setting, and still loads.${moved ? ` It is now ${moved}` : ''}`,
       )
     }
   }
@@ -234,6 +247,7 @@ function resolveType<Entry extends { aliases?: string[] }>(
     report.warn(
       where,
       `${groupLabel} type "${typeName}" is not registered by the core plugins${didYouMean(typeName, Object.keys(group))} — it may come from a plugin`,
+      `${groupLabel} type "${typeName}" is not known.${briefGuess(suggestKey(typeName, Object.keys(group)))}`,
     )
   }
   return undefined
@@ -264,6 +278,7 @@ function checkPluggable(
       report.error(
         where,
         `names no file, so JBrowse asks for the default, a placeholder path: set its "${file.name}"`,
+        `names no file. Set its "${file.name}"`,
       )
     }
   }
@@ -363,6 +378,7 @@ function checkTrack(
       if (typeof name === 'string' && !ctx.assemblyNames.has(name)) {
         const message = `assembly "${name}" is not defined in this config, and no connection here supplies one`
         const guess = didYouMean(name, [...ctx.assemblyNames])
+        const brief = `assembly "${name}" is not in this session.${briefGuess(suggestKey(name, [...ctx.assemblyNames]))}`
         // The connection caveat leads and the spelling guess trails: a
         // connection added at runtime can supply the assembly, and a guess
         // called a working config a typo.
@@ -370,11 +386,13 @@ function checkTrack(
           report.warn(
             `${where}.assemblyNames`,
             `${message} — a plugin it declares may${guess}`,
+            brief,
           )
         } else {
           report.error(
             `${where}.assemblyNames`,
             `${message} — though a connection added at runtime can${guess}`,
+            brief,
           )
         }
       }
@@ -390,6 +408,7 @@ function checkTrack(
         report.warn(
           `${where}.uri`,
           `${message}, unless a plugin it declares guesses this extension`,
+          message,
         )
       } else {
         report.error(`${where}.uri`, message)
@@ -416,6 +435,7 @@ function checkTrack(
       report.error(
         `${where}.adapter`,
         'missing "type", such as "BedTabixAdapter": without one the track reads its file with the wrong adapter',
+        'missing "type", such as "BedTabixAdapter"',
       )
     }
     checkPluggable(
@@ -476,6 +496,7 @@ function warnDroppedDisplay(
     report.warn(
       `${where}.type`,
       `a ${trackType} drops its "${type}" display when the config loads, so the entry is never read. The config loads, and the entry can be deleted`,
+      `a ${trackType} has no use for a "${type}" entry. Delete it`,
     )
   }
   return dropped
@@ -544,6 +565,7 @@ function checkIndexAssemblies(
     report.warn(
       `${where}.assemblyNames`,
       `no assembly in this config is named ${names.map(n => `"${n}"`).join(' or ')}, so search never reads this index, unless a connection or a plugin supplies one${didYouMean(first, [...ctx.assemblyNames])}`,
+      `no assembly in this session is named ${names.map(n => `"${n}"`).join(' or ')}, so search never reads this index.${briefGuess(suggestKey(first, [...ctx.assemblyNames]))}`,
     )
   }
 }
@@ -1469,7 +1491,8 @@ function checkScaleSlots(
 // drops it.
 // a track's type as written, or as a loose `{ trackId, uri }` entry's file
 // name decides it, the way add-track does
-function trackTypeOf(node: Record<string, unknown>) {
+/** The track type a config names, or the one its bare file name implies. */
+export function trackTypeOf(node: Record<string, unknown>) {
   if (typeof node.type === 'string') {
     return node.type
   }

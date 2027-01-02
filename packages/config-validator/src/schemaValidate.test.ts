@@ -346,14 +346,14 @@ describe('the schema', () => {
     }
     const message =
       'is a color, and a bare string is the field. To paint every feature it, write { "value": <the color> }'
-    expect(withColor('red')).toEqual([
+    expect(withColor('red')).toMatchObject([
       {
         where: 'tracks[0].displays[0].encoding.color',
         message: `"red" ${message}`,
         level: 'error',
       },
     ])
-    expect(withColor({ field: '255,0,0' })).toEqual([
+    expect(withColor({ field: '255,0,0' })).toMatchObject([
       {
         where: 'tracks[0].displays[0].encoding.color.field',
         message: `"255,0,0" ${message}`,
@@ -1015,7 +1015,7 @@ describe('the schema', () => {
               ],
             },
           }),
-        ).toEqual([
+        ).toMatchObject([
           {
             level: 'error',
             where: `defaultSession.views[0].tracks[0].${key}`,
@@ -1086,7 +1086,7 @@ describe('the schema', () => {
           ...config,
           defaultSession: { ...config.defaultSession, layout },
         }),
-      ).toEqual(problems)
+      ).toMatchObject(problems)
     })
 
     it('says nothing about the keys of a view type it does not know', () => {
