@@ -36,6 +36,23 @@ export interface MafSyntenyLaunchModel {
 }
 
 /**
+ * The name to give the mate's contig, where the MAF may spell an alias. The
+ * synteny fetch asks for the mate's region by its canonical name, or by the
+ * reference's contig name where the mate's genome has that as an alias, the
+ * adapter listing only the reference's.
+ */
+async function mateRefNameOn(
+  { assemblyManager }: AssemblyHost,
+  assemblyName: string,
+  srcRefName: string,
+  refName: string,
+) {
+  const mate = await assemblyManager.waitForAssembly(assemblyName)
+  const canonical = mate?.getCanonicalRefName2(srcRefName) ?? srcRefName
+  return mate?.getCanonicalRefName2(refName) === canonical ? refName : canonical
+}
+
+/**
  * Open a two-row synteny view of the reference against one aligned sample over
  * the selection, the ribbons cut from the MAF columns themselves.
  * `buildMafRowSynteny` turns the fetched blocks into features for a
@@ -84,6 +101,12 @@ export async function launchMafRowSynteny({
     throw new Error(`${sampleLabel} has no aligned base in the selection`)
   }
   await ensureAssembly(host, target, pluginManager)
+  const mateRefName = await mateRefNameOn(
+    host,
+    assemblyName,
+    synteny.refName,
+    refName,
+  )
   const refLoc = assembleLocString({ refName, start: startBp, end: endBp })
   const refTracks: TrackInit[] = model.view.tracks
     .filter(({ configuration }) =>
@@ -121,7 +144,10 @@ export async function launchMafRowSynteny({
           assemblyNames: [refAssembly, assemblyName],
           adapter: withAdapterId({
             type: 'FromConfigAdapter',
-            features: synteny.features,
+            features: synteny.features.map(f => ({
+              ...f,
+              mate: { ...f.mate, refName: mateRefName },
+            })),
           }),
         },
       ],

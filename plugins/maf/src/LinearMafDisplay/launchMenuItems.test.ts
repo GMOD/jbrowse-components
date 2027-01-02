@@ -1,6 +1,7 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { getSession } from '@jbrowse/core/util'
+import { waitFor } from '@testing-library/react'
 
 import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
 import { emptyMafCoverage } from './components/coverage.fixture.ts'
@@ -306,7 +307,9 @@ test('the synteny view opens the track’s genome where the view shows another f
     throw new Error('no synteny entry')
   }
   target.onClick()
-  await new Promise(resolve => setTimeout(resolve, 0))
+  await waitFor(() => {
+    expect(launchView).toHaveBeenCalled()
+  })
   const [, init] = launchView.mock.calls[0]!
   expect(init.views).toMatchObject([
     { assembly: 'volvox' },
