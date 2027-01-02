@@ -1,5 +1,8 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { holdsPluginVersion } from '@jbrowse/core/pluginDefinitions'
+import {
+  holdsPlugin,
+  holdsPluginVersion,
+} from '@jbrowse/core/pluginDefinitions'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import {
   cast,
@@ -186,13 +189,22 @@ export function JBrowseModelF({
        * Removes the entry the loaded copy came from — the version-pinned
        * definition, or the bare store ref that resolved to it. Not every entry
        * sharing a name or a ref, so the update flow's remove-then-add swaps one
-       * version for another; `holdsPluginVersion` argues both halves.
+       * version for another; `holdsPluginVersion` argues both halves. An entry
+       * with a store ref and a url loads the store's build, so where no entry
+       * has the loaded url, the ref finds it.
        */
       removePlugin(pluginDefinition: PluginDefinition) {
+        const sameVersion = self.plugins.filter(plugin =>
+          holdsPluginVersion(plugin, pluginDefinition),
+        )
+        const removed =
+          sameVersion.length > 0
+            ? sameVersion
+            : self.plugins.filter(plugin =>
+                holdsPlugin(plugin, pluginDefinition),
+              )
         self.plugins = cast(
-          self.plugins.filter(
-            plugin => !holdsPluginVersion(plugin, pluginDefinition),
-          ),
+          self.plugins.filter(plugin => !removed.includes(plugin)),
         )
         getParent<JBrowseModelParent>(self).setPluginsUpdated()
       },

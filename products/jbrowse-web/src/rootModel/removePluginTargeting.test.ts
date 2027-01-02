@@ -106,3 +106,15 @@ test('a ref-carrying update still swaps one version for the other', () => {
   root.jbrowse.removePlugin(v1Ref)
   expect(root.jbrowse.plugins).toEqual([v2Ref])
 })
+
+// A UCSC hub's entry: the store ref loads the pinned build, never this url
+test('a ref entry with another url goes when the store build is what loaded', () => {
+  const hubEntry = {
+    name: 'GWAS',
+    storePlugin: 'GWAS',
+    umdUrl: 'https://jbrowse.org/plugins/jbrowse-plugin-gwas/latest/g.umd.js',
+  }
+  const root = makeRoot([hubEntry, { storePlugin: 'MsaView' }])
+  root.jbrowse.removePlugin(resolvedRef)
+  expect(root.jbrowse.plugins).toEqual([{ storePlugin: 'MsaView' }])
+})
