@@ -240,10 +240,12 @@ function bpPerPxText(bpPerPx: number) {
   return `${figure} bp per pixel`
 }
 
-/** the window's span in bp and the px it is drawn across */
+/** the stack's span in bp and the px it is drawn across */
 export interface HeaderWindow {
   bp: number
   px: number
+  /** the settled window's length as the view's own header writes it */
+  length: string
 }
 
 function scaleOf(lane: Lane, shown: HeaderWindow) {
@@ -262,7 +264,7 @@ function scaleOf(lane: Lane, shown: HeaderWindow) {
   return lane.isAnchor
     ? drawable
       ? {
-          text: getBpDisplayStr(shown.bp),
+          text: shown.length,
           title: `The span of the window, drawn at ${ruler}. Hover another lane's name for the scale it is drawn at.`,
         }
       : { text: '' }

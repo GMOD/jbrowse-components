@@ -2609,7 +2609,11 @@ export function stateModelFactory(
         })
         return laneHeaderRows({
           lanes,
-          shown: { bp: self.stackBpSpan, px: self.canvasWidthPx },
+          shown: {
+            bp: self.stackBpSpan,
+            px: self.canvasWidthPx,
+            length: self.lgv.coarseTotalBpDisplayStr,
+          },
           anchorWhere: self.anchorLocString,
           inlineGlyphHeight: self.inlineLaneNames
             ? self.laneStack.glyphHeight

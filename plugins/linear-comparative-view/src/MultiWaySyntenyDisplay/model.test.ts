@@ -87,6 +87,15 @@ test('a ribbon color the validator refuses is a corner notice', () => {
   ])
 })
 
+test("the anchor lane writes the window's length as the view's header does", () => {
+  const display = createDisplay()
+  display.lgv.showRegions([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50_000 },
+  ])
+  expect(display.lgv.effectiveTotalBpDisplayStr).toBe('50Kbp')
+  expect(display.laneHeaderRows.find(row => row.isAnchor)!.scale).toBe('50Kbp')
+})
+
 test('the text slot picks what a gene label prints, name-else-ID unset', () => {
   const display = createDisplay()
   const gene = new SimpleFeature({

@@ -15,7 +15,7 @@ import type { LaneChange, RowFrame } from './layoutMultiWay.ts'
 // where a change sits on the anchor; no header reads it
 const ON = { refName: 'chr1', start: 0, end: 1 }
 
-const VIEW = { bp: 2000, px: 1000 }
+const VIEW = { bp: 2000, px: 1000, length: '2Kbp' }
 
 const frame: RowFrame = {
   refName: 'Pp1',
@@ -134,7 +134,7 @@ const rowOf = (
 ) =>
   laneHeaderRows({
     lanes: [anchorLane, lane],
-    shown: { bp: visibleBpSpan, px: VIEW.px },
+    shown: { ...VIEW, bp: visibleBpSpan },
     anchorWhere: 'chr1:1..2,000',
     matchedOf,
     drawnFlippedOf: () => drawnFlipped,
@@ -295,13 +295,14 @@ describe('the label', () => {
 
 describe('the scale', () => {
   test('is the visible span on the anchor lane, with the ruler in bp per pixel', () => {
-    const anchorRow = (bp: number) =>
+    const anchorRow = (bp: number, length = '2Kbp') =>
       laneHeaderRows({
         lanes: [anchorLane],
-        shown: { bp, px: 1000 },
+        shown: { ...VIEW, bp, length },
         anchorWhere: '',
       })[0]!
-    expect(anchorRow(2000).scale).toBe('2Kbp')
+    // the track's border leaves it less than the window the header measures
+    expect(anchorRow(49_900, '50Kbp').scale).toBe('50Kbp')
     expect(anchorRow(0).scale).toBe('')
     expect(anchorRow(2000).scaleTitle).toBe(
       "The span of the window, drawn at 2 bp per pixel. Hover another lane's name for the scale it is drawn at.",

@@ -381,7 +381,7 @@ test('the header names the contigs of the row, two after the first and then how 
     const { stack } = lay(alignments('hap', pieces))
     const row = laneHeaderRows({
       lanes: stack.lanes,
-      shown: { bp: SPAN, px: WIDTH },
+      shown: { bp: SPAN, px: WIDTH, length: '' },
       anchorWhere: 'chr1:1..80,000',
       matchedOf: () => ({ start: 5000, end: 45_000 }),
     })[1]!
