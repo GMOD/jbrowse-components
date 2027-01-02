@@ -140,7 +140,10 @@ describe.each([false, true])('reversed: %s', reversed => {
           hits++
           const rect = drawnRect(hit.index, reversed)
           expect(rect).toBeDefined()
-          expect(x + EPS).toBeGreaterThanOrEqual(rect!.x)
+          // a mark under a hairline also answers where it covers the centre of
+          // the cursor's pixel, half a pixel on from the cursor's own point
+          const reach = rect!.w <= 1 ? 0.5 : 0
+          expect(x + reach + EPS).toBeGreaterThanOrEqual(rect!.x)
           expect(x - EPS).toBeLessThanOrEqual(rect!.x + rect!.w)
           // The band is the mark's own — a full-height bar for a deletion, a 1px
           // centerline for an intron — and both have to lie inside the row the

@@ -196,9 +196,12 @@ test('saving the named pieces is no undo step, and an undo past a save saves the
   const history = session.recordHistory()
   await pause(400)
   const [a] = display.rowAssemblies
+  const before = history.history.length
   display.setLaneColor(a!, 'red')
   display.hideLane(display.rowAssemblies[1]!)
-  await pause(400)
+  while (history.history.length === before) {
+    await pause(20)
+  }
   const steps = history.history.length
   for (const start of [1_056_000, 1_059_000, 1_056_000]) {
     await go([start, start + 5000])
