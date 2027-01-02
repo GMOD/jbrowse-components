@@ -99,9 +99,18 @@ interface ViewsSnapshot {
   views?: { id?: string }[]
 }
 
-/** Whether `after` differs from `before` only by what launching `ids` writes. */
-function onlyLaunchesChanged(before: unknown, after: unknown, ids: string[]) {
-  const rest = (snapshot: unknown) => ({
+/**
+ * Whether `after` differs from `before` only by what launching `ids` writes:
+ * their own views, and where the launch has run before, what `replay`, a
+ * snapshot from after that run, holds too.
+ */
+function onlyLaunchesChanged(
+  before: unknown,
+  after: unknown,
+  ids: string[],
+  replay?: unknown,
+) {
+  const rest = (snapshot: unknown): Record<string, unknown> => ({
     ...(snapshot as object),
     ...LAUNCH_FIELDS,
     // the focus is not part of the history
@@ -110,7 +119,15 @@ function onlyLaunchesChanged(before: unknown, after: unknown, ids: string[]) {
       view.id !== undefined && ids.includes(view.id) ? view.id : view,
     ),
   })
-  return deepEqual(rest(before), rest(after))
+  const was = rest(before)
+  const is = rest(after)
+  const ran = replay === undefined ? undefined : rest(replay)
+  return Object.keys({ ...was, ...is }).every(
+    key =>
+      deepEqual(was[key], is[key]) ||
+      // a launch closes no view, so a view closed again is an edit
+      (ran && key !== 'views' && deepEqual(ran[key], is[key])),
+  )
 }
 
 /**
@@ -152,9 +169,9 @@ const TimeTraveller = types
     // whether the store has gone quiet — see `armRecording`.
     let lastPatchMs = 0
     let pendingViewportOnly = true
-    // undo or redo has started a launch again, and whatever it writes is what
-    // the entry it was applied from already stood for
-    let relaunching = false
+    // while a launch undo or redo started again runs: the entry after the one
+    // applied, which shows what the launch wrote last time
+    let replay: unknown
 
     const debounceMs = 300
 
@@ -220,7 +237,8 @@ const TimeTraveller = types
         targetStore.restoreWidgets?.(snapshot)
         const launching = targetStore.launchingViewIds
         // one still running from before is no rerun
-        relaunching = !!launching?.some(id => !before.includes(id))
+        const relaunching = launching?.some(id => !before.includes(id))
+        replay = relaunching ? self.history[index + 1] : undefined
         if (relaunching) {
           // the genome it needs may be one an earlier undo took away
           targetStore.assemblyManager?.forgetUnrecognized?.()
@@ -260,18 +278,18 @@ const TimeTraveller = types
           return
         }
         const current = self.changes[self.undoIdx]
-        relaunching &&= !targetStore?.launchesFailed
+        const ran = targetStore?.launchesFailed ? undefined : replay
+        replay = change.launching?.length ? ran : undefined
         if (
           !change.step &&
           current?.launching?.length &&
-          (relaunching ||
-            onlyLaunchesChanged(
-              self.history[self.undoIdx],
-              snapshot,
-              current.launching,
-            ))
+          onlyLaunchesChanged(
+            self.history[self.undoIdx],
+            snapshot,
+            current.launching,
+            ran,
+          )
         ) {
-          relaunching &&= !!change.launching?.length
           self.history[self.undoIdx] = snapshot
           self.changes[self.undoIdx] = {
             ...current,
@@ -280,7 +298,6 @@ const TimeTraveller = types
           }
           return
         }
-        relaunching = false
         self.history.splice(self.undoIdx + 1)
         self.changes.splice(self.undoIdx + 1)
         self.history.push(snapshot)
@@ -377,7 +394,7 @@ const TimeTraveller = types
           debounceTimer = undefined
         }
         skipNextUndoState = false
-        relaunching = false
+        replay = undefined
         self.history = []
         self.changes = []
         self.undoIdx = -1

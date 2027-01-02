@@ -523,6 +523,9 @@ describe('a view that takes its time to launch', () => {
       setView(state: string) {
         self.views[0]!.state = state
       },
+      closeView() {
+        self.views.clear()
+      },
       setOther(n: number) {
         self.other = n
       },
@@ -609,6 +612,43 @@ describe('a view that takes its time to launch', () => {
     expect(settle()).toBe('landed/1')
     t.undo.undo()
     expect(settle()).toBe('original/0')
+  })
+
+  test('lets undo past a replayed launch that writes elsewhere before it lands', () => {
+    const t = make()
+    t.set('launching')
+    t.edit(1)
+    t.settle()
+    t.undo.undo()
+    t.edit(1)
+    expect(t.settle()).toBe('landed/1')
+    t.undo.undo()
+    expect(t.session.now).toBe('original/0')
+  })
+
+  test('leaves edits made while a restored view launches steps of their own', () => {
+    const t = make('launching')
+    t.session.closeView()
+    flushDebounce()
+    t.undo.undo()
+    t.edit(1)
+    t.edit(2)
+    expect(t.undo.canRedo).toBe(false)
+    expect(walk(t)).toEqual({
+      back: ['landed/1', 'landed/0'],
+      forward: ['landed/1', 'landed/2'],
+    })
+  })
+
+  test('brings back a view closed again before it launched', () => {
+    const t = make('launching')
+    t.session.closeView()
+    flushDebounce()
+    t.undo.undo()
+    t.session.closeView()
+    flushDebounce()
+    t.undo.undo()
+    expect(t.session.now).toBe('launching/0')
   })
 
   test('lets undo past a launch that failed and then ran', () => {
