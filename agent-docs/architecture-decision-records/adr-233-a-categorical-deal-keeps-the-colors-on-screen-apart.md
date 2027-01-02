@@ -57,7 +57,10 @@ investigation, 2026-10-17) found the case typical:
   shown batch** before any of them paints (`dealtGeneColorSlots`), which
   ADR-205 left to feature order. Boxes join because a pan's records land
   before its lane genes, and dealt alone they took look-alike colors the genes
-  then kept. A cluster field deals as it paints.
+  then kept. A cluster field deals the groups on screen so too, the
+  anchor's first (`dealGroupColors`, 2027-01-02). It dealt as it painted until
+  then, so one link gave a gene either of two colors by whether its lane's
+  genes or its boxes landed first.
 
 ## Consequences
 

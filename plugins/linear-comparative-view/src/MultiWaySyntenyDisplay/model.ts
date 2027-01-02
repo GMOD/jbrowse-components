@@ -130,7 +130,12 @@ import {
   touchesWindow,
 } from './copyLane.ts'
 import { featureWidgetOf } from './featureWidget.ts'
-import { dealGeneColors, geneColorRampOf, geneColors } from './geneColor.ts'
+import {
+  dealGeneColors,
+  dealGroupColors,
+  geneColorRampOf,
+  geneColors,
+} from './geneColor.ts'
 import { laneGeneTracksOf } from './laneAnnotation.ts'
 import { laneColorActions, laneColorDialogActions } from './laneColorActions.ts'
 import { nudgeDecision, sameDecisions } from './laneDecision.ts'
@@ -3008,6 +3013,12 @@ export function stateModelFactory(
       function laneCellRows(previous: LaneCellRow[]) {
         const { laneGeneColors, boxColors } = self
         const { lanes, glyphHeight } = self.laneStack
+        dealGroupColors(
+          self.geneColorEncoding,
+          self.geneColorSlots,
+          self.visibleGroups,
+          self.anchorlessGroups,
+        )
         const laneGenes = self.laneGenes.held
         const ink = bandInk()
         return lanes.map((lane, row): LaneCellRow => {

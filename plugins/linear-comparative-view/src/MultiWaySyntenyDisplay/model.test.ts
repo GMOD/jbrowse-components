@@ -830,6 +830,44 @@ test('cluster paints a gene by the group it carries', () => {
   ])
 })
 
+test('a group takes one color whether the genes land before or after the boxes are painted', () => {
+  const names = Array.from({ length: 14 }, (_, i) => `grp${i}`)
+  const records = names.map(
+    (name, i) =>
+      new SimpleFeature({
+        uniqueId: `r${i}`,
+        name,
+        refName: 'ctgA',
+        start: 100 + i * 50,
+        end: 140 + i * 50,
+        strand: 1,
+        mate: {
+          assemblyName: 'volvox_random',
+          refName: 'ctgA',
+          start: 100 + i * 50,
+          end: 140 + i * 50,
+        },
+      }),
+  )
+  // longest last, since a lane paints its longest gene first
+  const genes = names.map((name, i) =>
+    namedGene(`g${i}`, name, 100 + i * 50, 110 + i * 50 + i),
+  )
+  const fillsWith = (boxesFirst: boolean) => {
+    const display = createDisplay()
+    display.colorByField('cluster')
+    display.setFeatures(records)
+    if (boxesFirst) {
+      expect(display.laneGlyphCells.size).toBeGreaterThan(0)
+    }
+    anchorGenes(display, genes)
+    return new Map(anchorGeneFills(display) as [string, string][])
+  }
+  const boxesFirst = fillsWith(true)
+  expect(boxesFirst.size).toBe(names.length)
+  expect(boxesFirst).toEqual(fillsWith(false))
+})
+
 test('Default parks the field, and the field keeps its order', () => {
   const display = createDisplay()
   setConf(display, ['encoding', 'color'], {

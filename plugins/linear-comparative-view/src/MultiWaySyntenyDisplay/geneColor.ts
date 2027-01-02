@@ -98,7 +98,7 @@ export function geneColorRampOf(
 /**
  * Deals the values `records` carry under a painting field as one batch, so
  * the genes and boxes on screen together take colors apart whichever paints
- * first. A cluster field deals as it paints.
+ * first. `dealGroupColors` deals a cluster field, which no record carries.
  */
 export function dealGeneColors(
   encoding: string | undefined | FieldColorEncoding,
@@ -113,6 +113,29 @@ export function dealGeneColors(
       field,
       Array.from(records, record => field.key(read(record))),
     )
+  }
+}
+
+/**
+ * Deals a cluster field the groups on screen before anything paints, so a
+ * group's color does not turn on whether its genes or its boxes land first.
+ * The groups the anchor places deal ahead of `anchorless`, which are read
+ * later, off each lane's own window.
+ */
+export function dealGroupColors(
+  encoding: string | undefined | FieldColorEncoding,
+  held: HeldSlots | undefined,
+  anchored: readonly { key: string }[],
+  anchorless: readonly { key: string }[],
+) {
+  const field = colorFieldOf(encoding, held)
+  if (field?.field === CLUSTER_FIELD) {
+    const keys = anchored.map(group => field.key(group.key))
+    dealShownKeyColors(field, keys)
+    dealShownKeyColors(field, [
+      ...keys,
+      ...anchorless.map(group => field.key(group.key)),
+    ])
   }
 }
 
