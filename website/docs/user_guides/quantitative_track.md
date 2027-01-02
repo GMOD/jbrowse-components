@@ -44,9 +44,9 @@ the track redraws as you change them. On an alignments track the row is
 - **Clip extreme outliers**
   ([`encoding.y.scale.fenceQuantile`](/docs/config/yscale/#slot-fencequantile)),
   on by default, stops the axis short of a spike that would leave the other 99%
-  of values under half of it, and marks the cut bars with a red strip. On a log
-  or signed log axis it measures in log units, so it cuts only a much taller
-  spike; a signed log heatmap is cut as on a linear scale.
+  of values under half of it, and marks the cut bars with a red strip. A log or
+  signed log axis, though not a signed log heatmap, cuts only a much taller
+  spike.
 - **Share axis with** lists the other tracks in the view. Ticked ones autoscale
   over all of their data together as you pan and zoom
   ([`encoding.y.scale.share`](/docs/config/yscale/#slot-share)), alignments
