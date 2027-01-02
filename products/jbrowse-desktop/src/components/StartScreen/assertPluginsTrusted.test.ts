@@ -30,6 +30,14 @@ test('store-known plugins load without prompting', async () => {
   expect(d.confirm).not.toHaveBeenCalled()
 })
 
+test('a plugin named only by its plugin store entry is checked, not refused', async () => {
+  const d = deps(true)
+  const plugins = [{ storePlugin: 'GraphGenomeView' }]
+  await assertPluginsTrusted(plugins, d)
+  expect(d.checkPlugins).toHaveBeenCalledWith(plugins)
+  expect(d.confirm).not.toHaveBeenCalled()
+})
+
 test('unknown plugins the user accepts are allowed through', async () => {
   const d = deps(false, true)
   await assertPluginsTrusted(untrusted, d)
@@ -66,6 +74,7 @@ test('a config from outside cannot name a plugin on this computer', async () => 
       name: 'B',
       umdLoc: { uri: 'x.js', baseUri: 'file:///home/u/Downloads/' },
     },
+    { storePlugin: 'C', umdUrl: 'file:///home/u/Downloads/x.js' },
   ]) {
     const d = deps(false, true)
     await expect(assertPluginsTrusted([plugin], d)).rejects.toThrow(

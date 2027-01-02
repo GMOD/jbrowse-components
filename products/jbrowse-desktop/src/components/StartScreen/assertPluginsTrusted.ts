@@ -1,5 +1,7 @@
 import {
   dropVendoredPlugins,
+  isStorePluginDefinition,
+  maybePluginUrl,
   pluginDescriptionString,
   pluginUrl,
   resolvedPluginUrl,
@@ -48,8 +50,13 @@ export async function assertPluginsTrusted(
   const untrusted = dropVendoredPlugins(plugins ?? [])
   // A packaged Desktop loads a umdLoc/esmLoc that resolves to a local file,
   // for a config the user opened from disk. One from outside could aim that at
-  // a file it planted, so it gets no prompt to misread: http(s) or nothing.
-  const local = untrusted.filter(p => !/^https?:/.test(resolvedUrl(p)))
+  // a file it planted, so it gets no prompt to misread: http(s), or the plugin
+  // store's name for it and no url.
+  const local = untrusted.filter(p =>
+    maybePluginUrl(p) === undefined
+      ? !isStorePluginDefinition(p)
+      : !/^https?:/.test(resolvedUrl(p)),
+  )
   if (local.length > 0) {
     throw new Error(
       `A config from outside this computer cannot load plugins from it: ${local.map(resolvedUrl).join(', ')}`,
