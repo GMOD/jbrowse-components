@@ -3,12 +3,11 @@ import { openLocation } from '@jbrowse/core/util/io'
 import { isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 import { isBaseSession, isSessionWithConnections } from '@jbrowse/product-core'
 
-import { hubConnectionSpec } from './lgvUrlInit.ts'
 import { loadSessionSpec } from './loadSessionSpec.ts'
 
 import type { SessionSpec } from './loadSessionSpec.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { AbstractSessionModel } from '@jbrowse/core/util'
+import type { AbstractSessionModel, FileLocation } from '@jbrowse/core/util'
 
 /** A link's spec and what the link said around it */
 export interface LinkSpec {
@@ -30,10 +29,14 @@ export function parseHubShortLabel(hubTxt: string) {
 }
 
 // Through the location the hub's connection reads, so a hub that connects is
-// one that names. A hub.txt that cannot be read is the connection's to report.
-async function readHubShortLabel(hubUrl: string, pluginManager: PluginManager) {
+// one that names, and one a link's check passed. A hub.txt that cannot be read is
+// the connection's to report.
+async function readHubShortLabel(
+  hub: Record<string, unknown> | undefined,
+  pluginManager: PluginManager,
+) {
   try {
-    const { hubTxtLocation } = hubConnectionSpec(hubUrl)
+    const hubTxtLocation = hub?.hubTxtLocation as FileLocation
     return parseHubShortLabel(
       await openLocation(hubTxtLocation, pluginManager).readFile('utf8'),
     )
@@ -45,10 +48,11 @@ async function readHubShortLabel(hubUrl: string, pluginManager: PluginManager) {
 async function nameAfterHub(
   session: AbstractSessionModel,
   hubUrl: string,
+  hub: Record<string, unknown> | undefined,
   renameSession: boolean,
   pluginManager: PluginManager,
 ) {
-  const label = await readHubShortLabel(hubUrl, pluginManager)
+  const label = await readHubShortLabel(hub, pluginManager)
   if (label && isStateTreeNode(session) && isAlive(session)) {
     if (renameSession && isBaseSession(session)) {
       session.setName(label)
@@ -85,7 +89,8 @@ export async function loadLinkSpec(
       session.notify(notice, 'warning')
     }
     if (hubUrl) {
-      void nameAfterHub(session, hubUrl, !sessionName, pluginManager)
+      const hub = spec.sessionConnections?.find(c => c.connectionId === hubUrl)
+      void nameAfterHub(session, hubUrl, hub, !sessionName, pluginManager)
     }
   }
   await loaded
