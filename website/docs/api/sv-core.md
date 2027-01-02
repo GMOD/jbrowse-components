@@ -171,9 +171,9 @@ function linearGenomeViewOf(view?: {
 
 ## navToLoc
 
-Navigate a feature widget's view to `locString`. A view that cannot navigate
-to a locus, such as the circular view, opens the locus in a linear genome
-view of its first assembly with the widget's track.
+Navigate a feature widget's view to `locString` on the genome the widget's
+track is on. A view that cannot navigate to a locus, such as the circular
+view, opens the locus in a linear genome view of that genome with the track.
 
 ```ts
 import { navToLoc } from '@jbrowse/sv-core'

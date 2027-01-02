@@ -20,7 +20,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-connectioninstances">**connectionInstances**</span><br><code><a href="../baseconnectionmodel">BaseConnectionModel</a>[]</code> · default <code>[]</code> |  |
 | <span id="property-connectiontrackconfigs">**connectionTrackConfigs**</span><br><code>Record&lt;string, ConnectionTrackConfigEntry&gt;</code> · default <code>{}</code> | Persisted configs of connection tracks the user has opened, keyed by trackId. Unlike `connectionInstances` (stripped from snapshots, holds the whole fetched hub), this holds only the tracks in use, so an open connection track resolves synchronously on session load without re-establishing the connection. |
-| <span id="property-connectiontextsearchadapters">**connectionTextSearchAdapters**</span><br><code>Record&lt;string, TextSearchAdapterConfig[]&gt;</code> · default <code>{}</code> | The aggregate search indexes each connection's hub declares for the genomes it loads, keyed by connectionId. Persisted, one small entry per index, so gene search works on session load without re-establishing the connection. |
+| <span id="property-connectiontextsearchadapters">**connectionTextSearchAdapters**</span><br><code>Record&lt;string, TextSearchAdapterConfig[]&gt;</code> · default <code>{}</code> | The search indexes each connection's hub declares for the genomes it loads, keyed by connectionId. One belonging to a track of the hub carries its trackId. Persisted, one small entry per index, so gene search works on session load without re-establishing the connection. |
 
 ## Getters
 

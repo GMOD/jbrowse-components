@@ -1295,6 +1295,9 @@
     "@jbrowse/core/pluginDefinitions": {
       "package": "@jbrowse/core",
       "names": [
+        "CHECKED_INTEGRITY",
+        "ESM_INTEGRITY_MESSAGE",
+        "UNCHECKED_INTEGRITY_MESSAGE",
         "dedupePlugins",
         "dropVendoredPlugins",
         "holdsPlugin",
@@ -3667,6 +3670,8 @@
         "CachedFilehandle",
         "RemoteFileWithRangeCache",
         "getFetcher",
+        "localFileRefusal",
+        "localPathIn",
         "locationExists",
         "locationLocalPath",
         "openLocation",
@@ -4443,6 +4448,7 @@
         "setBlobMap",
         "setFileInCache",
         "showTrackGeneric",
+        "shownAssemblyName",
         "shownTrackSnapshot",
         "spellingAmong",
         "storeBlobLocation",
@@ -4456,6 +4462,7 @@
         "trackCatalogEntry",
         "trackDisplayChoice",
         "trackDisplayType",
+        "trackSearchIndexes",
         "viewCanDisplayTrack",
         "viewDisplayNames",
         "warmOpenTracksGeneric",
@@ -4491,6 +4498,7 @@
       "names": [
         "isTransSpliced",
         "lacksStartCodon",
+        "statesTransSplicing",
         "transcriptCDS",
         "transcriptGeneticCodeId",
         "transcriptTranslExcept",

@@ -1410,7 +1410,7 @@ Every one but `ReferenceSequenceTrack` takes:
 ```text
 aliases: list of string
 assemblyNames: list of string
-category: list of string
+category: list of string or string
 textSearch: textSearch
 displays: list of display
 formatDetails: FormatDetails

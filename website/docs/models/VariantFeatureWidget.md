@@ -39,9 +39,9 @@ From [BaseFeatureWidget](../basefeaturewidget): <span id="volatile-sequencehover
 ## Getters
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>7 inherited getters from one model</summary>
+<summary>8 inherited getters from one model</summary>
 
-From [BaseFeatureWidget](../basefeaturewidget): <span id="getter-trackconfiguration">[`trackConfiguration`](../basefeaturewidget#getter-trackconfiguration)</span>, <span id="getter-formatdetailstiers">[`formatDetailsTiers`](../basefeaturewidget#getter-formatdetailstiers)</span>, <span id="getter-formatted">[`formatted`](../basefeaturewidget#getter-formatted)</span>, <span id="getter-canonicaltranscripts">[`canonicalTranscripts`](../basefeaturewidget#getter-canonicaltranscripts)</span>, <span id="getter-maxdepth">[`maxDepth`](../basefeaturewidget#getter-maxdepth)</span>, <span id="getter-featuredata">[`featureData`](../basefeaturewidget#getter-featuredata)</span>, <span id="getter-error">[`error`](../basefeaturewidget#getter-error)</span>
+From [BaseFeatureWidget](../basefeaturewidget): <span id="getter-trackconfiguration">[`trackConfiguration`](../basefeaturewidget#getter-trackconfiguration)</span>, <span id="getter-viewassemblyname">[`viewAssemblyName`](../basefeaturewidget#getter-viewassemblyname)</span>, <span id="getter-formatdetailstiers">[`formatDetailsTiers`](../basefeaturewidget#getter-formatdetailstiers)</span>, <span id="getter-formatted">[`formatted`](../basefeaturewidget#getter-formatted)</span>, <span id="getter-canonicaltranscripts">[`canonicalTranscripts`](../basefeaturewidget#getter-canonicaltranscripts)</span>, <span id="getter-maxdepth">[`maxDepth`](../basefeaturewidget#getter-maxdepth)</span>, <span id="getter-featuredata">[`featureData`](../basefeaturewidget#getter-featuredata)</span>, <span id="getter-error">[`error`](../basefeaturewidget#getter-error)</span>
 
 </details>
 

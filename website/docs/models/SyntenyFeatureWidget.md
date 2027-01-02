@@ -45,9 +45,9 @@ From [BaseFeatureWidget](../basefeaturewidget): <span id="volatile-sequencehover
 | <span id="getter-level">**level**</span><br><code>number &#124; undefined</code> | The band the feature was clicked in, read off the widget's own track so it follows the band when rows are added or removed. Undefined for a synteny track open in a plain linear genome view. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>7 inherited getters from one model</summary>
+<summary>8 inherited getters from one model</summary>
 
-From [BaseFeatureWidget](../basefeaturewidget): <span id="getter-trackconfiguration">[`trackConfiguration`](../basefeaturewidget#getter-trackconfiguration)</span>, <span id="getter-formatdetailstiers">[`formatDetailsTiers`](../basefeaturewidget#getter-formatdetailstiers)</span>, <span id="getter-formatted">[`formatted`](../basefeaturewidget#getter-formatted)</span>, <span id="getter-canonicaltranscripts">[`canonicalTranscripts`](../basefeaturewidget#getter-canonicaltranscripts)</span>, <span id="getter-maxdepth">[`maxDepth`](../basefeaturewidget#getter-maxdepth)</span>, <span id="getter-featuredata">[`featureData`](../basefeaturewidget#getter-featuredata)</span>, <span id="getter-error">[`error`](../basefeaturewidget#getter-error)</span>
+From [BaseFeatureWidget](../basefeaturewidget): <span id="getter-trackconfiguration">[`trackConfiguration`](../basefeaturewidget#getter-trackconfiguration)</span>, <span id="getter-viewassemblyname">[`viewAssemblyName`](../basefeaturewidget#getter-viewassemblyname)</span>, <span id="getter-formatdetailstiers">[`formatDetailsTiers`](../basefeaturewidget#getter-formatdetailstiers)</span>, <span id="getter-formatted">[`formatted`](../basefeaturewidget#getter-formatted)</span>, <span id="getter-canonicaltranscripts">[`canonicalTranscripts`](../basefeaturewidget#getter-canonicaltranscripts)</span>, <span id="getter-maxdepth">[`maxDepth`](../basefeaturewidget#getter-maxdepth)</span>, <span id="getter-featuredata">[`featureData`](../basefeaturewidget#getter-featuredata)</span>, <span id="getter-error">[`error`](../basefeaturewidget#getter-error)</span>
 
 </details>
 

@@ -4185,9 +4185,10 @@ function valueAt(column: Column, i: number): unknown
 
 ### viewAssemblyNameFor
 
-The assembly of the containing view that `node`'s track is on, as the view
-spells it: the genome a refName written for the track means where a view shows
-two. The view's first for a node outside a track.
+The assembly of the containing view that `node`'s track is on, or `node` itself
+where it is the track, as the view spells it: the genome a refName written for
+the track means where a view shows two. The view's first for a node outside a
+track.
 
 ```ts
 import { viewAssemblyNameFor } from '@jbrowse/core/util'

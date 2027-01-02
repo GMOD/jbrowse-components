@@ -857,9 +857,9 @@ $ tabix -p gff sorted.gtf.gz
 ```text
 Sort a BED file for tabix. It is `sort -k1,1 -k2,2n` with LC_ALL=C and a tab
 separator, plus every line starting with # kept at the top rather than sorted
-into the data, and blank lines and the `track` and `browser` lines of a UCSC
-custom track dropped, which tabix rejects. Takes a file, or the same data on
-stdin, gzipped or not
+into the data, as is a first row of column names with no #, which gains one, and
+blank lines and the `track` and `browser` lines of a UCSC custom track dropped,
+which tabix rejects. Takes a file, or the same data on stdin, gzipped or not
 
 Usage: jbrowse sort-bed [file] [options]
 
