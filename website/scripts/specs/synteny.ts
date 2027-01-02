@@ -1485,7 +1485,11 @@ export const syntenySpecs: ScreenshotSpec[] = [
           tracks: [['syri']],
           encoding: {
             color: { field: 'syri', scale: { domain: SYRI_TYPES } },
-            opacity: 0.9,
+            opacity: {
+              field: 'syri',
+              // the syntenic ribbons fade under the rearrangements
+              scale: { domain: SYRI_TYPES, range: [0.5, 1, 1, 1, 1, 1] },
+            },
           },
           mark: { interpolate: 'bump' },
           render: { antialias: false },

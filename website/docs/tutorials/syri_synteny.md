@@ -116,8 +116,11 @@ the folder and
 
 ## Find the chromosome 4 inversion between Columbia and Landsberg
 
-Enter `Chr4:1-6,000,000` in both location boxes. The view zooms in to the figure
-at the top of the page, whose session is:
+1. Enter `Chr4:1-6,000,000` in both location boxes.
+2. The view hides regions under 10 kb. To show them, click the sliders button
+   and drag **Filter → Min length** all the way left.
+
+That is the figure at the top of the page, whose session is:
 
 ```json session config=test_data/syri/config.json
 {
@@ -138,7 +141,13 @@ at the top of the page, whose session is:
               "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"]
             }
           },
-          "opacity": 0.9
+          "opacity": {
+            "field": "syri",
+            "scale": {
+              "domain": ["SYN", "INV", "TRANS", "INVTR", "DUP", "INVDP"],
+              "range": [0.5, 1, 1, 1, 1, 1]
+            }
+          }
         },
         "mark": { "interpolate": "bump" },
         "render": { "antialias": false },
@@ -151,8 +160,8 @@ at the top of the page, whose session is:
 ```
 
 - White is sequence SyRI could not align.
-- Grey marks along the edges are regions whose other end is out of view, some
-  labelled with its chromosome.
+- A tick on an edge is a region whose other end is out of view, in the color of
+  its type. Some are labelled with the chromosome it is on.
 - `INVTR` (inverted translocation) and `INVDP` (inverted duplication) take the
   `TRANS` and `DUP` colors, as in plotsr.
 
