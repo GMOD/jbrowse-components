@@ -127,3 +127,20 @@ test('a v4 read height callback loads as the default height, which v5 takes as a
   expect(readConfObject(conf, height)).toBe(readConfObject(create({}), height))
   expect(readConfObject(conf, ['pileup', 'maxLayoutHeight'])).toBe(900)
 })
+
+// v4's container display took a filter only inside these blocks, and its
+// coverage followed the pileup's
+test("a v4 pileupDisplay's filterBy is the read filter, over the coverage block's", () => {
+  const filterBy = { flagInclude: 0, flagExclude: 0 }
+  const conf = create({
+    snpCoverageDisplay: { filterBy: { flagInclude: 0, flagExclude: 4 } },
+    pileupDisplay: { filterBy, colorBy: { type: 'strand' } },
+  })
+  expect(predicatesOf(conf.filter)).toEqual(
+    predicatesOf(create({ filterBy }).filter),
+  )
+  expect(mergeFilter(predicatesOf(conf.filter))).not.toContainEqual({
+    field: 'flags.DUP',
+    equal: false,
+  })
+})

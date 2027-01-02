@@ -210,15 +210,15 @@ function coverageRendererSlotsOf(renderers: unknown): DisplayEntry {
 // v1.2-v4.3's container held the pileup display's config and the coverage
 // display's as sub-configs; each lifts onto this display, the coverage one's
 // height as the band's. The coverage display's `mouseover` named a bin's hover,
-// which no read hover reads.
+// which no read hover reads, and v4 wrote the pileup's filter over its own.
 function subDisplaySlotsOf(block: unknown, band: 'pileup' | 'coverage') {
   if (!isPlainObject(block)) {
     return {}
   }
   const { type: _type, displayId: _displayId, height, ...rest } = block
-  const { mouseover: _binHover, ...coverageRest } = rest
+  const { mouseover: _binHover, filterBy: _filter, ...coverageRest } = rest
   return applyRetiredSpellings(retiredConfigSpellings, {
-    ...(band === 'pileup' ? rest : coverageRest),
+    ...(band === 'pileup' ? liftV4Filter(rest) : coverageRest),
     ...(band === 'coverage' && height !== undefined
       ? { coverage: { height } }
       : {}),
