@@ -440,7 +440,7 @@ export async function handleSelectedRegion({
         grow,
         showHitTrack,
       })
-    } else if (listed?.some(t => t.kind === 'place' || t.kind === 'loc')) {
+    } else if (listed?.some(namesAPlace)) {
       // the phrase found nothing, so the list is what was meant: show what it
       // named and say what it did not
       const moved = await landTokens({
@@ -454,6 +454,8 @@ export async function handleSelectedRegion({
         getNotificationSink(model).notify(listMisses(listed), 'warning')
       }
       return moved
+    } else if (listed?.some(t => t.kind !== 'miss')) {
+      throw new SearchResultsNotFoundError(listProblems(listed))
     } else {
       // no search hits and no locstring either. An input naming no sequence
       // and no coordinate — a gene name, or a phrase like "breast cancer" — is
@@ -490,6 +492,11 @@ type ListedToken =
   | { token: string; kind: 'place'; hit: BaseResult; locs: ParsedLocString[] }
   | { token: string; kind: 'ambiguous'; places: BaseResult[] }
   | Miss
+
+// A sequence's bare name can be a word of a phrase the index misses, as in "HLA
+// class 1" or "RNA polymerase III", so beside a miss it does not move the view.
+const namesAPlace = (t: ListedToken) =>
+  t.kind === 'place' || (t.kind === 'loc' && t.loc.start !== undefined)
 
 // Whether the input reads as a list of names and locstrings, such as
 // "BRCA1 TP53 chr17:7,668,402-7,687,550" or "BRCA1, TP53". Every token must
@@ -697,22 +704,28 @@ function clearSearchHighlights(model: LinearGenomeViewModel) {
   }
 }
 
+// Why each word of a list that opens nothing does not.
+function listProblems(listed: ListedToken[]) {
+  return listed
+    .flatMap(t =>
+      t.kind === 'miss'
+        ? [t.reason]
+        : t.kind === 'ambiguous'
+          ? [
+              `"${t.token}" names ${t.places.length} places (${t.places
+                .slice(0, 3)
+                .map(p => p.getLocation())
+                .join(', ')}${t.places.length > 3 ? ', ...' : ''})`,
+            ]
+          : [],
+    )
+    .join('; ')
+}
+
 // The warning a partly-resolved list shows over the regions it did open.
 function listMisses(listed: ListedToken[]) {
   const shown = listed.filter(t => t.kind === 'place' || t.kind === 'loc')
-  const problems = listed.flatMap(t =>
-    t.kind === 'miss'
-      ? [t.reason]
-      : t.kind === 'ambiguous'
-        ? [
-            `"${t.token}" names ${t.places.length} places (${t.places
-              .slice(0, 3)
-              .map(p => p.getLocation())
-              .join(', ')}${t.places.length > 3 ? ', ...' : ''})`,
-          ]
-        : [],
-  )
-  return `Showing ${shown.length} of ${listed.length}: ${problems.join('; ')}`
+  return `Showing ${shown.length} of ${listed.length}: ${listProblems(listed)}`
 }
 
 function parseOrError(parse: () => ParsedLocString[]) {

@@ -11,7 +11,12 @@ import type { LinearGenomeViewModel } from './index.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-async function setup() {
+const numberedContigs = [
+  { refName: '1', uniqueId: 'c', start: 0, end: 7000 },
+  { refName: 'III', uniqueId: 'd', start: 0, end: 8000 },
+]
+
+async function setup(extraContigs: typeof numberedContigs = []) {
   const session = createTestSession()
   session.addAssemblyConf({
     name: 'volMyt1',
@@ -23,6 +28,7 @@ async function setup() {
         features: [
           { refName: 'ctgA', uniqueId: 'a', start: 0, end: 50_000 },
           { refName: 'ctgB', uniqueId: 'b', start: 0, end: 6000 },
+          ...extraContigs,
         ],
       },
     },
@@ -264,6 +270,44 @@ describe('a list of names', () => {
     })
     expect(await go('breast cancer')).toBe(true)
     expect(shown(view)).toEqual(['ctgB:0-6000'])
+  })
+
+  const miss = (word: string) => `No results found for "${word}"`
+  const twin = '"TWIN" names 2 places (ctgA:20001..21000, ctgB:101..200)'
+
+  test.each([
+    ['HLA class 1', `${miss('HLA')}; ${miss('class')}`],
+    ['RNA polymerase III', `${miss('RNA')}; ${miss('polymerase')}`],
+    ['1, III, NOPE', miss('NOPE')],
+    ['ctgB NOPE', miss('NOPE')],
+    ['III TWIN', twin],
+  ])(
+    'beside a word that misses, a bare sequence name does not move the view: %s',
+    async (input, message) => {
+      const { view, searchIndexes, go } = await setup(numberedContigs)
+      answer(searchIndexes, {
+        TWIN: [
+          gene('TWIN', 'ctgA:20001..21000'),
+          gene('TWIN', 'ctgB:101..200'),
+        ],
+      })
+      await expect(go(input)).rejects.toThrow(
+        expect.objectContaining({ message }),
+      )
+      expect(shown(view)).toEqual(['ctgA:0-50000'])
+    },
+  )
+
+  test.each([
+    ['1', ['1:0-7000']],
+    ['1 III', ['1:0-7000', 'III:0-8000']],
+    ['1, EDEN', ['1:0-7000', 'ctgA:800-2200']],
+    ['ctgB:1-100 NOPE', ['ctgB:0-6000']],
+  ])('a sequence name or a location opens: %s', async (input, regions) => {
+    const { view, searchIndexes, go } = await setup(numberedContigs)
+    answer(searchIndexes, { EDEN: [gene('EDEN', 'ctgA:1001..2000')] })
+    expect(await go(input)).toBe(true)
+    expect(shown(view)).toEqual(regions)
   })
 
   test('nothing resolving is the old name miss', async () => {
