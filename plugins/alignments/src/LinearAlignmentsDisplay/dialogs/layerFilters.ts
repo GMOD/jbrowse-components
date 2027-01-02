@@ -4,6 +4,7 @@ import {
   categoryEntries,
   categoryOf,
 } from '@jbrowse/display-kit/categoryFilter'
+import { isMethylationFillType } from '@jbrowse/modifications-utils'
 
 import {
   JUNCTION_KINDS,
@@ -110,16 +111,25 @@ export function splitJunctionsPatch(
 
 /**
  * Which per-base filters the drawn layer applies: the type list wherever
- * modifications draw, and the probability floor in the by-type view (the blue
- * view paints every call). The cytosine context is a Color by row
- * (`cytosineContextItems`), since it picks what the coloring scores.
+ * modifications draw, and the probability floor in the by-type view and beside
+ * any type but 5mC and 5hmC, every call of which the blue view paints. The
+ * cytosine context is a Color by row (`cytosineContextItems`), since it picks
+ * what the coloring scores.
  */
-export function basesRefinementsApplied(model: { baseLayer?: BaseLayer }) {
+export function basesRefinementsApplied(model: {
+  baseLayer?: BaseLayer
+  detectedModificationTypes?: string[]
+}) {
   const layer = model.baseLayer
   const isMods = layer?.field === 'modifications'
   return {
     code: isMods,
-    probability: isMods && !layer.unmodified,
+    probability:
+      isMods &&
+      (!layer.unmodified ||
+        !!model.detectedModificationTypes?.some(
+          t => !isMethylationFillType(t),
+        )),
   }
 }
 

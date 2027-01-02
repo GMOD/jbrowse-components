@@ -40,6 +40,8 @@ const TAGS = [
   ['C+m?', 'A+a', 'T-a'],
   ['C+m?', 'G-m?'],
   ['C+h?', 'C+m?', 'G-h?', 'G-m?'],
+  // one type of a base called on both strands, the other on one
+  ['C+h?', 'C+m?', 'G-m?'],
 ]
 
 function makeReads(groups: string[], random: () => number) {

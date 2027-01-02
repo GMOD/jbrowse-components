@@ -167,10 +167,10 @@ the marks.
   so an unmethylated region looks empty. The Modifications section of **Filter
   by → More filters...** changes that cutoff and picks types, such as 5mC alone.
 - **Color by → Show unmethylated in blue** (IGV's "2-color") also paints
-  unmethylated cytosines, including ones the basecaller left implicit. It
-  applies no probability cutoff, and draws other types, such as 6mA, as it does
-  by type. **Color by → Cytosine context** picks CpG (the default), CHG, CHH,
-  both non-CpG contexts or all cytosines.
+  unmethylated cytosines, including ones the basecaller left implicit. It gives
+  5mC and 5hmC no probability cutoff, and draws other types, such as 6mA, as it
+  does by type. **Color by → Cytosine context** picks CpG (the default), CHG,
+  CHH, both non-CpG contexts or all cytosines.
 
 <Figure caption="Nanopore reads over a CpG island colored by type (top) and 2-color (bottom)." src="/img/alignments/modifications2.png" />
 

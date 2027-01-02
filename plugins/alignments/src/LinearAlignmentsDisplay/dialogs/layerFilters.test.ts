@@ -118,13 +118,21 @@ describe('the More filters... layer sections', () => {
   })
 
   // the cytosine context is a Color by row, so neither view shows it here
-  test('the probability floor shows in the by-type view only', () => {
+  test('the probability floor shows by type, and in blue beside another type', () => {
     const byType = layerFilterStateOf(makeModel({ layer: 'modifications' }))
     expect(byType.bases).toMatchObject({ probabilityPercent: '50' })
     const blue = layerFilterStateOf(
       makeModel({ layer: 'modifications', unmodified: true }),
     )
     expect(blue.bases?.probabilityPercent).toBeUndefined()
+    const blueWith4mC = layerFilterStateOf(
+      makeModel({
+        layer: 'modifications',
+        unmodified: true,
+        types: ['m', '21839'],
+      }),
+    )
+    expect(blueWith4mC.bases?.probabilityPercent).toBe('50')
     expect(Object.keys(blue.bases ?? {})).toEqual([
       'types',
       'shown',

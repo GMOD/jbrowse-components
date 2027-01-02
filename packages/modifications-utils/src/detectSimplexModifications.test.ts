@@ -50,15 +50,14 @@ describe('detectSimplexModifications', () => {
     expect(result).toEqual(new Set())
   })
 
-  it('should handle multiple modification types', () => {
+  it('takes every type of a base as duplex once one is', () => {
     const modifications = [
-      { type: 'm', base: 'C', strand: '+' }, // simplex
-      { type: 'h', base: 'C', strand: '+' }, // duplex
-      { type: 'h', base: 'G', strand: '-' }, // duplex
-      { type: 'a', base: 'A', strand: '+' }, // duplex
-      { type: 'a', base: 'T', strand: '-' }, // duplex
+      { type: 'm', base: 'C', strand: '+' },
+      { type: 'h', base: 'C', strand: '+' },
+      { type: 'h', base: 'G', strand: '-' },
+      { type: 'a', base: 'A', strand: '+' }, // simplex
     ]
     const result = detectSimplexModifications(modifications)
-    expect(result).toEqual(new Set(['m']))
+    expect(result).toEqual(new Set(['a']))
   })
 })

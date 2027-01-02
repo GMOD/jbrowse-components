@@ -584,6 +584,21 @@ describe('the 2-color view weighs a cytosine’s other types too', () => {
     expect(calls([10, 10])).toEqual([['m', true]])
   })
 
+  test.each([0, 0.1, 0.5, 0.9])(
+    'at a floor of %s the likeliest state is what paints, or nothing',
+    gte => {
+      const filter = basesFilterOf([{ field: 'probability', gte }])
+      // 4mC 0.80, 5mC 0.15: under the floor it is bare, never the runner-up
+      expect(calls([204, 38], { filter })).toEqual(
+        gte > 0.8 ? [] : [['21839', false]],
+      )
+      // 4mC 0.20, 5mC 0.70
+      expect(calls([51, 179], { filter })).toEqual([['m', false]])
+      // 4mC 0.20, 5mC 0.04
+      expect(calls([51, 10], { filter })).toEqual([['m', true]])
+    },
+  )
+
   test('an unticked 4mC leaves the cytosine to 5mC-or-not', () => {
     expect(
       calls([230, 10], {

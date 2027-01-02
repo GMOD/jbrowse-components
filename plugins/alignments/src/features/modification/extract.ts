@@ -189,7 +189,8 @@ export function extractModifications(
 /**
  * Paints the 2-color view's cytosine marks, one per cytosine in context, the
  * ones the MM tag left implicit included, each the most likely of 5mC, 5hmC
- * and unmodified.
+ * and unmodified. Where another type is likelier still, the cytosine is left to
+ * `extractModifications`.
  *
  * Takes the whole bases filter rather than just its context, because the
  * winner selection below also has to know which codes it left ticked. Taking
@@ -266,15 +267,9 @@ export function extractMethylation(
     if (!hasMeth && !hasHydroxy) {
       continue
     }
-    // One mark per base of a read: a second would count the read twice in the
-    // coverage bar, which then stands above the depth. A cytosine whose other
-    // type (dorado's 4mC_5mC) `extractModifications` painted keeps that mark.
     const position = featureStart + refStart + k
     while (painted < end && modificationsData[painted]!.position < position) {
       painted++
-    }
-    if (painted < end && modificationsData[painted]!.position === position) {
-      continue
     }
     // 5mC and 5hmC are competing modifications of the same cytosine, so their
     // likelihoods plus the implicit unmodified call sum to 1 (SAMtags). A model
@@ -285,13 +280,26 @@ export function extractMethylation(
     // per cytosine — 5mC, 5hmC, or unmodified — mirroring IGV's no-mod logic.
     const mProb = hasMeth ? methProbs[k]! : 0
     const hProb = hasHydroxy ? hydroxyMethProbs[k]! : 0
-    const noModProb = Math.max(0, 1 - mProb - hProb - otherProbs[k]!)
+    const otherProb = otherProbs[k]!
+    const noModProb = Math.max(0, 1 - mProb - hProb - otherProb)
+    // Another type likeliest (dorado's 4mC_5mC): `extractModifications` has
+    // painted it, or left the base bare where it misses the floor.
+    if (otherProb > 0 && otherProb >= Math.max(mProb, hProb, noModProb)) {
+      continue
+    }
 
     // Winner selection, allocation-free: pick 5hmC, then 5mC, else the no-mod
     // bucket. Each color is a module-level packed constant (no per-cytosine work).
     const isHydroxy = hProb > mProb && hProb > noModProb
     const isMeth = !isHydroxy && mProb > noModProb
-    modificationsData.push({
+    // One mark per base of a read: beside the one a less likely type took
+    // above, a second would count the read twice in the coverage bar, which
+    // then stands above the depth.
+    const at =
+      painted < end && modificationsData[painted]!.position === position
+        ? painted
+        : modificationsData.length
+    modificationsData[at] = {
       readIndex,
       position,
       base: 'C',
@@ -305,7 +313,7 @@ export function extractMethylation(
       prob: isHydroxy ? hProb : isMeth ? mProb : noModProb,
       noMod: !isHydroxy && !isMeth,
       context: namesContext ? methBins[k] || hydroxyMethBins[k] : 0,
-    })
+    }
   }
 }
 
