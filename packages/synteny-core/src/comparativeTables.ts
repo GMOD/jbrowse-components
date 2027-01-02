@@ -25,6 +25,7 @@ import { colorPaintOf, hasColorKey, isAttributeLabels } from './colorRamps.ts'
 import { legendChipAlpha } from './colorUtils.ts'
 import { liftSyntenyViewSettings } from './liftSyntenyViewSettings.ts'
 import { opacityFadeOf, opacityLevel } from './opacityChannel.ts'
+import { opacityDefaultUnder, pickedOutNames } from './pickOut.ts'
 import { paintedField } from './syntenyColorBy.ts'
 import { syntenyEncodingConfigSchema } from './syntenyEncodingConfigSchema.ts'
 import { rowFetchRegions } from './syntenyFetchWindow.ts'
@@ -271,6 +272,8 @@ export function comparativeViewSettings<P extends ModelPropertiesDeclaration>(
 }
 
 export interface ViewColorSettings {
+  /** the sequences picked out, whose alignments draw over the rest */
+  pickedOut: readonly string[]
   field: string | undefined
   valueColor?: string
   paint: SyntenyColorPaint
@@ -315,8 +318,11 @@ export function viewColorSettings({
     setting.scale.domain,
     setting.scale.range,
   )
+  const pickedOut = pickedOutNames(field0, setting.scale)
+  const unsetOpacity = opacityDefaultUnder(defaultOpacity, pickedOut)
   return {
     field,
+    pickedOut,
     valueColor: setting.value,
     paint: colorPaintOf(conf),
     names: setting.scale.names,
@@ -324,7 +330,7 @@ export function viewColorSettings({
     descending: setting.legend.descending,
     trackColor: syntenyTrackPalette[0]!,
     fade: opacityFadeOf(opacitySnap),
-    level: opacityLevel(opacitySnap, defaultOpacity, ordered),
+    level: opacityLevel(opacitySnap, unsetOpacity, ordered),
     attributeRanges: ordered,
     config: {
       encoding: {
@@ -332,7 +338,7 @@ export function viewColorSettings({
         opacity: fullConfSnapshot(
           syntenyOpacityConfigSchema.create({
             ...opacitySnap,
-            value: opacitySnap.value ?? defaultOpacity,
+            value: opacitySnap.value ?? unsetOpacity,
           }),
         ),
       },

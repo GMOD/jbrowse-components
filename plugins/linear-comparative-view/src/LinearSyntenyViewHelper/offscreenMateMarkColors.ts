@@ -1,15 +1,17 @@
 import { alpha } from '@jbrowse/core/ui/palette'
-import { nameColorCss } from '@jbrowse/synteny-core'
+import { nameColorOf } from '@jbrowse/synteny-core'
 
 import { MARK_ALPHA } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
 
 import type { OffscreenMateSide } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
-import type { RefNamePosition } from '@jbrowse/synteny-core'
+import type { RefNamePosition, SyntenyColorPaint } from '@jbrowse/synteny-core'
 
 export interface MarkColorDisplay {
   // the field this display paints by, 'reference' already resolved
   paintedField?: string
   paintedRefNamePosition?: RefNamePosition
+  // what the view picks out, whose marks keep their color over grey ones
+  view?: { colorPaint: SyntenyColorPaint }
 }
 
 // a top-strip mark sits on the query row and names a target contig
@@ -28,12 +30,15 @@ export function offscreenMateMarkColorFor(
     displays.length > 0 && displays.every(d => d.paintedField === axis)
   // asked once per mark
   const cache = new Map<string, string>()
-  const namePosition = displays[0]?.paintedRefNamePosition
+  const colorOf = nameColorOf({
+    namePosition: displays[0]?.paintedRefNamePosition,
+    paint: displays[0]?.view?.colorPaint,
+  })
   return keyed
     ? (refName: string) => {
         const hit = cache.get(refName)
         if (hit === undefined) {
-          const color = alpha(nameColorCss(refName, namePosition), MARK_ALPHA)
+          const color = alpha(colorOf(refName), MARK_ALPHA)
           cache.set(refName, color)
           return color
         }

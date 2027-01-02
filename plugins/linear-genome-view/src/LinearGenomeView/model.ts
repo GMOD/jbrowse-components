@@ -868,6 +868,22 @@ export function stateModelFactory(pluginManager: PluginManager) {
           : undefined
       },
       /**
+       * #method
+       * What a container view adds to the menu on a chromosome's name, through
+       * a subviewRefNameMenuItems of its own.
+       */
+      refNameMenuItems(refName: string): MenuItem[] {
+        const parent = hasParent(self, 2)
+          ? getParent<{
+              subviewRefNameMenuItems?: (
+                view: { id: string },
+                refName: string,
+              ) => MenuItem[]
+            }>(self, 2)
+          : undefined
+        return parent?.subviewRefNameMenuItems?.(self, refName) ?? []
+      },
+      /**
        * #getter
        */
       get assembliesNotFound() {

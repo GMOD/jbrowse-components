@@ -188,7 +188,7 @@ export {
   widerEndPx,
   withShortFloor,
 } from './declutter.ts'
-export { default as ShortAlignmentsNote } from './ShortAlignmentsNote.tsx'
+export { default as RibbonNotes } from './RibbonNotes.tsx'
 export type { AxisSpans, ShortFloor } from './declutter.ts'
 export { SyntenyFadeMixin, installAutoFadeLatch } from './SyntenyFadeMixin.ts'
 export type { SyntenyFadeModel } from './SyntenyFadeMixin.ts'
@@ -321,7 +321,7 @@ export {
   makeNameColorFunction,
   makeNumericColorFunction,
   makeThresholdColorFunction,
-  nameColorCss,
+  nameColorOf,
   paletteColorAt,
 } from './colorFunctions.ts'
 export type {
@@ -498,3 +498,6 @@ export type {
   ViewColorSettings,
   ViewParts,
 } from './comparativeTables.ts'
+export { PICKED_OUT_REST, leftGreyBy } from './pickOut.ts'
+export type { NameField, PickableGenome } from './pickOut.ts'
+export { pickOutMenuItem, pickOutMenuItems } from './pickOutMenuItems.ts'

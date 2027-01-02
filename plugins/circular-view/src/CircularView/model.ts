@@ -58,6 +58,7 @@ import {
   carriedTrack,
   colorByMenuItems,
   colorByMenuTargetFor,
+  pickOutMenuItem,
   filterMenuItem,
   identityFadeMenuItem,
   installAutoFadeLatch,
@@ -132,6 +133,7 @@ import type {
   ComparativeTrackModel,
   WarningSource,
   ShortFloor,
+  PickableGenome,
 } from '@jbrowse/synteny-core'
 
 const twoPi = 2 * Math.PI
@@ -195,6 +197,8 @@ export interface ChordSyntenyDisplaySelf extends WarningSource {
   shortFloor: ShortFloor
   untangled: boolean
   cappedMeanSpanPx: number
+  // the query genome, then the target's
+  trackAssemblyNames: readonly string[]
   paintedAssemblyName: string | undefined
   ideogramPaint: ReadonlyMap<string, PaintRun[]>
   partnerSpans: (index: number) => PartnerSpan[]
@@ -1797,6 +1801,37 @@ function stateModelFactory(pluginManager: PluginManager) {
     .views(self => ({
       /**
        * #method
+       * the genomes the ribbons join, where every synteny track joins the same
+       * two
+       */
+      pickableGenomes(): PickableGenome[] {
+        const { assemblyManager } = getSession(self)
+        const pairs = self.chordSyntenyDisplays.map(d => d.trackAssemblyNames)
+        const [pair] = pairs
+        return pair?.length === 2 &&
+          pairs.every(p => p[0] === pair[0] && p[1] === pair[1])
+          ? (['query', 'target'] as const).map((field, i) => {
+              const assembly = assemblyManager.get(pair[i]!)
+              return {
+                field,
+                genome: assembly?.displayName ?? pair[i]!,
+                refNames: [
+                  ...new Set(
+                    self.displayedRegions
+                      .filter(r => r.assemblyName === pair[i])
+                      .map(r => r.refName),
+                  ),
+                ],
+                namePosition: assembly?.getRefNamePosition,
+                nameColor: assembly && (name => assembly.getRefNameColor(name)),
+              }
+            })
+          : []
+      },
+    }))
+    .views(self => ({
+      /**
+       * #method
        * the menu on the chromosome `bandAt` names, which hides and shows
        * chromosomes unless the host picks them (`importForm.show` off)
        */
@@ -1819,7 +1854,11 @@ function stateModelFactory(pluginManager: PluginManager) {
           session.assemblyManager.get(assemblyName)?.displayName ?? assemblyName
         const name =
           self.assemblyNames.length > 1 ? `${refName} of ${genome}` : refName
+        const pickable = self
+          .pickableGenomes()
+          .find(g => g.genome === genome && g.refNames.includes(refName))
         return [
+          ...(pickable ? [pickOutMenuItem(self, pickable.field, refName)] : []),
           ...(inGenome.some(r => !isThis(r)) && self.offersImportForm
             ? [
                 {

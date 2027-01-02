@@ -81,6 +81,8 @@ export interface ParentViewDuck extends FollowAnchorHost {
   colorField: string | undefined
   colorValue: string | undefined
   colorPaint: SyntenyColorPaint
+  // the chromosomes in color while the rest go grey and draw beneath
+  pickedOut: readonly string[]
   // a track's slot in the view's palette, keyed by trackId
   trackColorFor: (trackId: string) => string
   clearClickedFeatures: () => void

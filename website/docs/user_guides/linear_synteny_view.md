@@ -205,6 +205,33 @@ file lacks it:
 - **Track colors**, once a view has more than one track, pins a track's color
   under **Distinct color per track**.
 
+### Pick out a chromosome
+
+Two distant genomes, such as human and zebrafish, share tens of thousands of
+short alignments, and a whole-genome view of them is a tangle. Pick out a
+chromosome and its ribbons keep their color, over every other one in grey.
+
+- Click a chromosome's name and choose **Pick out**, or tick several under
+  **Pick out in** in the palette menu, which also lists those too narrow to show
+  a name.
+- A line in the corner names what is picked. **Color all** there undoes it.
+- In a stack of three or more genomes, the picks are of the reference genome,
+  and show on every level.
+
+In a session, `domain` lists the chromosomes and `unknown` is the color of the
+rest:
+
+```json
+{
+  "encoding": {
+    "color": {
+      "field": "query",
+      "scale": { "domain": ["chr14", "chr17"], "unknown": "#e0e0e0" }
+    }
+  }
+}
+```
+
 ## Display settings
 
 The sliders button in the header holds how the ribbons look:

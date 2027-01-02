@@ -26,7 +26,13 @@ import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
-import { cast, detach, getSnapshot, types } from '@jbrowse/mobx-state-tree'
+import {
+  addDisposer,
+  cast,
+  detach,
+  getSnapshot,
+  types,
+} from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
   multiLevelRowClickMenuItems,
@@ -54,6 +60,7 @@ import {
   syntenyCoordConfigSchema,
   syntenyIndelsConfigSchema,
   syntenyMarkConfigSchema,
+  pickOutMenuItem,
 } from '@jbrowse/synteny-core'
 import AddIcon from '@mui/icons-material/Add'
 import DataUsageIcon from '@mui/icons-material/DataUsage'
@@ -62,7 +69,7 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import SwapVertIcon from '@mui/icons-material/SwapVert'
 import ViewStreamIcon from '@mui/icons-material/ViewStream'
 import VisibilityIcon from '@mui/icons-material/Visibility'
-import { transaction } from 'mobx'
+import { transaction, when } from 'mobx'
 
 import { categoryRanges } from '../LinearSyntenyDisplay/categoryMarkColors.ts'
 import { linearSyntenyViewHelperModelFactory } from '../LinearSyntenyViewHelper/stateModelFactory.ts'
@@ -115,6 +122,8 @@ import type {
   CigarOpMask,
   ComparativeTrackModel,
   RibbonInterpolation,
+  NameField,
+  PickableGenome,
 } from '@jbrowse/synteny-core'
 
 // lazies
@@ -132,6 +141,38 @@ const AddRowDialog = lazy(() => import('./components/AddRowDialog.tsx'))
 function takeOutRow(row: LinearGenomeViewModel) {
   detach(row)
   scheduleDetachedDestroy(row)
+}
+
+/**
+ * Keep picked-out chromosomes on their genome over an edit to the rows: a field
+ * names a side, and the edit moves genomes between sides. Call before the edit,
+ * and what it returns after. Picks go where no field colors by that genome.
+ */
+function pickFollower(self: {
+  views: readonly LinearGenomeViewModel[]
+  pickedField: string | undefined
+  pickedOut: readonly string[]
+  pickFieldOf: (row: number) => NameField | undefined
+  movePickedOut: (field: NameField | undefined) => void
+  dropParkedPick: () => void
+}) {
+  const row =
+    self.pickedOut.length > 0
+      ? self.views.find((_, i) => self.pickFieldOf(i) === self.pickedField)
+      : undefined
+  const id = row?.id
+  const assembly = row?.assemblyNames[0]
+  return () => {
+    self.dropParkedPick()
+    if (self.pickedOut.length > 0) {
+      const same = self.views.findIndex(v => v.id === id)
+      const at =
+        same < 0
+          ? self.views.findIndex(v => v.assemblyNames[0] === assembly)
+          : same
+      self.movePickedOut(at < 0 ? undefined : self.pickFieldOf(at))
+    }
+  }
 }
 
 /**
@@ -741,6 +782,66 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       offersReferenceColor(): boolean {
         return self.levels.length > 1
       },
+      /**
+       * #method
+       * Both rows of a pair. In a stack only the anchor assembly, since a
+       * name on any other row is colored on one level and not the next.
+       */
+      pickableGenomes(): PickableGenome[] {
+        const { assemblyManager } = getSession(self)
+        return self.levels.length === 0 || this.syntenyTracks().length === 0
+          ? []
+          : (['query', 'target', 'reference'] as const).flatMap(field => {
+              const rows = self.views.filter(
+                (_, i) => this.pickFieldOf(i) === field,
+              )
+              const assembly = rows[0]?.assemblyNames[0]
+              return assembly === undefined
+                ? []
+                : [
+                    {
+                      field,
+                      genome: rows[0]!.assemblyDisplayNames[0]!,
+                      refNames: [
+                        ...new Set(
+                          rows.flatMap(row =>
+                            row.displayedRegions.map(r => r.refName),
+                          ),
+                        ),
+                      ],
+                      namePosition:
+                        assemblyManager.get(assembly)?.getRefNamePosition,
+                    },
+                  ]
+            })
+      },
+      /**
+       * #method
+       * The field that colors every level by this row's sequences, undefined
+       * where none does
+       */
+      pickFieldOf(row: number): NameField | undefined {
+        return self.views.length === 2
+          ? row === 0
+            ? 'query'
+            : 'target'
+          : self.views[row]?.assemblyNames[0] === this.anchorAssemblyName
+            ? 'reference'
+            : undefined
+      },
+      /**
+       * #method
+       * Read duck-typed by the child LinearGenomeView: the row a chromosome's
+       * name adds to its menu here
+       */
+      subviewRefNameMenuItems(view: { id: string }, refName: string) {
+        const field = this.pickFieldOf(
+          self.views.findIndex(v => v.id === view.id),
+        )
+        return field === undefined || this.syntenyTracks().length === 0
+          ? []
+          : [pickOutMenuItem(self, field, refName)]
+      },
     }))
     .views(self => ({
       /**
@@ -925,8 +1026,18 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * tracks.
        */
       addView(view: SnapshotIn<LinearGenomeViewModel>) {
+        const followPick = pickFollower(self)
         self.views.push(view)
         self.reconcileLevels()
+        // the anchor can change only once the row knows its genome, which for one
+        // launched by name is when the assembly loads
+        addDisposer(
+          self,
+          when(
+            () => self.views.every(v => v.assemblyNames[0] !== undefined),
+            followPick,
+          ),
+        )
       },
 
       /**
@@ -941,6 +1052,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         if (!row) {
           return
         }
+        const followPick = pickFollower(self)
         const interior = idx > 0 && idx < self.views.length - 1
         const firstBand = Math.max(idx - 1, 0)
         const removedBands = self.levels.slice(
@@ -965,6 +1077,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           self.diagonalizeAnchorRow -= 1
         }
         self.reconcileLevels()
+        followPick()
         if (interior) {
           const session = getSession(self)
           const connecting = getSyntenyTracks(
@@ -989,11 +1102,13 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * draws between, so its tracks stay with it.
        */
       reverseRows() {
+        const followPick = pickFollower(self)
         const lastRow = self.views.length - 1
         self.views.replace([...self.views].reverse())
         self.levels.replace([...self.levels].reverse())
         self.setNavigation({ anchor: lastRow - self.followAnchorIndex })
         self.diagonalizeAnchorRow = lastRow - self.diagonalizeAnchorRow
+        followPick()
       },
 
       /**

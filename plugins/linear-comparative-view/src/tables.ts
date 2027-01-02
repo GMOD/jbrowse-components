@@ -23,6 +23,7 @@ import {
   drawnRows,
   fadesThinAt,
   floorZoom,
+  leftGreyBy,
   isUntangled,
   indelsDrawingOf,
   instancePlacements,
@@ -51,6 +52,7 @@ import {
   laneContigBp,
   offscreenMateColors,
 } from './LinearSyntenyDisplay/drawOffscreenMates.ts'
+import { withDrawnUnder } from './LinearSyntenyDisplay/drawOrder.ts'
 import { resolveInstanceFill } from './LinearSyntenyDisplay/drawSyntenyTrack.ts'
 import { isCigarKind } from './LinearSyntenyDisplay/shaders/syntenyTypes.js.generated.ts'
 import {
@@ -102,6 +104,7 @@ import type {
   IndelsArg,
   OpacityArg,
   RefNamePosition,
+  SyntenyColorPaint,
   RibbonInterpolation,
   ViewParts,
 } from '@jbrowse/synteny-core'
@@ -190,6 +193,7 @@ function offscreenLane(
   {
     field,
     namePosition,
+    paint,
     filter,
     zooms,
     offsetPx,
@@ -200,6 +204,7 @@ function offscreenLane(
   }: {
     field: string | undefined
     namePosition?: RefNamePosition
+    paint: SyntenyColorPaint
     filter: readonly FieldPredicate[]
     zooms: readonly number[]
     offsetPx: number
@@ -210,7 +215,13 @@ function offscreenLane(
   },
 ): OffscreenLane {
   const markColorFor = offscreenMateMarkColorFor(
-    [{ paintedField: field, paintedRefNamePosition: namePosition }],
+    [
+      {
+        paintedField: field,
+        paintedRefNamePosition: namePosition,
+        view: { colorPaint: paint },
+      },
+    ],
     axis === 'query' ? 'top' : 'bottom',
   )
   const grey = offscreenMateColors(bandGroundColor()).markColor
@@ -524,7 +535,7 @@ export async function syntenyTables(
     band: { heightPx: bandHeightBucket(height) },
     statusCallback: () => {},
   })
-  const { instanceData, ...featureData } = value
+  const { instanceData: fetchedInstances, ...featureData } = value
   const settings = viewColorSettings({
     encoding: view.encoding,
     defaultOpacity: DEFAULT_ALPHA,
@@ -560,6 +571,15 @@ export async function syntenyTables(
     filter,
     filterExtras,
   }
+  const grey = leftGreyBy(
+    settings.field,
+    settings.pickedOut,
+    featureData,
+    colorArgs.namePosition,
+  )
+  const instanceData = grey
+    ? withDrawnUnder(fetchedInstances, grey)
+    : fetchedInstances
   const colors = computeSyntenyColors({
     instanceData,
     featureData,
@@ -764,6 +784,7 @@ export async function syntenyTables(
     offscreenLane(featureData.offscreenMates, 'query', q, {
       field: settings.field,
       namePosition: axisNamePosition(t),
+      paint: settings.paint,
       filter,
       zooms,
       offsetPx: queryFrame.offsetPx,
@@ -775,6 +796,7 @@ export async function syntenyTables(
     offscreenLane(featureData.targetOffscreenMates, 'target', t, {
       field: settings.field,
       namePosition: axisNamePosition(q),
+      paint: settings.paint,
       filter,
       zooms,
       offsetPx: targetFrame.offsetPx,

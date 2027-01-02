@@ -1,6 +1,10 @@
+import { pickOutMenuItems } from './pickOutMenuItems.ts'
+
 import type { ColorModeSurface, SyntenyColorSurface } from './colorModes.ts'
 import type { AttributeRange, SyntenyColorPaint } from './colorRamps.ts'
+import type { PickOutModel } from './pickOutMenuItems.ts'
 import type { ColorableTrack } from './trackColors.ts'
+import type { MenuItem } from '@jbrowse/core/ui'
 
 export interface ColorByMenuTrack {
   trackId: string
@@ -27,6 +31,7 @@ export function colorByMenuTargetFor(
     pinned: color !== undefined,
   }))
   return {
+    pickOut: pickOutMenuItems(model),
     field: model.colorField,
     structuralFields: [
       ...(model.impliedColorField === undefined ? [undefined] : []),
@@ -68,12 +73,12 @@ export function colorByMenuTargetFor(
 // The slice of a TrackColorsMixin-bearing view the adapter reads. Structural
 // rather than the concrete view model: dotplot and linear synteny both satisfy
 // it, and naming either here would drag a plugin type into this package.
-export interface TrackColorsModel {
+export interface TrackColorsModel extends PickOutModel {
+  colorField: string | undefined
   colorableTracks: ColorableTrack[]
   colorableAttributes: string[]
   attributeRanges: Record<string, AttributeRange>
   colorPaint: SyntenyColorPaint
-  colorField: string | undefined
   impliedColorField: string | undefined
   colorValue: string | undefined
   hideUnlabelled: boolean
@@ -88,6 +93,8 @@ export interface TrackColorsModel {
 }
 
 export interface ColorByMenuTarget {
+  /** the rows picking a sequence out, one submenu per genome */
+  pickOut?: MenuItem[]
   /** the field the surface paints by, undefined for its default color */
   field: string | undefined
   /** the structural fields the surface paints, in `COLOR_MODES` order */

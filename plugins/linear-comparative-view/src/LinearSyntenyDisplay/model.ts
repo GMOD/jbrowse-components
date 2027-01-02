@@ -24,6 +24,8 @@ import {
   getCoarseBpPerPxThreshold,
   fetchWindowSignature,
   lodTierAt,
+  PICKED_OUT_REST,
+  leftGreyBy,
   refNamePositionFor,
   regionSignature,
   rowFetchRegions,
@@ -50,6 +52,7 @@ import {
   sharedByOf,
 } from './components/util.ts'
 import { culledRibbonMateData } from './culledRibbonMates.ts'
+import { withDrawnUnder } from './drawOrder.ts'
 import { WHOLE_FEATURE } from './hoveredStretch.ts'
 import { computeSyntenyColors } from './syntenyColors.ts'
 import {
@@ -279,11 +282,12 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       featureData: undefined as SyntenyFeatureData | undefined,
       /**
        * #volatile
-       * Raw GPU-instance geometry produced by the RPC. The view observes
-       * this on every display and uploads it to the shared backend keyed by
-       * `displayKey`. Clearing it (undefined) triggers backend eviction.
+       * GPU-instance geometry in the order the RPC produced it. The view
+       * observes `instanceData`, this in paint order, on every display and
+       * uploads it to the shared backend keyed by `displayKey`. Clearing it
+       * (undefined) triggers backend eviction.
        */
-      instanceData: undefined as SyntenyGeometry | undefined,
+      fetchedInstances: undefined as SyntenyGeometry | undefined,
       /**
        * #volatile
        * The `regionSignature` the fetch behind `instanceData` was laid out
@@ -295,21 +299,15 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       geometryRegionSignature: undefined as string | undefined,
       /**
        * #volatile
-       * Index into `instanceData` of the GPU instance the pointer is over, or
-       * -1. The INSTANCE, not the feature, even though the tooltip and the
-       * highlight are both about the feature: a CIGAR-detailed ribbon is a base
-       * block plus a tile per indel, and the operator under the cursor is
-       * readable from nothing else (`getCigarOpAtInstance`). `getFeature`
-       * translates to the feature. Same choice `DotplotDisplay` makes, where
-       * the stored index is `hoveredSegmentIdx`.
+       * What the pointer is over, with the geometry its index is into
        */
-      hoveredInstanceIdx: -1,
-      /**
-       * #volatile
-       * What of the hovered instance the pointer is over. See
-       * `SyntenyPickWithin`.
-       */
-      hoveredWithin: 'instance' as SyntenyPickWithin,
+      hovered: undefined as
+        | {
+            idx: number
+            within: SyntenyPickWithin
+            geometry: SyntenyGeometry | undefined
+          }
+        | undefined,
       /**
        * #volatile
        * Clicked twin of `hoveredInstanceIdx`, held as the adapter's own
@@ -320,6 +318,166 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       clickedFeatureUniqueId: undefined as string | undefined,
       contextMenuAnchor: undefined as ClickCoord | undefined,
     }))
+    .views(self => ({
+      /**
+       * #getter
+       * The level (row gap) this display's track sits on. Found by predicate
+       * rather than by hop count — see isSyntenyLevel.
+       */
+      get parentHelper() {
+        return findParentThatIs(self, isSyntenyLevel)
+      },
+      /**
+       * #getter
+       * Index of the level (row gap) this display draws in.
+       */
+      get level() {
+        return this.parentHelper.level
+      },
+      /**
+       * #getter
+       * The LinearSyntenyView this display's level sits in. Duck-typed: this
+       * getter is the last edge of the view -> level -> display -> view cycle,
+       * and naming the view's model here made `levels` an `IAnyModelType` and
+       * every read off a level `any`. `parentViewDuck.ts` has the rest, including why ADR-055's
+       * interface form does not substitute on a four-node loop.
+       */
+      get view() {
+        return getContainingView(self) as unknown as ParentViewDuck
+      },
+      /**
+       * #getter
+       * The field the view paints by, before the per-level 'reference' remap.
+       * This is the user-facing answer — the legend title reads it, so a
+       * 'reference' view reports 'reference' rather than the query/target each
+       * level resolved it to.
+       */
+      get colorField(): string | undefined {
+        return this.view.colorField
+      },
+      /**
+       * #getter
+       * Whether the view picks out chromosomes of a genome this level does not
+       * draw. All its ribbons are then the rest, where `referenceSide` would
+       * pick out another genome's chromosome of the same name.
+       */
+      get picksElsewhere(): boolean {
+        const { pickedOut, anchorAssemblyName } = this.view
+        const pair = this.parentHelper.rowPair
+        return (
+          this.colorField === 'reference' &&
+          pickedOut.length > 0 &&
+          pair !== undefined &&
+          pair.v0.assemblyNames[0] !== anchorAssemblyName &&
+          pair.v1.assemblyNames[0] !== anchorAssemblyName
+        )
+      },
+      /**
+       * #getter
+       * `colorField` resolved for this specific level, for the renderer.
+       * 'reference' colors every level by the shared anchor assembly's
+       * chromosome names; each level maps it to 'query' or 'target' depending
+       * on which of its two assemblies is the anchor, so the coloring stays
+       * consistent across levels. Every other field passes through.
+       *
+       * A level touching NEITHER anchor side (the C-D level of an A-B-C-D
+       * stack anchored on B) falls through to 'query': it cannot color by an
+       * assembly it does not draw, so the cross-level color continuity stops at
+       * that level while the legend still reads "reference".
+       */
+      get paintedField(): string | undefined {
+        const field = this.colorField
+        return field !== 'reference'
+          ? field
+          : this.picksElsewhere
+            ? undefined
+            : this.referenceSide
+      },
+      /**
+       * #getter
+       * Which of this level's two sequence lanes `reference` names: `target`
+       * where only the target row is the view's anchor assembly, else `query`.
+       * The color and the filter both read it.
+       */
+      get referenceSide(): 'query' | 'target' {
+        const anchor = this.view.anchorAssemblyName
+        const pair = this.parentHelper.rowPair
+        const queryAsm = pair?.v0.assemblyNames[0]
+        const targetAsm = pair?.v1.assemblyNames[0]
+        return targetAsm === anchor && queryAsm !== anchor ? 'target' : 'query'
+      },
+      /**
+       * #getter
+       * Where a refName sits in whichever of this level's two assemblies
+       * `paintedField` resolved to — `Assembly.getRefNamePosition`,
+       * alias-aware — which the chromosome-painting modes hand the palette out
+       * by. Undefined for every other mode, and while the assembly is still
+       * loading — the color function falls back to its hash there.
+       *
+       * It has to come from the assembly rather than from the features, because
+       * a color must not change with which chromosomes happen to be in view.
+       */
+      get paintedRefNamePosition(): RefNamePosition | undefined {
+        const pair = this.parentHelper.rowPair
+        return refNamePositionFor(
+          this.paintedField,
+          [pair?.v0.assemblyNames[0], pair?.v1.assemblyNames[0]],
+          getSession(self).assemblyManager,
+        )
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * The geometry as it draws: what was fetched, the ribbons a pick leaves
+       * grey moved beneath the picked. Every reader of an instance index reads
+       * this one.
+       */
+      get instanceData(): SyntenyGeometry | undefined {
+        const { fetchedInstances, featureData } = self
+        const grey =
+          featureData &&
+          !self.picksElsewhere &&
+          leftGreyBy(
+            self.paintedField,
+            self.view.pickedOut,
+            featureData,
+            self.paintedRefNamePosition,
+          )
+        return fetchedInstances && grey
+          ? withDrawnUnder(fetchedInstances, grey)
+          : fetchedInstances
+      },
+    }))
+    .views(self => {
+      // an index names an instance of the geometry it was picked in, and a pick
+      // reorders them under a pointer that has not moved
+      const hover = () =>
+        self.hovered?.geometry === self.instanceData ? self.hovered : undefined
+      return {
+        /**
+         * #getter
+         * Index into `instanceData` of the GPU instance the pointer is over, or
+         * -1. The INSTANCE, not the feature, even though the tooltip and the
+         * highlight are both about the feature: a CIGAR-detailed ribbon is a base
+         * block plus a tile per indel, and the operator under the cursor is
+         * readable from nothing else (`getCigarOpAtInstance`). `getFeature`
+         * translates to the feature. Same choice `DotplotDisplay` makes, where
+         * the stored index is `hoveredSegmentIdx`.
+         */
+        get hoveredInstanceIdx() {
+          return hover()?.idx ?? -1
+        },
+        /**
+         * #getter
+         * What of the hovered instance the pointer is over. See
+         * `SyntenyPickWithin`.
+         */
+        get hoveredWithin(): SyntenyPickWithin {
+          return hover()?.within ?? 'instance'
+        },
+      }
+    })
     .actions(self => ({
       /**
        * #action
@@ -336,10 +494,9 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         regionSignature: string,
       ) {
         self.featureData = featureData
-        self.instanceData = instanceData
+        self.fetchedInstances = instanceData
         self.geometryRegionSignature = regionSignature
-        self.hoveredInstanceIdx = -1
-        self.hoveredWithin = 'instance'
+        self.hovered = undefined
         self.contextMenuAnchor = undefined
       },
       /**
@@ -369,8 +526,8 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         idx: number,
         within: SyntenyPickWithin = 'instance',
       ) {
-        self.hoveredInstanceIdx = idx
-        self.hoveredWithin = within
+        self.hovered =
+          idx < 0 ? undefined : { idx, within, geometry: self.instanceData }
       },
       /**
        * #action
@@ -414,21 +571,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
     .views(self => ({
       /**
        * #getter
-       * The level (row gap) this display's track sits on. Found by predicate
-       * rather than by hop count — see isSyntenyLevel.
-       */
-      get parentHelper() {
-        return findParentThatIs(self, isSyntenyLevel)
-      },
-      /**
-       * #getter
-       * Index of the level (row gap) this display draws in.
-       */
-      get level() {
-        return this.parentHelper.level
-      },
-      /**
-       * #getter
        * Stable backend key under the view-shared backend.
        */
       get displayKey() {
@@ -438,7 +580,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #getter
        */
       get height() {
-        return this.parentHelper.height
+        return self.parentHelper.height
       },
       /**
        * #getter
@@ -464,7 +606,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           instanceData,
           featureData,
           this.drawnPredicates.length > 0 ||
-            this.view.opacityField !== undefined ||
+            self.view.opacityField !== undefined ||
             self.hiddenFeatureKeys.length > 0
             ? this.computedColors
             : undefined,
@@ -486,9 +628,9 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * what an off-screen mark reads its ribbon's color by
        */
       get markPaint(): CategoryMarkPaint {
-        const { view } = this
+        const { view } = self
         return {
-          field: this.paintedField,
+          field: self.paintedField,
           attributeRanges: view.attributeRanges,
           paint: view.colorPaint,
           opacity: view.opacityFade,
@@ -559,7 +701,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * view's `filter` and "Hide this feature" leave
        */
       get shortFloor(): ShortFloor {
-        const axes = this.view.declutter ? this.alignmentAxes : undefined
+        const axes = self.view.declutter ? this.alignmentAxes : undefined
         return axes ? shortFloorOf(axes, this.drawnRows) : NO_SHORT_FLOOR
       },
       /**
@@ -586,7 +728,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * automatic floor
        */
       get drawnPredicates(): FieldPredicate[] {
-        return withShortFloor(this.view.predicates, this.shortFloor.px)
+        return withShortFloor(self.view.predicates, this.shortFloor.px)
       },
       /**
        * #getter
@@ -622,7 +764,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
               ]
             : []),
           ...unreadFilterWarnings(
-            this.view.predicates,
+            self.view.predicates,
             self.featureData,
             this.filterExtras,
           ),
@@ -692,7 +834,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         const predicates = this.drawnPredicates
         const extras = {
           trackId: this.trackId,
-          referenceSide: this.referenceSide,
+          referenceSide: self.referenceSide,
           zooms: this.alignmentAxes?.map(a => a.bpPerPx),
         }
         const colored = (mates: FetchedOffscreenMates) => ({
@@ -731,7 +873,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * so changing the anchor refetches nothing
        */
       get lowerRowQueried() {
-        const { offscreenDrawn, followSynteny } = this.view
+        const { offscreenDrawn, followSynteny } = self.view
         return offscreenDrawn || followSynteny
       },
       /**
@@ -748,7 +890,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * false until a real fetch lands. Non-nullable so it mirrors dotplot's.
        */
       get viewSignature(): string {
-        const view = this.view
+        const view = self.view
         return [
           this.fetchRegionsKey,
           this.bpPerPxBucketKey,
@@ -777,18 +919,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * backend failure.
        */
       get displayPhase(): DisplayStatusPhase {
-        return comparativeDisplayPhase(self, this.parentHelper.surfaceReadiness)
-      },
-      /**
-       * #getter
-       * The LinearSyntenyView this display's level sits in. Duck-typed: this
-       * getter is the last edge of the view -> level -> display -> view cycle,
-       * and naming the view's model here made `levels` an `IAnyModelType` and
-       * every read off a level `any`. `parentViewDuck.ts` has the rest, including why ADR-055's
-       * interface form does not substitute on a four-node loop.
-       */
-      get view() {
-        return getContainingView(self) as unknown as ParentViewDuck
+        return comparativeDisplayPhase(self, self.parentHelper.surfaceReadiness)
       },
       /**
        * #method
@@ -825,7 +956,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         const passes =
           featureData &&
           comparativeFilter(
-            this.view.predicates,
+            self.view.predicates,
             featureData,
             this.filterExtras,
           )
@@ -851,18 +982,20 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         return computeSyntenyColors({
           instanceData,
           featureData,
-          field: this.paintedField,
+          field: self.paintedField,
           trackColor: this.trackColor,
-          valueColor: this.view.colorValue,
-          opacity: this.view.opacityFade,
-          axisGrid: this.view.axisGrid,
+          valueColor: self.picksElsewhere
+            ? self.view.colorPaint.unknown || PICKED_OUT_REST
+            : self.view.colorValue,
+          opacity: self.view.opacityFade,
+          axisGrid: self.view.axisGrid,
           groundColor: this.groundColor,
-          namePosition: this.paintedRefNamePosition,
-          attributeRanges: this.view.attributeRanges,
+          namePosition: self.paintedRefNamePosition,
+          attributeRanges: self.view.attributeRanges,
           filter: this.drawnPredicates,
           filterExtras: this.drawnExtras,
           hiddenFeatures: this.hiddenFeatureIdx,
-          paint: this.view.colorPaint,
+          paint: self.view.colorPaint,
         })
       },
       /**
@@ -877,25 +1010,6 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
       },
       /**
        * #getter
-       * Where a refName sits in whichever of this level's two assemblies
-       * `paintedField` resolved to — `Assembly.getRefNamePosition`,
-       * alias-aware — which the chromosome-painting modes hand the palette out
-       * by. Undefined for every other mode, and while the assembly is still
-       * loading — the color function falls back to its hash there.
-       *
-       * It has to come from the assembly rather than from the features, because
-       * a color must not change with which chromosomes happen to be in view.
-       */
-      get paintedRefNamePosition(): RefNamePosition | undefined {
-        const pair = this.parentHelper.rowPair
-        return refNamePositionFor(
-          this.paintedField,
-          [pair?.v0.assemblyNames[0], pair?.v1.assemblyNames[0]],
-          getSession(self).assemblyManager,
-        )
-      },
-      /**
-       * #getter
        */
       get trackId(): string {
         return self.parentTrack.configuration.trackId
@@ -907,7 +1021,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * which automatic slots its siblings can take.
        */
       get trackColor(): string {
-        return this.view.trackColorFor(this.trackId)
+        return self.view.trackColorFor(this.trackId)
       },
       /**
        * #getter
@@ -918,51 +1032,11 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         const { featureData } = self
         return {
           trackId: this.trackId,
-          referenceSide: this.referenceSide,
+          referenceSide: self.referenceSide,
           lengthOf: featureData
             ? i => Math.abs(featureData.ends[i]! - featureData.starts[i]!)
             : undefined,
         }
-      },
-      /**
-       * #getter
-       * The field the view paints by, before the per-level 'reference' remap.
-       * This is the user-facing answer — the legend title reads it, so a
-       * 'reference' view reports 'reference' rather than the query/target each
-       * level resolved it to.
-       */
-      get colorField(): string | undefined {
-        return this.view.colorField
-      },
-      /**
-       * #getter
-       * `colorField` resolved for this specific level, for the renderer.
-       * 'reference' colors every level by the shared anchor assembly's
-       * chromosome names; each level maps it to 'query' or 'target' depending
-       * on which of its two assemblies is the anchor, so the coloring stays
-       * consistent across levels. Every other field passes through.
-       *
-       * A level touching NEITHER anchor side (the C-D level of an A-B-C-D
-       * stack anchored on B) falls through to 'query': it cannot color by an
-       * assembly it does not draw, so the cross-level color continuity stops at
-       * that level while the legend still reads "reference".
-       */
-      get paintedField(): string | undefined {
-        const field = this.colorField
-        return field === 'reference' ? this.referenceSide : field
-      },
-      /**
-       * #getter
-       * Which of this level's two sequence lanes `reference` names: `target`
-       * where only the target row is the view's anchor assembly, else `query`.
-       * The color and the filter both read it.
-       */
-      get referenceSide(): 'query' | 'target' {
-        const anchor = this.view.anchorAssemblyName
-        const pair = this.parentHelper.rowPair
-        const queryAsm = pair?.v0.assemblyNames[0]
-        const targetAsm = pair?.v1.assemblyNames[0]
-        return targetAsm === anchor && queryAsm !== anchor ? 'target' : 'query'
       },
       /**
        * #getter
@@ -988,7 +1062,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         const { instanceData } = self
         const feat = this.getFeature(index)
         const rows = this.geometryCurrent
-          ? this.parentHelper.connectedRows
+          ? self.parentHelper.connectedRows
           : undefined
         return instanceData && feat && rows && within === 'instance'
           ? getStretchSides(instanceData, index, feat, rows)
@@ -1038,7 +1112,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * the level's `connectedRows`
        */
       get connectedViews() {
-        return this.parentHelper.connectedRows
+        return self.parentHelper.connectedRows
       },
       /**
        * #getter
@@ -1083,7 +1157,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           ? lodTierAt(
               self,
               Math.min(connected.v0.bpPerPx, connected.v1.bpPerPx),
-              this.view.resolution,
+              self.view.resolution,
             )
           : 'fine'
       },
@@ -1210,7 +1284,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
         if (!connected) {
           return undefined
         }
-        const view = this.view
+        const view = self.view
         const { v0, v1 } = connected
         return {
           yTop: 0,

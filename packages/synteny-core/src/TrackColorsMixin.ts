@@ -17,7 +17,7 @@ import { compareStructural } from 'mobx'
 
 import { SyntenyFilterMixin } from './SyntenyFilterMixin.ts'
 import { MAX_DISTINCT_VALUES } from './attributeChannels.ts'
-import { DEFAULT_RIBBON_CSS } from './colorFunctions.ts'
+import { DEFAULT_RIBBON_CSS, nameColorOf } from './colorFunctions.ts'
 import { colorByScales, colorKeyOptions } from './colorLegend.ts'
 import {
   colorPaintOf,
@@ -28,6 +28,7 @@ import {
   resolveCategoricalMode,
 } from './colorRamps.ts'
 import { hidesUnlabelled, withHideUnlabelled } from './hideUnlabelledFilter.ts'
+import { pickedOutNames, withPickToggled } from './pickOut.ts'
 import { paintedField } from './syntenyColorBy.ts'
 import { syntenyEncodingConfigSchema } from './syntenyEncodingConfigSchema.ts'
 import { assignTrackColors, syntenyTrackPalette } from './trackColors.ts'
@@ -35,6 +36,7 @@ import { assignTrackColors, syntenyTrackPalette } from './trackColors.ts'
 import type { CigarOpMask, ColorChip } from './colorLegend.ts'
 import type { SyntenyColorSurface } from './colorModes.ts'
 import type { AttributeRange, SyntenyColorPaint } from './colorRamps.ts'
+import type { NameField, PickableGenome } from './pickOut.ts'
 import type { SyntenyColorSnapshot } from './syntenyColorConfigSchema.ts'
 import type { ColorableTrack } from './trackColors.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -285,6 +287,14 @@ export function TrackColorsMixin({
       },
       /**
        * #method
+       * Overridable hook: the genomes whose sequences the menus pick out, each
+       * with the field that colors by it. None where no one field does.
+       */
+      pickableGenomes(): PickableGenome[] {
+        return []
+      },
+      /**
+       * #method
        * Overridable hook: whether the view has a shared reference for the
        * `reference` field to anchor on. It needs a stack of two or more
        * levels; below that it is query or target by another name.
@@ -423,6 +433,25 @@ export function TrackColorsMixin({
       },
       /**
        * #getter
+       * The sequences picked out: in color while every other alignment goes
+       * grey and draws beneath. `encoding.color.scale.domain` on a chromosome
+       * field, while `scale.unknown` says what the rest paint.
+       */
+      get pickedOut(): readonly string[] {
+        return pickedOutNames(this.colorField, self.colorPaint)
+      },
+      /**
+       * #getter
+       * `colorField` as the menus name a genome by it: `reference` is the query
+       * side wherever there is no stack to share one
+       */
+      get pickedField(): string | undefined {
+        return this.colorField === 'reference' && !self.offersReferenceColor()
+          ? 'query'
+          : this.colorField
+      },
+      /**
+       * #getter
        * Whether the filter drops the alignments with no value for the field
        * the view paints by, the "Hide unlabelled rows" box.
        */
@@ -439,6 +468,28 @@ export function TrackColorsMixin({
       },
     }))
     .views(self => ({
+      /**
+       * #getter
+       * Each picked sequence with the color its alignments draw in, which the
+       * corner of the picture names, and no color where the tracks join more
+       * genomes than one field tells apart
+       */
+      get pickedOutChips(): { refName: string; color?: string }[] {
+        const genome = self
+          .pickableGenomes()
+          .find(g => g.field === self.pickedField)
+        const colorOf =
+          genome &&
+          nameColorOf({
+            namePosition: genome.namePosition,
+            nameColor: genome.nameColor,
+            paint: self.colorPaint,
+          })
+        return self.pickedOut.map(refName => ({
+          refName,
+          color: colorOf?.(refName),
+        }))
+      },
       /**
        * #method
        */
@@ -585,6 +636,65 @@ export function TrackColorsMixin({
               : colorForField(written, field, self.parkedColor)
           writeColor(written, next)
           forgetSeenRanges()
+        },
+        /**
+         * #action
+         * Pick a sequence out, coloring by the field it is on, or put back one
+         * already picked. Picks are of one field: one on the other genome
+         * starts over.
+         */
+        togglePickedOut(field: NameField, refName: string) {
+          const written = writtenOf(self.encoding.color)
+          const position = self
+            .pickableGenomes()
+            .find(g => g.field === field)?.namePosition
+          writeColor(
+            written,
+            withPickToggled(
+              field === self.pickedField ? { ...written, field } : written,
+              field,
+              refName,
+              position,
+            ),
+          )
+        },
+        /**
+         * #action
+         * Follow the picked genome to the field that colors by it now that the
+         * view's rows changed, or with undefined give the picks up
+         */
+        movePickedOut(field: NameField | undefined) {
+          const written = writtenOf(self.encoding.color)
+          if (field === undefined) {
+            this.clearPickedOut()
+          } else if (field !== written.field) {
+            setConf(self.encoding, 'color', { ...written, field })
+          }
+        },
+        /**
+         * #action
+         * Forget picks set aside under another color mode, which a change of
+         * rows would bring back on the wrong genome
+         */
+        dropParkedPick() {
+          const parked = self.parkedColor
+          if (pickedOutNames(parked?.field, parked?.scale).length > 0) {
+            self.unparkColor('color')
+          }
+        },
+        /**
+         * #action
+         * Color every sequence again
+         */
+        clearPickedOut() {
+          const written = writtenOf(self.encoding.color)
+          if (self.pickedOut.length > 0) {
+            const { field, value } = written
+            writeColor(written, {
+              ...(value === undefined ? {} : { value }),
+              field,
+            })
+          }
         },
         /**
          * #action

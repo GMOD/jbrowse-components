@@ -39,8 +39,10 @@ scale, so they show no useful chord.
 - **Rotate** by dragging, with a sideways swipe, or with the buttons, which on a
   zoomed circle moves on to the next chromosome
 - **Click a chromosome** or its label for a menu that shows only it, hides it,
-  or opens it in a linear genome view with the circle's rings as tracks. **Show
-  all chromosomes**, there and in the view menu, brings the hidden ones back
+  [picks its ribbons out](/docs/user_guides/linear_synteny_view#pick-out-a-chromosome)
+  in color over grey, or opens it in a linear genome view with the circle's
+  rings as tracks. **Show all chromosomes**, there and in the view menu, brings
+  the hidden ones back
 - **Reset view** undoes the zoom and the rotation; hidden chromosomes stay
   hidden
 - **Export image...** draws a zoomed circle as the view shows it. Reset the view

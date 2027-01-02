@@ -74,11 +74,11 @@ export function syntenyColorScaleSlots(scaleName: string) {
     }),
     ...colorDomainSlot({
       domain:
-        "a text column's labels that take the palette first, in order, and lead the key, the rest following sorted, strand's values (1, -1) in the order range colors them, or a threshold's cuts; a label left out takes a color no listed label or label met before it paints, the first time the view meets it, and keeps it",
+        "a text column's labels that take the palette first, in order, and lead the key, the rest following sorted, strand's values (1, -1) in the order range colors them, or a threshold's cuts; a label left out takes a color no listed label or label met before it paints, the first time the view meets it, and keeps it. On query, target or reference, with unknown set, the sequences picked out: each keeps its color, and every other alignment paints unknown, beneath them in the linear synteny and circular views",
     }),
     ...colorRangeSlot({
       range:
-        "CSS colors a text column's labels or strand's values take, in domain order, continuing past its end into the scheme where one is set, else the default palette; with no domain, each label takes one of them by its name; on a ramp (identity, dnds or a numeric column), its stops, evenly spaced, in place of the field's default stops; under threshold, one per interval",
+        "CSS colors a text column's labels or strand's values take, in domain order, continuing past its end into the scheme where one is set, else the default palette; with no domain, each label takes one of them by its name; on a ramp (identity, dnds or a numeric column), its stops, evenly spaced, in place of the field's default stops; under threshold, one per interval; on query, target or reference, the picked-out sequences in domain order",
     }),
     ...colorRampSlots,
     ...colorDomainEndsSlots,

@@ -444,26 +444,21 @@ function liftSyntenyViewSettings(snap: Snap | undefined): Snap | undefined
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/liftSyntenyViewSettings.ts)
 
-## nameColorCss
+## nameColorOf
 
-One name's chromosome-painting color, resolved against an assembly's refName
-list and handed back as CSS — what a Canvas2D overlay needs, where the
-renderers want packed ABGR.
-
-The single-name form of the LUT above, because a second reader has turned up
-that is not painting features: the off-screen mate marks stand for alignments
-to a contig the facing row is not showing, and a mark colored like the ribbons
-to that contig shows that a ribbon moved rather than vanished. Two palettes
-would color a mark and its ribbons differently, which this module prevents;
-see the header.
+The CSS color chromosome painting gives a name, which the ribbons, the
+off-screen marks and the note naming a pick all read. Where `paint` picks
+names out (`pickOut.ts`), one left out takes `unknown`, and a picked one its
+own color or the `range` entry in its place.
 
 ```ts
-import { nameColorCss } from '@jbrowse/synteny-core'
+import { nameColorOf } from '@jbrowse/synteny-core'
 
-function nameColorCss(
-  refName: string,
-  namePosition: RefNamePosition | undefined,
-): string
+function nameColorOf(opts: {
+  namePosition?: RefNamePosition
+  nameColor?: RefNameColor
+  paint?: SyntenyColorPaint
+}): (name: string) => string
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/colorFunctions.ts)
@@ -567,6 +562,36 @@ function paintedField(opts: SyntenyColorSnapshot): string | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/syntenyColorBy.ts)
+
+## pickOutMenuItem
+
+The row a chromosome's own menu carries: pick it out, beside any picked
+already, or put it back.
+
+```ts
+import { pickOutMenuItem } from '@jbrowse/synteny-core'
+
+function pickOutMenuItem(
+  model: PickOutModel,
+  field: 'query' | 'reference' | 'target',
+  refName: string,
+): MenuItem
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/pickOutMenuItems.ts)
+
+## pickOutMenuItems
+
+A submenu per genome with a box per sequence it shows, which is the way to a
+chromosome too narrow to carry its name.
+
+```ts
+import { pickOutMenuItems } from '@jbrowse/synteny-core'
+
+function pickOutMenuItems(model: PickOutModel): MenuItem[]
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/pickOutMenuItems.ts)
 
 ## refNamePositionFor
 

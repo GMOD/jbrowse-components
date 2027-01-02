@@ -95,6 +95,7 @@ import type {
   AttributeRange,
   ComparativeSurface,
   ComparativeTrackModel,
+  PickableGenome,
 } from '@jbrowse/synteny-core'
 
 // lazies
@@ -709,6 +710,30 @@ export default function stateModelFactory(pm: PluginManager) {
           return this.dotplotDisplays.map(d => d.rpcData?.attributeRanges ?? {})
         },
 
+        /**
+         * #method
+         * The genome on each axis
+         */
+        pickableGenomes(): PickableGenome[] {
+          const session = getSession(self)
+          return self.assemblyNames.length === 2
+            ? [
+                { field: 'query' as const, axis: self.hview },
+                { field: 'target' as const, axis: self.vview },
+              ].map(({ field, axis }, i) => {
+                const name = self.assemblyNames[i]!
+                const assembly = session.assemblyManager.get(name)
+                return {
+                  field,
+                  genome: assembly?.displayName ?? name,
+                  refNames: [
+                    ...new Set(axis.displayedRegions.map(r => r.refName)),
+                  ],
+                  namePosition: assembly?.getRefNamePosition,
+                }
+              })
+            : []
+        },
         /**
          * #method
          * Flat points, never a CIGAR op.

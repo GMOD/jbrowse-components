@@ -25,6 +25,7 @@ import {
 import { colorSchemes } from './colorUtils.ts'
 import { comparativeFilter } from './filterLanes.ts'
 import { createOpacityFunction, fadedColor } from './opacityChannel.ts'
+import { pickedOutIndex } from './pickOut.ts'
 
 import type {
   AttributeRange,
@@ -126,6 +127,38 @@ export function refNamePositionFor(
 }
 
 /**
+ * #api
+ * The CSS color chromosome painting gives a name, which the ribbons, the
+ * off-screen marks and the note naming a pick all read. Where `paint` picks
+ * names out (`pickOut.ts`), one left out takes `unknown`, and a picked one its
+ * own color or the `range` entry in its place.
+ */
+export function nameColorOf({
+  namePosition,
+  nameColor,
+  paint,
+}: {
+  namePosition?: RefNamePosition
+  nameColor?: RefNameColor
+  paint?: SyntenyColorPaint
+}) {
+  const own = (name: string) =>
+    nameColor?.(name) ?? refNameColor(name, namePosition?.(name))
+  const picked =
+    paint?.unknown === undefined
+      ? undefined
+      : pickedOutIndex(paint.domain ?? [], namePosition)
+  return picked
+    ? (name: string) => {
+        const i = picked(name)
+        return i < 0
+          ? paint?.unknown || NO_CATEGORY_COLOR
+          : (paint?.range?.[i] ?? own(name))
+      }
+    : own
+}
+
+/**
  * Chromosome painting against a dictionary-encoded refName lane.
  *
  * BY POSITION IN THE ASSEMBLY when the caller can ask it, which both displays
@@ -145,33 +178,11 @@ export function makeNameColorFunction(
   ids: Uint32Array,
   namePosition?: RefNamePosition,
   nameColor?: RefNameColor,
+  paint?: SyntenyColorPaint,
 ) {
-  const lut = Uint32Array.from(dict, name =>
-    cssColorToABGR(
-      nameColor?.(name) ?? refNameColor(name, namePosition?.(name)),
-    ),
-  )
+  const colorOf = nameColorOf({ namePosition, nameColor, paint })
+  const lut = Uint32Array.from(dict, name => cssColorToABGR(colorOf(name)))
   return (index: number) => lut[ids[index]!]!
-}
-
-/**
- * #api
- * One name's chromosome-painting color, resolved against an assembly's refName
- * list and handed back as CSS — what a Canvas2D overlay needs, where the
- * renderers want packed ABGR.
- *
- * The single-name form of the LUT above, because a second reader has turned up
- * that is not painting features: the off-screen mate marks stand for alignments
- * to a contig the facing row is not showing, and a mark colored like the ribbons
- * to that contig shows that a ribbon moved rather than vanished. Two palettes
- * would color a mark and its ribbons differently, which this module prevents;
- * see the header.
- */
-export function nameColorCss(
-  refName: string,
-  namePosition: RefNamePosition | undefined,
-) {
-  return refNameColor(refName, namePosition?.(refName))
 }
 
 // Not core's `buildColorRampLut`, which keeps each stop's alpha: a ribbon's
@@ -476,6 +487,7 @@ function paintFunction({
         data.refNameIds,
         namePosition,
         nameColor,
+        paint,
       )
     case 'target':
       return makeNameColorFunction(
@@ -483,6 +495,7 @@ function paintFunction({
         data.mateRefNameIds,
         namePosition,
         nameColor,
+        paint,
       )
   }
   // Every number in one arm, preset or column, ramp or bins, so the switch

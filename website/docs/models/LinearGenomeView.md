@@ -225,6 +225,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="method-refnamemenuitems">**refNameMenuItems**</span><br><code>(refName: string) =&gt; MenuItem[]</code> | What a container view adds to the menu on a chromosome's name, through a subviewRefNameMenuItems of its own. |
 | <span id="method-trackheight">**trackHeight**</span><br><code>(track: TrackModelOf&lt;LinearDisplayModel&gt;) =&gt; number</code> | rendered height of a single track, using a fixed height when minimized |
 | <span id="method-tracklabelband">**trackLabelBand**</span><br><code>(track: TrackModelOf&lt;LinearDisplayModel&gt;) =&gt; number</code> | the measured in-flow label band above a track's rendering container, 0 until TrackContainer has measured one or when no label is in flow |
 | <span id="method-gettrackyoffset">**getTrackYOffset**</span><br><code>(trackId: string) =&gt; number &#124; undefined</code> | Y offset in pixels from the top of the view where a track's rendering container starts, including measured label bands. Returns `undefined` if the track is not present. |

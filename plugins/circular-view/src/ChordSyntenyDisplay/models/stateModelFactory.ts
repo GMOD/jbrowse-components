@@ -15,6 +15,7 @@ import {
   cappedMeanWidthPx,
   comparativeFilter,
   createComparativeColorFunction,
+  leftGreyBy,
   declaredAttributes,
   featureAttributeRanges,
   featureColorInputs,
@@ -352,7 +353,8 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
        */
       get ribbonColors(): Uint32Array {
         const { view } = self
-        const field = view.colorField
+        // a circle has no stack to share a reference, as in the dotplot
+        const field = view.pickedField
         const [first, second = first] = self.trackAssemblyNames
         const genome =
           field === 'query' ? first : field === 'target' ? second : undefined
@@ -368,6 +370,7 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
           nameColor: assembly
             ? name => assembly.getRefNameColor(name)
             : undefined,
+          namePosition: assembly?.getRefNamePosition,
           attributeRanges: view.attributeRanges,
           paint: view.colorPaint,
           opacity: view.opacityFade,
@@ -429,8 +432,25 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
       },
       /**
        * #getter
-       * the alignments the canvas draws, by their place in `features`, the
-       * widest first so every narrower ribbon draws over them: both ends on
+       * whether an alignment is one a pick leaves grey, undefined for no pick
+       */
+      get leftGrey() {
+        const { pickedField, pickedOut } = self.view
+        const genome = self.trackAssemblyNames[pickedField === 'target' ? 1 : 0]
+        return leftGreyBy(
+          pickedField,
+          pickedOut,
+          this.colorInputs,
+          genome === undefined
+            ? undefined
+            : getSession(self).assemblyManager.get(genome)?.getRefNamePosition,
+        )
+      },
+      /**
+       * #getter
+       * the alignments the canvas draws, by their place in `features`, those a
+       * pick leaves grey first and then the widest, so every narrower ribbon
+       * draws over them: both ends on
        * the circle, and not hidden by the view's color or its `filter`, which
        * `ribbonColors` paints at zero alpha
        */
@@ -446,7 +466,11 @@ const stateModelFactory = (configSchema: ChordSyntenyDisplayConfigModel) => {
         const span = (i: number) =>
           Math.abs(feet.x2[i]! - feet.x1[i]!) +
           Math.abs(feet.y2[i]! - feet.y1[i]!)
-        return Uint32Array.from(picked.sort((a, b) => span(b) - span(a)))
+        const grey = this.leftGrey
+        const over = (i: number) => (grey?.(i) ? 0 : 1)
+        return Uint32Array.from(
+          picked.sort((a, b) => over(a) - over(b) || span(b) - span(a)),
+        )
       },
       /**
        * #getter

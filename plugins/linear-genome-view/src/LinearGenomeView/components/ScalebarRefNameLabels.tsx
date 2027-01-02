@@ -208,6 +208,7 @@ const RefNameMenu = observer(function RefNameMenu({
               },
             ]
           : []),
+        ...model.refNameMenuItems(refName),
         {
           label: 'Copy to clipboard',
           subMenu: [

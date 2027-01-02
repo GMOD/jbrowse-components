@@ -181,6 +181,7 @@ export function colorByMenuItems(target: ColorByMenuTarget): MenuItem[] {
     ...(target.solidColor
       ? [solidColorItem(target.solidColor.checked, target.solidColor.pick)]
       : []),
+    ...(target.pickOut ?? []),
     ...(categorical ? categoricalItems(target) : []),
     ...(trackColors && trackColors.tracks.length > 1
       ? trackColorItems(trackColors)

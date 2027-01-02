@@ -11,6 +11,7 @@ import {
   opacityMapsField,
   opacityRangeAt,
 } from './opacityChannel.ts'
+import { opacityDefaultUnder } from './pickOut.ts'
 import { opacitySnapshotOf } from './syntenyOpacityConfigSchema.ts'
 
 import type { ComparativeTrackModel } from './lodTier.ts'
@@ -56,10 +57,11 @@ export function SyntenyColorsMixin({
         /**
          * #getter
          * The constant opacity a reset returns to: low on the synteny view
-         * for dense whole-genome hairballs, opaque on the dotplot.
+         * for dense whole-genome hairballs, opaque on the dotplot, and higher
+         * while a sequence is picked out.
          */
         get defaultOpacity() {
-          return defaultOpacity
+          return opacityDefaultUnder(defaultOpacity, self.pickedOut)
         },
         /**
          * #getter
@@ -85,7 +87,7 @@ export function SyntenyColorsMixin({
         get opacityLevel() {
           return opacityLevel(
             this.opacitySetting,
-            defaultOpacity,
+            this.defaultOpacity,
             self.attributeRanges,
           )
         },
@@ -133,7 +135,8 @@ export function SyntenyColorsMixin({
       /**
        * #action
        * The opacity slider: the constant, or under a field its range scaled
-       * so its most opaque end equals `value`.
+       * so its most opaque end equals `value`. The default is left unset, so
+       * picking a sequence out can raise it.
        */
       setOpacity(value: number) {
         const setting = self.opacitySetting
@@ -148,7 +151,9 @@ export function SyntenyColorsMixin({
                   range: opacityRangeAt(setting, value, self.attributeRanges),
                 },
               }
-            : { ...setting, value },
+            : value === self.defaultOpacity
+              ? {}
+              : { ...setting, value },
         )
       },
       /**
@@ -170,7 +175,7 @@ export function SyntenyColorsMixin({
                   ),
                 },
               }
-            : level === defaultOpacity
+            : level === self.defaultOpacity
               ? {}
               : { value: level },
         )

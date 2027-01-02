@@ -110,6 +110,11 @@ function viewModel(tracks: number, reference = false): TrackColorsModel {
     openSolidColorDialog: noop,
     setTrackColor: noop,
     clearTrackColors: noop,
+    pickedField: undefined,
+    pickedOut: [],
+    pickableGenomes: () => [],
+    togglePickedOut: noop,
+    clearPickedOut: noop,
   }
 }
 

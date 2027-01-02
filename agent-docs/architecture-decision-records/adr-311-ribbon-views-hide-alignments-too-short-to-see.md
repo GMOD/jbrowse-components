@@ -72,5 +72,5 @@ in that picture.
 - A span counts past the window's edge. At 1 kb/px a 50 Mb chain ending just
   inside a 1 Mb window hides 80 bp blocks beside it that would stay if the chain
   were clipped.
-- A distant pair stays a tangle. Groups of neighbors with one chromosome picked
-  out over grey read well in a mock-up.
+- A distant pair stays a tangle until a chromosome is picked out
+  ([ADR-312](adr-312-a-chromosome-is-picked-out-over-grey-through-the-color-scale.md)).
