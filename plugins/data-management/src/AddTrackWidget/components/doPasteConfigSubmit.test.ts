@@ -105,6 +105,7 @@ test('a pasted shorthand whose file no format claims errors and adds nothing', a
         uri: 'https://example.com/calls.xyz',
         assemblyNames: ['volMyt1'],
       }),
+      addAnyway: true,
     }),
   ).rejects.toThrow(/could not infer a track type from "calls.xyz"/)
   expect(session.getTrackById('calls')).toBeUndefined()
@@ -155,6 +156,7 @@ test('adds but does not show a track for an assembly the view is not on', async 
   await doPasteConfigSubmit({
     model: widget,
     jsonText: JSON.stringify(trackConf('otherAsm', 'someOtherAssembly')),
+    addAnyway: true,
   })
   expect(session.getTrackById('otherAsm')).toBeTruthy()
   expect(view.tracks.length).toBe(0)
@@ -193,6 +195,7 @@ test('keeps the widget open when every pasted config was rejected', async () => 
       unbuildableTrackConf('bad1'),
       unbuildableTrackConf('bad2'),
     ]),
+    addAnyway: true,
   })
   expect(session.getTrackById('bad1')).toBeUndefined()
   expect(session.getTrackById('bad2')).toBeUndefined()
@@ -213,6 +216,7 @@ test('closes the widget when a paste lands at least one of its configs', async (
       unbuildableTrackConf('bad1'),
       trackConf('good1'),
     ]),
+    addAnyway: true,
   })
   expect(session.getTrackById('bad1')).toBeUndefined()
   expect(session.getTrackById('good1')).toBeTruthy()

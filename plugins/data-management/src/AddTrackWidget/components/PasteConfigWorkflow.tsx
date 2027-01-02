@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { ErrorBanner } from '@jbrowse/core/ui'
 import { workflowForm } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { Button, TextField } from '@mui/material'
+import { Alert, Button, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { PASTE_JSON_WORKFLOW } from '../workflowNames.ts'
 import { doPasteConfigSubmit } from './doPasteConfigSubmit.ts'
 
+import type { PastedTrackProblem } from './checkPastedTracks.ts'
 import type { AddTrackWorkflowModel } from '@jbrowse/core/util'
 
 const useStyles = makeStyles()({
@@ -19,6 +20,14 @@ const useStyles = makeStyles()({
     marginTop: 25,
     marginBottom: 100,
     display: 'block',
+  },
+  problems: {
+    marginBottom: 10,
+    overflowWrap: 'anywhere',
+  },
+  list: {
+    margin: 0,
+    paddingLeft: 20,
   },
 })
 
@@ -33,10 +42,24 @@ const PasteConfigAddTrackWorkflow = observer(
       jsonText: '',
     })
     const [error, setError] = useState<unknown>()
+    const [problems, setProblems] = useState<PastedTrackProblem[]>([])
+    const [submitting, setSubmitting] = useState(false)
 
     return (
       <div>
         {error ? <ErrorBanner error={error} /> : null}
+        {problems.length > 0 ? (
+          <Alert severity="warning" className={classes.problems}>
+            <ul className={classes.list}>
+              {problems.map(({ where, message }) => (
+                <li key={`${where} ${message}`}>
+                  {where ? <b>{where}: </b> : null}
+                  {message}
+                </li>
+              ))}
+            </ul>
+          </Alert>
+        ) : null}
         <TextField
           multiline
           rows={10}
@@ -46,24 +69,36 @@ const PasteConfigAddTrackWorkflow = observer(
           className={classes.textbox}
           onChange={event => {
             update({ jsonText: event.target.value })
+            setProblems([])
           }}
+          slotProps={{ input: { readOnly: submitting } }}
         />
         <Button
           variant="contained"
           className={classes.submit}
+          disabled={submitting}
           onClick={() => {
             void (async () => {
               try {
                 setError(undefined)
-                await doPasteConfigSubmit({ model, jsonText: form.jsonText })
+                setSubmitting(true)
+                setProblems(
+                  await doPasteConfigSubmit({
+                    model,
+                    jsonText: form.jsonText,
+                    addAnyway: problems.length > 0,
+                  }),
+                )
               } catch (e) {
                 console.error(e)
                 setError(e)
+              } finally {
+                setSubmitting(false)
               }
             })()
           }}
         >
-          Submit
+          {problems.length > 0 ? 'Add anyway' : 'Submit'}
         </Button>
       </div>
     )

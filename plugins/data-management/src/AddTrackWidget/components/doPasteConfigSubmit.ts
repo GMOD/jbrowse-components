@@ -1,19 +1,46 @@
 import {
   addTracksFromWidget,
+  getEnv,
   getSession,
   isSessionWithPublishTrackConf,
 } from '@jbrowse/core/util'
 
+import { checkPastedTracks } from './checkPastedTracks.ts'
 import { parseTrackConfigs } from './parseTrackConfigs.ts'
 
+import type { PastedTrackConf } from './parseTrackConfigs.ts'
 import type { AddTrackWorkflowModel } from '@jbrowse/core/util'
 
+// The check is advice, so one that cannot run adds the tracks: its chunk did not
+// load, or the page's content security policy refuses the eval ajv compiles with
+async function problemsIn(
+  model: AddTrackWorkflowModel,
+  confs: PastedTrackConf[],
+) {
+  try {
+    return await checkPastedTracks({
+      confs,
+      session: getSession(model),
+      pluginManager: getEnv(model).pluginManager,
+    })
+  } catch (e) {
+    console.warn('Could not check the pasted config', e)
+    return []
+  }
+}
+
+/**
+ * Adds the pasted tracks, or returns what is wrong with them and adds nothing.
+ * `addAnyway` skips that check.
+ */
 export async function doPasteConfigSubmit({
   model,
   jsonText,
+  addAnyway = false,
 }: {
   model: AddTrackWorkflowModel
   jsonText: string
+  addAnyway?: boolean
 }) {
   const session = getSession(model)
   const confs = parseTrackConfigs(jsonText)
@@ -28,5 +55,9 @@ export async function doPasteConfigSubmit({
       `A track with trackId "${existing.trackId}" already exists; change the trackId or remove the existing track`,
     )
   }
-  await addTracksFromWidget({ model, session, confs }).shown
+  const problems = addAnyway ? [] : await problemsIn(model, confs)
+  if (problems.length === 0) {
+    await addTracksFromWidget({ model, session, confs }).shown
+  }
+  return problems
 }

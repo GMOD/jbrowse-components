@@ -35,6 +35,9 @@ second walk of the same objects.
   does not carry.
 - **`jbrowse validate` runs ajv first** and keeps what a schema cannot say:
   cross-references, and the warnings.
+- **The checks are `@jbrowse/config-validator`**, which the CLI and the add-track
+  form's pasted JSON share. The form loads it on Submit, and
+  `plugins/data-management/src/index.eager.test.ts` holds it out of startup.
 
 ## Consequences
 
@@ -55,5 +58,7 @@ second walk of the same objects.
   what the messages need.
 - **A bare string for every `fileLocation` slot.** About six slots would gain,
   against widening 85.
+- **The checks in `@jbrowse/add-track-core`.** No new package to publish, but it
+  carries no dependencies on purpose and core depends on it.
 - **Dropping the manifest.** `add-track` and the warnings read tables no schema
   states.

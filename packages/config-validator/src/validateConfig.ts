@@ -1811,10 +1811,15 @@ function checkLaneTracks(
   }
 }
 
+/**
+ * `session` is given when the config's tracks are to be added to a running
+ * session: each has to name its assembly, and may name the tracks there.
+ */
 export function validateConfig(
   config: unknown,
   manifest: ConfigManifest = configManifest,
   schema: SchemaValidator = coreSchemaValidator,
+  session?: { trackIds: readonly string[] },
 ): ValidationResult {
   const report = new Report()
   if (!isRecord(config)) {
@@ -1889,7 +1894,7 @@ export function validateConfig(
 
   const ctx: Ctx = {
     assemblyNames: new Set(assemblies.flatMap(a => assemblyNamesOf(a))),
-    assemblyCount: assemblies.length,
+    assemblyCount: session ? 0 : assemblies.length,
     seenTrackIds: new Set(),
     trackAliases: new Map(),
     declaresPlugins,
@@ -1918,7 +1923,9 @@ export function validateConfig(
   checkLaneTracks(
     tracks,
     // a hub's tracks are in its own config, so an id here may be one of them
-    listOf(config.connections).length > 0 ? undefined : [...ctx.seenTrackIds],
+    listOf(config.connections).length > 0
+      ? undefined
+      : [...ctx.seenTrackIds, ...(session?.trackIds ?? [])],
     report,
   )
   checkTableColumns(configuration, tracks, report)
