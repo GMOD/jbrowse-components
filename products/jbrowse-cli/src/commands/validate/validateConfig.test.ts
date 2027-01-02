@@ -57,6 +57,22 @@ describe('validateConfig', () => {
     expect(validateConfig(baseConfig()).problems).toEqual([])
   })
 
+  it('reports an adapter that names no file, and not one that reads none', () => {
+    const config = baseConfig()
+    const adapterOf = (type: string) => ({
+      ...config,
+      tracks: [{ ...config.tracks[0], adapter: { type } }],
+    })
+    expect(errorsOf(adapterOf('BamAdapter'))).toEqual([
+      {
+        level: 'error',
+        where: 'tracks[0].adapter',
+        message: expect.stringContaining('set its "bamLocation"'),
+      },
+    ])
+    expect(errorsOf(adapterOf('FromConfigAdapter'))).toEqual([])
+  })
+
   // with no assemblies listed a PAF-family adapter reads by PanSN name, so the
   // file says which genome each row belongs to
   it('accepts a synteny adapter that lists no assemblies', () => {

@@ -251,6 +251,19 @@ function checkPluggable(
   const entry = resolveType(obj, group, groupLabel, `${where}.type`, report)
   if (entry) {
     warnSlots(obj, entry, where, report, manifest)
+    const file =
+      group === manifest.adapters && Object.keys(obj).join(',') === 'type'
+        ? entry.slots.find(
+            s =>
+              s.type.includes('UriLocation') && !s.type.includes('undefined'),
+          )
+        : undefined
+    if (file) {
+      report.error(
+        where,
+        `names no file, so JBrowse asks for the default, a placeholder path: set its "${file.name}"`,
+      )
+    }
   }
 }
 
