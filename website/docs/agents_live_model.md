@@ -205,7 +205,7 @@ view.navToLocString('BRCA1 TP53 chr13:1-1000') // names and locstrings, side by
 await view.launchTrack('mytrack', {
   settings: { height: 300, compactness: 'compact' },
 })
-view.hideTrack('mytrack')
+view.hideTrack('mytrack') // a synteny view's band i takes { level: i }
 // a shown track's live display model (getters are rich) — find by trackId,
 // view.tracks is every shown track; activeDisplay is the one being drawn
 const display = view.getTrack('mytrack').activeDisplay

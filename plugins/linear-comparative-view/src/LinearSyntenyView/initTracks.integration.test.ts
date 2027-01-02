@@ -348,3 +348,23 @@ test('built tracks on the view open on level 0', async () => {
   await syntenyFetchesLanded(view)
   expect(openTrackIds(view)).toEqual(['vol_synteny'])
 })
+
+test('hideTrack names its band as launchTrack does, and refuses one the stack lacks', async () => {
+  const { session, view } = await openIn({
+    views: threeRows,
+    tracks: [['vol_all'], ['vol_all']],
+  })
+  expect(levelTrackIds(view)).toEqual([['vol_all'], ['vol_all']])
+  expect(view.hideTrack('vol_all', { level: 1 })).toBe(true)
+  expect(levelTrackIds(view)).toEqual([['vol_all'], []])
+  expect(view.hideTrack('vol_all', { level: 1 })).toBe(false)
+  for (const band of [{ level: 5 }, { level: 0.5 }, { lvl: 1 } as object]) {
+    expect(view.hideTrack('vol_all', band)).toBe(false)
+    expect(session.snackbarMessages.at(-1)?.message).toContain(
+      `one of its 2 bands, not ${JSON.stringify(band)}`,
+    )
+  }
+  expect(levelTrackIds(view)).toEqual([['vol_all'], []])
+  expect(view.hideTrack('vol_all')).toBe(true)
+  expect(levelTrackIds(view)).toEqual([[], []])
+})

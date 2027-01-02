@@ -1145,7 +1145,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
-       * No-op for a level that doesn't exist, matching hideTrack/toggleTrack.
+       * No-op for a level that doesn't exist, matching toggleTrack.
        */
       showTrack(
         trackId: string,
@@ -1190,9 +1190,26 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
+       * Hides the track on band `level`, 0 by default, written as
+       * `launchTrack` takes it or as a bare number, and answers whether that
+       * band had it. A level the stack does not have, or another key, is
+       * refused with an error notification.
        */
-      hideTrack(trackId: string, level = 0) {
-        self.levels[level]?.hideTrack(trackId)
+      hideTrack(trackId: string, band: number | { level?: number } = {}) {
+        const { level = 0, ...stray } =
+          typeof band === 'number' ? { level: band } : band
+        const held =
+          Number.isInteger(level) && Object.keys(stray).length === 0
+            ? self.levels[level]
+            : undefined
+        if (held) {
+          return held.hideTrack(trackId)
+        } else {
+          getSession(self).notifyError(
+            `A LinearSyntenyView's hideTrack takes (trackId, { level }), level the index of one of its ${self.levels.length} bands, not ${JSON.stringify(band)}`,
+          )
+          return false
+        }
       },
       /**
        * #action
