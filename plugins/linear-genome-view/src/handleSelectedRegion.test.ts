@@ -390,6 +390,12 @@ describe('a list of names', () => {
     expect(view.visibleLocStrings).toBe('ctgB:1..50')
   })
 
+  test('a location open at one end keeps the other', async () => {
+    const { view, go } = await setup()
+    expect(await go('ctgA:5001.. ctgB:1-100')).toBe(true)
+    expect(shown(view)).toEqual(['ctgA:5000-50000', 'ctgB:0-100'])
+  })
+
   test("a list clears the last search's highlight", async () => {
     const { session, view, searchIndexes, go } = await setup()
     session.addTrackConf({

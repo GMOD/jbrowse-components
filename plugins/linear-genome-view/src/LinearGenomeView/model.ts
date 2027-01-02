@@ -2845,13 +2845,12 @@ export function stateModelFactory(pluginManager: PluginManager) {
           return false
         }
 
-        if (locations.length === 1) {
-          const location = locations[0]!
-          const { reversed, parentRegion, start, end } = location
-
-          // lower bound is parentRegion.start, not 0, or navTo's containment check fails
-          self.showRegions([{ ...parentRegion, reversed }], {
-            ...location,
+        // built from parentRegion for the canonical refName, without persisting the nested parentRegion
+        const spans = locations.map(
+          ({ start, end, reversed, parentRegion }) => ({
+            ...parentRegion,
+            reversed,
+            // lower bound is parentRegion.start, not 0, or navTo's containment check fails
             start: clamp(
               start ?? parentRegion.start,
               parentRegion.start,
@@ -2862,22 +2861,13 @@ export function stateModelFactory(pluginManager: PluginManager) {
               parentRegion.start,
               parentRegion.end,
             ),
-          })
-        }
-        // built from parentRegion for the canonical refName, without persisting the nested parentRegion
-        else {
-          self.showRegions(
-            locations.map(({ start, end, reversed, parentRegion }) =>
-              start === undefined || end === undefined
-                ? { ...parentRegion, reversed }
-                : {
-                    ...parentRegion,
-                    reversed,
-                    start: clamp(start, parentRegion.start, parentRegion.end),
-                    end: clamp(end, parentRegion.start, parentRegion.end),
-                  },
-            ),
-          )
+          }),
+        )
+        if (locations.length === 1) {
+          const { reversed, parentRegion } = locations[0]!
+          self.showRegions([{ ...parentRegion, reversed }], spans[0])
+        } else {
+          self.showRegions(spans)
         }
         return true
       },
