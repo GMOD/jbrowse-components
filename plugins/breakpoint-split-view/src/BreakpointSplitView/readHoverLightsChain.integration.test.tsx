@@ -38,7 +38,12 @@ function splitRead(name: string, start: number) {
   ]
 }
 
+// `one` is the split first read of a pair its aligner called concordant
+const properPair = { pair_orientation: 'F1R2', template_length: 1100 }
+
 interface HoverableDisplay {
+  setUnit: (unit: 'read' | 'chain') => void
+  svgReady: boolean
   setHoverState: (state: {
     overCigarItem: boolean
     featureIdUnderMouse: string | undefined
@@ -60,7 +65,24 @@ test('a read hovered in one panel lights its spline and its segment in each pane
     adapter: {
       type: 'FromConfigAdapter',
       features: [
-        ...splitRead('one', 2000),
+        ...splitRead('one', 2000).map(f => ({
+          ...f,
+          ...properPair,
+          flags: f.flags | 99,
+        })),
+        {
+          ...properPair,
+          uniqueId: 'one-mate',
+          name: 'one',
+          refName: 'ctgA',
+          start: 2600,
+          end: 3100,
+          strand: -1,
+          flags: 147,
+          score: 60,
+          MAPQ: 60,
+          CIGAR: '500M',
+        },
         ...splitRead('two', 4000),
         {
           uniqueId: 'plain',
@@ -108,11 +130,12 @@ test('a read hovered in one panel lights its spline and its segment in each pane
       .toSorted()
   const boxes = () =>
     container.querySelectorAll('[data-testid="chain-highlight"]').length
+  const display = (level: number) =>
+    view.views[level]!.getTrack('reads')!
+      .displays[0] as unknown as HoverableDisplay
   const hover = (level: number, id?: string, connectorEnds?: string[]) => {
     act(() => {
-      const d = view.views[level]!.getTrack('reads')!
-        .displays[0] as unknown as HoverableDisplay
-      d.setHoverState({
+      display(level).setHoverState({
         overCigarItem: false,
         featureIdUnderMouse: id,
         mouseoverExtraInformation: undefined,
@@ -149,4 +172,22 @@ test('a read hovered in one panel lights its spline and its segment in each pane
   expect(splines()).toEqual(['1.5 0.3', '5 null'])
   hover(0)
   expect(splines()).toEqual(atRest)
+
+  // a mate with no spline of its own, alone and then as part of a linked chain
+  hover(0, 'one-mate')
+  expect(splines()).toEqual(atRest)
+  hover(0)
+  act(() => {
+    display(0).setUnit('chain')
+  })
+  await act(() =>
+    when(
+      () =>
+        display(0).svgReady &&
+        view.drawnConnectionsByTrack.get('reads')?.length === 2,
+      { timeout: 20000 },
+    ),
+  )
+  hover(0, 'one-mate')
+  expect(splines()).toEqual(['1.5 0.3', '5 null'])
 }, 60000)

@@ -62,10 +62,8 @@ interface OverlayDisplayBase
    * a type error.
    */
   drawsConnectors?: boolean
-  /** LinearAlignmentsDisplay's read under the cursor */
-  featureIdUnderMouse?: string
-  /** and the reads its own connector under the cursor joins */
-  hoveredConnectorReadIds?: readonly string[]
+  /** the reads LinearAlignmentsDisplay lights for the cursor */
+  hoverReads?: { ids: readonly string[] }
   /** a failed fetch, which leaves the display's records stale */
   error?: unknown
   withFeatureById?: (

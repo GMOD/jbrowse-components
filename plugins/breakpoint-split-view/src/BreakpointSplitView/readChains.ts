@@ -354,9 +354,10 @@ export function drawnChainIndex(
   drawn: PlacedConnection[],
   chains: ReadChain[],
 ) {
-  return drawn.find(({ chainIndex }) =>
-    chains[chainIndex]!.entries.some(e => readIds.includes(readIdOf(e))),
-  )?.chainIndex
+  const index = chains.findIndex(c =>
+    c.entries.some(e => readIds.includes(readIdOf(e))),
+  )
+  return drawn.some(c => c.chainIndex === index) ? index : undefined
 }
 
 /** A pileup that links its own reads already draws the connections inside it. */

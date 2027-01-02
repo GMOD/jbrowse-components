@@ -220,7 +220,7 @@ export interface PathSpec {
   id: string
   path: string
   /**
-   * Lazy, and for one reason: only the hovered spec's tooltip and boxes are
+   * Lazy, and for one reason: only the lit spec's tooltip and boxes are
    * ever built, and each walks the features behind the curve, so they resolve
    * on hover rather than for all N every frame.
    */
@@ -231,8 +231,8 @@ export interface PathSpec {
   /**
    * Every spec sharing this reads as hovered together — for an alignments
    * track that is the read chain, so a hover on one junction, or on the read
-   * in a panel's pileup, emphasizes the rest of the read's route. Defaults to the spec's own id, which is one
-   * curve emphasizing only itself.
+   * in a panel's pileup, emphasizes the rest of the read's route. Defaults to
+   * the spec's own id, which is one curve emphasizing only itself.
    */
   emphasisGroup?: string
   stroke?: string
@@ -266,7 +266,7 @@ const HIT_STROKE_WIDTH = 10
 const FADED_OPACITY = 0.3
 
 // Every overlay kind draws the same thing: a set of hoverable curves, the boxes
-// the hovered one asks for, and its tooltip. Only what goes into a PathSpec
+// the lit one asks for, and its tooltip. Only what goes into a PathSpec
 // differs, which is what `render` supplies — the alignments and the variant
 // half each carried their own copy of the walk from hover state to <g>, so a
 // fix to one of them (the chain emphasis, the lazy tooltip) had to be made

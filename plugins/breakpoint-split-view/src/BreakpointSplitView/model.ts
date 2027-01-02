@@ -771,13 +771,9 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         get hoveredReadChain() {
           for (const [trackId, connections] of this.drawnConnectionsByTrack) {
             const match = self.overlayMatches.get(trackId)
-            const readIds = self.getMatchedTracks(trackId).flatMap(t => {
-              const d = t.displays[0]
-              return [
-                ...(d?.featureIdUnderMouse ? [d.featureIdUnderMouse] : []),
-                ...(d?.hoveredConnectorReadIds ?? []),
-              ]
-            })
+            const readIds = self
+              .getMatchedTracks(trackId)
+              .flatMap(t => t.displays[0]?.hoverReads?.ids ?? [])
             const chainIndex =
               match?.kind === 'alignment' && readIds.length > 0
                 ? drawnChainIndex(readIds, connections, match.chains)
