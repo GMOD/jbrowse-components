@@ -1,11 +1,11 @@
 name: Require Push CI
 description:
-  Block until a Push run on this tag's commit succeeds, and fail if the tag's
-  own run concludes anything else
+  Block until a Push run on this tag's commit succeeds and the commit is on
+  main, and fail if the tag's own run concludes anything else
 
 inputs:
   token:
-    description: Token with actions:read, for `gh run list`
+    description: Token with actions:read and contents:read
     required: true
   timeout-minutes:
     description: How long to wait before giving up and failing
@@ -22,6 +22,11 @@ inputs:
 # and what check-tag-version.ts reads, and the tag ref is what `--provenance`
 # attests as the source the artifact was built from. All three would quietly
 # become 'main'. So the tag trigger stays and the wait happens here.
+#
+# A green run is not enough: a tag's own run skips the Windows Electron test, so
+# a commit that went red on next can be green here. main moves only to a commit
+# that passed everything, so the commit has to be on main too. A tag pushed a
+# moment before promote moves main waits for it.
 #
 # Fails closed. A release blocked by a plumbing failure is a re-run; a publish
 # that raced its own CI is unpublishable after 72 hours.
@@ -51,18 +56,24 @@ runs:
                   | ($runs | map(select(.headBranch == env.TAG))[0] // {}) as $tag
                   | "\($green) \($tag.status // "not-started") \($tag.conclusion // "none")"')
           read -r green status conclusion <<<"$info"
+          on_main=false
           if [ "$green" = true ]; then
-            echo "Push CI succeeded on $SHA."
+            case $(gh api "repos/$GH_REPO/compare/main...$SHA" --jq .status) in
+              identical | behind) on_main=true ;;
+            esac
+          fi
+          if [ "$on_main" = true ]; then
+            echo "Push CI succeeded on $SHA, which is on main."
             exit 0
           fi
-          if [ "$status" = completed ]; then
+          if [ "$green" = false ] && [ "$status" = completed ]; then
             echo "::error::Push CI concluded '$conclusion' for $TAG ($SHA). Not releasing."
             exit 1
           fi
           if [ "$(date +%s)" -ge "$deadline" ]; then
-            echo "::error::Waited ${TIMEOUT_MINUTES}m for Push CI on $TAG ($SHA); it is still '$status'. Not releasing."
+            echo "::error::Waited ${TIMEOUT_MINUTES}m for $TAG ($SHA): passed Push CI: $green, on main: $on_main. Not releasing."
             exit 1
           fi
-          echo "Push CI is '$status' for $TAG; waiting."
+          echo "$TAG passed Push CI: $green, on main: $on_main; waiting."
           sleep 30
         done
