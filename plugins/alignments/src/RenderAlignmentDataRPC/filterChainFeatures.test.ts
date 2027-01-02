@@ -621,6 +621,14 @@ describe('filterChainFeatures by aligned references', () => {
     ).toEqual(['fusion:chr9', 'fusion:chr22'])
   })
 
+  test('a reference a noneOf excludes is excluded in the adapter spelling too', () => {
+    expect(
+      withRefNameSpellings([{ field: 'mateRefName', noneOf: ['chr9'] }], name =>
+        name.replace('chr', ''),
+      ),
+    ).toEqual([{ field: 'mateRefName', noneOf: ['chr9', '9'] }])
+  })
+
   test('a reference in the adapter spelling matches its own name', () => {
     const fileSpelled = withRefNameSpellings(onBoth, refName =>
       refName.replace('chr', ''),

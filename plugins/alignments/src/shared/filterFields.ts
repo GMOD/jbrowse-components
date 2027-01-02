@@ -129,7 +129,11 @@ function testsBound(p: FieldPredicate) {
 }
 
 function listedValues(p: FieldPredicate) {
-  return [...(p.equal === undefined ? [] : [p.equal]), ...(p.oneOf ?? [])]
+  return [
+    ...(p.equal === undefined ? [] : [p.equal]),
+    ...(p.oneOf ?? []),
+    ...(p.noneOf ?? []),
+  ]
 }
 
 // A read dimension takes its values by `equal` or `oneOf`, a closed one only
@@ -172,6 +176,7 @@ function entryProblems(p: FieldPredicate): string[] {
       p.lte !== undefined ||
       p.equal !== undefined ||
       p.oneOf !== undefined ||
+      p.noneOf !== undefined ||
       p.valid !== undefined
       ? [`${field} takes a floor (gte or gt), not ${JSON.stringify(p)}`]
       : []
@@ -184,7 +189,8 @@ function entryProblems(p: FieldPredicate): string[] {
       : []
   }
   if (CATEGORY_FIELDS.has(field)) {
-    return testsSomething(p) && typeof p.equal !== 'boolean'
+    return testsSomething(p) &&
+      (typeof p.equal !== 'boolean' || p.noneOf !== undefined)
       ? [`${field} takes equal: true or false, not ${JSON.stringify(p)}`]
       : []
   }

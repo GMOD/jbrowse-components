@@ -11,6 +11,7 @@ export type LayerFilterTest =
   | 'gt'
   | 'gte'
   | 'oneOf'
+  | 'noneOf'
   | 'valid'
 
 const TESTS: readonly LayerFilterTest[] = [
@@ -20,6 +21,7 @@ const TESTS: readonly LayerFilterTest[] = [
   'gt',
   'gte',
   'oneOf',
+  'noneOf',
   'valid',
 ]
 

@@ -568,8 +568,9 @@ Gff3TabixAdapter, GtfAdapter, GtfTabixAdapter, VcfAdapter, VcfTabixAdapter) are
 indexed; tracks with other adapter types are skipped automatically.
 
 GTF has no Name/ID attributes, so the default --attributes also match their GTF
-spellings (gene_name, transcript_name, gene_id, transcript_id). A GFF3 row with
-no Name, as in GENCODE, is named by its own gene_name or transcript_name.
+spellings (gene_name or NCBI's gene, transcript_name, gene_id, transcript_id). A
+GFF3 row with no Name, as in GENCODE, is named by its own gene_name or
+transcript_name.
 
 --exclude names types not to index; --include names the only types to index.
 Reach for --include when the file draws from a vocabulary you do not control: an

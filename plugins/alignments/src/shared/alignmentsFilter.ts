@@ -150,25 +150,29 @@ export const REF_NAME_FIELDS: ReadonlySet<string> = new Set([
 
 // An entry's listed values as one `oneOf` of names, each beside its other
 // spelling, holding only what both an `equal` and a `oneOf` admit: a name is
-// text, so a number listed reads as its text before the two meet
+// text, so a number listed reads as its text before the two meet. `noneOf`
+// names both spellings too.
 function withSpellings(
-  { equal, oneOf, ...rest }: FieldPredicate,
+  { equal, oneOf, noneOf, ...rest }: FieldPredicate,
   spell: (refName: string) => string,
 ): FieldPredicate {
-  const [first, ...others] = [
-    ...(equal === undefined ? [] : [[equal]]),
-    ...(oneOf === undefined ? [] : [oneOf]),
-  ].map(
-    listed =>
-      new Set(
-        listed.flatMap<string | boolean>(v =>
-          typeof v === 'boolean' ? [v] : [String(v), spell(String(v))],
-        ),
+  const spelled = (listed: readonly (string | number | boolean)[]) => [
+    ...new Set(
+      listed.flatMap<string | boolean>(v =>
+        typeof v === 'boolean' ? [v] : [String(v), spell(String(v))],
       ),
-  )
+    ),
+  ]
+  const [first, ...others] = [
+    ...(equal === undefined ? [] : [spelled([equal])]),
+    ...(oneOf === undefined ? [] : [spelled(oneOf)]),
+  ]
   return {
     ...rest,
-    oneOf: [...(first ?? [])].filter(v => others.every(s => s.has(v))),
+    ...(first
+      ? { oneOf: first.filter(v => others.every(s => s.includes(v))) }
+      : {}),
+    ...(noneOf === undefined ? {} : { noneOf: spelled(noneOf) }),
   }
 }
 
@@ -186,7 +190,7 @@ export function withRefNameSpellings(
 ) {
   return filter.map(p =>
     REF_NAME_FIELDS.has(p.field) &&
-    (p.equal !== undefined || p.oneOf !== undefined)
+    (p.equal !== undefined || p.oneOf !== undefined || p.noneOf !== undefined)
       ? withSpellings(p, spell)
       : p,
   )
