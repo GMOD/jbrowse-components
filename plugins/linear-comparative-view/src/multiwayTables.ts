@@ -136,11 +136,13 @@ import {
   SEQUENCE_BAR_PX,
   buildRibbonGeometry,
   claimPlacements,
+  contigFrameOf,
   drawnGeneGeometry,
   drawnGenesOf,
   drawsSequenceBar,
   mismatchCss,
   ribbonInkOnScreen,
+  ribbonSides,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
 import {
@@ -1363,29 +1365,37 @@ export async function multiwayTables(
     )
   const regionOn: RegionOn = (lane, x1, x2) =>
     lane.isAnchor ? onAnchor(x1, x2).region : 0
-  const onLane = (lane: Lane, px: number, hint: number) => {
-    const at = lane.isAnchor ? onAnchor(px, hint) : undefined
-    return at
+  // `stated` is where the record puts the foot: it picks the frame the px are
+  // read in, and is the answer on a lane with none
+  const footOn = (
+    lane: Lane,
+    stated: { refName: string; start: number; end: number },
+    a: number,
+    b: number,
+  ) => {
+    if (lane.isAnchor) {
+      const from = onAnchor(a, b)
+      return {
+        region: from.region,
+        refName: anchorFrame.regions[from.region]!.refName,
+        start: wholeBp(from.coord),
+        end: wholeBp(onAnchor(b, a).coord),
+      }
+    }
+    const frame = contigFrameOf(lane, stated.refName)
+    return frame
       ? {
-          region: at.region,
-          refName: anchorFrame.regions[at.region]!.refName,
-          coord: at.coord,
+          region: 0,
+          refName: frame.refName,
+          start: wholeBp(laneBpAt(frame, a, b, width)),
+          end: wholeBp(laneBpAt(frame, b, a, width)),
         }
       : {
           region: 0,
-          refName: lane.frame!.refName,
-          coord: laneBpAt(lane.frame!, px, hint, width),
+          refName: stated.refName,
+          start: stated.start,
+          end: stated.end,
         }
-  }
-  const footOn = (lane: Lane, a: number, b: number) => {
-    const from = onLane(lane, a, b)
-    const to = onLane(lane, b, a)
-    return {
-      region: from.region,
-      refName: from.refName,
-      start: wholeBp(from.coord),
-      end: wholeBp(to.coord),
-    }
   }
 
   const ribbons = {
@@ -1426,6 +1436,12 @@ export async function multiwayTables(
     const gutter = rowsVsAnchor ? toRow - 1 : upperRow
     const upper = stack.lanes[upperRow]!
     const lower = stack.lanes[toRow]!
+    const pairs = geometry.pairs.get(layer.key)
+    // all a lane with no frame draws is its skips of the anchor, a shape each
+    const unframed = [upper, lower].find(l => !l.isAnchor && !l.frame)
+    const skips =
+      unframed &&
+      geometry.indels.filter(({ lane }) => lane === unframed.assemblyName)
     const { bp1, bp2, bp3, bp4, kinds, colors, instanceFeatureIdx } = cell.data
     for (let i = 0; i < cell.data.instanceCount; i++) {
       const packed = colors[i] ?? 0
@@ -1453,11 +1469,23 @@ export async function multiwayTables(
         ground,
       )
       const target = instanceFeatureIdx[i] ?? 0
-      const top = footOn(upper, corners.sx1, corners.sx2)
-      const bottom = footOn(lower, corners.sx4, corners.sx3)
-      const ref = geometry.targets[target]
+      const ref = geometry.targets[target]!
+      const [above, below] = ribbonSides(upper, lower, ref, pairs?.[i])
+      const skip = skips?.[i]?.mate
+      const top = footOn(
+        upper,
+        skip ?? above!.placement,
+        corners.sx1,
+        corners.sx2,
+      )
+      const bottom = footOn(
+        lower,
+        skip ?? below!.placement,
+        corners.sx4,
+        corners.sx3,
+      )
       ribbons.alignment.push(target)
-      ribbons.group.push(ref?.groupKey ?? ref?.linkId ?? '')
+      ribbons.group.push(ref.groupKey ?? ref.linkId ?? '')
       ribbons.kind.push(kindNames[kind] ?? 'match')
       ribbons.gutter.push(gutter)
       ribbons.upperLane.push(upperRow)

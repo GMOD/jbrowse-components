@@ -241,6 +241,89 @@ test('a lane whose window sits inside its deletion exports, the deletion large o
   }
 })
 
+const pafAdapter = (...lines: string[]) => ({
+  type: 'PAFAdapter',
+  assemblyNames: ['mate', 'anchor'],
+  pafLocation: {
+    uri: pathToFileURL(pafOf(...lines)).href,
+    locationType: 'UriLocation',
+  },
+})
+
+const feetOf = ({ ribbons: r }: Awaited<ReturnType<typeof multiwayTables>>) =>
+  r.kind.map((kind, i) => [
+    kind,
+    `${r.upperChrom[i]}:${r.upperStart[i]}-${r.upperEnd[i]}`,
+    `${r.lowerChrom[i]}:${r.lowerStart[i]}-${r.lowerEnd[i]}`,
+  ])
+
+test.each([
+  ['+', 'm1:12000-12000'],
+  ['-', 'm1:8000-8000'],
+])(
+  'a skip painted across a window inside it exports at the base the %s lane has there',
+  async (strand, foot) => {
+    const tables = await multiwayTables(engine([]), {
+      adapterConfig: pafAdapter(
+        `m1\t100000\t0\t20000\t${strand}\tchr1\t1000000\t100000\t132000\t20000\t32000\t60\tcg:Z:12000M12000D8000M`,
+      ),
+      anchor: {
+        assemblyName: 'anchor',
+        regions: [{ refName: 'chr1', start: 113_000, end: 116_000 }],
+        displayedRegions: [{ refName: 'chr1', start: 0, end: 1_000_000 }],
+        width: 800,
+      },
+      display: {
+        rows: { field: 'assembly' },
+        ribbons: { indels: { encoding: { opacity: 1 } } },
+      },
+    })
+    expect(feetOf(tables)).toEqual([['deletion', 'chr1:112000-117000', foot]])
+  },
+)
+
+test('a ribbon to the second contig on a lane names that contig, as its segment does', async () => {
+  const pluginManager = engine(['lanePairsOnAnchor', 'headerLanes'])
+  const Adapter = await pluginManager
+    .getAdapterType('PAFAdapter')
+    .getAdapterClass()
+  const header = jest
+    .spyOn(Adapter.prototype, 'getHeader')
+    .mockImplementation(async () => ({
+      anchorAssemblyName: 'anchor',
+      lanesReadAgainstAnchor: true,
+      lanesDrawEveryContig: true,
+    }))
+  try {
+    const tables = await multiwayTables(pluginManager, {
+      adapterConfig: pafAdapter(
+        'p\t100000\t5000\t45000\t+\tchr1\t1000000\t0\t40000\t40000\t40000\t60\tcg:Z:40000M',
+        'q\t100000\t1000\t27000\t-\tchr1\t1000000\t50000\t80000\t26000\t30000\t60\tcg:Z:10000M4000D16000M',
+      ),
+      anchor: {
+        assemblyName: 'anchor',
+        regions: [{ refName: 'chr1', start: 0, end: 80_000 }],
+        width: 800,
+      },
+      display: { rows: { field: 'assembly' } },
+    })
+    const { chrom, start, end } = tables.segments
+    expect(chrom.map((c, i) => [c, start[i], end[i]])).toEqual([
+      ['chr1', 0, 80_000],
+      ['p', 5000, 45_000],
+      ['q', 1000, 27_000],
+    ])
+    expect(feetOf(tables)).toEqual([
+      ['skips', 'chr1:60000-64000', 'q:17000-17000'],
+      ['match', 'chr1:0-40000', 'p:5000-45000'],
+      ['match', 'chr1:50000-60000', 'q:27000-17000'],
+      ['match', 'chr1:64000-80000', 'q:17000-1000'],
+    ])
+  } finally {
+    header.mockRestore()
+  }
+})
+
 test('a piece lane rows.kept names exports though the export names its pieces afresh', async () => {
   const pieces = await multiwayTables(engine([]), {
     ...SYRI,

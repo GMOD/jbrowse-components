@@ -139,11 +139,14 @@ function lines(...parts: (string | undefined)[]) {
   return parts.filter(Boolean).join('\n')
 }
 
-function holesOn(lane: Lane, refName: string) {
+/** the frame `lane` draws a contig in, of the several it can hold */
+export function contigFrameOf(lane: Lane, refName: string) {
   const name = lane.canon(refName)
-  const frame = rowFramesOf(lane.frame).find(
-    f => lane.canon(f.refName) === name,
-  )
+  return rowFramesOf(lane.frame).find(f => lane.canon(f.refName) === name)
+}
+
+function holesOn(lane: Lane, refName: string) {
+  const frame = contigFrameOf(lane, refName)
   return frame ? frameOpenings(frame).map(o => o.at) : []
 }
 
