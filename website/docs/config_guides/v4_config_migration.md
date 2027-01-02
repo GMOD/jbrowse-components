@@ -41,9 +41,9 @@ a file, and fails on a key it does not know.
   `"renderers": { "XYPlotRenderer": { "color": "jexl:..." } }`, is not
   converted: the track opens in its default color, and the console and
   `jbrowse validate` name the setting. Use a plain color, a
-  [`threshold` scale](/docs/config/wigglecolor/) for a color that depends on the
-  score, or a [mark display](/docs/config_guides/mark_display), whose color
-  takes a `jexl:` callback.
+  [`threshold` scale](/docs/config/wigglecolor/) to color by score, or a
+  [mark display](/docs/config_guides/mark_display), whose color takes a `jexl:`
+  callback.
 - `filled: false` in `renderers`, and a session's `fill` and `minSize` (**Fill
   mode**), are not read, and the track draws filled bars. `mark: "point"` draws
   a dot at each bin's score, and `mark: "line"` a level across each bin.

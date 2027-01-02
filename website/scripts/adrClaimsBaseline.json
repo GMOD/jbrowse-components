@@ -467,8 +467,6 @@
     "addDisplayConfigMigration": 1,
     "displayTypeMap": 2,
     "foldRetiredMatrixDisplay": 3,
-    "invertedSetting": 1,
-    "minSize": 1,
     "retiredConfig": 1
   },
   "adr-169-a-band-draws-the-clade-of-its-rows.md": {
