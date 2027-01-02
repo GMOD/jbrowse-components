@@ -53,6 +53,7 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="getter-hascoarsesource">**hasCoarseSource**</span><br><code>boolean</code> |  |
 | <span id="getter-coarsetieractive">**coarseTierActive**</span><br><code>boolean</code> | Whether the coarse tier stands in for the detail right now. |
 | <span id="getter-coarsetierstandsin">**coarseTierStandsIn**</span><br><code>boolean</code> | Whether the tier is standing in for the detail on screen right now: the tier's verdict over a measured view. |
+| <span id="getter-viewportempty">**viewportEmpty**</span><br><code>boolean</code> | The foundation's, and with the tier up, none of the track's genomes on screen: the tier then reads nothing, so there is nothing to wait for. |
 | <span id="getter-bytegateadapterpath">**byteGateAdapterPath**</span><br><code>ByteGateAdapterPath</code> | `RegionTooLargeMixin`'s hook: measure the adapter of the fetch that is about to run, so the estimate and the budget describe one file. |
 | <span id="getter-coarsetierissuekey">**coarseTierIssueKey**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ adapter: (Record&lt;…&gt; &amp; {…}) &#124; undefined; read: unknown; }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ adapter: (Record&lt;string, unknown&gt; &amp; { type: string; }) &#124; undefined; read: unknown; }</code></pre></dialog></span> | The whole key a read is held under: the coarse adapter and the display's own term. |
 | <span id="getter-fetchsuspended">**fetchSuspended**</span><br><code>boolean</code> | `MultiRegionDisplayMixin`'s hook: the coarse read is the measurement pass while the tier stands in, so the detail fetch has nothing to do. |
@@ -60,6 +61,13 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="getter-svgready">**svgReady**</span><br><code>boolean</code> | The export gate under the same swap — see `coarseTierSvgReady`. |
 | <span id="getter-datasettled">**dataSettled**</span><br><code>boolean</code> | The gate a dependent load of this display's own reads, under the same swap — see `coarseTierDataSettled`. |
 | <span id="getter-paintsuperseded">**paintSuperseded**</span><br><code>boolean</code> | `RenderLifecycleMixin`'s hook, asked of the tier on screen: a held detail region stays stale while its refetch is suspended, so with the tier up only a summary read under another key is superseded. |
+
+## Methods
+
+<!-- prettier-ignore -->
+| Member | Description |
+| --- | --- |
+| <span id="method-coarsereadmatches">**coarseReadMatches**</span><br><code>({ regions, key }: CoarseTierRead) =&gt; boolean</code> | Whether a read was issued under the current key and spans what is on screen, judged against the same genomes the fetch reads, or the other genome's blocks are never covered and every commit re-fetches. |
 
 ## Actions
 

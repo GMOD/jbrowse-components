@@ -1149,6 +1149,7 @@ parkedColors: any
 encoding: SyntenyEncoding
 trackColors: map of string
 render.antialias: boolean
+render.declutter: boolean = true
 offsetRadians: number
 zoomedBpPerPx: number
 panX: number
@@ -1231,6 +1232,7 @@ trackColors: map of string
 data: SyntenyData
 legend: Legend
 render.antialias: boolean
+render.declutter: boolean = true
 indels: SyntenyIndels
 mark.interpolate: linear|bump = "linear"
 axis.grid: boolean = false

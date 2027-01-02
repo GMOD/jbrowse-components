@@ -185,15 +185,16 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-chordaxis">**chordAxis**</span><br><code>ChordAxis</code> | the circle's slices on the unrolled genome axis, unchanged by a zoom or rotation |
 | <span id="getter-chordscale">**chordScale**</span><br><code>PolarScale</code> | the scale from the unrolled axis to radians |
 | <span id="getter-autofadewidthpx">**autoFadeWidthPx**</span><br><code>number</code> | the narrowest capped mean ribbon span on screen, which the auto fade judges |
+| <span id="getter-shortalignments">**shortAlignments**</span><br><code>{ hidden: number; total: number; }</code> | the alignments hidden as too short to see, and of how many |
 | <span id="getter-chordthinfadefloor">**chordThinFadeFloor**</span><br><code>1 &#124; 0.15</code> | the least alpha the thin fade leaves a ribbon, 1 while it is off |
 | <span id="getter-staticslices">**staticSlices**</span><br><code>Slice[]</code> | the slices at this zoom, in radians |
 | <span id="getter-legendspec">**legendSpec**</span><br><code>LegendSpec</code> | one row per track: its name beside the color or ramp it paints with |
 | <span id="getter-showallmenuitems">**showAllMenuItems**</span><br><code>MenuItem[]</code> | the menu item that undoes `filterRegions`, while it would |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>29 inherited getters from 6 models</summary>
+<summary>30 inherited getters from 6 models</summary>
 
-From [SyntenyFadeMixin](../syntenyfademixin): <span id="getter-antialias">[`antialias`](../syntenyfademixin#getter-antialias)</span>, <span id="getter-fadethinalignments">[`fadeThinAlignments`](../syntenyfademixin#getter-fadethinalignments)</span>
+From [SyntenyFadeMixin](../syntenyfademixin): <span id="getter-antialias">[`antialias`](../syntenyfademixin#getter-antialias)</span>, <span id="getter-declutter">[`declutter`](../syntenyfademixin#getter-declutter)</span>, <span id="getter-fadethinalignments">[`fadeThinAlignments`](../syntenyfademixin#getter-fadethinalignments)</span>
 
 From [SyntenyColorsMixin](../syntenycolorsmixin): <span id="getter-defaultopacity">[`defaultOpacity`](../syntenycolorsmixin#getter-defaultopacity)</span>, <span id="getter-opacitysetting">[`opacitySetting`](../syntenycolorsmixin#getter-opacitysetting)</span>, <span id="getter-opacityfade">[`opacityFade`](../syntenycolorsmixin#getter-opacityfade)</span>, <span id="getter-opacitylevel">[`opacityLevel`](../syntenycolorsmixin#getter-opacitylevel)</span>, <span id="getter-opacityfield">[`opacityField`](../syntenycolorsmixin#getter-opacityfield)</span>
 
@@ -283,9 +284,9 @@ From [SyntenyFilterMixin](../syntenyfiltermixin): <span id="method-lowerbound">[
 | <span id="action-resizeheight">**resizeHeight**</span><br><code>(distance: number) =&gt; number</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>29 inherited actions from 8 models</summary>
+<summary>30 inherited actions from 8 models</summary>
 
-From [SyntenyFadeMixin](../syntenyfademixin): <span id="action-setantialias">[`setAntialias`](../syntenyfademixin#action-setantialias)</span>, <span id="action-setfadethinlatch">[`setFadeThinLatch`](../syntenyfademixin#action-setfadethinlatch)</span>
+From [SyntenyFadeMixin](../syntenyfademixin): <span id="action-setantialias">[`setAntialias`](../syntenyfademixin#action-setantialias)</span>, <span id="action-setdeclutter">[`setDeclutter`](../syntenyfademixin#action-setdeclutter)</span>, <span id="action-setfadethinlatch">[`setFadeThinLatch`](../syntenyfademixin#action-setfadethinlatch)</span>
 
 From [SyntenyColorsMixin](../syntenycolorsmixin): <span id="action-setopacity">[`setOpacity`](../syntenycolorsmixin#action-setopacity)</span>, <span id="action-setopacityfield">[`setOpacityField`](../syntenycolorsmixin#action-setopacityfield)</span>
 

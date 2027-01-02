@@ -305,7 +305,10 @@ lower bounds on `length` and `identity`.
 import { filterMenuItem } from '@jbrowse/synteny-core'
 
 function filterMenuItem(
-  model: FilterRowModel & { attributeRanges: Record<string, unknown> },
+  model: FilterRowModel & { attributeRanges: Record<string, unknown> } & (
+      | ShortRowModel
+      | { declutter?: undefined }
+    ),
 ): MenuItem
 ```
 

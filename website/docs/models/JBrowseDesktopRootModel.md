@@ -42,7 +42,7 @@ From [BaseRootModel](../baserootmodel): <span id="property-jbrowse">[`jbrowse`](
 | <span id="volatile-version">**version**</span><br><code>string</code> |  |
 | <span id="volatile-adminmode">**adminMode**</span><br><code>boolean</code> |  |
 | <span id="volatile-opennewsessioncallback">**openNewSessionCallback**</span><br><code>(_path: string) =&gt; Promise&lt;void&gt;</code> |  |
-| <span id="volatile-openlinkcallback">**openLinkCallback**</span><br><code>(_link: string) =&gt; Promise&lt;void&gt;</code> |  |
+| <span id="volatile-openlinkcallback">**openLinkCallback**</span><br><code>(_link: string, _signal?: AbortSignal) =&gt; Promise&lt;void&gt;</code> |  |
 | <span id="volatile-returntostartscreencallback">**returnToStartScreenCallback**</span><br><code>() =&gt; void</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
@@ -69,11 +69,12 @@ From [BaseRootModel](../baserootmodel): <span id="volatile-rpcmanager">[`rpcMana
 | Member | Description |
 | --- | --- |
 | <span id="action-setopennewsessioncallback">**setOpenNewSessionCallback**</span><br><code>(cb: (arg: string) =&gt; Promise&lt;void&gt;) =&gt; void</code> |  |
-| <span id="action-setopenlinkcallback">**setOpenLinkCallback**</span><br><code>(cb: (arg: string) =&gt; Promise&lt;void&gt;) =&gt; void</code> | Wired by the Loader to open a JBrowse Web link as a new session (the Loader owns plugin-manager lifecycle, as with openNewSessionCallback). |
+| <span id="action-setopenlinkcallback">**setOpenLinkCallback**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(cb: (link: string, signal?: AbortSignal) =&gt; Promise&lt;…&gt;) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(cb: (link: string, signal?: AbortSignal) =&gt; Promise&lt;void&gt;) =&gt; void</code></pre></dialog></span> | Wired by the Loader to open a JBrowse Web link as a new session (the Loader owns plugin-manager lifecycle, as with openNewSessionCallback). |
 | <span id="action-setreturntostartscreencallback">**setReturnToStartScreenCallback**</span><br><code>(cb: () =&gt; void) =&gt; void</code> | Wired by the Loader to tear down this plugin manager and show the start screen (the Loader owns plugin-manager lifecycle). |
 | <span id="action-savesession">**saveSession**</span><br><code>(val: SessionSnap, sessionPath?: string) =&gt; Promise&lt;void&gt;</code> |  |
 | <span id="action-updatetrackbase">**updateTrackBase**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(trackConf: { [key: string]: unknown; … }) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(trackConf: { [key: string]: unknown; trackId: string; }) =&gt; void</code></pre></dialog></span> | Replace a track's base config: its sessionTracks entry when the session owns the track, otherwise its jbrowse.tracks entry. |
 | <span id="action-reloadplugins">**reloadPlugins**</span><br><code>() =&gt; Promise&lt;void&gt;</code> | Persist the session, then rebuild the plugin manager from disk so the changed plugin set takes effect. Run by `onPluginsUpdated`, which reports a failure on the session it leaves open |
+| <span id="action-sessiontosave">**sessionToSave**</span><br><code>() =&gt; SessionSnap</code> | What a save now would write, pending track edits included. Two that differ say the session was edited between them. |
 | <span id="action-flushsession">**flushSession**</span><br><code>() =&gt; Promise&lt;boolean&gt;</code> | Save now rather than waiting out the autosave's 1s throttle. Every path that tears the session down has to call this first. Resolves to whether the session was saved, having reported a failure. |
 | <span id="action-opengenomedialog">**openGenomeDialog**</span><br><code>(initialFiles?: FileLocation[]) =&gt; void</code> | Opens the genome dialog, with `initialFiles` already staged in it when given (a drop on the session). |
 

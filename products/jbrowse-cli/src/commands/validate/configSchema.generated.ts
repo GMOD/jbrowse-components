@@ -31086,6 +31086,16 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "type": "boolean"
           }
+        },
+        "declutter": {
+          "description": "hide the alignments under a tenth of a pixel wide, as long as the rest still span 90% of what all of them do on both genomes; zooming in brings them back.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
         }
       },
       "patternProperties": {

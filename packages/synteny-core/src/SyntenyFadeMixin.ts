@@ -88,6 +88,7 @@ export function SyntenyFadeMixin() {
       },
       /**
        * #action
+       * Hide the alignments too short to see, or draw every one
        */
       setDeclutter(declutter: boolean) {
         self.render = cast({ ...getSnapshot(self.render), declutter })
