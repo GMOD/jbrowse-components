@@ -52,6 +52,9 @@ export interface BootRequest {
   configPath?: string
   password?: string
   link: LinkSession
+  // the link's `sessionName=`. A `local-` session keeps the name it is saved
+  // under, which a visit to an old bookmark would otherwise overwrite
+  sessionName?: string
   // set on a plugin reload, which restores the live app rather than the link
   configSnapshot?: Snap
   // configSnapshot is the config the replaced app was running, whose plugins
@@ -253,7 +256,13 @@ async function resolveSession(
   declined: PluginDefinition[],
   ask: Ask,
 ): Promise<LoadedSession> {
-  const { link, sessionSource, previouslyLoadedPlugins, password } = request
+  const {
+    link,
+    sessionName,
+    sessionSource,
+    previouslyLoadedPlugins,
+    password,
+  } = request
   const origin =
     previouslyLoadedPlugins || link.type === 'local' ? 'own' : 'session'
   const loadSnapshot = (snapshot: SessionSnap, notice?: string) =>
@@ -276,7 +285,9 @@ async function resolveSession(
         ),
         password,
       })
-      return await loadSnapshot(withoutId(session))
+      return await loadSnapshot(
+        withoutId(sessionName ? { ...session, name: sessionName } : session),
+      )
     } else if (link.type === 'local') {
       const crashed = readCrashedSession()
       if (

@@ -403,6 +403,25 @@ describe('the session a link asks for', () => {
     })
   })
 
+  it('sessionName= names one the link hands over, and not one saved here', async () => {
+    sessionStorage.setItem(
+      'current',
+      JSON.stringify({ session: { id: 'mine', name: 'Saved' } }),
+    )
+    const nameOf = async (session: string) => {
+      const { sessionSource } = await boot({
+        configSnapshot,
+        sessionName: 'From the link',
+        ...linkTo({ session }),
+      })
+      return sessionSource?.type === 'snapshot' && sessionSource.snapshot.name
+    }
+    expect(await nameOf('json-{"session":{"name":"Theirs"}}')).toBe(
+      'From the link',
+    )
+    expect(await nameOf('local-mine')).toBe('Saved')
+  })
+
   // a chat client clipping the link is the usual way to get one of these, and
   // JSON.parse's own message names a character position instead
   it.each([
