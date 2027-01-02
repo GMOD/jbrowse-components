@@ -34,9 +34,10 @@ export function prepareIndexDriverFlags(flags: {
   return {
     policy: {
       attributes: parseCommaSeparatedString(flags.attributes),
-      exclude: flags.exclude
-        ? parseCommaSeparatedString(flags.exclude)
-        : undefined,
+      exclude:
+        flags.exclude === undefined
+          ? undefined
+          : parseCommaSeparatedString(flags.exclude),
       include: flags.include
         ? parseCommaSeparatedString(flags.include)
         : undefined,

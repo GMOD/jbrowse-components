@@ -1,5 +1,9 @@
 import { parseCommaSeparatedString } from '../../utils.ts'
-import { getAssemblyNames, getTrackConfigs } from './config-utils.ts'
+import {
+  getAssemblyNames,
+  getTrackConfigs,
+  prepareIndexDriverFlags,
+} from './config-utils.ts'
 
 import type { Assembly, Config } from '../../base.ts'
 
@@ -19,6 +23,14 @@ describe('parseCommaSeparatedString', () => {
   test('trims whitespace', () => {
     expect(parseCommaSeparatedString(' a , b , c ')).toEqual(['a', 'b', 'c'])
   })
+})
+
+test('an empty --exclude excludes nothing, and an absent one is the default', () => {
+  const policy = (exclude?: string) =>
+    prepareIndexDriverFlags({ attributes: 'Name', exclude }).policy
+  expect(policy('').exclude).toEqual([])
+  expect(policy('CDS,exon').exclude).toEqual(['CDS', 'exon'])
+  expect(policy().exclude).toBeUndefined()
 })
 
 jest.spyOn(console, 'log').mockImplementation(() => {})
