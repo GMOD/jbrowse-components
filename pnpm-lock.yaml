@@ -1094,8 +1094,8 @@ importers:
   plugins/alignments:
     dependencies:
       '@gmod/bam':
-        specifier: ^11.0.0
-        version: 11.0.0
+        specifier: ^11.1.0
+        version: 11.1.0
       '@gmod/cram':
         specifier: ^16.0.0
         version: 16.0.0
@@ -4810,8 +4810,8 @@ packages:
   '@fontsource/roboto@6.0.1':
     resolution: {integrity: sha512-vdcvuq21Y9QqxGDDIbS/vMvTO/XtuaTmDawxeHVno6xX2gTKclNu6JFJZchD+PIgaja1Gh+LUezJVy9A0xLAZA==}
 
-  '@gmod/bam@11.0.0':
-    resolution: {integrity: sha512-JSEPJyVaph0iEzPGNs4KpcDY/8WoZYGWmgYUYUJ0jTQrlpw+sIyCVKgKuXJh/xmPJCyU36RZ9lqQ7f4f2dlMmw==}
+  '@gmod/bam@11.1.0':
+    resolution: {integrity: sha512-yN0S2vYniiKuXK/7N4OQ8gl9TgArUdIXxOyJxysh5JMBRx/yq3Z66od9kqgfUJlAcdUXef7cGB4XWdJEFAdpBg==}
 
   '@gmod/bbi@12.6.0':
     resolution: {integrity: sha512-EdgrRD6/wPE32/poGawHvu+kNVuesKcZA+1KXO1fEoSxw4OAcEAeL6l+8NH6RwrkGKEOFhGnYdDNMEs6NqCiig==}
@@ -12926,7 +12926,7 @@ snapshots:
 
   '@fontsource/roboto@6.0.1': {}
 
-  '@gmod/bam@11.0.0':
+  '@gmod/bam@11.1.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
@@ -12940,7 +12940,7 @@ snapshots:
 
   '@gmod/bcf@2.1.1':
     dependencies:
-      '@gmod/bam': 11.0.0
+      '@gmod/bam': 11.1.0
       '@gmod/bgzf-filehandle': 6.9.0
       '@gmod/shared-read-cache': 2.1.1
       '@gmod/vcf': 7.5.0

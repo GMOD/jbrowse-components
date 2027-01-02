@@ -35,7 +35,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/bam": "^11.0.0",
+    "@gmod/bam": "^11.1.0",
     "@gmod/cram": "^16.0.0",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/cigar-utils": "workspace:^",
