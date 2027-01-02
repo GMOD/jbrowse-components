@@ -70,9 +70,7 @@ export async function navigateToSelectedOption({
   assemblyName: string
 }) {
   if (option.hasLocation()) {
-    beginRequest(model)
-    await navToOption({ option, model, assemblyName })
-    return true
+    return navToOption({ option, model, assemblyName })
   } else if (option.results?.length) {
     return showSearchResults({
       results: option.results,
@@ -187,8 +185,7 @@ export async function showSearchResults({
   const land = (option: BaseResult) =>
     navToOption({ option, model, assemblyName, grow, showHitTrack })
   if (places.length === 1) {
-    await land(places[0]!)
-    return true
+    return land(places[0]!)
   } else {
     model.setSearchResults(places, query, assemblyName, land)
     return false
@@ -236,13 +233,16 @@ export async function navToOption({
   const location = option.getLocation() || option.getLabel()
   const session = getSession(model)
   const { assemblyManager } = session
-  await model.navToLocations(
+  const moved = await model.navToLocations(
     parseLocStrings(location, assemblyName, (ref, asm) =>
       assemblyManager.isValidRefName(ref, asm),
     ),
     assemblyName,
     grow ?? SEARCH_HIT_GROW,
   )
+  if (!moved) {
+    return false
+  }
   const trackId = showHitTrack ? hitTrackToShow(option, session) : undefined
   if (trackId && isAlive(model)) {
     await model.launchTrack(trackId)
@@ -262,6 +262,7 @@ export async function navToOption({
       { session, result: option, model, assemblyName },
     )
   }
+  return true
 }
 
 // How every search surface reports a failed navigation. A miss is the ordinary
@@ -289,10 +290,15 @@ export function notifySearchFailure(session: NotificationSink, e: unknown) {
 // move it back.
 const latestRequest = new WeakMap<object, number>()
 
-function beginRequest(model: LinearGenomeViewModel) {
+/**
+ * Makes this the navigation `model` was last asked for, and returns whether the
+ * view has since been closed, detached or asked to go elsewhere. Claim before
+ * the first await, or a slow request claims after the one that replaced it.
+ */
+export function claimNavigation(model: LinearGenomeViewModel) {
   const request = (latestRequest.get(model) ?? 0) + 1
   latestRequest.set(model, request)
-  return request
+  return () => !isAlive(model) || latestRequest.get(model) !== request
 }
 
 export async function handleSelectedRegion({
@@ -314,11 +320,7 @@ export async function handleSelectedRegion({
   }
   const { assemblyManager, textSearchManager } = getSession(model)
   model.closeSearchPicker()
-  const request = beginRequest(model)
-  // the view was closed or detached, or asked to go elsewhere, while this one
-  // waited
-  const superseded = () =>
-    !isAlive(model) || latestRequest.get(model) !== request
+  const superseded = claimNavigation(model)
   // resolves only once regions/aliases are loaded, which isValidRefName needs
   // (it throws otherwise). A load failure is not this function's to report:
   // swallow it and let the input fall through to the text-search path below
@@ -350,8 +352,7 @@ export async function handleSelectedRegion({
       : []
 
   if (parsed.locations) {
-    await model.navToLocations(parsed.locations, assemblyName, grow)
-    return true
+    return model.navToLocations(parsed.locations, assemblyName, grow)
   } else if (globbed.length > MAX_GLOB_REGIONS) {
     // refused rather than truncated: opening the first thousand would look like
     // it worked
@@ -359,13 +360,12 @@ export async function handleSelectedRegion({
       `"${input}" matches more than ${MAX_GLOB_REGIONS} regions — narrow the pattern`,
     )
   } else if (globbed.length) {
-    await model.navToLocations(
+    return model.navToLocations(
       parseLocStrings(globbed.join(' '), assemblyName, (ref, asm) =>
         assemblyManager.isValidRefName(ref, asm),
       ),
       assemblyName,
     )
-    return true
   } else {
     // A list of names, read token by token before the whole string is searched
     // as one phrase. See `listTokens` for which inputs count as a list.
@@ -413,8 +413,7 @@ export async function handleSelectedRegion({
       return false
     }
     if (listed?.every(t => t.kind === 'place' || t.kind === 'loc')) {
-      await landTokens({ listed, model, assemblyName, grow, showHitTrack })
-      return true
+      return landTokens({ listed, model, assemblyName, grow, showHitTrack })
     }
 
     const exactResults = exactHits(found.results, input)
@@ -433,20 +432,27 @@ export async function handleSelectedRegion({
       // caller's padding — a session spec's `grow`, sv-core's navToLoc — was
       // honoured or silently replaced by 0.2 depending on whether the input
       // happened to parse as a locstring rather than resolve to a feature
-      await navToOption({
+      return await navToOption({
         option: results[0]!,
         model,
         assemblyName,
         grow,
         showHitTrack,
       })
-      return true
     } else if (listed?.some(t => t.kind === 'place' || t.kind === 'loc')) {
       // the phrase found nothing, so the list is what was meant: show what it
       // named and say what it did not
-      await landTokens({ listed, model, assemblyName, grow, showHitTrack })
-      getNotificationSink(model).notify(listMisses(listed), 'warning')
-      return true
+      const moved = await landTokens({
+        listed,
+        model,
+        assemblyName,
+        grow,
+        showHitTrack,
+      })
+      if (moved) {
+        getNotificationSink(model).notify(listMisses(listed), 'warning')
+      }
+      return moved
     } else {
       // no search hits and no locstring either. An input naming no sequence
       // and no coordinate — a gene name, or a phrase like "breast cancer" — is
@@ -648,10 +654,10 @@ async function landTokens({
     const key = JSON.stringify([asm, refName, r.start, r.end, !!r.reversed])
     return seen.has(key) ? false : !!seen.add(key)
   })
-  await model.navToLocations(distinct, assemblyName)
-  if (isAlive(model)) {
-    clearSearchHighlights(model)
+  if (!(await model.navToLocations(distinct, assemblyName))) {
+    return false
   }
+  clearSearchHighlights(model)
   const trackIds = new Set(
     showHitTrack
       ? listed.flatMap(t => {
@@ -665,6 +671,7 @@ async function landTokens({
       await model.launchTrack(trackId)
     }
   }
+  return true
 }
 
 // The last search's highlight box would otherwise stay on screen over a list

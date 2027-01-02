@@ -16,12 +16,11 @@ import { observer } from 'mobx-react'
 import { clearCrashedSession } from '../crashedSession.ts'
 import { pointUrlAtSession } from '../createSessionLoader.ts'
 import { rememberBootShell } from '../rememberBootShell.ts'
-import { configForAdminSave } from '../resolveConfigPath.ts'
 import { parseTour } from '../tour/tour.ts'
 import BootFrameHold from './BootFrameHold.tsx'
 import FileHandleRestoreBanner from './FileHandleRestoreBanner.tsx'
 import ShareButton from './ShareButton.tsx'
-import { adminServerErrorMessage } from './adminServerError.ts'
+import { createAdminSave } from './adminSave.ts'
 
 import type { WebRootModel } from '../rootModel/rootModel.ts'
 import type { WebSessionModel } from '../sessionModel/index.ts'
@@ -122,32 +121,19 @@ const JBrowse = observer(function JBrowse({
 
   useEffect(() => {
     return adminKey
-      ? onSnapshot(jbrowse, async snapshot => {
-          try {
-            const response = await fetch(adminServer || '/updateConfig', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                adminKey,
-                configPath,
-                config: configForAdminSave(snapshot, configPath),
-              }),
-            })
-            if (!response.ok) {
-              throw new Error(
-                adminServerErrorMessage(
-                  response.status,
-                  response.statusText,
-                  await response.text(),
-                ),
-              )
-            }
-          } catch (e) {
-            session.notify(`Admin server error: ${e}`)
-          }
-        })
+      ? onSnapshot(
+          jbrowse,
+          createAdminSave({
+            adminKey,
+            adminServer,
+            configPath,
+            onError: e => {
+              rootModel!.session?.notify(`Admin server error: ${e}`)
+            },
+          }),
+        )
       : undefined
-  }, [jbrowse, session, adminKey, adminServer, configPath])
+  }, [jbrowse, rootModel, adminKey, adminServer, configPath])
 
   if (error) {
     // eslint-disable-next-line @typescript-eslint/only-throw-error

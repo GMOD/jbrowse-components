@@ -415,3 +415,79 @@ describe('a list of names', () => {
     expect(searchIndexes).not.toHaveBeenCalled()
   })
 })
+
+// holds the first wait for the genome, which is the slow request's
+function holdGenome({ session }: Awaited<ReturnType<typeof setup>>) {
+  const { assemblyManager } = session
+  const waitForAssembly = assemblyManager.waitForAssembly.bind(assemblyManager)
+  let loaded = () => {}
+  const loading = new Promise<void>(resolve => {
+    loaded = resolve
+  })
+  jest
+    .spyOn(assemblyManager, 'waitForAssembly')
+    .mockImplementationOnce(async name => {
+      await loading
+      return waitForAssembly(name)
+    })
+  return loaded
+}
+
+test('a location in a genome still loading does not move a view sent elsewhere since', async () => {
+  const env = await setup()
+  const { view } = env
+  const loaded = holdGenome(env)
+  const slow = view.navToLocString('ctgA:1001-2000', 'volMyt1')
+  expect(await view.navToLocString('ctgB:11-20', 'volMyt1')).toBe(true)
+  loaded()
+  expect(await slow).toBe(false)
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})
+
+test('a parsed location is the latest request too', async () => {
+  const env = await setup()
+  const { view } = env
+  const loaded = holdGenome(env)
+  const slow = view.navToLocString('ctgA:1001-2000', 'volMyt1')
+  await view.navToLocations([{ refName: 'ctgB' }], 'volMyt1')
+  loaded()
+  expect(await slow).toBe(false)
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})
+
+test('a blank location leaves the one in flight to land', async () => {
+  const env = await setup()
+  const { view } = env
+  const loaded = holdGenome(env)
+  const slow = view.navToLocString('ctgB:11-20', 'volMyt1')
+  expect(await view.navToLocString(' ', 'volMyt1')).toBe(false)
+  loaded()
+  expect(await slow).toBe(true)
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})
+
+test('a search hit outrun before the view has a width neither moves it nor says it did', async () => {
+  const { session } = await setup()
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 50_000 },
+    ],
+  }) as LinearGenomeViewModel
+  const trackLookup = jest.spyOn(session, 'getTrackById')
+  const hit = navigateToSelectedOption({
+    option: new BaseResult({
+      label: 'gene',
+      locString: 'ctgA:101..200',
+      trackId: 'genes',
+    }),
+    model: view,
+    assemblyName: 'volMyt1',
+  })
+  const later = view.navToLocString('ctgB:11-20', 'volMyt1')
+  await Promise.resolve()
+  view.setWidth(800)
+  expect(await hit).toBe(false)
+  expect(await later).toBe(true)
+  expect(trackLookup).not.toHaveBeenCalledWith('genes')
+  expect(view.displayedRegions[0]!.refName).toBe('ctgB')
+})

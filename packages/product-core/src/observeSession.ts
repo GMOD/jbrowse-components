@@ -164,9 +164,12 @@ export function observeSession(
   if (onFeatureSelect) {
     disposers.push(
       autorun(() => {
-        const selection = root.session?.selection
+        const { selection, selectionTrackId } = root.session ?? {}
         if (isFeature(selection)) {
-          onFeatureSelect(selection.toJSON(), root.session?.selectionTrackId)
+          // eslint-disable-next-line no-restricted-syntax -- effect input: the host's callback reads what it likes, the selection is the trigger
+          untracked(() => {
+            onFeatureSelect(selection.toJSON(), selectionTrackId)
+          })
         }
       }),
     )

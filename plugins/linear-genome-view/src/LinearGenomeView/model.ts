@@ -75,6 +75,7 @@ import { observable, when } from 'mobx'
 
 import {
   fetchResults,
+  claimNavigation,
   handleSelectedRegion,
   isOpenInView,
   navToOption,
@@ -2743,6 +2744,10 @@ export function stateModelFactory(pluginManager: PluginManager) {
         grow?: number,
         opts?: { showHitTrack?: boolean },
       ): Promise<boolean> {
+        if (!input.trim()) {
+          return false
+        }
+        const superseded = claimNavigation(self as LinearGenomeViewModel)
         const { assemblyNames } = self
         const { assemblyManager } = getSession(self)
         const assemblyName = optAssemblyName || assemblyNames[0]!
@@ -2755,7 +2760,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
               : `View ${self.id} has no assembly to read "${input}" against: pass it as navToLocString's second argument`,
           )
         }
-        if (!isAlive(self)) {
+        if (superseded()) {
           return false
         }
         return handleSelectedRegion({
@@ -2777,21 +2782,24 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * @param assemblyName - optional assembly name
        * @param grow - optional multiplier to expand the region by (e.g., 0.2
        * adds 20% padding on each side)
+       * @returns whether the view moved: false for no regions, a closed view, or
+       * one asked to go elsewhere meanwhile
        */
       async navToLocations(
         regions: ParsedLocString[],
         assemblyName?: string,
         grow?: number,
-      ) {
+      ): Promise<boolean> {
         // an empty parse would otherwise call setDisplayedRegions([]) and blank the view
         if (regions.length === 0) {
-          return
+          return false
         }
+        const superseded = claimNavigation(self as LinearGenomeViewModel)
         const { assemblyManager } = getSession(self)
         // isAlive too, or a view that never mounts parks this forever
         await when(() => self.volatileWidth !== undefined || !isAlive(self))
-        if (!isAlive(self) || self.volatileWidth === undefined) {
-          return
+        if (superseded() || self.volatileWidth === undefined) {
+          return false
         }
 
         const locations = await generateLocations({
@@ -2801,11 +2809,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
           grow,
         })
 
-        if (!isAlive(self)) {
-          return
+        if (superseded()) {
+          return false
         }
         if (locations.length === 0) {
-          return
+          return false
         }
 
         if (locations.length === 1) {
@@ -2842,6 +2850,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
             ),
           )
         }
+        return true
       },
     }))
     .actions(self => ({

@@ -183,7 +183,7 @@ async function applyInitViewLocsAndTracks(
         if (superseded()) {
           return
         }
-        await showInitTracks(view, viewInit)
+        await showInitTracks(view, viewInit, superseded)
         if (superseded()) {
           return
         }

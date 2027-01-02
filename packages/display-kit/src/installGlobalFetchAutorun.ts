@@ -4,6 +4,7 @@ import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { addDisposer } from '@jbrowse/mobx-state-tree'
 
 import { fetchMixinLifecycle } from './FetchMixin.ts'
+import { isOutrun } from './KeyedFetchMixin.ts'
 import {
   autorunOnReadyView,
   lapseHeldFetchOnViewportChange,
@@ -95,6 +96,10 @@ function globalFetchPlan<TArgs, TResult>(
       return result === undefined ? undefined : { result, gate }
     },
     commit: ({ result, gate }, { args, signature }) => {
+      // before the gate, or a refusal raises its banner over the held data
+      if (isOutrun(self, signature)) {
+        return
+      }
       gate.commit(measurementOf(result))
       if (!isRegionRefused(result)) {
         self.commitFetchResult(() => {

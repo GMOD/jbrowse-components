@@ -628,3 +628,61 @@ test('undo keeps the rows that a saved session leaves out, and their file', () =
   expect(view.spreadsheet!.visibleRows).toHaveLength(2)
   expect(view.fileName).toBe('a.vcf')
 })
+
+// A reload starts reading the saved file as the view attaches, outside the
+// launch queue, so a launch arriving meanwhile has a read beside its own
+test('a saved file that finishes loading after a newer launch does not replace it', async () => {
+  const release: Record<string, () => void> = {}
+  const fetchMock = jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async input => {
+      const name = `${input instanceof Request ? input.url : input}`.includes(
+        'saved.bed',
+      )
+        ? 'saved'
+        : 'launched'
+      await new Promise<void>(resolve => {
+        const before = release[name]
+        release[name] = () => {
+          before?.()
+          resolve()
+        }
+      })
+      return new Response(`chr1\t1\t2\t${name}\n`)
+    })
+  const { Session } = makeSession()
+  const session = Session.create({
+    rpcManager: {},
+    configuration: {},
+    view: {
+      type: 'SpreadsheetView',
+      importWizard: {
+        fileType: 'BED',
+        selectedAssemblyName: 'volvox',
+        cachedFileLocation: {
+          uri: 'http://localhost/saved.bed',
+          locationType: 'UriLocation',
+        },
+      },
+    },
+  })
+  const model = session.view!
+  const land = async (name: string, done: () => boolean) => {
+    while (!done()) {
+      release[name]?.()
+      await settled()
+    }
+  }
+  model.setLaunch({ assembly: 'volvox', uri: 'http://localhost/launched.bed' })
+  await land('launched', () => !!model.spreadsheet?.rowSet)
+  expect(model.fileName).toBe('launched.bed')
+  expect(model.importWizard.loading).toBe(false)
+
+  for (let i = 0; i < 20; i++) {
+    release.saved?.()
+    await settled()
+  }
+  expect(model.fileName).toBe('launched.bed')
+  expect(model.spreadsheet!.rowSet!.rows[0]!.cellData!.name).toBe('launched')
+  fetchMock.mockRestore()
+})

@@ -155,17 +155,22 @@ function navigateWithoutLoc(
 export async function showInitTracks(
   self: LinearGenomeViewModel,
   init: Pick<InitState, 'tracks'>,
+  superseded: () => boolean,
 ) {
   const tracks = asArray(init.tracks)
   if (tracks.length) {
     // lazy, to keep the modifier and slot tables out of first load
     const { launchTrackInit } = await import('../TrackModifiers/index.ts')
     const { scalebarOnly } = self
-    const expected = self.tracks.length + tracks.length
+    let expected = self.tracks.length
     for (const t of tracks) {
+      if (superseded()) {
+        break
+      }
+      expected++
       await launchTrackInit(self, t)
     }
-    if (scalebarOnly && self.tracks.length <= expected) {
+    if (isAlive(self) && scalebarOnly && self.tracks.length <= expected) {
       self.setScalebarOnly(true)
     }
   }
@@ -210,7 +215,7 @@ async function applyInit(
   if (superseded()) {
     return
   }
-  await showInitTracks(self, init)
+  await showInitTracks(self, init, superseded)
   if (superseded()) {
     return
   }

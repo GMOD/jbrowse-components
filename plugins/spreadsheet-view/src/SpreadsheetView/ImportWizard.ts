@@ -349,79 +349,87 @@ export default function stateModelFactory() {
           self.setFileType(first.type)
         }
       },
-      /**
-       * #action
-       * fetch and parse the file, returning a spreadsheet snapshot for the
-       * owning view to display (the view owns displaySpreadsheet; this stays a
-       * pure fetch/parse with no reach into the parent)
-       */
-      async import(
-        assemblyName: string,
-      ): Promise<SpreadsheetSnapshot | undefined> {
-        const src = self.fileSource
-        if (!src || !self.isReadyToOpen) {
-          return undefined
-        }
-        self.selectedAssemblyName = assemblyName
-        self.error = undefined
-        // before the fetch, so a snapshot taken mid-load can still reload it
-        self.setCachedFileLocation(src)
-        self.setLoading(true)
-        try {
-          // the user can close the view during any await, and MST only warns
-          // about a write to a dead node, so check after each one
-          if (isFileHandleLocation(src)) {
-            await ensureFileHandleReady(src.handleId, false)
-          } else if (isBlobLocation(src) && blobFilesToReopen(src).length) {
-            throw new Error(
-              `${src.name} was opened from this computer, and the browser does not keep it after the page reloads. Choose the file again to load it`,
-            )
-          }
-          if (!isAlive(self)) {
-            return undefined
-          }
-          const data = await fetchAndMaybeUnzip(
-            openLocation(src, getEnv(self).pluginManager),
-          )
-          if (!isAlive(self)) {
-            return undefined
-          }
-          if (data.length > IMPORT_SIZE_LIMIT) {
-            self.setError(
-              `File is too big. Tabular files are limited to at most ${
-                IMPORT_SIZE_LIMIT / 1_000_000
-              }MB.`,
-            )
-            return undefined
-          }
-          const sniffed = sniffFileType(data)
-          if (sniffed !== undefined) {
-            self.setFileType(sniffed)
-          }
-          const typeParser = await fileTypeParsers[self.fileType]()
-          return isAlive(self)
-            ? {
-                ...typeParser(data),
-                // canonical, as a circle beside the sheet names it
-                assemblyName:
-                  getSession(self).assemblyManager.getCanonicalAssemblyName(
-                    assemblyName,
-                  ) ?? assemblyName,
-              }
-            : undefined
-        } catch (e) {
-          console.error(e)
-          if (isAlive(self)) {
-            self.setError(e)
-          }
-          return undefined
-        } finally {
-          if (isAlive(self)) {
-            self.setLoading(false)
-          }
-        }
-      },
     }))
+    .actions(self => {
+      let latestImport = 0
+      return {
+        /**
+         * #action
+         * fetch and parse the file, returning a spreadsheet snapshot for the
+         * owning view to display (the view owns displaySpreadsheet; this stays a
+         * pure fetch/parse with no reach into the parent). Undefined once a newer
+         * import has begun, which then owns the file type, error and loading flag
+         */
+        async import(
+          assemblyName: string,
+        ): Promise<SpreadsheetSnapshot | undefined> {
+          const src = self.fileSource
+          if (!src || !self.isReadyToOpen) {
+            return undefined
+          }
+          const request = ++latestImport
+          const isCurrent = () => isAlive(self) && request === latestImport
+          self.selectedAssemblyName = assemblyName
+          self.error = undefined
+          // before the fetch, so a snapshot taken mid-load can still reload it
+          self.setCachedFileLocation(src)
+          self.setLoading(true)
+          try {
+            // the user can close the view during any await, and MST only warns
+            // about a write to a dead node, so check after each one
+            if (isFileHandleLocation(src)) {
+              await ensureFileHandleReady(src.handleId, false)
+            } else if (isBlobLocation(src) && blobFilesToReopen(src).length) {
+              throw new Error(
+                `${src.name} was opened from this computer, and the browser does not keep it after the page reloads. Choose the file again to load it`,
+              )
+            }
+            if (!isCurrent()) {
+              return undefined
+            }
+            const data = await fetchAndMaybeUnzip(
+              openLocation(src, getEnv(self).pluginManager),
+            )
+            if (!isCurrent()) {
+              return undefined
+            }
+            if (data.length > IMPORT_SIZE_LIMIT) {
+              self.setError(
+                `File is too big. Tabular files are limited to at most ${
+                  IMPORT_SIZE_LIMIT / 1_000_000
+                }MB.`,
+              )
+              return undefined
+            }
+            const sniffed = sniffFileType(data)
+            if (sniffed !== undefined) {
+              self.setFileType(sniffed)
+            }
+            const typeParser = await fileTypeParsers[self.fileType]()
+            return isCurrent()
+              ? {
+                  ...typeParser(data),
+                  // canonical, as a circle beside the sheet names it
+                  assemblyName:
+                    getSession(self).assemblyManager.getCanonicalAssemblyName(
+                      assemblyName,
+                    ) ?? assemblyName,
+                }
+              : undefined
+          } catch (e) {
+            console.error(e)
+            if (isCurrent()) {
+              self.setError(e)
+            }
+            return undefined
+          } finally {
+            if (isCurrent()) {
+              self.setLoading(false)
+            }
+          }
+        },
+      }
+    })
 }
 export type ImportWizardStateModel = ReturnType<typeof stateModelFactory>
 export type ImportWizardModel = Instance<ImportWizardStateModel>

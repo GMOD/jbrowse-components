@@ -95,7 +95,7 @@ test('a spec that names tracks and scalebarOnly stays ruler only', async () => {
 
 test('a track the reader shows while a launch loads its own opens the view', async () => {
   const view = openView(rulerOnly)
-  const launch = showInitTracks(view, { tracks: ['genes'] })
+  const launch = showInitTracks(view, { tracks: ['genes'] }, () => false)
   await view.launchTrack('repeats')
   await launch
 
@@ -105,8 +105,37 @@ test('a track the reader shows while a launch loads its own opens the view', asy
 
 test('a launch adds its tracks to a ruler-only view and leaves it ruler only', async () => {
   const view = openView(rulerOnly)
-  await showInitTracks(view, { tracks: ['genes', 'repeats'] })
+  await showInitTracks(view, { tracks: ['genes', 'repeats'] }, () => false)
 
   expect(view.tracks).toHaveLength(2)
   expect(view.scalebarOnly).toBe(true)
+})
+
+test('a launch replaced while its tracks load adds no more of them', async () => {
+  const view = openView(rulerOnly)
+  await showInitTracks(
+    view,
+    { tracks: ['genes', 'repeats'] },
+    () => view.tracks.length > 0,
+  )
+
+  expect(view.tracks.map(t => t.configuration.trackId)).toEqual(['genes'])
+  // the launch that replaces it reads this as where the view stands
+  expect(view.scalebarOnly).toBe(true)
+})
+
+test('a track the reader shows during a launch since replaced opens the view', async () => {
+  const view = openView(rulerOnly)
+  let checks = 0
+  await showInitTracks(view, { tracks: ['genes', 'other'] }, () => {
+    checks += 1
+    // genes is up, and the reader opens a track before the launch is replaced
+    if (checks === 2) {
+      view.showTrack('repeats')
+    }
+    return checks > 1
+  })
+
+  expect(view.tracks).toHaveLength(2)
+  expect(view.scalebarOnly).toBe(false)
 })

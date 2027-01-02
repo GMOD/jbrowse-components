@@ -30,6 +30,21 @@ export interface FetchKey {
 }
 
 /**
+ * Whether a fetch issued for `key` lands after the view left and came back: the
+ * held data is what the view asks for now, and this answer is not.
+ */
+export function isOutrun(
+  self: Pick<KeyedFetchHost, 'loadedFetchKey' | 'currentFetchKey'>,
+  key: FetchKey,
+) {
+  const { loadedFetchKey, currentFetchKey } = self
+  return (
+    isDataCurrent(loadedFetchKey, currentFetchKey) &&
+    !isDataCurrent(key, currentFetchKey)
+  )
+}
+
+/**
  * #stateModel KeyedFetchMixin
  * #category display
  *
@@ -120,8 +135,10 @@ export default function KeyedFetchMixin() {
          * stale key or the reverse.
          */
         commitFetchResult(commit: () => void, key: FetchKey) {
-          commit()
-          self.loadedFetchKey = key
+          if (!isOutrun(self, key)) {
+            commit()
+            self.loadedFetchKey = key
+          }
         },
         /**
          * #action

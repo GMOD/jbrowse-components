@@ -327,6 +327,30 @@ async function setupPhases({ run }: { run: () => unknown }) {
 }
 
 describe('the phases', () => {
+  it('a refusal the view came back from measures nothing and raises no banner', async () => {
+    const answers: ((result: unknown) => void)[] = []
+    const { display, committed } = await setupPhases({
+      run: () =>
+        new Promise(resolve => {
+          answers.push(resolve)
+        }),
+    })
+    const debounced = () => new Promise(r => setTimeout(r, DELAY * 5))
+    answers[0]!('for a')
+    await debounced()
+    const measured = display.committedBytes.length
+    display.setSetting('b')
+    await debounced()
+    expect(answers).toHaveLength(2)
+
+    display.setSetting('a')
+    answers[1]!({ regionTooLarge: true, bytes: 5 })
+    await debounced()
+    expect(committed.map(c => c.result)).toEqual(['for a'])
+    expect(display.committedBytes).toHaveLength(measured)
+    expect(answers).toHaveLength(2)
+  })
+
   it('hands the commit what prepare captured, not a live re-read', async () => {
     const { display, committed } = await setupPhases({ run: () => 'data' })
     // the setting the fetch was issued at moves while the RPC is out
