@@ -694,7 +694,14 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "junctions": {
             "show": false,
           },
+          "pileup": {
+            "show": true,
+          },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "metadata": {
@@ -729,11 +736,21 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
       ],
       "displays": [
         {
+          "coverage": {
+            "show": true,
+          },
           "displayId": "volvox_cram_snpcoverage_snpcoverage",
+          "junctions": {
+            "show": true,
+          },
           "pileup": {
             "show": false,
           },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "name": "volvox-sorted.cram (contigA, LinearSNPCoverageDisplay)",
@@ -789,7 +806,14 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "junctions": {
             "show": false,
           },
+          "pileup": {
+            "show": true,
+          },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "name": "volvox-sorted.cram (ctgA, LinearPileupDisplay)",
@@ -816,11 +840,21 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
       ],
       "displays": [
         {
+          "coverage": {
+            "show": true,
+          },
           "displayId": "volvox_cram_pileup_ctga_snpcoverage",
+          "junctions": {
+            "show": true,
+          },
           "pileup": {
             "show": false,
           },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "name": "volvox-sorted.cram (ctgA, LinearSNPCoverageDisplay)",
@@ -903,11 +937,21 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
       ],
       "displays": [
         {
+          "coverage": {
+            "show": true,
+          },
           "displayId": "volvox_bam_snpcoverage_snpcoverage",
+          "junctions": {
+            "show": true,
+          },
           "pileup": {
             "show": false,
           },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "name": "volvox-sorted.bam (contigA LinearSNPCoverageDisplay)",
@@ -943,7 +987,14 @@ exports[`JBrowse model creates with non-empty snapshot 1`] = `
           "junctions": {
             "show": false,
           },
+          "pileup": {
+            "show": true,
+          },
+          "readConnections": {
+            "show": false,
+          },
           "type": "LinearAlignmentsDisplay",
+          "unit": "read",
         },
       ],
       "name": "volvox-sorted.bam (contigA LinearPileupDisplay)",

@@ -78,10 +78,8 @@ test('a pre-rename session resolves its display config by type', async () => {
   expect(display.configuration.type).toBe(display.type)
 })
 
-// A display type nothing registers — a removed one (`LDDisplay`, which a config
-// written before the genotype estimator went still names on its VariantTrack),
-// a plugin's that
-// did not load, a typo — is dropped from the config rather than failing the
+// A display type nothing registers — a plugin's that did not load, a typo — is
+// dropped from the config rather than failing the
 // whole track. Dropped, but not silently: the track goes on to render its
 // default display, which is not the picture the config asked for, and the only
 // thing standing between that and "the browser lost my track setting" is this
@@ -97,13 +95,13 @@ test('a display of a type no plugin registers is dropped with a warning', () => 
     trackId: 'stale',
     assemblyNames: ['volvox'],
     adapter: { type: 'VcfTabixAdapter', uri: 'x.vcf.gz' },
-    displays: [{ type: 'LDDisplay', displayId: 'stale-LDDisplay' }],
+    displays: [{ type: 'GoneDisplay', displayId: 'stale-GoneDisplay' }],
   })
   const snap: TrackSnap = getSnapshot(conf)
 
-  expect(snap.displays?.map(d => d.type)).not.toContain('LDDisplay')
+  expect(snap.displays?.map(d => d.type)).not.toContain('GoneDisplay')
   expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining('unknown type "LDDisplay" from track "stale"'),
+    expect.stringContaining('unknown type "GoneDisplay" from track "stale"'),
   )
   warn.mockRestore()
 })
