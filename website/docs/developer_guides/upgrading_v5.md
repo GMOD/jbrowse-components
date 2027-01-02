@@ -21,6 +21,10 @@ most state models load later, and extension points register differently.
   `@jbrowse/react-circular-genome-view2` and `@jbrowse/react-app2` to their v5
   line, then read [Embedded components](#embedded-components). The packages
   without the `2` are deprecated.
+- **Track labels** sit above the data, where v4 drew them over it, so each track
+  takes more height.
+  `configuration.LinearGenomeViewPlugin.trackLabels: "overlapping"` restores
+  v4's placement.
 
 ## Upgrade a plugin
 
