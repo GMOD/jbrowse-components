@@ -11,8 +11,8 @@ import {
   formatAttributeValue,
   declaresCircular,
   formatStrand,
-  utrsPastStopCodon,
 } from './util.ts'
+import { utrsPastStopCodon } from './utrsPastStopCodon.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 

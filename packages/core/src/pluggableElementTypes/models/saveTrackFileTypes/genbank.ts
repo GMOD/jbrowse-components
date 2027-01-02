@@ -23,11 +23,8 @@ import {
   transcriptGeneticCodeId,
 } from '../../../util/translateTranscript.ts'
 import { impliedExonSpans } from './impliedExonSpans.ts'
-import {
-  coreFeatureFields,
-  formatAttributeValue,
-  utrsPastStopCodon,
-} from './util.ts'
+import { coreFeatureFields, formatAttributeValue } from './util.ts'
+import { utrsPastStopCodon } from './utrsPastStopCodon.ts'
 
 import type {
   AbstractSessionModel,
