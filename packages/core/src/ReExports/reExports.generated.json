@@ -2955,6 +2955,7 @@
         "clearSequenceFiles",
         "detectAdapterType",
         "formHasSequence",
+        "genbankTracks",
         "getAdapterConfig",
         "getAssemblyName",
         "getAssemblyNameFromFilename",
