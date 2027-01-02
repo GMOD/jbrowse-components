@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { revcom } from '@jbrowse/core/util'
+import { codonTable, revcom } from '@jbrowse/core/util'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { codingBounds } from '@jbrowse/core/util/transcriptGeometry'
 import { translateTranscript } from '@jbrowse/core/util/translateTranscript'
@@ -17,7 +17,7 @@ import GenbankAdapter from './GenbankAdapter.ts'
 import configSchema from './configSchema.ts'
 import { fetch, shape } from './genbank.fixture.ts'
 
-import type { AbstractSessionModel } from '@jbrowse/core/util'
+import type { AbstractSessionModel, Feature } from '@jbrowse/core/util'
 
 jest.mock('../../../../packages/core/src/util/fetchSeq.ts', () => ({
   fetchSeq: jest.fn(async ({ start, end }: { start: number; end: number }) =>
@@ -1085,6 +1085,125 @@ test('each of two mRNAs that both fit two CDS takes one of them', async () => {
     ['mRNA', ['ABC isoform 1']],
     ['mRNA', ['ABC isoform 2']],
   ])
+})
+
+describe('a ribosomal slippage whose gene has an mRNA, as OAZ1 and PEG10 do', () => {
+  const sequence = Array.from(
+    { length: 1100 },
+    (_, i) => 'ACGT'[(i * i * 7 + i * 3 + (i >> 3) + (i % 11)) % 4]!,
+  ).join('')
+  const geneOf = async (mrna: string, ...cds: string[]) => {
+    const found = await readRecord(
+      genbank(
+        'LOCUS       TEST                    1100 bp    DNA     linear   PRI 01-JAN-2026',
+        'TEST.1',
+        [
+          entry('gene', '101..1000', ['/gene="abc"']),
+          entry('mRNA', mrna, ['/gene="abc"']),
+          ...cds.map((location, i) =>
+            entry('CDS', location, ['/gene="abc"', `/protein_id="P${i}"`]),
+          ),
+        ],
+      ),
+      'TEST.1',
+      1100,
+    )
+    return found.find(f => f.get('type') === 'gene')!
+  }
+  const codingOn = (transcript: Feature) =>
+    (transcript.get('subfeatures') ?? [])
+      .filter(f => f.get('type') === 'CDS')
+      .map(f => [f.get('start') + 1, f.get('end')])
+      .toSorted((a, b) => a[0]! - b[0]!)
+  const exons = 'join(101..300,501..1000)'
+
+  test.each([
+    [
+      '+1',
+      [
+        [151, 250],
+        [252, 300],
+        [501, 800],
+      ],
+    ],
+    [
+      '-1',
+      [
+        [151, 250],
+        [250, 300],
+        [501, 800],
+      ],
+    ],
+    [
+      '+1 over the last base of an exon',
+      [
+        [151, 299],
+        [501, 800],
+      ],
+    ],
+    [
+      '+1 over the first base of an exon',
+      [
+        [151, 300],
+        [502, 800],
+      ],
+    ],
+    [
+      '-1 over the last base of an exon',
+      [
+        [151, 300],
+        [300, 300],
+        [501, 800],
+      ],
+    ],
+  ])(
+    '%s, the CDS is on the mRNA and translates whole on either strand',
+    async (_, pieces) => {
+      const location = `join(${pieces.map(p => p.join('..')).join(',')})`
+      const coding = pieces.map(([a, b]) => sequence.slice(a! - 1, b)).join('')
+      for (const minus of [false, true]) {
+        const on = (l: string) => (minus ? `complement(${l})` : l)
+        const gene = await geneOf(on(exons), on(location))
+        const [mrna, ...rest] = gene.get('subfeatures')!
+        expect(rest).toEqual([])
+        expect(codingOn(mrna!)).toEqual(pieces)
+        const { protein } = translateTranscript({
+          transcript: mrna!,
+          seq: sequence.slice(mrna!.get('start'), mrna!.get('end')),
+        })!
+        const codons = (minus ? revcom(coding) : coding).match(/.../g)!
+        expect(protein.slice(1, codons.length)).toBe(
+          codons
+            .slice(1)
+            .map(codon => codonTable[codon])
+            .join(''),
+        )
+      }
+    },
+  )
+
+  test('a CDS that skips an exon, or runs into an intron, stays beside the mRNA', async () => {
+    for (const [mrna, cds] of [
+      ['join(101..200,301..400,501..1000)', 'join(151..200,501..800)'],
+      [exons, 'join(151..250,252..310,501..800)'],
+    ] as const) {
+      const gene = await geneOf(mrna, cds)
+      expect(codingOn(gene.get('subfeatures')![0]!)).toEqual([])
+      expect(codingOn(gene)).toHaveLength(cds.split(',').length)
+    }
+  })
+
+  test('a CDS with no slippage has first call on the mRNA', async () => {
+    const gene = await geneOf(
+      exons,
+      'join(151..250,252..300,501..800)',
+      'join(151..300,501..600)',
+    )
+    expect(codingOn(gene.get('subfeatures')![0]!)).toEqual([
+      [151, 300],
+      [501, 600],
+    ])
+  })
 })
 
 describe('Ebola NC_002549.1 GP, whose unedited mRNA makes one of its three proteins', () => {

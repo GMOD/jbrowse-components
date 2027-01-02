@@ -1,4 +1,5 @@
 import { featureSpans, parseFeatureTable } from '@gmod/genbank'
+import { FRAMESHIFT_GAP } from '@jbrowse/core/util/transcriptGeometry'
 
 import type { FeatureEntry, Span } from '@gmod/genbank'
 import type { LazyGffFeature } from '@gmod/gff-nostream'
@@ -207,26 +208,28 @@ function byStart(a: Span, b: Span) {
   return a.start - b.start
 }
 
-function fitsExons(exons: Span[], cds: Span[]) {
-  const pieces = cds.toSorted(byStart)
-  const from = pieces[0]?.start ?? 0
-  const to = pieces.at(-1)?.end ?? 0
-  const spanned = exons
-    .toSorted(byStart)
-    .filter(e => e.start < to && from < e.end)
-  return (
-    spanned.length === pieces.length &&
-    pieces.every((c, i) => {
-      const exon = spanned[i]
-      return (
-        exon !== undefined &&
-        exon.start <= c.start &&
-        c.end <= exon.end &&
-        (i === 0 || c.start === exon.start) &&
-        (i === pieces.length - 1 || c.end === exon.end)
-      )
-    })
-  )
+/**
+ * Whether each coding piece lies in an exon and carries on along the transcript
+ * from the piece before it, skipping or rereading up to `slip` bases.
+ */
+function fitsExons(exons: Span[], cds: Span[], slip = 0) {
+  let length = 0
+  const spliced = exons.toSorted(byStart).map(({ start, end }) => {
+    const offset = length - start
+    length += end - start
+    return { start, end, offset }
+  })
+  let reached: number | undefined
+  return cds.toSorted(byStart).every(c => {
+    const exon = spliced.find(e => e.start <= c.start && c.end <= e.end)
+    if (!exon) {
+      return false
+    }
+    const from = exon.offset + c.start
+    const carriesOn = Math.abs(from - (reached ?? from)) <= slip
+    reached = exon.offset + c.end
+    return carriesOn
+  })
 }
 
 /**
@@ -331,6 +334,17 @@ export function genbankFeatures(
     }
   }
   for (const [gene, coding] of geneCoding) {
+    // A CDS with a ribosomal slippage, once every other has its mRNA
+    for (const c of coding) {
+      c.mrna ??= transcripts
+        .get(gene)
+        ?.find(
+          t =>
+            t.feature.type === 'mRNA' &&
+            !coding.some(o => o.mrna === t.feature) &&
+            fitsExons(t.placed.spans, c.placed.spans, FRAMESHIFT_GAP),
+        )?.feature
+    }
     const own: Placed[] = []
     const names =
       coding.length > 1 ? namedApart(coding.map(c => c.placed)) : undefined

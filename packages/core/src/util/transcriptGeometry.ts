@@ -188,7 +188,7 @@ export function impliedUTRs(
 
 // No intron is this short: a +1 frameshift skips one base between CDS rows, and
 // the transcript still has it
-const FRAMESHIFT_GAP = 2
+export const FRAMESHIFT_GAP = 2
 
 /**
  * What a transcript transcribes, its introns out: its exon rows as the file
