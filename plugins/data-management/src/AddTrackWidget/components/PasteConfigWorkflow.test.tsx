@@ -92,6 +92,18 @@ test('editing the text clears the list, and the next submit checks again', async
   await findByText('Add anyway')
 })
 
+test('closing the form during the check adds nothing', async () => {
+  const { promise, resolve } = Promise.withResolvers<[]>()
+  jest.spyOn(check, 'checkPastedTracks').mockReturnValue(promise)
+  const { session, paste, getByText, unmount } = setup()
+  paste(track)
+  fireEvent.click(getByText('Submit'))
+  unmount()
+  resolve([])
+  await new Promise(r => setTimeout(r, 0))
+  expect(session.getTrackById('genes')).toBeUndefined()
+})
+
 test('a check that cannot load adds the track', async () => {
   jest.spyOn(console, 'warn').mockImplementation(() => {})
   jest

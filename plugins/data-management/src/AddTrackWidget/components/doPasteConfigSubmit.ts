@@ -31,16 +31,18 @@ async function problemsIn(
 
 /**
  * Adds the pasted tracks, or returns what is wrong with them and adds nothing.
- * `addAnyway` skips that check.
+ * `addAnyway` skips that check, and `signal` cancels the add during it.
  */
 export async function doPasteConfigSubmit({
   model,
   jsonText,
   addAnyway = false,
+  signal,
 }: {
   model: AddTrackWorkflowModel
   jsonText: string
   addAnyway?: boolean
+  signal?: AbortSignal
 }) {
   const session = getSession(model)
   const confs = parseTrackConfigs(jsonText)
@@ -56,7 +58,7 @@ export async function doPasteConfigSubmit({
     )
   }
   const problems = addAnyway ? [] : await problemsIn(model, confs)
-  if (problems.length === 0) {
+  if (problems.length === 0 && !signal?.aborted) {
     await addTracksFromWidget({ model, session, confs }).shown
   }
   return problems

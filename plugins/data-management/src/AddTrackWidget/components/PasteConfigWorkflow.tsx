@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ErrorBanner } from '@jbrowse/core/ui'
 import { workflowForm } from '@jbrowse/core/util'
@@ -44,6 +44,14 @@ const PasteConfigAddTrackWorkflow = observer(
     const [error, setError] = useState<unknown>()
     const [problems, setProblems] = useState<PastedTrackProblem[]>([])
     const [submitting, setSubmitting] = useState(false)
+    // closing the form during the check cancels the add
+    const check = useRef<AbortController>(undefined)
+    useEffect(
+      () => () => {
+        check.current?.abort()
+      },
+      [],
+    )
 
     return (
       <div>
@@ -79,6 +87,7 @@ const PasteConfigAddTrackWorkflow = observer(
           disabled={submitting}
           onClick={() => {
             void (async () => {
+              check.current = new AbortController()
               try {
                 setError(undefined)
                 setSubmitting(true)
@@ -87,6 +96,7 @@ const PasteConfigAddTrackWorkflow = observer(
                     model,
                     jsonText: form.jsonText,
                     addAnyway: problems.length > 0,
+                    signal: check.current.signal,
                   }),
                 )
               } catch (e) {
