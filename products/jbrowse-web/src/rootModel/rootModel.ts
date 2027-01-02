@@ -54,6 +54,7 @@ import {
 import { claimSessionId, sessionIdsHeldElsewhere } from '../sessionLock.ts'
 import { renderSessionThumbnail } from '../sessionThumbnail.ts'
 import {
+  markSessionEdited,
   saveSessionSnapshot,
   setupSessionDB,
   setupSessionLock,
@@ -433,9 +434,13 @@ export default function RootModel({
          * #action
          * Opens a session snapshot under a fresh id, so it autosaves beside the
          * session it came from rather than over it. The session it replaces is
-         * saved first, and a failed save keeps it open.
+         * saved first, and a failed save keeps it open. `edited` lists the copy
+         * in Recent sessions before anything in it changes.
          */
-        async openSessionCopy(snap: Record<string, unknown>) {
+        async openSessionCopy(
+          snap: Record<string, unknown>,
+          { edited = false } = {},
+        ) {
           const { id: _id, ...rest } = snap
           const activation = {}
           latestActivation.set(self, activation)
@@ -443,7 +448,10 @@ export default function RootModel({
             await self.pluginManager.preloadSessionTypes(rest)
             await flushOutgoingSession()
             if (latestActivation.get(self) === activation) {
-              openSnapshot(rest)
+              const opened = openSnapshot(rest)
+              if (opened && edited && self.session) {
+                markSessionEdited(self.session)
+              }
             }
           })
         },
@@ -591,10 +599,10 @@ export default function RootModel({
                   if (self.session) {
                     self.session.savePendingTrackEdits()
                     const snap = getSnapshot<Session>(self.session)
-                    void self.openSessionCopy({
-                      ...snap,
-                      name: `${snap.name} (copy)`,
-                    })
+                    void self.openSessionCopy(
+                      { ...snap, name: `${snap.name} (copy)` },
+                      { edited: true },
+                    )
                   }
                 },
               },

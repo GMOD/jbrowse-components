@@ -1,5 +1,6 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { destroy, isAlive } from '@jbrowse/mobx-state-tree'
+import { waitFor } from '@testing-library/react'
 
 import corePlugins from '../corePlugins.ts'
 import { getSessionDB } from '../sessionDB.ts'
@@ -114,6 +115,27 @@ afterEach(() => {
   roots.length = 0
   jest.restoreAllMocks()
   window.history.replaceState(null, '', '/')
+})
+
+test('the copy Duplicate session makes is listed though nothing in it changed', async () => {
+  const root = openPage('/main/', ['genes'])
+  root.setSession({ name: 'work' })
+  const item = root
+    .menus()
+    .find(m => m.label === 'File')!
+    .menuItems()
+    .find(m => 'label' in m && m.label === 'Duplicate session')
+  if (!item || !('onClick' in item)) {
+    throw new Error('no clickable Duplicate session item')
+  }
+  item.onClick(root.session)
+  await waitFor(() => {
+    expect(root.session?.name).toBe('work (copy)')
+  })
+  const { id } = root.session!
+  await root.openNewSession()
+
+  expect(await listed(root)).toEqual([id])
 })
 
 test.each([undefined, 'data/config.json'])(
