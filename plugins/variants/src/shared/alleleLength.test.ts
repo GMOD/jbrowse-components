@@ -45,7 +45,7 @@ test.each(['G]chr17:198982]', '[chr17:198982[G', '.A', 'G.', 'G<DEL>'])(
   alt => {
     const f = feature({ start: 100, end: 101, ALT: [alt] })
     expect(getAlleleLength(f)).toBe(1)
-    expect(getInsertedBp(f)).toBe(0)
+    expect(getInsertedBp(f)).toEqual([])
   },
 )
 
@@ -63,7 +63,7 @@ test('a multiallelic record ignores its breakend ALT but keeps the real one', ()
 test('an insertion reports the bases beyond its reference span', () => {
   expect(
     getInsertedBp(feature({ start: 100, end: 101, ALT: ['A'.repeat(64)] })),
-  ).toBe(63)
+  ).toEqual([63])
 })
 
 // Dog10K's Graphtyper RNASE1 SINE: REF G, a 225-character ALT, SVLEN=223. The
@@ -76,7 +76,7 @@ test('a sequence insertion takes the length its SVLEN states', () => {
     ALT: [`G${'A'.repeat(224)}`],
     INFO: { SVLEN: [223] },
   })
-  expect(getInsertedBp(f)).toBe(223)
+  expect(getInsertedBp(f)).toEqual([223])
   expect(getAlleleLength(f)).toBe(224)
 })
 
@@ -88,11 +88,13 @@ test('a multiallelic insertion pairs each ALT with its own SVLEN', () => {
     ALT: [`G${'A'.repeat(50)}`, `G${'A'.repeat(80)}`],
     INFO: { SVLEN: [40, '.'] },
   })
-  expect(getInsertedBp(f)).toBe(80)
+  expect(getInsertedBp(f)).toEqual([40, 80])
 })
 
 test('a deletion inserts nothing', () => {
-  expect(getInsertedBp(feature({ start: 100, end: 180, ALT: ['A'] }))).toBe(0)
+  expect(getInsertedBp(feature({ start: 100, end: 180, ALT: ['A'] }))).toEqual(
+    [],
+  )
 })
 
 // `<INS>` + SVLEN is how every short-read/long-read SV caller spells an
@@ -106,26 +108,28 @@ describe('symbolic insertions read their SVLEN', () => {
 
   it('measures the declared inserted bases past the span', () => {
     expect(getAlleleLength(ins({ SVLEN: [250] }))).toBe(251)
-    expect(getInsertedBp(ins({ SVLEN: [250] }))).toBe(250)
+    expect(getInsertedBp(ins({ SVLEN: [250] }))).toEqual([250])
   })
 
   it('reads a negative SVLEN as a magnitude', () => {
-    expect(getInsertedBp(ins({ SVLEN: [-250] }))).toBe(250)
+    expect(getInsertedBp(ins({ SVLEN: [-250] }))).toEqual([250])
   })
 
   it('reads a subclassed insertion the same way', () => {
-    expect(getInsertedBp(ins({ SVLEN: [300] }, ['<INS:ME:ALU>']))).toBe(300)
+    expect(getInsertedBp(ins({ SVLEN: [300] }, ['<INS:ME:ALU>']))).toEqual([
+      300,
+    ])
   })
 
-  it('takes the longest of several symbolic insertions', () => {
+  it('measures each of several symbolic insertions', () => {
     expect(
       getInsertedBp(ins({ SVLEN: [40, 900] }, ['<INS>', '<INS:ME:LINE1>'])),
-    ).toBe(900)
+    ).toEqual([40, 900])
   })
 
-  it('is 0 for an insertion that declares no length', () => {
-    expect(getInsertedBp(ins({}))).toBe(0)
-    expect(getInsertedBp(ins({ SVLEN: ['.'] }))).toBe(0)
+  it('is empty for an insertion that declares no length', () => {
+    expect(getInsertedBp(ins({}))).toEqual([])
+    expect(getInsertedBp(ins({ SVLEN: ['.'] }))).toEqual([])
   })
 
   // The other symbolic classes already span what they describe (vcfRecordEnd resolved
@@ -150,7 +154,7 @@ describe('symbolic insertions read their SVLEN', () => {
           INFO: { SVLEN: [-600] },
         }),
       ),
-    ).toBe(0)
+    ).toEqual([])
   })
 })
 
@@ -168,7 +172,7 @@ test('a tandem repeat expansion measures its runs, not the reference span', () =
     },
   })
   expect(getAlleleLength(kiv2)).toBe(270)
-  expect(getInsertedBp(kiv2)).toBe(210)
+  expect(getInsertedBp(kiv2)).toEqual([0, 210])
 })
 
 test('a tandem repeat allele stating no runs falls back to the span', () => {

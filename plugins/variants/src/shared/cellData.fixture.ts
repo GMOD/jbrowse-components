@@ -16,7 +16,7 @@ export function featureInfoOf(
     name: featureId,
     description: '',
     length: 1,
-    insertedBp: 0,
+    insertedBp: [],
     type: 'SNV',
     failedFilter: '',
     svType: '',

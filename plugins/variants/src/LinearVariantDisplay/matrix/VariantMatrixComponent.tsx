@@ -60,7 +60,6 @@ function getHoveredMatrixCell(
       sampleIndex: model.genotypeSampleIndex!,
       info: feature,
       rowIndex: top.rowIndex,
-      altDosage: placed.cellAltDosage[top.cellIndex]!,
     })
   return top && fields
     ? { fields, featureInfo: feature, cell: { cellIndex: top.cellIndex } }

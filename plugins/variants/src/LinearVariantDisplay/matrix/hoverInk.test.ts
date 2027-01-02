@@ -129,18 +129,16 @@ test('a genotype the worker drew no cell for does not hover', () => {
   expect(variantMatrixSurface(display).getHit(10, 25)).toBeUndefined()
 })
 
-test('the tooltip reports an insertion on the cells the painter drew as alt', () => {
+test('the tooltip reports an insertion on the cells carrying it', () => {
   const display = loadedDisplay()
   const { featureInfo } = matrixCellData().perRegionCellData[0]!
   display.setCellData(
     matrixCellData({
-      cellAltDosage: Uint8Array.of(0, 0, 255, 0),
-      featureInfo: featureInfo.map(f => ({ ...f, insertedBp: 5 })),
+      featureInfo: featureInfo.map(f => ({ ...f, insertedBp: [5] })),
     }),
   )
   const insertion = (x: number, y: number) =>
     variantMatrixSurface(display).getHit(x, y)!.fields.insertion
   expect(insertion(10, 5)).toBe('5bp')
-  expect(insertion(60, 5)).toBe('')
   expect(insertion(60, 25)).toBe('')
 })

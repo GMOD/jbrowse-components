@@ -6,6 +6,7 @@ import {
 } from '../../VcfFeature/util.ts'
 import { complexPartsText } from '../../shared/complexParts.ts'
 import { decodeGenotype } from '../../shared/genotypeCodec.ts'
+import { splitPhasedAlleles } from '../../shared/getPhasedColor.ts'
 import { carrierSummary } from '../recordCarriers.ts'
 
 import type { VariantFeatureInfo } from '../../shared/types.ts'
@@ -69,9 +70,7 @@ export function buildVariantHit({
   genotype: string
   sampleName: string
   name: string
-  // bp of insertion THIS cell reports — the record's count when the sample
-  // carries the alt, 0 for a reference cell, which must not claim the
-  // insertion its column's record makes (`cellHit`)
+  // bp of insertion THIS cell reports (`carriedInsertedBp`)
   insertedBp: number
   displayedRegionIndex?: number
 }): VariantTooltipFields {
@@ -98,11 +97,25 @@ export function buildVariantHit({
   }
 }
 
+// The longest insertion among the alleles a cell stands for: every one its
+// sample carries, or on a haplotype row that haplotype's own. An unphased call
+// tells no haplotype's.
+function carriedInsertedBp(
+  genotype: string,
+  HP: number | undefined,
+  insertedBp: readonly number[],
+) {
+  const alleles =
+    HP === undefined
+      ? genotype.split(/[/|]/)
+      : [splitPhasedAlleles(genotype)[HP]]
+  return Math.max(0, ...alleles.map(a => insertedBp[Number(a) - 1] ?? 0))
+}
+
 /**
  * The fields for the cell `info` draws on drawn row `rowIndex`, both layouts'
  * hover past finding the cell. Undefined for a row not drawn, or one named
- * outside the payload's sample order, which decodes to no genotype. The
- * record's inserted bp is reported only by a cell carrying the alt.
+ * outside the payload's sample order, which decodes to no genotype.
  */
 export function cellHit({
   drawnRows,
@@ -110,15 +123,13 @@ export function cellHit({
   sampleIndex,
   info,
   rowIndex,
-  altDosage,
   displayedRegionIndex,
 }: {
-  drawnRows: readonly { sampleName: string; name: string }[]
+  drawnRows: readonly { sampleName: string; name: string; HP?: number }[]
   genotypeDict: string[]
   sampleIndex: Map<string, number>
   info: VariantFeatureInfo
   rowIndex: number
-  altDosage: number
   displayedRegionIndex?: number
 }) {
   const row = drawnRows[rowIndex]
@@ -136,7 +147,7 @@ export function cellHit({
         genotype,
         sampleName: row.sampleName,
         name: row.name,
-        insertedBp: altDosage ? info.insertedBp : 0,
+        insertedBp: carriedInsertedBp(genotype, row.HP, info.insertedBp),
         displayedRegionIndex,
       })
     : undefined
@@ -167,6 +178,7 @@ export function buildRecordHit({
   // Set on a record folded with others onto one row and one name.
   pileSize?: number
 }): VariantTooltipFields {
+  const insertedBp = Math.max(0, ...info.insertedBp)
   return {
     genotype: '',
     sampleName: '',
@@ -177,7 +189,7 @@ export function buildRecordHit({
     featureName: line,
     description: info.description,
     length: spanText(info.length),
-    insertion: info.insertedBp > 0 ? `${info.insertedBp}bp` : '',
+    insertion: insertedBp > 0 ? `${insertedBp}bp` : '',
     failedFilter: info.failedFilter,
     parts: complexPartsText(info.parts),
     carriers: carriers ? carrierSummary(carriers) : '',

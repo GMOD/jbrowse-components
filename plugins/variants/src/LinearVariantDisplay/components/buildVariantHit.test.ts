@@ -18,7 +18,7 @@ test('a site with no ALT alleles builds a tooltip instead of throwing', () => {
     name: 'mono1',
     description: 'no alternative alleles',
     length: 1,
-    insertedBp: 0,
+    insertedBp: [],
     type: 'remark',
     failedFilter: '',
     svType: '',
@@ -51,7 +51,7 @@ describe('a genotype hit', () => {
     name: 'rs123',
     description: 'SNV',
     length: 1,
-    insertedBp: 0,
+    insertedBp: [],
     type: 'SNV',
     failedFilter: '',
     svType: '',
@@ -86,8 +86,8 @@ describe('a genotype hit', () => {
   })
 
   test('an insertion reports the bp this cell carries, none for a reference cell', () => {
-    expect(hit({ alt: ['T'], insertedBp: 42 }, 42).insertion).toBe('42bp')
-    expect(hit({ alt: ['T'], insertedBp: 42 }, 0).insertion).toBe('')
+    expect(hit({ alt: ['T'], insertedBp: [42] }, 42).insertion).toBe('42bp')
+    expect(hit({ alt: ['T'], insertedBp: [42] }, 0).insertion).toBe('')
   })
 })
 
@@ -101,7 +101,7 @@ describe('a cell hit', () => {
     name: 'ins1',
     description: 'insertion',
     length: 1,
-    insertedBp: 42,
+    insertedBp: [42],
     type: 'indel',
     failedFilter: '',
     svType: '',
@@ -119,7 +119,7 @@ describe('a cell hit', () => {
     sampleName,
     name: sampleName,
   }))
-  const at = (rowIndex: number, altDosage: number) =>
+  const at = (rowIndex: number) =>
     cellHit({
       drawnRows,
       genotypeDict: ['0|1', '0|0'],
@@ -129,18 +129,47 @@ describe('a cell hit', () => {
       ]),
       info,
       rowIndex,
-      altDosage,
     })
 
   test('an alt cell reports the inserted bp, a reference cell none', () => {
-    expect(at(0, 128)).toMatchObject({ genotype: '0|1', insertion: '42bp' })
-    expect(at(1, 0)).toMatchObject({ genotype: '0|0', insertion: '' })
+    expect(at(0)).toMatchObject({ genotype: '0|1', insertion: '42bp' })
+    expect(at(1)).toMatchObject({ genotype: '0|0', insertion: '' })
   })
 
   test('a row not drawn, or outside the payload, names no cell', () => {
-    expect(at(3, 0)).toBeUndefined()
-    expect(at(2, 0)).toBeUndefined()
+    expect(at(3)).toBeUndefined()
+    expect(at(2)).toBeUndefined()
   })
+
+  // A>T, and two insertions
+  test.each([
+    ['1/1', undefined, ''],
+    ['0/2', undefined, '42bp'],
+    ['2|3', undefined, '500bp'],
+    ['3/.', undefined, '500bp'],
+    ['2|3', 0, '42bp'],
+    ['2|3', 1, '500bp'],
+    ['1|3', 0, ''],
+    ['3', 0, '500bp'],
+    ['2/3', 0, ''],
+  ])(
+    'at a multiallelic site %s on haplotype %s inserts "%s"',
+    (genotype, HP, insertion) => {
+      const hit = cellHit({
+        drawnRows: [{ sampleName: 'HG001', name: 'HG001', HP }],
+        genotypeDict: [genotype],
+        sampleIndex: new Map([['HG001', 0]]),
+        info: {
+          ...info,
+          alt: ['T', `A${'C'.repeat(42)}`, `A${'C'.repeat(500)}`],
+          insertedBp: [0, 42, 500],
+          genotypeCodes: Uint32Array.of(1),
+        },
+        rowIndex: 0,
+      })
+      expect(hit!.insertion).toBe(insertion)
+    },
+  )
 })
 
 describe('a records-band hit', () => {
@@ -151,7 +180,7 @@ describe('a records-band hit', () => {
     name: 'rs123',
     description: 'SNV',
     length: 1,
-    insertedBp: 42,
+    insertedBp: [42],
     type: 'SNV',
     failedFilter: '',
     svType: '',
@@ -185,7 +214,7 @@ describe('a records-band hit', () => {
           svType: 'DEL',
           description: '<DEL> 1.93Kbp',
           length: 1926,
-          insertedBp: 0,
+          insertedBp: [],
         },
         featureId: 'v0',
       }),

@@ -30,8 +30,8 @@ export interface VariantCellData extends CellHueValues {
   cellColors: Uint32Array
   // Fraction of the cell's genotype that is non-reference, as a 0-255 byte (see
   // `altDosageByte`). Reference and no-call cells are 0, so only a cell
-  // carrying the alt takes a recolor's hue or names its record's inserted bp.
-  // Above zero it shades the fill, so a het draws paler than a hom.
+  // carrying the alt takes a recolor's hue. Above zero it shades the fill, so a
+  // het draws paler than a hom.
   cellAltDosage: Uint8Array
   cellFeatureIndices: Uint32Array
   numCells: number

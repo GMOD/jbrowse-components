@@ -438,7 +438,7 @@ describe('insertion glyph inputs', () => {
   test('insertedBp is the ALT length over the reference span', () => {
     // 65481 of ALT against 1bp of REF. This is the number the cell's own width
     // cannot express, since an insertion consumes no reference.
-    expect(run(insertion).featureInfo[0]!.insertedBp).toBe(65480)
+    expect(run(insertion).featureInfo[0]!.insertedBp).toEqual([65480])
   })
 
   test('a deletion or SNP inserts nothing', () => {
@@ -453,7 +453,7 @@ describe('insertion glyph inputs', () => {
       start: 100,
       end: 600,
     })
-    expect(run(del).featureInfo[0]!.insertedBp).toBe(0)
+    expect(run(del).featureInfo[0]!.insertedBp).toEqual([])
   })
 
   test('only the alt-carrying haplotype is flagged', () => {

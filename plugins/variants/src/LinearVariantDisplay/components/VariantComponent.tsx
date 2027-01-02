@@ -87,7 +87,6 @@ function getHoveredFeature(
     sampleIndex: model.genotypeSampleIndex!,
     info,
     rowIndex,
-    altDosage: regionCellData.cellAltDosage[cellIndex]!,
     displayedRegionIndex,
   })
   return (
