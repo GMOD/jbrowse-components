@@ -8,6 +8,15 @@
 // cutoff, a list of values or a count of alleles, never an expression: the
 // checker has to know what was asked to know what would answer it, and a
 // question that does not fit is one it says it cannot check.
+//
+// Three true sentences it refuses, or reads more loosely than a reader might:
+//
+//   - "No dog has a duplication here", where no feature here is one: that reads
+//     the same as a value misspelt.
+//   - "Only the clade carries it", where a member of the clade is `./.`: every
+//     row the claim is about has to be measured.
+//   - `copies: 2` is at least two copies, which is homozygous in a diploid and
+//     not in a tetraploid, and which a hemizygous carrier does not have.
 
 import type { Feature } from '../../packages/core/src/util/simpleFeature.ts'
 
@@ -62,6 +71,10 @@ export interface ClaimScope {
  * answers nothing, since the author picked it. `is` lists the values that
  * count, each of which some feature here has to hold: a category, or an exact
  * whole number such as a copy number, which no cutoff could tell from the next.
+ *
+ * `atLeast` and a number in `is` are true of a row one of whose features they
+ * are true of. `atMost` and a category describe all of a row, so one holding
+ * both kinds is undecided.
  */
 export type FieldTest =
   | { field: string; atLeast: number }
@@ -169,8 +182,12 @@ export interface Reading {
   why?: string
   /** What the row answered with: a genotype, a category, or its nearest value to the cutoff. */
   reads?: string
-  /** A contrast's quantity. */
+  /** A contrast's quantity, over the bases the row was measured on. */
   value?: number
+  /** The same with the rest of the window counted as 0, which a file may leave out. */
+  filled?: number
+  /** What the weights of a contrast's features add up to. */
+  weight?: number
   /** The row's features that say something about the window. */
   held: number
   /** Those the reading rests on, which in a carrier are the ones that carry it, and the separate places and bases they cover. */

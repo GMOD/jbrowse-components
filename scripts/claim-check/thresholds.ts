@@ -13,14 +13,16 @@ export const CUTOFF_STEP = 2
  * The share of one length that another has to cover to speak for it: most of it.
  * It is asked of a feature crossing the window's edge, over the shorter of the
  * two; of a row said to lack what another holds, over the bases that one holds
- * it on; and of two rows put in order, over the bases of the longer.
+ * it on and those of its peak; of two rows put in order, over the bases of the
+ * longer; and of the places a value rests on, over the window.
  */
 export const LEAST_SHARE = 0.5
 
 /**
  * The fewest places, apart from each other, that a value rests on where they
  * cover less than `LEAST_SHARE` of the window: one or two sites are those
- * sites' values and not the window's.
+ * sites' values and not the window's. From the first to the last they span
+ * `LEAST_SHARE` of it.
  */
 export const LEAST_PLACES = 3
 

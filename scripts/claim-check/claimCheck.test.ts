@@ -43,8 +43,12 @@ const score = (source: string, value: unknown, start?: number, end?: number) =>
   feat({ source, score: value }, start, end)
 const state = (source: string, value?: string, start?: number, end?: number) =>
   feat({ source, state: value }, start, end)
+/** One base each, spread over the window. */
 const sites = (source: string, values: number[], from = 100) =>
-  values.map((v, i) => score(source, v, from + i * 50, from + i * 50 + 1))
+  values.map((v, i) => {
+    const at = from + i * Math.floor(850 / values.length)
+    return score(source, v, at, at + 1)
+  })
 
 function check(claim: Claim, features: readonly Feature[]) {
   return checkClaim(claim, { loc: claim.scope.loc, features }, grammar)
@@ -148,6 +152,11 @@ describe('a claim that asks nothing this checker reads is refused', () => {
       'no expression',
     ],
     [
+      'an expression for a weight',
+      { ...c, value: { op: 'mean', field: 'score', weight: 'jexl:1' } },
+      'no expression',
+    ],
+    [
       'an empty group',
       { ...p, scope: scope({ members: { A: [] } }) },
       'a list of rows',
@@ -191,6 +200,18 @@ describe('a claim that asks nothing this checker reads is refused', () => {
     ['no copies', holds({ copies: 0 }), '1 or more'],
     ['copies as text', holds({ copies: '1' }), '1 or more'],
     ['a genotype in where', { ...p, where: [{ copies: 1 }] }, 'where'],
+    ['GT as text', holds({ field: 'GT', is: ['x'] }), 'no genotype'],
+    ['GT by a path', holds({ field: 'GT.0', is: ['x'] }), 'no genotype'],
+    [
+      'GT as text in where',
+      { ...p, where: [{ field: 'GT', is: ['x'] }] },
+      'no genotype',
+    ],
+    [
+      'a genotype by another name',
+      holds({ field: 'call', is: ['0|1'] }),
+      'no genotype',
+    ],
     ['a where that is no list', { ...p, where: PRESENT }, 'a list of tests'],
   ] as const)('%s', (_, claim, said) => {
     expectRefused(
@@ -281,21 +302,32 @@ describe('presence', () => {
       { covers: ['A', 'B', 'C'] },
     )
     expectRefused(check(claim, ab), 'C: a-track has no such row')
-    // and a carrier it does not cover is named
-    const out = check(claim, [
-      ...ab,
-      state('C', 'absent'),
-      state('D', 'present'),
-    ])
+  })
+
+  test('a carrier the claim does not cover is named, and leaves only open', () => {
+    const say = (more: Partial<PresenceClaim>) =>
+      check(presence({ holds: PRESENT, ...more }, { covers: ['A', 'B'] }), [
+        ...ab,
+        state('D', 'present'),
+      ])
+    const out = say({ present: ['A'], absent: ['B'] })
     expect(out.verdict).toBe('confirmed')
     expect(out.assumes.join(' ')).toContain('not counted: D: reads present')
+    expectRefused(say({ only: ['A'] }), 'carrying it too: D: reads present')
+    expect(say({ only: ['B'] }).verdict).toBe('contradicted')
   })
 
   test('a carrier the file gives no row name still defeats only', () => {
-    expect(
-      check(presence({ only: ['A'] }), [score('A', 9), feat({ score: 9 })])
-        .because,
-    ).toEqual(['(no source): reads 9, where the claim says only A carries it'])
+    for (const source of [undefined, null, '']) {
+      expect(
+        check(presence({ only: ['A'] }), [
+          score('A', 9),
+          feat({ source, score: 9 }),
+        ]).because,
+      ).toEqual([
+        '(no source): reads 9, where the claim says only A carries it',
+      ])
+    }
   })
 
   test('what the claim left the checker to settle is said', () => {
@@ -370,8 +402,8 @@ test('a verdict says what the claim asked for', () => {
     asks(
       contrast({
         where: [
-          { field: 'score', atLeast: 2 },
-          { field: 'cov', is: [1] },
+          { field: 'cov', atMost: 2 },
+          { field: 'source', is: ['A', 'B'] },
         ],
       }),
     ),
@@ -385,7 +417,7 @@ test('a verdict says what the claim asked for', () => {
       'the mean of score per base',
       'the mean of score per base, times cov',
       'the max of score',
-      'the mean of score per base, of features with score at least 2 and cov 1',
+      'the mean of score per base, of features with cov at most 2 and source A or B',
     ].map(text => `the claim asks for ${text}`),
   )
 })
@@ -412,11 +444,50 @@ describe('a category', () => {
     )
   })
 
-  test('a feature has no value for decides nothing', () => {
-    const say = (more: Partial<PresenceClaim>) =>
-      check(presence({ holds: PRESENT, ...more }), [...ab, state('C')])
-    expectRefused(say({ present: ['C'] }), 'C: reads no state')
-    expectRefused(say({ absent: ['C'] }), 'C: reads no state')
+  test.each([undefined, null, '', 'NA', '.', [], [undefined]])(
+    '%j is no value, and decides nothing',
+    value => {
+      for (const more of [{ present: ['C'] }, { absent: ['C'] }]) {
+        expectRefused(
+          check(presence({ holds: PRESENT, ...more }), [
+            ...ab,
+            feat({ source: 'C', state: value }),
+          ]),
+          'C: reads no state',
+        )
+      }
+    },
+  )
+
+  test.each([[['DEL', 'INS']], ['DEL,INS'], ['INS;DEL']])(
+    '%j neither is a DEL nor lacks one',
+    type => {
+      const holds = { field: 'type', is: ['DEL'] }
+      for (const more of [{ present: ['X'] }, { absent: ['X'] }]) {
+        expectRefused(
+          check(presence({ holds, ...more }), [
+            feat({ source: 'X', type }),
+            feat({ source: 'Y', type: 'DEL' }),
+          ]),
+          'of which the claim lists a part',
+        )
+      }
+    },
+  )
+
+  test('a row holds beside another is undecided', () => {
+    const copies = [
+      state('A', 'present', 0, 600),
+      state('A', 'absent', 600, 1000),
+    ]
+    for (const is of [['present'], ['absent']]) {
+      for (const more of [{ present: ['A'] }, { absent: ['A'] }]) {
+        expectRefused(
+          check(presence({ holds: { field: 'state', is }, ...more }), copies),
+          'on 1 of 2 features and',
+        )
+      }
+    }
   })
 
   test('a whole number tells copy numbers apart that no cutoff could', () => {
@@ -426,6 +497,15 @@ describe('a category', () => {
       check(presence({ holds, only: ['A'] }), [...features, ...more])
     expect(say({ field: 'cn', is: [5] }).verdict).toBe('confirmed')
     expectRefused(say({ field: 'cn', atLeast: 5 }), 'within 2x of the cutoff 5')
+    // one above those listed may be one the author did not think of
+    expectRefused(
+      check(
+        presence({ holds: { field: 'cn', is: [3, 4, 5] }, absent: ['X'] }),
+        [...[3, 4, 5].map(n => cn(`r${n}`, n)), cn('X', 6)],
+      ),
+      'X: reads 6, above every cn the claim lists',
+    )
+    expectRefused(say({ field: 'cn', is: [5] }, [cn('C', 6)]), 'C: reads 6')
     // but picks no value out of a field that measures
     expectRefused(say({ field: 'cn', is: [5] }, [cn('C', 4.5)]), 'cn measures')
   })
@@ -498,14 +578,33 @@ describe('a cutoff', () => {
         row =>
           check(presence({ holds, present: ['A'] }), [
             ...sites('A', [5, 9, 7]),
-            ...sites('B', [30, 1, 40, 0.5]),
+            ...sites('B', [40, 39, 41]),
           ]).derived!.rows[row]!.reads,
       )
     expect(reads({ field: 'score', atLeast: 50 })).toEqual([
       '9',
-      '40, within 2x of the cutoff 50',
+      '41, within 2x of the cutoff 50',
     ])
-    expect(reads({ field: 'score', atMost: 2 })).toEqual(['5', '0.5'])
+    expect(reads({ field: 'score', atMost: 2 })).toEqual(['5', '39'])
+  })
+
+  test('from above is of every feature of a row', () => {
+    const low = { field: 'score', atMost: 20 }
+    const one = [...sites('A', [95, 95, 95, 95]), score('A', 5, 900, 901)]
+    for (const more of [{ present: ['A'] }, { absent: ['A'] }]) {
+      expectRefused(
+        check(presence({ holds: low, ...more }), one),
+        'A: reads 5 on 1 of 5 features and 95 on another',
+      )
+    }
+    expectRefused(
+      check(presence({ holds: low, present: ['A'] }), sites('A', [5, 15, 5])),
+      '15, within 2x of the cutoff 20 on another',
+    )
+    expect(
+      check(presence({ holds: low, present: ['A'] }), sites('A', [5, 9, 5]))
+        .verdict,
+    ).toBe('confirmed')
   })
 
   test('a row within 2x of it contradicts nothing', () => {
@@ -551,6 +650,11 @@ describe('a row that lacks it was looked at where others carry it', () => {
     const say = (...features: Feature[]) =>
       check(presence({ absent: ['B'] }), features)
     const b = score('B', 0.1, 0, 500)
+    // 500 of the 700 bp, and none of the peak
+    expectRefused(
+      say(b, score('A', 5, 0, 500), score('A', 9, 600, 800)),
+      '0 of the 200 bp A peaks on',
+    )
     expectRefused(
       say(b, score('A', 0.5, 0, 500), score('A', 9, 600, 800)),
       '0 of the 200 bp A carries it on',
@@ -581,10 +685,25 @@ describe('a row that lacks it was looked at where others carry it', () => {
     // three records side by side are one place
     expectRefused(
       say(...[0, 1, 2].map(at => score('B', 0.1, at, at + 1))),
-      "measured at 1 place over 3 of the window's 1000 bp",
+      "measured at 1 place over 3 bp, spanning 3 of the window's 1000 bp",
+    )
+    expectRefused(
+      say(...[10, 20, 30].map(at => score('B', 0.1, at, at + 1))),
+      'measured at 3 places over 3 bp, spanning 21 of',
     )
     expect(say(...sites('B', [0.1, 0.1, 0.1])).verdict).toBe('confirmed')
     expect(say(score('B', 0.1, 0, 500)).verdict).toBe('confirmed')
+    // a low value missing is as thin as a high one
+    expectRefused(
+      check(
+        presence({
+          holds: { field: 'score', atMost: 20 },
+          absent: ['B'],
+        }),
+        [score('B', 95, 10, 11)],
+      ),
+      'measured at 1 place over 1 bp',
+    )
   })
 
   test('and a carrier says how little it rests on', () => {
@@ -680,6 +799,34 @@ describe('a genotype', () => {
     expectRefused(check(claim, two), 'about 2 records here')
     const where = [{ field: 'start', is: [100] }]
     expect(check({ ...claim, where }, two).verdict).toBe('contradicted')
+    // but reference at every one of them is no carrier of any
+    const none = [
+      record({ A: '0/0', B: '0/1', C: '0/0' }),
+      record({ A: '0/0', B: '1/1', C: '0/0' }, ['T'], 400),
+    ]
+    expect(check(dogs({ absent: ['A'] }), none).verdict).toBe('confirmed')
+    for (const more of [
+      { absent: ['B'] },
+      { present: ['A'] },
+      { only: ['A'] },
+    ]) {
+      expectRefused(check(dogs(more), none), 'about 2 records here')
+    }
+    expectRefused(
+      check(dogs({ absent: ['A'] }), [
+        ...none,
+        record({ A: './.' }, ['A'], 800),
+      ]),
+      'about 3 records here',
+    )
+    // one record each, and not the same one
+    const own = ['A', 'B'].map((source, i) =>
+      feat({ source, GT: ['0/1'], ALT: ['T'] }, i * 10, i * 10 + 1),
+    )
+    expectRefused(
+      check(presence({ holds: { copies: 1 }, present: ['A', 'B'] }), own),
+      'about 2 records here',
+    )
     // the same site twice is two records
     expectRefused(
       check(claim, [record({ A: '0/1' }), record({ A: '0/0' })]),
@@ -700,6 +847,58 @@ describe('a genotype', () => {
       check(dogs({ present: ['A'] }), [record({ A: '0/1' }, ['<*>'])]),
       'no ALT allele to carry',
     )
+    expectRefused(
+      check(dogs({ present: ['A'] }), [record({ A: '0/1' }, ['<NON_REF>'])]),
+      'no ALT allele to carry',
+    )
+  })
+
+  test("the record's own field says nothing of a sample", () => {
+    const INFO = { SVTYPE: ['DEL'] }
+    const features = [
+      feat({
+        name: 'sv1',
+        ALT: ['<DEL>'],
+        INFO,
+        QUAL: 30,
+        samples: {
+          A: { GT: ['1/1'], FT: 'PASS', DP: 9 },
+          B: { GT: ['0/0'], FT: 'LowQ' },
+        },
+      }),
+    ]
+    const rows = { flatten: 'samples' }
+    for (const holds of [
+      { field: 'INFO.SVTYPE', is: ['DEL'] },
+      { field: 'ALT', is: ['<DEL>'] },
+      { field: 'name', is: ['sv1'] },
+      { field: 'start', is: [100] },
+      { field: 'QUAL', atLeast: 10 },
+    ]) {
+      expectRefused(
+        check(presence({ holds, present: ['B'] }, rows), features),
+        `${holds.field} is the record's`,
+      )
+    }
+    expectRefused(
+      check(contrast({ value: { op: 'mean', field: 'QUAL' } }, rows), features),
+      "QUAL is the record's",
+    )
+    // where may pick the record by it, and a sample has fields of its own
+    expect(
+      check(
+        presence(
+          {
+            where: [{ field: 'INFO.SVTYPE', is: ['DEL'] }],
+            holds: { field: 'FT', is: ['PASS'] },
+            present: ['A'],
+            absent: ['B'],
+          },
+          rows,
+        ),
+        features,
+      ).verdict,
+    ).toBe('confirmed')
   })
 })
 
@@ -757,7 +956,8 @@ describe('the window', () => {
         spans.map(([start, end]) => feat({}, start, end)),
         region,
       )
-    const a = over([300, 400], [-50, 100], [90, 200], [500, 500])
+    // one overlapping the next, and one nested in another
+    const a = over([300, 400], [-50, 100], [90, 200], [110, 120], [500, 500])
     expect(a).toEqual([
       [0, 200],
       [300, 400],
@@ -803,19 +1003,19 @@ describe('contrast', () => {
     const out = banded([low, high], A)
     expect(out.verdict).toBe(verdict)
     expect([...out.because, ...out.assumes].join()).toContain(
-      `the claimed ${low === null ? 'at most 5' : high === null ? 'at least 5' : '0 to 10'}`,
+      `the claim says ${low === null ? 'at most 5' : high === null ? 'at least 5' : '0 to 10'}`,
     )
   })
 
   test('no number is printed on the wrong side of another', () => {
     expect(banded([0, 10], 10.04).because).toEqual([
-      'A is 10.04, outside the claimed 0 to 10',
+      'A is 10.04, where the claim says 0 to 10',
     ])
     expect(banded([0, 10], 9.999).assumes).toContain(
-      'A is 9.999, inside the claimed 0 to 10',
+      'A is 9.999, and the claim says 0 to 10',
     )
     expect(check(contrast({}), flat(50.000001, 50)).assumes).toContain(
-      'A is 50.000001 and B is 50, a gap of 0.000001',
+      'A is 50.000001 and B is 50, and the claim says A is greater than B',
     )
     expect([told(2.0001), told(2.0001, [2]), told(1 / 3)]).toEqual([
       '2',
@@ -854,7 +1054,12 @@ describe('contrast', () => {
   })
 
   test.each([
-    ['one site', sites('A', [90]), 'A: measured at 1 place over 1 of'],
+    ['one site', sites('A', [90]), 'A: measured at 1 place over 1 bp'],
+    [
+      'three sites at one end',
+      [10, 20, 30].map(at => score('A', 90, at, at + 1)),
+      'spanning 21 of',
+    ],
     [
       'one site as four records',
       [...sites('A', [90, 90]), ...sites('A', [90, 90])],
@@ -875,15 +1080,10 @@ describe('contrast', () => {
     ],
     [
       'other places than B',
-      sites('A', [90, 90, 90], 501),
+      sites('A', [90, 90, 90], 101),
       'A is 90 and B is 1, measured on 0 bp in common, of 3 and 3',
     ],
     ['no feature', [], 'A: a-track has no such row'],
-    [
-      'only a touch',
-      [score('A', 90, 999, 5000)],
-      'A: holds no subject feature',
-    ],
   ])('a row with %s has no value to hold up', (_, a, said) => {
     expectRefused(check(contrast({}), [...a, ...sites('B', [1, 1, 1])]), said)
   })
@@ -914,17 +1114,98 @@ describe('contrast', () => {
       )
     expectRefused(say(), 'A: has no cov on 1 of 1 feature')
     expectRefused(say(0), 'A: has no weight in cov')
+    // and how little there is of it is said
+    expect(say(1).assumes.join(' ')).toContain('1000 bp, cov 1 in all')
   })
 
-  test('where a cutoff may have dropped part of a row, the rest is no mean', () => {
+  test('where may not pick features by the value, nor leave one in doubt', () => {
+    const say = (where: ContrastClaim['where'], ...more: Feature[]) =>
+      check(contrast({ where }), [...flat(150, 110), ...more])
     expectRefused(
-      check(contrast({ where: [{ field: 'score', atLeast: 50 }] }), [
-        score('A', 90, 0, 500),
-        score('A', 0, 500, 1000),
-        score('B', 60, 0, 1000),
-      ]),
-      'within 2x of the cutoff 50 and may not be the subject',
+      say([{ field: 'score', atLeast: 50 }]),
+      'where picks features by score',
     )
+    expectRefused(
+      say([{ field: 'source', is: ['A', 'B', 'b'] }]),
+      'no feature here has the source b',
+    )
+    expectRefused(
+      say([{ field: 'end', atMost: 1500 }]),
+      'within 2x of the cutoff 1500 and may not be the subject',
+    )
+  })
+
+  test('a bin running past the window still counts for what is in it', () => {
+    // 5 kb long with 400 bp of it here, more than half the row's sum
+    const out = check(contrast({ direction: 'less' }), [
+      score('A', 1, 0, 600),
+      score('A', 100, 600, 5000),
+      score('B', 10, 0, 1000),
+    ])
+    expect(out.verdict).toBe('contradicted')
+    expect(out.derived!.rows.A!.value).toBeCloseTo(40.6)
+  })
+
+  test('the bases a file leaves out may be 0, so it has to come out the same', () => {
+    const say = (
+      A: number,
+      more: Partial<ContrastClaim> = {},
+      onA: [number, number] = [0, 500],
+    ) => check(contrast(more), [score('A', A, ...onA), score('B', 4, 0, 900)])
+    expectRefused(
+      say(5),
+      'A is 5 and B is 4 on the bases measured, and A is 2.5 and B is 3.6 with the rest of the window counted as 0',
+    )
+    expect(say(9).verdict).toBe('confirmed')
+    expect(say(1).verdict).toBe('contradicted')
+    const band = (low: number, high: number) => ({
+      direction: undefined,
+      groups: [
+        { name: 'A', band: [low, high] },
+        { name: 'B' },
+      ] as ContrastClaim['groups'],
+    })
+    expectRefused(
+      say(5, band(4, 6)),
+      'A is 5 on the bases measured, and A is 2.5',
+    )
+    expect(say(5, band(2, 6)).verdict).toBe('confirmed')
+    expect(say(5, band(6, 9)).verdict).toBe('contradicted')
+    // one left-out base is enough for a minimum of 0
+    const value = { op: 'min', field: 'score' } as const
+    expect(
+      say(5, { value, direction: 'less' }, [0, 1000]).derived!.rows,
+    ).toMatchObject({ A: { filled: 5 }, B: { value: 4, filled: 0 } })
+  })
+
+  test('the share two rows have in common is of the longer', () => {
+    // each row at every so many of 24 sites
+    const say = (A: number, B: number) => {
+      const at = (source: string, every: number) =>
+        Array.from({ length: 24 / every }, (_, i) =>
+          score(
+            source,
+            source === 'A' ? 90 : 5,
+            i * every * 40,
+            i * every * 40 + 1,
+          ),
+        )
+      return check(contrast({}), [...at('A', A), ...at('B', B)])
+    }
+    expectRefused(say(1, 3), 'measured on 8 bp in common, of 24 and 8')
+    expectRefused(say(3, 1), 'measured on 8 bp in common, of 8 and 24')
+    expect([say(1, 2).verdict, say(2, 1).verdict]).toEqual([
+      'confirmed',
+      'confirmed',
+    ])
+  })
+
+  test('a feature of no length counts as a base', () => {
+    const at = (source: string, value: number) =>
+      [100, 400, 700].map(start => score(source, value, start, start))
+    const out = check(contrast({}), [...at('A', 9), ...at('B', 1)])
+    expect(out.verdict).toBe('confirmed')
+    expect(out.derived!.rows.A).toMatchObject({ value: 9, bases: 3 })
   })
 
   test('a gap that is only rounding orders nothing', () => {
@@ -938,6 +1219,17 @@ describe('contrast', () => {
     expectRefused(say('mean'), 'to within rounding')
     expect(say('max').verdict).toBe('contradicted')
     expectRefused(check(contrast({}), flat(0, 0)), 'to within rounding')
+    // rounding is a share of the larger, whatever its sign or its size
+    expect(check(contrast({}), flat(-1, -2)).verdict).toBe('confirmed')
+    expectRefused(
+      check(contrast({}), flat(-0.1 - 0.2, -0.3)),
+      'to within rounding',
+    )
+    expect(check(contrast({}), flat(2e-12, 1e-12)).verdict).toBe('confirmed')
+    expectRefused(
+      check(contrast({}), flat(3e12 + 1e-3, 3e12)),
+      'to within rounding',
+    )
   })
 
   test('a group is one row, and not the other group', () => {

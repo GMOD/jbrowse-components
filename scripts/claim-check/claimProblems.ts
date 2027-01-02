@@ -3,6 +3,7 @@
 // assertion nobody checked, and the verdict on the rest would read as its.
 
 import { isJexl } from '../../packages/core/src/util/jexlStrings.ts'
+import { GENOTYPE } from './fieldTests.ts'
 
 import type {
   Claim,
@@ -54,17 +55,25 @@ const CUTOFF: Check = [
   'a number above 0, since a value is held against it by a ratio',
   v => Number.isFinite(v) && Number(v) > 0,
 ]
+const ASKED: Check = [
+  'the name of a field that is no expression and no genotype, which copies reads',
+  v => FIELD[1](v) && !String(v).split('.').includes('GT'),
+]
 const TESTS: Record<string, Record<string, Check>> = {
-  atLeast: { field: FIELD, atLeast: CUTOFF },
-  atMost: { field: FIELD, atMost: CUTOFF },
+  atLeast: { field: ASKED, atLeast: CUTOFF },
+  atMost: { field: ASKED, atMost: CUTOFF },
   is: {
-    field: FIELD,
+    field: ASKED,
     is: [
-      'a list of values, each text or a whole number',
+      'a list of values, each text that is no genotype or a whole number',
       v =>
         Array.isArray(v) &&
         v.length > 0 &&
-        v.every(x => isText(x) || Number.isInteger(x)),
+        v.every(
+          x =>
+            Number.isInteger(x) ||
+            (isText(x) && !(GENOTYPE.test(x) && /[/|]/.test(x))),
+        ),
     ],
   },
   copies: { copies: ['a whole number, 1 or more', isCount] },
@@ -203,6 +212,11 @@ export function claimProblems(claim: Claim): string[] {
             ]
           : [
               ...shapeProblems('the value', claim.value, QUANTITY),
+              ...(claim.where?.some(test => test.field === claim.value.field)
+                ? [
+                    `where picks features by ${claim.value.field}, the value the claim is about`,
+                  ]
+                : []),
               ...claim.groups.flatMap(g => shapeProblems('a group', g, GROUP)),
               ...((claim.direction ?? claim.groups.find(g => g.band))
                 ? []

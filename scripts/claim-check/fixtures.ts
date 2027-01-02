@@ -2,7 +2,7 @@
 // the config its spec opens (`website/scripts/specs/`), plus the
 // wrong-scope claims that prove the checker refuses them.
 //
-// Every `says` is the caption's own words. Where a sentence states several
+// Every `says` is the caption's own words, except where `from` says otherwise. Where a sentence states several
 // things about several windows it becomes several claims, since a claim carries
 // one scope: the SNRPN caption's two clauses are two windows.
 
@@ -167,12 +167,8 @@ const MS4A1_PROMOTER = 'chr11:60,455,000-60,456,500'
 const CD8A_THREE_PRIME = 'chr2:86,785,000-86,787,500'
 const CD8A_PAST_ITS_END = 'chr2:86,784,000-86,788,000'
 // "Opens" has no units, so the claim states what counts as open, and a row
-// within 2x of it counts as neither. At CD8A's 3' end the four rows that open
-// peak between 2.53 and 5.01 and the rest at 0.546 or below, so a cutoff from
-// 1.1 to 1.26 decides every row that holds a bin. One number for both figures
-// puts CD8 Memory's 0.636 at the MS4A1 promoter, where the B rows reach 7.18
-// and 9.55, a hair inside 2x.
-const ATAC_OPEN = { field: 'score', atLeast: 1.2 }
+// within 2x of it counts as neither.
+const ATAC_OPEN = { field: 'score', atLeast: 2 }
 
 export const FIXTURES: ClaimFixture[] = [
   {
@@ -244,17 +240,16 @@ export const FIXTURES: ClaimFixture[] = [
     },
   },
   {
-    from: 'tutorials/methylation.md, img/methylation/hg002_imprinted_smoothed.png',
+    // The caption says HP2 dips, which is against HP2's own level on either side.
+    // One window cannot show that, so this claims only the order within it.
+    from: 'the part of the SNRPN caption in tutorials/methylation.md that one window can check, img/methylation/hg002_imprinted_smoothed.png',
     config: DEMO_CONFIG,
     setup: methylationSetup,
     expect: 'confirmed',
-    // The band is ours and not the sentence's, which gives no number. A dip is
-    // against HP2's own level beside the promoter, and a claim has one window:
-    // the next claim's stretch, where HP2 reads 91.2%, is the other.
     note: 'over the island HP2 reads 7.3% and HP1 91.6%, coverage-weighted',
     claim: {
-      id: 'methylation-snrpn-promoter-hp2-dips',
-      says: 'HP2 dips sharply at the SNRPN promoter',
+      id: 'methylation-snrpn-promoter-hp2-below-hp1',
+      says: 'at the SNRPN promoter HP2 is below HP1',
       type: 'contrast',
       scope: {
         assembly: 'hg38',
@@ -263,7 +258,7 @@ export const FIXTURES: ClaimFixture[] = [
         rows: { field: 'source' },
       },
       value: WEIGHTED_METHYLATION,
-      groups: [{ name: 'HP2', band: [0, 10] }, { name: 'HP1' }],
+      groups: [{ name: 'HP2' }, { name: 'HP1' }],
       direction: 'less',
     },
   },
@@ -325,7 +320,8 @@ export const FIXTURES: ClaimFixture[] = [
     from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
     // True at the peak the caption means, and refused for the reason MS4A1 is:
-    // four of the twelve rows hold no bin there.
+    // four of the twelve rows hold no bin there. NK's 2.531 is also too near the
+    // cutoff to count as open.
     expect: 'not-checkable',
     note: 'per-row maxima: CD8 Memory 5.009, CD8 Naive 4.873, MAIT 4.612, NK 2.531, CD4 Memory 0.546, CD4 Naive 0.094, CD14 Mono 0.067, cDC 0.060; Naive B, Memory B, CD16 Mono and pDC hold no bin',
     claim: {
@@ -360,9 +356,10 @@ export const FIXTURES: ClaimFixture[] = [
   {
     from: "the CD8A claim with its window reaching 600 bp past the gene's end, onto another peak",
     config: DEMO_CONFIG,
-    // pDC's 2.466 is at 86,784,050, 2.2 kb from NK's 2.531 and outside CD8A, so
-    // this contradicts the window and not the caption.
-    expect: 'contradicted',
+    // pDC's 2.466 is at 86,784,050, outside CD8A, and no cutoff settles whether
+    // it opens too: it is 3% below the 2.531 that has to count as open in NK, and
+    // the cutoff is within 2x of both.
+    expect: 'not-checkable',
     note: 'pDC 2.466 and Naive B 1.414 both peak at 86,784,050; the CD8, MAIT and NK rows peak between 86,785,650 and 86,786,350',
     claim: {
       id: 'wrong-window-scatac-cd8a-past-its-end',
@@ -398,7 +395,7 @@ export const FIXTURES: ClaimFixture[] = [
     expect: 'contradicted',
     claim: {
       id: 'wrong-window-methylation-promoter-downstream',
-      says: 'HP2 dips sharply at the SNRPN promoter',
+      says: 'at the SNRPN promoter HP2 is below HP1',
       type: 'contrast',
       scope: {
         assembly: 'hg38',
@@ -407,7 +404,7 @@ export const FIXTURES: ClaimFixture[] = [
         rows: { field: 'source' },
       },
       value: WEIGHTED_METHYLATION,
-      groups: [{ name: 'HP2', band: [0, 10] }, { name: 'HP1' }],
+      groups: [{ name: 'HP2' }, { name: 'HP1' }],
       direction: 'less',
     },
   },

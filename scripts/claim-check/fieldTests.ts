@@ -17,7 +17,7 @@ export interface Answer {
   rank: number
 }
 
-const GENOTYPE = /^[/|]?(\d+|\.)([/|](\d+|\.))*$/
+export const GENOTYPE = /^[/|]?(\d+|\.)([/|](\d+|\.))*$/
 // a deleted copy, and the reference-block placeholders: none is a variant
 const NO_ALLELE = new Set(['*', '<*>', '<NON_REF>'])
 
@@ -58,8 +58,15 @@ function copiesAnswer(feature: Feature, copies: number): Answer {
   }
 }
 
-/** The question a test puts to each feature. */
-export function asker(test: Test): (feature: Feature) => Answer {
+// what a file writes for a category it did not measure
+const UNMEASURED = new Set(['', 'NA', '.'])
+
+/**
+ * The question a test puts to each feature. A number above all that `is` lists
+ * may be one its author did not think of, so it is open, except in `where`,
+ * which `picks` the subject by it.
+ */
+export function asker(test: Test, picks = false): (feature: Feature) => Answer {
   if ('copies' in test) {
     return feature => copiesAnswer(feature, test.copies)
   }
@@ -68,12 +75,18 @@ export function asker(test: Test): (feature: Feature) => Answer {
   const open = (reads: string) => ({ holds: undefined, reads, rank: -Infinity })
   if ('is' in test) {
     const counted = new Set(test.is.map(String))
+    const most = Math.max(...test.is.map(Number))
     return feature => {
-      const value = read(feature)
-      const reads = valueText(value)
-      return isMissing(value)
+      const reads = valueText(read(feature))
+      return UNMEASURED.has(reads)
         ? open(`no ${field}`)
-        : { holds: counted.has(reads), reads, rank: 0 }
+        : counted.has(reads)
+          ? { holds: true, reads, rank: 0 }
+          : !picks && Number(reads) > most
+            ? open(`${reads}, above every ${field} the claim lists`)
+            : reads.split(/[,;]/).some(part => counted.has(part))
+              ? open(`${reads}, of which the claim lists a part`)
+              : { holds: false, reads, rank: 0 }
     }
   }
   const above = 'atLeast' in test
@@ -120,8 +133,8 @@ export function valueProblems(test: Test, features: readonly Feature[]) {
   const seen = new Set(
     features
       .map(f => read(f))
-      .filter(v => !isMissing(v))
-      .map(valueText),
+      .map(valueText)
+      .filter(text => !UNMEASURED.has(text)),
   )
   const unseen = test.is.map(String).filter(v => !seen.has(v))
   const measure = [...seen].find(v => /^-?\d*\.\d+/.test(v))
@@ -137,6 +150,11 @@ export function valueProblems(test: Test, features: readonly Feature[]) {
         ]
       : []),
   ]
+}
+
+/** Whether every copy of a genotype was read and is the reference. */
+export function isReference(feature: Feature) {
+  return copiesAnswer(feature, 1).holds === false
 }
 
 /**
