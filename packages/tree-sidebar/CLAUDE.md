@@ -33,8 +33,7 @@
   redefined getter silently. It sizes its plot from `rowsLeadHeight`, and an
   export places each y through `exportedY`.
 - Gate the gutter on `treeIsShowing`, not `rowTree`; a stale tree is not drawn.
-- hclust's `toNewick` quotes names, so do not escape here too, but for the ones
-  it leaves bare and the parser loses (`withReadableNames`).
+- hclust's `toNewick` quotes names, so do not escape here too.
 - Mark rows in runs (`rowRuns`); a rect per row blends twice at each boundary.
 - Paint over rows through `TrackOverlayPortal`. A display sits in
   `contain: strict`, so no `z-index` escapes the view's masks. The picking box

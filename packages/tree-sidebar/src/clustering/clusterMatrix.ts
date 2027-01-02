@@ -1,7 +1,6 @@
 import { clusterData, toNewick } from '@gmod/hclust'
 import { isAbortException } from '@jbrowse/core/util'
 
-import { withReadableNames } from '../tree/newick.ts'
 import { gpuDistanceMatrix } from './gpuDistanceMatrix.ts'
 
 import type { ClusterNode, ClusterProgress } from '@gmod/hclust'
@@ -61,7 +60,7 @@ function holdsValue(row: NumericRow) {
  *
  * Leaf names arrive here as arbitrary strings from somebody's data file, so
  * they have to be escaped before they go into a newick string. `toNewick` owns
- * that (@gmod/hclust 4.0.3 on), and quoting here as well would be worse than
+ * that (@gmod/hclust 6.2.0 on), and quoting here as well would be worse than
  * quoting on neither.
  *
  * `partition` names the rows of each band, and each band clusters apart: the
@@ -90,7 +89,7 @@ export async function clusterMatrix({
   const slices = partition ? sliceMatrix(data, partition) : [data]
   if (slices.length === 1) {
     const { order, tree } = await clusterRows(data, statusCallback, signal)
-    return withNamedLeaves(data, { order, tree: toNewick(tree) })
+    return { order, tree: toNewick(tree) }
   }
   const index = new Map([...data.keys()].map((name, i) => [name, i]))
   const order: number[] = []
@@ -113,14 +112,14 @@ export async function clusterMatrix({
       }
     }
   }
-  return withNamedLeaves(data, {
+  return {
     order,
     tree: toNewick({
       name: '',
       height: Math.max(...trees.map(tree => tree.height)),
       children: trees,
     }),
-  })
+  }
 }
 
 // hclust takes parallel arrays, so the map is walked once into both rather
@@ -187,22 +186,6 @@ function sliceMatrix(
     )
   }
   return slices
-}
-
-// The multi-row display's no-value row is named `''`, and a config can name a
-// subtrack with a trailing space.
-function withNamedLeaves(
-  data: ClusterMatrix,
-  run: { order: number[]; tree: string },
-) {
-  const names = [...data.keys()]
-  return {
-    ...run,
-    tree: withReadableNames(
-      run.tree,
-      run.order.map(i => names[i]!),
-    ),
-  }
 }
 
 /**

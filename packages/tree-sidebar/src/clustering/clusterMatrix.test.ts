@@ -111,12 +111,14 @@ test('leaves a plain row name unquoted', async () => {
 })
 
 // We escape nothing ourselves, which is only correct while hclust escapes
-// (4.0.3 on), and quoting on both sides would be worse than on neither
+// (6.2.0 on), and quoting on both sides would be worse than on neither
 // (`''vHMEC''` matches no row). So assert the dependency's half rather than
 // trusting it — if a future hclust stops quoting, this fails here instead of
 // the dendrogram quietly disappearing.
 test('hclust escapes leaf names, which is why clusterMatrix does not', () => {
   expect(toNewick({ name: 'cells (vHMEC)', height: 0 })).toBe("'cells (vHMEC)'")
+  expect(toNewick({ name: 'K562 ', height: 0 })).toBe("'K562 '")
+  expect(toNewick({ name: '', height: 0 })).toBe("''")
   expect(toNewick({ name: 'Sample 0', height: 0 })).toBe('Sample 0')
 })
 

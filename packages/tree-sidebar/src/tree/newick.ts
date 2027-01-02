@@ -198,8 +198,7 @@ export function treeLists(tree: NewickNode, order: readonly string[]) {
 }
 
 /**
- * `tree` with each leaf renamed, left to right; a leaf written bare has no name
- * to hand.
+ * `tree` with each leaf renamed; a leaf written bare has no name to hand.
  */
 export function renameLeaves(
   tree: NewickNode,
@@ -272,33 +271,10 @@ export function cutTree(
   )
 }
 
-// hclust's `quoteName` leaves these bare, and the parser then reads no name for
-// an empty one and trims a space at either end
-function losesNameBare(name: string) {
-  return name === '' || name !== name.trim()
-}
-
-function quotedName(name: string) {
-  return losesNameBare(name)
-    ? `'${name.replaceAll("'", "''")}'`
-    : quoteName(name)
-}
-
-/**
- * `newick`, written by hclust over leaves named `names` left to right, with the
- * names quoted that hclust writes bare and the parser would not read back.
- */
-export function withReadableNames(newick: string, names: readonly string[]) {
-  let leaf = 0
-  return names.some(losesNameBare)
-    ? renameNewickLeaves(newick, () => names[leaf++])
-    : newick
-}
-
 /**
  * `tree` as newick, which `parseNewick` reads back to it.
  *
- * **Escaping the grammar is `quoteName`'s**, imported rather than restated. A leaf name is
+ * **Escaping is `quoteName`'s**, imported rather than restated. A leaf name is
  * an arbitrary string out of somebody's data file, and one holding a `(` or a
  * `,` written bare is grammar: it parses back as a different tree, silently.
  *
@@ -309,7 +285,7 @@ export function withReadableNames(newick: string, names: readonly string[]) {
 export function writeNewick(tree: NewickNode): string {
   const branches = leavesOf(tree).some(leaf => leaf.length !== undefined)
   const label = ({ name, length }: NewickNode) =>
-    `${name === undefined ? '' : quotedName(name)}${
+    `${name === undefined ? '' : quoteName(name)}${
       length === undefined ? '' : `${branches ? ':' : ''}${length}`
     }`
   return `${foldTree(
