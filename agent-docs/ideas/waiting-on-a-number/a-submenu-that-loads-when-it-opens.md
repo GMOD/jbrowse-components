@@ -1,6 +1,6 @@
 ---
 name: a-submenu-that-loads-when-it-opens
-description: "Let a submenu's function form return a promise, so our own large submenus load when opened. It breaks no plugin that extends a menu, unlike async menu items, and can follow v5. Waits on what it saves: 20 KB gzipped of menu builders never run on the four-track page, and only part sits behind a submenu."
+description: "Let a submenu's function form return a promise, so our own large submenus load when opened. Breaks no plugin that extends a menu, and can follow v5. Waits on what it saves: part of 20 KB gzipped of menu builders"
 ---
 
 # A submenu that loads when it opens
