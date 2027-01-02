@@ -56,5 +56,8 @@ chromosome can be followed.
   rows rewrites the field (`pickFollower`), or drops the pick where no field
   colors by that genome any more. A stack level that draws neither row of the
   picked genome is all grey.
+- Grey goes beneath within one track. Where two synteny tracks share a band or a
+  circle, the later one draws over the whole of the earlier, so its grey ribbons
+  can cover the earlier one's picked ones, and a hover there names the grey.
 - Chromosome names have no box in the color key, so the corner line is the key,
   and an exported image has neither.
