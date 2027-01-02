@@ -5,6 +5,7 @@ import { getBpDisplayStr, stringify } from '@jbrowse/core/util'
 import { eventPoint } from '@jbrowse/core/util/eventPoint'
 import DisplayChrome from '@jbrowse/display-kit/DisplayChrome'
 import { openContextMenuFromEvent } from '@jbrowse/display-kit/DisplayContextMenu'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { PointerLayer } from '@jbrowse/display-ui'
 import { autorun } from 'mobx'
 import { observer } from 'mobx-react'
@@ -97,6 +98,10 @@ const LDPointer = observer(function LDPointer({
   // changes.
   // #region autorunInEffect
   useEffect(() => {
+    // a ring's view draws no guides
+    if (!hostIsLinearView(model)) {
+      return undefined
+    }
     const dispose = autorun(() => {
       const xJ = snp2 && model.locusViewportX(snp2.refName, snp2.start)
       const xI = snp1 && model.locusViewportX(snp1.refName, snp1.start)
