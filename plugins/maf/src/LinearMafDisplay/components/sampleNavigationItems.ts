@@ -44,7 +44,7 @@ export type SampleNavigationModel = MafHitTestModel & {
     startRow: number,
     endRow: number,
   ) => (SampleNavigationTarget & { rowIndex: number })[]
-  view: { assemblyNames: string[] }
+  referenceAssemblyName: string | undefined
 }
 
 /**
@@ -117,13 +117,15 @@ function rowTargetsBetween(
   const { refName, start: startBp, end: endBp } = selectionRegion(left, right)
   // The reference's own row leads nowhere new: a pangenome MAF carries the
   // reference as a sample. Compared through the assembly manager, since the
-  // view and the sample can spell one assembly two ways.
+  // track and the sample can spell one assembly two ways.
   const targets = model
     .rowNavigationTargets(left.index, startBp, endBp, startRow, endRow)
     .filter(
       t =>
-        !model.view.assemblyNames.some(a =>
-          isSameAssemblyName(a, t.assemblyName, assemblyManager),
+        !isSameAssemblyName(
+          model.referenceAssemblyName,
+          t.assemblyName,
+          assemblyManager,
         ),
     )
   return {
@@ -187,7 +189,7 @@ export function mafSyntenyLaunchItems(
   { targets, regionIndex, refName, startBp, endBp }: RowTargets,
   pluginManager: PluginManager,
 ): MenuItem[] {
-  const refAssembly = model.view.assemblyNames[0]
+  const refAssembly = model.referenceAssemblyName
   return targets.length === 0 || refAssembly === undefined
     ? []
     : [

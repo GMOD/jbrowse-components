@@ -21,8 +21,8 @@ function model(
 ): SampleNavigationModel {
   return {
     id: 'display1',
+    referenceAssemblyName: 'hg38',
     view: {
-      assemblyNames: ['hg38'],
       bpPerPx: 1,
       pxToBp: px => ({
         index: 0,
@@ -145,7 +145,6 @@ function twoRegionModel(): SampleNavigationModel {
   return {
     ...model({ 0: target('SPRET_EiJ', 1000) }),
     view: {
-      assemblyNames: ['hg38'],
       bpPerPx: 1,
       pxToBp: px =>
         px < 15

@@ -1,8 +1,11 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+import { getSession } from '@jbrowse/core/util'
 
+import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
+import { emptyMafCoverage } from './components/coverage.fixture.ts'
 import { mafLaunchMenuItems } from './launchMenuItems.ts'
-import { createMafTestEnvironment } from './testEnv.ts'
+import { createMafTestEnvironment, stageDetailRegion } from './testEnv.ts'
 
 import type { MafLaunchModel } from './launchMenuItems.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -64,10 +67,10 @@ function model(
     rowHoverInfo: () => undefined,
     summaryHoverInfo: () => undefined,
     detailOnScreen: { get: () => undefined },
+    referenceAssemblyName: 'hg38',
     view: {
       id: 'view1',
       width: WIDTH,
-      assemblyNames: ['hg38'],
       bpPerPx: 1,
       tracks: [],
       pxToBp: (px: number) => ({
@@ -247,4 +250,67 @@ test('the subsequence entry is off past the summary floor, and says why', () => 
 test('and is offered below it', () => {
   const [subsequences] = launchSubMenu(model())
   expect(subsequences).toMatchObject({ disabled: false })
+})
+
+// The view shows `other` first, and the track is on `volvox`.
+test('the synteny view opens the track’s genome where the view shows another first', async () => {
+  const { display, view } = createMafTestEnvironment({
+    extraAssemblyNames: ['other'],
+  }).createDisplay({
+    regions: [
+      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'other' },
+      { refName: 'ctgA', start: 100, end: 2100, assemblyName: 'volvox' },
+    ],
+  })
+  display.setSamples({
+    samples: ['volvox', 'other'].map(name => ({ name, label: name })),
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  stageDetailRegion(
+    display,
+    1,
+    testWireRegionData(
+      [
+        {
+          startBp: 100,
+          refSeq: 'AAAA',
+          rows: [
+            { sampleId: 'volvox', seq: 'AAAA', srcRefName: 'ctgA' },
+            { sampleId: 'other', seq: 'AAAA', srcRefName: 'chr7' },
+          ],
+        },
+      ],
+      { coverage: emptyMafCoverage(100), refSampleId: 'volvox' },
+    ),
+  )
+  const launchView = jest.fn().mockResolvedValue(undefined)
+  view.zoomTo(1)
+  view.scrollTo(1000)
+  const [entry] = mafLaunchMenuItems({
+    session: {
+      ...session,
+      tracks: [],
+      assemblyManager: getSession(display).assemblyManager,
+      launchView,
+    } as never,
+    model: display,
+    view,
+    pluginManager,
+  })
+  const launch = resolveSubMenu(entry as never).find(
+    i => 'label' in i && i.label === 'Linear synteny view, volvox vs',
+  )
+  const [target] = resolveSubMenu(launch as never)
+  if (!target || !('onClick' in target)) {
+    throw new Error('no synteny entry')
+  }
+  target.onClick()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const [, init] = launchView.mock.calls[0]!
+  expect(init.views).toMatchObject([
+    { assembly: 'volvox' },
+    { assembly: 'other' },
+  ])
+  expect(init.tracks[0][0].assemblyNames).toEqual(['volvox', 'other'])
 })

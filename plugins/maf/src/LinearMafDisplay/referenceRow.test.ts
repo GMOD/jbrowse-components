@@ -77,6 +77,34 @@ test('a hidden reference drops its row before any detail region lands', () => {
   expect(display.drawnRows.map(s => s.name)).toEqual(['HG002.1', 'HG002.2'])
 })
 
+// The view shows `mm10` first, and the track is on `volvox`.
+test('the reference is the track’s genome where the view shows another first', () => {
+  const makeTwoGenome = (samples: string[]) => {
+    const { display } = createMafTestEnvironment({
+      extraAssemblyNames: ['mm10'],
+    }).createDisplay({
+      regions: ['mm10', 'volvox'].map(assemblyName => ({
+        assemblyName,
+        refName: 'ctgA',
+        start: 0,
+        end: 100,
+      })),
+    })
+    display.setShowReferenceRow(false)
+    display.setSamples({
+      samples: samples.map(sample),
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    return display
+  }
+  expect(rowNames(makeTwoGenome(['volvox', 'mm10', 'rn6']))).toEqual([
+    'mm10',
+    'rn6',
+  ])
+  expect(makeTwoGenome(['mm10', 'rn6']).defaultCodonSpecies).toBe('volvox')
+})
+
 // Under the default mismatch coloring the reference's own row matches at every
 // column, so it draws as a solid match-colored bar carrying no information.
 // UCSC omits it. The FASTA export keeps it.

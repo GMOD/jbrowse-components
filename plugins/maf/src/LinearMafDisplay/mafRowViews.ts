@@ -5,7 +5,7 @@
  * order, each block reading the ones before it.
  */
 import { copyParent } from '@gmod/taffy'
-import { getSession } from '@jbrowse/core/util'
+import { getSession, viewAssemblyNameFor } from '@jbrowse/core/util'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { testsSomething } from '@jbrowse/core/util/fieldPredicate'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
@@ -108,10 +108,9 @@ export function mafRowActions(self: MafRowActionsHost) {
   }
 }
 
-/** What {@link mafRowViews} reads: the worker's rows and the view's assembly. */
+/** What {@link mafRowViews} reads: the worker's rows and the reference it named. */
 export interface MafRowHost extends IStateTreeNode, MafReportedRowsHost {
   refSampleIdVolatile: string | undefined
-  view: { assemblyNames: string[] }
 }
 
 /**
@@ -122,8 +121,15 @@ export function mafRowViews(self: MafRowHost) {
   return {
     /**
      * #getter
+     * The genome the alignment's coordinates are on, as the view spells it.
+     */
+    get referenceAssemblyName(): string | undefined {
+      return viewAssemblyNameFor(self)
+    },
+    /**
+     * #getter
      * The reference sample row as the worker resolved it (`MafRegionSink`),
-     * and until a detail region loads, the row naming the view's assembly
+     * and until a detail region loads, the row naming the track's assembly
      * or one of its aliases: the HPRC summary tier names hg38's row
      * `GRCh38`.
      *
@@ -132,11 +138,11 @@ export function mafRowViews(self: MafRowHost) {
      */
     get referenceSampleId(): string | undefined {
       const { assemblyManager } = getSession(self)
-      const viewAssembly = self.view.assemblyNames[0]
+      const assemblyName = this.referenceAssemblyName
       return (
         self.refSampleIdVolatile ??
         self.reportedRows.find(s =>
-          isSameAssemblyName(s.name, viewAssembly, assemblyManager),
+          isSameAssemblyName(s.name, assemblyName, assemblyManager),
         )?.name
       )
     },
@@ -236,7 +242,7 @@ export interface MafDrawnRowHost {
   rowSidebarProps: SvgSidebarProps
   showReferenceRow: boolean
   referenceSampleId: string | undefined
-  view: { assemblyNames: string[] }
+  referenceAssemblyName: string | undefined
 }
 
 /** The rows drawn, in order, and the row each species sits on. */
@@ -325,7 +331,7 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
      * The anchor species whose `mafFrames` reading frame translates every
      * row (UCSC `codonDefault`). Tied to the reference assembly's
      * `referenceSampleId`, not the top row, since codons compare against
-     * the reference sequence (`block.refSeqBytes`). The view's assembly where
+     * the reference sequence (`block.refSeqBytes`). The track's assembly where
      * the sample list leaves the reference out; another species' frame is not
      * the reference's.
      */
@@ -334,7 +340,7 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
       const rows = self.reportedRows
       return rows.length === 0 || rows.some(s => s.name === refSrc)
         ? refSrc
-        : self.view.assemblyNames[0]
+        : self.referenceAssemblyName
     },
     /**
      * #getter

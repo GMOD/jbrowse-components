@@ -1,6 +1,10 @@
 import { withAdapterId } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { assembleLocString } from '@jbrowse/core/util'
-import { annotationTrackIds } from '@jbrowse/core/util/tracks'
+import {
+  annotationTrackIds,
+  getConfAssemblyNamesOrNone,
+  onAssemblies,
+} from '@jbrowse/core/util/tracks'
 
 import { buildMafRowSynteny } from './mafRowSynteny.ts'
 import { ensureAssembly } from './openSampleInNewView.ts'
@@ -8,6 +12,7 @@ import { ensureAssembly } from './openSampleInNewView.ts'
 import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { SampleNavigationTarget } from './openSampleInNewView.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -21,10 +26,10 @@ export type MafSyntenyHost = AbstractViewContainer & AssemblyHost & TrackCatalog
 export interface MafSyntenyLaunchModel {
   id: string
   detailOnScreen: { get: (index: number) => MafRegionData | undefined }
+  referenceAssemblyName: string | undefined
   view: {
-    assemblyNames: string[]
     tracks: {
-      configuration: { trackId: string }
+      configuration: AnyConfigurationModel
       displays: { type: string }[]
     }[]
   }
@@ -36,7 +41,7 @@ export interface MafSyntenyLaunchModel {
  * `buildMafRowSynteny` turns the fetched blocks into features for a
  * `SyntenyTrack` over an inline `FromConfigAdapter`, so the band closes with
  * the view's own track node. The reference row carries the launching view's
- * tracks, the sample row the session's annotation for that genome.
+ * tracks on that genome, the sample row the session's annotation for its own.
  *
  * The sample's assembly loads first where the sample names a config, as its
  * "Open ... at the matching region" item does.
@@ -60,7 +65,7 @@ export async function launchMafRowSynteny({
   endBp: number
   pluginManager: PluginManager
 }) {
-  const refAssembly = model.view.assemblyNames[0]
+  const refAssembly = model.referenceAssemblyName
   const region = model.detailOnScreen.get(regionIndex)
   if (refAssembly === undefined || !region) {
     throw new Error('No alignment loaded under the selection')
@@ -80,12 +85,19 @@ export async function launchMafRowSynteny({
   }
   await ensureAssembly(host, target, pluginManager)
   const refLoc = assembleLocString({ refName, start: startBp, end: endBp })
-  const refTracks: TrackInit[] = model.view.tracks.map(track => {
-    const type = track.displays[0]?.type
-    return type
-      ? { trackId: track.configuration.trackId, type }
-      : { trackId: track.configuration.trackId }
-  })
+  const refTracks: TrackInit[] = model.view.tracks
+    .filter(({ configuration }) =>
+      onAssemblies(
+        getConfAssemblyNamesOrNone(configuration),
+        host.assemblyManager,
+      )(refAssembly),
+    )
+    .map(track => {
+      const type = track.displays[0]?.type
+      return type
+        ? { trackId: track.configuration.trackId, type }
+        : { trackId: track.configuration.trackId }
+    })
   await host.launchView('LinearSyntenyView', {
     views: [
       { assembly: refAssembly, loc: refLoc, tracks: refTracks },
