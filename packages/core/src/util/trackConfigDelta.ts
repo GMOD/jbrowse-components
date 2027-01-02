@@ -361,7 +361,8 @@ function mergeValue(base: Json, delta: Json, at: At): Json {
     for (const [k, v] of Object.entries(stated)) {
       if (v === null) {
         delete out[k]
-      } else {
+      } else if (v !== undefined) {
+        // a live snapshot spells an unset member `undefined`, which JSON drops
         out[k] = mergeValue(out[k], v, childAt(at, k))
       }
     }
@@ -473,7 +474,8 @@ function walkDelta(
     const keyed = keyedAt(at)
     const stated = keyed ? withoutDefaultGuard(keyed, prior, delta) : delta
     for (const [k, v] of Object.entries(stated)) {
-      if (!identityKeys.has(k)) {
+      // the merge skips an undefined member, so it changes nothing
+      if (v !== undefined && !identityKeys.has(k)) {
         walkDelta(
           keyed?.keyedBy === k ? keyedFieldInForce(keyed, prior) : prior[k],
           v,

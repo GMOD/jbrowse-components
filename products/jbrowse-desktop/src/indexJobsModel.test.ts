@@ -286,6 +286,20 @@ test('a running track edited since is filed once more, and indexed as edited', a
   )
 })
 
+test('a first index leaves attributes only an edit names to that edit', async () => {
+  const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
+  const { jobsManager, drained } = setup({
+    tracks,
+    edits: { t1: { textSearch: { attributes: ['product'] } } },
+  })
+  jobsManager.queueJob(makeEntry({ attributes: ['product'] }))
+  await drained()
+  expect(tracks[0]!.textSearch).toMatchObject({
+    adapter: { type: 'TrixTextSearchAdapter' },
+  })
+  expect(tracks[0]!.textSearch).not.toHaveProperty('attributes')
+})
+
 test('a finished job leaves the attributes the track names as they are', async () => {
   const tracks: Track[] = [
     {
@@ -513,6 +527,6 @@ test('indexes the track as edited, and writes the index to its base', async () =
   await drained()
   expect(call.mock.calls[0][2].track.textSearch).toEqual(textSearch)
   expect(session.trackBasesById.get('t1')).toMatchObject({
-    textSearch: { ...textSearch, adapter: { type: 'TrixTextSearchAdapter' } },
+    textSearch: { adapter: { type: 'TrixTextSearchAdapter' } },
   })
 })

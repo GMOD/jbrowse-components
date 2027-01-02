@@ -87,7 +87,7 @@ function indexedTrackConf(
     outLocation,
   }: {
     assemblies: string[]
-    attributes: string[]
+    attributes?: string[]
     exclude?: string[]
     outLocation: string
   },
@@ -95,7 +95,7 @@ function indexedTrackConf(
   return {
     ...withCurrentTextSearch(track),
     textSearch: {
-      attributes,
+      ...(attributes ? { attributes } : {}),
       ...(exclude ? { excludeTypes: exclude } : {}),
       ...currentTextSearch(track),
       adapter: createTextSearchConf(
@@ -304,6 +304,9 @@ export default function jobsModelFactory() {
           // the catch reports it
           const track = toJS(self.trackToIndex(trackId))
           self.setRunningTrack(self.trackText(trackId))
+          // what the track states itself, in an edit perhaps, is not the base's
+          // to record
+          const stated = currentTextSearch(track)
           const userData = await invokeIpc('userData')
           const outLocation = await self.rpcManager.call(
             'indexTracksSessionId',
@@ -330,8 +333,8 @@ export default function jobsModelFactory() {
             self.root.updateTrackBase(
               indexedTrackConf(current, {
                 assemblies,
-                attributes,
-                exclude,
+                attributes: stated?.attributes ? undefined : attributes,
+                exclude: stated?.excludeTypes ? undefined : exclude,
                 outLocation,
               }),
             )

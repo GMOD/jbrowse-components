@@ -270,6 +270,22 @@ test('null and an absent member are the same thing to the diff', () => {
 
 // The admin can later drop what a user reset. The merge then has nothing to
 // remove, and a null reaching `create` would fail the track's hydration.
+test('a member the edit left undefined is not written over what the base later sets', () => {
+  const base = { trackId: 't' }
+  const delta = diffTrackConfig(base, {
+    trackId: 't',
+    textSearch: { adapter: undefined, attributes: ['product'] },
+  })
+  const indexed = { ...base, textSearch: { adapter: { type: 'Trix' } } }
+  expect(mergeTrackConfig(indexed, delta)).toEqual({
+    trackId: 't',
+    textSearch: { adapter: { type: 'Trix' }, attributes: ['product'] },
+  })
+  expect(flattenTrackConfigDelta(indexed, delta).map(c => c.path)).toEqual([
+    ['textSearch', 'attributes'],
+  ])
+})
+
 test('a null over a member the base no longer has leaves no null behind', () => {
   const displays = [
     {
