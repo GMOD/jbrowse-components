@@ -113,10 +113,12 @@ the input to this decision.
   Canvas2D hands the canvas chords, since Skia flattens an ellipse that wide
   into too few curves to hold its foot.
 - **In a view of more than 256 displayed regions, a far foot in a distant
-  region draws a stem.** The link shader's region table holds 256 entries
+  region can draw a stem.** The link shader's region table holds 256 entries
   (`LINK_MAX_REGIONS`): the first 128 regions, where an assembly lists its
-  chromosomes, and 128 about the region drawing. So a link drawn from late
-  scaffold 600 reaches chr1 and one drawn from chr1 does not reach scaffold 600. The read-connections band places through the same table.
+  chromosomes, and 128 about the region drawing. The end that draws decides: a
+  link drawn from region 600 reaches chr1, and one drawn from chr1, as the mark
+  display draws the pair once both are loaded, does not reach region 600. The
+  read-connections band places through the same table.
 
 ## Measured
 
