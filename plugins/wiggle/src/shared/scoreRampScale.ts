@@ -8,7 +8,7 @@ import { formatScore } from '../util.ts'
 import { makeDensityLutFillFn } from './getDensityColor.ts'
 
 import type { RampScale } from '@jbrowse/core/ui/colorScale'
-import type { ScaleType } from '@jbrowse/wiggle-core'
+import type { ScaleType, ScoreStats } from '@jbrowse/wiggle-core'
 
 // A gradient spends color on the score, so `[min, max]` alone says which
 // numbers are in play but not which end is which color, nor where the middle
@@ -66,6 +66,8 @@ export function scoreRampFill(
  * `symlogConstant` is the raw slot: `0` there means "derive from the domain",
  * and this resolves it the way the backends do, so the bar cannot draw a
  * different curve from the one they were handed.
+ *
+ * `stats` is what the scores on screen span, which marks an end they run past.
  */
 export function scoreRampScale(
   domain: [number, number],
@@ -74,6 +76,7 @@ export function scoreRampScale(
   ramp: ScoreRamp,
   title: string,
   names?: readonly string[],
+  stats?: ScoreStats,
 ): RampScale {
   const [min, max] = domain
   const type = scaleTypeCode(scaleType)
@@ -94,6 +97,7 @@ export function scoreRampScale(
       }
     }),
     format: formatScore,
+    extent: stats && [stats.scoreMin, stats.scoreMax],
     names,
   }
 }

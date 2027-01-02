@@ -1,5 +1,10 @@
+import { createElement } from 'react'
+
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
+import { rampLabels } from '@jbrowse/core/ui/colorScale'
+import { SvgLegend } from '@jbrowse/display-kit/renderDisplaySvg'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { renderToString } from 'react-dom/server'
 
 import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
@@ -126,4 +131,72 @@ it('keys a heatmap over source in a white-to-grey score bar beside its rows, wit
     expect(g).toBe(b)
   }
   expect(display.configProblemsOf(display.configuration)).toEqual([])
+})
+
+describe('the density key where the scores run past its ends', () => {
+  function heatmap(scores: number[]) {
+    const { display } = createLoadedDisplay({
+      regions: [
+        {
+          sources: [
+            {
+              ...makeSource('a'),
+              featurePositions: Uint32Array.from(
+                scores.flatMap((_, i) => [i, i + 1]),
+              ),
+              featureScores: Float32Array.from(scores),
+              featureMinScores: Float32Array.from(scores),
+              featureMaxScores: Float32Array.from(scores),
+              numFeatures: scores.length,
+            },
+          ],
+        },
+      ],
+    })
+    display.setMark('rect')
+    return display
+  }
+  const keyEnds = (display: ReturnType<typeof heatmap>) => {
+    const { minLabel, maxLabel } = rampLabels(display.scoreColorScale!)
+    return [minLabel, maxLabel]
+  }
+  const bins = Array.from({ length: 300 }, (_, i) => i % 10)
+  const spiked = [...bins, 1000]
+  const spikedBothWays = [...spiked, ...bins.map(v => -v), -1000]
+
+  it('marks each end a spike is cut at, on screen and in the SVG', () => {
+    expect(keyEnds(heatmap(bins))).toEqual(['0', '9'])
+    expect(keyEnds(heatmap(spiked))).toEqual(['0', '≥18'])
+    const display = heatmap(spikedBothWays)
+    expect(keyEnds(display)).toEqual(['≤-30', '≥30'])
+    const svg = renderToString(
+      createElement(
+        'svg',
+        null,
+        createElement(SvgLegend, { model: display, width: 800, height: 100 }),
+      ),
+    )
+    expect(svg).toContain('≤-30')
+    expect(svg).toContain('≥30')
+  })
+
+  it('marks the ends of a fixed domain the scores run past, and no other', () => {
+    const display = heatmap(bins)
+    const setDomain = (min: number, max: number) => {
+      setConf(display, ['encoding', 'y', 'scale', 'domainMin'], min)
+      setConf(display, ['encoding', 'y', 'scale', 'domainMax'], max)
+    }
+    setDomain(2, 5)
+    expect(keyEnds(display)).toEqual(['≤2', '≥5'])
+    setDomain(0, 9)
+    expect(keyEnds(display)).toEqual(['0', '9'])
+    setDomain(-5, 50)
+    expect(keyEnds(display)).toEqual(['-5', '50'])
+  })
+
+  it('marks a log ramp’s floor, which a 0 paints as', () => {
+    const display = heatmap(bins)
+    setConf(display, ['encoding', 'y', 'scale', 'type'], 'log')
+    expect(keyEnds(display)).toEqual(['≤1', '16'])
+  })
 })

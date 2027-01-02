@@ -16,7 +16,7 @@ import type {
 } from '@jbrowse/core/ui/colorScale'
 import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 import type { LabelledRow } from '@jbrowse/tree-sidebar'
-import type { ScaleType } from '@jbrowse/wiggle-core'
+import type { ScaleType, ScoreStats } from '@jbrowse/wiggle-core'
 
 /**
  * The ink a heatmap over `source` keys its score in: each row fades from
@@ -28,6 +28,7 @@ const ROW_FADE_KEY_INK = '#666666'
 /** What {@link wiggleScoreKeyViews} reads: the score scale and its colors. */
 export interface WiggleScoreKeyHost {
   domain: [number, number] | undefined
+  statsInView: { stats: ScoreStats } | undefined
   scaleType: ScaleType
   symlogConstant: number
   isDensityMode: boolean
@@ -52,7 +53,8 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
      * it, so the on-screen key and the export draw one bar. The bar is drawn
      * from the resolved color — the same cached LUT bytes both renderers
      * color through — so a declared ramp's key is what the track paints.
-     * A declared ramp's ends take `scale.names`. Where each row fades from
+     * An end the scores on screen run past is marked, and a declared ramp's
+     * ends take `scale.names`. Where each row fades from
      * white to its own color, the bar fades to a neutral grey: the rows'
      * hues are the row key's, and this keeps the domain the heatmap has no
      * axis for.
@@ -77,6 +79,7 @@ export function wiggleScoreKeyViews(self: WiggleScoreKeyHost) {
             typeof encoding === 'object' && isRampScale(encoding.scale)
               ? self.colorSetting.scale.names
               : undefined,
+            self.statsInView?.stats,
           )
         : undefined
     },
