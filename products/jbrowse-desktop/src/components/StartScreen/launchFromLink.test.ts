@@ -381,6 +381,38 @@ test("a link carrying its whole session opens it as the config's session", async
   expect(result).toBe(pluginManager)
 })
 
+test.each([
+  ['a link carrying its session', `${inlineLink(snapshot)}&`],
+  ['a link naming only a config', 'https://x.org/?config=c.json&'],
+])('sessionName= names the session of %s', async (_what, url) => {
+  const createPluginManager = jest.fn().mockResolvedValue(pluginManager)
+  await launchFromLink(`${url}sessionName=From%20the%20link`, {
+    fetchConfig: jest.fn().mockResolvedValue(config),
+    createPluginManager,
+    trustPlugins,
+  })
+  expect(createPluginManager).toHaveBeenCalledWith(
+    expect.objectContaining({
+      defaultSession: expect.objectContaining({ name: 'From the link' }),
+    }),
+  )
+})
+
+test('a link whose params need &assembly= says so on the default session', async () => {
+  const notify = jest.fn()
+  await launchFromLink('https://x.org/?config=c.json&tracks=genes', {
+    fetchConfig: jest.fn().mockResolvedValue(config),
+    createPluginManager: jest
+      .fn()
+      .mockResolvedValue({ rootModel: { session: { notify } } }),
+    trustPlugins,
+  })
+  expect(notify).toHaveBeenCalledWith(
+    expect.stringMatching(/^&tracks= in this link needs &assembly=/),
+    'warning',
+  )
+})
+
 test("a session's own plugins are vetted, then loaded beside the config's", async () => {
   const sessionPlugins = [
     { name: 'Extra', url: 'https://example.com/extra.js' },

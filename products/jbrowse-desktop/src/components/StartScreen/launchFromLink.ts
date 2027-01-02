@@ -96,7 +96,7 @@ async function launchSessionSnapshot(
     ...config,
     plugins: [...(config.plugins ?? []), ...plugins],
     connections: [...configConnections, ...connections],
-    defaultSession: session,
+    defaultSession: named(session, link.sessionName),
   })
   const opened = pluginManager.rootModel?.session
   if (opened) {
@@ -109,6 +109,14 @@ async function launchSessionSnapshot(
     }
   }
   return pluginManager
+}
+
+/** A session under the name its link gives it, if it gives one */
+function named(
+  session: Record<string, unknown> | undefined,
+  sessionName: string | undefined,
+) {
+  return sessionName ? { ...session, name: sessionName } : session
 }
 
 async function fetchLinkedConfig(
@@ -133,13 +141,20 @@ export async function launchFromLink(
   if (snapshotLink) {
     return launchSessionSnapshot(snapshotLink, deps)
   }
-  const defaultConfigUrl = parseConfigUrl(link)
-  if (defaultConfigUrl) {
+  const configLink = parseConfigUrl(link)
+  if (configLink) {
     // no spec to run: the config's own defaultSession is the session, the same
     // as opening that config from a file
-    return createPluginManager(
-      await fetchLinkedConfig(defaultConfigUrl, fetchConfig),
-    )
+    const { configUrl, sessionName, notice } = configLink
+    const config = await fetchLinkedConfig(configUrl, fetchConfig)
+    const pluginManager = await createPluginManager({
+      ...config,
+      defaultSession: named(config.defaultSession, sessionName),
+    })
+    if (notice) {
+      pluginManager.rootModel?.session?.notify(notice, 'warning')
+    }
+    return pluginManager
   }
   const parsed = parseSessionSpecUrl(link)
   const spec = linkData(parsed.spec, parsed.pageUrl)

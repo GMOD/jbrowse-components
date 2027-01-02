@@ -260,6 +260,7 @@ export interface ParsedSessionSnapshotUrl {
   session: string
   /** a `share-` link's key; the share service never sees it */
   password?: string
+  sessionName?: string
   /** the JBrowse Web page the link points at, which a relative shareURL is relative to */
   pageUrl: string
 }
@@ -290,9 +291,17 @@ export function parseSessionSnapshotUrl(
           .href,
         session: link.session,
         password: params.get('password') ?? undefined,
+        sessionName: params.get('sessionName') ?? undefined,
         pageUrl: url.href,
       }
     : undefined
+}
+
+export interface ParsedConfigUrl {
+  configUrl: string
+  sessionName?: string
+  /** what the link asked for that the config's session cannot take */
+  notice?: string
 }
 
 /**
@@ -302,7 +311,7 @@ export function parseSessionSnapshotUrl(
  * `config=` opens that config's defaultSession, as web does. Undefined for any
  * other link.
  */
-export function parseConfigUrl(input: string): string | undefined {
+export function parseConfigUrl(input: string): ParsedConfigUrl | undefined {
   let url: URL
   try {
     url = unwrapProtocolUrl(new URL(input.trim()))
@@ -310,11 +319,17 @@ export function parseConfigUrl(input: string): string | undefined {
     return undefined
   }
   const params = readAllQueryParams(url)
-  return readLinkSession(params).type !== 'default'
-    ? undefined
-    : url.pathname.endsWith('.json')
-      ? url.href
-      : resolveConfig(params.get('config') ?? undefined, url)
+  const link = readLinkSession(params)
+  const configUrl = url.pathname.endsWith('.json')
+    ? url.href
+    : resolveConfig(params.get('config') ?? undefined, url)
+  return link.type === 'default' && configUrl
+    ? {
+        configUrl,
+        sessionName: params.get('sessionName') ?? undefined,
+        notice: link.notice,
+      }
+    : undefined
 }
 
 /**

@@ -14,7 +14,7 @@ function fetchedConfigUrl(link: string) {
   if (snapshot) {
     return snapshot.configUrl
   }
-  return parseConfigUrl(link) ?? parseSessionSpecUrl(link).configUrl
+  return (parseConfigUrl(link) ?? parseSessionSpecUrl(link)).configUrl
 }
 
 const page = 'https://jbrowse.org/code/jb2/main/'
