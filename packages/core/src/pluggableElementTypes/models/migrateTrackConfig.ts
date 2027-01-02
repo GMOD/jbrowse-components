@@ -73,6 +73,52 @@ interface Migrated {
 }
 
 /**
+ * One display entry as the display that draws it now, whether a track config's
+ * `displays` or a launch wrote it: a retired type's settings through its
+ * `migrate`, then the display-state props and the retired spellings.
+ */
+export function migrateDisplayEntry(
+  pluginManager: PluginManager,
+  trackId: unknown,
+  entry: DisplayConfigSnapshot,
+): Migrated {
+  const { type, displayId } = entry
+  const display =
+    type === undefined
+      ? undefined
+      : pluginManager.resolveDisplayTypeRecord(type)
+  if (!display) {
+    return { entry, rank: 0 }
+  }
+  const retired =
+    type === display.name
+      ? undefined
+      : display.retiredTypes.find(r => r.type === type)
+  let next = entry
+  if (retired) {
+    next = {
+      ...(retired.migrate?.(entry) ?? entry),
+      type: display.name,
+      ...(displayId === undefined
+        ? {}
+        : {
+            displayId:
+              displayId === `${String(trackId)}-${type}`
+                ? `${String(trackId)}-${display.name}`
+                : displayId,
+          }),
+    }
+  }
+  next = liftDisplayState(display, next)
+  const meta = getConfigurationSchemaMetadata(display.configSchema)
+  return {
+    entry: meta ? liftRetiredSpellings(meta, next) : next,
+    type: display.name,
+    rank: isBareEntry(entry) ? 1 : retired ? 2 : 3,
+  }
+}
+
+/**
  * Loads each display entry a retired type names as the display it retired
  * into, and rewrites every entry's retired spellings, as each DisplayType's
  * `retiredTypes` and `retiredState` and its config schema's `retired` declare. Runs on the track
@@ -94,43 +140,9 @@ export function migrateRetiredDisplays(
   if (!Array.isArray(displays) || displays.length === 0) {
     return snap
   }
-  const elements = pluginManager.getDisplayElements()
-  const byName = new Map(elements.map(d => [d.name, d]))
-  const byRetiredName = new Map(
-    elements.flatMap(d => d.retiredTypes.map(r => [r.type, { d, r }] as const)),
+  const migrated = displays.map(entry =>
+    migrateDisplayEntry(pluginManager, trackId, entry),
   )
-  const migrated = displays.map((entry): Migrated => {
-    const type = entry.type
-    const retired = type === undefined ? undefined : byRetiredName.get(type)
-    const display = retired?.d ?? (type ? byName.get(type) : undefined)
-    if (!display) {
-      return { entry, rank: 0 }
-    }
-    let next = entry
-    if (retired) {
-      const { displayId } = entry
-      next = {
-        ...(retired.r.migrate?.(entry) ?? entry),
-        type: display.name,
-        ...(displayId === undefined
-          ? {}
-          : {
-              displayId:
-                displayId === `${String(trackId)}-${type}`
-                  ? `${String(trackId)}-${display.name}`
-                  : displayId,
-            }),
-      }
-    }
-    next = liftDisplayState(display, next)
-    const meta = getConfigurationSchemaMetadata(display.configSchema)
-    next = meta ? liftRetiredSpellings(meta, next) : next
-    return {
-      entry: next,
-      type: display.name,
-      rank: isBareEntry(entry) ? 1 : retired ? 2 : 3,
-    }
-  })
   if (
     migrated.every(
       (m, i) => m.entry === displays[i] && m.type === displays[i].type,

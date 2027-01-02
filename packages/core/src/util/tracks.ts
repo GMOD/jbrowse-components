@@ -51,6 +51,7 @@ import {
   adapterCapabilities,
   displayTypesFedBy,
 } from '../pluggableElementTypes/models/baseTrackConfig.ts'
+import { migrateDisplayEntry } from '../pluggableElementTypes/models/migrateTrackConfig.ts'
 import { adapterSpelling } from './adapterAssemblyNames.ts'
 import { withAbsoluteLocations } from './addRelativeUris.ts'
 import { chooseDisplay } from './displayChoice.ts'
@@ -1049,6 +1050,20 @@ function displaySwitch(
   return target
 }
 
+// A launch naming a retired display type carries the settings that type's
+// config entry loads with.
+function launchSettings(
+  pluginManager: PluginManager,
+  trackId: string,
+  launched: DisplayInitialSnapshot,
+): DisplayInitialSnapshot {
+  const { type } = launched
+  return type !== undefined &&
+    pluginManager.resolveDisplayTypeRecord(type)?.name !== type
+    ? migrateDisplayEntry(pluginManager, trackId, launched).entry
+    : launched
+}
+
 // A switch carries the settings in the new display's snapshot, as a first show
 // does, and hands off to the async launch while that display's state model is
 // still a dynamic import.
@@ -1071,9 +1086,18 @@ function restyleShown(
 ) {
   const { pluginManager } = getEnv(self)
   const track: ShownTrack = found
-  const { type, ...settings } = displayInitialSnapshot
   try {
-    const target = displaySwitch(self, trackId, track, type)
+    const target = displaySwitch(
+      self,
+      trackId,
+      track,
+      displayInitialSnapshot.type,
+    )
+    const { type: _type, ...settings } = launchSettings(
+      pluginManager,
+      trackId,
+      displayInitialSnapshot,
+    )
     if (target) {
       const record = pluginManager.resolveDisplayTypeRecord(target.type)
       if (record && !record.isStateModelLoaded) {
@@ -1603,13 +1627,18 @@ export function showTrackGeneric(
       return undefined
     }
 
+    const launched = launchSettings(
+      pluginManager,
+      trackId,
+      displayInitialSnapshot,
+    )
     const track: SettingsShownTrack = trackType.stateModel.create(
       shownTrackSnapshot({
         trackId,
         trackType: conf.type,
         picked,
         initialSnapshot,
-        displayInitialSnapshot,
+        displayInitialSnapshot: launched,
         // `rawConf`, not the caller's `inlineConf`: the loose `{ trackId, uri }`
         // form has no `type` for the config schema to dispatch on, and the
         // concrete schema this lands on carries no loose preprocessor — that
@@ -1635,7 +1664,7 @@ export function showTrackGeneric(
     // declarative surface, and `allowSetters` stays off so a spec key cannot
     // reach internal display actions.
     const displaySettings = Object.fromEntries(
-      Object.entries(displayInitialSnapshot).filter(([key]) => key !== 'type'),
+      Object.entries(launched).filter(([key]) => key !== 'type'),
     )
     const report = track.applyDisplaySettings(displaySettings)
     if (!inlineConf && Object.keys(displaySettings).length) {

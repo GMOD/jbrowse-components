@@ -175,12 +175,12 @@ export const retiredTypes: RetiredDisplayType[] = [
    */
   {
     type: 'LinearMultiSampleVariantMatrixDisplay',
-    migrate: entry => ({ ...entry, variantLayout: 'columns' }),
+    migrate: entry => ({ variantLayout: 'columns', ...entry }),
   },
   { type: 'MultiLinearVariantDisplay' },
   {
     type: 'LinearVariantMatrixDisplay',
-    migrate: entry => ({ ...entry, variantLayout: 'columns' }),
+    migrate: entry => ({ variantLayout: 'columns', ...entry }),
   },
 ]
 

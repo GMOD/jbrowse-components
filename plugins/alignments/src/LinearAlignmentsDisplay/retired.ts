@@ -35,9 +35,9 @@ function underEntry(bands: DisplayEntry, entry: DisplayEntry): DisplayEntry {
   return out
 }
 
-// What v4's two read displays drew where a pileup would be. The cloud display
-// stacked each template's reads on a row; its insert-size axis was a menu
-// toggle, `drawCloud`.
+// What a v4 container drew with a read display where a pileup would be. The
+// cloud display stacked each template's reads on a row; its insert-size axis was
+// a menu toggle, `drawCloud`.
 const READ_PANELS: Record<string, DisplayEntry> = {
   LinearReadArcsDisplay: {
     pileup: { show: false },
@@ -46,17 +46,28 @@ const READ_PANELS: Record<string, DisplayEntry> = {
   LinearReadCloudDisplay: { unit: 'chain' },
 }
 
-// A bare rename would draw every band: a coverage-only track as coverage +
-// pileup, a pileup or arcs track with coverage and a junctions strip. Only v4's
-// SNP coverage display drew junction arcs.
+const BANDS = ['coverage', 'junctions', 'pileup', 'readConnections'] as const
+
+// The bands a v4 display drew, and the ones it did not. Both are stated, since
+// a link or a session naming one type lands on a config naming another.
+function drawing(
+  drawn: readonly (typeof BANDS)[number][],
+  unit = 'read',
+): DisplayEntry {
+  return {
+    unit,
+    ...Object.fromEntries(
+      BANDS.map(band => [band, { show: drawn.includes(band) }]),
+    ),
+  }
+}
+
+// Only v4's SNP coverage display drew junction arcs. Its toggle for them, and
+// the cloud's for its insert-size axis, switch what the type drew.
 export const retiredTypes: RetiredDisplayType[] = [
   {
     type: 'LinearPileupDisplay',
-    migrate: entry =>
-      underEntry(
-        { coverage: { show: false }, junctions: { show: false } },
-        entry,
-      ),
+    migrate: entry => underEntry(drawing(['pileup']), entry),
   },
   {
     type: 'LinearSNPCoverageDisplay',
@@ -64,16 +75,27 @@ export const retiredTypes: RetiredDisplayType[] = [
     // band fills it, whatever height the entry states. Its `mouseover` named a
     // coverage bin's hover, not a read's
     migrate: ({ mouseover: _mouseover, ...entry }) =>
-      underEntry({ pileup: { show: false } }, entry),
-  },
-  ...Object.entries(READ_PANELS).map(([type, panel]) => ({
-    type,
-    migrate: (entry: DisplayEntry) =>
       underEntry(
-        { ...panel, coverage: { show: false }, junctions: { show: false } },
+        [
+          drawing(['coverage', 'junctions']),
+          coverageRendererSlotsOf(entry.renderers),
+          coverageTogglesOf(entry),
+        ].reduce(mergedTrees),
         entry,
       ),
-  })),
+  },
+  {
+    type: 'LinearReadArcsDisplay',
+    migrate: entry => underEntry(drawing(['readConnections']), entry),
+  },
+  {
+    type: 'LinearReadCloudDisplay',
+    migrate: entry =>
+      underEntry(
+        mergedTrees(drawing(['pileup'], 'chain'), cloudAxisOf(entry.drawCloud)),
+        entry,
+      ),
+  },
 ]
 
 const V4_COLOR_FIELDS: Record<string, string> = {
@@ -174,6 +196,13 @@ function rendererSlotsOf(renderers: unknown): DisplayEntry {
     ...(Object.keys(mismatches).length > 0 ? { mismatches } : {}),
   }
   return Object.keys(slots).length > 0 ? { pileup: slots } : {}
+}
+
+function coverageRendererSlotsOf(renderers: unknown): DisplayEntry {
+  return isPlainObject(renderers) &&
+    isPlainObject(renderers.SNPCoverageRenderer)
+    ? coverageTogglesOf(renderers.SNPCoverageRenderer)
+    : {}
 }
 
 // v1.2-v4.3's container held the pileup display's config and the coverage
@@ -333,6 +362,16 @@ function wholeFilterOf(value: unknown): DisplayEntry {
   }
 }
 
+function cloudAxisOf(drawCloud: unknown): DisplayEntry {
+  return drawCloud === true
+    ? {
+        unit: 'read',
+        pileup: { show: false },
+        readConnections: { show: true, mark: 'rule' },
+      }
+    : {}
+}
+
 // The `*Setting` names are what v4.3.0 sessions carry: its mixin declared
 // `colorBySetting`/`filterBySetting` and wrote them back out under those
 // names. The bare names are for hand-written snapshots.
@@ -368,14 +407,7 @@ const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
     value === false
       ? { filter: { connections: { offscreenMates: 'exclude' } } }
       : {},
-  drawCloud: value =>
-    value === true
-      ? {
-          unit: 'read',
-          pileup: { show: false },
-          readConnections: { show: true, mark: 'rule' },
-        }
-      : {},
+  drawCloud: cloudAxisOf,
   // the read cloud's "Show singletons" and "Show proper pairs"
   drawSingletons: value =>
     value === false ? { filter: { alone: 'exclude' } } : {},
@@ -420,25 +452,30 @@ function mergedTrees(a: DisplayEntry, b: DisplayEntry): DisplayEntry {
   return out
 }
 
+// The three toggles v4's coverage display held as state over its renderer's
+function coverageTogglesOf({
+  showArcs,
+  showInterbaseCounts,
+  showInterbaseIndicators,
+}: DisplayEntry): DisplayEntry {
+  return {
+    ...(typeof showArcs === 'boolean' ? { junctions: { show: showArcs } } : {}),
+    ...(showInterbaseCounts === false || showInterbaseIndicators === false
+      ? { coverage: { interbase: { show: false } } }
+      : {}),
+  }
+}
+
 function coverageStateOf(source: DisplayEntry) {
-  const {
-    displayCrossHatches,
-    showArcs,
-    minArcScore,
-    showInterbaseCounts,
-    showInterbaseIndicators,
-  } = source
+  const { displayCrossHatches, minArcScore } = source
   return [
     coverageScaleOf(source),
     typeof displayCrossHatches === 'boolean'
       ? coverageGridOf(displayCrossHatches)
       : {},
-    typeof showArcs === 'boolean' ? { junctions: { show: showArcs } } : {},
+    coverageTogglesOf(source),
     typeof minArcScore === 'number' && minArcScore > 0
       ? { filter: { junctions: { minReads: minArcScore } } }
-      : {},
-    showInterbaseCounts === false || showInterbaseIndicators === false
-      ? { coverage: { interbase: { show: false } } }
       : {},
   ].reduce(mergedTrees)
 }

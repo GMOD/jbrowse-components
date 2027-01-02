@@ -19,7 +19,26 @@ jest.mock('../makeWorkerInstance', () => () => {})
 // back off the live display: the migrations are snapshot rewrites, so a test
 // of the rewrite alone passes while the display they aim at never sees it.
 
+// What each of v4's alignments displays drew
+const ALIGNMENTS_PICTURES = {
+  LinearPileupDisplay: ['read', 'pileup'],
+  LinearSNPCoverageDisplay: ['read', 'coverage', 'junctions'],
+  LinearReadArcsDisplay: ['read', 'readConnections'],
+  LinearReadCloudDisplay: ['chain', 'pileup'],
+}
+const ALIGNMENTS_TYPES = Object.keys(
+  ALIGNMENTS_PICTURES,
+) as (keyof typeof ALIGNMENTS_PICTURES)[]
+
 const tracks = [
+  ...ALIGNMENTS_TYPES.map(type => ({
+    type: 'AlignmentsTrack',
+    trackId: `bam_${type}`,
+    name: type,
+    assemblyNames: ['volvox'],
+    adapter: { type: 'BamAdapter', uri: 'a.bam' },
+    displays: [{ type, displayId: `bam_${type}-${type}` }],
+  })),
   {
     type: 'FeatureTrack',
     trackId: 'genes',
@@ -128,33 +147,36 @@ function setup() {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
   pluginManager.configure()
-  const root = rootModelFactory({ pluginManager, sessionModelFactory }).create({
-    jbrowse: {
-      configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
-      assemblies: [
-        {
-          name: 'volvox',
-          sequence: {
-            type: 'ReferenceSequenceTrack',
-            trackId: 'volvox_refseq',
-            adapter: {
-              type: 'FromConfigSequenceAdapter',
-              features: [
-                {
-                  refName: 'ctgA',
-                  uniqueId: 'a',
-                  start: 0,
-                  end: 1000,
-                  seq: 'A'.repeat(1000),
-                },
-              ],
+  const root = rootModelFactory({ pluginManager, sessionModelFactory }).create(
+    {
+      jbrowse: {
+        configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
+        assemblies: [
+          {
+            name: 'volvox',
+            sequence: {
+              type: 'ReferenceSequenceTrack',
+              trackId: 'volvox_refseq',
+              adapter: {
+                type: 'FromConfigSequenceAdapter',
+                features: [
+                  {
+                    refName: 'ctgA',
+                    uniqueId: 'a',
+                    start: 0,
+                    end: 1000,
+                    seq: 'A'.repeat(1000),
+                  },
+                ],
+              },
             },
           },
-        },
-      ],
-      tracks,
+        ],
+        tracks,
+      },
     },
-  })
+    { pluginManager },
+  )
   return { root, pluginManager }
 }
 
@@ -191,6 +213,35 @@ async function load(snap: Record<string, unknown>) {
   return {
     display: (session.views[0] as LinearGenomeViewModel).tracks[0]!
       .displays[0]!,
+    notifications: (session.snackbarMessages as { message: string }[]).map(
+      n => n.message,
+    ),
+  }
+}
+
+// A v4 link's or default session's `tracks` entry, opened as a view opens one
+async function launch(trackId: string, settings: Record<string, unknown>) {
+  const snap = {
+    name: 'v4 link',
+    views: [
+      {
+        id: 'lgv',
+        type: 'LinearGenomeView',
+        displayedRegions: [
+          { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' },
+        ],
+      },
+    ],
+  }
+  const { root, pluginManager } = setup()
+  await pluginManager.preloadSessionTypes(snap)
+  root.setSession(snap)
+  const session = root.session!
+  const view = session.views[0] as LinearGenomeViewModel
+  await view.launchTrack(trackId, { settings })
+  return {
+    view,
+    display: view.tracks[0]!.displays[0]!,
     notifications: (session.snackbarMessages as { message: string }[]).map(
       n => n.message,
     ),
@@ -250,6 +301,89 @@ test('a v4 view with its gridlines off opens with no grid, and its highlight tog
   expect(lgv.axisGrid).toBe(false)
   expect(warn).not.toHaveBeenCalled()
   warn.mockRestore()
+})
+
+test('a v4 link opens a retired display type with the settings its config entry loads with', async () => {
+  const { view, display, notifications } = await launch('bam', {
+    type: 'LinearReadCloudDisplay',
+    height: 300,
+    coverage: { show: true },
+  })
+  expect(display.type).toBe('LinearAlignmentsDisplay')
+  expect(display.height).toBe(300)
+  expect(getConf(display, 'unit')).toBe('chain')
+  expect(getConf(display, ['junctions', 'show'])).toBe(false)
+  // what the link states wins over what the old type implies
+  expect(getConf(display, ['coverage', 'show'])).toBe(true)
+  expect(notifications).toEqual([])
+
+  await view.launchTrack('bam', { settings: { type: 'LinearPileupDisplay' } })
+  expect(getConf(display, ['coverage', 'show'])).toBe(false)
+})
+
+function pictureOf(display: Parameters<typeof getConf>[0]) {
+  return [
+    getConf(display, 'unit'),
+    ...['coverage', 'pileup', 'junctions', 'readConnections'].filter(band =>
+      getConf(display, [band, 'show']),
+    ),
+  ]
+}
+
+test.each(ALIGNMENTS_TYPES)(
+  'a track a v4 config draws as %s draws what a session or a link names instead',
+  async configured => {
+    const trackId = `bam_${configured}`
+    const alone = await launch(trackId, {})
+    expect(pictureOf(alone.display)).toEqual(ALIGNMENTS_PICTURES[configured])
+    for (const type of ALIGNMENTS_TYPES) {
+      const picture = ALIGNMENTS_PICTURES[type]
+      const session = await load(
+        v4Session('AlignmentsTrack', trackId, {
+          type,
+          configuration: `${trackId}-${type}`,
+        }),
+      )
+      expect(pictureOf(session.display)).toEqual(picture)
+      const { view, display } = await launch(trackId, { type })
+      expect(pictureOf(display)).toEqual(picture)
+      await view.launchTrack(trackId, { settings: { type: configured } })
+      expect(pictureOf(display)).toEqual(ALIGNMENTS_PICTURES[configured])
+    }
+  },
+)
+
+test.each([
+  ['LinearReadCloudDisplay', { drawCloud: true }, ['read', 'readConnections']],
+  ['LinearSNPCoverageDisplay', { showArcs: false }, ['read', 'coverage']],
+])(
+  'a v4 session of a %s with %j hides what its own toggle hid',
+  async (type, toggle, picture) => {
+    const { display } = await load(
+      v4Session('AlignmentsTrack', 'bam', {
+        type,
+        configuration: `bam-${type}`,
+        ...toggle,
+      }),
+    )
+    expect(pictureOf(display)).toEqual(picture)
+  },
+)
+
+test('a v4 link naming an arc display keeps the marks it states', async () => {
+  const { display } = await launch('loops', {
+    type: 'LinearArcDisplay',
+    marks: [{ mark: 'point' }],
+  })
+  expect(getConf(display, 'marks')).toEqual([{ mark: { type: 'point' } }])
+})
+
+test('a v4 link opens a matrix in columns, unless it states a layout', async () => {
+  const matrix = { type: 'LinearVariantMatrixDisplay' }
+  const { display } = await launch('vcf', matrix)
+  expect(getConf(display, 'variantLayout')).toBe('columns')
+  const stated = await launch('vcf', { ...matrix, variantLayout: 'genomic' })
+  expect(getConf(stated.display, 'variantLayout')).toBe('genomic')
 })
 
 test('a v4 pileup display on a config.json track keeps its settings', async () => {

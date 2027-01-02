@@ -25,41 +25,56 @@ function alignmentsEntries(displays: Record<string, unknown>[]) {
 }
 
 test.each([
-  [
-    'LinearPileupDisplay',
-    { coverage: { show: false }, junctions: { show: false } },
-  ],
-  ['LinearSNPCoverageDisplay', { pileup: { show: false } }],
-  [
-    'LinearReadArcsDisplay',
-    {
-      pileup: { show: false },
-      coverage: { show: false },
-      junctions: { show: false },
-      readConnections: { show: true },
-    },
-  ],
-  [
-    'LinearReadCloudDisplay',
-    {
-      unit: 'chain',
-      coverage: { show: false },
-      junctions: { show: false },
-    },
-  ],
-])('a %s entry draws the band it drew', (type, bands) => {
-  expect(alignmentsEntries([{ type, displayId: `t-${type}` }])).toEqual([
-    {
-      type: 'LinearAlignmentsDisplay',
-      displayId: 't-LinearAlignmentsDisplay',
-      ...bands,
-    },
-  ])
-})
+  ['LinearPileupDisplay', 'read', ['pileup']],
+  ['LinearSNPCoverageDisplay', 'read', ['coverage', 'junctions']],
+  ['LinearReadArcsDisplay', 'read', ['readConnections']],
+  ['LinearReadCloudDisplay', 'chain', ['pileup']],
+])(
+  'a %s entry states the bands it drew and the ones it did not',
+  (type, unit, drawn) => {
+    expect(alignmentsEntries([{ type, displayId: `t-${type}` }])).toEqual([
+      {
+        type: 'LinearAlignmentsDisplay',
+        displayId: 't-LinearAlignmentsDisplay',
+        unit,
+        ...Object.fromEntries(
+          ['coverage', 'junctions', 'pileup', 'readConnections'].map(band => [
+            band,
+            { show: drawn.includes(band) },
+          ]),
+        ),
+      },
+    ])
+  },
+)
 
 test('a migrated SNPCoverage entry keeps the junction arcs v4 drew', () => {
   const [entry] = alignmentsEntries([{ type: 'LinearSNPCoverageDisplay' }])
-  expect(entry).not.toHaveProperty('junctions')
+  expect(entry).toMatchObject({ junctions: { show: true } })
+})
+
+test.each([
+  { showArcs: false },
+  { renderers: { SNPCoverageRenderer: { showArcs: false } } },
+])('a v4 SNPCoverage entry hiding its arcs by %j draws none', toggle => {
+  const [entry] = alignmentsEntries([
+    { type: 'LinearSNPCoverageDisplay', ...toggle },
+  ])
+  expect(entry).toMatchObject({
+    coverage: { show: true },
+    junctions: { show: false },
+  })
+})
+
+test('a v4 read cloud entry on its insert-size axis draws the cloud', () => {
+  const [entry] = alignmentsEntries([
+    { type: 'LinearReadCloudDisplay', drawCloud: true },
+  ])
+  expect(entry).toMatchObject({
+    unit: 'read',
+    pileup: { show: false },
+    readConnections: { show: true, mark: { type: 'rule' } },
+  })
 })
 
 test('an explicit author value wins over the band a retired type implies', () => {
@@ -82,7 +97,7 @@ test('a migrated SNPCoverage entry leaves the coverage height its default', () =
   const [entry] = alignmentsEntries([
     { type: 'LinearSNPCoverageDisplay', height: 300 },
   ])
-  expect(entry).not.toHaveProperty('coverage')
+  expect(entry).not.toHaveProperty('coverage.height')
   expect(entry).toMatchObject({ pileup: { show: false }, height: 300 })
 })
 

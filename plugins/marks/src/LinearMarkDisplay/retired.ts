@@ -9,7 +9,7 @@ import type {
 // (ADR-163), so they are dropped rather than carried.
 function toLink(entry: DisplayEntry, mark: Record<string, unknown>) {
   const { renderer: _renderer, color: _color, ...rest } = entry
-  return { ...rest, marks: [{ mark: 'link', ...mark }] }
+  return { marks: [{ mark: 'link', ...mark }], ...rest }
 }
 
 // v4.3.0's two arc displays, which v4 share links and configs still name. A

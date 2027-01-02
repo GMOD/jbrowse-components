@@ -227,7 +227,7 @@ function keepShownParts(collected: ExtractedDisplaySettings[]) {
     )
     const settings = { ...extracted.settings }
     for (const key of Object.keys(implied ?? {})) {
-      if (hides(settings, key) && !peers.every(p => hides(p.implied, key))) {
+      if (hides(settings, key) && !peers.every(p => hides(p.settings, key))) {
         const { show: _, ...rest } = settings[key] as DisplayEntry
         settings[key] = rest
       }
