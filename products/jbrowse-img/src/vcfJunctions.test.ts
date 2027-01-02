@@ -37,13 +37,14 @@ describe('parseVcfJunctions', () => {
   })
 
   it('collapses a reciprocal breakend pair into one junction', () => {
-    const { records } = parseVcfJunctions(
+    const { records, merged } = parseVcfJunctions(
       vcf(
         'chr3\t25359111\ta1\tG\tGTGATGGATTCA[CHR12:72273112[\t.\tPASS\tSVTYPE=BND',
         'chr12\t72273112\ta0\tG\t]CHR3:25359111]TGAATCCATCAG\t.\tPASS\tSVTYPE=BND',
       ),
     )
     expect(records).toHaveLength(1)
+    expect(merged).toEqual(['line 6 (a0) with line 5 (a1)'])
   })
 
   it('collapses a pair the caller disagrees with itself about by a base', () => {
@@ -56,18 +57,93 @@ describe('parseVcfJunctions', () => {
     expect(records).toHaveLength(1)
   })
 
-  it('does not chain a drifting run into one junction', () => {
-    // Each record is compared to what was KEPT, not to its neighbour, so
-    // 300/308/316 at tolerance 10 keeps the two ends and drops only the middle.
+  it('pairs halves a homology sets apart by their MATEID', () => {
     const { records } = parseVcfJunctions(
       vcf(
-        'chr3\t300\tx\tG\tG[chr12:1[\t.\tPASS\tSVTYPE=BND',
-        'chr3\t308\ty\tG\tG[chr12:1[\t.\tPASS\tSVTYPE=BND',
-        'chr3\t316\tz\tG\tG[chr12:1[\t.\tPASS\tSVTYPE=BND',
+        'chr3\t1000\ta1\tG\tG[chr12:5040[\t.\tPASS\tSVTYPE=BND;MATEID=a0',
+        'chr12\t5000\ta0\tG\t]chr3:1040]G\t.\tPASS\tSVTYPE=BND;MATEID=a1',
       ),
     )
-    expect(records.map(r => r.loci[0]!.end)).toEqual([300, 316])
+    expect(records.map(r => r.name)).toEqual(['a1'])
   })
+
+  it('keeps records of two joined samples apart that reuse one pair of IDs', () => {
+    // each sample's other half was filtered out
+    const { records, merged } = parseVcfJunctions(
+      vcf(
+        'chr3\t100\tM:0\tG\tG[chr12:500[\t.\tPASS\tSVTYPE=BND;MATEID=M:1',
+        'chr12\t700\tM:1\tG\t]chr3:9000]G\t.\tPASS\tSVTYPE=BND;MATEID=M:0',
+      ),
+    )
+    expect(records.map(r => r.name)).toEqual(['M:0', 'M:1'])
+    expect(merged).toEqual([])
+  })
+
+  it('keeps facing breakends apart whose MATEIDs name other records', () => {
+    const { records } = parseVcfJunctions(
+      vcf(
+        'chr3\t300\ta\tG\tG[chr12:900[\t.\tPASS\tSVTYPE=BND;MATEID=x',
+        'chr12\t900\tb\tG\t]chr3:300]G\t.\tPASS\tSVTYPE=BND;MATEID=y',
+        'chr12\t905\tx\tG\t]chr3:300]G\t.\tPASS\tSVTYPE=BND;MATEID=a',
+        'chr3\t305\ty\tG\tG[chr12:900[\t.\tPASS\tSVTYPE=BND;MATEID=b',
+      ),
+    )
+    expect(records.map(r => r.name)).toEqual(['a', 'b'])
+  })
+
+  it.each(['new1', '.'])(
+    'pairs halves by position once their IDs are rewritten to %s',
+    id => {
+      const { records } = parseVcfJunctions(
+        vcf(
+          `chr3\t300\t${id}\tG\tG[chr12:900[\t.\tPASS\tSVTYPE=BND;MATEID=x`,
+          'chr12\t900\t.\tG\t]chr3:300]G\t.\tPASS\tSVTYPE=BND;MATEID=y',
+        ),
+      )
+      expect(records).toHaveLength(1)
+    },
+  )
+
+  it.each([
+    [
+      'a deletion and a duplication of one span',
+      'chr3\t1000\ta\tN\t<DEL>\t.\tPASS\tSVTYPE=DEL;END=2000',
+      'chr3\t1000\tb\tN\t<DUP>\t.\tPASS\tSVTYPE=DUP;END=2000',
+    ],
+    [
+      'two breakends leaving from one side',
+      'chr3\t300\ta\tG\tG[chr12:1[\t.\tPASS\tSVTYPE=BND',
+      'chr3\t308\tb\tG\tG[chr12:1[\t.\tPASS\tSVTYPE=BND',
+    ],
+    [
+      'the two derivatives of a reciprocal translocation',
+      'chr3\t300\ta\tG\tG[chr12:900[\t.\tPASS\tSVTYPE=BND',
+      'chr12\t900\tb\tG\tG[chr3:300[\t.\tPASS\tSVTYPE=BND',
+    ],
+  ])('keeps %s as two calls', (_, a, b) => {
+    const { records, merged } = parseVcfJunctions(vcf(a, b))
+    expect(records.map(r => r.name)).toEqual(['a', 'b'])
+    expect(merged).toEqual([])
+  })
+
+  it.each([
+    ['<DEL>\t.\tPASS\tSVTYPE=DEL;SVLEN=-8000', 'chr3', 9000],
+    ['<INV>\t.\tPASS\tSVTYPE=INV;SVLEN=8000', 'chr3', 9000],
+    ['<DUP>\t.\tPASS\tSVLEN=8000', 'chr3', 9000],
+    ['N[chr12:3000[\t.\tPASS\tMATEID=m2', 'chr12', 3000],
+  ])(
+    'draws both ends of %s, which has no END or no SVTYPE',
+    (alt, ref, end) => {
+      const { records, skipped } = parseVcfJunctions(
+        vcf(`chr3\t1000\tv\tN\t${alt}`),
+      )
+      expect(skipped).toEqual([])
+      expect(records[0]!.loci.map(l => [l.refName, l.end])).toEqual([
+        ['chr3', 1000],
+        [ref, end],
+      ])
+    },
+  )
 
   it('reads a symbolic DEL/DUP/INV through INFO END', () => {
     const { records } = parseVcfJunctions(

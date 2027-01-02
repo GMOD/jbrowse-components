@@ -1,6 +1,11 @@
 import { variantCall } from '@jbrowse/alignments-core/variantSortColumn'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
-import { parseSvAlt } from '@jbrowse/core/util/svAlt'
+import {
+  SV_SYMBOLIC_ALLELES,
+  isBreakend,
+  mateIdOf,
+  parseSvAlt,
+} from '@jbrowse/core/util/svAlt'
 
 import { SMALL_VARIANT_BP } from './batch.ts'
 
@@ -12,16 +17,22 @@ import type {
 
 const CONTIG_ID = /^##contig=<.*ID=([^,>]+)/
 
-// callers place the two halves of a reciprocal pair a base or two apart
-const DEDUP_TOLERANCE = 10
+// callers place the two halves of a breakend pair a base or two apart
+const PAIR_TOLERANCE = 10
+// and ones naming each other by MATEID apart by the homology at the junction.
+// Farther, they are records of two callsets that use the same IDs.
+const NAMED_PAIR_TOLERANCE = 1000
 
-function infoField(info: string, key: string) {
+// a value holds its commas as VCF writes them, one entry per ALT for some keys
+function parseInfo(info: string) {
+  const fields: Record<string, string[]> = {}
   for (const field of info.split(';')) {
-    if (field.startsWith(`${key}=`)) {
-      return field.slice(key.length + 1)
+    const eq = field.indexOf('=')
+    if (eq > 0) {
+      fields[field.slice(0, eq)] ??= field.slice(eq + 1).split(',')
     }
   }
-  return undefined
+  return fields
 }
 
 type Endpoint = [string, number]
@@ -33,56 +44,100 @@ interface VcfRecord {
   carried?: CarriedCall
   alleleLength?: number
   mate?: Endpoint
+  /** the way each end of a breakend keeps, its own and then its mate's */
+  keeps?: [number, number]
   id?: string
+  mateId?: string
   event?: string
   line: number
 }
 
-function near(a: number, b: number, tolerance: number) {
-  return Math.abs(a - b) <= tolerance
+function distance(a: Endpoint, b: Endpoint) {
+  return a[0] === b[0] ? Math.abs(a[1] - b[1]) : Infinity
 }
 
-// Compared against what was kept, not the neighbour, so drifting records cannot
-// chain. A one-locus record is never a duplicate.
-function dedupe(records: VcfRecord[], tolerance: number) {
-  const kept: VcfRecord[] = []
+// How far apart two records that are the halves of one breakend pair put its
+// ends, or undefined where they are no pair. A MATEID decides where a record of
+// the file has that ID, which a later rewrite of the IDs undoes.
+function pairDrift(a: VcfRecord, b: VcfRecord, ids: Set<string>) {
+  if (!a.keeps || !b.keeps || !a.mate || !b.mate) {
+    return undefined
+  }
+  const aNames = a.mateId !== undefined && ids.has(a.mateId)
+  const bNames = b.mateId !== undefined && ids.has(b.mateId)
+  const drift = Math.max(distance(a.own, b.mate), distance(a.mate, b.own))
+  const paired =
+    (!aNames || a.mateId === b.id) &&
+    (!bNames || b.mateId === a.id) &&
+    (aNames && bNames
+      ? drift <= NAMED_PAIR_TOLERANCE
+      : drift <= PAIR_TOLERANCE &&
+        a.keeps[0] === b.keeps[1] &&
+        a.keeps[1] === b.keeps[0])
+  return paired ? drift : undefined
+}
+
+interface Row {
+  rec: VcfRecord
+  /** the later record that is the other half of its breakend pair */
+  half?: VcfRecord
+}
+
+function pairUp(records: VcfRecord[], ids: Set<string>) {
+  const rows: Row[] = []
+  const alone = new Set<Row>()
   for (const rec of records) {
-    const { own: a, mate: b } = rec
-    const dup =
-      b !== undefined &&
-      kept.some(({ own: ka, mate: kb }) => {
-        if (!kb) {
-          return false
-        }
-        const same =
-          ka[0] === a[0] &&
-          kb[0] === b[0] &&
-          near(ka[1], a[1], tolerance) &&
-          near(kb[1], b[1], tolerance)
-        const flipped =
-          ka[0] === b[0] &&
-          kb[0] === a[0] &&
-          near(ka[1], b[1], tolerance) &&
-          near(kb[1], a[1], tolerance)
-        return same || flipped
-      })
-    if (!dup) {
-      kept.push(rec)
+    let nearest: Row | undefined
+    let least = Infinity
+    for (const row of rec.keeps ? alone : []) {
+      const drift = pairDrift(row.rec, rec, ids)
+      if (drift !== undefined && drift < least) {
+        nearest = row
+        least = drift
+      }
+    }
+    if (nearest) {
+      nearest.half = rec
+      alone.delete(nearest)
+    } else {
+      const row: Row = { rec }
+      rows.push(row)
+      if (rec.keeps) {
+        alone.add(row)
+      }
     }
   }
-  return kept
+  return rows
 }
 
-function breakendMate(
-  refName: string,
-  pos: number,
-  alt: string,
-): Endpoint | undefined {
-  const mate = parseSvAlt(
-    new SimpleFeature({ uniqueId: 'bnd', refName, start: pos - 1, end: pos }),
-    alt,
+// The other end as the app reads it from the ALT. One that spells out its bases
+// or that core has no reading of states it in CHR2 and END.
+function otherEnd(
+  feature: SimpleFeature,
+  svtype: string | undefined,
+): Pick<VcfRecord, 'mate' | 'keeps'> {
+  const alts = feature.get('ALT') as string[]
+  const info = feature.get('INFO') as Record<string, string[]>
+  for (const [i, alt] of alts.entries()) {
+    const parsed = parseSvAlt(feature, alt, i)
+    if (parsed) {
+      const { mateRefName, matePos, joinDirection, mateDirection } = parsed
+      return {
+        mate: [mateRefName, matePos],
+        keeps:
+          joinDirection === undefined || mateDirection === undefined
+            ? undefined
+            : [joinDirection, mateDirection],
+      }
+    }
+  }
+  const end = info.END?.[0]
+  const readByCore = alts.some(
+    alt => isBreakend(alt) || SV_SYMBOLIC_ALLELES.some(a => alt.startsWith(a)),
   )
-  return mate && [mate.mateRefName, mate.matePos]
+  return svtype && !readByCore && end !== undefined && /^\d+$/.test(end)
+    ? { mate: [info.CHR2?.[0] ?? feature.get('refName'), Number(end)] }
+    : {}
 }
 
 function symbolicCall(
@@ -113,13 +168,14 @@ function carriedCall({ carried }: VariantCall, deleted: number): CarriedCall {
 /** `text` is the decompressed VCF */
 export function parseVcfJunctions(
   text: string,
-  { tolerance = DEDUP_TOLERANCE, passOnly = false } = {},
+  { passOnly = false }: { passOnly?: boolean } = {},
 ) {
   const skipped: string[] = []
   // Callers upper-case the mate contig in the ALT bracket (`G]CHR3:1]`), which
   // would render an empty panel, so names map to the file's own spelling.
   const contigs = new Map<string, string>()
   const found: VcfRecord[] = []
+  const ids = new Set<string>()
   let lineNo = 0
 
   for (const rawLine of text.split('\n')) {
@@ -140,7 +196,10 @@ export function parseVcfJunctions(
       skipped.push(`line ${lineNo}: fewer than 8 columns`)
       continue
     }
-    const [chrom, posStr, id, ref = '', alt, , filter, info = ''] = f
+    const [chrom, posStr, id, ref = '', alt, , filter, infoText = ''] = f
+    if (id && id !== '.') {
+      ids.add(id)
+    }
     const pos = Number(posStr)
     if (!chrom || !Number.isFinite(pos)) {
       skipped.push(`line ${lineNo}: no usable CHROM/POS`)
@@ -153,12 +212,11 @@ export function parseVcfJunctions(
       skipped.push(`line ${lineNo}: FILTER is "${filter}", not PASS`)
       continue
     }
-    const svtype = infoField(info, 'SVTYPE')
+    const info = parseInfo(infoText)
+    const svtype = info.SVTYPE?.[0]
     const alts = alt?.split(',') ?? []
     const spelled = variantCall(pos - 1, ref, alts)
-    const inserted = Number(
-      infoField(info, 'SVINSLEN') ?? infoField(info, 'SVLEN'),
-    )
+    const inserted = Number((info.SVINSLEN ?? info.SVLEN)?.[0])
     const call =
       spelled ??
       symbolicCall(
@@ -167,28 +225,26 @@ export function parseVcfJunctions(
         Number.isFinite(inserted) ? Math.abs(inserted) : undefined,
       )
     const sort = call?.column
-    const end = infoField(info, 'END')
-    const svlen = Number(infoField(info, 'SVLEN'))
-    const deleted = spelled
-      ? ref.length - 1
-      : Number.isFinite(svlen)
-        ? Math.abs(svlen)
-        : Number(end) - pos
-    if (!svtype && !sort) {
-      skipped.push(`line ${lineNo}: no SVTYPE, and no ALT spelling out bases`)
+    const feature = new SimpleFeature({
+      uniqueId: `${lineNo}`,
+      refName: chrom,
+      start: pos - 1,
+      end: pos,
+      ALT: alts,
+      INFO: info,
+    })
+    const { mate, keeps } = otherEnd(feature, svtype)
+    if (!svtype && !sort && !mate) {
+      skipped.push(
+        `line ${lineNo}: no SVTYPE, and no ALT spelling out bases or naming another end`,
+      )
       continue
     }
-    const mate: Endpoint | undefined =
-      svtype === 'BND'
-        ? alt
-          ? breakendMate(chrom, pos, alt)
-          : undefined
-        : end !== undefined && /^\d+$/.test(end)
-          ? [infoField(info, 'CHR2') ?? chrom, Number(end)]
-          : undefined
+    const deleted = spelled ? ref.length - 1 : mate ? mate[1] - pos : 0
     // an insertion's END is its own POS, which is one locus written twice
     const mateIsOwn = mate?.[0] === chrom && mate[1] === pos
-    const event = infoField(info, 'EVENT')
+    const mateId = mateIdOf(feature)
+    const event = info.EVENT?.join(',')
     found.push({
       own: [chrom, pos],
       span: svtype ? 1 : ref.length,
@@ -206,13 +262,15 @@ export function parseVcfJunctions(
           }
         : {}),
       ...(mate && !mateIsOwn ? { mate } : {}),
+      ...(keeps ? { keeps } : {}),
       ...(id && id !== '.' ? { id } : {}),
+      ...(mateId === undefined ? {} : { mateId }),
       ...(event ? { event } : {}),
     })
   }
 
   // after the loop, since `contigs` fills as records are read, and before
-  // dedupe, which compares contig names
+  // pairUp, which compares contig names
   const canonical = ([refName, pos]: Endpoint): Endpoint => [
     contigs.get(refName.toLowerCase()) ?? refName,
     pos,
@@ -222,15 +280,18 @@ export function parseVcfJunctions(
     start: pos - 1,
     end: pos,
   })
-  const records: BatchRecord[] = dedupe(
+  const rows = pairUp(
     found.map(r => ({
       ...r,
       own: canonical(r.own),
       ...(r.mate ? { mate: canonical(r.mate) } : {}),
     })),
-    tolerance,
-  ).map(
-    ({ own, span, sort, carried, alleleLength, mate, id, event, line }) => ({
+    ids,
+  )
+  const records = rows.map(
+    ({
+      rec: { own, span, sort, carried, alleleLength, mate, id, event, line },
+    }): BatchRecord => ({
       loci: mate
         ? [locus(own), locus(mate)]
         : [{ ...locus(own), end: own[1] - 1 + span }],
@@ -242,5 +303,10 @@ export function parseVcfJunctions(
       ...(event ? { event } : {}),
     }),
   )
-  return { records, skipped, refNames: [...contigs.values()] }
+  const label = ({ line, id }: VcfRecord) =>
+    `line ${line}${id ? ` (${id})` : ''}`
+  const merged = rows.flatMap(({ rec, half }) =>
+    half ? [`${label(half)} with ${label(rec)}`] : [],
+  )
+  return { records, skipped, merged, refNames: [...contigs.values()] }
 }

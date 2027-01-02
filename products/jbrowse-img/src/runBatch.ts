@@ -128,7 +128,7 @@ function readJunctions({ sites, passOnly }: BatchOpts) {
       )
     }
     // a BEDPE row carries no EVENT, so no event's windows are ever ordered
-    return { ...parseBedpe(readSitesText(sites)), refNames: [] }
+    return { ...parseBedpe(readSitesText(sites)), merged: [], refNames: [] }
   } else {
     return parseVcfJunctions(readSitesText(sites), { passOnly })
   }
@@ -166,10 +166,15 @@ export async function runBatch(opts: BatchOpts) {
     )
   }
   const source = opts.sites
-  const { records, skipped, refNames } = readJunctions(opts)
+  const { records, skipped, merged, refNames } = readJunctions(opts)
   if (skipped.length > 0 && !opts.shard) {
     console.warn(
       `Warning: skipped ${skipped.length} record(s), e.g. ${skipped[0]}`,
+    )
+  }
+  if (merged.length > 0 && !opts.shard) {
+    console.warn(
+      `Drew ${merged.length} breakend record(s) in the image of the other half of the pair: ${merged.join(', ')}`,
     )
   }
   // an event of two windows is already drawn by its own records

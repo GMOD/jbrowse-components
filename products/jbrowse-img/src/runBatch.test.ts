@@ -422,6 +422,7 @@ describe('runBatch', () => {
   }
 
   it('draws an event that visits more than two loci once more, every locus in one image', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     await runBatch({
       sites: eventVcf(),
       outDir: path.join(dir, 'out'),
@@ -430,6 +431,10 @@ describe('runBatch', () => {
       manifest: true,
       progress: steps().progress,
     })
+    expect(warn.mock.calls.flat()).toEqual([
+      expect.stringContaining('line 10 (e) with line 9 (d)'),
+    ])
+    warn.mockRestore()
     const last = mockRenderRegion.mock.calls.at(-1)![0] as {
       mode: string
       loc: string
