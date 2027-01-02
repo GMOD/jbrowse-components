@@ -18,6 +18,7 @@ import { onDisplayedRegionsChange } from './displayAutoruns.ts'
 import { containingHost, onTrackAssembly } from './foundationView.ts'
 import { measurementOf, openGateCommit } from './gateCommit.ts'
 import { heldDataAnswers } from './regionTooLargeUtils.ts'
+import { viewportEmpty } from './viewportEmpty.ts'
 
 import type { ByteGateAdapterPath } from './RegionTooLargeMixin.ts'
 import type {
@@ -27,6 +28,7 @@ import type {
 } from './coarseTier.ts'
 import type { CoarseTierPhaseHost } from './coarseTierPhase.ts'
 import type { GateCommit } from './gateCommit.ts'
+import type { RegionHost } from './regionHost.ts'
 import type { GateCommitHost } from './regionTooLargeUtils.ts'
 import type { FetchContext } from '@jbrowse/core/util/fetchContext'
 import type { FetchSkeletonHost } from '@jbrowse/core/util/installFetch'
@@ -50,6 +52,7 @@ export interface CoarseTierHost
   setError: (error?: unknown) => void
   runFetch: (work: (ctx: FetchContext) => Promise<void>) => Promise<void>
   staleSettingsDrawn: boolean
+  trackVisibleRegions: RegionHost['visibleBlocks']
   cancelFetchByUser: () => void
   isMinimized: boolean
   gateSkipsMeasuredViewport: boolean
@@ -210,6 +213,18 @@ export default function CoarseTierMixin<P extends object>() {
     .views(self => ({
       /**
        * #getter
+       * The foundation's, and with the tier up, none of the track's genomes on
+       * screen: the tier then reads nothing, so there is nothing to wait for.
+       */
+      get viewportEmpty(): boolean {
+        return (
+          viewportEmpty(view(self)) ||
+          (self.coarseTierStandsIn &&
+            host(self).trackVisibleRegions.length === 0)
+        )
+      },
+      /**
+       * #getter
        * `RegionTooLargeMixin`'s hook: measure the adapter of the fetch that is
        * about to run, so the estimate and the budget describe one file.
        */
@@ -229,6 +244,18 @@ export default function CoarseTierMixin<P extends object>() {
           adapter: isSubAdapterConfig(source) ? source : undefined,
           read: self.coarseReadKey,
         }
+      },
+      /**
+       * #method
+       * Whether a read was issued under the current key and spans what is on
+       * screen, judged against the same genomes the fetch reads, or the other
+       * genome's blocks are never covered and every commit re-fetches.
+       */
+      coarseReadMatches({ regions, key }: CoarseTierRead): boolean {
+        return (
+          isDataCurrent(key, this.coarseTierIssueKey) &&
+          coarseTierCovers(regions, host(self).trackVisibleRegions)
+        )
       },
     }))
     .views(self => ({
@@ -373,15 +400,6 @@ export default function CoarseTierMixin<P extends object>() {
           },
           'ClearCoarseTierOnNav',
         )
-        // judged against the same genomes `prepare` reads, or the other
-        // genome's blocks are never covered and every commit re-fetches
-        const coversScreen = ({ regions }: CoarseTierRead) => {
-          const onTrack = onTrackAssembly(self)
-          return coarseTierCovers(
-            regions,
-            view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
-          )
-        }
         installFetch<
           CoarseTierRead,
           { result: CoarseTierResult<P>; gate: GateCommit }
@@ -409,7 +427,9 @@ export default function CoarseTierMixin<P extends object>() {
               ? { regions, key: self.coarseTierIssueKey }
               : undefined
           },
-          heldAnswers: read => {
+          heldAnswers: () => {
+            // read above the tests below, so a read landing always wakes this,
+            // one that changes none of their answers included
             const held = self.coarseTierRead
             return heldDataAnswers(
               host(self).regionTooLarge,
@@ -420,8 +440,7 @@ export default function CoarseTierMixin<P extends object>() {
                 (self.coarseTierHasData ||
                   // eslint-disable-next-line no-restricted-syntax -- self-write: the read this body starts sets and clears it, so tracked, a failed read would go again
                   untracked(() => self.coarseTierLoading)) &&
-                isDataCurrent(held.key, read.key) &&
-                coversScreen(held),
+                self.coarseReadMatches(held),
             )
           },
           run: async (read, ctx) => {
@@ -433,11 +452,7 @@ export default function CoarseTierMixin<P extends object>() {
               // A read the tier, the key or the view has moved past says
               // nothing about the screen, and its error would close the gate
               // on the debounced read replacing it.
-              if (
-                self.coarseTierStandsIn &&
-                isDataCurrent(read.key, self.coarseTierIssueKey) &&
-                coversScreen(read)
-              ) {
+              if (self.coarseTierStandsIn && self.coarseReadMatches(read)) {
                 throw e
               }
               return undefined

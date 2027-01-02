@@ -1,5 +1,7 @@
 import { computeSvgReady } from '@jbrowse/core/svg/svgReady'
 
+import { composedDisplay } from './foundationDisplayPhase.ts'
+
 /**
  * What a display foundation must expose for the export gate. Both foundations
  * use the same names, so one mapping serves them.
@@ -100,4 +102,25 @@ function terminalsOf(self: SvgReadyFoundation) {
     extraTerminal: self.fetchInert,
     fetchCanceled: self.fetchCanceled,
   }
+}
+
+/**
+ * The banner is up over a view it has not measured, and the fetch that measures
+ * it is still to land. `displayPhase` stays `tooLarge`, so the banner does not
+ * blink on a zoom; `AppReadyMarker` reads this beside it. False wherever no
+ * fetch is coming. Not `RegionTooLargeMixin`'s: a chord display composes that
+ * too, and its fetch does not follow the viewport.
+ */
+export function foundationRemeasurePending(
+  self: Omit<SvgReadyFoundation, 'dataCurrent' | 'awaitingDependentData'>,
+): boolean {
+  return (
+    self.regionTooLarge &&
+    !self.gateSkipsMeasuredViewport &&
+    !self.error &&
+    !self.fetchCanceled &&
+    !self.fetchInert &&
+    !self.viewportEmpty &&
+    !composedDisplay(self).isMinimized
+  )
 }

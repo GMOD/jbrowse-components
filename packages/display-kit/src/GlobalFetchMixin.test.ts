@@ -275,3 +275,62 @@ test('currentFetchKey moves with the adapter config', () => {
   model.setAdapterConfig({ type: 'B' })
   expect(model.currentFetchKey).not.toEqual(before)
 })
+
+// A settings change draws the old payload until the debounced refetch lands.
+// The held key's settings are compared and not its view, which LD's follows
+// every pan frame.
+test('a settings change reads loading and unpainted until its refetch commits', () => {
+  const Display = types
+    .compose(
+      'TestSettingsDisplay',
+      GlobalFetchMixin(),
+      types.model({ type: types.literal('TestSettingsDisplay') }),
+    )
+    .volatile(() => ({ norm: 'KR', blocks: 'a' }))
+    .views(self => ({
+      get viewSignature() {
+        return self.blocks
+      },
+      rpcProps() {
+        return { norm: self.norm }
+      },
+    }))
+    .actions(self => ({
+      setNorm(norm: string) {
+        self.norm = norm
+      },
+      setBlocks(blocks: string) {
+        self.blocks = blocks
+      },
+    }))
+  const model: Instance<typeof Display> = hostView(Display, {
+    type: 'TestSettingsDisplay',
+  }).display
+  const land = () => {
+    model.commitFetchResult(() => {}, model.currentFetchKey!)
+  }
+  land()
+  model.markCanvasDrawn()
+  expect(model.displayPhase).toBe('ready')
+  expect(model.painted).toBe(true)
+
+  model.setBlocks('b')
+  expect(model.displayPhase).toBe('ready')
+  expect(model.painted).toBe(true)
+
+  model.setNorm('NONE')
+  expect(model.isLoading).toBe(false)
+  expect(model.displayPhase).toBe('loading')
+  expect(model.painted).toBe(false)
+  model.setNorm('KR')
+  expect(model.displayPhase).toBe('ready')
+
+  model.setNorm('NONE')
+  model.cancelFetchByUser()
+  expect(model.displayPhase).toBe('canceled')
+  expect(model.painted).toBe(true)
+  model.reload()
+  land()
+  expect(model.displayPhase).toBe('ready')
+  expect(model.painted).toBe(true)
+})

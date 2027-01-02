@@ -204,7 +204,7 @@ export function RenderLifecycleMixin() {
        * Overridable hook (default false): what is on the canvas was painted
        * from data a later change has made wrong, so `painted` below should
        * answer *pending* until the repaint lands even though `canvasDrawn` is
-       * still true. The per-region fetch foundation fills it with
+       * still true. Both LGV fetch foundations fill it with
        * `staleSettingsDrawn` — held data drawn under settings that have since
        * moved — which avoids resetting `canvasDrawn` on every settings change, because
        * the reset would blank the display. A capture waiting on `data-display-drawn` then waits for the

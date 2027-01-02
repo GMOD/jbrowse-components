@@ -18,7 +18,10 @@ interface FakeView {
   showImportForm?: boolean
   error?: unknown
   assemblyNames?: string[]
-  tracks?: { trackId?: string; displays?: { displayPhase?: string }[] }[]
+  tracks?: {
+    trackId?: string
+    displays?: { displayPhase?: string; gateRemeasurePending?: boolean }[]
+  }[]
   views?: FakeView[]
 }
 
@@ -53,6 +56,24 @@ test('an empty session is ready', () => {
 test('a view resolving its assembly is loading', () => {
   expect(phaseOf([{ showLoading: true }])).toBe('loading')
 })
+
+test.each([
+  [false, 'ready'],
+  [true, 'loading'],
+])(
+  'a too-large banner with a re-measure pending: %s is %s',
+  (gateRemeasurePending, phase) => {
+    expect(
+      phaseOf([
+        {
+          tracks: [
+            { displays: [{ displayPhase: 'tooLarge', gateRemeasurePending }] },
+          ],
+        },
+      ]),
+    ).toBe(phase)
+  },
+)
 
 test('an uninitialized view is loading', () => {
   expect(phaseOf([{ initialized: false }])).toBe('loading')

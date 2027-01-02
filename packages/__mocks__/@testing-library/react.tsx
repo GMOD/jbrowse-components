@@ -21,13 +21,21 @@ import { ThemeProvider, createTheme } from '@mui/material/styles'
 // `useFinalUnmount` in `packages/core/src/util/hooks.ts` are what that mode is
 // worth testing against.
 const react = jest.requireActual('@testing-library/react')
-const render = (args: React.ReactNode, options?: unknown) => {
-  return react.render(
-    <Suspense fallback={null}>
-      <ThemeProvider theme={createTheme()}>{args}</ThemeProvider>
-    </Suspense>,
-    options,
-  )
+const theme = createTheme()
+const wrap = (ui: React.ReactNode) => (
+  <Suspense fallback={null}>
+    <ThemeProvider theme={theme}>{ui}</ThemeProvider>
+  </Suspense>
+)
+const render = (ui: React.ReactNode, options?: unknown) => {
+  const result = react.render(wrap(ui), options)
+  return {
+    ...result,
+    // wrapped too, or the first rerender changes the root and remounts the tree
+    rerender: (next: React.ReactNode) => {
+      result.rerender(wrap(next))
+    },
+  }
 }
 
 module.exports = { ...react, render }

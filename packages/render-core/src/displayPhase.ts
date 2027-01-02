@@ -12,9 +12,11 @@
  *
  * `loading` is the one phase that means work is outstanding: every reader
  * asking "is it finished" (`AppReadyMarker`, `jb.waitReady`, the capture waits)
- * treats every other phase as finished. `canceled` is the user's standing stop,
- * durable until Retry (or, on the LGV families, a viewport change); the chrome
- * draws it as the loading overlay in its canceled state, which carries Retry.
+ * treats every other phase as finished, except that `AppReadyMarker` waits out a
+ * `tooLarge` whose display says `gateRemeasurePending`. `canceled` is the user's
+ * standing stop, durable until Retry (or, on the LGV families, a viewport
+ * change); the chrome draws it as the loading overlay in its canceled state,
+ * which carries Retry.
  */
 export type DisplayPhase = 'renderError' | DisplayStatusPhase
 
@@ -122,8 +124,8 @@ export interface DisplayActivityInputs {
  *
  * `viewportCurrent` is a **thunk** for the MobX reason `computeDisplayPhase`'s
  * `activity` is: it reads the containing view, while the flags above are on the
- * display. Per-region passes its staleness predicate, global `() => true` (it
- * keeps the last frame up through a refetch rather than scrimming).
+ * display. Per-region passes its staleness predicate, global only whether the
+ * settings moved (it keeps the last frame up through a pan or zoom).
  *
  * `hostMounted` is a thunk for the same reason, and gates the **pre-first-paint
  * term only**. `ViewContainer` mounts an off-screen view's body lazily, so its

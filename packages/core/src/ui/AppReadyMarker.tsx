@@ -32,9 +32,13 @@ function viewFlags(view: AbstractViewModel) {
   }
 }
 
+// A too-large banner over a view it has not measured yet may still lift, so it
+// is not the terminal the phase alone would say.
 function trackLoading(track: AbstractTrackModel) {
   return track.displays.some(
-    d => 'displayPhase' in d && d.displayPhase === 'loading',
+    d =>
+      ('displayPhase' in d && d.displayPhase === 'loading') ||
+      ('gateRemeasurePending' in d && d.gateRemeasurePending === true),
   )
 }
 

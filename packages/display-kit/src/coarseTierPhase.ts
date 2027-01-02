@@ -25,6 +25,8 @@ export interface CoarseTierPhaseHost
   isMinimized: boolean
   coarseTierRead: CoarseTierRead | undefined
   coarseTierLoading: boolean
+  coarseReadMatches: (read: CoarseTierRead) => boolean
+  coarseTierHasData: boolean
   coarseTierStandsIn: boolean
   phaseViewportCurrent: boolean
 }
@@ -43,6 +45,28 @@ function coarseTierPending(
   self: Pick<CoarseTierPhaseHost, 'coarseTierLoading' | 'coarseTierRead'>,
 ) {
   return self.coarseTierLoading || self.coarseTierRead === undefined
+}
+
+/**
+ * Whether the held read is the one this screen and these settings call for. The
+ * phase does not take it, because it reads `visibleBlocks`.
+ */
+function coarseTierAnswers(
+  self: Pick<
+    CoarseTierPhaseHost,
+    | 'coarseTierLoading'
+    | 'coarseTierRead'
+    | 'coarseReadMatches'
+    | 'coarseTierHasData'
+  >,
+) {
+  const { coarseTierRead } = self
+  return (
+    !self.coarseTierLoading &&
+    coarseTierRead !== undefined &&
+    self.coarseReadMatches(coarseTierRead) &&
+    self.coarseTierHasData
+  )
 }
 
 /**
@@ -95,11 +119,12 @@ export function coarseTierDisplayPhase(
 /**
  * The export gate under the same swap: the foundation's `dataCurrent` waits on
  * a detail fetch that is not running, so with the tier up its read is what the
- * export waits for. Sampled before it lands, it writes the tier empty.
+ * export waits for: landed, and for the screen and settings there now, since
+ * the read is debounced and a script exports right after it navigates.
  */
 export function coarseTierSvgReady(self: CoarseTierPhaseHost) {
   return self.coarseTierStandsIn
-    ? foundationSvgReady(self, () => !coarseTierPending(self))
+    ? foundationSvgReady(self, () => coarseTierAnswers(self))
     : foundationSvgReady(self)
 }
 
@@ -111,6 +136,6 @@ export function coarseTierSvgReady(self: CoarseTierPhaseHost) {
  */
 export function coarseTierDataSettled(self: CoarseTierPhaseHost) {
   return self.coarseTierStandsIn
-    ? foundationDataSettled(self, () => !coarseTierPending(self))
+    ? foundationDataSettled(self, () => coarseTierAnswers(self))
     : foundationDataSettled(self)
 }

@@ -12,11 +12,7 @@ import RenderCanvas from './RenderCanvas.tsx'
 // and until this component it was a `key={canvasKey}` each drop-to-primitive
 // consumer had to remember to write.
 //
-// Driven from a stable parent, NOT from RTL's `rerender()`: in this repo's setup
-// `rerender()` unmounts and remounts the tree, so a key test written with it
-// passes whether or not the key is there (see the note in
-// SequenceFeatureDetails, and `reference-rtl-rerender-remounts`). Both
-// assertions below were confirmed to fail with `key={handle.canvasKey}` removed.
+// Both assertions below were confirmed to fail with `key={handle.canvasKey}` removed.
 function Harness({
   canvasRef,
 }: {

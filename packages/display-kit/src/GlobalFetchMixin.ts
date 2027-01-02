@@ -1,3 +1,4 @@
+import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { types } from '@jbrowse/mobx-state-tree'
 import { RenderLifecycleMixin } from '@jbrowse/render-core/RenderLifecycleMixin'
 
@@ -7,6 +8,7 @@ import { foundationDisplayPhase } from './foundationDisplayPhase.ts'
 import { foundationPaintInert } from './foundationPaintInert.ts'
 import {
   foundationDataSettled,
+  foundationRemeasurePending,
   foundationSvgReady,
 } from './foundationSvgReady.ts'
 import {
@@ -115,6 +117,19 @@ export default function GlobalFetchMixin() {
       get rendersCanvas(): boolean {
         return !self.fetchInert
       },
+      /**
+       * #getter
+       * The held payload was fetched under settings that have since moved, and
+       * is drawn until its refetch lands. It compares the settings tier alone,
+       * so a pan or zoom never raises it.
+       */
+      get staleSettingsDrawn(): boolean {
+        const { loadedFetchKey } = self
+        return (
+          loadedFetchKey !== undefined &&
+          !isDataCurrent(loadedFetchKey.settings, self.settingsFetchInputs)
+        )
+      },
     }))
     .views(self => ({
       /**
@@ -124,6 +139,14 @@ export default function GlobalFetchMixin() {
        */
       get paintInert(): boolean {
         return foundationPaintInert(self)
+      },
+      /**
+       * #getter
+       * `RenderLifecycleMixin`'s hook: `painted` reads pending over a canvas
+       * drawn under the previous settings until the refetch lands.
+       */
+      get paintSuperseded(): boolean {
+        return self.staleSettingsDrawn
       },
       /**
        * #getter
@@ -144,8 +167,16 @@ export default function GlobalFetchMixin() {
       },
       /**
        * #getter
+       * The too-large banner is up and about to be measured again, so the app
+       * is not finished; see `foundationRemeasurePending`.
+       */
+      get gateRemeasurePending(): boolean {
+        return foundationRemeasurePending(self)
+      },
+      /**
+       * #getter
        * The display's visual state, mapped by `foundationDisplayPhase`. This
-       * family's staleness argument is the constant `true`: the last frame is
+       * family's staleness argument is the settings alone: the last frame is
        * genomic and draws correctly under the live view, so a pan or zoom shows
        * no scrim beyond the `isLoading` window. A displayed-regions change
        * drops the frame instead (`clearForDisplayedRegions`).
@@ -153,7 +184,7 @@ export default function GlobalFetchMixin() {
       get displayPhase(): DisplayPhase {
         return foundationDisplayPhase(
           self,
-          () => true,
+          () => !self.staleSettingsDrawn,
           () => self.host.effectiveBodyMounted,
         )
       },

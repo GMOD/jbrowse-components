@@ -229,8 +229,8 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     expect(display.fetchLog.length - before).toBeLessThanOrEqual(5)
   })
 
-  it('holds an export after a zoom in from the banner until the new view is measured', async () => {
-    const { display, view, control } = setup({
+  it('holds an export and the ready marker after a zoom in from the banner until the new view is measured', async () => {
+    const { display, view, track, control } = setup({
       measuresBytes: true,
       estimateBytes: 1e12,
     })
@@ -238,15 +238,24 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     await quiet(display)
     expect(display.regionTooLarge).toBe(true)
     expect(display.svgReady).toBe(true)
+    expect(display.gateRemeasurePending).toBe(false)
 
     control.estimateBytes = 100
     control.fetchDelayMs = 1000
     view.zoomTo(30)
-    expect(display.regionTooLarge).toBe(true)
+    expect(display.displayPhase).toBe('tooLarge')
     expect(display.svgReady).toBe(false)
+    expect(display.gateRemeasurePending).toBe(true)
+    track.setMinimized(true)
+    expect(display.gateRemeasurePending).toBe(false)
+    track.setMinimized(false)
+    display.cancelFetchByUser()
+    expect(display.gateRemeasurePending).toBe(false)
+    display.reload()
     await quiet(display)
     expect(display.regionTooLarge).toBe(false)
     expect(display.svgReady).toBe(true)
+    expect(display.gateRemeasurePending).toBe(false)
   })
 
   it('re-measures no faster than the debounce while a banner covers held data', async () => {

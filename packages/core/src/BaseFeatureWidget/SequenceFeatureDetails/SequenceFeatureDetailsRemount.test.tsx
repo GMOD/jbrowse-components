@@ -56,8 +56,7 @@ function Panel({
 }
 
 // Swaps the feature from inside a tree that stays mounted, which is what the
-// drawer widget does (setFeatureData on the same widget). RTL's rerender()
-// would instead mount a fresh tree, which reinitializes every panel for free.
+// drawer widget does (setFeatureData on the same widget).
 function Harness({
   model,
   next = region,

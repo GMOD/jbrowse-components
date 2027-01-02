@@ -213,10 +213,6 @@ jsdom and React Testing Library:
   real pointer stops at the lowest common ancestor. Fire the realistic pair,
   `mouseOut` with a `relatedTarget` (`CascadingMenu.test.tsx`, "cancels it on
   the event a pointer crossing portals really sends").
-- **The first `rerender()` after `render()` replaces the DOM node**, and a
-  plain `useState` can come back at its initial value. Drive the change through
-  an observable (`poster.test.tsx`); assert `isConnected` at the moment of use
-  plus a call count (`canvasIdentity.test.tsx`), not `not.toBe(before)`.
 - **`el.value = 'x'` never reaches `onChange`**: React's value tracker ignores
   it. Call `HTMLInputElement.prototype`'s `value` setter, then dispatch a
   bubbling `input` event.

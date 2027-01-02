@@ -253,13 +253,45 @@ describe('the swap', () => {
     display.setCoarseTier(
       [{ displayedRegionIndex: 0, payload: { tag: 't' } }],
       {
-        regions: [],
-        key: 'k',
+        regions: view.bufferedVisibleRegions,
+        key: display.coarseTierIssueKey,
       },
     )
     expect(display.displayPhase).toBe('ready')
     expect(display.svgReady).toBe(true)
   })
+
+  it.each<[string, (d: TestDisplay, pan: () => void) => void]>([
+    [
+      'pan past the read',
+      (_display, pan) => {
+        pan()
+      },
+    ],
+    [
+      'setting the summary reads',
+      display => {
+        display.setSharedSetting(1)
+      },
+    ],
+  ])(
+    'holds an export after a %s until the new read lands',
+    async (_n, move) => {
+      const { display, view, control } = setup()
+      view.zoomTo(100)
+      await settle(display)
+      expect(display.svgReady).toBe(true)
+
+      move(display, () => {
+        view.scrollTo(view.offsetPx + view.width * 4)
+      })
+      expect(display.coarseTierLoading).toBe(false)
+      expect(display.svgReady).toBe(false)
+      await settle(display)
+      expect(control.coarseCalls).toHaveLength(2)
+      expect(display.svgReady).toBe(true)
+    },
+  )
 
   it('hands a standing cancel to the foundation, which reads canceled', () => {
     const { display, view } = setup()
@@ -446,6 +478,37 @@ describe('a track on one genome of two', () => {
     await settle(display)
     expect(control.coarseCalls).toHaveLength(1)
   })
+
+  // the read has no region to ask for there, so nothing ends a wait on it
+  it.each([
+    ['a setting the summary reads changed', undefined],
+    ['the banner up', 1e12],
+  ])(
+    'is at rest with only the other genome on screen, %s',
+    async (_n, bytes) => {
+      const { display, view, control } = setup({
+        displayedRegions: [
+          { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 500_000 },
+          { assemblyName: 'volvox2', refName: 'ctgA', start: 0, end: 500_000 },
+        ],
+      })
+      control.coarseBytes = bytes
+      view.zoomTo(100)
+      await settle(display)
+      expect(display.regionTooLarge).toBe(bytes !== undefined)
+      expect(display.viewportEmpty).toBe(false)
+
+      view.scrollTo(view.maxOffset)
+      const visible: { assemblyName: string }[] = view.visibleBlocks
+      expect(new Set(visible.map(r => r.assemblyName))).toEqual(
+        new Set(['volvox2']),
+      )
+      display.setSharedSetting(1)
+      await settle(display)
+      expect(display.svgReady).toBe(true)
+      expect(display.gateRemeasurePending).toBe(false)
+    },
+  )
 })
 
 function holdCoarseReads(control: Control) {

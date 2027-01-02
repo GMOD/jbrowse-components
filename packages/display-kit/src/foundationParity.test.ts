@@ -1,7 +1,7 @@
 // The two LGV fetch foundations each declare `host`, `canvasWidthPx`,
-// `viewportEmpty`, `canRender`, `dataSuperseded`, `paintInert` and `svgReady`
-// over one shared body, and `displayPhase` over one mapping with one argument
-// of their own.
+// `viewportEmpty`, `canRender`, `dataSuperseded`, `paintInert`,
+// `paintSuperseded` and `svgReady` over one shared body, and `displayPhase`
+// over one mapping with one argument of their own.
 //
 // The duplication is the accepted shape, not an oversight waiting for a fold:
 // a mixin under both foundations is the compose layer ADR-041 measured pushing
@@ -34,8 +34,10 @@ const SHARED: [string, keyof typeof files][] = [
   ['canRender', 'GlobalFetchMixin'],
   ['dataSuperseded', 'KeyedFetchMixin'],
   ['paintInert', 'GlobalFetchMixin'],
+  ['paintSuperseded', 'GlobalFetchMixin'],
   ['svgReady', 'GlobalFetchMixin'],
   ['dataSettled', 'GlobalFetchMixin'],
+  ['gateRemeasurePending', 'GlobalFetchMixin'],
 ]
 
 function bodyFrom(source: string, open: number) {

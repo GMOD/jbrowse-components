@@ -20,7 +20,10 @@ re-encode it as `&& !error && !regionTooLarge`.
   (canvas unmounts, `backend.dispose()`); `error`, `canceled` and `loading` are
   overlays over a live canvas.
 - **Only `loading` means work is outstanding.** Every other phase counts as
-  finished for `AppReadyMarker`, `jb.waitReady` and the capture waits.
+  finished for `AppReadyMarker`, `jb.waitReady` and the capture waits. The
+  exception is a `tooLarge` banner about to be measured again
+  (`gateRemeasurePending`), which `AppReadyMarker` holds `loading` for without
+  taking the banner down.
   `canceled` is its own phase so a standing user cancel doesn't hold every
   readiness reader until Retry.
 - **The activity phase is single-sourced** in `computeActivityPhase`, mapped by

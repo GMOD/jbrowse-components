@@ -13,6 +13,7 @@ import { foundationDisplayPhase } from './foundationDisplayPhase.ts'
 import { foundationPaintInert } from './foundationPaintInert.ts'
 import {
   foundationDataSettled,
+  foundationRemeasurePending,
   foundationSvgReady,
 } from './foundationSvgReady.ts'
 import {
@@ -430,6 +431,14 @@ export default function MultiRegionDisplayMixin() {
        */
       get dataSettled(): boolean {
         return foundationDataSettled(self)
+      },
+      /**
+       * #getter
+       * The too-large banner is up and about to be measured again, so the app
+       * is not finished; see `foundationRemeasurePending`.
+       */
+      get gateRemeasurePending(): boolean {
+        return foundationRemeasurePending(self)
       },
 
       /**

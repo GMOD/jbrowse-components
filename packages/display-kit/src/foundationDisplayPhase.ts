@@ -23,7 +23,7 @@ export interface DisplayPhaseFoundation
  * A foundation mixin's `self` as the display it is composed onto: `isMinimized`
  * is `BaseDisplay`'s, which no foundation composes itself.
  */
-function composedDisplay<T extends object>(self: T) {
+export function composedDisplay<T extends object>(self: T) {
   return self as T & Pick<DisplayActivityInputs, 'isMinimized'>
 }
 
@@ -35,8 +35,8 @@ function composedDisplay<T extends object>(self: T) {
  * this single-sources the mapping.
  *
  * `viewportCurrent` is all that genuinely differs, so it stays a parameter:
- * per-region passes its spatial-staleness predicate, global passes
- * `() => true`. `hostMounted` is forwarded for the families whose view can go
+ * per-region passes its spatial and settings staleness, global its settings
+ * staleness alone. `hostMounted` is forwarded for the families whose view can go
  * unmounted under it. Passing `self` straight through keeps the reads inside the
  * thunks, for the MobX reason the compute functions document.
  */
