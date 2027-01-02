@@ -278,6 +278,16 @@ export function doAfterAttach(self: LinearGenomeViewModel) {
       warmOpenTracksGeneric(self)
     }
   })
+  // a step undone to can predate the first measure
+  namedAutorun(
+    self,
+    function adoptWindowAutorun() {
+      if (self.volatileWidth !== undefined && self.windowWidthBp <= 0) {
+        self.adoptWindow()
+      }
+    },
+    { name: 'LGVAdoptWindow' },
+  )
   setupInitWarmup(self)
   setupInitAutorun(self)
   installCoarseBlocks(self, 'LGVCoarseDynamicBlocks')

@@ -514,21 +514,29 @@ export function recordStep(root: object, step: HistoryStep) {
 }
 
 /**
- * Make a write `node`, a display, decides on by itself, from the data it
- * loaded, with no undoable entry of its own. Recorded as one, it is an undo the
- * display answers by writing it again, which no undo gets past.
+ * Make a write that is no edit of the reader's part of the state the history
+ * holds, or only make it where `node`'s root keeps none.
+ */
+export function joinStep(node: IAnyStateTreeNode, write: () => void) {
+  const history = historyOf(getRoot(node))
+  if (history) {
+    history.amend(write)
+  } else {
+    write()
+  }
+}
+
+/**
+ * {@link joinStep} for a write `node`, a display, decides on by itself, from the
+ * data it loaded. As an entry of its own it would be an undo the display
+ * answers by writing it again, which no undo gets past.
  *
  * Nothing is written for a display in a view undo has just taken out
  * ({@link isInSession}): it sees its choice undone and would make it again.
  */
 export function amendStep(node: IAnyStateTreeNode, write: () => void) {
   if (isInSession(node)) {
-    const history = historyOf(getRoot(node))
-    if (history) {
-      history.amend(write)
-    } else {
-      write()
-    }
+    joinStep(node, write)
   }
 }
 

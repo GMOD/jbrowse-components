@@ -1,3 +1,4 @@
+import { joinStep } from '@jbrowse/core/util/TimeTraveller'
 import { createElementId } from '@jbrowse/core/util/types/mst'
 import { cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { namedAutorun } from '@jbrowse/render-core/namedReactions'
@@ -578,7 +579,10 @@ export function WorkspaceLayoutMixin() {
           function homeUnassignedViewsAutorun() {
             const host: LayoutHostSelf = self
             if (host.views) {
-              self.homeUnassignedViews(host.views.map(v => v.id))
+              const viewIds = host.views.map(v => v.id)
+              joinStep(self, () => {
+                self.homeUnassignedViews(viewIds)
+              })
             }
           },
           { name: 'HomeUnassignedViews' },

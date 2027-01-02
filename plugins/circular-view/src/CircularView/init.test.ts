@@ -1,8 +1,11 @@
 import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
+import { getRoot, getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import type { CircularViewModel } from './model.ts'
+import type TimeTraveller from '@jbrowse/core/util/TimeTraveller'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
@@ -46,6 +49,32 @@ async function setup(init: Record<string, unknown>, assemblies = ['volvox']) {
   await when(() => view.displayedRegions.length > 0)
   return { session, view }
 }
+
+test('the height a first measure gives a restored view is no step to undo', async () => {
+  const { session, view: launched } = await setup({ assembly: 'volvox' })
+  const root = getRoot<{
+    history: Instance<typeof TimeTraveller>
+    session: { views: CircularViewModel[] }
+    setSession: (snapshot: Record<string, unknown>) => void
+  }>(session)
+  root.setSession({
+    name: 'restored',
+    views: [
+      {
+        type: 'CircularView',
+        displayedRegions: getSnapshot(launched).displayedRegions,
+      },
+    ],
+  })
+  const view = root.session.views[0]!
+  const { height } = view
+
+  view.setWidth(900)
+  root.history.flushPendingRecord()
+
+  expect(view.height).not.toBe(height)
+  expect(root.history.canUndo).toBe(false)
+})
 
 test('regions restricts the circle, in the order given', async () => {
   const { view } = await setup({

@@ -17,6 +17,7 @@ import {
   polarToCartesian,
   sum,
 } from '@jbrowse/core/util'
+import { joinStep } from '@jbrowse/core/util/TimeTraveller'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
   getConfAssemblyNamesOrNone,
@@ -1294,7 +1295,9 @@ function stateModelFactory(pluginManager: PluginManager) {
           self.heightFollowsWidth &&
           isSessionWithMultipleViews(getSession(self))
         ) {
-          self.height = openingHeight(clamped)
+          joinStep(self, () => {
+            self.height = openingHeight(clamped)
+          })
         }
         self.volatileWidth = clamped
         return clamped

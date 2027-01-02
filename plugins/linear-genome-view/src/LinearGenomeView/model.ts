@@ -29,6 +29,7 @@ import {
   pxToBp,
   setDisplayedRegionsKeepingCenter,
 } from '@jbrowse/core/util/Base1DUtils'
+import { joinStep } from '@jbrowse/core/util/TimeTraveller'
 import { scaleBandHeights } from '@jbrowse/core/util/bandHeight'
 import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
 import calculateDynamicBlocks from '@jbrowse/core/util/calculateDynamicBlocks'
@@ -1445,15 +1446,27 @@ export function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #action
+       * Give a view that holds no window one from its measured width, as part of
+       * the undo step it is on: an undo back past the first measure would
+       * otherwise leave the view with no window.
+       */
+      adoptWindow() {
+        const width = self.volatileWidth ?? 0
+        if (width > 0 && self.windowWidthBp <= 0) {
+          joinStep(self, () => {
+            self.windowWidthBp = (self.legacyBpPerPx || 1) * width
+            self.legacyBpPerPx = 0
+          })
+        }
+      },
+      /**
+       * #action
        * A resize keeps the window in bp, so `bpPerPx` follows the new width.
        */
       setWidth(newWidth: number) {
         const unmeasured = self.bpPerPx <= 0
         self.volatileWidth = newWidth
-        if (newWidth > 0 && self.windowWidthBp <= 0) {
-          self.windowWidthBp = (self.legacyBpPerPx || 1) * newWidth
-          self.legacyBpPerPx = 0
-        }
+        this.adoptWindow()
         if (unmeasured && self.bpPerPx > 0) {
           // a restored snapshot's consumers would otherwise fetch at 1 bp/px until the blocks settle
           self.coarseBpPerPx = self.bpPerPx
