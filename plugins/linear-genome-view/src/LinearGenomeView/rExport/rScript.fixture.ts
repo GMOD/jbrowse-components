@@ -8,7 +8,7 @@ import { getEnv } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
-import { schemaProblems } from '../../../../../products/jbrowse-cli/src/commands/validate/schemaValidate.ts'
+import { schemaProblems } from '../../../../../packages/config-validator/src/schemaValidate.ts'
 
 import type { RExportTrack } from './rScript.ts'
 

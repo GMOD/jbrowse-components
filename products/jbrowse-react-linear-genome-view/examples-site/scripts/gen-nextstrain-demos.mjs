@@ -732,7 +732,7 @@ function buildConfig({ assembly, slug, geneFeats, seq, genomesCram }) {
 // would put the whole CLI in the site's install for one function.
 async function assertConfigValid(config, file) {
   const { validateConfig } =
-    await import('../../../jbrowse-cli/src/commands/validate/validateConfig.ts')
+    await import('../../../../packages/config-validator/src/validateConfig.ts')
   const { problems } = validateConfig({
     assemblies: [config.assembly],
     tracks: config.tracks,

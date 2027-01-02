@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { configJsonSchema } from '../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+import { configJsonSchema } from '../packages/config-validator/src/configSchema.generated.ts'
 
 // ADR-238: a part turns off through its `show` member and a threshold is a
 // filter predicate, so a show*, hide*, min* or max* config slot, or one with

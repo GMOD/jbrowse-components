@@ -25,7 +25,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { validateConfig } from '../products/jbrowse-cli/src/commands/validate/validateConfig.ts'
+import { validateConfig } from '../packages/config-validator/src/validateConfig.ts'
 
 const { values, positionals } = parseArgs({
   options: { 'schema-only': { type: 'boolean' } },

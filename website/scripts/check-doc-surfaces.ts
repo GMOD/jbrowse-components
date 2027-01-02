@@ -38,7 +38,7 @@ import { join } from 'node:path'
 
 import * as ts from 'typescript'
 
-import { configManifest } from '../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../../packages/config-validator/src/configManifest.generated.ts'
 import { isDocFile, reportProblems, walkFiles } from './check-utils.ts'
 import { docsDir, repoRoot } from './paths.ts'
 

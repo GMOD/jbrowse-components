@@ -7,10 +7,10 @@
 //   node scripts/generateConfigManifest.ts
 //
 // Emitted as a .ts module rather than a .json file so it compiles and bundles
-// with the CLI like any other source — no JSON import attributes, no file to
+// with the validator like any other source — no JSON import attributes, no file to
 // copy into dist, nothing to add to package.json `files`.
 //
-// The heavy half of validation lives here, run once. What ships in the CLI is
+// The heavy half of validation lives here, run once. What ships is
 // the manifest plus a few hundred lines of plain checking, so `jbrowse validate`
 // stays instant and pulls in no plugins.
 //
@@ -35,7 +35,7 @@ import { parseArgs } from 'node:util'
 
 import esbuild from 'esbuild'
 
-import { configJsonSchema } from '../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+import { configJsonSchema } from '../packages/config-validator/src/configSchema.generated.ts'
 import {
   checkOrWriteAll,
   formatMarkdown,
@@ -125,7 +125,7 @@ if (pluginBundles.length > 0 && args.out === undefined) {
 const RESOLVE_DIR = path.join(REPO_ROOT, 'products/jbrowse-web')
 const OUT = path.join(
   REPO_ROOT,
-  'products/jbrowse-cli/src/commands/validate/configManifest.generated.ts',
+  'packages/config-validator/src/configManifest.generated.ts',
 )
 const DISPLAY_TABLE_OUT = path.join(
   REPO_ROOT,
@@ -133,7 +133,7 @@ const DISPLAY_TABLE_OUT = path.join(
 )
 const SCHEMA_OUT = path.join(
   REPO_ROOT,
-  'products/jbrowse-cli/src/commands/validate/configSchema.generated.ts',
+  'packages/config-validator/src/configSchema.generated.ts',
 )
 const VERSION = (
   JSON.parse(

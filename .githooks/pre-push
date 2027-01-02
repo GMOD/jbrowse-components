@@ -609,8 +609,8 @@ fi
 # fails it on main: on 2026-11-01 a field's default scale moved and three of
 # its tests went red in CI after every local gate passed. It runs here, after
 # autogen, when the push or autogen's rewrite moves the manifest.
-manifest=products/jbrowse-cli/src/commands/validate/configManifest.generated.ts
-validator=products/jbrowse-cli/src/commands/validate/validateConfig.test.ts
+manifest=packages/config-validator/src/configManifest.generated.ts
+validator=packages/config-validator/src/validateConfig.test.ts
 validator_pid=
 if printf '%s\n' "$range_files" | grep -qxF "$manifest" ||
   ! git diff --quiet HEAD -- "$manifest"; then

@@ -833,7 +833,7 @@ export default defineConfig(
     files: [
       'plugins/alignments/src/SamAdapter/**/*.{ts,tsx}',
       'packages/cigar-utils/src/**/*.{ts,tsx}',
-      'products/jbrowse-cli/src/commands/validate/alignmentsFilterRules/samFlags.ts',
+      'packages/config-validator/src/alignmentsFilterRules/samFlags.ts',
     ],
     // Same carve-out as the source block this overrides, or a test under either
     // path would get the source-only rules switched back on.

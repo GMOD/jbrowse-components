@@ -2,8 +2,8 @@ import fs from 'node:fs'
 
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
-import { configManifest } from '../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { liftToSnapshot } from '../../../../products/jbrowse-cli/src/commands/validate/liftConfig.ts'
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
+import { liftToSnapshot } from '../../../../packages/config-validator/src/liftConfig.ts'
 import { configSchemaFactory } from './configSchema.ts'
 
 // `jbrowse validate` lifts a file's spellings from the manifest's record of

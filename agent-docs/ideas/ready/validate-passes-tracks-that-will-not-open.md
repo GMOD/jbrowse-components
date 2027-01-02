@@ -14,7 +14,7 @@ All of these print "looks good" (rechecked 2026-12-29):
 - a track on another assembly than its view
 
 `checkViewReferences` in
-`products/jbrowse-cli/src/commands/validate/validateConfig.ts` skips an entry
+`packages/config-validator/src/validateConfig.ts` skips an entry
 with no `trackId`, which is every saved track, and does not walk a synteny view's
 `levels[].tracks`. The manifest lists each track's `displayTypes`. Warn rather
 than error where the config declares plugins.

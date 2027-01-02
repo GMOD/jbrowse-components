@@ -39,7 +39,7 @@ import {
   trackFields,
   viewFields,
 } from './fields.ts'
-import { configManifest } from '../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
 import { toProtocolUrl } from '../../../../packages/core/src/util/jbrowseProtocol.ts'
 import {
   pageUrlParams,

@@ -15,10 +15,10 @@ import {
   trackModifierNames,
 } from '@jbrowse/launch-args/displaySettings'
 
+import { configManifest } from '../../../packages/config-validator/src/configManifest.generated.ts'
+import { configJsonSchema } from '../../../packages/config-validator/src/configSchema.generated.ts'
+import { schemaProblems } from '../../../packages/config-validator/src/schemaValidate.ts'
 import { slotPathsByType } from '../../../scripts/configSlotPaths.ts'
-import { configManifest } from '../../jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { configJsonSchema } from '../../jbrowse-cli/src/commands/validate/configSchema.generated.ts'
-import { schemaProblems } from '../../jbrowse-cli/src/commands/validate/schemaValidate.ts'
 
 import type { Category } from '@jbrowse/launch-args/displaySettings'
 

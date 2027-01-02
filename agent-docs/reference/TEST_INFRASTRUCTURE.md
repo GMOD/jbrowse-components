@@ -77,7 +77,7 @@ that record. It cannot see:
   in: that finds no suite that scans the repo through `fs`.
 - **A mark rule, color object or preset before `pnpm autogen` copies it** into
   the CLI's `markRules/`: the CLI suites read the copies. Run
-  `products/jbrowse-cli/src/commands/validate` by name after autogen;
+  `packages/config-validator/src` by name after autogen;
   `markDisplays.test.ts` there wants a case reaching every rule.
 - **An SVG export path**: jbrowse-web's export snapshots are a remote project,
   so grep `products/jbrowse-web/src/tests/__snapshots__/` for the markup you

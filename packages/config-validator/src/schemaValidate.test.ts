@@ -17,7 +17,7 @@ import {
 
 const { hasDeclaredShape } = coreSchemaValidator
 
-const REPO_ROOT = path.resolve(__dirname, '../../../../..')
+const REPO_ROOT = path.resolve(__dirname, '../../..')
 
 // A config with nothing wrong with it, cloned and broken per-test. Uses the
 // `uri` shorthand deliberately: an adapter written that way never mentions the

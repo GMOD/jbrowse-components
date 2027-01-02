@@ -14,9 +14,9 @@ import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 
 import { trackTypeForAdapter } from '../packages/add-track-core/src/formats.ts'
-import { validateConfig } from '../products/jbrowse-cli/src/commands/validate/validateConfig.ts'
+import { validateConfig } from '../packages/config-validator/src/validateConfig.ts'
 
-import type { Problem } from '../products/jbrowse-cli/src/commands/validate/types.ts'
+import type { Problem } from '../packages/config-validator/src/types.ts'
 
 const { values } = parseArgs({
   options: {

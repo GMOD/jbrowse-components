@@ -31,12 +31,9 @@ import { check, formatMarkdown } from '../website/scripts/check-utils.ts'
 import { closure, edgesOf, resolve } from './moduleClosure.ts'
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..')
-const VALIDATE_DIR = path.join(
-  REPO_ROOT,
-  'products/jbrowse-cli/src/commands/validate',
-)
+const VALIDATE_DIR = path.join(REPO_ROOT, 'packages/config-validator/src')
 
-// Each rule list the CLI carries: its entry, the seam beside it where it reads
+// Each rule list the validator carries: its entry, the seam beside it where it reads
 // anything from outside its directory, and the directory its copy goes to
 const RULE_LISTS: { entry: string; seam?: string; out: string }[] = [
   {
@@ -72,7 +69,7 @@ function header(source: string) {
 function refuseDocTags(file: string, text: string) {
   if (/^\s*\*\s*#[a-zA-Z]/m.test(text)) {
     throw new Error(
-      `${relative(file)} carries an api-docs tag, and its copy in the CLI would be documented a second time`,
+      `${relative(file)} carries an api-docs tag, and its copy in the validator would be documented a second time`,
     )
   }
 }
@@ -105,7 +102,7 @@ function seamLinesOf(SEAM: string, foreign: readonly string[]) {
     }
     if (edgesOf(target).length > 0) {
       throw new Error(
-        `${relative(target)} imports other modules, and the CLI carries a copy of it alone: state what ${relative(SEAM)} reads in a module that imports nothing`,
+        `${relative(target)} imports other modules, and the validator carries a copy of it alone: state what ${relative(SEAM)} reads in a module that imports nothing`,
       )
     }
     return {
@@ -154,7 +151,9 @@ function copyRuleList(
     (n, i) => names.indexOf(n) !== i || (SEAM && n === path.basename(SEAM)),
   )
   if (clash) {
-    throw new Error(`two modules the CLI would carry are both named ${clash}`)
+    throw new Error(
+      `two modules the validator would carry are both named ${clash}`,
+    )
   }
 
   const outputs = new Map<string, string>([

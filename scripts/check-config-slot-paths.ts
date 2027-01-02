@@ -12,7 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-import { configManifest } from '../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../packages/config-validator/src/configManifest.generated.ts'
 import { sessionKeyPaths, slotPaths } from './configSlotPaths.ts'
 
 const root = join(import.meta.dirname, '..')

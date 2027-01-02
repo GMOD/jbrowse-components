@@ -1,4 +1,4 @@
-import { configManifest } from '../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
 import {
   canonicalDisplayType,
   defaultDisplay,

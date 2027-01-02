@@ -21,7 +21,6 @@ import {
   trackTypeForAdapter,
 } from '@jbrowse/add-track-core'
 
-import { isRecord } from '../../isRecord.ts'
 import { filterProblems } from './alignmentsFilterRules/filterFields.ts'
 import { basesEntryProblems } from './alignmentsLayerRules/basesFilterRules.ts'
 import {
@@ -30,6 +29,7 @@ import {
 } from './alignmentsLayerRules/layerFilterRules.ts'
 import { configManifest } from './configManifest.generated.ts'
 import { displayDefaultsForTrackType, typeEntry } from './displayDefaultKeys.ts'
+import { isRecord } from './isRecord.ts'
 import {
   laneTrackRuleProblems,
   unmatchedTrackProblems,

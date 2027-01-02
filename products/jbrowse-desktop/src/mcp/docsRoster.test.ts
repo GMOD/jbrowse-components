@@ -3,9 +3,9 @@ import path from 'node:path'
 
 import { createJbApi } from '@jbrowse/app-core'
 
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
+import { configJsonSchema } from '../../../../packages/config-validator/src/configSchema.generated.ts'
 import { slotPathsByType } from '../../../../scripts/configSlotPaths.ts'
-import { configManifest } from '../../../jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { configJsonSchema } from '../../../jbrowse-cli/src/commands/validate/configSchema.generated.ts'
 import { CODE_TIMEOUT_DEFAULT_MS } from '../../electron/mcp/budgets.ts'
 import {
   DOC_TOPICS,

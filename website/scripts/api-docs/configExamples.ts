@@ -9,7 +9,7 @@ import {
 import {
   hasSchemaDefinition,
   schemaProblems,
-} from '../../../products/jbrowse-cli/src/commands/validate/schemaValidate.ts'
+} from '../../../packages/config-validator/src/schemaValidate.ts'
 import { configManifest } from './configManifest.ts'
 import { fence, section } from './markdown.ts'
 

@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { configJsonSchema } from '../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+import { configJsonSchema } from '../packages/config-validator/src/configSchema.generated.ts'
 import { RULINGS, SWITCH_NAME_RULINGS } from './configSpellingRulings.ts'
 import { divergentShapes, rulingProblems } from './configSpellingShapes.ts'
 import { switchNames } from './switchNames.ts'

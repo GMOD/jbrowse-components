@@ -44,12 +44,12 @@ import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
 
-import { genomeConfigUrl } from '../../packages/launch-args/src/genome.ts'
 import {
   configSchemaUrl,
   schemaProblems,
-} from '../../products/jbrowse-cli/src/commands/validate/schemaValidate.ts'
-import { validateConfig } from '../../products/jbrowse-cli/src/commands/validate/validateConfig.ts'
+} from '../../packages/config-validator/src/schemaValidate.ts'
+import { validateConfig } from '../../packages/config-validator/src/validateConfig.ts'
+import { genomeConfigUrl } from '../../packages/launch-args/src/genome.ts'
 import { deriveAddAssembly } from '../src/lib/derive-add-assembly.ts'
 import { defaultSessionObject } from '../src/lib/derive-set-default-session.ts'
 import {

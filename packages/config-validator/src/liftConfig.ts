@@ -1,6 +1,6 @@
 import { isKeyedWrites, keyedBase } from '@jbrowse/add-track-core'
 
-import { isRecord } from '../../isRecord.ts'
+import { isRecord } from './isRecord.ts'
 
 import type { SlotEntry } from './types.ts'
 

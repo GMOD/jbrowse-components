@@ -1,0 +1,54 @@
+{
+  "name": "@jbrowse/config-validator",
+  "version": "5.0.0-rc.5",
+  "type": "module",
+  "description": "The checks `jbrowse validate` runs over a JBrowse config, for the CLI and the add-track form",
+  "keywords": [
+    "jbrowse",
+    "jbrowse2"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://jbrowse.org",
+  "bugs": "https://github.com/GMOD/jbrowse-components/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GMOD/jbrowse-components.git",
+    "directory": "packages/config-validator"
+  },
+  "author": "JBrowse Team",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./configManifest": "./src/configManifest.generated.ts",
+    "./displayDefaultKeys": "./src/displayDefaultKeys.ts",
+    "./liftConfig": "./src/liftConfig.ts",
+    "./suggest": "./src/suggest.ts"
+  },
+  "files": [
+    "esm"
+  ],
+  "scripts": {
+    "build:esm": "node ../../node_modules/typescript7/bin/tsc --build tsconfig.build.esm.json",
+    "build": "pnpm build:esm",
+    "clean": "rimraf esm *.tsbuildinfo",
+    "prebuild": "pnpm clean",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@jbrowse/add-track-core": "workspace:^",
+    "ajv": "^8.21.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "esm/index.js",
+    "types": "esm/index.d.ts",
+    "exports": {
+      ".": "./esm/index.js",
+      "./configManifest": "./esm/configManifest.generated.js",
+      "./displayDefaultKeys": "./esm/displayDefaultKeys.js",
+      "./liftConfig": "./esm/liftConfig.js",
+      "./suggest": "./esm/suggest.js"
+    }
+  },
+  "sideEffects": false
+}

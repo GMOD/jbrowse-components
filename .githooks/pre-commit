@@ -53,7 +53,7 @@ fi
 if [ "${SKIP_CONFIG_CHECK:-}" != 1 ]; then
   croot=$(git rev-parse --show-toplevel)
   cached=$(git diff --cached --name-only --diff-filter=ACMR || true)
-  manifest=products/jbrowse-cli/src/commands/validate/configManifest.generated.ts
+  manifest=packages/config-validator/src/configManifest.generated.ts
   cstatus=0
   cout=
 

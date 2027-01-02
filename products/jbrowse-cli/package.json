@@ -35,9 +35,9 @@
     "@gmod/faidx": "^3.1.1",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/cigar-utils": "workspace:^",
+    "@jbrowse/config-validator": "workspace:^",
     "@jbrowse/launch-args": "workspace:^",
     "@jbrowse/text-indexing-core": "workspace:^",
-    "ajv": "^8.21.0",
     "cli-progress": "^3.12.0"
   },
   "publishConfig": {

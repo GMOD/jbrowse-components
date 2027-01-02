@@ -49,7 +49,7 @@ if not have_shellcheck:
 # MST on load, so a script writes it, ships it, and nobody ever reads it — the
 # whole reason v5 put every setting directly on the view object. `init` is the
 # deprecated nesting, still lifted, and its contents get the same check.
-MANIFEST = "products/jbrowse-cli/src/commands/validate/configManifest.generated.ts"
+MANIFEST = "packages/config-validator/src/configManifest.generated.ts"
 _manifest = open(MANIFEST).read()
 _manifest_json = json.loads(_manifest[_manifest.index("= {") + 2:])
 VIEW_KEYS = {

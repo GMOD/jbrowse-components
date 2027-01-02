@@ -176,7 +176,7 @@ const GENERATORS: Generator[] = [
     independent: true,
   },
   {
-    // products/jbrowse-cli/src/commands/validate/markRules: the mark display's
+    // packages/config-validator/src/markRules: the mark display's
     // rule list and the modules it stands on, copied whole, so `jbrowse
     // validate` reports what the display's corner notice reports.
     name: 'mark rule list',

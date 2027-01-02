@@ -1,9 +1,9 @@
-import { configManifest } from '../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../packages/config-validator/src/configManifest.generated.ts'
 /**
  * @jest-environment node
  */
 /* eslint-disable unicorn/no-thenable -- `if`/`then` are JSON Schema keywords */
-import { configJsonSchema } from '../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+import { configJsonSchema } from '../packages/config-validator/src/configSchema.generated.ts'
 import {
   sessionKeyPaths,
   slotPaths,

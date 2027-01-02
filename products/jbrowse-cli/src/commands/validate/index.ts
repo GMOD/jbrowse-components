@@ -1,22 +1,24 @@
 import {
+  configJsonSchema,
+  configManifest,
+  coreSchemaValidator,
+  createSchemaValidator,
+  misnamedByTitle,
+  pluginManifestOf,
+  validateConfig,
+  withPluginManifests,
+  withPluginSchemas,
+} from '@jbrowse/config-validator'
+
+import {
   STDIN_ARG,
   parseCommand,
   readConfigFile,
   readJsonFile,
   resolveConfigPath,
 } from '../../utils.ts'
-import { configManifest } from './configManifest.generated.ts'
-import { configJsonSchema } from './configSchema.generated.ts'
-import { misnamedByTitle } from './misnamed.ts'
-import {
-  pluginManifestOf,
-  withPluginManifests,
-  withPluginSchemas,
-} from './pluginManifest.ts'
-import { coreSchemaValidator, createSchemaValidator } from './schemaValidate.ts'
-import { validateConfig } from './validateConfig.ts'
 
-import type { Problem } from './types.ts'
+import type { Problem } from '@jbrowse/config-validator'
 
 const description =
   'Check a JBrowse configuration for errors, including the ones JBrowse itself accepts without an error'

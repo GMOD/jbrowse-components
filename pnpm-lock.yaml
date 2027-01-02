@@ -611,6 +611,15 @@ importers:
 
   packages/cigar-utils: {}
 
+  packages/config-validator:
+    dependencies:
+      '@jbrowse/add-track-core':
+        specifier: workspace:^
+        version: link:../add-track-core
+      ajv:
+        specifier: ^8.21.0
+        version: 8.21.0
+
   packages/core:
     dependencies:
       '@emotion/cache':
@@ -1403,6 +1412,9 @@ importers:
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../../packages/add-track-core
+      '@jbrowse/config-validator':
+        specifier: workspace:^
+        version: link:../../packages/config-validator
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -2431,15 +2443,15 @@ importers:
       '@jbrowse/cigar-utils':
         specifier: workspace:^
         version: link:../../packages/cigar-utils
+      '@jbrowse/config-validator':
+        specifier: workspace:^
+        version: link:../../packages/config-validator
       '@jbrowse/launch-args':
         specifier: workspace:^
         version: link:../../packages/launch-args
       '@jbrowse/text-indexing-core':
         specifier: workspace:^
         version: link:../../packages/text-indexing-core
-      ajv:
-        specifier: ^8.21.0
-        version: 8.21.0
       cli-progress:
         specifier: ^3.12.0
         version: 3.12.0

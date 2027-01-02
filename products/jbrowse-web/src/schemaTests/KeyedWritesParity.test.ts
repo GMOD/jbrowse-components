@@ -11,8 +11,8 @@ import {
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { displayForms } from '@jbrowse/product-core'
 
-import { configManifest } from '../../../jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { mergeBySlots } from '../../../jbrowse-cli/src/commands/validate/liftConfig.ts'
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
+import { mergeBySlots } from '../../../../packages/config-validator/src/liftConfig.ts'
 import corePlugins from '../corePlugins.ts'
 
 // ADR-257's one table of (base, write) cases, pushed through the four

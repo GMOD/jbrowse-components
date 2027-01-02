@@ -12,9 +12,9 @@ import path from 'node:path'
 
 import ts from 'typescript'
 
-import { configManifest } from '../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { configJsonSchema } from '../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
-import { schemaProblems } from '../products/jbrowse-cli/src/commands/validate/schemaValidate.ts'
+import { configManifest } from '../packages/config-validator/src/configManifest.generated.ts'
+import { configJsonSchema } from '../packages/config-validator/src/configSchema.generated.ts'
+import { schemaProblems } from '../packages/config-validator/src/schemaValidate.ts'
 
 const root = path.join(__dirname, '..')
 const BROWSER_TESTS = 'products/jbrowse-web/browser-tests'

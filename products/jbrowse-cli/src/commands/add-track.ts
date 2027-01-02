@@ -1,6 +1,8 @@
 import path from 'node:path'
 
 import { fileNameOf } from '@jbrowse/add-track-core'
+import { configManifest } from '@jbrowse/config-validator/configManifest'
+import { typeEntry } from '@jbrowse/config-validator/displayDefaultKeys'
 import {
   guessTrack,
   guessTrackType,
@@ -32,8 +34,6 @@ import {
   warnUnknownAssemblyNames,
 } from './add-track-utils/validators.ts'
 import { upsertConfigEntry } from './shared/config-operations.ts'
-import { configManifest } from './validate/configManifest.generated.ts'
-import { typeEntry } from './validate/displayDefaultKeys.ts'
 
 import type { Config } from '../base.ts'
 import type { Adapter, Location } from '@jbrowse/launch-args'

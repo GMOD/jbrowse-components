@@ -1,5 +1,5 @@
 import { formats } from '../../../../packages/add-track-core/src/formats.ts'
-import { configManifest } from '../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+import { configManifest } from '../../../../packages/config-validator/src/configManifest.generated.ts'
 import { fileKind, lookupTrack, ownDisplayConfig } from './configs.ts'
 
 test('every format add-track opens names the file a reader needs', () => {

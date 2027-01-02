@@ -15,8 +15,7 @@ import type { FieldPresets } from '../../../packages/core/src/util/colorScale.ts
 // only ever hedge at it: `uri` covers most adapters, 14 have no shorthand at
 // all, and one page saying so beats a sentence in file_types.md that a reader
 // has to take on faith.
-const MANIFEST =
-  'products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
+const MANIFEST = 'packages/config-validator/src/configManifest.generated.ts'
 
 export interface ManifestSlot {
   name: string

@@ -4,13 +4,13 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { isRecord } from '../../isRecord.ts'
 import { configManifest } from './configManifest.generated.ts'
+import { isRecord } from './isRecord.ts'
 import { liftToSnapshot } from './liftConfig.ts'
 import { MARK_RULES } from './markRules/markProblems.ts'
 import { validateConfig } from './validateConfig.ts'
 
-const REPO_ROOT = path.resolve(__dirname, '../../../../..')
+const REPO_ROOT = path.resolve(__dirname, '../../..')
 
 function configOf(
   marks: unknown[],

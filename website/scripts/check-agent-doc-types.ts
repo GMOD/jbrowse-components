@@ -87,10 +87,7 @@ function documented(name: string) {
 // its `retiredTypes`), so this cannot disagree with what the plugins declare.
 function registeredAliases() {
   const manifest = readFileSync(
-    join(
-      repoRoot,
-      'products/jbrowse-cli/src/commands/validate/configManifest.generated.ts',
-    ),
+    join(repoRoot, 'packages/config-validator/src/configManifest.generated.ts'),
     'utf8',
   )
   const names = new Set<string>()

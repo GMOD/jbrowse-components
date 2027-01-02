@@ -1,17 +1,17 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
+import {
+  displayDefaultSlots,
+  displayDefaultsForTrackType,
+} from '@jbrowse/config-validator/displayDefaultKeys'
+import { mergeBySlots } from '@jbrowse/config-validator/liftConfig'
+import { slotsDeclarePath, suggestKey } from '@jbrowse/config-validator/suggest'
 import { syntenyAdapterTypes } from '@jbrowse/launch-args'
 
 import { isRecord } from '../../isRecord.ts'
 import { isURL } from '../../types/common.ts'
 import { parseCommaSeparatedString } from '../../utils.ts'
-import {
-  displayDefaultSlots,
-  displayDefaultsForTrackType,
-} from '../validate/displayDefaultKeys.ts'
-import { mergeBySlots } from '../validate/liftConfig.ts'
-import { slotsDeclarePath, suggestKey } from '../validate/suggest.ts'
 import { parseJsonFlag } from './validators.ts'
 
 import type { Track } from '../../base.ts'

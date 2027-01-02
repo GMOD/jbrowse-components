@@ -57,8 +57,7 @@ function runQuiet(command: string, args: string[], what: string) {
   }
 }
 
-const CONFIG_SCHEMA =
-  'products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+const CONFIG_SCHEMA = 'packages/config-validator/src/configSchema.generated.ts'
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'))
 

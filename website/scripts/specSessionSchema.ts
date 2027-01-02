@@ -3,8 +3,8 @@
 // This finds it from the spec list, against the same schema `jbrowse validate`
 // uses: each view through `$defs/View`, and the session tracks as a config.
 
-import { schemaProblems } from '../../products/jbrowse-cli/src/commands/validate/schemaValidate.ts'
-import { validateConfig } from '../../products/jbrowse-cli/src/commands/validate/validateConfig.ts'
+import { schemaProblems } from '../../packages/config-validator/src/schemaValidate.ts'
+import { validateConfig } from '../../packages/config-validator/src/validateConfig.ts'
 import {
   defaultDisplay,
   lookupTrack,

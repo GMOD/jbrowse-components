@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { configManifest } from '../../../../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
-import { configJsonSchema } from '../../../../../products/jbrowse-cli/src/commands/validate/configSchema.generated.ts'
+import { configManifest } from '../../../../../packages/config-validator/src/configManifest.generated.ts'
+import { configJsonSchema } from '../../../../../packages/config-validator/src/configSchema.generated.ts'
 import { slotPathsByType } from '../../../../../scripts/configSlotPaths.ts'
 import { GGJBROWSE_VERSION, READERS, SEQUENCE_ADAPTERS } from './rScript.ts'
 
