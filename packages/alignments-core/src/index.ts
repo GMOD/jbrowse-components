@@ -226,6 +226,7 @@ export {
   coverageBinAt,
   findSignificantInBin,
   interbaseDepthAt,
+  isSubPixel,
 } from './coverageDownsampling.ts'
 export type {
   CoverageRegion,

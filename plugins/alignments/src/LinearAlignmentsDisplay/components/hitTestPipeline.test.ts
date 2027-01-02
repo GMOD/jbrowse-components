@@ -517,9 +517,65 @@ describe.each([false, true])(
     })
 
     it('answers the one drawn on top of those sharing a pixel', () => {
-      const answers = hits([1102, 1104, 1107], 10).map(c => c.mismatch)
-      expect(new Set(answers)).toEqual(new Set([undefined, 1107]))
+      const answers = hits([1101, 1102, 1104], 10).map(c => c.mismatch)
+      expect(new Set(answers)).toEqual(new Set([undefined, 1104]))
     })
+
+    // 1107 lies 10.7 px in, so its cell snaps to the next column
+    it('answers the one drawn in the column, not one drawn beside it', () => {
+      const answers = hits([1100, 1107], 10).map(c => c.mismatch)
+      const column = (x: number) => answers[reversed ? WIDTH - 1 - x : x]
+      expect([column(10), column(11)]).toEqual([1100, 1107])
+    })
+
+    it('answers the base alone at 1 bp per pixel from a fractional start', () => {
+      // (end - start) / width comes back 1.0000000000000002
+      const start = 1000.1
+      const bpRange: [number, number] = [start, start + 40.00000000001]
+      const resolved = {
+        ...makeResolved({
+          mismatchPositions: Uint32Array.of(1010),
+          mismatchYs: new Uint16Array(1),
+          mismatchBases: Uint8Array.of(65),
+        }),
+        bpRange,
+        blockWidth: WIDTH,
+        reversed,
+      }
+      const inked = Array.from(
+        { length: WIDTH },
+        (_, x) => performHitTest(x, 60, resolved, ZOOMED_OUT_OPTS).type,
+      ).filter(type => type === 'cigar')
+      expect(inked).toHaveLength(1)
+    })
+
+    it.each([2, 3, 5, 10, 20])(
+      'a 1 bp deletion is hit at every position at %s bp per pixel',
+      bpPerPx => {
+        const span = WIDTH * bpPerPx
+        const missed = Array.from(
+          { length: 30 },
+          (_, i) => 1000 + 10 * bpPerPx + i,
+        ).filter(pos => {
+          const resolved = {
+            ...makeResolved({
+              gapPositions: Uint32Array.of(pos, pos + 1),
+              gapYs: new Uint16Array(1),
+              gapTypes: Uint8Array.of(GAP_DELETION),
+            }),
+            bpRange: [1000, 1000 + span] as [number, number],
+            blockWidth: WIDTH,
+            reversed,
+          }
+          const middle = (pos + 0.5 - 1000) / bpPerPx
+          // the column whose centre the 1 px bar about its middle covers
+          const x = Math.floor(reversed ? WIDTH - middle : middle)
+          const hit = performHitTest(x, 60, resolved, ZOOMED_OUT_OPTS)
+          return !(hit.type === 'cigar' && hit.hit.type === 'deletion')
+        })
+        expect(missed).toEqual([])
+      },
+    )
 
     it('answers the base alone at 1 bp per pixel', () => {
       const answers = hits([1010], 1).map(c => c.mismatch)
@@ -960,6 +1016,57 @@ describe("a read under another read's intron", () => {
     })
   })
 })
+
+describe.each([false, true])(
+  'an exon a pixel wide between two introns of its read (reversed %s)',
+  reversed => {
+    it.each([5, 20])('answers at %s bp per pixel', bpPerPx => {
+      const end = 1000 + 40 * bpPerPx
+      const unreached = Array.from(
+        { length: 2 * bpPerPx },
+        (_, i) => 1000 + 20 * bpPerPx + i,
+      ).filter(exon => {
+        const exonEnd = exon + bpPerPx
+        const flank = 5 * bpPerPx
+        const resolved: ResolvedBlock = {
+          ...makeResolved({
+            readKeys: ['read1'],
+            readPositions: Uint32Array.of(1000, end),
+            readYs: new Uint16Array(1),
+            readStrands: new Int8Array(1),
+            segmentPositions: Uint32Array.of(
+              1000,
+              1000 + flank,
+              exon,
+              exonEnd,
+              end - flank,
+              end,
+            ),
+            segmentReadIndices: new Uint32Array(3),
+            segmentEdgeFlags: Uint8Array.of(1, 0, 2),
+            gapPositions: Uint32Array.of(
+              1000 + flank,
+              exon,
+              exonEnd,
+              end - flank,
+            ),
+            gapYs: new Uint16Array(2),
+            gapTypes: Uint8Array.of(GAP_SKIP, GAP_SKIP),
+            gapReadIndices: new Uint32Array(2),
+          }),
+          bpRange: [1000, end],
+          blockWidth: 40,
+          reversed,
+        }
+        // clear of the flanking exons
+        return !Array.from({ length: 20 }, (_, i) => 10 + i).some(
+          x => performHitTest(x, 60, resolved, opts()).type === 'feature',
+        )
+      })
+      expect(unreached).toEqual([])
+    })
+  },
+)
 
 // `deletion` / `mismatch` / `insertion` are the three PILEUP_MARKS entries
 // gated on showMismatches, and the flag is a repaint-tier setting — the arrays

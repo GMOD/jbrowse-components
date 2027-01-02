@@ -161,18 +161,58 @@ function bpPerPxOf(block: RenderBlock) {
   return (block.end - block.start) / (block.screenEndPx - block.screenStartPx)
 }
 
-function inSpan(
-  positions: Uint32Array,
-  block: RenderBlock,
-  i: number,
-  xPx: number,
-) {
-  const bp = bpAtPxExact(xPx, block)
-  return bp >= positions[i * 2]! && bp < positions[i * 2 + 1]!
+// How far screen-x `x` is past a base's edge, along the way bp runs.
+function pastEdge(block: RenderBlock, bp: number, x: number) {
+  const edge = makeBpMapper(block)(bp)
+  return block.reversed ? edge - x : x - edge
 }
 
-// At 1 bp/px and closer the base under the cursor; past it a cell with ink in
-// the cursor's pixel, unless a later one on the row is drawn over it there.
+// Past 1 bp/px the last instance on the row widened over the pixel's centre
+// answers, and the last one reaching into the pixel where none is.
+function answersRow(
+  rows: Uint16Array,
+  block: RenderBlock,
+  i: number,
+  passes: (i: number) => boolean,
+  reaches: (i: number) => boolean,
+  overCentre: (i: number) => boolean,
+) {
+  const lastOf = (rule: (k: number) => boolean) =>
+    rows.findLastIndex((row, k) => row === rows[i] && passes(k) && rule(k))
+  if (bpPerPxOf(block) <= 1) {
+    return passes(i) && reaches(i)
+  }
+  const centred = lastOf(overCentre)
+  return i === (centred === -1 ? lastOf(reaches) : centred)
+}
+
+function inSpan(
+  positions: Uint32Array,
+  rows: Uint16Array,
+  block: RenderBlock,
+  { hairlinePx }: RenderState,
+  i: number,
+  xPx: number,
+  passes: (i: number) => boolean = () => true,
+) {
+  const bp = bpAtPxExact(xPx, block)
+  return answersRow(
+    rows,
+    block,
+    i,
+    passes,
+    k => bp >= positions[k * 2]! && bp < positions[k * 2 + 1]!,
+    k => {
+      const start = positions[k * 2]!
+      const widthPx = (positions[k * 2 + 1]! - start) / bpPerPxOf(block)
+      const pad = (hairlinePx - widthPx) / 2
+      const past = pastEdge(block, start, xPx + 0.5)
+      return pad > 0 && past >= -pad && past < widthPx + pad
+    },
+  )
+}
+
+// At 1 bp/px and closer a cell answers at its own base alone.
 function inCell(
   positions: Uint32Array,
   rows: Uint16Array,
@@ -180,22 +220,25 @@ function inCell(
   { hairlinePx }: RenderState,
   i: number,
   xPx: number,
-  answers: (i: number) => boolean = () => true,
+  passes: (i: number) => boolean = () => true,
 ) {
-  if (bpPerPxOf(block) <= 1) {
-    return bpAtPx(xPx, block) === positions[i]
-  }
-  const toX = makeBpMapper(block)
-  const inPixel = (k: number) => {
-    const edge = toX(positions[k]!)
-    const left = block.reversed ? edge - hairlinePx : edge
-    return left < xPx + 1 && left + hairlinePx > xPx
-  }
-  return (
-    inPixel(i) &&
-    !positions.some(
-      (_, k) => k > i && rows[k] === rows[i] && answers(k) && inPixel(k),
-    )
+  return answersRow(
+    rows,
+    block,
+    i,
+    passes,
+    k => {
+      if (bpPerPxOf(block) <= 1) {
+        return bpAtPx(xPx, block) === positions[k]
+      }
+      const edge = makeBpMapper(block)(positions[k]!)
+      const left = block.reversed ? edge - hairlinePx : edge
+      return left < xPx + 1 && left + hairlinePx > xPx
+    },
+    k => {
+      const past = pastEdge(block, positions[k]!, xPx + 0.5)
+      return past > 0 && past <= hairlinePx
+    },
   )
 }
 
@@ -219,19 +262,19 @@ function gapCase(
     },
     rows: r => r.gapYs,
     withRows: (r, gapYs) => ({ ...r, gapYs }),
-    contains: (r, block, state, i, xPx) => {
-      const length = r.gapPositions[i * 2 + 1]! - r.gapPositions[i * 2]!
-      const bpPerPx = bpPerPxOf(block)
-      return (
-        r.gapTypes[i] === kind &&
-        inSpan(r.gapPositions, block, i, xPx) &&
-        (kind === GAP_SKIP ||
-          passesFrequencyGate(
-            length > 0 ? bpPerPx / length : bpPerPx,
-            r.gapFrequencies[i]!,
-          ))
-      )
-    },
+    contains: (r, block, state, i, xPx) =>
+      inSpan(r.gapPositions, r.gapYs, block, state, i, xPx, k => {
+        const length = r.gapPositions[k * 2 + 1]! - r.gapPositions[k * 2]!
+        const bpPerPx = bpPerPxOf(block)
+        return (
+          r.gapTypes[k] === kind &&
+          (kind === GAP_SKIP ||
+            passesFrequencyGate(
+              length > 0 ? bpPerPx / length : bpPerPx,
+              r.gapFrequencies[k]!,
+            ))
+        )
+      }),
   }
 }
 
@@ -266,14 +309,10 @@ function mismatchCase(
     },
     rows: r => r.mismatchYs,
     withRows: (r, mismatchYs) => ({ ...r, mismatchYs }),
-    contains: (r, block, state, i, xPx) => {
-      const answers = (k: number) =>
-        passesFrequencyGate(bpPerPxOf(block), r.mismatchFrequencies[k]!)
-      return (
-        answers(i) &&
-        inCell(r.mismatchPositions, r.mismatchYs, block, state, i, xPx, answers)
-      )
-    },
+    contains: (r, block, state, i, xPx) =>
+      inCell(r.mismatchPositions, r.mismatchYs, block, state, i, xPx, k =>
+        passesFrequencyGate(bpPerPxOf(block), r.mismatchFrequencies[k]!),
+      ),
   }
 }
 
@@ -388,8 +427,8 @@ function overlapCase(
     },
     rows: r => r.overlapYs,
     withRows: (r, overlapYs) => ({ ...r, overlapYs }),
-    contains: (r, block, _state, i, xPx) =>
-      inSpan(r.overlapPositions, block, i, xPx),
+    contains: (r, block, state, i, xPx) =>
+      inSpan(r.overlapPositions, r.overlapYs, block, state, i, xPx),
   }
 }
 

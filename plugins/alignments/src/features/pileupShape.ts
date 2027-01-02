@@ -4,6 +4,7 @@
 // mark.
 import {
   insertionSizeAlpha,
+  isSubPixel,
   spanRectLeftPx,
   spanRectWidthPx,
 } from '@jbrowse/alignments-core'
@@ -564,7 +565,7 @@ export function cellBasesAt(
 ): [from: number, to: number] {
   const basePos = bpAtPx(xPx, block)
   const bpPerPx = 1 / pxPerBpOf(block)
-  if (bpPerPx <= 1) {
+  if (!isSubPixel(bpPerPx)) {
     return [basePos, basePos + 1]
   }
   const reachPx = block.reversed ? 1 + hairlinePx : hairlinePx
@@ -676,6 +677,12 @@ export function pileupShape(
      * how far the line is. A span or cell settles on the first containing
      * candidate, so a back-to-front caller gets the topmost, the one
      * `hitTestFeature` names alongside it; a point keeps the nearest bar.
+     *
+     * Past 1 bp/px a cell, and a span under a hairline, is painted wider than
+     * its bp, in the pixel whose centre it covers. The first such candidate
+     * over the centre of the cursor's pixel answers ahead of one that only
+     * reaches into it. A wider span keeps to its bp: an intron that gained half
+     * a pixel would cover a narrow exon beside it.
      */
     hitNearest(c, block, _frame, state, xPx, yPx, candidates, maxDistSq) {
       const { positions, stride, rows, kinds, kind, start, end } = c
@@ -694,6 +701,16 @@ export function pileupShape(
       const genomicPos = bpAtPxExact(xPx, block)
       const cellBased = pivot === 'cell'
       const [cellFrom, cellTo] = cellBasesAt(xPx, block, state.hairlinePx)
+      const widened = point === undefined && isSubPixel(bpPerPx)
+      const centreBp = bpAtPxExact(xPx + 0.5, block)
+      const hairlineBp = state.hairlinePx * bpPerPx
+      const drawnAtCentre = (startBp: number, endBp: number) => {
+        if (cellBased) {
+          return startBp >= centreBp - hairlineBp && startBp < centreBp
+        }
+        const pad = (hairlineBp - (endBp - startBp)) / 2
+        return pad > 0 && centreBp >= startBp - pad && centreBp < endBp + pad
+      }
       let best: MarkHit | undefined
       let bestDistSq = maxDistSq
       for (const i of candidates) {
@@ -707,13 +724,16 @@ export function pileupShape(
         }
         const offset = i * stride
         const startBp = positions[offset]!
+        const centred =
+          widened && drawnAtCentre(startBp, positions[offset + 1]!)
         const contains =
-          point !== undefined
+          centred ||
+          (point !== undefined
             ? Math.abs(genomicPos - startBp) <
               pointToleranceBp(point, c, i, bpPerPx, state)
             : cellBased
               ? startBp >= cellFrom && startBp < cellTo
-              : genomicPos >= startBp && genomicPos < positions[offset + 1]!
+              : genomicPos >= startBp && genomicPos < positions[offset + 1]!)
         if (!contains || !hitPasses(hit, c, i, bpPerPx)) {
           continue
         }
@@ -722,10 +742,14 @@ export function pileupShape(
           continue
         }
         const ink = inkOnRect(xPx, yPx, r.left, r.top, r.width, r.height)
-        if (ink.distSq < bestDistSq) {
+        if (
+          point === undefined
+            ? (centred || best === undefined) && ink.distSq < maxDistSq
+            : ink.distSq < bestDistSq
+        ) {
           bestDistSq = ink.distSq
           best = { index: i, x: ink.x, y: ink.y, distSq: ink.distSq }
-          if (point === undefined) {
+          if (centred || (point === undefined && !widened)) {
             break
           }
         }

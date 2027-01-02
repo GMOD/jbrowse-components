@@ -1,3 +1,5 @@
+import { isSubPixel } from '@jbrowse/alignments-core'
+
 export {
   LABEL_FADE_FLOOR,
   LONG_INSERTION_MIN_LENGTH,
@@ -99,7 +101,7 @@ export type JunctionsPlacement = (typeof JUNCTIONS_PLACEMENTS)[number]
 // that by keying this off drawn alpha; that would hand clicks back to the noise
 // this is meant to suppress.
 export function passesFrequencyGate(bpPerPx: number, frequencyByte: number) {
-  return bpPerPx <= 1 || frequencyByte > 0
+  return !isSubPixel(bpPerPx) || frequencyByte > 0
 }
 
 // The read-count floor, which decides whether a sub-pixel mark draws as signal
