@@ -1,4 +1,5 @@
-import ColorPicker from '@jbrowse/core/ui/ColorPicker'
+import { lazy } from 'react'
+
 import SubmitDialog from '@jbrowse/core/ui/SubmitDialog'
 import { getDialogHost } from '@jbrowse/core/util'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
@@ -7,6 +8,9 @@ import { observer } from 'mobx-react'
 
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
+
+// display models import this module for `queueSolidColorDialog`
+const ColorPicker = lazy(() => import('@jbrowse/core/ui/ColorPicker'))
 
 /**
  * Color by's Solid color... picker: `label`'s color, with `children` as the

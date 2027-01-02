@@ -3,7 +3,6 @@ import { useState } from 'react'
 import BaseTooltip from '@jbrowse/core/ui/BaseTooltip'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { alpha } from '@jbrowse/core/ui/palette'
-import { PaintLayer } from '@jbrowse/core/util/paintLayer'
 import { BandSeamHandle } from '@jbrowse/display-kit/BandSeamHandle'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import OverlayCanvas from '@jbrowse/render-core/OverlayCanvas'
@@ -16,7 +15,7 @@ import {
 } from './drawConnectorField.ts'
 
 /* eslint-disable react-refresh/only-export-components */
-import type { Ctx2D, PaintLayerOpts } from '@jbrowse/core/util/paintLayer'
+import type { Ctx2D } from '@jbrowse/core/util/paintLayer'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // One connector, in viewport pixels (0 = the view's left edge): `mx` is the
@@ -61,7 +60,7 @@ const ConnectorLine = observer(function ConnectorLine({
   )
 })
 
-function useConnectorFieldPaint(
+export function useConnectorFieldPaint(
   coords: ConnectorCoord[],
   connectorsHeight: number,
   strokeWidth: number,
@@ -106,40 +105,6 @@ const ConnectorLineField = observer(function ConnectorLineField({
     <OverlayCanvas width={width} height={connectorsHeight} draw={paint} />
   )
 })
-
-/**
- * The field in an SVG export, with no hover line, tooltip or handle. Not an
- * observer: a live figure is frozen, and one subscribed to the view would slide
- * the lines across the matrix it was drawn with.
- */
-export function SvgConnectorField({
-  coords,
-  connectorsHeight,
-  width,
-  strokeWidth,
-  opts,
-}: {
-  coords: ConnectorCoord[]
-  connectorsHeight: number
-  width: number
-  strokeWidth: number
-  opts?: PaintLayerOpts
-}) {
-  const paint = useConnectorFieldPaint(
-    coords,
-    connectorsHeight,
-    strokeWidth,
-    width,
-  )
-  return coords.length === 0 || connectorsHeight <= 0 ? null : (
-    <PaintLayer
-      width={width}
-      height={connectorsHeight}
-      opts={opts}
-      paint={paint}
-    />
-  )
-}
 
 // The zone's hover hit-test. A transparent rect rather than the lines
 // themselves: they are on a canvas now, and were `pointerEvents: none` before

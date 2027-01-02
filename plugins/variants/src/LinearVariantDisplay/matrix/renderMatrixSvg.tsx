@@ -3,7 +3,7 @@ import { svgRasterScaleX } from '@jbrowse/core/util/createSvgRasterCanvas'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 
-import { SvgConnectorField } from '../../shared/ConnectorLines.tsx'
+import { SvgConnectorField } from '../../shared/SvgConnectorField.tsx'
 import { MATRIX_CONNECTOR_STROKE_PX } from '../../shared/constants.ts'
 import SvgVariantOverlay from '../components/SvgVariantOverlay.tsx'
 import { VARIANT_MATRIX_MARKS } from './variantMatrixMarks.ts'

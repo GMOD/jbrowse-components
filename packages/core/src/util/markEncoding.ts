@@ -10,7 +10,11 @@ import { GLYPH_DISC } from '@jbrowse/render-core/shaders/pointMarkConsts'
 
 import { categoricalScale } from '../ui/colors.ts'
 import { categoricalField } from './categoricalField.ts'
-import { MISCONFIGURED_COLOR, NO_CATEGORY_COLOR } from './color/index.ts'
+import {
+  DEFAULT_MARK_COLOR,
+  MISCONFIGURED_COLOR,
+  NO_CATEGORY_COLOR,
+} from './color/index.ts'
 import {
   BED_COLOR_FIELDS,
   cssColorToABGR,
@@ -107,8 +111,7 @@ export type { ColorSchemeName } from './colorSchemes.ts'
 export { COLOR_SCHEMES } from './colorSchemes.ts'
 
 export { NO_VALUE_LABEL } from './categoricalField.ts'
-
-export const DEFAULT_MARK_COLOR = '#0068d1'
+export { DEFAULT_MARK_COLOR } from './color/index.ts'
 
 export const DEFAULT_SIZE_RANGE_PX: [number, number] = [1, 6]
 

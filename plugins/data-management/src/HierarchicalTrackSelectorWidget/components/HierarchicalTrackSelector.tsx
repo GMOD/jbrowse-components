@@ -1,9 +1,10 @@
+import { Suspense, lazy } from 'react'
+
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import useMeasure from '@jbrowse/core/util/useMeasure'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import TrackTableGrid from '../../TrackTable/components/TrackTableGrid.tsx'
 import {
   shownFields,
   tableMenuItems,
@@ -13,6 +14,10 @@ import HierarchicalHeader from './tree/HierarchicalHeader.tsx'
 import HierarchicalTree from './tree/HierarchicalTree.tsx'
 
 import type { HierarchicalTrackSelectorModel } from '../model.ts'
+
+const TrackTableGrid = lazy(
+  () => import('../../TrackTable/components/TrackTableGrid.tsx'),
+)
 
 const useStyles = makeStyles()(theme => ({
   container: {
@@ -120,14 +125,18 @@ const HierarchicalTrackSelector = observer(function HierarchicalTrackSelector({
       >
         {showTable ? (
           width ? (
-            <TrackTableGrid
-              model={model}
-              table={trackTable}
-              fields={fields}
-              width={width}
-              emptyMessage={model.emptyListMessage}
-              naturalWidths={wide}
-            />
+            // its own boundary, so the header's filter box keeps its focus
+            // while the table's chunk loads
+            <Suspense fallback={null}>
+              <TrackTableGrid
+                model={model}
+                table={trackTable}
+                fields={fields}
+                width={width}
+                emptyMessage={model.emptyListMessage}
+                naturalWidths={wide}
+              />
+            </Suspense>
           ) : null
         ) : height ? (
           <TrackTree model={model} height={height} />

@@ -377,7 +377,7 @@ async function buildGroupResult(
     readTooltipValues: tooltipField
       ? buildReadTooltipValues(drawn.lists.rawFeatures, tooltipField, jexl)
       : undefined,
-    readBlockLines: buildReadBlockLines(drawn.lists.rawFeatures),
+    readBlockLines: await buildReadBlockLines(drawn.lists.rawFeatures),
     readCategoryBits: drawn.lists.categoryBits,
     readClipAtStart: new Uint32Array(drawn.lists.clipAtStart),
     readAlignedBases: drawn.lists.suppAlignments

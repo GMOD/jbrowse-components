@@ -1,4 +1,4 @@
-import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
+import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/color'
 
 // The negative color is a clean, saturated red rather than a muted coral so
 // that at high density (many thin overlapping bars, e.g. a zoomed-out phyloP

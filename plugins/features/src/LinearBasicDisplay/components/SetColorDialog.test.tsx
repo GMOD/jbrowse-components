@@ -25,32 +25,34 @@ function renderDialog(withUtr: boolean, value?: string) {
   return { ...utils, setColorValue, setUtrColor }
 }
 
-function setup(withUtr: boolean) {
+async function setup(withUtr: boolean) {
   const utils = renderDialog(withUtr)
-  fireEvent.click(utils.getByText('Restore default'))
+  fireEvent.click(await utils.findByText('Restore default'))
   return utils
 }
 
 describe('SetColorDialog reset', () => {
-  it('clears both slots on a display with a UTR color', () => {
-    const { setColorValue, setUtrColor } = setup(true)
+  it('clears both slots on a display with a UTR color', async () => {
+    const { setColorValue, setUtrColor } = await setup(true)
     expect(setColorValue).toHaveBeenCalledWith(undefined)
     expect(setUtrColor).toHaveBeenCalledWith(undefined)
   })
 
-  it('offers no UTR picker on a display without one', () => {
-    const { setColorValue, setUtrColor, queryByText } = setup(false)
+  it('offers no UTR picker on a display without one', async () => {
+    const { setColorValue, setUtrColor, queryByText } = await setup(false)
     expect(setColorValue).toHaveBeenCalledWith(undefined)
     expect(setUtrColor).not.toHaveBeenCalled()
     expect(queryByText(/UTR color/)).toBeNull()
   })
 })
 
-test('names the track expression a picked color replaces', () => {
+test('names the track expression a picked color replaces', async () => {
   const expr = "jexl:get(feature,'type')=='gene'?'red':'blue'"
-  expect(renderDialog(true, expr).getByText(expr)).toBeTruthy()
+  expect(await renderDialog(true, expr).findByText(expr)).toBeTruthy()
 })
 
-test('a constant color needs no note', () => {
-  expect(renderDialog(true, 'purple').queryByText(/replaces/)).toBeNull()
+test('a constant color needs no note', async () => {
+  const { findByText, queryByText } = renderDialog(true, 'purple')
+  await findByText('Restore default')
+  expect(queryByText(/replaces/)).toBeNull()
 })

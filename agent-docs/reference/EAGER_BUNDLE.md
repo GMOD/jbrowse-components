@@ -45,6 +45,12 @@ downloaded twice. Bank the sizes CI prints: a local run read the four-track page
 under CI. Without `usedExports: 'global'` the page and the RPC worker each
 download their own copy of core, 159 KB gzipped on the empty page.
 
+`browser-tests/probe-unused-bytes.ts` in jbrowse-web names the source files whose
+bytes a load never runs, on the page and every worker. About half the gzipped
+download never runs on either page, spread thin: past react-dom no file wastes more
+than 8 KB. What pays is an import edge that alone holds a large unused module, such
+as a constant imported from `markEncoding`, which held 10 KB with its indexes.
+
 ## The pins a guard does not hold
 
 - **The re-export registry is not confined by `import()`**: a host whose bundle
@@ -135,7 +141,13 @@ minimum and were copied into each lazy chunk: 25 KB off the empty page and 64 KB
 off the four-track one, about the same at any threshold from 5 to 14 chunks.
 Declined beside it: a lower minimum and a higher request limit (12 KB at most, for
 more requests), and a group for our own `packages/` (12 KB more on the empty page,
-32 KB less on the four-track one).
+32 KB less on the four-track one; narrowed to the display packages and the core
+modules displays share, 110 KB more and 36 KB less).
+
+**Lazy getters and actions**: what never runs in every model and mixin file together
+is 17 KB on the empty page and 36 KB on the four-track one, across 32 and 57 files,
+so no one split saves much. A getter is synchronous and cannot wait for a chunk; an
+action can `import()` its helper with nothing from mobx-state-tree.
 
 **A cold load to a first alignments paint**, at 80 ms RTT. Boot CPU is diffuse (no
 app function above about 20 ms), and on a hub the cost is round trips.

@@ -105,8 +105,8 @@ test("a numeric 0 is the read's value, not an empty one", () => {
   expect(buildReadTooltipValues([read], 'hp', jexl)).toEqual(['0'])
 })
 
-test('an ortholog pair names the other gene, both spans and its depth', () => {
-  expect(buildReadBlockLines([anchor])?.[0]?.split('\n')).toEqual([
+test('an ortholog pair names the other gene, both spans and its depth', async () => {
+  expect((await buildReadBlockLines([anchor]))?.[0]?.split('\n')).toEqual([
     'hg38 chr10:121.48-121.60 Mbp (120Kbp)',
     'mm39 Fgfr2 chr7:129.76-129.87 Mbp (104Kbp)',
     'Inverted',
@@ -114,8 +114,8 @@ test('an ortholog pair names the other gene, both spans and its depth', () => {
   ])
 })
 
-test('a PAF block names both spans, its identity and its mapping quality', () => {
-  expect(buildReadBlockLines([pafBlock])?.[0]?.split('\n')).toEqual([
+test('a PAF block names both spans, its identity and its mapping quality', async () => {
+  expect((await buildReadBlockLines([pafBlock]))?.[0]?.split('\n')).toEqual([
     'hg38 chr1:1-1,000 (1Kbp)',
     'mm39 chr2:5,001-6,000 (1Kbp)',
     'Identity: 98.2%',
@@ -123,6 +123,6 @@ test('a PAF block names both spans, its identity and its mapping quality', () =>
   ])
 })
 
-test('reads with no mate ship no block lines', () => {
-  expect(buildReadBlockLines([plain])).toBeUndefined()
+test('reads with no mate ship no block lines', async () => {
+  expect(await buildReadBlockLines([plain])).toBeUndefined()
 })

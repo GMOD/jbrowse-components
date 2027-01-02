@@ -2,7 +2,7 @@
 import TriangleMatrixSvgLayer from '@jbrowse/display-kit/TriangleMatrixSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 
-import { SvgConnectorField } from '../shared/ConnectorLines.tsx'
+import { SvgConnectorField } from '../shared/SvgConnectorField.tsx'
 import { LD_CONNECTOR_STROKE_PX } from '../shared/constants.ts'
 import { IndexSnpHighlightSvg } from './components/IndexSnpHighlight.tsx'
 import { ConnectorLabels } from './components/VariantLabels.tsx'

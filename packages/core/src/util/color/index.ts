@@ -89,6 +89,8 @@ export const NO_CATEGORY_COLOR = '#afafaf'
 // misconfiguration surfaces rather than passing for the no-category grey.
 export const MISCONFIGURED_COLOR = '#808080'
 
+export const DEFAULT_MARK_COLOR = '#0068d1'
+
 // The (lightness, chroma) tiers randomColor picks between, in OKLCH. Values are
 // in the band a hand-built categorical palette occupies — bright enough to tell
 // apart, dark enough that black text over one still reads, and never near
