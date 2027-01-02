@@ -106,3 +106,17 @@ test('the proportion field appears only where the display has that axis', () => 
   submit(getByText)
   expect(withProportion.setRowProportion).toHaveBeenCalledWith(0.8)
 })
+
+// Blank keeps fit where the rows fit; where a height is pinned it named
+// nothing, and closed the dialog on the old one.
+test('clearing a pinned height cannot be submitted beside a proportion', () => {
+  const model = makeModel({
+    rowStep: 12,
+    rowProportion: 0.8,
+    setRowProportion: jest.fn(),
+  })
+  const { baseElement, getByText } = open(model)
+  typeHeight(baseElement, '')
+  submit(getByText)
+  expect(model.setRowProportion).not.toHaveBeenCalled()
+})

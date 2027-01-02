@@ -44,7 +44,7 @@ const SetRowHeightDialog = observer(function SetRowHeightDialog({
       onCancel={handleClose}
       submitDisabled={
         (heightEmpty
-          ? !proportionApplies
+          ? pinned !== undefined || !proportionApplies
           : height === undefined || height <= 0) ||
         (proportionApplies && proportion === undefined)
       }
