@@ -125,6 +125,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-hideunlabelled">**hideUnlabelled**</span><br><code>boolean</code> | whether `ribbons.filter` drops the ribbons with no value for the field they paint by, the "Hide unlabelled rows" box |
 | <span id="getter-interpolate">**interpolate**</span><br><code>"bump" &#124; "linear"</code> | The curve every ribbon side takes, `ribbons.mark.interpolate`. |
 | <span id="getter-showlaneticks">**showLaneTicks**</span><br><code>boolean</code> |  |
+| <span id="getter-offscreendrawn">**offscreenDrawn**</span><br><code>boolean</code> | `offscreen.show`: mark the alignments whose other end is not in view |
 | <span id="getter-showgenelabels">**showGeneLabels**</span><br><code>boolean</code> |  |
 | <span id="getter-genetextfield">**geneTextField**</span><br><code>string</code> | `labels.name.field`: a field or a jexl expression, empty for no name |
 | <span id="getter-inlinelanenames">**inlineLaneNames**</span><br><code>boolean</code> |  |
@@ -332,6 +333,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-highlightstyle">**highlightStyle**</span><br><code>HighlightStyle</code> |  |
 | <span id="getter-groundpalette">**groundPalette**</span><br><code>JBrowsePalette</code> |  |
 | <span id="getter-lanestripnotes">**laneStripNotes**</span><br><code>LaneStripNote[]</code> | the words each blank strip prints in its own band, in stack px |
+| <span id="getter-offscreenends">**offscreenEnds**</span><br><code>readonly OffscreenEnd[]</code> | the alignments a ribbon color by category marks at a lane's edge, since their other end is not in view. A gene-pair source marks its unelected matches instead, and lanes each read against the anchor have no edge of its to mark |
+| <span id="getter-offscreenendboxes">**offscreenEndBoxes**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ color: number; key: string; x: number; y: number; … }[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ color: number; key: string; x: number; y: number; width: number; height: number; }[]</code></pre></dialog></span> |  |
 | <span id="getter-colorscales">**colorScales**</span><br><code>ColorScale[]</code> |  |
 | <span id="getter-lanetrackkey">**laneTrackKey**</span><br><code>ColorScale[]</code> | the strips' names in the order they stack, each with the range its values draw over, which is the one axis a strip has |
 | <span id="getter-lanesequencescales">**laneSequenceScales**</span><br><code>ColorScale[]</code> | the key to an alignment lane's sequence bar |
@@ -425,11 +428,13 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-coloredlayersof">**coloredLayersOf**</span><br><code>(held: HeldLaneTrack) =&gt; EncodedChannels[]</code> | a held payload's layers, each colored as its mark declares |
 | <span id="method-lanemarkshows">**laneMarkShows**</span><br><code>(index: number) =&gt; boolean</code> | whether any lane's zoom is in the range a strip's mark draws at, by the mark's flat index |
 | <span id="method-lanetrackbpperpxof">**laneTrackBpPerPxOf**</span><br><code>(assemblyName: string) =&gt; number</code> | the zoom a lane's window draws at, which its marks' zoom ranges gate on |
+| <span id="method-offscreenendboxeson">**offscreenEndBoxesOn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(maps: Pick&lt;…&gt;, width: number) =&gt; { color: number; … }[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(maps: Pick&lt;MultiWayRenderState, "laneMaps" &#124; "viewMap"&gt;, width: number) =&gt; { color: number; key: string; x: number; y: number; width: number; height: number; }[]</code></pre></dialog></span> | the boxes of `offscreenEnds` the scrolled window shows, in content px, under a render state's maps: the export's rests every lane |
 | <span id="method-pickribbonat">**pickRibbonAt**</span><br><code>(x: number, y: number) =&gt; SyntenyPickResult &#124; undefined</code> | `x` and `y` are container-relative; the topmost ribbon wins |
 | <span id="method-unelectedhitat">**unelectedHitAt**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
 | <span id="method-slidablelaneat">**slidableLaneAt**</span><br><code>(y: number) =&gt; string &#124; undefined</code> | `y` is container-relative; undefined unless the lanes are frozen, and over a spanned lane |
 | <span id="method-lanetrackhitat">**laneTrackHitAt**</span><br><code>(x: number, y: number) =&gt; LaneTrackHover &#124; undefined</code> | the lane track mark instance under container-relative `x`, `y`, through the mark display's hit test over the strip it is in |
 | <span id="method-hittest">**hitTest**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
+| <span id="method-offscreenendhitat">**offscreenEndHitAt**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
 | <span id="method-lanehitat">**laneHitAt**</span><br><code>(x: number, y: number) =&gt; HoverTarget &#124; undefined</code> | `x` and `y` are container-relative |
 | <span id="method-contextmenuitems">**contextMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
 | <span id="method-trackmenuitems">**trackMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
@@ -471,6 +476,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-sethideunlabelled">**setHideUnlabelled**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setinterpolate">**setInterpolate**</span><br><code>(interpolate: "bump" &#124; "linear") =&gt; void</code> |  |
 | <span id="action-setshowlaneticks">**setShowLaneTicks**</span><br><code>(flag: boolean) =&gt; void</code> |  |
+| <span id="action-setoffscreendrawn">**setOffscreenDrawn**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setinlinelanenames">**setInlineLaneNames**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setshowgenelabels">**setShowGeneLabels**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setresolution">**setResolution**</span><br><code>(mode: LodMode) =&gt; void</code> |  |

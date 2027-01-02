@@ -7441,6 +7441,18 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         },
         {
+          "name": "offscreen",
+          "type": "SyntenyOffscreenConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "show",
+              "type": "boolean"
+            }
+          ],
+          "schema": "SyntenyOffscreen",
+          "writes": "members"
+        },
+        {
           "name": "labels",
           "type": "MultiWayLabelsConfigurationSchema",
           "subSlots": [

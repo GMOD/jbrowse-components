@@ -10889,6 +10889,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "SyntenyOffscreen": {
+      "title": "SyntenyOffscreen",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the marks; in the linear synteny view, off also skips the second query per pair of rows they cost, which Follow still makes.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "MultiWayLaneLabels": {
       "title": "MultiWayLaneLabels",
       "type": "object",
@@ -12854,6 +12875,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/MultiWayLaneAxis"
+          }
+        },
+        "offscreen": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/SyntenyOffscreen"
           }
         },
         "labels": {
@@ -24248,6 +24277,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "axis": {
               "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/axis"
             },
+            "offscreen": {
+              "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/offscreen"
+            },
             "labels": {
               "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/labels"
             },
@@ -32207,27 +32239,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "grid": {
           "description": "extend each row's ruler ticks down through the ribbons.",
           "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        }
-      },
-      "patternProperties": {
-        "^_+comment": {}
-      },
-      "additionalProperties": false
-    },
-    "SyntenyOffscreen": {
-      "title": "SyntenyOffscreen",
-      "type": "object",
-      "x-closed": true,
-      "properties": {
-        "show": {
-          "description": "draw the marks; off also skips the second query per pair of rows they cost, which Follow still makes.",
-          "default": true,
           "if": {
             "type": "null"
           },

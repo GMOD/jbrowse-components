@@ -560,6 +560,7 @@ ribbons.filter: list of FieldPredicate
 laneGeneTracks: list of string
 legend: Legend
 axis.show: boolean = true
+offscreen.show: boolean = true
 labels.name: FeatureNameLabel
 labels.lanes.placement: above|overlay = "above"
 laneTracks: list of object

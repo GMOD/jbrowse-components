@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1203)
+# model members with no description (1205)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -1004,6 +1004,7 @@ MultiWaySyntenyDisplay.lgv
 MultiWaySyntenyDisplay.liveLodTier
 MultiWaySyntenyDisplay.mouseoverCanvas
 MultiWaySyntenyDisplay.namedCells
+MultiWaySyntenyDisplay.offscreenEndBoxes
 MultiWaySyntenyDisplay.openInNewView
 MultiWaySyntenyDisplay.openLaneColorDialog
 MultiWaySyntenyDisplay.openLaneSelection
@@ -1047,6 +1048,7 @@ MultiWaySyntenyDisplay.setLaneTrackData
 MultiWaySyntenyDisplay.setLanesFrozen
 MultiWaySyntenyDisplay.setMouseoverCanvasRef
 MultiWaySyntenyDisplay.setNamedPieces
+MultiWaySyntenyDisplay.setOffscreenDrawn
 MultiWaySyntenyDisplay.setPointer
 MultiWaySyntenyDisplay.setResolution
 MultiWaySyntenyDisplay.setRibbonColorField
