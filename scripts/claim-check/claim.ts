@@ -72,14 +72,17 @@ export interface ClaimScope {
  * count, each of which some feature here has to hold: a category, or an exact
  * whole number such as a copy number, which no cutoff could tell from the next.
  *
- * `atLeast` and a number in `is` are true of a row one of whose features they
- * are true of. `atMost` and a category describe all of a row, so one holding
- * both kinds is undecided.
+ * `atLeast` is true of a row one of whose features it is true of. `atMost` and
+ * `is` describe all of a row, so one holding both kinds is undecided.
+ * `anywhere` makes `is` the first sort, for "reaches 5 copies somewhere" or "has
+ * wolf ancestry here": a row lacks it only where every feature is off the list.
+ * Never put it on a word that means lacking: one absent copy of a gene makes
+ * `is: ['absent'], anywhere: true` true of a row that has another.
  */
 export type FieldTest =
   | { field: string; atLeast: number }
   | { field: string; atMost: number }
-  | { field: string; is: (string | number)[] }
+  | { field: string; is: (string | number)[]; anywhere?: true }
 
 /**
  * Whether a VCF sample's `GT` has at least `copies` copies of the record's ALT
@@ -188,7 +191,7 @@ export interface Reading {
   filled?: number
   /** What the weights of a contrast's features add up to. */
   weight?: number
-  /** The row's features that say something about the window. */
+  /** The row's features of the subject, those that decide nothing included. */
   held: number
   /** Those the reading rests on, which in a carrier are the ones that carry it, and the separate places and bases they cover. */
   features: number

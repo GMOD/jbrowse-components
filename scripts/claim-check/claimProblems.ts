@@ -77,6 +77,7 @@ const TESTS: Record<string, Record<string, Check>> = {
             (isText(x) && !(GENOTYPE.test(x) && /[/|]/.test(x))),
         ),
     ],
+    anywhere: ['true', v => v === true, true],
   },
   copies: { copies: ['a whole number, 1 or more', isCount] },
 }
@@ -201,9 +202,12 @@ export function claimProblems(claim: Claim): string[] {
               { [name]: MEMBERS },
             ),
         ),
-        ...(claim.where ?? []).flatMap(test =>
-          testProblems('a test of where', test, FIELD_TESTS),
-        ),
+        ...(claim.where ?? []).flatMap(test => [
+          ...testProblems('a test of where', test, FIELD_TESTS),
+          ...(isRecord(test) && Object.hasOwn(test, 'anywhere')
+            ? ['where asks each feature by itself, so it takes no anywhere']
+            : []),
+        ]),
         ...(claim.type === 'presence'
           ? [
               ...testProblems('holds', claim.holds, [...FIELD_TESTS, 'copies']),

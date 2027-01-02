@@ -197,6 +197,17 @@ describe('a claim that asks nothing this checker reads is refused', () => {
     ['a cutoff of 0', holds({ field: 'score', atLeast: 0 }), 'above 0'],
     ['no values', holds({ field: 'state', is: [] }), 'a list of values'],
     ['a fraction', holds({ field: 'score', is: [0.5] }), 'a whole number'],
+    ['anywhere false', holds({ ...PRESENT, anywhere: false }), 'to be true'],
+    [
+      'anywhere on a cutoff',
+      holds({ field: 'score', atMost: 2, anywhere: true }),
+      'does not know, anywhere',
+    ],
+    [
+      'anywhere in where',
+      { ...p, where: [{ ...PRESENT, anywhere: true }] },
+      'takes no anywhere',
+    ],
     ['no copies', holds({ copies: 0 }), '1 or more'],
     ['copies as text', holds({ copies: '1' }), '1 or more'],
     ['a genotype in where', { ...p, where: [{ copies: 1 }] }, 'where'],
@@ -444,36 +455,62 @@ describe('a category', () => {
     )
   })
 
-  test.each([undefined, null, '', 'NA', '.', [], [undefined]])(
-    '%j is no value, and decides nothing',
-    value => {
-      for (const more of [{ present: ['C'] }, { absent: ['C'] }]) {
-        expectRefused(
-          check(presence({ holds: PRESENT, ...more }), [
-            ...ab,
-            feat({ source: 'C', state: value }),
-          ]),
-          'C: reads no state',
-        )
-      }
-    },
-  )
+  test.each([
+    undefined,
+    null,
+    [],
+    [undefined],
+    ...' |.|-|?|NA|n/a|nan|None|null|Unknown|no_call|MISSING| NA '.split('|'),
+  ])('%j is no value, and decides nothing', value => {
+    for (const more of [{ present: ['C'] }, { absent: ['C'] }]) {
+      expectRefused(
+        check(presence({ holds: PRESENT, ...more }), [
+          ...ab,
+          feat({ source: 'C', state: value }),
+        ]),
+        'C: reads no state',
+      )
+    }
+  })
 
-  test.each([[['DEL', 'INS']], ['DEL,INS'], ['INS;DEL']])(
-    '%j neither is a DEL nor lacks one',
-    type => {
-      const holds = { field: 'type', is: ['DEL'] }
-      for (const more of [{ present: ['X'] }, { absent: ['X'] }]) {
-        expectRefused(
-          check(presence({ holds, ...more }), [
-            feat({ source: 'X', type }),
-            feat({ source: 'Y', type: 'DEL' }),
-          ]),
-          'of which the claim lists a part',
-        )
-      }
-    },
-  )
+  test.each([
+    [['DEL', 'INS']],
+    ['DEL,INS'],
+    ['INS;DEL'],
+    ['DEL:ME'],
+    ['INS|DEL'],
+    ['<DEL>'],
+    ['del/ins'],
+  ])('%j neither is a DEL nor lacks one', type => {
+    const holds = { field: 'type', is: ['DEL'] }
+    for (const more of [{ present: ['X'] }, { absent: ['X'] }]) {
+      expectRefused(
+        check(presence({ holds, ...more }), [
+          feat({ source: 'X', type }),
+          feat({ source: 'Y', type: 'DEL' }),
+        ]),
+        'which holds a value the claim lists',
+      )
+    }
+  })
+
+  test('is matched whole, whatever characters it has', () => {
+    const say = (listed: string, other: string) =>
+      check(
+        presence({
+          holds: { field: 'state', is: [listed] },
+          present: ['A'],
+          absent: ['B'],
+        }),
+        [state('A', ` ${listed} `), state('B', other)],
+      )
+    expect(say('<DEL>', '<INS>').verdict).toBe('confirmed')
+    expect(say('Chow Chow', 'Kai Ken').verdict).toBe('confirmed')
+    expect(say('DEL', 'DEL-like').verdict).toBe('confirmed')
+    expect(say('a', 'no_call_a').verdict).toBe('confirmed')
+    expectRefused(say('Chow Chow', 'Chow Chow hap1'), 'B: reads Chow Chow hap1')
+    expectRefused(say('<DEL>', '<DEL:ME>'), 'B: reads <DEL:ME>')
+  })
 
   test('a row holds beside another is undecided', () => {
     const copies = [
@@ -506,6 +543,20 @@ describe('a category', () => {
       'X: reads 6, above every cn the claim lists',
     )
     expectRefused(say({ field: 'cn', is: [5] }, [cn('C', 6)]), 'C: reads 6')
+    // a row with both is neither, unless the claim says somewhere
+    const mixed = [cn('A', 2), cn('A', 5), cn('B', 2)]
+    const has = (n: number, anywhere?: true) =>
+      check(
+        presence({
+          holds: { field: 'cn', is: [n], ...(anywhere ? { anywhere } : {}) },
+          only: ['A'],
+        }),
+        mixed,
+      )
+    expectRefused(has(5), 'A: reads 5 on 1 of 2 features and 2 on another')
+    expect(has(5, true).verdict).toBe('confirmed')
+    expect(has(5, true).assumes).toContain('the claim asks for cn 5 somewhere')
+    expect(has(2, true).verdict).toBe('contradicted')
     // but picks no value out of a field that measures
     expectRefused(say({ field: 'cn', is: [5] }, [cn('C', 4.5)]), 'cn measures')
   })
@@ -525,6 +576,78 @@ describe('a category', () => {
     ).toBe('contradicted')
   })
 
+  test('a number off the list is ruled out only where the list says so', () => {
+    const say = (is: number[], n: number, anywhere?: true) =>
+      check(
+        presence({
+          holds: { field: 'cn', is, ...(anywhere ? { anywhere } : {}) },
+          absent: ['X'],
+        }),
+        [
+          feat({ source: 'X', cn: n }),
+          ...is.map(listed => feat({ source: 'Y', cn: listed })),
+        ],
+      )
+    for (const [is, n] of [
+      [[0, 1, 2], 6],
+      [[0], 1],
+      [[1, 0], 2],
+      [[3, 4, 5], 2],
+      [[2], 0],
+    ] as const) {
+      expect([is, n, say([...is], n).verdict]).toEqual([is, n, 'confirmed'])
+    }
+    for (const [is, n, said] of [
+      [[0, 1, 3, 4], 6, 'above'],
+      [[0, 5], 6, 'above'],
+      [[1], 0, 'below'],
+      [[-1], -2, 'below'],
+      [[1, 2], 0, 'below'],
+    ] as const) {
+      expectRefused(say([...is], n), `X: reads ${n}, ${said} every cn`)
+      expectRefused(say([...is], n, true), `X: reads ${n}, ${said} every cn`)
+    }
+  })
+
+  test('somewhere is carried by one feature, and lacked by all of them', () => {
+    const say = (...others: (string | undefined)[]) =>
+      check(
+        presence({
+          holds: { field: 'state', is: ['Wolf'], anywhere: true },
+          present: ['A'],
+          absent: ['B'],
+        }),
+        [
+          state('A', 'Dog', 0, 500),
+          state('A', 'Wolf', 500, 700),
+          ...others.map((v, i) => state('B', v, i * 400, i * 400 + 400)),
+        ],
+      )
+    expect(say('Dog', 'Dog').verdict).toBe('confirmed')
+    expect(say('Dog', 'Wolf').verdict).toBe('contradicted')
+    expectRefused(say('Dog', undefined), 'B: reads no state')
+  })
+
+  test('the evidence counts every feature of a row', () => {
+    const copies = [2, 2, 2, 3, 4, 5, 5, undefined].map((n, i) =>
+      feat({ source: 'A', cn: n }, i * 100, i * 100 + 100),
+    )
+    const say = (holds: PresenceClaim['holds']) =>
+      check(presence({ holds, present: ['A'] }), copies)
+    expect(
+      say({ field: 'cn', is: [2], anywhere: true }).assumes.at(-1),
+    ).toContain('carries at 2 on 3 of 8 features')
+    expect(say({ field: 'cn', is: [2] }).assumes.at(-1)).toContain(
+      'undecided on 3 of 8 features',
+    )
+    expect(say({ field: 'cn', atLeast: 3 }).assumes.at(-1)).toContain(
+      'of 8 features',
+    )
+    expect(say({ field: 'cn', is: [6] }).assumes.at(-1)).toContain(
+      'of 8 features',
+    )
+  })
+
   test('a value spelt in another case is undecided', () => {
     for (const more of [{ only: ['A'] }, { absent: ['C'] }]) {
       expectRefused(
@@ -532,7 +655,7 @@ describe('a category', () => {
           ...ab,
           state('C', 'Present'),
         ]),
-        'C: reads Present, which the claim spells in another case',
+        'C: reads Present, which holds a value the claim lists or spells it in another case',
       )
     }
   })
@@ -1418,10 +1541,17 @@ describe('on test_data/dog10k', () => {
         bins,
       ).verdict
     const five = ['Chihuahua 1', 'Village dog (Azerbaijan)']
-    expect(say({ field: 'cn', is: [5] }, { only: five })).toBe('confirmed')
-    expect(say({ field: 'cn', is: [5] }, { only: [five[0]!] })).toBe(
-      'contradicted',
+    const reaches5: PresenceClaim['holds'] = {
+      field: 'cn',
+      is: [5],
+      anywhere: true,
+    }
+    expect(say(reaches5, { only: five })).toBe('confirmed')
+    // which is not to have 5, nor the 2 it has elsewhere
+    expect(say({ field: 'cn', is: [2] }, { present: [five[0]!] })).toBe(
+      'not-checkable',
     )
+    expect(say(reaches5, { only: [five[0]!] })).toBe('contradicted')
     expect(
       say({ field: 'cn', is: [3, 4, 5] }, { absent: ['Greenland Dog'] }),
     ).toBe('confirmed')

@@ -58,14 +58,42 @@ function copiesAnswer(feature: Feature, copies: number): Answer {
   }
 }
 
-// what a file writes for a category it did not measure
-const UNMEASURED = new Set(['', 'NA', '.'])
+// what a file writes, in any case, for a category it did not measure
+const UNMEASURED = new Set(
+  '|.|-|?|na|n/a|nan|none|null|unknown|no_call|missing'.split('|'),
+)
+
+function isUnmeasured(text: string) {
+  return UNMEASURED.has(text.toLowerCase())
+}
+
+/** The words of a value in any case, as text another's can be looked for in. */
+function wordsOf(text: string) {
+  return ` ${(text.toLowerCase().match(/[\p{L}\p{N}_-]+/gu) ?? []).join(' ')} `
+}
 
 /**
- * The question a test puts to each feature. A number above all that `is` lists
- * may be one its author did not think of, so it is open, except in `where`,
- * which `picks` the subject by it, and where the list starts at 0: that one is
- * of everything up to its top. A value spelt in another case is open too.
+ * The numbers between which a value off the list is one its author ruled out.
+ * One above the list may be more of the same, and so may one below a list that
+ * reaches down to 1, a loss. A list of 0, 1, 2 and on with no gap is of
+ * everything up to its top, and rules out the rest.
+ */
+function ruledOut(listed: readonly string[]) {
+  const numbers = listed
+    .map(Number)
+    .filter(n => Number.isFinite(n))
+    .toSorted((a, b) => a - b)
+  const isRun = new Set(numbers).size === (numbers.at(-1) ?? -1) + 1
+  return numbers.length === 0 || (numbers[0] === 0 && isRun)
+    ? [-Infinity, Infinity]
+    : [numbers[0]! <= 1 ? numbers[0]! : -Infinity, numbers.at(-1)!]
+}
+
+/**
+ * The question a test puts to each feature. A value off an `is` list leaves it
+ * open where it may yet be what the list means: a number `ruledOut` does not
+ * cover, except in `where`, which `picks` the subject by it, the same value in
+ * another case, or one with a listed value among its words.
  */
 export function asker(test: Test, picks = false): (feature: Feature) => Answer {
   if ('copies' in test) {
@@ -75,22 +103,26 @@ export function asker(test: Test, picks = false): (feature: Feature) => Answer {
   const read = fieldReader(field, undefined)
   const open = (reads: string) => ({ holds: undefined, reads, rank: -Infinity })
   if ('is' in test) {
-    const counted = new Set(test.is.map(String))
-    const inAnyCase = new Set([...counted].map(v => v.toLowerCase()))
-    const most = counted.has('0') ? Infinity : Math.max(...test.is.map(Number))
+    const values = test.is.map(value => String(value).trim())
+    const counted = new Set(values)
+    const words = values.map(wordsOf)
+    const [low, high] = picks ? [-Infinity, Infinity] : ruledOut(values)
     return feature => {
-      const reads = valueText(read(feature))
-      return UNMEASURED.has(reads)
+      const reads = valueText(read(feature)).trim()
+      const number = Number(reads)
+      return isUnmeasured(reads)
         ? open(`no ${field}`)
         : counted.has(reads)
           ? { holds: true, reads, rank: 0 }
-          : !picks && Number(reads) > most
-            ? open(`${reads}, above every ${field} the claim lists`)
-            : inAnyCase.has(reads.toLowerCase())
-              ? open(`${reads}, which the claim spells in another case`)
-              : reads.split(/[,;]/).some(part => counted.has(part))
-                ? open(`${reads}, of which the claim lists a part`)
-                : { holds: false, reads, rank: 0 }
+          : number > high! || number < low!
+            ? open(
+                `${reads}, ${number > high! ? 'above' : 'below'} every ${field} the claim lists`,
+              )
+            : words.some(listed => wordsOf(reads).includes(listed))
+              ? open(
+                  `${reads}, which holds a value the claim lists or spells it in another case`,
+                )
+              : { holds: false, reads, rank: 0 }
     }
   }
   const above = 'atLeast' in test
@@ -117,7 +149,7 @@ export function testText(test: Test) {
   return 'copies' in test
     ? `GT with at least ${test.copies === 1 ? '1 ALT copy' : `${test.copies} ALT copies`}`
     : 'is' in test
-      ? `${test.field} ${test.is.join(' or ')}`
+      ? `${test.field} ${test.is.join(' or ')}${test.anywhere ? ' somewhere' : ''}`
       : 'atLeast' in test
         ? `${test.field} at least ${test.atLeast}`
         : `${test.field} at most ${test.atMost}`
@@ -126,7 +158,8 @@ export function testText(test: Test) {
 /**
  * Values the test names and no feature holds: a misspelt one is true of
  * nothing, which reads as an absence. A number among a field's numbers is not
- * misspelt. And a whole number named in a field that measures, which picks one value of it with no cutoff to audit.
+ * misspelt. And a whole number named in a field that measures, which picks one
+ * value of it with no cutoff to audit.
  */
 export function valueProblems(test: Test, features: readonly Feature[]) {
   if (!('is' in test)) {
@@ -136,14 +169,13 @@ export function valueProblems(test: Test, features: readonly Feature[]) {
   const read = fieldReader(field, undefined)
   const seen = new Set(
     features
-      .map(f => read(f))
-      .map(valueText)
-      .filter(text => !UNMEASURED.has(text)),
+      .map(f => valueText(read(f)).trim())
+      .filter(text => !isUnmeasured(text)),
   )
   const isNumber = (text: string) => Number.isFinite(Number(text))
   const counts = [...seen].some(isNumber)
   const unseen = test.is
-    .map(String)
+    .map(value => String(value).trim())
     .filter(v => !seen.has(v) && !(counts && isNumber(v)))
   const measure = [...seen].find(v => /^-?\d*\.\d+/.test(v))
   return [

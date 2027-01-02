@@ -229,26 +229,24 @@ function carrierRow(
     .toSorted((a, b) => b.rank - a.rank)
   const clear = answers.filter(a => !a.unclear && a.holds !== undefined)
   const carrying = clear.filter(a => a.holds)
-  // a high value or a copy number is somewhere in a row; a low value or a
-  // category is the whole of it
   const { holds } = claim
-  const isWhole =
-    'atMost' in holds ||
-    ('is' in holds && holds.is.some(value => Number.isNaN(Number(value))))
+  const isWhole = 'atMost' in holds || ('is' in holds && !holds.anywhere)
   const other = isWhole ? answers.find(a => !a.unclear && !a.holds) : undefined
   // a feature that does not hold it leaves nothing open by being unclear
   const open = answers.find(
     a => a.holds !== false && (a.unclear ?? a.holds === undefined),
   )
   const features = (of: typeof answers) => of.map(a => a.feature)
+  const held = answers.length
   return carrying.length > 0 && other
     ? rowFrom('undecided', features(clear), region, {
-        why: `reads ${carrying[0]!.reads} on ${carrying.length} of ${plural(answers.length, 'feature')} and ${other.reads} on another`,
+        held,
+        why: `reads ${carrying[0]!.reads} on ${carrying.length} of ${plural(held, 'feature')} and ${other.reads} on another`,
       })
     : carrying.length > 0
       ? rowFrom('carries', features(carrying), region, {
           reads: carrying[0]!.reads,
-          held: clear.length,
+          held,
           peak: placesOf(
             features(carrying.filter(a => a.rank === carrying[0]!.rank)),
             region,
@@ -256,14 +254,17 @@ function carrierRow(
         })
       : open
         ? rowFrom('undecided', features(clear), region, {
+            held,
             reads: open.reads,
             why: `reads ${open.reads}${open.unclear ? `, on a feature that ${open.unclear}` : ''}`,
           })
         : clear.length > 0
           ? rowFrom('lacks', features(clear), region, {
+              held,
               reads: clear[0]!.reads,
             })
           : rowFrom('undecided', [], region, {
+              held,
               why: 'holds only features that touch the window or may not be the subject',
             })
 }
