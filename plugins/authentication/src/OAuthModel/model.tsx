@@ -45,16 +45,29 @@ function oneTabAtATime<T>(lockName: string, run: () => Promise<T>) {
   return locks ? locks.request(lockName, run) : run()
 }
 
+type OAuthAccount = BaseInternetAccountModel & { tokenEndpoint: string }
+
+function promptProps(account: OAuthAccount, loginHost: string) {
+  const { tokenEndpoint } = account
+  // resolved as the token request's fetch resolves it
+  const tokenHost =
+    tokenEndpoint && URL.canParse(tokenEndpoint, document.baseURI)
+      ? new URL(tokenEndpoint, document.baseURI).host
+      : undefined
+  return {
+    accountName: account.name || account.internetAccountId,
+    loginHost,
+    domains: account.domains,
+    tokenHost: tokenHost === loginHost ? undefined : tokenHost,
+  }
+}
+
 /**
  * The URL the provider returned to, from a login window the user opens in a
  * dialog. Rejects if they cancel, and `getToken` drops the cached promise on a
  * rejection so a later read asks again.
  */
-async function loginInPopup(
-  account: BaseInternetAccountModel,
-  url: URL,
-  state: string,
-) {
+async function loginInPopup(account: OAuthAccount, url: URL, state: string) {
   let popup: Window | null = null
   let stopListening = () => {}
   try {
@@ -63,8 +76,7 @@ async function loginInPopup(
       return [
         OAuthLoginPrompt,
         {
-          accountName: account.name || account.internetAccountId,
-          loginHost: url.host,
+          ...promptProps(account, url.host),
           openLoginWindow: () => {
             popup = window.open(
               url,
@@ -83,6 +95,35 @@ async function loginInPopup(
   } finally {
     stopListening()
   }
+}
+
+/**
+ * The same for Desktop, whose main process opens the window. Undefined if the
+ * user closes it.
+ */
+async function loginInDesktopWindow(
+  account: OAuthAccount,
+  url: URL,
+  redirectUri: string,
+) {
+  await askInDialog<undefined>(account, (resolve, reject) => [
+    OAuthLoginPrompt,
+    {
+      ...promptProps(account, url.host),
+      openLoginWindow: () => {
+        resolve(undefined)
+        return true
+      },
+      handleClose: () => {
+        reject(new Error('OAuth flow was cancelled'))
+      },
+    },
+  ])
+  return invokeElectronMain('openAuthWindow', {
+    internetAccountId: account.internetAccountId,
+    data: { redirect_uri: redirectUri },
+    url: url.toString(),
+  })
 }
 
 /**
@@ -246,9 +287,9 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
       },
       /**
        * #action
-       * Shows the provider's login page and resolves to the resulting token: in
-       * a window of the main process on Desktop, and on the web in a popup
-       * opened from a dialog, since a browser blocks one no click asked for.
+       * Says in a dialog where the login is sent, opens the provider's login
+       * page from it, and resolves to the resulting token. The page is in a
+       * window of the main process on Desktop, and in a popup on the web.
        */
       async getTokenViaAuthFlow(): Promise<string> {
         // the slot defaults to '', and the login window opens what it holds
@@ -291,11 +332,7 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
         }
 
         const returnedUri = isElectron
-          ? await invokeElectronMain('openAuthWindow', {
-              internetAccountId: self.internetAccountId,
-              data: { redirect_uri: redirectUri },
-              url: url.toString(),
-            })
+          ? await loginInDesktopWindow(self, url, redirectUri)
           : await loginInPopup(self, url, state)
         // the main process resolves undefined when the user closes the auth
         // window without completing the flow

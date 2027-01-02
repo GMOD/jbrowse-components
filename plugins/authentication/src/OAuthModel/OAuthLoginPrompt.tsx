@@ -4,20 +4,27 @@ import { LoadingEllipses, SubmitDialog } from '@jbrowse/core/ui'
 import { Alert, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { CredentialDestination } from '../CredentialDestination.tsx'
+
 /**
- * Asks for the click a browser needs before it lets a login window open, and
- * stays up until the login comes back or is cancelled. Nothing reports a login
- * window the user closed: its `closed` also reads true once a login page cuts
- * it off from this one.
+ * Says where the login is sent and asks for the click that opens its window,
+ * which a browser needs before it lets one open. On the web it stays up until
+ * the login comes back or is cancelled. Nothing reports a login window the user
+ * closed: its `closed` also reads true once a login page cuts it off from this
+ * one.
  */
 export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
   accountName,
   loginHost,
+  domains,
+  tokenHost,
   openLoginWindow,
   handleClose,
 }: {
   accountName: string
   loginHost: string
+  domains: readonly string[]
+  tokenHost?: string
   /** false if the browser blocked it */
   openLoginWindow: () => boolean
   /** cancels the login */
@@ -61,6 +68,11 @@ export const OAuthLoginPrompt = observer(function OAuthLoginPrompt({
           a new window.
         </Typography>
       )}
+      <CredentialDestination
+        label="The login is sent to"
+        domains={domains}
+        tokenHost={tokenHost}
+      />
       {status === 'blocked' ? (
         <Alert severity="error">
           The browser blocked the login window. Allow popups for this site and

@@ -4,6 +4,14 @@ import { types } from '@jbrowse/mobx-state-tree'
 import configSchema from './configSchema.ts'
 import stateModelFactory from './model.tsx'
 
+let mockIsElectron = false
+jest.mock('@jbrowse/core/util', () => ({
+  ...jest.requireActual('@jbrowse/core/util'),
+  get isElectron() {
+    return mockIsElectron
+  },
+}))
+
 function accountSnapshot(extraConf: Record<string, unknown> = {}) {
   return {
     type: 'OAuthInternetAccount' as const,
@@ -28,6 +36,8 @@ function makeAccount(extraConf: Record<string, unknown> = {}) {
 interface QueuedPrompt {
   accountName: string
   loginHost: string
+  domains: string[]
+  tokenHost?: string
   openLoginWindow: () => boolean
   handleClose: () => void
 }
@@ -86,14 +96,18 @@ function postOnChannel(name: string, redirectUri: string) {
   }
 }
 
-/** Starts a login and answers its dialog, up to the open login window. */
-async function openLogin(account: ReturnType<typeof makeAccountInSession>) {
-  const token = account.getTokenViaAuthFlow()
+async function nextPrompt() {
   // a real WebCrypto digest runs before the dialog is queued
   for (let i = 0; i < 100 && queuedPrompts.length === 0; i++) {
     await tick()
   }
-  const prompt = queuedPrompts.pop()!
+  return queuedPrompts.pop()!
+}
+
+/** Starts a login and answers its dialog, up to the open login window. */
+async function openLogin(account: ReturnType<typeof makeAccountInSession>) {
+  const token = account.getTokenViaAuthFlow()
+  const prompt = await nextPrompt()
   const popup = { close: jest.fn() }
   window.open = jest.fn(() => popup as unknown as Window)
   expect(prompt.openLoginWindow()).toBe(true)
@@ -120,6 +134,8 @@ beforeEach(() => {
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'locks')
+  Reflect.deleteProperty(window, 'require')
+  mockIsElectron = false
 })
 
 test('a working token is not re-proven on every request', async () => {
@@ -331,6 +347,79 @@ test('the login dialog names the account, or its id when it has no name, and the
     prompt.handleClose()
     await expect(token).rejects.toThrow()
   }
+})
+
+test.each([
+  ['https://provider.example.com/token', undefined],
+  ['https://token.example.org:8443/token', 'token.example.org:8443'],
+  ['/token', 'localhost'],
+  ['', undefined],
+])(
+  'the login dialog is given the domains, and for a token endpoint of "%s" the host %s',
+  async (tokenEndpoint, tokenHost) => {
+    const { prompt, token } = await openLogin(
+      makeAccountInSession({ tokenEndpoint }),
+    )
+    expect(prompt.domains).toEqual(['data.example.com'])
+    expect(prompt.tokenHost).toBe(tokenHost)
+    prompt.handleClose()
+    await expect(token).rejects.toThrow('OAuth flow was cancelled')
+  },
+)
+
+describe('on Desktop', () => {
+  let invoke: jest.Mock<Promise<string | undefined>, [string, { url: string }]>
+
+  beforeEach(() => {
+    mockIsElectron = true
+    invoke = jest.fn(async (_channel, { url }) => {
+      const state = new URL(url).searchParams.get('state')
+      return `http://localhost/auth#access_token=granted&state=${state}`
+    })
+    Object.assign(window, { require: () => ({ ipcRenderer: { invoke } }) })
+  })
+
+  test('the login window opens once the dialog is answered, for two reads at once', async () => {
+    const account = makeAccountInSession({
+      tokenEndpoint: 'https://token.example.org/token',
+    })
+    const reads = [account.getToken(location), account.getToken(location)]
+    const prompt = await nextPrompt()
+    await tick()
+    expect(queuedPrompts).toEqual([])
+    expect(invoke).not.toHaveBeenCalled()
+    expect(prompt.domains).toEqual(['data.example.com'])
+    expect(prompt.tokenHost).toBe('token.example.org')
+
+    expect(prompt.openLoginWindow()).toBe(true)
+    expect(await Promise.all(reads)).toEqual(['granted', 'granted'])
+    expect(invoke).toHaveBeenCalledTimes(1)
+  })
+
+  test('cancelling the dialog opens no window', async () => {
+    const token = makeAccountInSession().getTokenViaAuthFlow()
+    const prompt = await nextPrompt()
+    prompt.handleClose()
+    await expect(token).rejects.toThrow('OAuth flow was cancelled')
+    expect(invoke).not.toHaveBeenCalled()
+  })
+
+  test('closing the login window cancels the login', async () => {
+    invoke.mockResolvedValue(undefined)
+    const token = makeAccountInSession().getTokenViaAuthFlow()
+    const prompt = await nextPrompt()
+    prompt.openLoginWindow()
+    await expect(token).rejects.toThrow('OAuth flow was cancelled')
+  })
+
+  test('a stored refresh token renews without a dialog', async () => {
+    const account = makeAccountInSession()
+    account.storeRefreshToken('refresh-token')
+    fetchMock.mockResolvedValue(new Response('{"access_token":"renewed"}'))
+    expect(await account.getToken(location)).toBe('renewed')
+    expect(queuedPrompts).toEqual([])
+    expect(invoke).not.toHaveBeenCalled()
+  })
 })
 
 test('a read arriving after a failed refresh waits on the same login', async () => {
