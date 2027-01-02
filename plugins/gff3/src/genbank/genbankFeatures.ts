@@ -298,12 +298,29 @@ export function genbankFeatures(
         top.push(feature(refName, 'region', placed, placed.attributes))
       } else {
         const shifts = circular ? [0, length, -length] : [0]
-        const match = keys
-          .flatMap(key => genes.get(key) ?? [])
-          .flatMap(gene =>
-            shifts.map(shift => ({ gene, child: shifted(placed, shift) })),
+        const named =
+          keys
+            .map(key =>
+              (genes.get(key) ?? [])
+                .flatMap(gene =>
+                  shifts.map(shift => ({
+                    gene,
+                    child: shifted(placed, shift),
+                  })),
+                )
+                .filter(({ gene, child }) => overlaps(gene, child)),
+            )
+            .find(found => found.length > 0) ?? []
+        // Both trans-spliced rps12 genes share an exon and a /gene
+        const [smallest] = named
+          .filter(
+            ({ gene, child }) =>
+              gene.start <= child.start && child.end <= gene.end,
           )
-          .find(({ gene, child }) => overlaps(gene, child))
+          .toSorted(
+            (a, b) => a.gene.end - a.gene.start - (b.gene.end - b.gene.start),
+          )
+        const match = smallest ?? named[0]
         if (TRANSCRIPT_KEYS.has(entry.key)) {
           if (match) {
             const rna = transcript(refName, match.child)

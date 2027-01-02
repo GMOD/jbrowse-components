@@ -839,6 +839,13 @@ describe('plastid rps12, trans-spliced', () => {
   const codingPieces = (found: SimpleFeature[]) =>
     found.filter(f => f.get('type') === 'gene').map(g => shape(g).at(-1))
 
+  test('each gene has its own CDS where only /gene names them', async () => {
+    const unlocated = text.replaceAll(/\n *\/locus_tag=.*/g, '')
+    expect(codingPieces(await readRecord(unlocated, refName, length))).toEqual(
+      codingPieces(await readRecord(text, refName, length)),
+    )
+  })
+
   test('export writes each piece on its own strand in transcription order, with the first piece’s codon_start, and reads back the same', async () => {
     const found = await readRecord(text, refName, length)
     expect(codingPieces(found)).toEqual([
@@ -876,6 +883,46 @@ describe('plastid rps12, trans-spliced', () => {
     const reread = await readRecord(exported, refName, length)
     expect(codingPieces(reread)).toEqual(codingPieces(found))
   })
+})
+
+test('an mRNA and its CDS hang under the smaller of two nested genes of one /gene', async () => {
+  const found = await readRecord(
+    genbank(
+      'LOCUS       TEST                    1100 bp    DNA     linear   PRI 01-JAN-2026',
+      'TEST.1',
+      [
+        ['gene', '101..1000'],
+        ['gene', '201..800'],
+        ['mRNA', 'join(201..400,501..800)'],
+        ['CDS', 'join(301..400,501..700)'],
+      ].map(([key, location]) => entry(key!, location!, ['/gene="abc"'])),
+    ),
+    'TEST.1',
+    1100,
+  )
+  expect(found.map(shape)).toEqual([
+    ['gene', 100, 1000, 1],
+    [
+      'gene',
+      200,
+      800,
+      1,
+      [
+        [
+          'mRNA',
+          200,
+          800,
+          1,
+          [
+            ['exon', 200, 400, 1],
+            ['exon', 500, 800, 1],
+            ['CDS', 300, 400, 1, 0],
+            ['CDS', 500, 700, 1, 2],
+          ],
+        ],
+      ],
+    ],
+  ])
 })
 
 describe('a partial export', () => {
