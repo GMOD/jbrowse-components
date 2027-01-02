@@ -136,7 +136,9 @@ export function getSortMenuItem(
   // back to the unsorted default rather than leaving every radio blank, the same
   // rule `checkedType` applies to the group-by radios.
   const stored = getSortMode(model)
-  const mode = modes.includes(stored) ? stored : 'position'
+  // A ring's read menu still sorts by a column, which ticks no row here.
+  const onRing = opts?.centerLine === false
+  const mode = onRing || modes.includes(stored) ? stored : 'position'
   // The dialog opens on the tag in use, so the label names no tag.
   const sortTag = fieldTag(model.sortColumn?.field)
   // Rows that only write an ordering keep the menu open by their radio type;

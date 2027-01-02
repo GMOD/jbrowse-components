@@ -673,6 +673,10 @@ export function stateModelFactory(
        * a pan.
        */
       get recordsHeldOnScreen(): boolean {
+        // the settled blocks throw before the view has a width
+        if (!self.host.initialized) {
+          return false
+        }
         const onTrack = onTrackAssembly(self)
         const blocks = [
           ...self.trackVisibleRegions,

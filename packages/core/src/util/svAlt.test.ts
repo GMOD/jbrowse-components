@@ -161,6 +161,12 @@ test.each(['<TRA>', '<CTX>', '<BND>'])('a %s names its mate', alt => {
   })
 })
 
+test('a translocation at its own position with no CHR2 names no mate', () => {
+  const record = vcf(['<BND>'], {})
+  const own = record.get('start') + 1
+  expect(junctionEnds(vcf(['<BND>'], { END: [own] }))).toBeUndefined()
+})
+
 test('a translocation takes its directions from STRANDS, and none without it', () => {
   const tra = (info: Record<string, unknown[]>) =>
     junctionEnds(vcf(['<TRA>'], { CHR2: ['chr5'], END: [300], ...info }))

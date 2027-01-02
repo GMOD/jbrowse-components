@@ -1553,6 +1553,13 @@ export function stateModelFactory(
         }
         return out
       },
+      /**
+       * #getter
+       * Whether the host is a linear view, which a lane's "Go to" moves.
+       */
+      get hostNavigates() {
+        return hostIsLinearView(self)
+      },
       /** #getter */
       get canReanchor() {
         const anchor = self.laneKey(self.anchorAssemblyName)

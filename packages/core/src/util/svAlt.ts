@@ -106,13 +106,15 @@ export function parseSvAlt(
         ? translocationMatePos(info)
         : spanningInfoEnd(info, feature.get('start'))) ??
       spannedEnd(feature, alt, info?.SVLEN, alleleIndex)
-    if (matePos === undefined) {
-      return undefined
-    }
-    return {
-      mateRefName: (info?.CHR2?.[0] as string | undefined) ?? refName,
-      matePos,
-    }
+    const mateRefName = info?.CHR2?.[0] as string | undefined
+    // a breakpoint at its own position, with no CHR2, names no other end
+    const namesItself =
+      isTranslocationAllele(alt) &&
+      mateRefName === undefined &&
+      matePos === feature.get('start') + 1
+    return matePos === undefined || namesItself
+      ? undefined
+      : { mateRefName: mateRefName ?? refName, matePos }
   } else if (bnd !== undefined && mateLocString !== undefined) {
     // Split at the LAST colon, the same rule `parseLocString` applies and for
     // the same reason: a refName may contain one. GRCh38's full analysis set

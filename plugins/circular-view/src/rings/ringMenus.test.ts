@@ -13,6 +13,7 @@ interface RingMenuDisplay extends DisplayModel {
   loadedRegions: ReadonlyMap<number, unknown>
   contextMenuItems: () => MenuItem[]
   openContextMenu: (info: Record<string, unknown>) => void
+  setSort: (sort: { field: string; pos: number; refName: string }) => void
 }
 
 /** One track as a ring, or as the same display in a linear view. */
@@ -104,11 +105,21 @@ test('a reads ring sorts by no center line', async () => {
         features: [{ uniqueId: 'r', refName: 'ctgA', start: 100, end: 900 }],
       },
     })
-    const sort = findMenuItem(display.trackMenuItems(), 'Sort by')
-    return sort && 'subMenu' in sort ? labels(resolveSubMenu(sort)) : []
+    const items = () => {
+      const sort = findMenuItem(display.trackMenuItems(), 'Sort by')
+      return sort && 'subMenu' in sort ? resolveSubMenu(sort) : []
+    }
+    const offered = labels(items())
+    // the sort a read's own menu writes, on a ring too
+    display.setSort({ field: 'base', pos: 500, refName: 'ctgA' })
+    const ticked = items().filter(i => 'checked' in i && i.checked)
+    return { offered, ticked: labels(ticked) }
   }
-  expect(await sorts('LinearGenomeView')).toContain('Base')
+  const linear = await sorts('LinearGenomeView')
+  expect(linear.offered).toContain('Base')
+  expect(linear.ticked).toEqual(['Base'])
   const ring = await sorts('CircularView')
-  expect(ring).toContain('Start position')
-  expect(ring).not.toContain('Base')
+  expect(ring.offered).toContain('Start position')
+  expect(ring.offered).not.toContain('Base')
+  expect(ring.ticked).toEqual([])
 }, 40000)
