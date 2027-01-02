@@ -961,6 +961,27 @@ describe('labelsWithinEdges', () => {
     expect(movedName?.labelX).toBeCloseTo(100 - 4 - badgeWidth - nameWidth)
   })
 
+  test('an expanded badge ends the row clear of its name', () => {
+    const start = 100 - nameWidth / 2
+    const [movedName, movedBadge] = labelsWithinEdges(
+      [
+        name(start),
+        {
+          label: { text: 'less', textWidth: 10, hidden: 3, expanded: true },
+          labelX: start + nameWidth + 4,
+          labelY: 0,
+          kind: 'more',
+          color: 'grey',
+        },
+      ],
+      edges,
+      11,
+      'sans-serif',
+    )
+    expect(movedBadge?.endX).toBe(100)
+    expect(movedName?.endX).toBeLessThan(movedBadge!.labelX)
+  })
+
   test('drops a name wider than the room left of the right edge', () => {
     expect(
       labelsWithinEdges(

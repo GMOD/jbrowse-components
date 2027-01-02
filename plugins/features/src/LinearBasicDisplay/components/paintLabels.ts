@@ -45,11 +45,6 @@ export function paintLabels(
     const resolved = labels[i]!
     const { label, labelX, labelY } = resolved
     if (resolved.kind === 'more') {
-      // An expanded badge reads "show fewer", an instruction to a control no
-      // canvas or export carries.
-      if (resolved.label.expanded) {
-        continue
-      }
       setFont(badgeFont)
     } else {
       setFont(`${resolved.fontSize}px ${fontFamily}`)
@@ -68,12 +63,7 @@ export function paintLabels(
     const lineSize = resolved.kind === 'more' ? fontSize : resolved.fontSize
     const baselineY = Math.round(labelY + lineSize * LABEL_BASELINE_RATIO)
     const badge = labels[i + 1]
-    if (
-      runs &&
-      resolved.kind === 'name' &&
-      badge?.kind === 'more' &&
-      !badge.label.expanded
-    ) {
+    if (runs && resolved.kind === 'name' && badge?.kind === 'more') {
       setAlign(badge.endX)
       runs.fillTextRuns(
         [

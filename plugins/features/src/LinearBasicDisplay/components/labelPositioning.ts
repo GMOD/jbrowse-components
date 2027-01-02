@@ -208,6 +208,11 @@ export interface LabelPlacementContext {
 
 export interface LabelRenderContext extends LabelPlacementContext {
   colors: LabelColors
+  /**
+   * Whether an expanded gene's "show fewer" badge is placed. Only the screen
+   * draws that control, so an export leaves it out and its name keeps the room.
+   */
+  placesExpandedBadge?: boolean
 }
 
 function plainLabelColor(
@@ -481,9 +486,7 @@ function measureLabels(
     placed,
     ...labelExtent(placed, fontSize, fontFamily),
   }))
-  const badge = measured.find(
-    m => m.placed.kind === 'more' && !m.placed.label.expanded,
-  )
+  const badge = measured.find(m => m.placed.kind === 'more')
   return measured.map(m => ({
     ...m,
     rowWidth:
@@ -709,7 +712,10 @@ export function forEachFittedLabel(
     regions,
     dataMap,
     context,
-    (featureId, labels, region) => {
+    (featureId, allLabels, region) => {
+      const labels = context.placesExpandedBadge
+        ? allLabels
+        : allLabels.filter(l => l.kind !== 'more' || !l.label.expanded)
       const labelData = dataMap
         .get(region.displayedRegionIndex)
         ?.floatingLabelsData.get(featureId)
@@ -877,7 +883,7 @@ export function placeDisplayLabels(
   forEachFittedLabel(
     regions,
     dataMap,
-    { ...context, colors: GEOMETRY_ONLY_COLORS },
+    { ...context, colors: GEOMETRY_ONLY_COLORS, placesExpandedBadge: true },
     { right, bottom: Number.POSITIVE_INFINITY },
     undefined,
     (labels, featureId, region) => {

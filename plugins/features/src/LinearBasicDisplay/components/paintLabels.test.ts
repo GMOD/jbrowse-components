@@ -37,7 +37,7 @@ test('an overlay label is backed for its whole width in the export font', () => 
   expect(svg).toMatch(/<text[^>]* font-family="monospace"/)
 })
 
-function nameWithBadge(expanded = false): ResolvedLabel[] {
+function nameWithBadge(): ResolvedLabel[] {
   return [
     {
       kind: 'name',
@@ -49,16 +49,13 @@ function nameWithBadge(expanded = false): ResolvedLabel[] {
     },
     {
       kind: 'more',
-      label: { text: '+4 more', textWidth: 40, hidden: 4, expanded },
+      label: { text: '+4 more', textWidth: 40, hidden: 4, expanded: false },
       labelX: 116,
       labelY: 20,
       color: '#1565c0',
     },
   ]
 }
-
-const texts = (svg: string) =>
-  [...svg.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m => m[1])
 
 const baseline = Math.round(20 + 11 * 0.84)
 
@@ -91,12 +88,6 @@ test('a screen canvas draws the badge at its own offset on the name baseline', (
     ['ENST00000357654.9', 10, baseline],
     ['+4 more', 116, baseline],
   ])
-})
-
-test('an expanded badge draws nothing, so the name stands alone', () => {
-  const ctx = new SvgCanvas()
-  paintLabels(ctx, nameWithBadge(true), 11)
-  expect(texts(ctx.getSerializedSvg())).toEqual(['ENST00000357654.9'])
 })
 
 // A face wider than the one a label was measured in would carry a label
