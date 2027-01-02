@@ -460,9 +460,10 @@ function nonEmptyString(value: unknown) {
  * - `gene_name` (the default aggregate field, and the only one suitable as a
  *   label) is not unique within a reference sequence. A GENCODE chromosome holds
  *   hundreds of separate genes named `U6`, `Y_RNA` or `5S_rRNA`.
- * - Plenty of GTFs carry `gene_id` and no `gene_name` at all, UCSC's
- *   `genePredToGtf` and AUGUSTUS among them. Those genes are named by their
- *   `gene_id`.
+ * - Plenty of GTFs carry `gene_id` and no `gene_name` at all. NCBI's puts the
+ *   symbol in `gene`, its `gene_id` being a locus tag in many genomes. UCSC's
+ *   `genePredToGtf` and AUGUSTUS write neither, and those genes are named by
+ *   their `gene_id`.
  *
  * `gene_id` is not always unique either: UCSC's refGene gives every copy of
  * RNU1-1 the one id, 130 Mb apart on chr1. So a group splits into the runs that
@@ -513,8 +514,8 @@ export function aggregateGtfFeatures({
       if (doesIntersect2(start, end, regionStart, regionEnd)) {
         const geneLine = items.find(f => f.type === 'gene')
         const subfeatures = items.filter(f => f.type !== 'gene')
-        const name = items
-          .map(f => nonEmptyString(f[aggregateField]))
+        const name = [aggregateField, 'gene']
+          .flatMap(field => items.map(f => nonEmptyString(f[field])))
           .find(n => n !== undefined)
         out.push({
           ...geneLine,

@@ -174,6 +174,32 @@ test('builds a gene from a file with gene_id but no gene_name', () => {
   expect([out[0]!.start, out[0]!.end]).toEqual([99, 400])
 })
 
+// NCBI's GTF of Arabidopsis, rice, a virus or a bacterium has a locus tag for its
+// gene_id and the symbol in `gene`, and that of human the symbol in both
+test.each([
+  ['gene_id "AT1G01020"; gene "ARV1";', 'gene_name', 'ARV1'],
+  ['gene_id "TP53"; gene "TP53";', 'gene_name', 'TP53'],
+  ['gene_id "ENSG01"; gene "x"; gene_name "TP53";', 'gene_name', 'TP53'],
+  ['gene_id "AT1G01020"; gene "ARV1";', 'gene_id', 'AT1G01020'],
+  ['gene_id "AT1G01020"; gene "ARV1"; tag "x";', 'tag', 'x'],
+])('a gene of %s aggregated by %s is named %s', (attributes, field, name) => {
+  const [gene] = aggregateGtfFeatures({
+    feats: parseGtfToFeatures(
+      [
+        {
+          line: `chr1\tRefSeq\texon\t100\t200\t.\t+\t.\t${attributes} transcript_id "t1";`,
+        },
+      ],
+      (_r, i) => `${i}`,
+    ),
+    aggregateField: field,
+    refName: 'chr1',
+    regionStart: 0,
+    regionEnd: 1000,
+  })
+  expect(gene!.name).toBe(name)
+})
+
 test('a transcript carrying the aggregate value names a gene the first left unnamed', () => {
   const gtf = [
     'chr1\ttest\texon\t100\t200\t.\t+\t.\tgene_id "G1"; transcript_id "t1";',

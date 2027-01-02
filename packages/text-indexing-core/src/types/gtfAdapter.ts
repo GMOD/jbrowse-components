@@ -8,11 +8,12 @@ import type { IndexerOptions } from '../util.ts'
 // GTF spells `Name`, `ID` and `symbol` as `gene_name`, `gene_id` and the like,
 // so each requested name also pulls in its GTF spellings: `jbrowse text-index`
 // works on a GTF out of the box while an explicit `--attributes gene_biotype`
-// still works verbatim.
+// still works verbatim. NCBI writes `gene` for `gene_name`. A hit is labelled by
+// its first value, so the names come in the order plugins/gtf labels a gene by.
 const gtfAttributeAliases: Record<string, string[]> = {
-  Name: ['gene_name', 'transcript_name'],
+  Name: ['gene_name', 'transcript_name', 'gene'],
   ID: ['gene_id', 'transcript_id'],
-  symbol: ['gene_name'],
+  symbol: ['gene_name', 'gene'],
 }
 
 function describesGene(attributeName: string) {
