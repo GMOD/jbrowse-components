@@ -1,3 +1,4 @@
+import { wholeBaseRegion } from '@jbrowse/core/util/blockTypes'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 
 import { launchMafRowSynteny } from '../launchMafRowSynteny.ts'
@@ -28,6 +29,11 @@ import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
 /** What screening the reference's own rows out needs of the session. */
 export interface RowTargetHost {
   assemblyManager: AssemblyNameResolver
+}
+
+/** A region in view, as the track menu's entries read it. */
+export type VisibleRegion = Parameters<typeof wholeBaseRegion>[0] & {
+  displayedRegionIndex: number
 }
 
 /**
@@ -63,63 +69,72 @@ export function selectedRowTargets(
   contextCoord: ContextCoord,
 ) {
   const { startX, endX, startY, endY } = contextCoord
-  return rowTargetsBetween(session, model, {
-    leftPx: Math.min(startX, endX),
-    rightPx: Math.max(startX, endX),
+  const left = model.view.pxToBp(Math.min(startX, endX))
+  const right = model.view.pxToBp(Math.max(startX, endX))
+  return rowTargetsOver(session, model, {
+    // Literally `selectionRegion`, not a second span computed alike: it orders
+    // the two edges on a reversed region and clips the right one into the
+    // left's region.
+    ...selectionRegion(left, right),
+    displayedRegionIndex: left.index,
     ...rowSpanAtY(model, startY, endY),
   })
 }
 
 /** The rows a span leads to, and the reference span itself. */
-export type RowTargets = ReturnType<typeof selectedRowTargets>
+export type RowTargets = ReturnType<typeof rowTargetsOver>
 
 /**
  * The same list over every row, which the track menu offers: navigating to a
  * locus has chosen it. Each entry opens one locus, so a window holding several
- * regions lists its leftmost one's.
+ * regions lists the leftmost one on the track's genome, and one holding none
+ * lists nothing.
  */
 export function visibleRowTargets(
   session: RowTargetHost,
   model: SampleNavigationModel & {
     drawnRows: unknown[]
-    view: { width: number }
+    trackVisibleRegions: readonly VisibleRegion[]
   },
 ) {
-  return rowTargetsBetween(session, model, {
-    leftPx: 0,
-    rightPx: model.view.width - 1,
-    startRow: 0,
-    endRow: model.drawnRows.length,
-  })
+  const region = model.trackVisibleRegions.find(
+    r => r.assemblyName === model.referenceAssemblyName,
+  )
+  return region
+    ? rowTargetsOver(session, model, {
+        ...wholeBaseRegion(region),
+        displayedRegionIndex: region.displayedRegionIndex,
+        startRow: 0,
+        endRow: model.drawnRows.length,
+      })
+    : undefined
 }
 
-/** What both of the above are: a bp span from two pixels, over a row range. */
-function rowTargetsBetween(
+/** What both of the above are: a reference span, over a row range. */
+function rowTargetsOver(
   { assemblyManager }: RowTargetHost,
   model: SampleNavigationModel,
   {
-    leftPx,
-    rightPx,
+    displayedRegionIndex,
+    refName,
+    start,
+    end,
     startRow,
     endRow,
   }: {
-    leftPx: number
-    rightPx: number
+    displayedRegionIndex: number
+    refName: string
+    start: number
+    end: number
     startRow: number
     endRow: number
   },
 ) {
-  const left = model.view.pxToBp(leftPx)
-  const right = model.view.pxToBp(rightPx)
-  // Literally `selectionRegion`, not a second span computed alike: it orders
-  // the two edges on a reversed region and clips the right one into the left's
-  // region.
-  const { refName, start: startBp, end: endBp } = selectionRegion(left, right)
   // The reference's own row leads nowhere new: a pangenome MAF carries the
   // reference as a sample. Compared through the assembly manager, since the
   // track and the sample can spell one assembly two ways.
   const targets = model
-    .rowNavigationTargets(left.index, startBp, endBp, startRow, endRow)
+    .rowNavigationTargets(displayedRegionIndex, start, end, startRow, endRow)
     .filter(
       t =>
         !isSameAssemblyName(
@@ -129,10 +144,10 @@ function rowTargetsBetween(
         ),
     )
   return {
-    regionIndex: left.index,
+    regionIndex: displayedRegionIndex,
     refName,
-    startBp,
-    endBp,
+    startBp: start,
+    endBp: end,
     targets,
   }
 }

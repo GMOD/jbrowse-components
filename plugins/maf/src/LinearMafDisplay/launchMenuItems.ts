@@ -11,7 +11,10 @@ import { joinAbutting, openSubsequenceWidget } from './openSubsequenceWidget.ts'
 import { ZOOM_IN_FOR_BAND, zoomGatedItem } from './trackMenuItems.ts'
 
 import type { MafRow } from '../types.ts'
-import type { SampleNavigationModel } from './components/sampleNavigationItems.ts'
+import type {
+  SampleNavigationModel,
+  VisibleRegion,
+} from './components/sampleNavigationItems.ts'
 import type {
   MafSyntenyHost,
   MafSyntenyLaunchModel,
@@ -32,8 +35,7 @@ export type MafLaunchModel = SampleNavigationModel &
     shownRows: MafRow[]
     drawnRows: unknown[]
     coarseTierActive: boolean
-    trackVisibleRegions: Parameters<typeof wholeBaseRegions>[0]
-    view: { width: number }
+    trackVisibleRegions: readonly VisibleRegion[]
   }
 
 /**
@@ -81,8 +83,12 @@ export function mafLaunchMenuItems({
         },
         hint,
       ),
-      ...sampleNavigationItems(session, model, targets, pluginManager),
-      ...mafSyntenyLaunchItems(session, model, targets, pluginManager),
+      ...(targets
+        ? [
+            ...sampleNavigationItems(session, model, targets, pluginManager),
+            ...mafSyntenyLaunchItems(session, model, targets, pluginManager),
+          ]
+        : []),
     ]
   }
   return [{ label: LAUNCH_LABEL, type: 'subMenu', subMenu }]

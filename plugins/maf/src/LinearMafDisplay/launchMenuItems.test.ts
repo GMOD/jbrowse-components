@@ -60,7 +60,10 @@ function model(
     drawnRows: [{ name: 's0' }, { name: 's1' }, { name: 's2' }],
     adapterConfig: { type: 'MafTabixAdapter' },
     coarseTierActive,
-    trackVisibleRegions: VISIBLE_REGIONS,
+    trackVisibleRegions: VISIBLE_REGIONS.map((r, displayedRegionIndex) => ({
+      ...r,
+      displayedRegionIndex,
+    })),
     resolvedByteLimit: () => 1_000_000,
     rowsTopOffset: 0,
     effectiveRowHeight: 10,
@@ -131,12 +134,12 @@ test('the drag menu’s three offers reach the track menu', () => {
   ])
 })
 
-test('it asks about the whole window and every row, not a selection', () => {
+test('it asks about the leftmost region in the window and every row, not a selection', () => {
   const asked: [number, number, number, number][] = []
   launchSubMenu(model(asked))
   // One question for the whole row range, not one per row: the answer costs a
   // walk over the buffered region and there is no reason to take it three times
-  expect(asked).toEqual([[100, 180, 0, 3]])
+  expect(asked).toEqual([[100, 140, 0, 3]])
 })
 
 test('listing the track menu does not walk the region; opening the submenu does', () => {
@@ -147,7 +150,7 @@ test('listing the track menu does not walk the region; opening the submenu does'
     throw new Error('no Launch submenu')
   }
   resolveSubMenu(entry)
-  expect(asked).toEqual([[100, 180, 0, 3]])
+  expect(asked).toEqual([[100, 140, 0, 3]])
 })
 
 test('the subsequence entry opens the widget over every region in the window', () => {
@@ -253,13 +256,13 @@ test('and is offered below it', () => {
   expect(subsequences).toMatchObject({ disabled: false })
 })
 
-// The view shows `other` first, and the track is on `volvox`.
+// `other` is at the left edge of the view, and the track is on `volvox`.
 test('the synteny view opens the track’s genome where the view shows another first', async () => {
   const { display, view } = createMafTestEnvironment({
     extraAssemblyNames: ['other'],
   }).createDisplay({
     regions: [
-      { refName: 'ctgA', start: 0, end: 1000, assemblyName: 'other' },
+      { refName: 'ctgA', start: 0, end: 100, assemblyName: 'other' },
       { refName: 'ctgA', start: 100, end: 2100, assemblyName: 'volvox' },
     ],
   })
@@ -287,7 +290,7 @@ test('the synteny view opens the track’s genome where the view shows another f
   )
   const launchView = jest.fn().mockResolvedValue(undefined)
   view.zoomTo(1)
-  view.scrollTo(1000)
+  view.scrollTo(0)
   const [entry] = mafLaunchMenuItems({
     session: {
       ...session,
