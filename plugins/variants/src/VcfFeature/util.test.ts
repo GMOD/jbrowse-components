@@ -1,6 +1,6 @@
 import { parseFiniteNumber } from '@jbrowse/add-track-core'
 
-import { getTraMate } from './util.ts'
+import { getTraMate, symbolicAlleleBp } from './util.ts'
 
 describe('parseFiniteNumber', () => {
   test('coerces numeric strings and numbers', () => {
@@ -32,5 +32,18 @@ describe('getTraMate', () => {
     expect(getTraMate({ CHR2: ['ctgB'], END: [null] })).toBeUndefined()
     expect(getTraMate({ CHR2: ['ctgB'] })).toBeUndefined()
     expect(getTraMate(undefined)).toBeUndefined()
+  })
+})
+
+describe('symbolicAlleleBp', () => {
+  const alts = ['<CN0>', '<CN2>']
+  test('takes each ALT its own SVLEN', () => {
+    expect(symbolicAlleleBp(alts, { SVLEN: ['-500', '700'] })).toEqual([
+      500, 700,
+    ])
+  })
+
+  test('one SVLEN sizes every ALT, as files before VCF 4.4 write it', () => {
+    expect(symbolicAlleleBp(alts, { SVLEN: ['5000'] })).toEqual([5000, 5000])
   })
 })
