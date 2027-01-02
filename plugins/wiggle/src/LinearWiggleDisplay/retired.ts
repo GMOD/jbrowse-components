@@ -202,6 +202,7 @@ export const retiredState: RetiredDisplayState = {
     'negColor',
     'summaryScoreMode',
     'resolution',
+    'showSidebar',
     ...SAME_NAME,
     ...RETIRED_ROW_STATE_KEYS,
   ],
@@ -222,6 +223,14 @@ export const retiredState: RetiredDisplayState = {
           instance[k],
         ]),
       ),
+      // the multi display's "Show sidebar": its score axes and key, the row
+      // labels staying
+      instance.showSidebar === false
+        ? {
+            encoding: { y: { axis: { show: false } } },
+            legend: { show: false },
+          }
+        : {},
       liftRetiredRowState(instance),
     ),
 }

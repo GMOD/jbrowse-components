@@ -128,6 +128,18 @@ describe('v4 display state written in a config entry', () => {
     expect(readConfObject(conf, ['rows', 'sort'])).toEqual(['b', 'a'])
   })
 
+  test('a multi display with its sidebar hidden draws no score axes or key, and keeps its row labels', () => {
+    const conf = load({
+      type: 'MultiLinearWiggleDisplay',
+      defaultRendering: 'multirowxy',
+      showSidebar: false,
+    })
+    expect(readConfObject(conf, ['rows', 'field'])).toBe('source')
+    expect(readConfObject(conf, ['rows', 'axis', 'labels'])).toBe(true)
+    expect(readConfObject(conf, ['encoding', 'y', 'axis', 'show'])).toBe(false)
+    expect(readConfObject(conf, ['legend', 'show'])).toBe(false)
+  })
+
   test('a v4 color callback is left out, naming the track and the setting', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const callback = "jexl:get(feature,'score')>5?'red':'blue'"

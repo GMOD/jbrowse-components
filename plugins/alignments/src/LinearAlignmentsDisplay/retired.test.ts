@@ -394,6 +394,22 @@ test('v4.3.0 soft clipping and arcs lift off the nested sub-nodes', () => {
   )
 })
 
+test("a v4.3.0 pileup's mismatches faded by quality lift off either shape", () => {
+  const faded = { encoding: { opacity: { field: 'baseQuality', value: null } } }
+  for (const instance of [
+    { type: 'LinearPileupDisplay', mismatchAlpha: true },
+    {
+      type: 'LinearAlignmentsDisplay',
+      PileupDisplay: { type: 'LinearPileupDisplay', mismatchAlpha: true },
+    },
+  ]) {
+    expect(retiredState.lift(instance)).toEqual({
+      pileup: { mismatches: faded },
+    })
+  }
+  expect(retiredState.keys).toContain('mismatchAlpha')
+})
+
 test("a standalone v4.3.0 pileup's soft clipping lifts", () => {
   const conf = v4Conf({
     type: 'LinearPileupDisplay',

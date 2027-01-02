@@ -118,8 +118,7 @@ naming it still loads: `LinearMultiSampleVariantMatrixDisplay` is retired into
 - A v4 session naming `MultiLinearWiggleDisplay` opens the track in its layout,
   plot, order, labels and colors. A clustered v4 VCF opens with its order,
   tree and focus.
-- Still not carried: v4 wiggle `fill`, `minSize`, `invertedSetting` and
-  `showSidebar`; an autoscale mode v5 dropped; a v4 variant row's hand-set
+- Still not carried: v4 wiggle `fill`, `minSize` and `invertedSetting`; an autoscale mode v5 dropped; a v4 variant row's hand-set
   color; the v4 variant settings besides the arrangement and filters, which
   load at their defaults; a pileup's `jexlFilters`, since the alignments
   display filters by `filterBy` alone; and a `Start location` sort, which was

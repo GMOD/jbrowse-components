@@ -181,9 +181,25 @@ function mismatchFadeOf(on: unknown) {
 
 // v4's `renderers` block held the pileup renderer's own settings. Its color
 // was a callback into the plugin's jexl functions, which went (ADR-163), and a
-// height callback drops, as a feature's does.
+// height callback drops, as a feature's does. The coverage renderer's three
+// toggles are the ones its display also held as state.
 function rendererSlotsOf(renderers: unknown): DisplayEntry {
-  const pileup = isPlainObject(renderers) ? renderers.PileupRenderer : undefined
+  return {
+    ...pileupRendererSlotsOf(
+      isPlainObject(renderers) ? renderers.PileupRenderer : undefined,
+    ),
+    ...coverageRendererSlotsOf(renderers),
+  }
+}
+
+function coverageRendererSlotsOf(renderers: unknown): DisplayEntry {
+  return isPlainObject(renderers) &&
+    isPlainObject(renderers.SNPCoverageRenderer)
+    ? coverageTogglesOf(renderers.SNPCoverageRenderer)
+    : {}
+}
+
+function pileupRendererSlotsOf(pileup: unknown): DisplayEntry {
   if (!isPlainObject(pileup)) {
     return {}
   }
@@ -198,13 +214,6 @@ function rendererSlotsOf(renderers: unknown): DisplayEntry {
     ...(Object.keys(mismatches).length > 0 ? { mismatches } : {}),
   }
   return Object.keys(slots).length > 0 ? { pileup: slots } : {}
-}
-
-function coverageRendererSlotsOf(renderers: unknown): DisplayEntry {
-  return isPlainObject(renderers) &&
-    isPlainObject(renderers.SNPCoverageRenderer)
-    ? coverageTogglesOf(renderers.SNPCoverageRenderer)
-    : {}
 }
 
 // v1.2-v4.3's container held the pileup display's config and the coverage
@@ -395,6 +404,10 @@ const INSTANCE_SLOTS: Record<string, (value: unknown) => DisplayEntry> = {
   hideMismatchesSetting: value => ({
     pileup: { mismatches: { show: !value } },
   }),
+  mismatchAlpha: value =>
+    typeof value === 'boolean'
+      ? { pileup: { mismatches: mismatchFadeOf(value) } }
+      : {},
   showSoftClipping: value =>
     typeof value === 'boolean'
       ? { pileup: { softclips: { show: value } } }

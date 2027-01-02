@@ -144,3 +144,25 @@ test("a v4 pileupDisplay's filterBy is the read filter, over the coverage block'
     equal: false,
   })
 })
+
+// v5's one interbase layer draws both, so hiding either hides it
+test.each(['showInterbaseCounts', 'showInterbaseIndicators'])(
+  "a v4 config's coverage renderer hides its splice arcs and %s",
+  interbase => {
+    // `minArcScore` was the display's alone, and reads as nothing here
+    const SNPCoverageRenderer = {
+      showArcs: false,
+      [interbase]: false,
+      minArcScore: 3,
+    }
+    for (const conf of [
+      create({ renderers: { SNPCoverageRenderer } }),
+      create({ snpCoverageDisplay: { renderers: { SNPCoverageRenderer } } }),
+    ]) {
+      expect(readConfObject(conf, ['junctions', 'show'])).toBe(false)
+      expect(readConfObject(conf, ['coverage', 'interbase', 'show'])).toBe(
+        false,
+      )
+    }
+  },
+)
