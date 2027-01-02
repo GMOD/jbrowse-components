@@ -257,6 +257,22 @@ function resolveType<Entry extends { aliases?: string[] }>(
   return undefined
 }
 
+/** A `uri` or a location written out and left empty. */
+function isBlankLocation(value: unknown) {
+  return (
+    value === '' ||
+    (isRecord(value) && (Object.keys(value).length === 0 || value.uri === ''))
+  )
+}
+
+/** Whether an adapter leaves out its `slot` and the `uri` that stands for it. */
+function namesNoFile(adapter: Record<string, unknown>, slot: string) {
+  const given = [adapter.uri, adapter[slot]].filter(v => v !== undefined)
+  return given.length > 0
+    ? given.every(isBlankLocation)
+    : Object.keys(adapter).join(',') === 'type'
+}
+
 function checkPluggable(
   obj: unknown,
   group: TypeGroup,
@@ -272,13 +288,13 @@ function checkPluggable(
   if (entry) {
     warnSlots(obj, entry, where, report, manifest)
     const file =
-      group === manifest.adapters && Object.keys(obj).join(',') === 'type'
+      group === manifest.adapters
         ? entry.slots.find(
             s =>
               s.type.includes('UriLocation') && !s.type.includes('undefined'),
           )
         : undefined
-    if (file) {
+    if (file && namesNoFile(obj, file.name)) {
       report.error(
         where,
         `names no file, so JBrowse asks for the default, a placeholder path: set its "${file.name}"`,

@@ -59,17 +59,26 @@ describe('validateConfig', () => {
 
   it('reports an adapter that names no file, and not one that reads none', () => {
     const config = baseConfig()
-    const adapterOf = (type: string) => ({
+    const adapterOf = (type: string, file = {}) => ({
       ...config,
-      tracks: [{ ...config.tracks[0], adapter: { type } }],
+      tracks: [{ ...config.tracks[0], adapter: { type, ...file } }],
     })
-    expect(errorsOf(adapterOf('BamAdapter'))).toMatchObject([
-      {
-        level: 'error',
-        where: 'tracks[0].adapter',
-        message: expect.stringContaining('set its "bamLocation"'),
-      },
-    ])
+    for (const file of [
+      {},
+      { uri: '' },
+      { bamLocation: {} },
+      { bamLocation: { uri: '', locationType: 'UriLocation' } },
+    ]) {
+      expect(errorsOf(adapterOf('BamAdapter', file))).toContainEqual(
+        expect.objectContaining({
+          where: 'tracks[0].adapter',
+          message: expect.stringContaining('set its "bamLocation"'),
+        }),
+      )
+    }
+    for (const file of [{ uri: 'a.bam' }, { bamLocation: { uri: 'a.bam' } }]) {
+      expect(errorsOf(adapterOf('BamAdapter', file))).toEqual([])
+    }
     expect(errorsOf(adapterOf('FromConfigAdapter'))).toEqual([])
   })
 
