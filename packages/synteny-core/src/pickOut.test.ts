@@ -1,3 +1,5 @@
+import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
+
 import {
   PICKED_OUT_REST,
   leftGreyOf,
@@ -6,6 +8,7 @@ import {
   pickedOutNames,
   withPickToggled,
 } from './pickOut.ts'
+import { pickOutMenuItems } from './pickOutMenuItems.ts'
 
 const picks = (...domain: string[]) => ({
   field: 'query',
@@ -101,4 +104,36 @@ test('a pick raises a low default opacity and lowers none', () => {
   expect(opacityDefaultUnder(0.25, ['chr1'])).toBe(0.5)
   expect(opacityDefaultUnder(1, ['chr1'])).toBe(1)
   expect(opacityDefaultUnder(0.25, [])).toBe(0.25)
+})
+
+test('a menu of picks that leaves sequences out says how many', () => {
+  const rows = (count: number, pickedOut: string[] = []) => {
+    const [item] = pickOutMenuItems({
+      pickedField: 'query',
+      pickedOut,
+      pickableGenomes: () => [
+        {
+          field: 'query',
+          genome: 'Human',
+          refNames: Array.from({ length: count }, (_, i) => `ctg${i}`),
+        },
+      ],
+      togglePickedOut: () => {},
+      clearPickedOut: () => {},
+    })
+    return item && 'subMenu' in item ? resolveSubMenu(item) : []
+  }
+  expect(rows(60).at(-1)).toMatchObject({ label: 'ctg59' })
+  expect(rows(63).at(-1)).toEqual({
+    type: 'subHeader',
+    label: '3 more not listed',
+  })
+  // a pick past the cut leads, and one within it stays where it was ticked
+  const picked = rows(63, ['ctg62', 'ctg1'])
+  expect(picked.slice(1, 4)).toMatchObject([
+    { label: 'ctg62', checked: true },
+    { label: 'ctg0', checked: false },
+    { label: 'ctg1', checked: true },
+  ])
+  expect(picked.at(-1)).toMatchObject({ label: '2 more not listed' })
 })
