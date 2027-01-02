@@ -1,4 +1,10 @@
-import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
+import {
+  CIGAR_D,
+  CIGAR_EQ,
+  CIGAR_I,
+  CIGAR_M,
+  CIGAR_X,
+} from '@jbrowse/cigar-utils'
 
 import { buildSyntenyGeometry } from '../../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import {
@@ -384,5 +390,94 @@ test('a named stretch takes the place of the two whole spans', () => {
     'hg38 chr1:5,251-5,350 (100bp)',
     'mm10 chr2:201-300 (100bp)',
     'Part of an alignment spanning 450bp and 430bp',
+  ])
+})
+
+// A 1.2 Mb inversion at 100 bp/px, its two ends on a 1400 px screen and its
+// middle, where `middle` sits, past both windows.
+function wideInversionStretches(middle: number[]) {
+  const matches = Array.from({ length: 595 }, () => [
+    packed(999, CIGAR_EQ),
+    packed(1, CIGAR_X),
+  ]).flat()
+  const cigar = [...matches, ...middle, ...matches]
+  const span = (gapOp: number) =>
+    cigar
+      .filter(p => (p & 0xf) !== gapOp)
+      .reduce((total, p) => total + (p >>> 4), 0)
+  const end = span(CIGAR_I)
+  const mateEnd = span(CIGAR_D)
+  const window = viewportWindow({ viewOff: 0, viewWidth: 1400, bpPerPx: 100 })
+  const room = { left: Infinity, right: 0 }
+  const g = buildSyntenyGeometry({
+    p11_cumBp: new Float64Array([end]),
+    p12_cumBp: new Float64Array([0]),
+    p21_cumBp: new Float64Array([0]),
+    p22_cumBp: new Float64Array([mateEnd]),
+    queryGridAnchors: new Float64Array([0]),
+    strands: new Int8Array([-1]),
+    parsedCigars: [cigar],
+    cigarMode: 'matches',
+    bpPerPx0: 100,
+    bpPerPx1: 100,
+    viewOff0: 0,
+    viewOff1: 0,
+    viewWidth: 1400,
+    window0: window,
+    window1: window,
+    tileMerge: { heightPx: 128, room0: room, room1: room },
+  })
+  const axis = (assemblyName: string, refName: string) => ({
+    bpPerPx: 100,
+    offsetPx: 0,
+    pxToBp: (px: number) => ({
+      assemblyName,
+      refName,
+      start: 0,
+      end: 2_000_000,
+      offset: px * 100,
+    }),
+  })
+  const feat: FeatPos = {
+    ...tiledFeat,
+    strand: -1,
+    start: 0,
+    end,
+    mate: { ...tiledFeat.mate, start: 0, end: mateEnd },
+  }
+  return [...g.kinds.keys()]
+    .filter(i => g.kinds[i] === KIND_BASE_TILE)
+    .map(i =>
+      getStretchSides(g, i, feat, {
+        v0: axis('hg38', 'chr1'),
+        v1: axis('mm10', 'chr2'),
+      })?.map(side => [side.start, side.end]),
+    )
+}
+
+test('the off-screen middle of a wide inversion is no break in it', () => {
+  expect(wideInversionStretches([packed(10_000, CIGAR_EQ)])).toEqual([
+    undefined,
+  ])
+})
+
+test.each([
+  ['a deletion', [packed(10_000, CIGAR_D)], 10_000, 0],
+  [
+    'a deletion meeting an insertion',
+    [packed(10_000, CIGAR_D), packed(4000, CIGAR_I)],
+    10_000,
+    4000,
+  ],
+])('%s off screen still ends the stretch', (_, middle, deleted, inserted) => {
+  expect(wideInversionStretches(middle)).toEqual([
+    [
+      [0, 595_000],
+      [595_000 + inserted, 1_190_000 + inserted],
+    ],
+    [
+      [595_000 + deleted, 1_190_000 + deleted],
+      [0, 595_000],
+    ],
   ])
 })

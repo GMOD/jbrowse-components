@@ -737,17 +737,21 @@ export function buildSyntenyGeometry({
       }
       // A run of match tiles whose gaps all draw under MIN_INDEL_PX is emitted
       // as one tile, so a chain sheared across the band draws a bounded
-      // number of tiles however far its rows have drifted.
+      // number of tiles however far its rows have drifted. A run goes on through
+      // tiles past both windows, which on a wide reverse block are its middle,
+      // so a hover finds no break there; a run wholly past them is dropped.
       let runOpen = false
+      let runInWindow = false
       let run1s = 0
       let run2s = 0
       let run1e = 0
       let run2e = 0
       const closeRun = () => {
-        if (runOpen) {
+        if (runOpen && runInWindow) {
           addRibbon(run1s, run1e, run2e, run2s, KIND_BASE_TILE, i)
-          runOpen = false
         }
+        runOpen = false
+        runInWindow = false
       }
       for (let s = 0; s < segmentCount; s++) {
         const op = segOps[s]!
@@ -755,31 +759,31 @@ export function buildSyntenyGeometry({
         const b1e = segBp1End[s]!
         const b2s = segBp2Start[s]!
         const b2e = segBp2End[s]!
-        if (!baseOffScreen && !pastWindowsOnOneSide(b1s, b1e, b2s, b2e)) {
-          const kind = cigarSegmentKind(op, tiled)
-          if (kind === KIND_BASE_TILE) {
-            if (
-              !runOpen ||
-              !gapDrawsSubPixel?.(
-                run1e * bpPerPxInv0 - viewOff0,
-                run2e * bpPerPxInv1 - viewOff1,
-                b1s * bpPerPxInv0 - viewOff0,
-                b2s * bpPerPxInv1 - viewOff1,
-              )
-            ) {
-              closeRun()
-              runOpen = true
-              run1s = b1s
-              run2s = b2s
-            }
-            run1e = b1e
-            run2e = b2e
-          } else if (kind !== undefined) {
+        const kind = baseOffScreen ? undefined : cigarSegmentKind(op, tiled)
+        const inWindow = !pastWindowsOnOneSide(b1s, b1e, b2s, b2e)
+        if (kind === KIND_BASE_TILE) {
+          if (
+            !runOpen ||
+            !gapDrawsSubPixel?.(
+              run1e * bpPerPxInv0 - viewOff0,
+              run2e * bpPerPxInv1 - viewOff1,
+              b1s * bpPerPxInv0 - viewOff0,
+              b2s * bpPerPxInv1 - viewOff1,
+            )
+          ) {
             closeRun()
+            runOpen = true
+            run1s = b1s
+            run2s = b2s
+          }
+          run1e = b1e
+          run2e = b2e
+          runInWindow ||= inWindow
+        } else if (kind !== undefined) {
+          closeRun()
+          if (inWindow) {
             addRibbon(b1s, b1e, b2e, b2s, kind, i)
           }
-        } else {
-          closeRun()
         }
         // Outside the cull: a marker is culled by its own hull, not by the
         // segment's — on a crossed ribbon a tick can leave the frame where its
