@@ -505,8 +505,8 @@ export function mateIdOf(feature: Feature) {
  * #api
  * The record's `JunctionRecord`, or undefined where it names no other end.
  * Tests the fields `junctionEnds` reads a junction from before parsing any:
- * a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
- * can ask it of every record.
+ * a paired adapter's `mate`, or a symbolic or breakend first ALT other than
+ * `*`, so a worker can ask it of every record.
  */
 export function junctionRecordOf(feature: Feature): JunctionRecord | undefined {
   const ends = mayNameOtherEnd(feature.get('mate'), feature.get('ALT'))

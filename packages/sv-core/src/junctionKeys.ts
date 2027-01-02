@@ -1,10 +1,10 @@
 import { breakendLocKey } from './util.ts'
 
-import type { JunctionEnd } from '@jbrowse/core/util/svAlt'
-
 interface Locus {
   refName: string
   pos: number
+  /** which way the sequence this end keeps runs from it, as `JunctionEnd` has it */
+  keeps?: number
 }
 
 /** A record that may be one half of a breakend pair; `name` is its VCF ID. */
@@ -35,35 +35,28 @@ function driftBetween(a: Locus, b: Locus) {
 export function junctionEndKeys({
   own,
   mate,
-}: {
-  own: JunctionEnd
-  mate: JunctionEnd
-}) {
-  const side = own.keeps === mate.keeps ? own.keeps : 0
-  const key = ({ refName, pos }: JunctionEnd) =>
+}: Pick<PairableRecord, 'own' | 'mate'>) {
+  const side = own.keeps === mate.keeps ? (own.keeps ?? 0) : 0
+  const key = ({ refName, pos }: Locus) =>
     breakendLocKey(`${refName}:${pos}:${side}`)
   return { own: key(own), mate: key(mate) }
 }
 
-/** `junctionKeys`' position key that tells junctions apart by `junctionEndKeys` */
-export function sidedPositionKey(ends: {
-  own: JunctionEnd
-  mate: JunctionEnd
-}) {
-  const { own, mate } = junctionEndKeys(ends)
+function sidedPositionKey(record: PairableRecord) {
+  const { own, mate } = junctionEndKeys(record)
   return [own, mate].sort().join('\t')
 }
 
 /**
  * #api
  * The key of the junction each record states, one per record: records of one
- * junction share it. `positionKey` files a record by its two ends, and a pair
- * whose halves disagree on those is joined by MATEID where both halves are in
- * `records`.
+ * junction share it. `positionKey` files a record by its two ends, by default
+ * their positions and the sides they keep, and a pair whose halves disagree on
+ * those is joined by MATEID where both halves are in `records`.
  */
 export function junctionKeys<R extends PairableRecord>(
   records: readonly R[],
-  positionKey: (record: R) => string,
+  positionKey: (record: R) => string = sidedPositionKey,
 ) {
   const keys = records.map(positionKey)
   const indicesByName = new Map<string, number[]>()

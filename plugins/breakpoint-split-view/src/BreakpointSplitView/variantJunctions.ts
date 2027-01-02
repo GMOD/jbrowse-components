@@ -1,8 +1,4 @@
-import {
-  junctionEndKeys,
-  junctionKeys,
-  sidedPositionKey,
-} from '@jbrowse/sv-core'
+import { junctionEndKeys, junctionKeys } from '@jbrowse/sv-core'
 
 import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 
@@ -15,7 +11,7 @@ import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
  */
 export function getVariantJunctions(junctionRecords: Iterable<JunctionRecord>) {
   const records = [...junctionRecords]
-  const keys = junctionKeys(records, sidedPositionKey)
+  const keys = junctionKeys(records)
   const byJunction = new Map<string, JunctionRecord[]>()
   for (const [i, record] of records.entries()) {
     const key = keys[i]!
