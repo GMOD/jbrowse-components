@@ -145,6 +145,11 @@ test('SVLEN alone spans what the END the spec computes from it would', () => {
   expect(svlen.get('end')).toEqual(321887)
 })
 
+test('one SVLEN shared by an insertion and a deletion spans the deletion', () => {
+  const f = createFeature('chr1\t100\t.\tN\t<INS>,<DEL>\t29\tPASS\tSVLEN=500')
+  expect(f.get('end')).toEqual(600)
+})
+
 test('DUP feature with SVLEN shows size', () => {
   const f = createFeature(
     'chr1\t100\trs123\tR\t<DUP>\t29\tPASS\tSVLEN=1000;SVTYPE=DUP',
