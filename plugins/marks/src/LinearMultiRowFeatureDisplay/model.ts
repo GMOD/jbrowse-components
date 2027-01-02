@@ -13,8 +13,8 @@ import ColorWritesMixin, {
 } from '@jbrowse/display-kit/ColorWritesMixin'
 import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import { scanFetchedRegions } from '@jbrowse/display-kit/foundationView'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { FILE_COLOR } from '../LinearMarkDisplay/markColor.ts'
 import { stateModelFactory as markStateModelFactory } from '../LinearMarkDisplay/model.ts'
@@ -276,9 +276,9 @@ export function stateModelFactory(
         // by default, ask which attribute the rows stand for, as the mark
         // display opens its plot dialog on an undecided plot; a dismissal
         // writes one row, a pick writes its field, and either ends the asking.
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(() => {
+          () => {
             if (
               !self.rowsFieldAsked &&
               self.featuresCarryRowsField === false &&
@@ -287,7 +287,8 @@ export function stateModelFactory(
               self.setRowsFieldAsked()
               self.askRowsField()
             }
-          }),
+          },
+          { name: 'MultiRowAskRowsField' },
         )
       },
     }))

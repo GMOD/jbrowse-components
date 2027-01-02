@@ -1,5 +1,5 @@
-import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { isAlive } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { getNotificationSink } from './sessionServices.ts'
 
@@ -144,27 +144,25 @@ export function installInitAutorun<T>(
   // remount, a workspace tab being shown again), which re-fires this whether it
   // is an autorun or a reaction.
   let draining = false
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      async function initAutorun() {
-        // read both unconditionally: they are the dependency set, and a run
-        // that bails still has to be woken by the thing it bailed on. Teardown
-        // mutates observables `ready` reads before the disposers run, and
-        // reading a detached node throws — here into an unawaited promise.
-        const alive = isAlive(self)
-        const isReady = alive && opts.ready()
-        const init = alive ? self.pendingLaunch : undefined
-        if (isReady && init !== undefined && !draining) {
-          draining = true
-          try {
-            await drainInit(self, opts)
-          } finally {
-            draining = false
-          }
+    async function initAutorun() {
+      // read both unconditionally: they are the dependency set, and a run
+      // that bails still has to be woken by the thing it bailed on. Teardown
+      // mutates observables `ready` reads before the disposers run, and
+      // reading a detached node throws — here into an unawaited promise.
+      const alive = isAlive(self)
+      const isReady = alive && opts.ready()
+      const init = alive ? self.pendingLaunch : undefined
+      if (isReady && init !== undefined && !draining) {
+        draining = true
+        try {
+          await drainInit(self, opts)
+        } finally {
+          draining = false
         }
-      },
-      { name: opts.name },
-    ),
+      }
+    },
+    { name: opts.name },
   )
 }

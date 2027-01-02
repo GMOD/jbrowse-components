@@ -6,8 +6,8 @@ import {
   isAlive,
   types,
 } from '@jbrowse/mobx-state-tree'
+import { namedReaction } from '@jbrowse/render-core/namedReactions'
 import Save from '@mui/icons-material/Save'
-import { reaction } from 'mobx'
 
 import {
   ConfigurationReference,
@@ -430,19 +430,18 @@ export function createBaseTrackModel<SCHEMA extends AnyConfigurationSchemaType>(
           const { rpcManager } = getSession(self)
           let retained = self.rpcSessionId
           retainAdapterSession(rpcManager, retained)
-          addDisposer(
+          namedReaction(
             self,
-            reaction(
-              () => self.rpcSessionId,
-              next => {
-                if (next !== retained) {
-                  const previous = retained
-                  retained = next
-                  retainAdapterSession(rpcManager, next)
-                  void releaseAdapterSession(rpcManager, previous)
-                }
-              },
-            ),
+            () => self.rpcSessionId,
+            next => {
+              if (next !== retained) {
+                const previous = retained
+                retained = next
+                retainAdapterSession(rpcManager, next)
+                void releaseAdapterSession(rpcManager, previous)
+              }
+            },
+            { name: 'RetainAdapterSession' },
           )
           addDisposer(self, () => {
             void releaseAdapterSession(rpcManager, retained)

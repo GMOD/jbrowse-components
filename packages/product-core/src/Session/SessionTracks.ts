@@ -14,7 +14,6 @@ import {
   trackCatalogEntry,
 } from '@jbrowse/core/util/tracks'
 import {
-  addDisposer,
   applySnapshot,
   getParent,
   getSnapshot,
@@ -25,7 +24,8 @@ import {
   onPatch,
   types,
 } from '@jbrowse/mobx-state-tree'
-import { autorun, compareStructural, computed } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
+import { compareStructural, computed } from 'mobx'
 
 import { BaseSessionModel } from './BaseSession.ts'
 import { isSessionWithConnections } from './Connections.ts'
@@ -547,17 +547,15 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           // subscription never ends, and it reaches jbrowse.tracks on the
           // root, so it pinned every superseded session for the tab's life.
           afterAttach() {
-            addDisposer(
+            namedAutorun(
               self,
-              autorun(
-                () => {
-                  void self.tracks
-                  void self.trackBasesById
-                  sequencesWithEdits.get()
-                  connectionBasesById.get()
-                },
-                { name: 'trackIndex' },
-              ),
+              () => {
+                void self.tracks
+                void self.trackBasesById
+                sequencesWithEdits.get()
+                connectionBasesById.get()
+              },
+              { name: 'trackIndex' },
             )
           },
         },

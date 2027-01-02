@@ -8,7 +8,8 @@ import { isAbortException } from '@jbrowse/core/util/aborting'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
-import { autorun, observable, runInAction } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
+import { observable, runInAction } from 'mobx'
 
 import { clusterRunArgs, clusterRunRegions } from './dialog/clusterRunArgs.ts'
 
@@ -101,75 +102,73 @@ export function setupRunClusteringAutorun(
   addDisposer(self, () => {
     inFlight.get()?.abort()
   })
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      async () => {
-        if (
-          !clusteringRequested(self) ||
-          inFlight.get() ||
-          !self.autoClusterReady
-        ) {
-          return
-        }
-        const view = containingLgv(self)
-        if (!view.initialized) {
-          return
-        }
-        const { clusterRegion } = self
-        const controller = new AbortController()
-        let dropped = false
-        setInFlight(controller)
-        // narrowed to this run rather than merely to the node being alive, so a
-        // status arriving after the run settles can't repaint the chip.
-        // Wrapping a callback in a second guarded sink said the same thing and
-        // also stacked a second throttle window on the model-wide one, delaying
-        // every status by up to two.
-        const stream = self.openStatusStream(
-          () => inFlight.get() === controller && isAlive(self),
+    async () => {
+      if (
+        !clusteringRequested(self) ||
+        inFlight.get() ||
+        !self.autoClusterReady
+      ) {
+        return
+      }
+      const view = containingLgv(self)
+      if (!view.initialized) {
+        return
+      }
+      const { clusterRegion } = self
+      const controller = new AbortController()
+      let dropped = false
+      setInFlight(controller)
+      // narrowed to this run rather than merely to the node being alive, so a
+      // status arriving after the run settles can't repaint the chip.
+      // Wrapping a callback in a second guarded sink said the same thing and
+      // also stacked a second throttle window on the model-wide one, delaying
+      // every status by up to two.
+      const stream = self.openStatusStream(
+        () => inFlight.get() === controller && isAlive(self),
+      )
+      try {
+        await opts.run(
+          clusterRunArgs(self, await clusterRegions(self), {
+            signal: controller.signal,
+            statusCallback: stream.statusCallback,
+            declared: true,
+          }),
         )
-        try {
-          await opts.run(
-            clusterRunArgs(self, await clusterRegions(self), {
-              signal: controller.signal,
-              statusCallback: stream.statusCallback,
-              declared: true,
-            }),
-          )
-        } catch (e) {
-          dropped = isAbortException(e) && !controller.signal.aborted
-          if (!isAbortException(e) && isAlive(self)) {
-            console.error(e)
-            // This path has no dialog to report into -- that is the whole
-            // reason it owns a status channel -- so without this the only sign
-            // of a failure is the progress chip disappearing and nothing
-            // happening. A `clusterRegion` with a typo in it lands here, and it
-            // is a setting the session author can fix.
-            getNotificationSink(self).notifyError(`${e}`, e)
-          }
-        } finally {
-          // this run's slot, retired: the display's viewport fetch may be
-          // running beside it, and blanking the field outright took its label
-          // with it (ADR-081)
-          stream.clear()
-          rerunning = dropped && !rerunning
-          if (
-            isAlive(self) &&
-            self.clusterRegion === clusterRegion &&
-            !rerunning
-          ) {
-            // both halves of the trigger, since the region is its argument: a
-            // saved session must not keep a locus that no run is coming for
-            amendStep(self, () => {
-              self.setRunClustering(undefined)
-              self.setClusterRegion(undefined)
-            })
-          }
-          setInFlight(undefined)
+      } catch (e) {
+        dropped = isAbortException(e) && !controller.signal.aborted
+        if (!isAbortException(e) && isAlive(self)) {
+          console.error(e)
+          // This path has no dialog to report into -- that is the whole
+          // reason it owns a status channel -- so without this the only sign
+          // of a failure is the progress chip disappearing and nothing
+          // happening. A `clusterRegion` with a typo in it lands here, and it
+          // is a setting the session author can fix.
+          getNotificationSink(self).notifyError(`${e}`, e)
         }
-      },
-      { delay: 500, name: opts.name },
-    ),
+      } finally {
+        // this run's slot, retired: the display's viewport fetch may be
+        // running beside it, and blanking the field outright took its label
+        // with it (ADR-081)
+        stream.clear()
+        rerunning = dropped && !rerunning
+        if (
+          isAlive(self) &&
+          self.clusterRegion === clusterRegion &&
+          !rerunning
+        ) {
+          // both halves of the trigger, since the region is its argument: a
+          // saved session must not keep a locus that no run is coming for
+          amendStep(self, () => {
+            self.setRunClustering(undefined)
+            self.setClusterRegion(undefined)
+          })
+        }
+        setInFlight(undefined)
+      }
+    },
+    { delay: 500, name: opts.name },
   )
 }
 

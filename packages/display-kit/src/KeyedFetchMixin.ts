@@ -2,6 +2,7 @@ import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import FetchMixin from './FetchMixin.ts'
+import { isOutrun } from './fetchInputs.ts'
 import { stableIdentityComputed } from './stableIdentityComputed.ts'
 
 import type { FetchLifecycleHost } from './FetchMixin.ts'
@@ -27,21 +28,6 @@ export interface KeyedFetchHost extends IStateTreeNode, FetchLifecycleHost {
 export interface FetchKey {
   view: string
   settings: unknown
-}
-
-/**
- * Whether a fetch issued for `key` lands after the view left and came back: the
- * held data is what the view asks for now, and this answer is not.
- */
-export function isOutrun(
-  self: Pick<KeyedFetchHost, 'loadedFetchKey' | 'currentFetchKey'>,
-  key: FetchKey,
-) {
-  const { loadedFetchKey, currentFetchKey } = self
-  return (
-    isDataCurrent(loadedFetchKey, currentFetchKey) &&
-    !isDataCurrent(key, currentFetchKey)
-  )
 }
 
 /**

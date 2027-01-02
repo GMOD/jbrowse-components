@@ -1,6 +1,6 @@
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { reaction } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedReaction } from '@jbrowse/render-core/namedReactions'
 
 import type { sectionFacetConfigSchema } from './sectionFacetConfigSchema.ts'
 import type { ConfigModelForFields } from '@jbrowse/core/configuration'
@@ -162,15 +162,13 @@ export default function HiddenGroupsMixin() {
     }))
     .actions(self => ({
       afterAttach() {
-        addDisposer(
+        namedReaction(
           self,
-          reaction(
-            () => keySpaceHost(self).groupKeySpace,
-            () => {
-              self.dropGroupState()
-            },
-            { name: 'GroupKeySpaceReset' },
-          ),
+          () => keySpaceHost(self).groupKeySpace,
+          () => {
+            self.dropGroupState()
+          },
+          { name: 'GroupKeySpaceReset' },
         )
       },
     }))

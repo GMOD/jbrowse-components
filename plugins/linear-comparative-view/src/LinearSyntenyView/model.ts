@@ -26,13 +26,7 @@ import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
-import {
-  addDisposer,
-  cast,
-  detach,
-  getSnapshot,
-  types,
-} from '@jbrowse/mobx-state-tree'
+import { cast, detach, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
   multiLevelRowClickMenuItems,
@@ -41,6 +35,7 @@ import {
   stackLayout,
   stackTrackLabels,
 } from '@jbrowse/plugin-linear-genome-view'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import {
   DiagonalizeProgressMixin,
   ImportFormSyntenyMixin,
@@ -67,7 +62,7 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import SwapVertIcon from '@mui/icons-material/SwapVert'
 import ViewStreamIcon from '@mui/icons-material/ViewStream'
 import VisibilityIcon from '@mui/icons-material/Visibility'
-import { autorun, transaction } from 'mobx'
+import { transaction } from 'mobx'
 
 import { categoryRanges } from '../LinearSyntenyDisplay/categoryMarkColors.ts'
 import { linearSyntenyViewHelperModelFactory } from '../LinearSyntenyViewHelper/stateModelFactory.ts'
@@ -1575,37 +1570,33 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         // a hand-authored session typically writes `views` and no `levels`
         self.reconcileLevels()
         installSyntenyFollow(self)
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function comparativeViewWidthAutorun() {
-              if (self.width) {
-                for (const view of self.views) {
-                  view.setWidth(self.width)
-                }
+          function comparativeViewWidthAutorun() {
+            if (self.width) {
+              for (const view of self.views) {
+                view.setWidth(self.width)
               }
-            },
-            { name: 'ComparativeViewWidth' },
-          ),
+            }
+          },
+          { name: 'ComparativeViewWidth' },
         )
         // Rows pull the ceiling, but `bpPerPx` is clamped only where it is
         // written, so a ceiling that drops strands them above it. Gated on
         // `coord.ratio` too: unset answers without reading a row, and a
         // restored row saved past its own fit should stay there.
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function comparativeViewSameScaleAutorun() {
-              if (self.ratio === 1 && self.sharedFit.answered) {
-                for (const view of self.views) {
-                  if (view.initialized) {
-                    view.clampZoomToCeiling()
-                  }
+          function comparativeViewSameScaleAutorun() {
+            if (self.ratio === 1 && self.sharedFit.answered) {
+              for (const view of self.views) {
+                if (view.initialized) {
+                  view.clampZoomToCeiling()
                 }
               }
-            },
-            { name: 'ComparativeViewSameScale' },
-          ),
+            }
+          },
+          { name: 'ComparativeViewSameScale' },
         )
         doAfterAttach(self as LinearSyntenyViewModel)
       },

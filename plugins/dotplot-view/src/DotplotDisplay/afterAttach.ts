@@ -1,4 +1,5 @@
-import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
+import { isAlive } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import {
   getCanonicalRefNameFn,
   installAssemblySwapCheck,
@@ -6,7 +7,7 @@ import {
   installLodTierInfoFetch,
   renameDictLane,
 } from '@jbrowse/synteny-core'
-import { autorun, untracked } from 'mobx'
+import { untracked } from 'mobx'
 
 import { buildLineSegments } from './dotplotGeometry.ts'
 
@@ -187,55 +188,53 @@ export function doAfterAttach(
     },
   })
 
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function dotplotGeometryRecompute() {
-        // `self.view` resolves through getContainingView, which reads the
-        // parent atom (a tracked MST observable); removeView detaches self and
-        // fires that atom, re-running this autorun before its disposer
-        // teardown. Bail while dead so it doesn't dereference a node no longer
-        // in the tree.
-        if (!isAlive(self)) {
-          return
-        }
-        const { view } = self
-        // colorBy/alpha are deliberately absent: colors are a separate
-        // main-thread pass over instanceFeatureIdx (the `computedColors`
-        // getter), so a palette change never re-walks the CIGARs here.
-        const { rpcData } = self
-        if (!rpcData) {
-          return
-        }
-        const { drawCigar, indelGaps, hview, vview, minLength } = view
-        // #region untracked
-        // GPU precision anchor: the viewport-start cumBp per axis at build time.
-        // Read offsetPx untracked so panning alone doesn't rebuild geometry
-        // (pan is a uniform-only update on the GPU); a zoom changes bpPerPx,
-        // which IS tracked, so the base is recaptured near the view on zoom.
-        // Whole bp, so an integer coordinate minus it stays exact in Float32
-        // out to 2^24 bp.
-        // eslint-disable-next-line no-restricted-syntax -- effect input: the geometry build consumes the pan offset, zoom is the decision
-        const { baseH, baseV } = untracked(() => ({
-          baseH: Math.round(hview.offsetPx * hview.bpPerPx),
-          baseV: Math.round(vview.offsetPx * vview.bpPerPx),
-        }))
-        // #endregion
-        self.setInstanceData(
-          buildLineSegments(
-            rpcData,
-            drawCigar,
-            minLength,
-            hview.bpPerPx,
-            vview.bpPerPx,
-            baseH,
-            baseV,
-            indelGaps,
-          ),
-        )
-      },
-      { name: 'DotplotGeometryRecompute' },
-    ),
+    function dotplotGeometryRecompute() {
+      // `self.view` resolves through getContainingView, which reads the
+      // parent atom (a tracked MST observable); removeView detaches self and
+      // fires that atom, re-running this autorun before its disposer
+      // teardown. Bail while dead so it doesn't dereference a node no longer
+      // in the tree.
+      if (!isAlive(self)) {
+        return
+      }
+      const { view } = self
+      // colorBy/alpha are deliberately absent: colors are a separate
+      // main-thread pass over instanceFeatureIdx (the `computedColors`
+      // getter), so a palette change never re-walks the CIGARs here.
+      const { rpcData } = self
+      if (!rpcData) {
+        return
+      }
+      const { drawCigar, indelGaps, hview, vview, minLength } = view
+      // #region untracked
+      // GPU precision anchor: the viewport-start cumBp per axis at build time.
+      // Read offsetPx untracked so panning alone doesn't rebuild geometry
+      // (pan is a uniform-only update on the GPU); a zoom changes bpPerPx,
+      // which IS tracked, so the base is recaptured near the view on zoom.
+      // Whole bp, so an integer coordinate minus it stays exact in Float32
+      // out to 2^24 bp.
+      // eslint-disable-next-line no-restricted-syntax -- effect input: the geometry build consumes the pan offset, zoom is the decision
+      const { baseH, baseV } = untracked(() => ({
+        baseH: Math.round(hview.offsetPx * hview.bpPerPx),
+        baseV: Math.round(vview.offsetPx * vview.bpPerPx),
+      }))
+      // #endregion
+      self.setInstanceData(
+        buildLineSegments(
+          rpcData,
+          drawCigar,
+          minLength,
+          hview.bpPerPx,
+          vview.bpPerPx,
+          baseH,
+          baseV,
+          indelGaps,
+        ),
+      )
+    },
+    { name: 'DotplotGeometryRecompute' },
   )
 
   // Compare the adapter's reported refNames per axis against each assembly's

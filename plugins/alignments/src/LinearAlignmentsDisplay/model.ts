@@ -70,12 +70,13 @@ import { sectionsMenuItems } from '@jbrowse/display-kit/sectionsMenu'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { subPixelBinBp } from '@jbrowse/display-kit/subPixelBinBp'
 import { viewRegionTable } from '@jbrowse/display-kit/viewRegionTable'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
+import { types } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { getDpr } from '@jbrowse/render-core/canvas2dUtils'
 import { installUpload, oneCell } from '@jbrowse/render-core/installUpload'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
-import { autorun, observable } from 'mobx'
+import { observable } from 'mobx'
 
 import { canonicalRegions } from '../features/junctions/bandFeed.ts'
 import { hoveredJunctionOf } from '../features/junctions/supportingReads.ts'
@@ -2226,16 +2227,14 @@ function stateModelFactory(
         // `featureHeight` cannot reference, and the volatile bridges that
         // ordering. `fittedFeatureHeight` ignores `featureHeight`, so the
         // write cannot loop.
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              if (self.fitHeightToDisplay) {
-                self.setFittedHeightPx(self.fittedFeatureHeight)
-              }
-            },
-            { name: 'AlignmentsFitHeight' },
-          ),
+          () => {
+            if (self.fitHeightToDisplay) {
+              self.setFittedHeightPx(self.fittedFeatureHeight)
+            }
+          },
+          { name: 'AlignmentsFitHeight' },
         )
 
         installOpeningHeight(self)

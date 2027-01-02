@@ -6,8 +6,8 @@ import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { featureRefNames } from './featureRefNames.ts'
 import { svInspectorLaunchKeys } from './launchKeys.ts'
@@ -517,113 +517,98 @@ function SvInspectorViewF(pluginManager: PluginManager) {
       },
       afterAttach() {
         self.spreadsheetView.setRowsTrackId(self.variantTrackId)
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              const { pendingLaunch } = self
-              if (pendingLaunch) {
-                const { drilldownTracks, ...sheetLaunch } = pendingLaunch
-                if (drilldownTracks) {
-                  self.spreadsheetView.setDrilldownTracks(drilldownTracks)
-                }
-                self.spreadsheetView.setLaunch(sheetLaunch)
-                self.setLaunch(undefined)
+          () => {
+            const { pendingLaunch } = self
+            if (pendingLaunch) {
+              const { drilldownTracks, ...sheetLaunch } = pendingLaunch
+              if (drilldownTracks) {
+                self.spreadsheetView.setDrilldownTracks(drilldownTracks)
               }
-            },
-            { name: 'SvInspectorViewInit' },
-          ),
+              self.spreadsheetView.setLaunch(sheetLaunch)
+              self.setLaunch(undefined)
+            }
+          },
+          { name: 'SvInspectorViewInit' },
         )
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              if (self.showCircularView) {
-                const { spreadsheet, circular } = self.subviewWidths
-                self.spreadsheetView.setWidth(spreadsheet)
-                self.circularView.setWidth(circular)
-              } else {
-                self.spreadsheetView.setWidth(self.width)
-              }
-            },
-            { name: 'SvInspectorView width binding' },
-          ),
+          () => {
+            if (self.showCircularView) {
+              const { spreadsheet, circular } = self.subviewWidths
+              self.spreadsheetView.setWidth(spreadsheet)
+              self.circularView.setWidth(circular)
+            } else {
+              self.spreadsheetView.setWidth(self.width)
+            }
+          },
+          { name: 'SvInspectorView width binding' },
         )
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              self.spreadsheetView.setHeight(self.height)
-              self.circularView.setHeight(
-                self.height -
-                  self.circularView.controlsHeight -
-                  self.legendHeight,
+          () => {
+            self.spreadsheetView.setHeight(self.height)
+            self.circularView.setHeight(
+              self.height -
+                self.circularView.controlsHeight -
+                self.legendHeight,
+            )
+          },
+          { name: 'SvInspectorView height binding' },
+        )
+        namedAutorun(
+          self,
+          () => {
+            self.circularView.setHostLinearTrackIds(
+              self.spreadsheetView.drilldownTrackIds,
+            )
+          },
+          { name: 'SvInspectorView linear tracks binding' },
+        )
+        namedAutorun(
+          self,
+          () => {
+            const { circularView, circularDisplayedRegions } = self
+            // setDisplayedRegions re-fits the circle, losing pan and zoom.
+            // Don't also gate on circularView.initialized: a circle holding
+            // regions from a removed assembly never initializes
+            if (
+              circularDisplayedRegions &&
+              !sameCircularRegions(
+                circularView.displayedRegions,
+                circularDisplayedRegions,
               )
-            },
-            { name: 'SvInspectorView height binding' },
-          ),
-        )
-        addDisposer(
-          self,
-          autorun(
-            () => {
-              self.circularView.setHostLinearTrackIds(
-                self.spreadsheetView.drilldownTrackIds,
+            ) {
+              // MST would deep-freeze the assembly's own array
+              circularView.setDisplayedRegions(
+                structuredClone(circularDisplayedRegions),
               )
-            },
-            { name: 'SvInspectorView linear tracks binding' },
-          ),
+            }
+          },
+          { name: 'SvInspectorView displayed regions bind' },
         )
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              const { circularView, circularDisplayedRegions } = self
-              // setDisplayedRegions re-fits the circle, losing pan and zoom.
-              // Don't also gate on circularView.initialized: a circle holding
-              // regions from a removed assembly never initializes
-              if (
-                circularDisplayedRegions &&
-                !sameCircularRegions(
-                  circularView.displayedRegions,
-                  circularDisplayedRegions,
-                )
-              ) {
-                // MST would deep-freeze the assembly's own array
-                circularView.setDisplayedRegions(
-                  structuredClone(circularDisplayedRegions),
-                )
-              }
-            },
-            { name: 'SvInspectorView displayed regions bind' },
-          ),
-        )
-        addDisposer(
-          self,
-          autorun(
-            () => {
-              const { circularView, variantTrackId } = self
-              const conf = self.featuresCircularTrackConfiguration
-              circularView.hideTrack(variantTrackId)
-              if (conf) {
-                circularView.addTrackConf(conf)
-              }
-            },
-            { name: 'SvInspectorView track configuration binding' },
-          ),
+          () => {
+            const { circularView, variantTrackId } = self
+            const conf = self.featuresCircularTrackConfiguration
+            circularView.hideTrack(variantTrackId)
+            if (conf) {
+              circularView.addTrackConf(conf)
+            }
+          },
+          { name: 'SvInspectorView track configuration binding' },
         )
 
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              const { chordDisplay, highlightedChordIds, visibleChordIds } =
-                self
-              chordDisplay?.setHighlightedFeatureIds(highlightedChordIds)
-              chordDisplay?.setVisibleFeatureIds(visibleChordIds)
-            },
-            { name: 'SvInspectorView chord display state binding' },
-          ),
+          () => {
+            const { chordDisplay, highlightedChordIds, visibleChordIds } = self
+            chordDisplay?.setHighlightedFeatureIds(highlightedChordIds)
+            chordDisplay?.setVisibleFeatureIds(visibleChordIds)
+          },
+          { name: 'SvInspectorView chord display state binding' },
         )
       },
     }))

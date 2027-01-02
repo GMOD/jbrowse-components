@@ -5,13 +5,17 @@ import {
   installCoarseBlocks,
   sameBlockKeys,
 } from '@jbrowse/display-kit/coarseBlocks'
-import { addDisposer, destroy, types } from '@jbrowse/mobx-state-tree'
+import { destroy, types } from '@jbrowse/mobx-state-tree'
 import { ringStripCanvas } from '@jbrowse/render-core/OverlayCanvas'
 import { RenderLifecycleMixin } from '@jbrowse/render-core/RenderLifecycleMixin'
 import { maxCanvasCssPx } from '@jbrowse/render-core/canvas2dUtils'
 import { installUpload } from '@jbrowse/render-core/installUpload'
+import {
+  namedAutorun,
+  namedReaction,
+} from '@jbrowse/render-core/namedReactions'
 import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
-import { autorun, computed, observable, reaction } from 'mobx'
+import { computed, observable } from 'mobx'
 
 import { RING_PASSES } from './ringMarks.ts'
 import { turnAt } from './warpRing.ts'
@@ -751,37 +755,37 @@ export const RingHost = types
       // circle's names outside, refits the circle in one step, so no gesture is
       // worth waiting out: for those 500ms the genes sat in rows packed at the
       // scale before it.
-      addDisposer(
+      namedReaction(
         self,
-        reaction(
-          () => [view.namesFeaturesOutside, view.displayedRegions],
-          () => {
-            if (view.initialized) {
-              self.setCoarseDynamicBlocks(self.dynamicBlocks, self.bpPerPx)
-            }
-          },
-          { name: 'CircularRingHostRefit' },
-        ),
+        () => [view.namesFeaturesOutside, view.displayedRegions],
+        () => {
+          if (view.initialized) {
+            self.setCoarseDynamicBlocks(self.dynamicBlocks, self.bpPerPx)
+          }
+        },
+        { name: 'CircularRingHostRefit' },
       )
-      addDisposer(
+      namedAutorun(
         self,
-        autorun(() => {
+        () => {
           if (view.initialized) {
             self.syncRings(self.rings.map(r => r.display.id))
           }
-        }),
+        },
+        { name: 'CircularRingHostSyncRings' },
       )
       // A display lays itself out in its band, so a band shrunk to leave the
       // circle its interior packs rows and labels at the size they draw.
-      addDisposer(
+      namedAutorun(
         self,
-        autorun(() => {
+        () => {
           if (view.initialized) {
             for (const { display, innerPx, outerPx } of self.rings) {
               display.setHostHeight(Math.floor(outerPx - innerPx))
             }
           }
-        }),
+        },
+        { name: 'CircularRingHostHeights' },
       )
     },
     beforeDestroy() {

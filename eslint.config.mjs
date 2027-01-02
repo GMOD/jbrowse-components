@@ -220,6 +220,13 @@ const noFileExtensionRegex = {
     "Recognise a file by its name through the format table in @jbrowse/add-track-core (`matchFormat`, `sequenceFormatOf`, `stemFor`, `isGzipName`, `isIndexFileName`, `indexTypeNamedBy`, `sidecarOf`, …), adding the fact it lacks there rather than a regex here; a plugin's own format registers through `adapterMetadata.alsoReads` or `indexSuffixes`. A name that is not a data file (an image or config the app writes or opens) takes `// eslint-disable-next-line no-restricted-syntax -- <what the file is>`. ADR-077.",
 }
 
+const noHandDisposedReaction = {
+  selector:
+    "CallExpression[callee.name='addDisposer'] > CallExpression[callee.name=/^(autorun|reaction)$/]",
+  message:
+    'Install it with `namedAutorun` or `namedReaction` (@jbrowse/render-core/namedReactions), which dispose it with the node and record it by name. One wired by hand is missing from `reactionDependencies`, so a test that pins the dependency sets of a node passes without it.',
+}
+
 // The set every non-test file gets. Named because the drift the comment above
 // warns about had already happened to it twice: the two blocks that carve out one
 // file each (`MultiRegionDisplayMixin`, `renderSvg.tsx`) re-listed `restrictedSyntax`
@@ -250,6 +257,7 @@ const sourceRestrictedSyntax = [
   noRecordRefMutation,
   noNoOpStatusCallbackDefault,
   noUnexplainedUntracked,
+  noHandDisposedReaction,
   noFileExtensionRegex,
   noRemoteStat,
   noDynamicTreeSidebar,

@@ -5160,6 +5160,7 @@
     "@jbrowse/display-kit/fetchInputs": {
       "package": "@jbrowse/display-kit",
       "names": [
+        "isOutrun",
         "makeFetchInputs",
         "makeSettingsFetchInputs",
         "snapshotInputs"
@@ -6362,6 +6363,7 @@
       "package": "@jbrowse/render-core",
       "names": [
         "namedAutorun",
+        "namedReaction",
         "reactionDependencies",
         "recordNamedReaction"
       ],

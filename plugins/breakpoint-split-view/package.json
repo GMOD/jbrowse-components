@@ -33,6 +33,7 @@
     "@jbrowse/display-kit": "workspace:^",
     "@jbrowse/mobx-state-tree": "catalog:",
     "@jbrowse/plugin-linear-genome-view": "workspace:^",
+    "@jbrowse/render-core": "workspace:^",
     "@jbrowse/sv-core": "workspace:^",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",

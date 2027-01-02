@@ -1,6 +1,6 @@
 import { createElementId } from '@jbrowse/core/util/types/mst'
-import { addDisposer, cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { arrangeAuthoredLayout } from './arrangeAuthoredLayout.ts'
 import {
@@ -573,17 +573,15 @@ export function WorkspaceLayoutMixin() {
         )
       },
       afterAttach() {
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function homeUnassignedViewsAutorun() {
-              const host: LayoutHostSelf = self
-              if (host.views) {
-                self.homeUnassignedViews(host.views.map(v => v.id))
-              }
-            },
-            { name: 'HomeUnassignedViews' },
-          ),
+          function homeUnassignedViewsAutorun() {
+            const host: LayoutHostSelf = self
+            if (host.views) {
+              self.homeUnassignedViews(host.views.map(v => v.id))
+            }
+          },
+          { name: 'HomeUnassignedViews' },
         )
       },
     }))

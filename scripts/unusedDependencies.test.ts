@@ -43,7 +43,6 @@ const namedByDeclarations: Record<string, string[]> = {
   '@jbrowse/plugin-sequence': ['rxjs'],
   '@jbrowse/plugin-sv-inspector': [
     '@jbrowse/display-kit',
-    '@jbrowse/render-core',
     '@jbrowse/synteny-core',
   ],
   '@jbrowse/plugin-wiggle': ['generic-filehandle2'],

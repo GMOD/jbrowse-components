@@ -5,8 +5,8 @@ import {
 } from '@jbrowse/core/configuration'
 import { clamp, getContainingTrack } from '@jbrowse/core/util'
 import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { MIN_DISPLAY_HEIGHT } from './const.ts'
 import { inJunctionReadingView } from './foundationView.ts'
@@ -274,17 +274,15 @@ export default function TrackHeightMixin() {
       afterAttach() {
         // No overflow container self-corrects a virtual scroll, so whatever
         // shrinks the extent below the offset is caught here.
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            () => {
-              const max = self.scrollableHeight
-              if (self.scrollTop > max) {
-                self.setScrollTop(max)
-              }
-            },
-            { name: 'TrackHeightClampScroll' },
-          ),
+          () => {
+            const max = self.scrollableHeight
+            if (self.scrollTop > max) {
+              self.setScrollTop(max)
+            }
+          },
+          { name: 'TrackHeightClampScroll' },
         )
       },
     }))

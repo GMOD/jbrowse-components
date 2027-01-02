@@ -18,8 +18,8 @@ import {
   localIndexNeed,
 } from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { bulkInput } from '../BulkAddTracksWorkflow/bulkInput.ts'
 import {
@@ -332,15 +332,16 @@ export default function f(pluginManager: PluginManager) {
           // autorun's first pass is a no-op — clearing there would wipe form
           // state legitimately restored from the session.
           let lastTarget = targetKey()
-          addDisposer(
+          namedAutorun(
             self,
-            autorun(() => {
+            () => {
               const target = targetKey()
               if (target !== lastTarget) {
                 lastTarget = target
                 self.clearData()
               }
-            }),
+            },
+            { name: 'AddTrackClearOnNewTarget' },
           )
 
           // Fill the index field from whatever is actually beside the main
@@ -353,9 +354,9 @@ export default function f(pluginManager: PluginManager) {
           // runs only when there is no index yet and only for a file type that
           // has one. A Blob gets no candidates at all: a file picked out of a
           // browser dialog has no directory to look in.
-          addDisposer(
+          namedAutorun(
             self,
-            autorun(() => {
+            () => {
               // read inside the autorun body, not through an action, or the
               // dependency is never recorded
               const { trackData, indexTrackData } = self
@@ -382,7 +383,8 @@ export default function f(pluginManager: PluginManager) {
                   // told about: the conventional guess still applies, and it is
                   // what they got before this existed
                 })
-            }),
+            },
+            { name: 'AddTrackDetectIndex' },
           )
         },
       }

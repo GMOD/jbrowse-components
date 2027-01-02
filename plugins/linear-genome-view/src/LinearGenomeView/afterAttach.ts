@@ -13,8 +13,9 @@ import {
 } from '@jbrowse/core/util/tracks'
 import { installCoarseBlocks } from '@jbrowse/display-kit/coarseBlocks'
 import { requestedDisplayType } from '@jbrowse/launch-args/displayAlias'
-import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
-import { autorun, untracked, when } from 'mobx'
+import { isAlive } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
+import { untracked, when } from 'mobx'
 
 import { readHighlight } from './util.ts'
 
@@ -226,39 +227,36 @@ async function applyInit(
 }
 
 function setupInitWarmup(self: LinearGenomeViewModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function initWarmupAutorun() {
-        const pending = self.pendingLaunch
-        const tracks = asArray(pending?.tracks)
-        // eslint-disable-next-line no-restricted-syntax -- EFFECT INPUT: the assembly and track configs only feed the loads started here; the pending launch is the key
-        untracked(() => {
-          const assembly = pending?.assembly ?? self.launchAssemblyName
-          if (pending && assembly) {
-            try {
-              getSession(self)
-                .assemblyManager.waitForAssembly(assembly)
-                .catch(() => {})
-            } catch {
-              // navigation reports an assembly that cannot load
-            }
+    function initWarmupAutorun() {
+      const pending = self.pendingLaunch
+      const tracks = asArray(pending?.tracks)
+      // eslint-disable-next-line no-restricted-syntax -- EFFECT INPUT: the assembly and track configs only feed the loads started here; the pending launch is the key
+      untracked(() => {
+        const assembly = pending?.assembly ?? self.launchAssemblyName
+        if (pending && assembly) {
+          try {
+            getSession(self)
+              .assemblyManager.waitForAssembly(assembly)
+              .catch(() => {})
+          } catch {
+            // navigation reports an assembly that cannot load
           }
-          for (const t of tracks) {
-            const { trackId, displaySnapshot, modifiers } =
-              normalizeTrackInit(t)
-            const type = requestedDisplayType(modifiers)
-            warmTrackDisplayGeneric(
-              self,
-              trackId,
-              type ? { ...displaySnapshot, type } : displaySnapshot,
-              assembly,
-            )
-          }
-        })
-      },
-      { name: 'LGVInitWarmup' },
-    ),
+        }
+        for (const t of tracks) {
+          const { trackId, displaySnapshot, modifiers } = normalizeTrackInit(t)
+          const type = requestedDisplayType(modifiers)
+          warmTrackDisplayGeneric(
+            self,
+            trackId,
+            type ? { ...displaySnapshot, type } : displaySnapshot,
+            assembly,
+          )
+        }
+      })
+    },
+    { name: 'LGVInitWarmup' },
   )
 }
 

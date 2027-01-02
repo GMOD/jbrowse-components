@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { addDisposer, cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
-import { autorun, untracked } from 'mobx'
+import { cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
+import { untracked } from 'mobx'
 
 import { fadesThinAt } from './fadeThin.ts'
 import { syntenyRenderConfigSchema } from './syntenyRenderConfigSchema.ts'
@@ -101,22 +102,20 @@ export interface SyntenyFadeModel extends Instance<
  * value already being read.
  */
 export function installAutoFadeLatch(self: SyntenyFadeModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        if (self.antialias !== undefined) {
-          return
-        }
-        const widthPx = self.autoFadeWidthPx
-        // eslint-disable-next-line no-restricted-syntax -- self-write: the latch is what this writes
-        const previous = untracked(() => self.fadeThinLatch)
-        const next = fadesThinAt(widthPx, previous)
-        if (next !== previous) {
-          self.setFadeThinLatch(next)
-        }
-      },
-      { name: 'SyntenyAutoFadeLatch' },
-    ),
+    () => {
+      if (self.antialias !== undefined) {
+        return
+      }
+      const widthPx = self.autoFadeWidthPx
+      // eslint-disable-next-line no-restricted-syntax -- self-write: the latch is what this writes
+      const previous = untracked(() => self.fadeThinLatch)
+      const next = fadesThinAt(widthPx, previous)
+      if (next !== previous) {
+        self.setFadeThinLatch(next)
+      }
+    },
+    { name: 'SyntenyAutoFadeLatch' },
   )
 }

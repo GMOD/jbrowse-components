@@ -1,8 +1,13 @@
 import { addDisposer } from '@jbrowse/mobx-state-tree'
-import { autorun, getDependencyTree } from 'mobx'
+import { autorun, getDependencyTree, reaction } from 'mobx'
 
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
-import type { IAutorunOptions, IDependencyTree } from 'mobx'
+import type {
+  IAutorunOptions,
+  IDependencyTree,
+  IReactionOptions,
+  IReactionPublic,
+} from 'mobx'
 
 declare const process: { env: { NODE_ENV?: string } }
 
@@ -44,6 +49,26 @@ export function namedAutorun(
   options: IAutorunOptions & { name: string },
 ) {
   const disposer = autorun(body, options)
+  recordNamedReaction(self, options.name, disposer)
+  addDisposer(self, disposer)
+  return disposer
+}
+
+/**
+ * {@link namedAutorun} for a `reaction`: disposed with `self` and answerable by
+ * name, where the effect must not track what it reads.
+ */
+export function namedReaction<T, Immediately extends boolean = false>(
+  self: IAnyStateTreeNode,
+  expression: (r: IReactionPublic) => T,
+  effect: (
+    value: T,
+    previous: Immediately extends true ? T | undefined : T,
+    r: IReactionPublic,
+  ) => void,
+  options: IReactionOptions<T, Immediately> & { name: string },
+) {
+  const disposer = reaction(expression, effect, options)
   recordNamedReaction(self, options.name, disposer)
   addDisposer(self, disposer)
   return disposer

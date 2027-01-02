@@ -13,7 +13,7 @@ import {
   prefersDarkColorScheme,
 } from '@jbrowse/core/util/systemColorScheme'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { asSession } from '../siblingCast.ts'
 import { stylingOnly } from './configTheme.ts'
@@ -365,31 +365,27 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
             self.noteDarkReader()
           }),
         )
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function themeNameAutorun() {
-              // persist the raw selection, not the coerced themeName, so a
-              // theme registered later isn't clobbered with 'default'
-              localStorageSetItem('themeName', self.sessionThemeName)
-            },
-            { name: 'ThemeName' },
-          ),
+          function themeNameAutorun() {
+            // persist the raw selection, not the coerced themeName, so a
+            // theme registered later isn't clobbered with 'default'
+            localStorageSetItem('themeName', self.sessionThemeName)
+          },
+          { name: 'ThemeName' },
         )
         // apart from the name, so changing one keeps what another tab saved of
         // the other
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function themeModeAutorun() {
-              localStorageSetItem('themeMode', self.sessionThemeMode)
-              localStorageSetItem(
-                'themeModeOverride',
-                self.systemThemeOverride ?? '',
-              )
-            },
-            { name: 'ThemeMode' },
-          ),
+          function themeModeAutorun() {
+            localStorageSetItem('themeMode', self.sessionThemeMode)
+            localStorageSetItem(
+              'themeModeOverride',
+              self.systemThemeOverride ?? '',
+            )
+          },
+          { name: 'ThemeMode' },
         )
       },
     }))

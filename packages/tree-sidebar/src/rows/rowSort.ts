@@ -1,7 +1,6 @@
 import { canonicalizeViewRefName } from '@jbrowse/core/util'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
-import { addDisposer } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -214,59 +213,57 @@ export function setupRowSortAutorun(
     sortRows: (refName: string, pos: number) => void | boolean
   },
 ) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        const spec = self.sortRowsBy
-        if (!spec) {
-          return
-        }
-        // The slot is `frozen`, so the typed shape describes what a session
-        // author is meant to write, not what they did. A missing refName
-        // would throw out of `canonicalizeViewRefName`, and a missing or
-        // string `pos` would fail the gate below forever, so the sort would
-        // never run and the flag never clear, silently.
-        const badField =
-          typeof spec.refName !== 'string'
-            ? 'refName'
-            : Number.isFinite(spec.pos)
-              ? undefined
-              : 'pos'
-        if (badField) {
-          console.warn(
-            `${opts.name}: sortRowsBy.${badField} is ${JSON.stringify(spec[badField])}, not sorting`,
-          )
-          return
-        }
-        // Normalize before both the gate and the dispatch. The right-click
-        // entry point hands `sortRows` a refName copied off a region, but this
-        // one carries whatever a session author typed — an alias as often as
-        // the assembly's own name — and everything it is about to be compared
-        // against is canonical. Unnormalized, `{refName: 'chr17'}` on an
-        // assembly canonicalized `17` never satisfies the gate, so the sort
-        // never runs AND the flag never clears: it sits in the snapshot
-        // forever, doing nothing, saying nothing.
-        const refName = canonicalizeViewRefName(self, spec.refName)
-        // The same predicate the sort itself resolves its region with, so the
-        // gate cannot open on a column the action will decline to sort — which
-        // would clear the trigger and leave the rows unsorted with nothing left
-        // to re-fire it.
-        const loaded = [...self.loadedRegions.values()].some(r =>
-          regionCoversColumn(r, refName, spec.pos),
+    () => {
+      const spec = self.sortRowsBy
+      if (!spec) {
+        return
+      }
+      // The slot is `frozen`, so the typed shape describes what a session
+      // author is meant to write, not what they did. A missing refName
+      // would throw out of `canonicalizeViewRefName`, and a missing or
+      // string `pos` would fail the gate below forever, so the sort would
+      // never run and the flag never clear, silently.
+      const badField =
+        typeof spec.refName !== 'string'
+          ? 'refName'
+          : Number.isFinite(spec.pos)
+            ? undefined
+            : 'pos'
+      if (badField) {
+        console.warn(
+          `${opts.name}: sortRowsBy.${badField} is ${JSON.stringify(spec[badField])}, not sorting`,
         )
-        if (!loaded) {
-          return
+        return
+      }
+      // Normalize before both the gate and the dispatch. The right-click
+      // entry point hands `sortRows` a refName copied off a region, but this
+      // one carries whatever a session author typed — an alias as often as
+      // the assembly's own name — and everything it is about to be compared
+      // against is canonical. Unnormalized, `{refName: 'chr17'}` on an
+      // assembly canonicalized `17` never satisfies the gate, so the sort
+      // never runs AND the flag never clears: it sits in the snapshot
+      // forever, doing nothing, saying nothing.
+      const refName = canonicalizeViewRefName(self, spec.refName)
+      // The same predicate the sort itself resolves its region with, so the
+      // gate cannot open on a column the action will decline to sort — which
+      // would clear the trigger and leave the rows unsorted with nothing left
+      // to re-fire it.
+      const loaded = [...self.loadedRegions.values()].some(r =>
+        regionCoversColumn(r, refName, spec.pos),
+      )
+      if (!loaded) {
+        return
+      }
+      // The order and the clear join the undo step before them: as a step of
+      // their own, undo set the spec again and the rows sorted by it again.
+      amendStep(self, () => {
+        if (opts.sortRows(refName, spec.pos) !== false) {
+          self.setSortRowsBy(undefined)
         }
-        // The order and the clear join the undo step before them: as a step of
-        // their own, undo set the spec again and the rows sorted by it again.
-        amendStep(self, () => {
-          if (opts.sortRows(refName, spec.pos) !== false) {
-            self.setSortRowsBy(undefined)
-          }
-        })
-      },
-      { name: opts.name },
-    ),
+      })
+    },
+    { name: opts.name },
   )
 }

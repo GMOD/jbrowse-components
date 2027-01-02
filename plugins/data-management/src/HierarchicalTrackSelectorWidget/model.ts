@@ -18,8 +18,12 @@ import {
   offeredTracks,
 } from '@jbrowse/core/util/tracks'
 import { ElementId } from '@jbrowse/core/util/types/mst'
-import { addDisposer, destroy, types } from '@jbrowse/mobx-state-tree'
-import { autorun, compareShallow, computed, observable, reaction } from 'mobx'
+import { destroy, types } from '@jbrowse/mobx-state-tree'
+import {
+  namedAutorun,
+  namedReaction,
+} from '@jbrowse/render-core/namedReactions'
+import { compareShallow, computed, observable } from 'mobx'
 
 import { trackTableModelFactory } from '../TrackTable/trackTableModel.ts'
 import { configScopedKey, keyConfigPostFix } from '../shared/configScopedKey.ts'
@@ -1094,8 +1098,8 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
 
       // one autorun per key, so another tab's stale copy of one setting is
       // only written back when that setting changes here
-      function persist(write: () => void) {
-        addDisposer(self, autorun(write))
+      function persist(key: string, write: () => void) {
+        namedAutorun(self, write, { name: `TrackSelectorPersist-${key}` })
       }
 
       return {
@@ -1107,51 +1111,46 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
           trackTable.setTextKeptIdsSource(() =>
             self.showTable ? undefined : self.textKeptIds,
           )
-          addDisposer(
+          namedReaction(
             self,
-            reaction(
-              () => self.assemblyNames,
-              assemblyNames => {
-                trackTable.setTrackSource(
-                  () => self.listedTrackConfigurations,
-                  getSession(self),
-                  assemblyNames,
-                  () => self.allTrackConfigurations,
-                )
-              },
-              { fireImmediately: true, name: 'TrackSelectorTableSource' },
-            ),
+            () => self.assemblyNames,
+            assemblyNames => {
+              trackTable.setTrackSource(
+                () => self.listedTrackConfigurations,
+                getSession(self),
+                assemblyNames,
+                () => self.allTrackConfigurations,
+              )
+            },
+            { fireImmediately: true, name: 'TrackSelectorTableSource' },
           )
-          addDisposer(
+          namedAutorun(self, loadFromLocalStorage, {
+            name: 'TrackSelectorInit',
+          })
+          namedAutorun(
             self,
-            autorun(loadFromLocalStorage, { name: 'TrackSelectorInit' }),
+            function closeTableWhenClosed() {
+              const session = getSession(self)
+              if (
+                self.tableViewId !== undefined &&
+                isSessionModelWithWidgets(session) &&
+                !session.activeWidgets.has(self.id)
+              ) {
+                self.closeTable()
+              }
+            },
+            { name: 'TrackSelectorCloseTable' },
           )
-          addDisposer(
-            self,
-            autorun(
-              function closeTableWhenClosed() {
-                const session = getSession(self)
-                if (
-                  self.tableViewId !== undefined &&
-                  isSessionModelWithWidgets(session) &&
-                  !session.activeWidgets.has(self.id)
-                ) {
-                  self.closeTable()
-                }
-              },
-              { name: 'TrackSelectorCloseTable' },
-            ),
-          )
-          persist(() => {
+          persist('favorites', () => {
             localStorageSetJSON(favoritesK(), self.favorites)
           })
-          persist(() => {
+          persist('recentlyUsed', () => {
             const { recentlyUsed, assemblyNames } = self
             if (currentScope() === loadedScope) {
               localStorageSetJSON(recentlyUsedK(assemblyNames), recentlyUsed)
             }
           })
-          persist(() => {
+          persist('categoryModes', () => {
             const { assemblyNames, view } = self
             const modes = [...self.categoryMode]
             if (view && currentScope() === loadedScope) {

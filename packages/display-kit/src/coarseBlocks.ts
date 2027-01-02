@@ -1,5 +1,7 @@
-import { addDisposer } from '@jbrowse/mobx-state-tree'
-import { autorun, reaction } from 'mobx'
+import {
+  namedAutorun,
+  namedReaction,
+} from '@jbrowse/render-core/namedReactions'
 
 import type { BlockSet } from '@jbrowse/core/util/blockTypes'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -34,12 +36,9 @@ export function installCoarseBlocks(self: CoarseBlocksHost, name: string) {
       self.setCoarseDynamicBlocks(self.dynamicBlocks, self.bpPerPx)
     }
   }
-  addDisposer(
-    self,
-    reaction(() => self.initialized, settle, {
-      fireImmediately: true,
-      name: `${name}OnInit`,
-    }),
-  )
-  addDisposer(self, autorun(settle, { delay: 500, name }))
+  namedReaction(self, () => self.initialized, settle, {
+    fireImmediately: true,
+    name: `${name}OnInit`,
+  })
+  namedAutorun(self, settle, { delay: 500, name })
 }

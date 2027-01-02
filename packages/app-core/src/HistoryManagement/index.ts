@@ -1,8 +1,8 @@
 import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
 import { isTextEntryFocused } from '@jbrowse/core/util/isTextEntryFocused'
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
+import { types } from '@jbrowse/mobx-state-tree'
 import { asRoot } from '@jbrowse/product-core'
-import { autorun } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 type ShortcutKeys = Pick<
   KeyboardEvent,
@@ -78,21 +78,19 @@ export function HistoryManagementMixin() {
               document.removeEventListener('keydown', keydownListener)
             })
           }
-          addDisposer(
+          namedAutorun(
             self,
-            autorun(
-              function historyInitAutorun() {
-                const { session } = asRoot(self)
-                if (session) {
-                  // we use a specific initialization routine after session is
-                  // created to get it to start tracking itself sort of related
-                  // issue here
-                  // https://github.com/mobxjs/mobx-state-tree/issues/1089#issuecomment-441207911
-                  self.history.initialize()
-                }
-              },
-              { name: 'HistoryInit' },
-            ),
+            function historyInitAutorun() {
+              const { session } = asRoot(self)
+              if (session) {
+                // we use a specific initialization routine after session is
+                // created to get it to start tracking itself sort of related
+                // issue here
+                // https://github.com/mobxjs/mobx-state-tree/issues/1089#issuecomment-441207911
+                self.history.initialize()
+              }
+            },
+            { name: 'HistoryInit' },
           )
         },
       }

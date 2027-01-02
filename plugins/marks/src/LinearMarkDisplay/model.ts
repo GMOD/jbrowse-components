@@ -54,6 +54,7 @@ import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import { addDisposer, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk, keySlot } from '@jbrowse/render-core/marks'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import {
   RowHeightMixin,
   TreeSidebarMixin,
@@ -62,7 +63,6 @@ import {
   sortRowsAtColumn,
 } from '@jbrowse/tree-sidebar'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
-import { autorun } from 'mobx'
 
 import { drawnFeatureRows } from './drawnFeatureRows.ts'
 import { instanceDrawn } from './drawnScales.ts'
@@ -1591,9 +1591,9 @@ export function stateModelFactory(
         // decides nothing, and the next window scans again; a failed scan is
         // the display's error, and its retry scans again. A reader who removes
         // the last mark keeps an empty plot (`applyPlot`).
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(() => {
+          () => {
             if (
               !self.plotDefaultChecked &&
               self.conf.marks.length === 0 &&
@@ -1603,7 +1603,8 @@ export function stateModelFactory(
             ) {
               void self.decideDefaultPlot()
             }
-          }),
+          },
+          { name: 'MarkDefaultPlot' },
         )
       },
       /**

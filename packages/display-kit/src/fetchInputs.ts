@@ -1,7 +1,9 @@
+import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { isObservable, toJS } from 'mobx'
 
 import { stableIdentityComputed } from './stableIdentityComputed.ts'
 
+import type { FetchKey, KeyedFetchHost } from './KeyedFetchMixin.ts'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -121,4 +123,19 @@ export function makeFetchInputs(self: FetchInputsHost) {
     settings: self.settingsFetchInputs,
     zoom: zoom.get(),
   }))
+}
+
+/**
+ * Whether a fetch issued for `key` lands after the view left and came back: the
+ * held data is what the view asks for now, and this answer is not.
+ */
+export function isOutrun(
+  self: Pick<KeyedFetchHost, 'loadedFetchKey' | 'currentFetchKey'>,
+  key: FetchKey,
+) {
+  const { loadedFetchKey, currentFetchKey } = self
+  return (
+    isDataCurrent(loadedFetchKey, currentFetchKey) &&
+    !isDataCurrent(key, currentFetchKey)
+  )
 }

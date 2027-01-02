@@ -10,13 +10,14 @@ import {
 import { coerceHighlight } from '@jbrowse/core/util/highlights'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import { leadingEdgeAutorun } from '@jbrowse/core/util/leadingEdgeAutorun'
-import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
+import { isAlive } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import {
   installClearHoverOnSurfaceMove,
   launchTrackEntries,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
-import { autorun, when } from 'mobx'
+import { when } from 'mobx'
 
 import { LS_CURSOR_MODE } from './types.ts'
 
@@ -416,14 +417,12 @@ function setupInitAutorun(self: DotplotViewModel) {
 }
 
 function setupLocalStorageAutorun(self: DotplotViewModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function dotplotLocalStorageAutorun() {
-        localStorageSetItem(LS_CURSOR_MODE, self.cursorMode)
-      },
-      { name: 'DotplotLocalStorage' },
-    ),
+    function dotplotLocalStorageAutorun() {
+      localStorageSetItem(LS_CURSOR_MODE, self.cursorMode)
+    },
+    { name: 'DotplotLocalStorage' },
   )
 }
 
@@ -456,21 +455,19 @@ function setupRegionsAutorun(self: DotplotViewModel) {
 }
 
 function setupAspectLockAutorun(self: DotplotViewModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function dotplotAspectLockAutorun() {
-        // The equality guard is load-bearing, not an optimization: squareView
-        // re-centers each axis, and centerAt rounds offsetPx, so calling it
-        // unconditionally would write offsetPx on every run and retrigger this
-        // autorun. Wheel zoom already keeps the axes equal; only box-zoom and
-        // other per-axis operations split them.
-        if (self.ratio === 1 && self.hview.bpPerPx !== self.vview.bpPerPx) {
-          self.squareView()
-        }
-      },
-      { name: 'DotplotAspectLock' },
-    ),
+    function dotplotAspectLockAutorun() {
+      // The equality guard is load-bearing, not an optimization: squareView
+      // re-centers each axis, and centerAt rounds offsetPx, so calling it
+      // unconditionally would write offsetPx on every run and retrigger this
+      // autorun. Wheel zoom already keeps the axes equal; only box-zoom and
+      // other per-axis operations split them.
+      if (self.ratio === 1 && self.hview.bpPerPx !== self.vview.bpPerPx) {
+        self.squareView()
+      }
+    },
+    { name: 'DotplotAspectLock' },
   )
 }
 

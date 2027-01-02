@@ -1,5 +1,5 @@
-import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { types } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { asRoot } from '../siblingCast.ts'
 
@@ -217,24 +217,22 @@ export function InternetAccountsRootModelMixin(pluginManager: PluginManager) {
     }))
     .actions(self => ({
       afterCreate() {
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function internetAccountsAutorun() {
-              const { jbrowse } = asRoot(self)
-              for (const internetAccount of jbrowse.internetAccounts) {
-                if (
-                  !self.internetAccounts.some(
-                    a =>
-                      a.internetAccountId === internetAccount.internetAccountId,
-                  )
-                ) {
-                  self.initializeInternetAccount(internetAccount)
-                }
+          function internetAccountsAutorun() {
+            const { jbrowse } = asRoot(self)
+            for (const internetAccount of jbrowse.internetAccounts) {
+              if (
+                !self.internetAccounts.some(
+                  a =>
+                    a.internetAccountId === internetAccount.internetAccountId,
+                )
+              ) {
+                self.initializeInternetAccount(internetAccount)
               }
-            },
-            { name: 'InternetAccounts' },
-          ),
+            }
+          },
+          { name: 'InternetAccounts' },
         )
       },
     }))

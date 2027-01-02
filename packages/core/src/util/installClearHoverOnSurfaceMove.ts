@@ -1,5 +1,4 @@
-import { addDisposer } from '@jbrowse/mobx-state-tree'
-import { reaction } from 'mobx'
+import { namedReaction } from '@jbrowse/render-core/namedReactions'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -41,14 +40,12 @@ export function installClearHoverOnSurfaceMove(
   self: IStateTreeNode,
   opts: { transform: () => unknown; clear: () => void; name: string },
 ) {
-  addDisposer(
+  namedReaction(
     self,
-    reaction(
-      opts.transform,
-      () => {
-        opts.clear()
-      },
-      { name: opts.name },
-    ),
+    opts.transform,
+    () => {
+      opts.clear()
+    },
+    { name: opts.name },
   )
 }

@@ -4,7 +4,8 @@ import {
   startsPastSequence,
 } from '@jbrowse/core/util'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
-import { autorun, untracked } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
+import { untracked } from 'mobx'
 
 import { navToResolvedSpan } from '../LinearSyntenyDisplay/moveMatchingPanel.ts'
 import { alreadyShowing } from './alreadyShowing.ts'
@@ -494,42 +495,40 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
   addDisposer(self, () => {
     levelStates.clear()
   })
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function syntenyFollowAutorun() {
-        if (!self.followSynteny) {
-          self.setFollowReport(EMPTY_FOLLOW_REPORT)
-          levelStates.clear()
-          return
-        }
-        const placed: PlacedWindows = new Map()
-        const plans = self.followPairs.map(pair => planLevel(pair, placed))
-        self.setFollowReport({
-          unaligned: plans.some(p => p.unaligned),
-          approximate: plans.some(p => p.approximate),
-          noSyntenyTrack: plans.some(p => p.noSyntenyTrack),
-          partial: plans.find(p => p.partial)?.partial,
-          split: plans.find(p => p.split)?.split,
-        })
-        // untracked: `execute` runs synchronously up to its first `await`, and
-        // the resolve reads the display's rows down that path; `executeSpread`
-        // reads the row it places and, under coord.ratio, the anchor's bpPerPx
-        // eslint-disable-next-line no-restricted-syntax -- effect input and self-write: the placements consume the display's adapterConfig and rows, and write the moving rows; the plans are the decision
-        untracked(() => {
-          for (const { placement } of plans) {
-            if (placement?.kind === 'spread') {
-              executeSpread(placement)
-            } else if (placement) {
-              execute(placement).catch((e: unknown) => {
-                reportError(placement.level, e)
-              })
-            }
+    function syntenyFollowAutorun() {
+      if (!self.followSynteny) {
+        self.setFollowReport(EMPTY_FOLLOW_REPORT)
+        levelStates.clear()
+        return
+      }
+      const placed: PlacedWindows = new Map()
+      const plans = self.followPairs.map(pair => planLevel(pair, placed))
+      self.setFollowReport({
+        unaligned: plans.some(p => p.unaligned),
+        approximate: plans.some(p => p.approximate),
+        noSyntenyTrack: plans.some(p => p.noSyntenyTrack),
+        partial: plans.find(p => p.partial)?.partial,
+        split: plans.find(p => p.split)?.split,
+      })
+      // untracked: `execute` runs synchronously up to its first `await`, and
+      // the resolve reads the display's rows down that path; `executeSpread`
+      // reads the row it places and, under coord.ratio, the anchor's bpPerPx
+      // eslint-disable-next-line no-restricted-syntax -- effect input and self-write: the placements consume the display's adapterConfig and rows, and write the moving rows; the plans are the decision
+      untracked(() => {
+        for (const { placement } of plans) {
+          if (placement?.kind === 'spread') {
+            executeSpread(placement)
+          } else if (placement) {
+            execute(placement).catch((e: unknown) => {
+              reportError(placement.level, e)
+            })
           }
-        })
-      },
-      { name: 'SyntenyFollow' },
-    ),
+        }
+      })
+    },
+    { name: 'SyntenyFollow' },
   )
 
   // the settle's rule, for a level the frame pass reaches with several windows
@@ -557,90 +556,88 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
   // The frame pass replans against the live window. It reads each level's
   // staying row, untracked once this run has written it, and never its moving
   // row.
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      function syntenyFollowFrameAutorun() {
-        if (!self.followSynteny) {
-          return
-        }
-        const written = new Set<LinearGenomeViewModel>()
-        const placed: PlacedWindows = new Map()
-        for (const pair of self.followPairs) {
-          const { level, stayingView, movingView, toMate, mateAssembly } = pair
-          const carried = placed.get(stayingView)
-          const measured = carried
-            ? undefined
-            : followAnchorWindows(
-                written.has(stayingView)
-                  ? // eslint-disable-next-line no-restricted-syntax -- self-write: this pass wrote that row
-                    untracked(() => stayingView.dynamicBlocks.contentBlocks)
-                  : stayingView.dynamicBlocks.contentBlocks,
-              )
-          const windows = carried ?? measured ?? []
-          const state = levelStates.peek(level, toMate)
-          let spreadSpans: ReturnType<typeof followSpreadSpans> | undefined
-          const spreadAnswer = () =>
-            (spreadSpans ??= followSpreadSpans({
-              displays: level.linearSyntenyDisplays,
-              windows,
-              toMate,
-              mateAssembly,
-              incumbents: state?.spreadTargets,
-            }))
-          // rung 3's answer is recomputed per frame; whether to take the rung is
-          // decided once and kept
-          const decision =
-            state?.spread ??
-            (measured && measured.length > 1
-              ? decideFrameSpread(pair, measured, spreadAnswer())
-              : undefined)
-          const rung = followRung(windows, decision)
-          if (!rung) {
-            continue
-          }
-          // hiding a synteny track destroys the pick's display
-          const pick = state?.pick
-          if (rung.kind === 'spread' || (decision?.spreading && !pick)) {
-            const { spans, mapped } = spreadAnswer()
-            levelStates.facing(level, toMate).spreadTargets = mapped
-            if (spans.length) {
-              placed.set(movingView, followPlacedWindows(spans))
-              positionViewOnSpans(movingView, spans, spreadFloor())
-            }
-            continue
-          }
-          const { window } = rung
-          if (!pick || !isAlive(pick.display)) {
-            continue
-          }
-          const data = pick.display.featureData
-          if (!data) {
-            continue
-          }
-          const span = followFrameSpan({
-            feat: pick.feat,
-            data,
-            window,
+    function syntenyFollowFrameAutorun() {
+      if (!self.followSynteny) {
+        return
+      }
+      const written = new Set<LinearGenomeViewModel>()
+      const placed: PlacedWindows = new Map()
+      for (const pair of self.followPairs) {
+        const { level, stayingView, movingView, toMate, mateAssembly } = pair
+        const carried = placed.get(stayingView)
+        const measured = carried
+          ? undefined
+          : followAnchorWindows(
+              written.has(stayingView)
+                ? // eslint-disable-next-line no-restricted-syntax -- self-write: this pass wrote that row
+                  untracked(() => stayingView.dynamicBlocks.contentBlocks)
+                : stayingView.dynamicBlocks.contentBlocks,
+            )
+        const windows = carried ?? measured ?? []
+        const state = levelStates.peek(level, toMate)
+        let spreadSpans: ReturnType<typeof followSpreadSpans> | undefined
+        const spreadAnswer = () =>
+          (spreadSpans ??= followSpreadSpans({
+            displays: level.linearSyntenyDisplays,
+            windows,
             toMate,
             mateAssembly,
-            drawn: pick.display.drawnRows,
-            transform: pick.transform,
-            // at the tier drawn now, which a refetch since the settle moves
-            map: sameBlock(state.map, {
-              ...blockOf(pick.display, pick.feat),
-              lodTier: data.lodTier,
-            })
-              ? state.map?.value
-              : undefined,
-            incumbent: pick.placed,
-          })
-          if (span && positionViewOnSpan(movingView, span)) {
-            written.add(movingView)
-          }
+            incumbents: state?.spreadTargets,
+          }))
+        // rung 3's answer is recomputed per frame; whether to take the rung is
+        // decided once and kept
+        const decision =
+          state?.spread ??
+          (measured && measured.length > 1
+            ? decideFrameSpread(pair, measured, spreadAnswer())
+            : undefined)
+        const rung = followRung(windows, decision)
+        if (!rung) {
+          continue
         }
-      },
-      { name: 'SyntenyFollowFrame' },
-    ),
+        // hiding a synteny track destroys the pick's display
+        const pick = state?.pick
+        if (rung.kind === 'spread' || (decision?.spreading && !pick)) {
+          const { spans, mapped } = spreadAnswer()
+          levelStates.facing(level, toMate).spreadTargets = mapped
+          if (spans.length) {
+            placed.set(movingView, followPlacedWindows(spans))
+            positionViewOnSpans(movingView, spans, spreadFloor())
+          }
+          continue
+        }
+        const { window } = rung
+        if (!pick || !isAlive(pick.display)) {
+          continue
+        }
+        const data = pick.display.featureData
+        if (!data) {
+          continue
+        }
+        const span = followFrameSpan({
+          feat: pick.feat,
+          data,
+          window,
+          toMate,
+          mateAssembly,
+          drawn: pick.display.drawnRows,
+          transform: pick.transform,
+          // at the tier drawn now, which a refetch since the settle moves
+          map: sameBlock(state.map, {
+            ...blockOf(pick.display, pick.feat),
+            lodTier: data.lodTier,
+          })
+            ? state.map?.value
+            : undefined,
+          incumbent: pick.placed,
+        })
+        if (span && positionViewOnSpan(movingView, span)) {
+          written.add(movingView)
+        }
+      }
+    },
+    { name: 'SyntenyFollowFrame' },
   )
 }

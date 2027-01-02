@@ -41,13 +41,13 @@ import {
 import { isNamedFeatureHost } from '@jbrowse/display-kit/floatingLabelHost'
 import { hiddenLegendConfigSchema } from '@jbrowse/display-kit/hiddenLegendConfigSchema'
 import {
-  addDisposer,
   cast,
   destroy,
   isAlive,
   isStateTreeNode,
   types,
 } from '@jbrowse/mobx-state-tree'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import {
   DiagonalizeProgressMixin,
   SyntenyColorsMixin,
@@ -78,7 +78,6 @@ import PaletteIcon from '@mui/icons-material/Palette'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import { autorun } from 'mobx'
 
 import { ChordPass } from '../chords/chordPass.ts'
 import { partnerShares } from '../chords/partnerShares.ts'
@@ -1683,9 +1682,9 @@ function stateModelFactory(pluginManager: PluginManager) {
       afterAttach() {
         installAutoFadeLatch(self)
         // a track hidden under the pointer would leave the hover on a dead node
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(() => {
+          () => {
             const display = self.hoveredChord?.display
             if (
               display &&
@@ -1694,7 +1693,8 @@ function stateModelFactory(pluginManager: PluginManager) {
             ) {
               self.setHover(undefined)
             }
-          }),
+          },
+          { name: 'CircularViewClearHoverOnHide' },
         )
         installInitAutorun(self, {
           name: 'CircularViewInit',

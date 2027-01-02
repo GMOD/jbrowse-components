@@ -9,20 +9,17 @@ import { installAnimationDeadline } from '@jbrowse/display-kit/displayAutoruns'
 import { installGlobalFetchAutorun } from '@jbrowse/display-kit/installGlobalFetchAutorun'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import {
+  namedAutorun,
+  namedReaction,
+} from '@jbrowse/render-core/namedReactions'
+import {
   getCanonicalRefNameFn,
   installClearHoverOnSurfaceMove,
   installLodTierInfoFetch,
   regionsInAdapterNamespace,
 } from '@jbrowse/synteny-core'
 import { setupTreeDrawingAutorun } from '@jbrowse/tree-sidebar'
-import {
-  action,
-  autorun,
-  compareStructural,
-  observable,
-  reaction,
-  untracked,
-} from 'mobx'
+import { action, compareStructural, observable, untracked } from 'mobx'
 
 import { getMate } from '../syntenyMate.ts'
 import { NO_GAPS_BESIDE, lanePairKey } from './alignmentOps.ts'
@@ -84,29 +81,27 @@ function installViewStill(self: MultiWaySyntenyDisplayModel) {
     }
   })
   let timer: ReturnType<typeof setTimeout> | undefined
-  addDisposer(
+  namedReaction(
     self,
-    reaction(
-      () => {
-        const view = self.lgv
-        return view.initialized ? `${view.offsetPx}|${view.bpPerPx}` : undefined
-      },
-      (_placed, previous) => {
-        const view = self.lgv
-        const landed =
-          previous === undefined ||
-          (view.coarseBpPerPx === view.bpPerPx &&
-            view.coarseOffsetPx === view.offsetPx)
-        clearTimeout(timer)
-        setStill(landed)
-        if (!landed) {
-          timer = setTimeout(() => {
-            setStill(true)
-          }, VIEW_STILL_MS)
-        }
-      },
-      { name: 'MultiWayViewStill' },
-    ),
+    () => {
+      const view = self.lgv
+      return view.initialized ? `${view.offsetPx}|${view.bpPerPx}` : undefined
+    },
+    (_placed, previous) => {
+      const view = self.lgv
+      const landed =
+        previous === undefined ||
+        (view.coarseBpPerPx === view.bpPerPx &&
+          view.coarseOffsetPx === view.offsetPx)
+      clearTimeout(timer)
+      setStill(landed)
+      if (!landed) {
+        timer = setTimeout(() => {
+          setStill(true)
+        }, VIEW_STILL_MS)
+      }
+    },
+    { name: 'MultiWayViewStill' },
   )
   addDisposer(self, () => {
     clearTimeout(timer)
@@ -375,57 +370,51 @@ function installLaneFetch<Spec extends LaneFetchSpec, Result extends HeldLane>(
 // Decides at the settled view, which each frame draws at the live zoom
 // (`frameFromDecision`), so a zoom animation re-decides nothing.
 function installLaneFrameDecision(self: MultiWaySyntenyDisplayModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        const view = self.lgv
-        if (!view.initialized) {
-          return
-        }
-        // eslint-disable-next-line no-restricted-syntax -- SELF-WRITE: setLaneFrames writes it, and it is the hysteresis's incumbent
-        const previous = untracked(() => self.laneDecisions)
-        self.setLaneFrames(
-          self.settledLaneDecisions({
-            previous,
-            frozen: self.frozenDecisions,
-          }),
+    () => {
+      const view = self.lgv
+      if (!view.initialized) {
+        return
+      }
+      // eslint-disable-next-line no-restricted-syntax -- SELF-WRITE: setLaneFrames writes it, and it is the hysteresis's incumbent
+      const previous = untracked(() => self.laneDecisions)
+      self.setLaneFrames(
+        self.settledLaneDecisions({
           previous,
-        )
-      },
-      { name: 'MultiWayLaneFrames' },
-    ),
+          frozen: self.frozenDecisions,
+        }),
+        previous,
+      )
+    },
+    { name: 'MultiWayLaneFrames' },
   )
 }
 
 // The stack clips to a screen either side of its origin (`stackReach`), so a
 // view more than a screen from it would draw blank.
 function installOriginRestamp(self: MultiWaySyntenyDisplayModel) {
-  addDisposer(
+  namedReaction(
     self,
-    reaction(
-      () => self.stackStale,
-      stale => {
-        if (stale) {
-          self.restampOrigin()
-        }
-      },
-      { fireImmediately: true, name: 'MultiWayOriginRestamp' },
-    ),
+    () => self.stackStale,
+    stale => {
+      if (stale) {
+        self.restampOrigin()
+      }
+    },
+    { fireImmediately: true, name: 'MultiWayOriginRestamp' },
   )
 }
 
 function installFreezeExpiry(self: MultiWaySyntenyDisplayModel) {
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        if (self.lgv.initialized && self.frozenLanes && !self.lanesFrozen) {
-          self.setLanesFrozen(false)
-        }
-      },
-      { name: 'MultiWayFreezeExpiry' },
-    ),
+    () => {
+      if (self.lgv.initialized && self.frozenLanes && !self.lanesFrozen) {
+        self.setLanesFrozen(false)
+      }
+    },
+    { name: 'MultiWayFreezeExpiry' },
   )
 }
 
@@ -434,20 +423,18 @@ function installFreezeExpiry(self: MultiWaySyntenyDisplayModel) {
 // the view detaches.
 function installLaneAssemblies(self: MultiWaySyntenyDisplayModel) {
   const session = getSession(self)
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        for (const [lane, assembly] of self.laneAssemblyConfs) {
-          const name = String(assembly.name)
-          if (!self.holdsAssembly(lane) && !self.holdsAssembly(name)) {
-            session.addTemporaryAssembly?.(assembly)
-          }
-          holdLaneAssembly(self, session, name)
+    () => {
+      for (const [lane, assembly] of self.laneAssemblyConfs) {
+        const name = String(assembly.name)
+        if (!self.holdsAssembly(lane) && !self.holdsAssembly(name)) {
+          session.addTemporaryAssembly?.(assembly)
         }
-      },
-      { name: 'MultiWayLaneAssemblies' },
-    ),
+        holdLaneAssembly(self, session, name)
+      }
+    },
+    { name: 'MultiWayLaneAssemblies' },
   )
   addDisposer(self, () => {
     releaseLaneAssemblies(self)
@@ -457,49 +444,47 @@ function installLaneAssemblies(self: MultiWaySyntenyDisplayModel) {
 function installLaneDescriptions(self: MultiWaySyntenyDisplayModel) {
   const { pluginManager } = getEnv(self)
   let reloads = self.reloadCounter
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      () => {
-        if (self.reloadCounter !== reloads) {
-          reloads = self.reloadCounter
-          self.forgetUndescribedLanes()
-        }
-        const names = self.lanesToDescribe
-        if (names.length > 0) {
-          self.beginDescribingLanes(names)
-          const deadline = setTimeout(() => {
+    () => {
+      if (self.reloadCounter !== reloads) {
+        reloads = self.reloadCounter
+        self.forgetUndescribedLanes()
+      }
+      const names = self.lanesToDescribe
+      if (names.length > 0) {
+        self.beginDescribingLanes(names)
+        const deadline = setTimeout(() => {
+          if (isAlive(self)) {
+            self.endDescribingLanes(names, {})
+          }
+        }, DESCRIBE_DEADLINE_MS)
+        // eslint-disable-next-line no-restricted-syntax -- EFFECT INPUT: a plugin's reads before its first await belong to its answer, and the lanes to ask about are the trigger
+        untracked(() =>
+          pluginManager
+            /** #extensionPoint Core-describeAssemblies | async | Describe, in one batch, assemblies absent from the session: each one's assembly config and gene adapter, read without connecting anything. Each callback adds to the descriptions the one before it returned */
+            .evaluateAsyncExtensionPoint(
+              'Core-describeAssemblies',
+              {},
+              { assemblyNames: names, session: getSession(self) },
+            ),
+        )
+          .then(descriptions => {
+            clearTimeout(deadline)
+            if (isAlive(self)) {
+              self.endDescribingLanes(names, descriptions)
+            }
+          })
+          .catch((error: unknown) => {
+            console.error(error)
+            clearTimeout(deadline)
             if (isAlive(self)) {
               self.endDescribingLanes(names, {})
             }
-          }, DESCRIBE_DEADLINE_MS)
-          // eslint-disable-next-line no-restricted-syntax -- EFFECT INPUT: a plugin's reads before its first await belong to its answer, and the lanes to ask about are the trigger
-          untracked(() =>
-            pluginManager
-              /** #extensionPoint Core-describeAssemblies | async | Describe, in one batch, assemblies absent from the session: each one's assembly config and gene adapter, read without connecting anything. Each callback adds to the descriptions the one before it returned */
-              .evaluateAsyncExtensionPoint(
-                'Core-describeAssemblies',
-                {},
-                { assemblyNames: names, session: getSession(self) },
-              ),
-          )
-            .then(descriptions => {
-              clearTimeout(deadline)
-              if (isAlive(self)) {
-                self.endDescribingLanes(names, descriptions)
-              }
-            })
-            .catch((error: unknown) => {
-              console.error(error)
-              clearTimeout(deadline)
-              if (isAlive(self)) {
-                self.endDescribingLanes(names, {})
-              }
-            })
-        }
-      },
-      { name: 'MultiWayDescribeLanes' },
-    ),
+          })
+      }
+    },
+    { name: 'MultiWayDescribeLanes' },
   )
 }
 
@@ -512,44 +497,40 @@ function installFiledPieces(self: MultiWaySyntenyDisplayModel) {
   if (self.namedPieces) {
     self.setFiledPieces(self.namedPieces)
   }
-  addDisposer(
+  namedReaction(
     self,
-    reaction(
-      () => self.filedGroups.pieces,
-      pieces => {
-        self.setFiledPieces(pieces)
-      },
-      {
-        equals: (a, b) =>
-          a.length === b.length &&
-          a.every(
-            (piece, i) =>
-              piece.lane === b[i]!.lane &&
-              piece.lo === b[i]!.lo &&
-              piece.hi === b[i]!.hi,
-          ),
-        name: 'MultiWayFiledPieces',
-      },
-    ),
+    () => self.filedGroups.pieces,
+    pieces => {
+      self.setFiledPieces(pieces)
+    },
+    {
+      equals: (a, b) =>
+        a.length === b.length &&
+        a.every(
+          (piece, i) =>
+            piece.lane === b[i]!.lane &&
+            piece.lo === b[i]!.lo &&
+            piece.hi === b[i]!.hi,
+        ),
+      name: 'MultiWayFiledPieces',
+    },
   )
-  addDisposer(
+  namedReaction(
     self,
-    reaction(
-      () => {
-        const pieces = self.piecesNamedInSettings
-        return compareStructural(pieces, self.namedPieces ?? [])
-          ? undefined
-          : pieces
-      },
-      pieces => {
-        if (pieces) {
-          amendStep(self, () => {
-            self.setNamedPieces(pieces.length > 0 ? pieces : undefined)
-          })
-        }
-      },
-      { name: 'MultiWayNamedPieces' },
-    ),
+    () => {
+      const pieces = self.piecesNamedInSettings
+      return compareStructural(pieces, self.namedPieces ?? [])
+        ? undefined
+        : pieces
+    },
+    pieces => {
+      if (pieces) {
+        amendStep(self, () => {
+          self.setNamedPieces(pieces.length > 0 ? pieces : undefined)
+        })
+      }
+    },
+    { name: 'MultiWayNamedPieces' },
   )
 }
 

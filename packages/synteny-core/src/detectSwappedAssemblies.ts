@@ -1,7 +1,7 @@
 import { canonicalRefNameOn, getSession } from '@jbrowse/core/util'
 import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -161,30 +161,28 @@ export function installAssemblySwapCheck(
   addDisposer(self, () => {
     current?.abort()
   })
-  addDisposer(
+  namedAutorun(
     self,
-    autorun(
-      async function assemblySwapCheck() {
-        if (!isAlive(self)) {
-          return
-        }
-        const axes = axisAssemblies()
-        current?.abort()
-        if (!axes || self.fetchCanceled) {
-          return
-        }
-        current = new AbortController()
-        const { signal } = current
-        const swapped = await detectDisplayAssembliesSwapped(
-          self,
-          ...axes,
-          signal,
-        )
-        if (!signal.aborted && isAlive(self)) {
-          self.setAssembliesSwapped(swapped)
-        }
-      },
-      { name },
-    ),
+    async function assemblySwapCheck() {
+      if (!isAlive(self)) {
+        return
+      }
+      const axes = axisAssemblies()
+      current?.abort()
+      if (!axes || self.fetchCanceled) {
+        return
+      }
+      current = new AbortController()
+      const { signal } = current
+      const swapped = await detectDisplayAssembliesSwapped(
+        self,
+        ...axes,
+        signal,
+      )
+      if (!signal.aborted && isAlive(self)) {
+        self.setAssembliesSwapped(swapped)
+      }
+    },
+    { name },
   )
 }

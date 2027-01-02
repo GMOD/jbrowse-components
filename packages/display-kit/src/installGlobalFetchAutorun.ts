@@ -4,11 +4,11 @@ import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { addDisposer } from '@jbrowse/mobx-state-tree'
 
 import { fetchMixinLifecycle } from './FetchMixin.ts'
-import { isOutrun } from './KeyedFetchMixin.ts'
 import {
   autorunOnReadyView,
   lapseHeldFetchOnViewportChange,
 } from './displayAutoruns.ts'
+import { isOutrun } from './fetchInputs.ts'
 import { measurementOf, openGateCommit } from './gateCommit.ts'
 import { installClearHoverOnViewportChange } from './installClearHoverOnViewportChange.ts'
 import { heldDataAnswers } from './regionTooLargeUtils.ts'

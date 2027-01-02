@@ -18,7 +18,7 @@ import {
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
-import { addDisposer, cast, detach, types } from '@jbrowse/mobx-state-tree'
+import { cast, detach, types } from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
   headerless,
@@ -32,10 +32,10 @@ import {
   stackTrackLabels,
   storedSearchBoxPrefs,
 } from '@jbrowse/plugin-linear-genome-view'
+import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 import CropFreeIcon from '@mui/icons-material/CropFree'
 import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
-import { autorun } from 'mobx'
 
 import { drawnVariantJunctions } from './components/connectedJunctions.ts'
 import { breakpointSplitLaunchKeys } from './launchKeys.ts'
@@ -873,32 +873,28 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           name: 'BreakpointSplitViewClearHoverOnOverlayMove',
         })
         installLinkedViewSync(self)
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function breakpointSplitViewWidthAutorun() {
-              const { width } = self
-              if (width) {
-                for (const view of self.views) {
-                  view.setWidth(width)
-                }
+          function breakpointSplitViewWidthAutorun() {
+            const { width } = self
+            if (width) {
+              for (const view of self.views) {
+                view.setWidth(width)
               }
-            },
-            { name: 'BreakpointSplitViewWidth' },
-          ),
+            }
+          },
+          { name: 'BreakpointSplitViewWidth' },
         )
-        addDisposer(
+        namedAutorun(
           self,
-          autorun(
-            function breakpointSplitViewInitAutorun() {
-              const { pendingLaunch } = self
-              if (pendingLaunch?.views) {
-                self.setViews(pendingLaunch.views)
-                self.setLaunch(undefined)
-              }
-            },
-            { name: 'BreakpointSplitViewInit' },
-          ),
+          function breakpointSplitViewInitAutorun() {
+            const { pendingLaunch } = self
+            if (pendingLaunch?.views) {
+              self.setViews(pendingLaunch.views)
+              self.setLaunch(undefined)
+            }
+          },
+          { name: 'BreakpointSplitViewInit' },
         )
       },
 
