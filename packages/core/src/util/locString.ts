@@ -191,7 +191,8 @@ export function parseLocString(
   isValidRefName: (refName: string, assemblyName?: string) => boolean,
 ) {
   const parsed = parseLocStringOneBased(locString, isValidRefName)
-  if (typeof parsed.start === 'number') {
+  // a typed 0 is already the first base, counted from 0
+  if (parsed.start) {
     parsed.start -= 1
   }
   return parsed

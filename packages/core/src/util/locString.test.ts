@@ -44,6 +44,9 @@ describe('parseLocString', () => {
       },
     ],
     ['chr1:1', { start: 0, end: 1, refName: 'chr1' }],
+    // a typed 0 is the first base too
+    ['chr1:0-1000', { start: 0, end: 1000, refName: 'chr1' }],
+    ['chr1:0..', { start: 0, refName: 'chr1' }],
     ['chr1:-1', { start: -2, end: -1, refName: 'chr1' }],
     ['chr1:-100..-1', { start: -101, end: -1, refName: 'chr1' }],
     [
