@@ -83,7 +83,8 @@ export function refNameAliasAdapterType(uri: string) {
 /**
  * Expand an assembly snapshot's own shorthands into the `sequence` an assembly
  * config declares: {@link expandAssemblySequence}, then the sequence adapter's
- * type guessed from its `uri`.
+ * type guessed from its `uri`. A `category` written as one string becomes a list
+ * of it.
  *
  * This is the assembly config schema's `preProcessSnapshot`, lifted out so a
  * caller that has to see canonical locations *before* MST builds the tree can
@@ -97,10 +98,15 @@ export function expandAssemblyShorthand<T>(
   snap: T,
   pluginManager: PluginManager,
 ): T {
-  const expanded = expandAssemblySequence(snap)
-  if (!isPlainObject(expanded)) {
-    return expanded
+  const withSequence = expandAssemblySequence(snap)
+  if (!isPlainObject(withSequence)) {
+    return withSequence
   }
+  const { category } = withSequence
+  const expanded =
+    typeof category === 'string'
+      ? { ...withSequence, category: [category] }
+      : withSequence
   const sequence = expandAssemblySequenceAdapter(
     expanded.sequence,
     pluginManager,

@@ -751,6 +751,7 @@ describe('the schema', () => {
         uri: 'hg38.fa.gz',
         refNameAliases: 'aliases.txt',
         cytobands: 'cytoBand.txt',
+        category: 'Human',
       },
     ]
     expect(schemaProblems(config)).toEqual([])

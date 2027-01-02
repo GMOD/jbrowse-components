@@ -21,6 +21,25 @@ const GRAPE_PEACH_CACAO =
   'https://jbrowse.org/demos/grape_peach_cacao/config.json'
 
 export const configGuideSpecs: ScreenshotSpec[] = [
+  // config_guides/assemblies.md, "Listing many assemblies and versions": a
+  // session naming no assembly opens on the import form
+  {
+    mode: 'url',
+    name: 'config_guides/assembly_categories',
+    url: '?config=test_data/assembly_categories/config.json&sessionName=Screenshot',
+    readySelector: '[data-testid="import-form"] [role="combobox"]',
+    viewportWidth: 950,
+    viewportHeight: 560,
+    actions: [
+      {
+        type: 'click',
+        selector: '[data-testid="import-form"] [role="combobox"]',
+      },
+      { type: 'waitForText', text: 'Older versions' },
+      { type: 'delay', ms: 500 },
+    ],
+    clicksOpen: 'the assembly list',
+  },
   // config_guides/synteny_track.md, "Quick start: PAF from minimap2": the guide's
   // `assemblyNames` order puts the query (peach) on the top row and the target
   // (grape) on the bottom.

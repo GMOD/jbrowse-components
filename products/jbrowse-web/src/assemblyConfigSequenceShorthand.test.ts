@@ -209,3 +209,16 @@ test('an assembly, alias or cytoband key nothing declares is named, and the geno
   ])
   expect(quiet).toEqual([])
 })
+
+test('a category may be one string', () => {
+  const create = (category: string | string[]) =>
+    getAssemblyConfigSchema().create({
+      name: 'volvox',
+      uri: 'volvox.2bit',
+      category,
+    })
+  expect(getSnapshot(create('Drafts'))).toMatchObject({ category: ['Drafts'] })
+  expect(getSnapshot(create(['Older', '2024']))).toMatchObject({
+    category: ['Older', '2024'],
+  })
+})

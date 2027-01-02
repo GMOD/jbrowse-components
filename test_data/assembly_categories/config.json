@@ -1,0 +1,66 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "Genome1A.v2",
+      "displayName": "Genome1A v2 (Jan 2027)",
+      "category": ["Current"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome1B.v2",
+      "displayName": "Genome1B v2 (Jan 2027)",
+      "category": ["Current"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome2A.v2",
+      "displayName": "Genome2A v2 (Jan 2027)",
+      "category": ["Current"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome2B.v2",
+      "displayName": "Genome2B v2 (Jan 2027)",
+      "category": ["Current"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome3A",
+      "displayName": "Genome3A v1 (Nov 2026)",
+      "category": ["Drafts"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome3B",
+      "displayName": "Genome3B v1 (Nov 2026)",
+      "category": ["Drafts"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome1A",
+      "displayName": "Genome1A v1 (Mar 2024)",
+      "category": ["Older versions"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome1B",
+      "displayName": "Genome1B v1 (Mar 2024)",
+      "category": ["Older versions"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome2A",
+      "displayName": "Genome2A v1 (Mar 2024)",
+      "category": ["Older versions"],
+      "uri": "../volvox/volvox.2bit"
+    },
+    {
+      "name": "Genome2B",
+      "displayName": "Genome2B v1 (Mar 2024)",
+      "category": ["Older versions"],
+      "uri": "../volvox/volvox.2bit"
+    }
+  ],
+  "tracks": []
+}

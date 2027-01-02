@@ -68,8 +68,8 @@ Two that need no more than a line:
 
 A config with dozens of assemblies can sort them under headings with
 [`category`](/docs/config/baseassembly/#slot-category), written as a list like a
-track's. Sub-categories join into one heading, so `["Older", "2024"]` shows as
-`Older > 2024`. Here one genome has two versions:
+track's, or as one string. Sub-categories join into one heading, so
+`["Older", "2024"]` shows as `Older > 2024`. Here one genome has two versions:
 
 ```json
 {
@@ -90,6 +90,8 @@ track's. Sub-categories join into one heading, so `["Older", "2024"]` shows as
   ]
 }
 ```
+
+<Figure src="/img/config_guides/assembly_categories.png" caption="The assembly list of a config with three categories. Both versions of each genome can be opened."/>
 
 - **Order:** headings and the assemblies under them follow the config.
   Assemblies with no category come first. An import form starts a new visitor on
