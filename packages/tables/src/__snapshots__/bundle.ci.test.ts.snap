@@ -1094,6 +1094,10 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "targetX2": "array",
       "thin": "array",
     },
+    "shortAlignments": {
+      "hidden": "number",
+      "total": "number",
+    },
   },
   "variants": {
     "annotationFields": {

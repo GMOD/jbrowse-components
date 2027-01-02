@@ -131,8 +131,9 @@ export interface SyntenyTablesArgs {
    * it),
    * `mark` (`interpolate`: `linear` or `bump`), `axis` (`grid` draws the
    * location markers), `render` (`antialias`: `true`, `false`, or unset to
-   * follow the data) and the level's `height` in px, which the thin-ribbon
-   * fade measures against.
+   * follow the data, and `declutter`, `false` to draw the alignments too short
+   * to see) and the level's `height` in px, which the thin-ribbon fade measures
+   * against.
    */
   view?: {
     encoding?: { color?: ColorArg; opacity?: OpacityArg }
@@ -479,8 +480,11 @@ function concatColumns<T extends Record<string, unknown[]>>(a: T, b: T) {
  * #api
  * A pair of rows of a linear synteny view as the display fetches, lays out
  * and colors it, as tables: `alignments`, each alignment block the two rows
- * share, with its span on each, its strand, name and measurements, in the
- * color the view's `encoding.color` paints it; `ribbons`, what the band draws between
+ * share that the view draws, with its span on each, its strand, name and
+ * measurements, in the color the view's `encoding.color` paints it;
+ * `shortAlignments`, how many blocks are left out of it as too short to see at
+ * this zoom (`hidden`) of how many the `filter` admits (`total`), none of them
+ * with `render.declutter: false`; `ribbons`, what the band draws between
  * the rows in paint order, each a trapezoid from a span on the query row to
  * a span on the target row (`match` for the block, `insertion`, `deletion`
  * and `skip` for the CIGAR ops wide enough to draw, `marker` for a location
@@ -836,6 +840,7 @@ export async function syntenyTables(
   const cigarOps = computePresentCigarKinds(kinds, instanceData.instanceCount)
   return {
     alignments,
+    shortAlignments: { hidden: shortFloor.hidden, total: shortFloor.total },
     ribbons,
     offscreen,
     offscreenContigs,
