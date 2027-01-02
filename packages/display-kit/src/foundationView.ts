@@ -88,6 +88,14 @@ export function foundationCanRender(self: { host: { initialized: boolean } }) {
 }
 
 /**
+ * Whether the display's host is a linear genome view, which a menu row moving
+ * or splitting that view needs: a ring of the circular view has none.
+ */
+export function hostIsLinearView(self: IStateTreeNode) {
+  return 'navTo' in containingHost(self)
+}
+
+/**
  * Whether a view this display sits in declares `readsJunctionRecords`, as the
  * breakpoint split view does.
  */

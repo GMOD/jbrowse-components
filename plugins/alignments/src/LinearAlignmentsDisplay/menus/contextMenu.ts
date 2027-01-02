@@ -5,6 +5,7 @@ import {
 import {
   adapterRefNameText,
   assembleLocString,
+  getContainingTrack,
   getSession,
   viewAssemblyNameFor,
 } from '@jbrowse/core/util'
@@ -15,6 +16,7 @@ import {
   SHOW_BOTH_BREAKENDS,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
+  linearGenomeViewOf,
 } from '@jbrowse/sv-core'
 import CallSplitIcon from '@mui/icons-material/CallSplit'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
@@ -441,13 +443,16 @@ function openSplitViewItems(
         {
           label,
           onClick: () => {
-            const view = containingLgv(self)
+            const view = linearGenomeViewOf(containingLgv(self))
             const assemblyName = viewAssemblyNameFor(self)
             if (assemblyName) {
               launchBreakpointSplitView({
                 session: getSession(self),
                 view,
                 assemblyName,
+                defaultTrackIds: [
+                  getContainingTrack(self).configuration.trackId,
+                ],
                 ...launch(),
               })
             }
@@ -500,9 +505,13 @@ function getJunctionMenuItems(
 // `getHitMenuItems` takes — for chain mode, whose rows are chains and whose
 // layout is handed no `sort` at all, so the items would set a slot nothing
 // reads (the track menu's "Sort by" is gated on the same condition).
+// `linearView` false drops the items splitting the current view.
 export function getContextMenuItems(
   self: ContextMenuModel,
-  { sort = true }: { sort?: boolean } = {},
+  {
+    sort = true,
+    linearView = true,
+  }: { sort?: boolean; linearView?: boolean } = {},
 ): MenuItem[] {
   const feat = self.contextMenuFeature
   const featureId = self.contextMenuFeatureId
@@ -574,53 +583,67 @@ export function getContextMenuItems(
   if (feat) {
     const mateFields = getMateFields(feat)
     if (mateFields) {
-      items.push({
-        label: 'View mate',
-        icon: CompareArrowsIcon,
-        type: 'subMenu',
-        subMenu: [
-          {
-            label: 'Split current view to show mate',
-            onClick: () => {
-              viewMateRegionInCurrentView({
-                view: containingLgv(self),
-                display: self,
-                mate: mateFields,
-              })
-            },
-          },
-          ...(mateIsElsewhere(feat, mateFields)
-            ? openSplitViewItems(self, () => ({
-                feature: buildPairedEndMateFeature(mateFields),
-              }))
-            : []),
-        ],
-      })
+      const subMenu = [
+        ...(linearView
+          ? [
+              {
+                label: 'Split current view to show mate',
+                onClick: () => {
+                  viewMateRegionInCurrentView({
+                    view: containingLgv(self),
+                    display: self,
+                    mate: mateFields,
+                  })
+                },
+              },
+            ]
+          : []),
+        ...(mateIsElsewhere(feat, mateFields)
+          ? openSplitViewItems(self, () => ({
+              feature: buildPairedEndMateFeature(mateFields),
+            }))
+          : []),
+      ]
+      if (subMenu.length) {
+        items.push({
+          label: 'View mate',
+          icon: CompareArrowsIcon,
+          type: 'subMenu',
+          subMenu,
+        })
+      }
     }
     const segments = splitAlignmentSegments(feat)
     if (segments.length > 1) {
-      items.push({
-        label: 'View split alignments',
-        icon: CallSplitIcon,
-        type: 'subMenu',
-        subMenu: [
-          {
-            label: 'Split current view to show split alignments',
-            onClick: () => {
-              viewSplitAlignmentRegionsInCurrentView({
-                view: containingLgv(self),
-                display: self,
-                segments,
-              })
-            },
-          },
-          ...openSplitViewItems(
-            self,
-            () => splitReadLaunch(feat.id(), feat.get('name'), segments),
-            segments.length > 2 ? SHOW_ALL_BREAKENDS : SHOW_BOTH_BREAKENDS,
-          ),
-        ],
-      })
+      const subMenu = [
+        ...(linearView
+          ? [
+              {
+                label: 'Split current view to show split alignments',
+                onClick: () => {
+                  viewSplitAlignmentRegionsInCurrentView({
+                    view: containingLgv(self),
+                    display: self,
+                    segments,
+                  })
+                },
+              },
+            ]
+          : []),
+        ...openSplitViewItems(
+          self,
+          () => splitReadLaunch(feat.id(), feat.get('name'), segments),
+          segments.length > 2 ? SHOW_ALL_BREAKENDS : SHOW_BOTH_BREAKENDS,
+        ),
+      ]
+      if (subMenu.length) {
+        items.push({
+          label: 'View split alignments',
+          icon: CallSplitIcon,
+          type: 'subMenu',
+          subMenu,
+        })
+      }
     }
     const filterSubMenu = getFilterSubMenu(self, feat)
     if (filterSubMenu.length) {

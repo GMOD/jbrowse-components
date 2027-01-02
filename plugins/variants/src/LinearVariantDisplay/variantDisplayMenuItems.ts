@@ -20,6 +20,7 @@ import {
   colorByMenuItem,
   solidColorItem,
 } from '@jbrowse/display-kit/colorByMenu'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import {
   groupByRadioMenuItem,
   groupByRowAttributeMenuItems,
@@ -575,7 +576,9 @@ export function variantContextMenuItems(
           },
         },
         ...(recordRows ? recordRows.navigate : []),
-        ...complexPartMenuItems(self, feat.id()),
+        ...(hostIsLinearView(self)
+          ? complexPartMenuItems(self, feat.id())
+          : []),
         // a highlight boxes the record on the band, so only one drawn there
         ...(hit && self.searchFeatureByID(feat.id())
           ? featureHighlightMenuItems(self, hit)

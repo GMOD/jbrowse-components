@@ -12,6 +12,7 @@ import {
   breakpointSplitViewId,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
+  linearGenomeViewOf,
   makeFindJunctionsNear,
   placesBothEnds,
 } from '@jbrowse/sv-core'
@@ -95,7 +96,9 @@ export function breakendSplitViewMenuItem(
  * record's two ends.
  */
 function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
-  const view = containingLgv(self)
+  const host = containingLgv(self)
+  const view = linearGenomeViewOf(host)
+  const { trackId } = getContainingTrack(self).configuration
   const assemblyName = viewAssemblyNameFor(self)
   if (assemblyName && isAlive(self)) {
     launchBreakpointSplitView({
@@ -110,11 +113,14 @@ function launchFromFeature(self: BreakendLaunchSelf, feature: Feature) {
         assemblyName,
         self.filters,
       ),
-      stableViewId: breakpointSplitViewId(view.id, assemblyName),
-      callset: {
-        trackId: getContainingTrack(self).configuration.trackId,
-        filters: self.filters,
-      },
+      // with no view to copy tracks from, one view per callset, as the feature
+      // widget opens
+      stableViewId: breakpointSplitViewId(
+        view ? view.id : `${host.id}_${trackId}`,
+        assemblyName,
+      ),
+      defaultTrackIds: [trackId],
+      callset: { trackId, filters: self.filters },
     })
   }
 }

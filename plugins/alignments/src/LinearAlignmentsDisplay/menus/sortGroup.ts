@@ -123,10 +123,14 @@ export function getSortMenuItem(
     // only the collapse's reason, which its default of collapsed sections
     // reaches.
     disabledHelpText?: string
+    // False on a circular view's ring, which has no center line
+    centerLine?: boolean
   },
 ) {
   const noun = opts?.noun ?? 'read'
-  const modes = opts?.modes ?? ALL_SORT_MODES
+  const modes = (opts?.modes ?? ALL_SORT_MODES).filter(
+    m => opts?.centerLine !== false || !CENTER_LINE_MODES.has(m),
+  )
   // A stored ordering this menu doesn't offer — a base-pair or tag sort saved
   // against a display that later curated them away (LGVSyntenyDisplay) — falls
   // back to the unsorted default rather than leaving every radio blank, the same

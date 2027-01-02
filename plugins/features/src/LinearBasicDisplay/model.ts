@@ -9,6 +9,7 @@ import {
   categoryFilterItem,
   categoryOf,
 } from '@jbrowse/display-kit/categoryFilter'
+import { hostIsLinearView } from '@jbrowse/display-kit/foundationView'
 import { types } from '@jbrowse/mobx-state-tree'
 import LabelIcon from '@mui/icons-material/Label'
 import SegmentIcon from '@mui/icons-material/Segment'
@@ -364,7 +365,7 @@ export default function stateModelFactory(
           // Unlike `laidOutDataMap`, it still holds the isoforms the fit trimmed,
           // which the dialog lists by name.
           const data = info && self.rpcDataMap.get(info.displayedRegionIndex)
-          return info?.item.collapsibleIntrons
+          return info?.item.collapsibleIntrons && hostIsLinearView(self)
             ? [
                 ...base,
                 collapseIntronsMenuItem(

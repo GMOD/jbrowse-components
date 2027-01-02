@@ -55,7 +55,10 @@ import {
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
-import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
+import {
+  hostIsLinearView,
+  onTrackAssembly,
+} from '@jbrowse/display-kit/foundationView'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
 import {
   GROUP_LABEL_HEIGHT,
@@ -2184,6 +2187,7 @@ function stateModelFactory(
           getReadsColorByMenuItem(self),
           getSortMenuItem(self, {
             disabledHelpText: self.sortReadsBlockedReason,
+            centerLine: hostIsLinearView(self),
           }),
           ...getFiltersMenuItems(self, {
             readCategories: true,
@@ -2215,6 +2219,7 @@ function stateModelFactory(
         // slot.
         return getContextMenuItems(self, {
           sort: self.canSortReads && self.columnSortBlockedReason === undefined,
+          linearView: hostIsLinearView(self),
         })
       },
     }))

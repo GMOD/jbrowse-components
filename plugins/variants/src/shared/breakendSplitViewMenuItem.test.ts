@@ -7,6 +7,8 @@ import { breakendSplitViewMenuItem } from './breakendSplitViewMenuItem.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
+let mockHost = { id: 'lgv1', type: 'LinearGenomeView' }
+
 jest.mock('@jbrowse/sv-core', () => ({
   ...jest.requireActual('@jbrowse/sv-core'),
   hasBreakpointSplitView: () => true,
@@ -14,7 +16,7 @@ jest.mock('@jbrowse/sv-core', () => ({
   makeFindJunctionsNear: () => () => Promise.resolve([]),
 }))
 jest.mock('@jbrowse/plugin-linear-genome-view', () => ({
-  containingLgv: () => ({ id: 'lgv1' }),
+  containingLgv: () => mockHost,
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),
@@ -90,6 +92,22 @@ test('repeated launches from one view name the same split view to reuse', async 
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].stableViewId,
   ).toBe('lgv1_volvox_breakpointsplitview')
+})
+
+// a ring's tracks have displays a split view's panels cannot draw
+test('a launch from a ring copies no tracks and opens the callset', async () => {
+  mockHost = { id: 'circle-rings', type: 'CircularRingHost' }
+  const self = displayShowing(clicked)
+  const [item] = breakendSplitViewMenuItem(self, clicked)
+  if (!item || !('onClick' in item)) {
+    throw new Error('no split view row')
+  }
+  item.onClick()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  mockHost = { id: 'lgv1', type: 'LinearGenomeView' }
+  const args = jest.mocked(launchBreakpointSplitView).mock.lastCall![0]
+  expect(args.view).toBeUndefined()
+  expect(args.defaultTrackIds).toEqual(['calls'])
 })
 
 // typed `breakend` too, and with no other end the view opened two panels of

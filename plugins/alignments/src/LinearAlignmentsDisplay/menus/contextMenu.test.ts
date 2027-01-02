@@ -680,6 +680,29 @@ test('a split read offers its segments along this view or a panel each', () => {
   ])
 })
 
+test('a read on a ring is offered its breakends and no split of the view', () => {
+  const model = makeModel({
+    contextMenuFeature: makeFeature({
+      name: 'readABC',
+      refName: 'chr22',
+      start: 10_000,
+      end: 10_500,
+      strand: 1,
+      CIGAR: '500M300S',
+      flags: 0x1 | 0x2 | 0x20 | 0x40,
+      pair_orientation: 'F1R2',
+      next_ref: 'chr22',
+      next_pos: 10_200,
+      tags: { SA: 'chr9,20001,+,500S300M,60,0;' },
+    }),
+  })
+  const items = getContextMenuItems(model, { linearView: false })
+  expect(labels(findSubMenu(items, 'View split alignments'))).toEqual([
+    'Show both breakends',
+  ])
+  expect(labels(items)).not.toContain('View mate')
+})
+
 describe('View mate', () => {
   function mateRows(fields: Record<string, unknown>) {
     const model = makeModel({
