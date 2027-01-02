@@ -350,7 +350,7 @@ function parseLocation(text: string): Location | undefined {
 
 // The location is bounded so a value missing its `,aa:` cannot make the lazy
 // scan run to the end of the string from every `(pos:`, quadratic in length.
-const sitePattern = /\(pos:(.{1,500}?),aa:([^)]+)\)/g
+const sitePattern = /\(pos:(.{1,500}?),\s*aa:([^)]+)\)/g
 
 function readSites(value: unknown) {
   const text = (Array.isArray(value) ? value.join(',') : String(value)).trim()

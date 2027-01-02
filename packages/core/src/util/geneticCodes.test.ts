@@ -203,6 +203,17 @@ describe('relativizeTranslExcept', () => {
     ).toEqual([{ start: 6, end: 9, aa: 'U' }])
   })
 
+  it('reads a value GenBank wrapped after its comma', () => {
+    expect(
+      relativizeTranslExcept({
+        raw: '(pos:107..109, aa:Sec)',
+        featureStart: 100,
+        featureLength: 30,
+        strand: 1,
+      }),
+    ).toEqual([{ start: 6, end: 9, aa: 'U' }])
+  })
+
   it('strips both complement() wrapper and accession prefix together', () => {
     expect(
       relativizeTranslExcept({

@@ -1676,6 +1676,105 @@ describe('a GENCODE transcript saved as GenBank reads as the same protein', () =
     expect(exported).toContain('/anticodon=(pos:complement(35..37))\n')
   })
 
+  test('a /transl_except wrapped after its comma takes its place in the record', async () => {
+    const { exported, after } = await roundTrip(
+      locus({
+        cdna: sec,
+        rows: [['CDS', 6, 24]],
+        strand: 1,
+        attributes: { transl_except: '(pos:23..25, aa:Sec)' },
+      }),
+    )
+    expect(after).toBe('MAUKL*')
+    expect(exported).toContain('/transl_except=(pos:13..15,aa:Sec)\n')
+  })
+
+  test.each([
+    ['repeat_region', 'rpt_unit_range', '5001..5029', '1..29'],
+    ['tmRNA', 'tag_peptide', '5090..5122', '90..122'],
+  ])(
+    "a %s's /%s is written unquoted at its place in the record",
+    async (type, key, before, after) => {
+      const exported = await save(
+        new SimpleFeature({
+          uniqueId: 'r',
+          refName,
+          type,
+          start: 5000,
+          end: 5400,
+          strand: 1,
+          [key]: before,
+        }),
+        11,
+      )
+      expect(exported).toContain(`/${key}=${after}\n`)
+    },
+  )
+
+  // rows [start, end, phase] as NCBI's GFF3 gives chloroplast rps12's
+  const rps12 = [
+    [610, 724, 0],
+    [1400, 1631, 1],
+    [1000, 1025, 2],
+  ] as const
+  test.each([
+    [
+      'in the order the file gives',
+      rps12,
+      'join(complement(1..114),complement(391..1021))',
+      'join(complement(1..114),complement(791..1021),complement(391..415))',
+    ],
+    [
+      'by strand where the file is sorted',
+      rps12.toSorted((a, b) => a[0] - b[0]),
+      'complement(join(1..114,391..1021))',
+      'complement(join(1..114,391..415,791..1021))',
+    ],
+  ])(
+    "GFF3's exception=trans-splicing writes a gene's and its CDS's pieces %s, under INSDC's flag",
+    async (_, rows, geneLocation, location) => {
+      const exported = await save(
+        new SimpleFeature({
+          uniqueId: 'gene',
+          refName,
+          type: 'gene',
+          start: 610,
+          end: 1631,
+          strand: -1,
+          subfeatures: [
+            ...[
+              [610, 724],
+              [1000, 1631],
+            ].map(([start, end], i) => ({
+              uniqueId: `part${i}`,
+              refName,
+              type: 'gene',
+              start: start!,
+              end: end!,
+              strand: -1,
+            })),
+            ...rows.map(([start, end, phase], i) => ({
+              uniqueId: `cds${i}`,
+              refName,
+              type: 'CDS',
+              start,
+              end,
+              phase,
+              strand: -1,
+              exception: 'RNA editing, trans-splicing',
+            })),
+          ],
+        }),
+        11,
+      )
+      const packed = exported.replaceAll(/\s/g, '')
+      expect(packed).toContain(`gene${geneLocation}CDS`)
+      expect(packed).toContain(`CDS${location}/`)
+      expect(exported).toContain('/trans_splicing\n')
+      expect(exported).toContain('/exception="RNA editing"\n')
+    },
+  )
+
   test("RefSeq GFF3's /transl_except loses its accession and keeps its place", async () => {
     const { exported, after } = await roundTrip(
       locus({

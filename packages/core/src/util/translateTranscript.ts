@@ -24,6 +24,14 @@ export interface CdsSegment {
   phase: number
 }
 
+/** Whether a row carries GFF3's or GenBank's mark of trans-splicing */
+export function statesTransSplicing(f: Feature) {
+  return (
+    f.get('trans_splicing') !== undefined ||
+    /trans[-_ ]splicing/i.test(String(f.get('exception')))
+  )
+}
+
 /**
  * Whether a transcript joins pieces transcribed apart, as chloroplast rps12 and
  * plant mitochondrial nad1, nad2 and nad5 do: holding an exon or CDS row on
@@ -42,11 +50,7 @@ export function isTransSpliced(transcript: Feature) {
       part => (part.get('strand') || readOn) !== readOn,
     ) ||
     ((exons.length > 1 || cds.length > 1) &&
-      [transcript, cds[0]].some(
-        f =>
-          f?.get('trans_splicing') !== undefined ||
-          /trans[-_ ]splicing/i.test(String(f?.get('exception'))),
-      ))
+      [transcript, cds[0]].some(f => f && statesTransSplicing(f)))
   )
 }
 

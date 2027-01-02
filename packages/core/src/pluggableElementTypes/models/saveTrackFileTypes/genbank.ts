@@ -18,7 +18,10 @@ import {
   isSelenocysteine,
   isStopCodon,
 } from '../../../util/transcriptGeometry.ts'
-import { transcriptGeneticCodeId } from '../../../util/translateTranscript.ts'
+import {
+  statesTransSplicing,
+  transcriptGeneticCodeId,
+} from '../../../util/translateTranscript.ts'
 import { impliedExonSpans } from './impliedExonSpans.ts'
 import {
   coreFeatureFields,
@@ -184,11 +187,19 @@ function joined(locs: string[]) {
 }
 
 // A trans-spliced feature's segments are in transcription order, which need
-// not follow the strand, and may be on both strands
-function writesSegmentsAsGiven(whole: Feature, feats: Feature[]) {
+// not follow the strand, and may be on both strands. A GFF3 sorted for tabix
+// has lost that order, and rows that all ascend may be from one, so they are
+// read by strand. Asked once of a transcript and its CDS, which go out alike.
+function writesSegmentsAsGiven(wholes: Feature[], rows: Feature[][]) {
+  const ascend = rows.every(feats =>
+    feats.every(
+      (f, i) => i === 0 || feats[i - 1]!.get('start') <= f.get('start'),
+    ),
+  )
   return (
-    whole.get('trans_splicing') !== undefined ||
-    new Set(feats.map(f => f.get('strand') ?? 0)).size > 1
+    wholes.some(f => f.get('trans_splicing') !== undefined) ||
+    (wholes.some(statesTransSplicing) && !ascend) ||
+    rows.some(feats => new Set(feats.map(f => f.get('strand') ?? 0)).size > 1)
   )
 }
 
@@ -359,6 +370,12 @@ const FLAG_QUALIFIERS = new Set([
   'transgenic',
 ])
 
+// What NCBI's GFF3 calls an exception and INSDC gives a flag of its own
+const EXCEPTION_FLAGS: Record<string, string> = {
+  'ribosomal slippage': 'ribosomal_slippage',
+  'trans-splicing': 'trans_splicing',
+}
+
 // INSDC's spelling of a qualifier GenBank import reads back lowercased, or
 // NCBI's GFF3 names otherwise, which are its ASN.1 source subtypes
 const QUALIFIER_SPELLING: Record<string, string> = {
@@ -402,6 +419,8 @@ const LOCATED_QUALIFIERS = new Set(['transl_except', 'anticodon'])
 function locatedLines(key: string, value: unknown, frame: RecordFrame) {
   return attributeValues(value)
     .join(',')
+    // a wrapped qualifier is read back with a space at the break
+    .replaceAll(/\s/g, '')
     .split(/,(?=\(pos:)/)
     .filter(Boolean)
     .map(v =>
@@ -415,6 +434,19 @@ function locatedLines(key: string, value: unknown, frame: RecordFrame) {
     )
 }
 
+// INSDC writes these unquoted too, each a base range with no `pos:`
+const RANGE_QUALIFIERS = new Set(['rpt_unit_range', 'tag_peptide'])
+
+function rangeLines(key: string, value: unknown, frame: RecordFrame) {
+  return attributeValues(value).map(v =>
+    /^\d+\.\.\d+$/.test(v)
+      ? qualifierLine(
+          `/${key}=${v.replaceAll(/\d+/g, n => String(recordPosition(Number(n), frame)))}`,
+        )
+      : qualifier(key, v),
+  )
+}
+
 function attributeValues(value: unknown) {
   return [value].flat().flatMap(v => formatAttributeValue(v) || [])
 }
@@ -423,13 +455,22 @@ function attributeValues(value: unknown) {
 // per value rather than joined into one value with a comma that is in neither
 function qualifierLines(attribute: string, value: unknown) {
   const key = QUALIFIER_SPELLING[attribute] ?? attribute
-  return attributeValues(value).map(v =>
-    FLAG_QUALIFIERS.has(key) && v === 'true'
-      ? qualifierLine(`/${key}`)
+  const values = attributeValues(value)
+  return (
+    key === 'exception' ? values.flatMap(v => v.split(/,\s*/)) : values
+  ).map(v => {
+    const flag =
+      key === 'exception'
+        ? EXCEPTION_FLAGS[v]
+        : FLAG_QUALIFIERS.has(key) && v === 'true'
+          ? key
+          : undefined
+    return flag
+      ? qualifierLine(`/${flag}`)
       : NUMBER_QUALIFIERS.has(key) && /^\d+$/.test(v)
         ? qualifierLine(`/${key}=${v}`)
-        : qualifier(key, v),
-  )
+        : qualifier(key, v)
+  })
 }
 
 function formatTags({
@@ -488,7 +529,9 @@ function formatTags({
       tags.push(
         ...(LOCATED_QUALIFIERS.has(key)
           ? locatedLines(key, value, frame)
-          : qualifierLines(key, value)),
+          : RANGE_QUALIFIERS.has(key)
+            ? rangeLines(key, value, frame)
+            : qualifierLines(key, value)),
       )
     }
   }
@@ -592,6 +635,7 @@ function formatCDS({
   gene,
   locusTag,
   strand,
+  transSpliced,
   extra,
   frame,
 }: {
@@ -600,11 +644,11 @@ function formatCDS({
   gene?: string
   locusTag?: string
   strand: number
+  transSpliced: boolean
   extra: Record<string, unknown>
   frame: RecordFrame
 }) {
   const ownLabel = whole.get('label')
-  const transSpliced = writesSegmentsAsGiven(whole, feats)
   return [
     featureLine('CDS', joinLoc(feats, strand, frame, transSpliced)),
     ...formatTags({
@@ -704,13 +748,6 @@ export function formatFeatWithSubfeatures({
       ? missingEndTags(key === 'CDS' ? 'cds' : 'mRNA', [feature])
       : [],
   )
-  const location = joinLoc(
-    segments,
-    strand,
-    frame,
-    writesSegmentsAsGiven(feature, segments),
-  )
-
   const rows = codingRows(feature).filter(f => getSubfeatures(f).length === 0)
   const cds =
     rows.length > 0
@@ -727,6 +764,10 @@ export function formatFeatWithSubfeatures({
   )
   const ownCDS = key === 'CDS' && cds.length > 0
   const whole = ownCDS ? feature : cds[0]
+  const transSpliced = writesSegmentsAsGiven(
+    whole ? [feature, whole] : [feature],
+    [segments, cds],
+  )
   const phase = feature.get('phase')
   const extra = translationQualifiers({
     transcript: feature,
@@ -738,7 +779,7 @@ export function formatFeatWithSubfeatures({
   const primary = ownCDS
     ? []
     : [
-        featureLine(key, location),
+        featureLine(key, joinLoc(segments, strand, frame, transSpliced)),
         ...formatTags({
           feature,
           gene,
@@ -757,6 +798,7 @@ export function formatFeatWithSubfeatures({
         gene,
         locusTag,
         strand,
+        transSpliced,
         extra,
         frame,
       })
