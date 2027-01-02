@@ -1,7 +1,10 @@
 import { isGeneLikeType } from '@jbrowse/core/util'
 import { doesIntersect2, overlappingRuns } from '@jbrowse/core/util/range'
 
-import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
+import type {
+  SimpleFeatureSerialized,
+  SimpleFeatureSerializedNoId,
+} from '@jbrowse/core/util'
 
 export type Strand = '+' | '-' | '.' | '?'
 export interface FeatureLoc {
@@ -446,6 +449,73 @@ function nonEmptyString(value: unknown) {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
+const CODING_ROW = /^(cds|start_codon|stop_codon|selenocysteine)$/i
+
+// The protein a row codes part of, where the file says
+function proteinOf(row: SimpleFeatureSerializedNoId) {
+  return CODING_ROW.test(row.type ?? '')
+    ? nonEmptyString(row.protein_id)
+    : undefined
+}
+
+function isCDSRow(row: SimpleFeatureSerializedNoId) {
+  return row.type?.toLowerCase() === 'cds'
+}
+
+// The distinct proteins a transcript's CDS rows name, where each names one
+function proteinsNamed(transcript: SimpleFeatureSerialized) {
+  const named = new Set(transcript.subfeatures?.filter(isCDSRow).map(proteinOf))
+  return named.has(undefined) ? new Set<string | undefined>() : named
+}
+
+/**
+ * A gene's transcripts, where one read as several proteins, as RSV's M2 is, is
+ * an mRNA with a CDS per protein beside it: the shape `codingByProtein` in
+ * plugin-gff3 gives the same gene. Each protein once, however many transcripts
+ * code it. NCBI gives a protein with no mRNA, as measles V is, a transcript of
+ * its coding rows alone, which is that protein beside them.
+ */
+function codingByProtein(transcripts: SimpleFeatureSerialized[]) {
+  if (!transcripts.some(transcript => proteinsNamed(transcript).size > 1)) {
+    return transcripts
+  }
+  const seen = new Set<string | undefined>()
+  return transcripts.flatMap((transcript): SimpleFeatureSerialized[] => {
+    const rows = transcript.subfeatures ?? []
+    const proteins = proteinsNamed(transcript)
+    const rest = rows.filter(row => !proteins.has(proteinOf(row)))
+    // a transcript line wider than its coding rows states UTRs of its own
+    const onlyCoding =
+      rest.length === 0 &&
+      transcript.start === Math.min(...rows.map(row => row.start)) &&
+      transcript.end === Math.max(...rows.map(row => row.end))
+    if (proteins.size < (onlyCoding ? 1 : 2)) {
+      return [transcript]
+    }
+    const fresh = [...proteins].filter(protein => !seen.has(protein))
+    for (const protein of fresh) {
+      seen.add(protein)
+    }
+    return [
+      ...(onlyCoding
+        ? []
+        : [{ ...transcript, type: 'mRNA', subfeatures: rest }]),
+      ...fresh.map(protein => {
+        const own = rows.filter(row => proteinOf(row) === protein)
+        return {
+          ...own.find(isCDSRow)!,
+          start: Math.min(...own.map(row => row.start)),
+          end: Math.max(...own.map(row => row.end)),
+          phase: undefined,
+          name: protein,
+          subfeatures: own,
+          uniqueId: `${transcript.uniqueId}-${protein}`,
+        }
+      }),
+    ]
+  })
+}
+
 /**
  * Build the genes a GTF leaves implicit, by grouping transcripts and spanning
  * them. The parser hangs exons off the transcript, so an explicit `gene` line
@@ -513,7 +583,9 @@ export function aggregateGtfFeatures({
     for (const { start, end, items } of overlappingRuns(group)) {
       if (doesIntersect2(start, end, regionStart, regionEnd)) {
         const geneLine = items.find(f => f.type === 'gene')
-        const subfeatures = items.filter(f => f.type !== 'gene')
+        const subfeatures = codingByProtein(
+          items.filter(f => f.type !== 'gene'),
+        )
         const name = [aggregateField, 'gene']
           .flatMap(field => items.map(f => nonEmptyString(f[field])))
           .find(n => n !== undefined)

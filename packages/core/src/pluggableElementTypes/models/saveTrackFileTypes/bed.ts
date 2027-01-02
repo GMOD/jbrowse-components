@@ -1,6 +1,7 @@
 import { clamp } from '../../../util/numericUtils.ts'
 import {
   codingBounds,
+  codingRows,
   getSubfeatures,
   isCDS,
   isSplicedPart,
@@ -60,7 +61,7 @@ function collectRows(feature: Feature): BedRow[] {
   const parts =
     exons.length === 0 && implied.length > 0
       ? implied
-      : (exons.length > 0 ? exons : cdsRows).map(spanOf)
+      : (exons.length > 0 ? exons : codingRows(feature)).map(spanOf)
   if (parts.length === 0 && !isCDS(feature) && subfeatures.length > 0) {
     return subfeatures.flatMap(f => collectRows(f))
   }
