@@ -707,8 +707,8 @@ function fillTable(regions: readonly LinkRegion[], own: number) {
 
 /**
  * The view's region table as a view-spanning shader's uniforms take it: the
- * entries in use, which regions they are, and the drawing region's own entry. Shared
- * arrays, rewritten per call, so a frame allocates nothing per block.
+ * entries in use, which regions they are, and the drawing region's own entry.
+ * Shared arrays, rewritten per call, so a frame allocates nothing per block.
  */
 export function viewRegionUniforms(
   regions: readonly LinkRegion[],

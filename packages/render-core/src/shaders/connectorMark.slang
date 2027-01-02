@@ -86,7 +86,6 @@ struct Uniforms {
   float  rowPitchPx;
   float  maxHandlePx;
   float  arrowPx;
-  // How far along the view the table's window starts, for `viewRegionSlot`.
   uint   regionShift;
   uint   regionCount;
   float  zero;

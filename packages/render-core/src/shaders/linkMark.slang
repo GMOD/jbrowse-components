@@ -146,13 +146,11 @@ struct Uniforms {
   float  sizeRangeMin;
   float  sizeRangeMax;
   float  canvasWidth;
-  // How far along the view the table's window starts, for `viewRegionSlot`.
   uint   regionShift;
   uint   regionCount;
   float  zero;
   // The table entry of the region whose payload is drawing, which every
-  // instance's `x` is on; carried apart from the table so a region past its
-  // end places.
+  // instance's `x` is on.
   float4 ownEntry;
   // The own region's screen extent, (leftPx, rightPx), which bounds its foot.
   float4 ownSpan;

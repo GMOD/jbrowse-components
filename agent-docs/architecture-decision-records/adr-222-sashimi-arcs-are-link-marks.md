@@ -115,8 +115,8 @@ the input to this decision.
 - **In a view of more than 256 displayed regions, a far foot in a distant
   region draws a stem.** The link shader's region table holds 256 entries
   (`LINK_MAX_REGIONS`): the first 128 regions, where an assembly lists its
-  chromosomes, and 128 about the region drawing. The read-connections band
-  places through the same table.
+  chromosomes, and 128 about the region drawing. So a link drawn from late
+  scaffold 600 reaches chr1 and one drawn from chr1 does not reach scaffold 600. The read-connections band places through the same table.
 
 ## Measured
 

@@ -85,8 +85,8 @@ from the GPU, so it is not pursued.
 - An end places through the displayed region that holds its bp, preferring
   the one its read was fetched in, as the overlay's `makeBpToScreenX` did: a
   long read can run past its region's edge and join in the next.
-- A connector with an end in a displayed region past index 255 draws nothing,
-  the link mark's table limit.
+- In a view of more than 256 displayed regions, a connector whose far end the
+  link mark's region table does not hold draws nothing (ADR-222).
 - `plotOnly` exports now carry the connectors, which are on the canvas.
 - A connector's right-click opens the menu of the read its left click selects,
   the nearer end (`contextMenuTargetForHit`). The overlay

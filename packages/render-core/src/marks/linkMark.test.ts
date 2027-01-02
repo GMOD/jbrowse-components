@@ -465,7 +465,7 @@ test('the two blocks holding a pair draw it as one curve, whatever their widths'
   expect(fromNarrow).toEqual(fromWide)
 })
 
-test('a block past the region table places its own foot through its own entry', () => {
+test('a block in a late region places its own foot through its own entry', () => {
   const many: LinkRegion[] = Array.from({ length: 301 }, (_, i) => ({
     anchorPx: i * 10,
     anchorBp: i * 10_000 + 123,
@@ -494,6 +494,8 @@ test('the region table the shader indexes holds the regions linkedRegion answers
     anchorPx: i,
     anchorBp: 0,
     signedPxPerBp: 1,
+    leftPx: i + 0.25,
+    rightPx: i + 0.5,
   }))
   const scratch = new ArrayBuffer(iface.UNIFORMS_SIZE_BYTES)
   const f32 = new Float32Array(scratch)
@@ -509,12 +511,20 @@ test('the region table the shader indexes holds the regions linkedRegion answers
     )
     const shift = u32[iface.UNIFORM_OFFSET_U32.regionShift]!
     const count = u32[iface.UNIFORM_OFFSET_U32.regionCount]!
-    const table = iface.UNIFORM_SLOT_ARRAYS.regionTable
+    const { regionTable, regionSpan } = iface.UNIFORM_SLOT_ARRAYS
     expect(linkedRegion(many, own, own)).toBe(many[own])
     for (const region of many.keys()) {
       const slot = viewRegionSlot(region, shift)
-      const held = slot < count ? f32[table[slot]!] : undefined
-      expect(held).toBe(linkedRegion(many, own, region)?.anchorPx)
+      const far = linkedRegion(many, own, region)
+      expect(slot < count).toBe(far !== undefined)
+      if (far) {
+        const span = regionSpan[slot >> 1]! + (slot % 2) * 2
+        expect([f32[regionTable[slot]!], f32[span], f32[span + 1]]).toEqual([
+          far.anchorPx,
+          far.leftPx,
+          far.rightPx,
+        ])
+      }
     }
   }
 })

@@ -12,8 +12,8 @@ public static const uint VIEW_REGION_MAX = 256u;
 // about the drawing region, `shift` regions along.
 public static const uint VIEW_REGION_HEAD = 128u;
 
-// The table entry holding displayed region `region`, past every table where
-// none does.
+// The table entry holding displayed region `region`, 0xFFFFFFFF or past the
+// entries in use where none does.
 public uint viewRegionSlot(uint region, uint shift) {
   if (region < VIEW_REGION_HEAD) { return region; }
   uint slot = region - shift;
