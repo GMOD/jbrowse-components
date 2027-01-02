@@ -43,7 +43,7 @@ function rulerTexts(flip: boolean) {
       </svg>
     </ThemeProvider>,
   )
-  return [...container.querySelectorAll('text')].map(t => t.textContent)
+  return [...container.querySelectorAll('text, tspan')].map(t => t.textContent)
 }
 
 test('a forward row exports its bare chromosome name and no caption', () => {
@@ -52,11 +52,11 @@ test('a forward row exports its bare chromosome name and no caption', () => {
   expect(texts).not.toContain('[rev]')
 })
 
-test('a flipped row exports the row caption beside the name', () => {
+test('a flipped row exports the row caption and the name as one text, clear of each other in any font', () => {
   const texts = rulerTexts(true)
   // the marker is the row's, drawn as its own caption — a marker ON a name
   // would be the mixed case saying that one region is flipped
-  expect(texts).toContain('[rev]')
+  expect(texts).toContain('[rev]ctgA')
   expect(texts).toContain('ctgA')
   expect(texts).not.toContain('ctgA [rev]')
 })

@@ -263,7 +263,7 @@ export function regionsOrientation(
  */
 const REV_MARKER = ' [rev]'
 
-const CAPTION_GAP = 4
+export const CAPTION_GAP = 4
 
 const REF_NAME_LABEL_PADDING_PX = 7
 

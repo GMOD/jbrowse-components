@@ -5,6 +5,7 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { stripAlpha } from '@jbrowse/core/util'
 
 import {
+  CAPTION_GAP,
   REF_NAME_LABEL_FONT_SIZE,
   TICK_LABEL_FONT_SIZE,
   getScalebarRefNameLabels,
@@ -87,12 +88,22 @@ function SVGRefNameLabels({ model }: { model: LgvSvgChromeView }) {
   const palette = usePalette()
   const fontFamily = useExportFontFamily()
   const fill = stripAlpha(palette.text.primary)
-  const { labels, caption } = getScalebarRefNameLabels({
+  const { labels, caption, captionSpanPx } = getScalebarRefNameLabels({
     blocks: model.staticBlocks.blocks,
     offsetPx: model.offsetPx,
     prefix: undefined,
     orientation: model.displayedRegionsOrientation,
   })
+  const drawn = labels
+    .map(label => exportedRefNameLabel(label, model.width, fontFamily))
+    .filter(label => label !== undefined)
+  // one text element with the caption, so the name follows it in any font
+  const afterCaption =
+    caption !== undefined &&
+    drawn[0]?.sticky &&
+    drawn[0].transform === captionSpanPx
+      ? drawn[0]
+      : undefined
   return (
     <>
       {caption === undefined ? null : (
@@ -104,11 +115,13 @@ function SVGRefNameLabels({ model }: { model: LgvSvgChromeView }) {
           fill={fill}
         >
           {caption}
+          {afterCaption ? (
+            <tspan dx={CAPTION_GAP}>{afterCaption.text}</tspan>
+          ) : null}
         </text>
       )}
-      {labels
-        .map(label => exportedRefNameLabel(label, model.width, fontFamily))
-        .filter(label => label !== undefined)
+      {drawn
+        .filter(label => label !== afterCaption)
         .map(label => (
           <text
             key={label.key}
