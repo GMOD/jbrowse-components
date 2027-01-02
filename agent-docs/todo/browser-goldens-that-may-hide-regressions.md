@@ -1,23 +1,27 @@
 ---
 name: browser-goldens-that-may-hide-regressions
-description: "webgl and webgpu browser goldens older than the app. The canvas2d ones were swept and ruled on at 2027-01-02: every test passes."
+description: "webgl and webgpu browser goldens older than the app. canvas2d passes everywhere, and the alignments and inversion suites are current on all three backends at 2027-01-02; the other suites' GPU goldens are unswept."
 metadata:
   area: browser-tests
   category: ready
   order: 4
-  first_move: "ask Colin for the laptop's display, then run `node browser-tests/runner.ts --backend=webgpu` over the two inversion and long-read suites and read each `.diff-visual.png`"
+  first_move: "run `node browser-tests/runner.ts --backend=webgl` from `products/jbrowse-web`, and compare each capture that fails with the canvas2d golden of the same name"
 ---
 
 # Browser goldens that may hide regressions
 
 No CI runs the goldens. The canvas2d sweep of 2027-01-02 passes all 249 tests
 after 71 goldens were retaken, each difference traced to a change made on
-purpose. What is left:
+purpose. The alignments suites and `Long Reads and Inversions` were then retaken
+on webgl and webgpu, where 16 of 31 webgpu tests had failed, and every new
+capture was compared with its canvas2d golden.
 
-- **webgpu, stale since the arc strip and band chips**:
-  `alignments-long-reads-sv-linked`, `inversion-pbsim-linked` and
-  `inversion-simple-bam-linked`. webgpu goldens shoot in a headed Firefox Nightly
-  on the laptop's display, which needs Colin's OK.
-- **webgl, stale in the inversion suite**: `simple inversion BAM rendering` differs
-  by 44% on 2026-12-27, and the two `coverage-only` goldens are from August, where
-  the canvas2d copies of all three are current.
+What is left is **every other suite on webgl and webgpu**, not run since the app
+moved on. Expect most of them to be stale the same way.
+
+- webgpu shoots in a headed Firefox Nightly on the laptop's display, which needs
+  Colin's OK.
+- Alignments differ from canvas2d by up to 10% on dense zoomed-out views, hard
+  bar tops and read ends, by design (ADR-283).
+- A full-page golden passes at 10%, so a green run can keep an old toolbar:
+  `-u` and read what it writes.
