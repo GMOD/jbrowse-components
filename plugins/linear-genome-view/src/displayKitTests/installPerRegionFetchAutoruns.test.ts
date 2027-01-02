@@ -1,4 +1,5 @@
 import { stageByteEstimate } from '@jbrowse/display-test-utils'
+import { applySnapshot, getSnapshot } from '@jbrowse/mobx-state-tree'
 import { reactionDependencies } from '@jbrowse/render-core/namedReactions'
 import { waitFor } from '@testing-library/react'
 
@@ -279,6 +280,40 @@ describe('FetchVisibleRegions fires on the viewport', () => {
       await jest.advanceTimersByTimeAsync(16)
     }
     expect(control.estimateCalls - measured).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('regions that end partway through a base', () => {
+  const halves = [
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10590.2 },
+    { assemblyName: 'volvox', refName: 'ctgA', start: 16278.8, end: 24120.2 },
+  ]
+  const whole = [
+    { region: expect.objectContaining({ start: 0, end: 10591 }) },
+    { region: expect.objectContaining({ start: 16278, end: 24121 }) },
+  ].map(r => expect.objectContaining(r))
+
+  it('load once when a caller sets them', async () => {
+    const { display, view } = setup()
+    await quiet(display)
+    view.showRegions(halves)
+    expect(await quiet(display)).toBe(2)
+    expect(display.fetchLog.at(-1)).toEqual(whole)
+    expect(display.viewportWithinLoadedData).toBe(true)
+  })
+
+  it('load once from a saved session that holds them', async () => {
+    const { display, view } = setup()
+    await quiet(display)
+    applySnapshot(view, {
+      ...getSnapshot(view),
+      displayedRegions: halves,
+      windowStartBp: 0,
+      windowWidthBp: 18431.6,
+    })
+    expect(await quiet(display)).toBe(2)
+    expect(display.fetchLog.at(-1)).toEqual(whole)
+    expect(display.viewportWithinLoadedData).toBe(true)
   })
 })
 

@@ -66,6 +66,22 @@ export function fitAllRegionsWindow(
 }
 
 /**
+ * Each region widened to whole bases, the same array where all are already. A
+ * fetch over part of a base never covers the block that asked for it.
+ */
+export function wholeBaseDisplayedRegions(regions: Region[]) {
+  return regions.every(
+    r => Math.floor(r.start) === r.start && Math.ceil(r.end) === r.end,
+  )
+    ? regions
+    : regions.map(r => ({
+        ...r,
+        start: Math.floor(r.start),
+        end: Math.ceil(r.end),
+      }))
+}
+
+/**
  * Expand a region by a grow factor, adding padding on each side.
  *
  * @param start - region start coordinate

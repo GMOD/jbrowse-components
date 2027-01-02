@@ -684,6 +684,53 @@ test('navToLocations with multiple locations writes clean, in-bounds regions', a
   expect(model.offsetPx).toBe(0)
 })
 
+test('padding that ends partway through a base widens a region of several, and leaves a view of one place exact', async () => {
+  const { Session, LinearGenomeModel } = initialize()
+  const model = Session.create({ configuration: {} }).setView(
+    LinearGenomeModel.create({ id: 'partBase', type: 'LinearGenomeView' }),
+  )
+  model.setWidth(800)
+  const gene = { refName: 'ctgA', start: 1049, end: 9000 }
+
+  await model.navToLocations(
+    [gene, { refName: 'ctgA', start: 17399, end: 23000 }],
+    'volvox',
+    0.2,
+  )
+  expect(model.displayedRegions).toMatchObject([
+    { start: 0, end: 10591 },
+    { start: 16278, end: 24121 },
+  ])
+
+  await model.navToLocations([gene], 'volvox', 0.05)
+  expect(model.displayedRegions).toMatchObject([{ start: 0, end: 50001 }])
+  expect(model.windowStartBp).toBeCloseTo(655.957)
+  expect(model.windowWidthBp).toBeCloseTo(8746.1)
+})
+
+test('an edit of regions that held part of a base keeps the center', () => {
+  const { Session, LinearGenomeModel } = initialize()
+  const model = Session.create({ configuration: {} }).setView(
+    LinearGenomeModel.create({
+      id: 'partBaseEdit',
+      type: 'LinearGenomeView',
+      displayedRegions: [
+        { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 10590.2 },
+        { assemblyName: 'volvox', refName: 'ctgA', start: 16278.8, end: 24120 },
+      ],
+    }),
+  )
+  model.setWidth(800)
+  model.setNewView(0.05, 15_000 / 0.05)
+  const before = model.pxToBp(400)
+  model.editDisplayedRegions(withRegionReversed(model.displayedRegions, 1))
+  const after = model.pxToBp(400)
+  const [, region] = model.displayedRegions
+  expect(before.index).toBe(1)
+  expect(after.index).toBe(1)
+  expect(region!.end - after.offset).toBeCloseTo(region!.start + before.offset)
+})
+
 test('can instantiate a model that has multiple displayed regions', () => {
   const { Session, LinearGenomeModel } = initialize()
   const session = Session.create({

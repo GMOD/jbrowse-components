@@ -128,6 +128,7 @@ import {
   readHighlight,
   regionsOrientation,
   sequenceBp,
+  wholeBaseDisplayedRegions,
 } from './util.ts'
 import { sessionTrackLabels, storedTrackLabels } from './viewPreferences.ts'
 import { visibleBlocksOf } from './visibleBlocks.ts'
@@ -458,7 +459,12 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * subsections, or the entire set of chromosomes in the genome. The entire
          * set is not advised if your assembly is very fragmented
          */
-        displayedRegions: types.stripDefault(types.frozen<Region[]>(), []),
+        displayedRegions: types.stripDefault(
+          types.snapshotProcessor(types.frozen<Region[]>(), {
+            preProcessor: wholeBaseDisplayedRegions,
+          }),
+          [],
+        ),
 
         /**
          * #property
