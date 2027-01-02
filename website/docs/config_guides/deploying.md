@@ -268,7 +268,8 @@ The policy also stops a script you add to `index.html`, such as the ones on this
 page that set `window.__jbrowseConfigPath` or `window.__jbrowseCacheBuster`,
 unless it lists the script's hash. It stops the
 [Google Analytics script](/docs/config_guides/disable_analytics#what-is-sent)
-that JBrowse Web adds to the page too. An
+that JBrowse Web adds to the page too. Without `'unsafe-eval'`, **Add track from
+pasted JSON** adds a track without checking it for mistakes. An
 [embedded component](/docs/embedded_components#the-rpc-worker) that loads a UMD
 plugin in its worker needs `'unsafe-eval'` as well.
 

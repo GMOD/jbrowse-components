@@ -147,6 +147,10 @@ To add a file of your own, choose **File → Open track...**, or **Add track...*
 in the track selector's ☰ menu. Give it a web address or a file from your
 computer, check the name and type JBrowse filled in, and click **Add**.
 
+If you already have a track's JSON, choose **Add track from pasted JSON** at the
+top of the form: **Submit** lists any misspelled setting or unknown type before
+it adds the track.
+
 <Video src="/media/ui/open_track_url.mp4" caption="A bigWig opened by URL: the File menu item, the URL typed into the form, and the track drawing." />
 
 Some formats need an index file beside the data:
