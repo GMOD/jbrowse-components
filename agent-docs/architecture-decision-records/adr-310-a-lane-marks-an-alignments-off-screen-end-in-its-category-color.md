@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A multi-way lane pair marks an alignment whose other end is out of view with a tick in its ribbon's color, where the ribbons are colored by a declared category and the ticks cover at most a quarter of the edge"
+summary: "A multi-way lane pair marks an alignment whose other end is out of view with a tick in its ribbon's color, where the ribbons are colored by a declared category and the ticks cover at most a quarter of the edge; the linear synteny view's marks take the same colors under ADR-138's floor"
 ---
 
 # ADR-310: A lane marks an alignment's off-screen end in its category color
@@ -35,6 +35,19 @@ the linear view's gate for the same problem).
   6 px and 1.5 px in grey, since a narrower one loses its color.
 - **`offscreen.show` turns it off**, as on the linear view, along with the
   gene-pair ticks.
+
+## The linear synteny view
+
+The two-row view marked the same events in grey, so one tutorial showed them in
+two ways. Its marks now follow this ADR where the view colors by a category: the
+ribbon's color and opacity, 12 px by at least 2.5 px (`categoryMarkColors.ts`).
+The view's key adds the categories only marks show.
+
+- Both edges mark, since this view queries both rows.
+- ADR-138's contig floor stays. It is a rule about a whole-genome strip, and
+  these marks are as dense there as grey ones.
+- A strip is one kind of mark: with a dataset uncolored, all of it is grey.
+- The hover still names a contig, whose alignments can be of several categories.
 
 ## Rejected
 

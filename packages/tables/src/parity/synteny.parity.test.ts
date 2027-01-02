@@ -422,6 +422,25 @@ describe("3 kb of each row, each row's blocks mated out of the other row's view"
       config: { filter: [{ field: 'identity', gte: 0.92 }] },
     },
     {
+      name: "a text column, each mark in its label's color",
+      config: { encoding: { color: { field: 'gr' } } },
+    },
+    {
+      name: 'a text column with a domain, faded by label',
+      config: {
+        encoding: {
+          color: {
+            field: 'gr',
+            scale: { domain: ['b', 'a'], range: ['#1b9e77', '#d95f02'] },
+          },
+          opacity: {
+            field: 'gr',
+            scale: { domain: ['b', 'a'], range: ['0.5', '1'] },
+          },
+        },
+      },
+    },
+    {
       name: 'opacity by identity',
       config: { encoding: { opacity: { field: 'identity' } } },
     },

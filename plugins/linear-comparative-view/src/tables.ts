@@ -28,8 +28,13 @@ import {
   syntenyRenderConfigSchema,
   unpack,
   viewColorSettings,
+  widenAttributeRanges,
 } from '@jbrowse/synteny-core'
 
+import {
+  categoryMarkColors,
+  categoryRanges,
+} from './LinearSyntenyDisplay/categoryMarkColors.ts'
 import { culledRibbonMateData } from './LinearSyntenyDisplay/culledRibbonMates.ts'
 import {
   datasetMayHide,
@@ -75,12 +80,10 @@ import type { CulledRibbonMateData } from './LinearSyntenyDisplay/culledRibbonMa
 import type {
   MateBand,
   OffscreenMateContext,
+  OffscreenMateDataset,
   OffscreenMateLane,
 } from './LinearSyntenyDisplay/drawOffscreenMates.ts'
-import type {
-  FetchedOffscreenMates,
-  OffscreenMateData,
-} from './LinearSyntenyRPC/collectOffscreenMates.ts'
+import type { FetchedOffscreenMates } from './LinearSyntenyRPC/collectOffscreenMates.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type {
@@ -149,9 +152,9 @@ const SyntenyViewSettings = comparativeViewSettings({
 
 interface OffscreenLane {
   // every entry the worker placed, which the rows list
-  fetched: FetchedOffscreenMates
+  fetched: OffscreenMateDataset
   // the ones the filter admits, which the strip draws and the contigs count
-  data: OffscreenMateData
+  data: OffscreenMateDataset
   passes?: (index: number) => boolean
   // every ribbon the band drew geometry for, placed on the facing axis, held
   // while the facing row's band leaves one out (`culledRibbonMates`)
@@ -169,8 +172,9 @@ interface OffscreenLane {
 }
 
 // The lane the display hangs off a row's edge, its marks in the colors
-// `offscreenMateMarkColorFor` gives them: a contig's ribbon color where the
-// ribbons are keyed by the axis the mate is on, the band's grey otherwise
+// `categoryMarkColors` gives them where the ribbons are colored by a category,
+// else `offscreenMateMarkColorFor`'s: a contig's ribbon color where the ribbons
+// are keyed by the axis the mate is on, the band's grey otherwise
 function offscreenLane(
   fetched: FetchedOffscreenMates,
   axis: 'query' | 'target',
@@ -183,6 +187,7 @@ function offscreenLane(
     width,
     culled,
     mateBand,
+    colored,
   }: {
     field: string | undefined
     namePosition?: RefNamePosition
@@ -191,6 +196,7 @@ function offscreenLane(
     width: number
     culled: CulledRibbonMateData | undefined
     mateBand: MateBand
+    colored: (mates: FetchedOffscreenMates) => OffscreenMateDataset
   },
 ): OffscreenLane {
   const markColorFor = offscreenMateMarkColorFor(
@@ -199,8 +205,8 @@ function offscreenLane(
   )
   const grey = offscreenMateColors(bandGroundColor()).markColor
   return {
-    fetched,
-    data: admittedOffscreenMates(fetched, filter, { axis }),
+    fetched: colored(fetched),
+    data: colored(admittedOffscreenMates(fetched, filter, { axis })),
     passes: offscreenMateFilter(fetched, filter, { axis }),
     culled:
       culled && culled.starts.length > 0 && datasetMayHide(culled, mateBand)
@@ -374,7 +380,7 @@ function offscreenRows(lane: OffscreenLane) {
 
 function markRows(
   { axis, on, colorOf }: OffscreenLane,
-  data: OffscreenMateData,
+  data: OffscreenMateDataset,
   rows: number[],
   drawn: boolean[],
 ) {
@@ -382,7 +388,10 @@ function markRows(
   const mateChrom = rows.map(
     i => data.mateRefNameDict[data.mateRefNameIds[i]!]!,
   )
-  const paint = mateChrom.map(colorOf)
+  const { colors } = data
+  const paint = colors
+    ? rows.map(i => unpack(colors[i]!))
+    : mateChrom.map(colorOf)
   return {
     axis: rows.map(() => axis),
     region: spans.map(p => p.region),
@@ -509,7 +518,13 @@ export async function syntenyTables(
   const settings = viewColorSettings({
     encoding: view.encoding,
     defaultOpacity: DEFAULT_ALPHA,
-    attributeRanges: featureData.attributeRanges,
+    // the marks' categories after the ribbons', as the view accumulates them
+    attributeRanges: [
+      featureData.offscreenMates,
+      featureData.targetOffscreenMates,
+    ]
+      .map(mates => categoryRanges(mates.attributeRanges))
+      .reduce(widenAttributeRanges, featureData.attributeRanges),
   })
   const colorArgs = {
     field: settings.field,
@@ -693,6 +708,27 @@ export async function syntenyTables(
 
   ribbons.alignment = ribbons.alignment.map(rowOf)
 
+  const markPaint = {
+    field: settings.field,
+    attributeRanges: settings.attributeRanges,
+    paint: settings.paint,
+    opacity: settings.fade,
+    level,
+  }
+  const colored = (mates: FetchedOffscreenMates) => ({
+    ...mates,
+    colors: categoryMarkColors(
+      mates,
+      Uint32Array.from(mates.starts.keys()),
+      markPaint,
+    ),
+  })
+  const culledColors = categoryMarkColors(
+    featureData,
+    instanceData.placementFeatureIdx ??
+      Uint32Array.from(featureData.starts.keys()),
+    markPaint,
+  )
   const culled = culledRibbonMateData(
     instanceData,
     featureData,
@@ -712,8 +748,9 @@ export async function syntenyTables(
       filter: config.filter,
       offsetPx: queryFrame.offsetPx,
       width: query.width,
-      culled: culled.onQueryAxis,
+      culled: { ...culled.onQueryAxis, colors: culledColors },
       mateBand: bandOf(t, targetFrame.offsetPx),
+      colored,
     }),
     offscreenLane(featureData.targetOffscreenMates, 'target', t, {
       field: settings.field,
@@ -721,8 +758,11 @@ export async function syntenyTables(
       filter: config.filter,
       offsetPx: targetFrame.offsetPx,
       width: target.width,
-      culled: featureData.targetQueried ? culled.onTargetAxis : undefined,
+      culled: featureData.targetQueried
+        ? { ...culled.onTargetAxis, colors: culledColors }
+        : undefined,
       mateBand: bandOf(q, queryFrame.offsetPx),
+      colored,
     }),
   ] as const
   const offscreen = concatColumns(

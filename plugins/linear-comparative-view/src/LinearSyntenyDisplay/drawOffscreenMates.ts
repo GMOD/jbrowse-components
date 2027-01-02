@@ -1,4 +1,5 @@
 import { alpha, getContrastText } from '@jbrowse/core/ui/palette'
+import { abgrToCssRgba } from '@jbrowse/core/util/colorBits'
 import { CappedPath } from '@jbrowse/render-core/canvas2dUtils'
 
 import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
@@ -12,6 +13,12 @@ import type { PathPaintContext } from '@jbrowse/render-core/canvas2dUtils'
 export const OFFSCREEN_MATE_HEIGHT_PX = 6
 
 export const MIN_OFFSCREEN_MATE_WIDTH_PX = 1.5
+
+// A category's color is what its mark says, and at the grey's size a saturated
+// color over a pale ribbon reads as grey (ADR-310)
+export const CATEGORY_MARK_HEIGHT_PX = 12
+
+export const MIN_CATEGORY_MARK_WIDTH_PX = 2.5
 
 // A contig draws marks only where the sequence it holds is worth about this
 // much of the band. Every mark is at least MIN_OFFSCREEN_MATE_WIDTH_PX wide
@@ -89,6 +96,9 @@ export interface MateBand {
 // depends on where the facing row currently sits (`culledRibbonMates`).
 export interface OffscreenMateDataset extends OffscreenMateData {
   mateAxis?: MateAxisPlacement
+  // per entry, the ABGR its ribbon would draw at, where the ribbons are colored
+  // by a category (`categoryMarkColors`)
+  colors?: Uint32Array
 }
 
 // Where a dataset's entries sit on the facing axis, in its cumBp, with the
@@ -159,11 +169,9 @@ function offscreenMateRefName(data: OffscreenMateDataset, i: number) {
   return data.mateRefNameDict[data.mateRefNameIds[i]!]!
 }
 
-function offscreenMateMarkHeight(height: number) {
-  return Math.max(
-    1,
-    Math.min(OFFSCREEN_MATE_HEIGHT_PX, height * MAX_BAND_FRACTION),
-  )
+// One kind of mark to a strip: half-colored reads as two
+function marksByCategory({ datasets }: Pick<OffscreenMateLane, 'datasets'>) {
+  return datasets.length > 0 && datasets.every(d => d.colors !== undefined)
 }
 
 interface StripGeometry {
@@ -175,11 +183,20 @@ function stripGeometry({
   width,
   height,
   side,
+  datasets,
 }: OffscreenMateLane): StripGeometry | undefined {
   if (width <= 0 || height <= 0) {
     return undefined
   }
-  const markHeight = offscreenMateMarkHeight(height)
+  const markHeight = Math.max(
+    1,
+    Math.min(
+      marksByCategory({ datasets })
+        ? CATEGORY_MARK_HEIGHT_PX
+        : OFFSCREEN_MATE_HEIGHT_PX,
+      height * MAX_BAND_FRACTION,
+    ),
+  )
   return {
     markY: side === 'bottom' ? height - markHeight : 0,
     markHeight,
@@ -233,6 +250,9 @@ export function forEachPlacedMark(
 ) {
   const { bpPerPx, offsetPx, width, mateBand } = lane
   const contigFloor = MIN_CONTIG_MARK_PX * bpPerPx
+  const minWidth = marksByCategory(lane)
+    ? MIN_CATEGORY_MARK_WIDTH_PX
+    : MIN_OFFSCREEN_MATE_WIDTH_PX
   for (const [d, data] of lane.datasets.entries()) {
     const { starts, ends, mateRefNameIds, mateAxis } = data
     const bpOfContig = contigBpOf(data)
@@ -249,7 +269,7 @@ export function forEachPlacedMark(
           d,
           i,
           x1,
-          Math.max(MIN_OFFSCREEN_MATE_WIDTH_PX, x2 - x1),
+          Math.max(minWidth, x2 - x1),
           bpOfContig[mateRefNameIds[i]!]! >= contigFloor,
         )
       }
@@ -314,7 +334,7 @@ export function offscreenMateAt(
   if (!strip || !pointerOnStrip(strip, y)) {
     return undefined
   }
-  const colorOf = markColorIndexer(lane)
+  const colorOf = markColorIndexer(lane)?.indexOf
   const strongest = [0]
   // sparse: a color with no mark under the point has a hole
   const under: ({ bp: number; refName: string } | undefined)[] = []
@@ -323,7 +343,7 @@ export function offscreenMateAt(
   forEachMark(lane, (data, d, i, mx, w) => {
     let c = 0
     if (colorOf) {
-      c = colorOf(d, data.mateRefNameIds[i]!)
+      c = colorOf(d, i)
       strongest[c] = Math.max(strongest[c] ?? 0, data.lengths[i]!)
     }
     if (x >= mx && x <= mx + w) {
@@ -355,27 +375,48 @@ export function offscreenMateAt(
     : undefined
 }
 
-// A small integer per color a lane paints, resolved once per (dataset,
-// contig id) and numbered in the order the marks first meet it. None for an
+// A small integer per color a lane paints, numbered in the order the marks
+// first meet it, and the colors by that number. A category's color is read per
+// mark and a contig's resolved once per (dataset, contig id). None for an
 // uncolored lane, which is one color.
 function markColorIndexer(lane: OffscreenMateLane) {
-  const colorFor = lane.markColorFor
-  if (!colorFor) {
+  const { datasets, markColorFor } = lane
+  const colors: string[] = []
+  if (marksByCategory(lane)) {
+    const byAbgr = new Map<number, number>()
+    return {
+      colors,
+      indexOf: (d: number, i: number) => {
+        const abgr = datasets[d]!.colors![i]!
+        const known = byAbgr.get(abgr)
+        if (known !== undefined) {
+          return known
+        }
+        byAbgr.set(abgr, colors.length)
+        return colors.push(abgrToCssRgba(abgr)) - 1
+      },
+    }
+  }
+  if (!markColorFor) {
     return undefined
   }
   const byColor = new Map<string, number>()
-  const byId = lane.datasets.map(d =>
+  const byId = datasets.map(d =>
     new Int32Array(d.mateRefNameDict.length).fill(-1),
   )
-  return (d: number, id: number) => {
-    let c = byId[d]![id]!
-    if (c === -1) {
-      const color = colorFor(lane.datasets[d]!.mateRefNameDict[id]!)
-      c = byColor.get(color) ?? byColor.size
-      byColor.set(color, c)
-      byId[d]![id] = c
-    }
-    return c
+  return {
+    colors,
+    indexOf: (d: number, i: number) => {
+      const id = datasets[d]!.mateRefNameIds[i]!
+      let c = byId[d]![id]!
+      if (c === -1) {
+        const color = markColorFor(datasets[d]!.mateRefNameDict[id]!)
+        c = byColor.get(color) ?? colors.push(color) - 1
+        byColor.set(color, c)
+        byId[d]![id] = c
+      }
+      return c
+    },
   }
 }
 
@@ -439,45 +480,48 @@ function laneMarks(lane: OffscreenMateLane): LaneMarks | undefined {
   return { lane, strip, count, xs, widths, dataset, entry, bp }
 }
 
-// The marks of a lane grouped by a key resolved once per contig: group
-// membership is an integer read per mark, and `keyFor` runs once per
-// (dataset, contig id), which is what keeps a 250k-mark repaint off the
-// string path.
-function groupMarks<K>(marks: LaneMarks, keyFor: (refName: string) => K) {
-  const { lane, count, dataset, entry } = marks
-  const groups: {
-    key: K
-    refName: string
-    marks: number[]
-    strongest: number
-  }[] = []
-  const groupByKey = new Map<K, number>()
-  const groupById = lane.datasets.map(d =>
-    new Int32Array(d.mateRefNameDict.length).fill(-1),
+// The marks of a lane grouped by the contig they name: membership is an integer
+// read per mark, which keeps a 250k-mark repaint off the string path.
+function marksByContig({ lane, count, dataset, entry }: LaneMarks) {
+  const groups = new Map<string, number[]>()
+  const groupById = lane.datasets.map(
+    d => new Array<number[] | undefined>(d.mateRefNameDict.length),
   )
   for (let i = 0; i < count; i++) {
     const d = dataset[i]!
     const data = lane.datasets[d]!
     const id = data.mateRefNameIds[entry[i]!]!
-    let g = groupById[d]![id]!
-    if (g === -1) {
+    let group = groupById[d]![id]
+    if (!group) {
       const refName = data.mateRefNameDict[id]!
-      const key = keyFor(refName)
-      const known = groupByKey.get(key)
-      if (known === undefined) {
-        g = groups.length
-        groups.push({ key, refName, marks: [], strongest: 0 })
-        groupByKey.set(key, g)
-      } else {
-        g = known
-      }
-      groupById[d]![id] = g
+      group = groups.get(refName) ?? []
+      groups.set(refName, group)
+      groupById[d]![id] = group
     }
-    const group = groups[g]!
-    group.marks.push(i)
-    group.strongest = Math.max(group.strongest, marks.bp[i]!)
+    group.push(i)
   }
   return groups
+}
+
+// The marks of a lane grouped by color, weakest first by the longest alignment
+// each color holds
+function marksByColor({ lane, count, dataset, entry, bp }: LaneMarks) {
+  const indexer = markColorIndexer(lane)
+  if (!indexer) {
+    return undefined
+  }
+  const groups: { color: string; marks: number[]; strongest: number }[] = []
+  for (let i = 0; i < count; i++) {
+    const c = indexer.indexOf(dataset[i]!, entry[i]!)
+    const group = (groups[c] ??= {
+      color: indexer.colors[c]!,
+      marks: [],
+      strongest: 0,
+    })
+    group.marks.push(i)
+    group.strongest = Math.max(group.strongest, bp[i]!)
+  }
+  return groups.sort((a, b) => a.strongest - b.strongest)
 }
 
 interface LabelRun {
@@ -505,7 +549,7 @@ function labelRuns(marks: LaneMarks, measure: (text: string) => number) {
   const colEnd = new Float64Array(width + 1).fill(-Infinity)
   const colBp = new Float64Array(width + 1)
   const runs: LabelRun[] = []
-  for (const { refName, marks: list } of groupMarks(marks, name => name)) {
+  for (const [refName, list] of marksByContig(marks)) {
     const touched: number[] = []
     for (const i of list) {
       const x = xs[i]!
@@ -669,12 +713,9 @@ function fillMarks(
   markColor: string,
 ) {
   const { xs, widths, strip, count } = marks
-  const colorFor = marks.lane.markColorFor
-  const groups = colorFor
-    ? groupMarks(marks, colorFor).sort((a, b) => a.strongest - b.strongest)
-    : [{ key: markColor, marks: undefined }]
-  for (const { key, marks: list } of groups) {
-    ctx.fillStyle = key
+  const groups = marksByColor(marks) ?? [{ color: markColor, marks: undefined }]
+  for (const { color, marks: list } of groups) {
+    ctx.fillStyle = color
     const path = new CappedPath(ctx, 'fill')
     if (list) {
       for (const i of list) {

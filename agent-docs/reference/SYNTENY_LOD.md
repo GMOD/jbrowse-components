@@ -110,6 +110,8 @@ alignment to the locus below.
 - A mark honors the view's whole `filter`, as its ribbon would. A and B have no
   ribbon, so `admittedOffscreenMates` tests the channels the worker sent, with
   `query` and `target` swapped on the target axis.
+- A mark is grey, except where the ribbons are colored by the contig it names
+  (`offscreenMateMarkColorFor`) or by a category (`categoryMarkColors`, ADR-310).
 
 One repaint is 17 ms at 250,000 off-screen marks and the mate lane adds nothing to
 a culled-ribbon repaint; a hover over the ribbons is under 0.001 ms

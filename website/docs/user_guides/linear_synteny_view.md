@@ -263,12 +263,14 @@ synteny view** and **Return to import form**.
 ## Off-screen mates
 
 A ribbon needs both ends on screen. Where the other end is on a chromosome the
-facing panel does not show, or has scrolled away from, JBrowse draws a grey mark
-at the edge of the panel that has the alignment:
+facing panel does not show, or has scrolled away from, JBrowse draws a mark at
+the edge of the panel that has the alignment:
 
 <Figure caption="Peach chrG7 over grape chr4. Past the ribbons, the marks along the top are peach genes that match grape chr7, and the marks along the bottom are grape genes that match peach chrG6." src="/img/synteny_offscreen_mates.png" />
 
 - **Hover** a mark for the chromosome it points at and how much aligns there.
+- **Color**: a mark is grey, or its ribbon's color where the ribbons are colored
+  by a text column or by the name of the chromosome it points at.
 - **Click** it to take the facing panel there. **Undo** in the notification puts
   the panel back. While following, the click makes that panel the anchor, and
   Undo reverses that too.

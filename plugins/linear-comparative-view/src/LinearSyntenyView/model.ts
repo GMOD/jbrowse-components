@@ -69,6 +69,7 @@ import ViewStreamIcon from '@mui/icons-material/ViewStream'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import { autorun, transaction } from 'mobx'
 
+import { categoryRanges } from '../LinearSyntenyDisplay/categoryMarkColors.ts'
 import { linearSyntenyViewHelperModelFactory } from '../LinearSyntenyViewHelper/stateModelFactory.ts'
 import { followDirection } from '../SyntenyFollow/followDirection.ts'
 import { EMPTY_FOLLOW_REPORT } from '../SyntenyFollow/followHost.ts'
@@ -696,11 +697,22 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #method
        * Each loaded display's observed attribute spans, which the mixin unions
-       * into the domain the legend labels its ramp with.
+       * into the domain the legend labels its ramp with. An off-screen mark wears
+       * a category's color but no ramp's, so the marks add labels alone.
        */
       loadedAttributeRanges(): Record<string, AttributeRange>[] {
-        return self.allSyntenyDisplays.map(
-          d => d.featureData?.attributeRanges ?? {},
+        return self.allSyntenyDisplays.flatMap(({ featureData }) =>
+          featureData
+            ? [
+                featureData.attributeRanges,
+                ...(self.offscreenDrawn
+                  ? [
+                      featureData.offscreenMates,
+                      featureData.targetOffscreenMates,
+                    ].map(mates => categoryRanges(mates.attributeRanges))
+                  : []),
+              ]
+            : [],
         )
       },
 

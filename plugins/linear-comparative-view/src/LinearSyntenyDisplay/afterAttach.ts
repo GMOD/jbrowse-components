@@ -7,6 +7,7 @@ import {
 } from '@jbrowse/synteny-core'
 
 import { renameOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
+import { categoryRanges } from './categoryMarkColors.ts'
 
 import type { LinearSyntenyDisplayModel } from './model.ts'
 
@@ -172,6 +173,12 @@ export function doAfterAttach(
       // window fetched, and the ramp a column paints would
       // otherwise re-scale on every pan that rolls the window over.
       self.view.observeAttributeRanges(featureData.attributeRanges)
+      for (const mates of [
+        featureData.offscreenMates,
+        featureData.targetOffscreenMates,
+      ]) {
+        self.view.observeAttributeRanges(categoryRanges(mates.attributeRanges))
+      }
       self.setRpcData(featureData, instanceData, regionSignature)
     },
   })

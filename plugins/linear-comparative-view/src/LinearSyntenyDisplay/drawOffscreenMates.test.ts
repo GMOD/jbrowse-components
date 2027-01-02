@@ -1,6 +1,9 @@
 import { SvgCanvas } from '@jbrowse/core/util/SvgCanvas'
+import { abgrToCssRgba } from '@jbrowse/core/util/colorBits'
 
 import {
+  CATEGORY_MARK_HEIGHT_PX,
+  MIN_CATEGORY_MARK_WIDTH_PX,
   MIN_OFFSCREEN_MATE_WIDTH_PX,
   OFFSCREEN_MATE_HEIGHT_PX,
   drawOffscreenMates,
@@ -1102,6 +1105,67 @@ describe('marks colored by the contig they name', () => {
     )?.style
     expect(onTop).toBe('color:B')
     expect(offscreenMateAt(top, 12, 3)?.refName).toBe('chrB')
+  })
+})
+
+describe('marks colored by category', () => {
+  const BLUE = 0xffff0000
+  const GREEN = 0xff00ff00
+  const marked = (spans: [number, number][], names: string[], c: number[]) => ({
+    ...data(spans, names),
+    colors: Uint32Array.from(c),
+  })
+
+  // Two types of rearrangement to one chromosome are two colors, where a
+  // contig's own color would give them one
+  test('each mark has its own color, at the size a color reads at', () => {
+    const { ctx, fills } = fakeCtx()
+    draw(ctx, [
+      {
+        datasets: [
+          marked(
+            [
+              [100, 101],
+              [500, 900],
+            ],
+            ['chr7', 'chr7'],
+            [BLUE, GREEN],
+          ),
+        ],
+      },
+    ])
+    expect(fills.map(f => f.style)).toEqual([
+      abgrToCssRgba(BLUE),
+      abgrToCssRgba(GREEN),
+    ])
+    expect(fills[0]!.rects[0]).toMatchObject({
+      w: MIN_CATEGORY_MARK_WIDTH_PX,
+      h: CATEGORY_MARK_HEIGHT_PX,
+    })
+  })
+
+  test('the pointer reaches the whole height of a taller mark', () => {
+    const lane = {
+      ...params,
+      datasets: [marked([[100, 400]], ['chr7'], [BLUE])],
+    }
+    expect(offscreenMateAt(lane, 20, CATEGORY_MARK_HEIGHT_PX)?.refName).toBe(
+      'chr7',
+    )
+  })
+
+  test('a strip with one uncolored dataset stays grey and short', () => {
+    const { ctx, fills } = fakeCtx()
+    draw(ctx, [
+      {
+        datasets: [
+          marked([[100, 400]], ['chr7'], [BLUE]),
+          data([[500, 900]], ['chr2']),
+        ],
+      },
+    ])
+    expect(fills.map(f => f.style)).toEqual(['red'])
+    expect(fills[0]!.rects[0]!.h).toBe(OFFSCREEN_MATE_HEIGHT_PX)
   })
 })
 

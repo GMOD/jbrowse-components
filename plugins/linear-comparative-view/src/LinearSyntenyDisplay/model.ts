@@ -34,6 +34,7 @@ import { admittedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMate
 import { computePresentCigarKinds } from '../LinearSyntenyRPC/presentCigarKinds.ts'
 import { bandHeightBucket } from '../LinearSyntenyRPC/tileMerge.ts'
 import { isSyntenyLevel } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
+import { categoryMarkColors } from './categoryMarkColors.ts'
 import {
   getCigarOpsAt,
   getHoveredStretch,
@@ -53,6 +54,7 @@ import {
 import type { SyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
 import type { FetchedOffscreenMates } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { ParentViewDuck } from '../LinearSyntenyViewHelper/parentViewDuck.ts'
+import type { CategoryMarkPaint } from './categoryMarkColors.ts'
 import type { ClickCoord } from './components/util.ts'
 import type { LinearSyntenyDisplayConfigSchema } from './configSchemaF.ts'
 import type { SyntenyRecordKey } from './syntenyRecordKey.ts'
@@ -446,18 +448,43 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        */
       get culledRibbonMates() {
         const { featureData, instanceData } = self
-        return featureData && instanceData && this.geometryCurrent
-          ? culledRibbonMateData(
-              instanceData,
-              featureData,
-              this.view.predicates.length > 0 ||
-                this.view.opacityField !== undefined ||
-                self.hiddenFeatureKeys.length > 0
-                ? this.computedColors
-                : undefined,
-              featureData.offscreenMates.ribbonFeatureIdx,
-            )
-          : undefined
+        if (!featureData || !instanceData || !this.geometryCurrent) {
+          return undefined
+        }
+        const { onQueryAxis, onTargetAxis } = culledRibbonMateData(
+          instanceData,
+          featureData,
+          this.view.predicates.length > 0 ||
+            this.view.opacityField !== undefined ||
+            self.hiddenFeatureKeys.length > 0
+            ? this.computedColors
+            : undefined,
+          featureData.offscreenMates.ribbonFeatureIdx,
+        )
+        const colors = categoryMarkColors(
+          featureData,
+          instanceData.placementFeatureIdx ??
+            Uint32Array.from(featureData.starts.keys()),
+          this.markPaint,
+        )
+        return {
+          onQueryAxis: { ...onQueryAxis, colors },
+          onTargetAxis: { ...onTargetAxis, colors },
+        }
+      },
+      /**
+       * #getter
+       * what an off-screen mark reads its ribbon's color by
+       */
+      get markPaint(): CategoryMarkPaint {
+        const { view } = this
+        return {
+          field: this.paintedField,
+          attributeRanges: view.attributeRanges,
+          paint: view.colorPaint,
+          opacity: view.opacityFade,
+          level: view.opacityLevel,
+        }
       },
       /**
        * #getter
@@ -590,18 +617,29 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
           trackId: this.trackId,
           referenceSide: this.referenceSide,
         }
+        const colored = (mates: FetchedOffscreenMates) => ({
+          ...mates,
+          colors: categoryMarkColors(
+            mates,
+            Uint32Array.from(mates.starts.keys()),
+            this.markPaint,
+          ),
+        })
         return data
           ? {
-              offscreenMates: admittedOffscreenMates(
-                data.offscreenMates,
-                predicates,
-                { ...extras, axis: 'query' },
-                this.hiddenFeatureIdx,
+              offscreenMates: colored(
+                admittedOffscreenMates(
+                  data.offscreenMates,
+                  predicates,
+                  { ...extras, axis: 'query' },
+                  this.hiddenFeatureIdx,
+                ),
               ),
-              targetOffscreenMates: admittedOffscreenMates(
-                data.targetOffscreenMates,
-                predicates,
-                { ...extras, axis: 'target' },
+              targetOffscreenMates: colored(
+                admittedOffscreenMates(data.targetOffscreenMates, predicates, {
+                  ...extras,
+                  axis: 'target',
+                }),
               ),
               targetQueried: data.targetQueried,
             }

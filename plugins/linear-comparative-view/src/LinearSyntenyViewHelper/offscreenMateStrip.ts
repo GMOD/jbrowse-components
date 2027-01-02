@@ -14,7 +14,6 @@ import type {
   OffscreenMateSide,
   OffscreenMateSpan,
 } from '../LinearSyntenyDisplay/drawOffscreenMates.ts'
-import type { OffscreenMateData } from '../LinearSyntenyRPC/collectOffscreenMates.ts'
 import type { MarkColorDisplay } from './offscreenMateMarkColors.ts'
 
 export interface OffscreenMateStrip extends OffscreenMateLane {
@@ -35,8 +34,8 @@ export interface OffscreenMateSource {
   height: number
   linearSyntenyDisplays: (MarkColorDisplay & {
     mateMarks?: {
-      offscreenMates: OffscreenMateData
-      targetOffscreenMates?: OffscreenMateData
+      offscreenMates: OffscreenMateDataset
+      targetOffscreenMates?: OffscreenMateDataset
       targetQueried?: boolean
     }
     culledRibbonMates?: CulledRibbonMates
