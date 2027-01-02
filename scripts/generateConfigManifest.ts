@@ -175,6 +175,11 @@ import {
 } from '@jbrowse/core/configuration'
 import assemblyConfigSchemaFactory from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
 import { CSS_COLOR_NAMES } from '@jbrowse/core/util/color'
+import {
+  CHECKED_INTEGRITY,
+  ESM_INTEGRITY_MESSAGE,
+  UNCHECKED_INTEGRITY_MESSAGE,
+} from '@jbrowse/core/pluginDefinitions'
 import { EXPRESSION_CHARACTERS } from '@jbrowse/core/util/jexlStrings'
 import { FileLocation } from '@jbrowse/core/util/types/mst'
 import {
@@ -1147,6 +1152,11 @@ const schema = buildConfigJsonSchema({
   shorthandTargetsOf: shorthandTargets,
   cssColorNames: CSS_COLOR_NAMES,
   expressionCharacters: EXPRESSION_CHARACTERS.source,
+  pluginIntegrity: {
+    checked: CHECKED_INTEGRITY.source,
+    unchecked: UNCHECKED_INTEGRITY_MESSAGE,
+    esm: ESM_INTEGRITY_MESSAGE,
+  },
   isType,
   isArrayType,
   isMapType,

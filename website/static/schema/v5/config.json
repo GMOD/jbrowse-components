@@ -32798,6 +32798,126 @@
           "description": "Subresource integrity hash for a UMD build, as the plugin store publishes it."
         }
       },
+      "allOf": [
+        {
+          "x-requirement": {
+            "id": "plugin-integrity-hash",
+            "slot": "integrity"
+          },
+          "if": {
+            "type": "object",
+            "required": ["integrity"],
+            "properties": {
+              "integrity": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "required": ["url"]
+                  },
+                  {
+                    "required": ["umdUrl"]
+                  },
+                  {
+                    "required": ["umdLoc"]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["esmUrl"]
+                    },
+                    {
+                      "required": ["esmLoc"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "integrity": {
+                "type": "string",
+                "pattern": "(?:^|[\\t\\n\\r ])sha(?:256|384|512)-[A-Za-z0-9+/_-]+={0,2}(?:\\?[!-~]*)?(?=[\\t\\n\\r ]|$)"
+              }
+            }
+          },
+          "errorMessage": "\"{integrity}\" is not a hash the browser can check. Write \"sha256-\", \"sha384-\" or \"sha512-\" and then the base64 hash: a missing prefix is the likely mistake"
+        },
+        {
+          "x-requirement": {
+            "id": "plugin-integrity-esm",
+            "slot": "integrity"
+          },
+          "if": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": ["esmUrl"]
+              },
+              {
+                "required": ["esmLoc"]
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "required": ["integrity"]
+            }
+          },
+          "errorMessage": "An ES module plugin cannot have an \"integrity\" hash, which import() does not take. Remove the hash, or name a UMD build with umdUrl"
+        },
+        {
+          "x-requirement": {
+            "id": "plugin-integrity-store",
+            "slot": "integrity"
+          },
+          "if": {
+            "type": "object",
+            "required": ["storePlugin"],
+            "not": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": ["url"]
+                    },
+                    {
+                      "required": ["umdUrl"]
+                    },
+                    {
+                      "required": ["umdLoc"]
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": ["esmUrl"]
+                    },
+                    {
+                      "required": ["esmLoc"]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["integrity"]
+            }
+          },
+          "errorMessage": "An \"integrity\" hash beside \"storePlugin\" covers only the fallback url, and this entry has none. Remove the hash: the plugin store states its own"
+        }
+      ],
       "anyOf": [
         {
           "required": ["storePlugin"]

@@ -142,6 +142,7 @@ export interface Deps {
   /** The CSS named colors, as the painters' table spells them. */
   cssColorNames: readonly string[]
   expressionCharacters: string
+  pluginIntegrity: { checked: string; unchecked: string; esm: string }
   isType: (thing: unknown) => boolean
   isArrayType: (type: MstType) => boolean
   isMapType: (type: MstType) => boolean
@@ -1841,6 +1842,16 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
     { uri: { type: 'string' }, baseUri: { type: 'string' } },
     ['uri'],
   )
+  const umdBuild = {
+    anyOf: [
+      { required: ['url'] },
+      { required: ['umdUrl'] },
+      { required: ['umdLoc'] },
+    ],
+  }
+  const esmBuild = {
+    anyOf: [{ required: ['esmUrl'] }, { required: ['esmLoc'] }],
+  }
   defs.PluginDefinition = {
     title: 'PluginDefinition',
     description:
@@ -1867,6 +1878,46 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
           'Subresource integrity hash for a UMD build, as the plugin store publishes it.',
       },
     },
+    allOf: [
+      {
+        [REQUIREMENT]: { id: 'plugin-integrity-hash', slot: 'integrity' },
+        if: {
+          type: 'object',
+          required: ['integrity'],
+          properties: { integrity: { type: 'string' } },
+          allOf: [umdBuild, { not: esmBuild }],
+        },
+        then: {
+          type: 'object',
+          properties: {
+            integrity: {
+              type: 'string',
+              pattern: deps.pluginIntegrity.checked,
+            },
+          },
+        },
+        errorMessage: ['"{integrity}"', deps.pluginIntegrity.unchecked].join(
+          ' ',
+        ),
+      },
+      {
+        [REQUIREMENT]: { id: 'plugin-integrity-esm', slot: 'integrity' },
+        if: { type: 'object', ...esmBuild },
+        then: { not: { required: ['integrity'] } },
+        errorMessage: deps.pluginIntegrity.esm,
+      },
+      {
+        [REQUIREMENT]: { id: 'plugin-integrity-store', slot: 'integrity' },
+        if: {
+          type: 'object',
+          required: ['storePlugin'],
+          not: { anyOf: [umdBuild, esmBuild] },
+        },
+        then: { not: { required: ['integrity'] } },
+        errorMessage:
+          'An "integrity" hash beside "storePlugin" covers only the fallback url, and this entry has none. Remove the hash: the plugin store states its own',
+      },
+    ],
     // `name` is required only alongside a UMD url, which is the one loader that
     // looks the plugin up on `globalThis` by name. An ESM build carries its own
     // name and a store ref gets one from the manifest, so requiring it outright

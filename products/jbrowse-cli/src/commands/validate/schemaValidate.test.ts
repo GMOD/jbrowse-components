@@ -1270,6 +1270,15 @@ describe('a plugin definition', () => {
       'a UMD build with the store integrity hash',
       { name: 'GWAS', umdUrl: 'https://x/g.umd.js', integrity: 'sha384-abc' },
     ],
+    [
+      'a store ref whose fallback url has a hash with an option',
+      {
+        storePlugin: 'GWAS',
+        name: 'GWAS',
+        url: 'https://x/g.umd.js',
+        integrity: 'sha384-abc?ct=text/javascript',
+      },
+    ],
     ['the legacy url spelling', { name: 'GDC', url: 'https://x/gdc.js' }],
   ])('is accepted: %s', (_label, plugin) => {
     expect(whereOf(withPlugins([plugin]))).toEqual([])
@@ -1293,5 +1302,50 @@ describe('a plugin definition', () => {
     const where = whereOf(withPlugins([plugin]))
     expect(where.length).toBeGreaterThan(0)
     expect(where.every(w => w.startsWith('plugins[0]'))).toBe(true)
+  })
+
+  it.each([
+    [
+      'no prefix',
+      { umdUrl: 'https://x/g.js', integrity: 'oqVuAfXR' },
+      /"oqVuAfXR" is not .* a missing prefix is the likely mistake/,
+    ],
+    [
+      'an empty hash',
+      { umdLoc: { uri: 'g.js' }, integrity: '' },
+      /"" is not a hash/,
+    ],
+    [
+      'a hash on an esmUrl',
+      { esmUrl: 'https://x/g.js', integrity: 'sha384-abc' },
+      /ES module plugin cannot have/,
+    ],
+    [
+      'a hash on an esmLoc',
+      { esmLoc: { uri: 'g.js' }, integrity: 'sha384-abc' },
+      /ES module plugin cannot have/,
+    ],
+    [
+      'a malformed hash on an esmUrl',
+      { esmUrl: 'https://x/g.js', integrity: 'abc' },
+      /ES module plugin cannot have/,
+    ],
+    [
+      'a hash on a store ref with no url',
+      { storePlugin: 'GWAS', integrity: 'sha384-abc' },
+      /covers only the fallback url/,
+    ],
+    [
+      'a malformed hash on a store ref with no url',
+      { storePlugin: 'GWAS', integrity: 'abc' },
+      /covers only the fallback url/,
+    ],
+  ])('reports one problem for %s', (_label, plugin, message) => {
+    expect(schemaProblems(withPlugins([{ name: 'GWAS', ...plugin }]))).toEqual([
+      expect.objectContaining({
+        where: 'plugins[0].integrity',
+        message: expect.stringMatching(message),
+      }),
+    ])
   })
 })
