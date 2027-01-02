@@ -185,9 +185,10 @@ VsOut vs_main(PointMarkInstance inst, uint vid : SV_VertexID) {
   float centerClipX = (startClipX + endClipX) * 0.5;
   if (u.rule != 0) {
     float pad = aaPx(u.devicePixelRatio);
-    float farClipX = extendToMinWidthX(startClipX, endClipX, u.minWidthPx, u.viewportWidth);
-    float a = clipXToPx(min(startClipX, farClipX), u.viewportWidth);
-    float b = clipXToPx(max(startClipX, farClipX), u.viewportWidth);
+    float nearClipX = guardBandClipX(startClipX, u.viewportWidth);
+    float farClipX = extendToMinWidthX(nearClipX, guardBandClipX(endClipX, u.viewportWidth), u.minWidthPx, u.viewportWidth);
+    float a = clipXToPx(min(nearClipX, farClipX), u.viewportWidth);
+    float b = clipXToPx(max(nearClipX, farClipX), u.viewportWidth);
     float4 box = float4(a, yPx - u.radiusPx, b, yPx + u.radiusPx);
     float2 p = float2(lerp(box.x, box.z, q.x), lerp(box.w + pad, box.y - pad, q.y));
     o.position = float4(pxToClipX(p.x, u.viewportWidth), yPxToClipY(p.y, u.canvasHeight), 0.0, 1.0);

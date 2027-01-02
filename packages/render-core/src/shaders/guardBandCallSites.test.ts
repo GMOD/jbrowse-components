@@ -8,6 +8,7 @@ const CALLS_PER_SHADER = {
   'example-plugins/score-example/src/LinearScoreDisplay/shaders/score': 2,
   'packages/render-core/src/shaders/barMark': 2,
   'packages/render-core/src/shaders/lineStepMark': 2,
+  'packages/render-core/src/shaders/pointMark': 2,
   'packages/render-core/src/shaders/spanMark': 2,
   'plugins/alignments/src/shaders/slang/clip': 2,
   'plugins/alignments/src/shaders/slang/gap': 2,
