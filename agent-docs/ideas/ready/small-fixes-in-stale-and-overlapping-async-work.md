@@ -60,3 +60,13 @@ The fixes in 762ce9d696, 7200962d4a and b43f4c0fa2 are held by tests alone.
 Worth a look by hand: a normalization change on Hi-C, a zoom in from the
 too-large banner on a slow file, and a long pan over a slow file, which now
 sends more requests, one at a time.
+
+## A region looked at briefly downloads again on the next visit
+
+In a view of several regions over a slow file, go to the second region and come
+back before it loads, and its answer is dropped, so the next visit asks again.
+Storing the answer was built and declined on 2027-01-02. Wiggle, alignments,
+features and marks work out rows or sections from every stored region, so a
+track that already read `ready` changed on screen when the answer landed. The
+late answer could also replace a piece of that region held beside the screen,
+which then had to be fetched again.
