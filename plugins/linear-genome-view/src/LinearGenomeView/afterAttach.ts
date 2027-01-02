@@ -284,6 +284,7 @@ export function doAfterAttach(self: LinearGenomeViewModel) {
     function adoptWindowAutorun() {
       if (self.volatileWidth !== undefined && self.windowWidthBp <= 0) {
         self.adoptWindow()
+        self.settleCoarseBlocks()
       }
     },
     { name: 'LGVAdoptWindow' },

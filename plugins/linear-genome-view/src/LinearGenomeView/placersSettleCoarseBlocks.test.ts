@@ -55,6 +55,7 @@ const CONTINUOUS = {
   scrollToBp: 'scrollTo in bp space, called by the placers and by zoomTo',
   zoomTo: 'the chokepoint every zoom writes through, spring frames included',
   setWidth: 'a resize, which moves the viewport without placing it',
+  adoptWindow: 'the first measure, or an undo past it, whose autorun settles',
   horizontalScroll: 'a wheel notch or a drag frame',
   setWindowFrame: 'setWindow per animation frame, for flyTo',
 }

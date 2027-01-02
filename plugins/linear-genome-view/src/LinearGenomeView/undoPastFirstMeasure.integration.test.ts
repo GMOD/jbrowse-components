@@ -1,6 +1,7 @@
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { getRoot } from '@jbrowse/mobx-state-tree'
 import { createTestSessionAsync } from '@jbrowse/web/testUtils'
+import { when } from 'mobx'
 
 import type { LinearGenomeViewModel } from './index.ts'
 import type TimeTraveller from '@jbrowse/core/util/TimeTraveller'
@@ -68,4 +69,22 @@ test('a view first measured after an edit keeps its place on undo and redo past 
   history.redo()
   expect(place(a)).toEqual([10, 2000])
   expect(place(b)).toEqual([10, 1000])
+})
+
+test('an undo past the measure settles the blocks at the place it restores', async () => {
+  const { a, b, history } = await openV4Session()
+  a.setWidth(800)
+  a.scrollTo(2000)
+  history.flushPendingRecord()
+  b.setWidth(800)
+  await when(() => b.initialized, { timeout: 3000 })
+  b.scrollTo(3000)
+  b.settleCoarseBlocks()
+  history.flushPendingRecord()
+  expect(b.coarseOffsetPx).toBe(3000)
+
+  history.undo()
+  history.undo()
+  expect(place(b)).toEqual([10, 1000])
+  expect(b.coarseOffsetPx).toBe(1000)
 })
