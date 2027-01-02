@@ -1118,6 +1118,17 @@ describe('the fixture corpus', () => {
     expect(FIXTURES.flatMap(f => claimProblems(f.claim))).toEqual([])
   })
 
+  test('every caption still says what its claim quotes', () => {
+    const captions = FIXTURES.flatMap(({ claim, from }) => {
+      const page = /^tutorials\/\w+\.md/.exec(from)?.[0]
+      return page ? [{ says: claim.says, page }] : []
+    })
+    expect(captions.length).toBeGreaterThan(5)
+    for (const { says, page } of captions) {
+      expect(readFileSync(path.join(docs, page), 'utf8')).toContain(says)
+    }
+  })
+
   test('the methylation track still comes from the tutorial it cites', () => {
     const methylation = FIXTURES.filter(f => f.setup)
     expect(methylation.length).toBeGreaterThan(0)

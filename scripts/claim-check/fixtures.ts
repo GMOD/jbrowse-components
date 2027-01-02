@@ -248,10 +248,13 @@ export const FIXTURES: ClaimFixture[] = [
     config: DEMO_CONFIG,
     setup: methylationSetup,
     expect: 'confirmed',
+    // The band is ours and not the sentence's, which gives no number. A dip is
+    // against HP2's own level beside the promoter, and a claim has one window:
+    // the next claim's stretch, where HP2 reads 91.2%, is the other.
     note: 'over the island HP2 reads 7.3% and HP1 91.6%, coverage-weighted',
     claim: {
-      id: 'methylation-snrpn-promoter-hp2-drops',
-      says: 'at the SNRPN promoter HP2 drops to 0',
+      id: 'methylation-snrpn-promoter-hp2-dips',
+      says: 'HP2 dips sharply at the SNRPN promoter',
       type: 'contrast',
       scope: {
         assembly: 'hg38',
@@ -271,8 +274,8 @@ export const FIXTURES: ClaimFixture[] = [
     expect: 'confirmed',
     note: 'the same sentence, 150 kb downstream: HP2 reads 91.2% and HP1 55.4%, as means over the stretch and not at every site of it',
     claim: {
-      id: 'methylation-snrpn-downstream-hp1-near-50',
-      says: 'then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%',
+      id: 'methylation-snrpn-downstream-hp2-above-hp1',
+      says: 'then stays above HP1 for some 150 kb downstream',
       type: 'contrast',
       scope: {
         assembly: 'hg38',
@@ -281,10 +284,7 @@ export const FIXTURES: ClaimFixture[] = [
         rows: { field: 'source' },
       },
       value: WEIGHTED_METHYLATION,
-      groups: [
-        { name: 'HP2', band: [90, null] },
-        { name: 'HP1', band: [40, 60] },
-      ],
+      groups: [{ name: 'HP2' }, { name: 'HP1' }],
       direction: 'greater',
     },
   },
@@ -330,7 +330,7 @@ export const FIXTURES: ClaimFixture[] = [
     note: 'per-row maxima: CD8 Memory 5.009, CD8 Naive 4.873, MAIT 4.612, NK 2.531, CD4 Memory 0.546, CD4 Naive 0.094, CD14 Mono 0.067, cDC 0.060; Naive B, Memory B, CD16 Mono and pDC hold no bin',
     claim: {
       id: 'scatac-cd8a-three-prime-only-cd8-mait-nk',
-      says: "its 3' end (left) opens only in the CD8, MAIT and NK rows",
+      says: 'That end opens only in the CD8, MAIT and NK rows',
       type: 'presence',
       scope: {
         assembly: 'hg38',
@@ -366,7 +366,7 @@ export const FIXTURES: ClaimFixture[] = [
     note: 'pDC 2.466 and Naive B 1.414 both peak at 86,784,050; the CD8, MAIT and NK rows peak between 86,785,650 and 86,786,350',
     claim: {
       id: 'wrong-window-scatac-cd8a-past-its-end',
-      says: "its 3' end (left) opens only in the CD8, MAIT and NK rows",
+      says: 'That end opens only in the CD8, MAIT and NK rows',
       type: 'presence',
       scope: {
         assembly: 'hg38',
@@ -398,7 +398,7 @@ export const FIXTURES: ClaimFixture[] = [
     expect: 'contradicted',
     claim: {
       id: 'wrong-window-methylation-promoter-downstream',
-      says: 'at the SNRPN promoter HP2 drops to 0',
+      says: 'HP2 dips sharply at the SNRPN promoter',
       type: 'contrast',
       scope: {
         assembly: 'hg38',
