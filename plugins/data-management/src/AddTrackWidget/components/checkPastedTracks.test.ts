@@ -103,11 +103,11 @@ test('names an adapter type and an assembly the session lacks', async () => {
 })
 
 test('names a track type nothing registers', async () => {
-  expect(await check([{ ...genes, type: 'FeaturTrack' }])).toEqual([
+  expect(await check([{ ...genes, type: 'FeaturesTrack' }])).toEqual([
     {
       where: 'type',
       message:
-        'track type "FeaturTrack" is not known. Did you mean "FeatureTrack"?',
+        'track type "FeaturesTrack" is not known. Did you mean "FeatureTrack"?',
     },
   ])
 })
@@ -267,7 +267,7 @@ test("a plugin's display on a core track type may read any displayDefaults", asy
   const pluginManager = new PluginManager([new GlyphPlugin()])
   pluginManager.createPluggableElements()
   pluginManager.configure()
-  const wheres = async (track: unknown, pm?: PluginManager) =>
+  const placesOf = async (track: unknown, pm?: PluginManager) =>
     (await check([track], pm)).map(p => p.where)
 
   const unknown = { ...genes, displayDefaults: { glyph: 'x', height: 'tall' } }
@@ -281,21 +281,21 @@ test("a plugin's display on a core track type may read any displayDefaults", asy
     ...genes,
     displayDefaults: { type: 'GlyphDisplay', height: 'tall' },
   }
-  expect(await wheres(unknown, pluginManager)).toEqual([
+  expect(await placesOf(unknown, pluginManager)).toEqual([
     'displayDefaults.height',
   ])
-  expect(await wheres(bare, pluginManager)).toEqual([])
-  expect(await wheres(named, pluginManager)).toEqual([])
+  expect(await placesOf(bare, pluginManager)).toEqual([])
+  expect(await placesOf(named, pluginManager)).toEqual([])
 
-  expect(await wheres(unknown)).toEqual([
+  expect(await placesOf(unknown)).toEqual([
     'displayDefaults.glyph',
     'displayDefaults.height',
   ])
-  expect(await wheres(bare)).toEqual(['displayDefaults.glyph'])
-  expect(await wheres(named)).toContain('displayDefaults.type')
+  expect(await placesOf(bare)).toEqual(['displayDefaults.glyph'])
+  expect(await placesOf(named)).toContain('displayDefaults.type')
   // another core type gains nothing from it
   expect(
-    await wheres(
+    await placesOf(
       { ...unknown, type: 'VariantTrack', displayDefaults: { glyph: 'x' } },
       pluginManager,
     ),
