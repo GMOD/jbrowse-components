@@ -763,6 +763,19 @@ test('make pif with CSI', async () => {
   })
 })
 
+test("a rebuild removes the earlier run's index of the other kind", async () => {
+  await runInTmpDir(async () => {
+    const make = (...args: string[]) =>
+      runCommand(['make-pif', simplePaf, '--out', 'x.pif.gz', ...args])
+    await make()
+    await make('--csi')
+    expect(exists('x.pif.gz.tbi')).toBeFalsy()
+    await make()
+    expect(exists('x.pif.gz.csi')).toBeFalsy()
+    expect(exists('x.pif.gz.tbi')).toBeTruthy()
+  })
+})
+
 // A PAF whose sequence names are PanSN but which does not state every sample
 // pair indexes perfectly well and then draws an empty synteny band for each pair
 // the aligner never emitted. Building the file is the one moment anyone is

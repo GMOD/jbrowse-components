@@ -185,6 +185,8 @@ export async function run(args?: string[]) {
       }
       fs.renameSync(partFile, outputFile)
       fs.renameSync(partIndex, indexFile)
+      // an earlier run's index of the other kind, which add-track would pick
+      fs.rmSync(`${outputFile}.${csi ? 'tbi' : 'csi'}`, { force: true })
       if (skipped > 0) {
         console.warn(
           `Warning: skipped ${skipped} of ${rows + skipped} line(s): ${whySkipped}`,
