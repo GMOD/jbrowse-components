@@ -1455,6 +1455,18 @@ function framesOf(frame: RowFrame) {
   return [frame, ...(frame.morphFrom ?? []).map(from => from.frame)]
 }
 
+/** `cutOf` in the opened coordinate `min` and `max` are in */
+function openedCut(frame: RowFrame) {
+  const cut = cutOf(frame)
+  const openings = frameOpenings(frame)
+  return (
+    cut && {
+      start: openedBp(openings, cut.start, true),
+      end: openedBp(openings, cut.end),
+    }
+  )
+}
+
 /** bp, over the frame and every frame a transition moves it from */
 function frameExtent(frame: RowFrame) {
   let { min, max } = frame
@@ -1472,11 +1484,11 @@ function frameExtent(frame: RowFrame) {
 export function frameReach(frame: RowFrame) {
   const { min, max } = frameExtent(frame)
   const margin = max - min
-  const span = cutOf(frame)
-  return span
+  const cut = openedCut(frame)
+  return cut
     ? {
-        min: Math.max(min - margin, span.start),
-        max: Math.max(Math.min(max + margin, span.end), span.start),
+        min: Math.max(min - margin, cut.start),
+        max: Math.max(Math.min(max + margin, cut.end), cut.start),
       }
     : { min: min - margin, max: max + margin }
 }
@@ -1691,7 +1703,7 @@ export function groupRunsOnRow(
   const extent = frameExtent(frame)
   const refName = canon(frame.refName)
   // a spanned row places nothing outside its span
-  const cut = cutOf(frame)
+  const cut = openedCut(frame)
   const min = Math.max(extent.min, cut?.start ?? extent.min)
   const max = Math.min(extent.max, cut?.end ?? extent.max)
   const openings = frameOpenings(frame)

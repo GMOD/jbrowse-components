@@ -181,6 +181,52 @@ test('a contig that holds what the first skips lies in the hole of it', () => {
   ])
 })
 
+test.each([
+  ['the way the anchor runs', false, false],
+  ['turned round', true, false],
+  ['the way the anchor runs, in a view right to left', false, true],
+  ['turned round, in a view right to left', true, true],
+])(
+  'a contig with holes, drawn %s, reaches its far end with another past it',
+  (_, turned, reversed) => {
+    const on = (start: number, end: number): [number, number] =>
+      turned ? [SPAN - end, SPAN - start] : [start, end]
+    const strand = turned ? -1 : 1
+    const { onRow, stack } = lay(
+      alignments('hap', [
+        ['p', on(0, 20_000), 0, strand, 'one'],
+        ['p', on(32_000, 44_000), 20_000, strand, 'one'],
+        ['p', on(56_000, 64_000), 32_000, strand, 'one'],
+        ['q', on(70_000, 80_000), 1000],
+      ]),
+      { reversed },
+    )
+    expect(onRow()).toEqual(['p', 'q'])
+    const lane = stack.lanes[1]!
+    // from the end of the screen that p starts at
+    const drawn = (spans: readonly (readonly [number, number])[]) =>
+      spans
+        .map(span =>
+          span
+            .map(x => Math.round(turned === reversed ? x : WIDTH - x))
+            .sort((a, b) => a - b),
+        )
+        .sort((a, b) => a[0]! - b[0]!)
+    const pieces = [
+      [0, 200],
+      [320, 440],
+      [560, 640],
+      [700, 800],
+    ]
+    expect(
+      drawn([...lane.placements.values()].flatMap(({ spans }) => spans)),
+    ).toEqual(pieces)
+    expect(drawn(lane.baseline)).toEqual(pieces)
+    // and p still does not draw on under q
+    expect(lane.spanOf('p', 41_000, 45_000)).toBeUndefined()
+  },
+)
+
 test('a contig that repeats what is drawn is named and not drawn over it', () => {
   const { onRow, decisions } = lay(
     alignments('hap', [

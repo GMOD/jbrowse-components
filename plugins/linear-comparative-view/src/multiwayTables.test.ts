@@ -317,7 +317,8 @@ test('a ribbon of a lane stacked above the anchor is in the gutter under that la
   ])
 })
 
-test('a ribbon to the second contig on a lane names that contig, as its segment does', async () => {
+// over 80 kb, from a source that draws each contig of a lane its row has room for
+async function everyContigTables(rows: object, ...lines: string[]) {
   const pluginManager = engine(['lanePairsOnAnchor', 'headerLanes'])
   const Adapter = await pluginManager
     .getAdapterType('PAFAdapter')
@@ -330,33 +331,68 @@ test('a ribbon to the second contig on a lane names that contig, as its segment 
       lanesDrawEveryContig: true,
     }))
   try {
-    const tables = await multiwayTables(pluginManager, {
-      adapterConfig: pafAdapter(
-        'p\t100000\t5000\t45000\t+\tchr1\t1000000\t0\t40000\t40000\t40000\t60\tcg:Z:40000M',
-        'q\t100000\t1000\t27000\t-\tchr1\t1000000\t50000\t80000\t26000\t30000\t60\tcg:Z:10000M4000D16000M',
-      ),
+    return await multiwayTables(pluginManager, {
+      adapterConfig: pafAdapter(...lines),
       anchor: {
         assemblyName: 'anchor',
         regions: [{ refName: 'chr1', start: 0, end: 80_000 }],
         width: 800,
       },
-      display: { rows: { field: 'assembly' } },
+      display: { rows: { field: 'assembly', ...rows } },
     })
-    const { chrom, start, end } = tables.segments
-    expect(chrom.map((c, i) => [c, start[i], end[i]])).toEqual([
-      ['chr1', 0, 80_000],
-      ['p', 5000, 45_000],
-      ['q', 1000, 27_000],
-    ])
-    expect(feetOf(tables)).toEqual([
-      ['skips', 'chr1:60000-64000', 'q:17000-17000'],
-      ['match', 'chr1:0-40000', 'p:5000-45000'],
-      ['match', 'chr1:50000-60000', 'q:27000-17000'],
-      ['match', 'chr1:64000-80000', 'q:17000-1000'],
-    ])
   } finally {
     header.mockRestore()
   }
+}
+
+test('a ribbon to the second contig on a lane names that contig, as its segment does', async () => {
+  const tables = await everyContigTables(
+    {},
+    'p\t100000\t5000\t45000\t+\tchr1\t1000000\t0\t40000\t40000\t40000\t60\tcg:Z:40000M',
+    'q\t100000\t1000\t27000\t-\tchr1\t1000000\t50000\t80000\t26000\t30000\t60\tcg:Z:10000M4000D16000M',
+  )
+  const { chrom, start, end } = tables.segments
+  expect(chrom.map((c, i) => [c, start[i], end[i]])).toEqual([
+    ['chr1', 0, 80_000],
+    ['p', 5000, 45_000],
+    ['q', 1000, 27_000],
+  ])
+  expect(feetOf(tables)).toEqual([
+    ['skips', 'chr1:60000-64000', 'q:17000-17000'],
+    ['match', 'chr1:0-40000', 'p:5000-45000'],
+    ['match', 'chr1:50000-60000', 'q:27000-17000'],
+    ['match', 'chr1:64000-80000', 'q:17000-1000'],
+  ])
+})
+
+test('a contig with two skips, another past it, draws both and all it aligns, and a lane at a span is as it was', async () => {
+  const at = async (rows: object) => {
+    const { ribbons: r } = await everyContigTables(
+      rows,
+      'p\t100000\t0\t40000\t+\tchr1\t1000000\t0\t64000\t40000\t64000\t60\tcg:Z:20000M12000D12000M12000D8000M',
+      'q\t100000\t1000\t11000\t+\tchr1\t1000000\t70000\t80000\t10000\t10000\t60\tcg:Z:10000M',
+    )
+    return r.kind.map((kind, i) => [
+      kind,
+      [r.upperX1[i], r.upperX2[i]].map(x => Math.round(x!)),
+      [r.lowerX1[i], r.lowerX2[i]].map(x => Math.round(x!)),
+    ])
+  }
+  expect(await at({})).toEqual([
+    ['skips', [200, 320], [200, 320]],
+    ['skips', [440, 560], [440, 560]],
+    ['match', [0, 200], [0, 200]],
+    ['match', [320, 440], [320, 440]],
+    ['match', [560, 640], [560, 640]],
+    ['match', [700, 800], [700, 800]],
+  ])
+  expect(await at({ spans: { mate: 'p:1-80000' } })).toEqual([
+    ['skips', [200, 320], [200, 200]],
+    ['skips', [440, 560], [320, 320]],
+    ['match', [0, 200], [0, 200]],
+    ['match', [320, 440], [200, 320]],
+    ['match', [560, 640], [320, 400]],
+  ])
 })
 
 test('a piece lane rows.kept names exports though the export names its pieces afresh', async () => {
