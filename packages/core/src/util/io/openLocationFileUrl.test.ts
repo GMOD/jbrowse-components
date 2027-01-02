@@ -1,8 +1,10 @@
 import { openLocation } from './index.ts'
 
-// GenericFilehandle does not declare it, but every implementation carries the
-// key it was opened under, which is what says which branch openLocation took
-const keyOf = (f: unknown) => (f as { filename: string }).filename
+// undefined would compare equal to itself
+function keyOf({ source }: ReturnType<typeof openLocation>) {
+  expect(source).toBeTruthy()
+  return source
+}
 
 // A file: URI is how every desktop shorthand arrives: a config.json opened from
 // disk stamps its own directory as the baseUri, so the adapter's `uri` and each
@@ -64,6 +66,19 @@ test('a bare absolute path with no baseUri opens as a local path', () => {
     locationType: 'LocalPathLocation',
   })
   expect(keyOf(bare)).toBe(keyOf(asPath))
+})
+
+test.each([
+  [' file://server/share/x.bam', '//server/share/x.bam'],
+  ['fi\nle:///data/x.bam', '/data/x.bam'],
+  ['FILE:///data/x.bam', '/data/x.bam'],
+  ['file:///data/100%.bam', '/data/100%.bam'],
+  [' /data/x.bam', '/data/x.bam'],
+  ['\\\\server\\share\\x.bam', '\\\\server\\share\\x.bam'],
+])('%j opens as the local path a URL parser reads in it', (uri, localPath) => {
+  expect(keyOf(openLocation({ uri, locationType: 'UriLocation' }))).toBe(
+    keyOf(openLocation({ localPath, locationType: 'LocalPathLocation' })),
+  )
 })
 
 test('an http uri is still opened remotely', () => {

@@ -1,0 +1,33 @@
+import { localPathIn } from './index.ts'
+
+const file = { uri: 'file:///x.bb' }
+
+test.each([
+  { description: 'File: GSM123.bb, called with MACS2' },
+  { name: 'T:/A ratio', category: ['C:/lab'] },
+  { metadata: { localPath: '/lab/x.bb' } },
+  { metadata: { source: 'C:\\lab\\x.bb' } },
+  { sequence: { metadata: file } },
+  { adapter: { type: 'FromConfigAdapter', features: [{ note: 'File: a' }] } },
+  {
+    bigBedLocation: {
+      uri: 'https://example.com/x.bb',
+      baseUri: 'file:///lab/',
+      locationType: 'UriLocation',
+    },
+  },
+])('%j names no file on this computer', track => {
+  expect(localPathIn({ tracks: [track] })).toBeUndefined()
+})
+
+// the last three are keyed by a config's own names, so a file can sit under any
+test.each([
+  { adapter: { bigBedLocation: file, metadata: {} } },
+  { description: 'File: a', adapter: { bigWigs: ['file:///x.bb'] } },
+  { adapter: { bigBedLocation: { uri: 'x.bb', baseUri: 'file:///' } } },
+  { adapter: { vcfGzLocationMap: { metadata: file } } },
+  { trackConfigDeltas: { features: { adapter: file } } },
+  { connectionTextSearchAdapters: { category: [file] } },
+])('%j names one', value => {
+  expect(localPathIn(value)).toBe('/x.bb')
+})

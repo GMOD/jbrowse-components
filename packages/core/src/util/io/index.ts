@@ -6,6 +6,7 @@ import {
   fileHandleBlobId,
   unreadLocalFileMessage,
 } from '../fileHandleFiles.ts'
+import { isObject } from '../objectUtils.ts'
 import { getBlob } from '../tracks.ts'
 import {
   AuthNeededError,
@@ -64,6 +65,75 @@ export function locationLocalPath(location: unknown) {
     : isUriLocation(location)
       ? uriToLocalPath(resolveUriLocation(location).uri)
       : undefined
+}
+
+// A location that throws here throws in openLocation too, and reads nothing
+function localPathRead(location: unknown) {
+  try {
+    return locationLocalPath(location)
+  } catch {
+    return undefined
+  }
+}
+
+// strings nothing opens: text, types, and a base, which the file beside it is
+// resolved against
+const NOT_FILE_KEYS = new Set([
+  'name',
+  'description',
+  'type',
+  'locationType',
+  'baseUri',
+])
+
+// free-form members of a track, an assembly's sequence or an adapter
+const FREE_FORM_KEYS = new Set(['metadata', 'features', 'category'])
+
+// A track or an adapter is a whole value, in a list, or under one of these keys.
+// The keys of any other object may be a config's own, as in `vcfGzLocationMap`
+// by sequence name and `trackConfigDeltas` by track, so `metadata` there can
+// hold a file
+function takesFreeForm(key: string | undefined) {
+  return key === undefined || key === 'sequence' || /adapter$/i.test(key)
+}
+
+/**
+ * The first path on this machine that anything inside `value` names, other than
+ * its text and metadata. A file written as a bare string resolves against the
+ * `baseUri` beside it, and a string with none counts only when it is a URL by
+ * itself, since any text can start with a slash: run `addRelativeUris` first.
+ * `key` is the one `value` sits under.
+ */
+export function localPathIn(
+  value: unknown,
+  baseUri?: unknown,
+  key?: string,
+): string | undefined {
+  if (typeof value === 'string') {
+    return baseUri !== undefined || URL.canParse(value)
+      ? localPathRead({ uri: value, baseUri })
+      : undefined
+  }
+  if (Array.isArray(value)) {
+    return value
+      .map(item => localPathIn(item, baseUri))
+      .find(path => path !== undefined)
+  }
+  if (!isObject(value)) {
+    return undefined
+  }
+  const freeForm = takesFreeForm(key)
+  return (
+    localPathRead(value) ??
+    Object.entries(value)
+      .filter(
+        ([k, member]) =>
+          !(typeof member === 'string' && NOT_FILE_KEYS.has(k)) &&
+          !(freeForm && FREE_FORM_KEYS.has(k)),
+      )
+      .map(([k, member]) => localPathIn(member, value.baseUri, k))
+      .find(path => path !== undefined)
+  )
 }
 
 export function openLocation(
