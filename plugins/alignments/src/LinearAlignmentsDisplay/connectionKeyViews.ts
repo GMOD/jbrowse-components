@@ -40,9 +40,13 @@ export function connectionKeyViews(self: ConnectionKeyHost) {
     get arcLegendCategories(): Set<ArcCategory> {
       return new Set(
         self.showLegend
-          ? [...arcSlotsInWindows(self.arcsResult, self.keyWindows)].map(slot =>
-              arcSlotCategory(slot),
-            )
+          ? [
+              ...arcSlotsInWindows(
+                self.arcsResult,
+                self.host.displayedRegions,
+                self.keyWindows,
+              ),
+            ].map(slot => arcSlotCategory(slot))
           : [],
       )
     },

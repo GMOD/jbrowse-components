@@ -66,7 +66,7 @@ test('a read keys only where it touches a window of its region', () => {
   ).toEqual(new Set())
 })
 
-test('an arc keys by its span, a tick by its foot, a cross-region arc by either region', () => {
+test('an arc keys by its span, a tick by its foot, a cross-region arc by the regions it crosses', () => {
   const region = {
     numArcs: 2,
     arcX1: new Uint32Array([500, 2100]),
@@ -75,13 +75,28 @@ test('an arc keys by its span, a tick by its foot, a cross-region arc by either 
     numArcLines: 2,
     arcLinePositions: new Uint32Array([900, 1200]),
   }
-  const crossing = { colorType: 6, p1RegionIndex: 3, p2RegionIndex: 0 }
+  const regions = ['chr1', 'chr1', 'chr1', 'chr2'].map(refName => ({ refName }))
+  const crossing = {
+    colorType: 6,
+    p1: { refName: 'chr2', bp: 100 },
+    p1RegionIndex: 3,
+    p2: { refName: 'chr1', bp: 1500 },
+    p2RegionIndex: 0,
+  }
   const result = {
     byGroup: new Map([['', new Map([[0, region]])]]),
     crossRegionByGroup: new Map([['', [crossing]]]),
   }
-  expect(arcSlotsInWindows(result, window)).toEqual(
+  expect(arcSlotsInWindows(result, regions, window)).toEqual(
     new Set([4, ARC_COLOR_INTERCHROM, 6]),
+  )
+  const inRegion = (displayedRegionIndex: number, refName: string) =>
+    keyWindowsOf([{ displayedRegionIndex, refName, start: 1000, end: 2000 }])
+  expect(arcSlotsInWindows(result, regions, inRegion(1, 'chr1'))).toEqual(
+    new Set([6]),
+  )
+  expect(arcSlotsInWindows(result, regions, inRegion(3, 'chr2'))).toEqual(
+    new Set(),
   )
 
   const offscreenTick = {
@@ -96,6 +111,7 @@ test('an arc keys by its span, a tick by its foot, a cross-region arc by either 
         byGroup: new Map([['', new Map([[0, offscreenTick]])]]),
         crossRegionByGroup: new Map(),
       },
+      regions,
       window,
     ),
   ).toEqual(new Set())

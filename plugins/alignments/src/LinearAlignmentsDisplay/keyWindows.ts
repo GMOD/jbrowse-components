@@ -309,7 +309,8 @@ export function overlapKindsInWindows(
 /**
  * The connection color slots drawn in a window: an arc whose span touches
  * one, since its dome crosses the screen whichever feet are on it, a tick at
- * its foot, and an arc between displayed regions where either region shows.
+ * its foot, and an arc between displayed regions as a connector is
+ * (`connectorInWindows`), since it crosses the regions between its feet.
  */
 export function arcSlotsInWindows(
   {
@@ -331,10 +332,11 @@ export function arcSlotsInWindows(
       string,
       readonly Pick<
         CrossRegionArc,
-        'colorType' | 'p1RegionIndex' | 'p2RegionIndex'
+        'colorType' | 'p1' | 'p2' | 'p1RegionIndex' | 'p2RegionIndex'
       >[]
     >
   },
+  displayedRegions: readonly { refName: string; reversed?: boolean }[],
   windows: readonly KeyWindow[],
 ) {
   const regions = windowsByRegion(windows)
@@ -361,7 +363,13 @@ export function arcSlotsInWindows(
   }
   for (const arcs of crossRegionByGroup.values()) {
     for (const arc of arcs) {
-      if (regions.has(arc.p1RegionIndex) || regions.has(arc.p2RegionIndex)) {
+      const ends = {
+        region: arc.p1RegionIndex,
+        x: arc.p1.bp,
+        x2Region: arc.p2RegionIndex,
+        x2: arc.p2.bp,
+      }
+      if (connectorInWindows(ends, displayedRegions, windows)) {
         present.add(arc.colorType)
       }
     }
