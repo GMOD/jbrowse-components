@@ -17,6 +17,13 @@ import type { LDRecordSource, PlinkLDRecord } from '@jbrowse/ld-core'
 
 const REGION = { start: 0, end: 10_000 }
 
+const EMPTY_LD = {
+  byName: new Map<string, number>(),
+  byStart: new Map<number, Map<string, number>>(),
+  ids: new Set<string>(),
+  indexIds: new Set<string>(),
+}
+
 function rec(p: Partial<PlinkLDRecord>): PlinkLDRecord {
   return {
     chrA: 'chr1',
@@ -139,7 +146,7 @@ describe('a SNP and an indel the LD file holds at the index position', () => {
       join.start,
     )
     expect([...ld.byName]).toEqual([['rsB', 0.8]])
-    expect([...ld.byStart]).toEqual([[199, 0.8]])
+    expect([...ld.byStart]).toEqual([[199, new Map([['rsB', 0.8]])]])
   })
 
   it('joins both where the two files share no id', async () => {
@@ -152,6 +159,128 @@ describe('a SNP and an indel the LD file holds at the index position', () => {
       ['rsB', 0.1],
       ['rsC', 0.3],
     ])
+  })
+})
+
+// PLINK leaves out a pair under its r² cut, and a multi-allelic site lists a
+// GWAS row per allele
+describe('a partner position whose r² the LD file gives another name', () => {
+  const at = { start: 99, refName: 'chr1' }
+  const indexPair = (snpB: string) =>
+    rec({ snpA: 'rsIndex', bpA: 100, snpB, bpB: 200, r2: 0.95 })
+  const r2Of = async (records: PlinkLDRecord[], ...names: string[]) => {
+    const out = await joined(records, at, [
+      feat({ name: 'rsIndex', start: 99 }),
+      ...names.map(name => feat({ name, start: 199 })),
+    ])
+    return out.slice(1).map(([r2]) => r2)
+  }
+
+  it('colors the row of that name alone', async () => {
+    expect(
+      await r2Of([indexPair('1:200:C:A')], '1:200:C:T', '1:200:C:A'),
+    ).toEqual([undefined, 0.95])
+    expect(await r2Of([indexPair('rsSnp')], 'rsIndel', 'rsSnp')).toEqual([
+      undefined,
+      0.95,
+    ])
+  })
+
+  it('leaves a row grey that the LD file names and pairs only elsewhere', async () => {
+    const elsewhere = rec({ snpA: 'rsSnp', bpA: 200, snpB: 'rsD', bpB: 400 })
+    expect(await r2Of([indexPair('rsIndel'), elsewhere], 'rsSnp')).toEqual([
+      undefined,
+    ])
+  })
+
+  // the last is a base taken from a repeat against one added to it
+  it.each([
+    ['1:200:C:A', 'chr1_200_C_T_b38'],
+    ['1:200:CAA:CA', '1:200:CAA:C'],
+    ['1:200:CAA:CA', '1:200:CAA:CAAA'],
+  ])('keeps the r² of %s off %s in the GWAS file', async (ld, gwas) => {
+    expect(await r2Of([indexPair(ld)], gwas)).toEqual([undefined])
+  })
+
+  it.each([
+    ['1:200:C:A', 'rsB'],
+    ['rsB', '1:200:C:A'],
+    ['1:200:C:A', 'chr1_200_C_A_b38'],
+    ['1:200:C:A', '1:200:A:C'],
+    ['1:200:C:A', '1:200:G:T'],
+    ['1:200:CAA:CA', 'chr1:200:CA:C'],
+    ['rsMerged', 'rsB'],
+    ['.', '1:200:C:A'],
+  ])('joins %s in the LD file to %s in the GWAS file', async (ld, gwas) => {
+    expect(await r2Of([indexPair(ld)], gwas)).toEqual([0.95])
+  })
+})
+
+describe('an index position the LD file has another variant at', () => {
+  const at = { start: 99, refName: 'chr1' }
+  const snpPair = rec({
+    snpA: 'rsSnp',
+    bpA: 100,
+    snpB: 'rsB',
+    bpB: 200,
+    r2: 0.8,
+  })
+  const indel = feat({ name: 'rsIndel', start: 99, score: 9 })
+  const joinOf = async (records: PlinkLDRecord[], ...rows: SimpleFeature[]) => {
+    const ld = ldOfIndex(
+      await ldToIndex(source('chr1', records), at),
+      rows,
+      at.start,
+    )
+    const { joined, notice } = joinLd(
+      [...rows, feat({ name: 'rsB', start: 199 })],
+      ld,
+      at.start,
+      REGION,
+    )
+    return { roles: joined.map(out => out?.role), notice }
+  }
+
+  it('takes the row the file has as the index over a stronger one it lacks', async () => {
+    const snp = feat({ name: 'rsSnp', start: 99, score: 8 })
+    for (const rows of [
+      [snp, indel],
+      [indel, snp],
+    ]) {
+      const { roles, notice } = await joinOf([snpPair], ...rows)
+      expect(roles[rows.indexOf(snp)]).toBe('index')
+      expect(roles[rows.indexOf(indel)]).toBeUndefined()
+      expect(roles[2]).toBe('partner')
+      expect(notice).toBeUndefined()
+    }
+  })
+
+  it('takes no partners from a variant known to be another', async () => {
+    const unpaired = rec({
+      snpA: 'rsIndel',
+      bpA: 100,
+      snpB: 'rsC',
+      bpB: 300,
+      r2: undefined,
+    })
+    expect(await joinOf([snpPair, unpaired], indel)).toEqual({
+      roles: ['index', undefined],
+      notice: INDEX_SNP_MISSING,
+    })
+  })
+
+  it('keeps the sparse-file notice where one of two variants is ruled out', async () => {
+    const lead = { snpA: 'rsLead', bpA: 50, bpB: 100, r2: 0.4 }
+    const { notice } = await joinOf(
+      [
+        rec({ ...lead, snpB: '1:100:C:A' }),
+        rec({ ...lead, snpB: '1:100:C:T' }),
+      ],
+      feat({ name: 'chr1:100:C:T', start: 99 }),
+    )
+    expect(notice).toBe(
+      sparseIndexNotice(['rsLead at chr1:50', 'rsLead at chr1:50']),
+    )
   })
 })
 
@@ -270,7 +399,7 @@ describe('the window the LD file is read over', () => {
         end: INDEX_START + 1 + LD_WINDOW_BP,
       },
     ])
-    expect(ld.byStart.get(192_009_999)).toBe(0.5)
+    expect(ld.byStart.get(192_009_999)?.get('rsP1')).toBe(0.5)
   })
 
   it('finds nothing once the index sits past it', async () => {
@@ -290,31 +419,39 @@ describe('the missing-index notice', () => {
   const unlisted = feat({ start: 499 })
 
   it('is raised where the LD file names no partner of a shown index', () => {
-    const empty = { byName: new Map(), byStart: new Map() }
-    expect(joinLd([index, unlisted], empty, join.start, REGION).notice).toBe(
+    expect(joinLd([index, unlisted], EMPTY_LD, join.start, REGION).notice).toBe(
       INDEX_SNP_MISSING,
     )
   })
 
   it('is not raised for a partner the GWAS file lacks', () => {
-    const ld = { byName: new Map(), byStart: new Map([[1199, 0.5]]) }
+    const ld = {
+      byName: new Map(),
+      byStart: new Map([[1199, new Map([['rsFar', 0.5]])]]),
+      ids: new Set(['rsFar']),
+      indexIds: new Set<string>(),
+    }
     expect(
       joinLd([index, unlisted], ld, join.start, REGION).notice,
     ).toBeUndefined()
   })
 
   it('is not raised where the index is off the region', () => {
-    const empty = { byName: new Map(), byStart: new Map() }
     expect(
-      joinLd([unlisted], empty, join.start, { start: 1000, end: 2000 }).notice,
+      joinLd([unlisted], EMPTY_LD, join.start, { start: 1000, end: 2000 })
+        .notice,
     ).toBeUndefined()
   })
 
   // an index picked on another track may be a SNP this study never tested
   it('is raised where the study has no row at the index', () => {
-    const empty = { byName: new Map(), byStart: new Map() }
-    const ld = { byName: new Map(), byStart: new Map([[1199, 0.5]]) }
-    expect(joinLd([unlisted], empty, join.start, REGION).notice).toBe(
+    const ld = {
+      byName: new Map(),
+      byStart: new Map([[1199, new Map([['rsFar', 0.5]])]]),
+      ids: new Set(['rsFar']),
+      indexIds: new Set<string>(),
+    }
+    expect(joinLd([unlisted], EMPTY_LD, join.start, REGION).notice).toBe(
       INDEX_SNP_MISSING,
     )
     expect(joinLd([unlisted], ld, join.start, REGION).notice).toBeUndefined()

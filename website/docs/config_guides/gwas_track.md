@@ -46,8 +46,9 @@ chr1    110162459   110162460 rs4971059 7.891
   [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) to
   `negLog10`, and for a natural-log one, such as Pan-UKBB's `ln P`, to
   `negLog10FromLn`
-- The fourth column, `name`, is the SNP id the LD file is matched on. Without it
-  the match is by `chr:bp` (1-based)
+- The fourth column, `name`, is the SNP id the LD file is matched on. A point
+  whose id the LD file lacks takes the r² at its position, unless the ids show
+  that it is a different variant.
 
 Prefix the header so tabix skips it, then sort, bgzip and index:
 

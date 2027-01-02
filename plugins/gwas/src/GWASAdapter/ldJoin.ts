@@ -76,10 +76,60 @@ function isNamedSnp(name: unknown): name is string {
   return typeof name === 'string' && name !== '' && name !== '.'
 }
 
-/** Partner r² by SNP id and by 0-based start on the queried contig. */
+const SPELLED_ALLELES = /\d[:_/-]([ACGT]+)[:_/>-]([ACGT]+)(?![A-Z,])/
+
+/** `CAA:CA` as `CA:C`, without the bases both alleles end on past the first. */
+function trimmedAlleles(ref: string, alt: string) {
+  return `${ref}:${alt}`.replace(/^(.+?)(.*):(.+)\2$/, '$1:$3')
+}
+
+/**
+ * Whether two ids both spell alleles (`1:200:C:A`) and share only one, as two
+ * alternates of one reference base do. None shared is the other strand, and two
+ * that trim alike are one indel written with more or fewer bases after it.
+ */
+function spellOtherAlleles(a: string, b: string) {
+  const [, a1, a2] = SPELLED_ALLELES.exec(a.toUpperCase()) ?? []
+  const [, b1, b2] = SPELLED_ALLELES.exec(b.toUpperCase()) ?? []
+  return (
+    a1 !== undefined &&
+    a2 !== undefined &&
+    b1 !== undefined &&
+    b2 !== undefined &&
+    [a1, a2].filter(allele => allele === b1 || allele === b2).length === 1 &&
+    trimmedAlleles(a1, a2) !== trimmedAlleles(b1, b2)
+  )
+}
+
+/** The ids each of the two files names its variants by. */
+interface SnpIds {
+  gwas: ReadonlySet<unknown>
+  ld: ReadonlySet<string>
+}
+
+/**
+ * Whether the LD file's variant at a GWAS row's position is known to be another
+ * one: either id is in both files, so the two files would share the other too,
+ * or the ids spell different alleles. An rsID in one file and `chr:pos:ref:alt`
+ * in the other say nothing, and the row takes the value by its position.
+ */
+function isOtherVariant(name: unknown, ldSnp: string, ids: SnpIds) {
+  return (
+    isNamedSnp(ldSnp) &&
+    (ids.gwas.has(ldSnp) ||
+      (isNamedSnp(name) &&
+        (ids.ld.has(name) || spellOtherAlleles(name, ldSnp))))
+  )
+}
+
+/** Partner r² by SNP id, and by 0-based start on the queried contig and id. */
 export interface LdToIndex {
   byName: Map<string, number>
-  byStart: Map<number, number>
+  byStart: Map<number, Map<string, number>>
+  /** Every id the LD file has in the window, paired with the index or not. */
+  ids: ReadonlySet<string>
+  /** The ids it pairs with others at the index position. */
+  indexIds: ReadonlySet<string>
   /** What a region showing the index says of a join that colors little. */
   notice?: string
 }
@@ -89,11 +139,23 @@ export interface LdToIndex {
  * variant there by its id: a SNP and an indel routinely share a position.
  */
 export interface LdAtIndex extends LdToIndex {
-  variants: Map<string, LdToIndex>
+  variants: Map<string, LdPartners>
 }
 
-function emptyLd(): LdToIndex {
-  return { byName: new Map(), byStart: new Map() }
+type LdPartners = Pick<LdToIndex, 'byName' | 'byStart'>
+
+function mergePartners(variants: Iterable<LdPartners>): LdPartners {
+  const byName: LdPartners['byName'] = new Map()
+  const byStart: LdPartners['byStart'] = new Map()
+  for (const variant of variants) {
+    for (const [snp, r2] of variant.byName) {
+      byName.set(snp, r2)
+    }
+    for (const [start, partners] of variant.byStart) {
+      byStart.set(start, new Map([...(byStart.get(start) ?? []), ...partners]))
+    }
+  }
+  return { byName, byStart }
 }
 
 /**
@@ -125,11 +187,13 @@ export async function ldToIndex(
     chr === refName && bp - 1 === start
   const query = ldWindow(index)
   const records = await source.getLDRecords(query, opts)
-  const { byName, byStart } = emptyLd()
-  const variants = new Map<string, LdToIndex>()
+  const variants = new Map<string, LdPartners>()
+  const ids = new Set<string>()
   const listedBy: string[] = []
   let indexOnASide = false
   for (const { r2, snpA, chrA, bpA, snpB, chrB, bpB } of records) {
+    ids.add(snpA)
+    ids.add(snpB)
     if (r2 === undefined) {
       continue
     }
@@ -141,17 +205,17 @@ export async function ldToIndex(
       } else {
         listedBy.push(`${snpA} at ${chrA}:${bpA.toLocaleString('en-US')}`)
       }
-      const variant = variants.get(indexSnp) ?? emptyLd()
+      const variant = variants.get(indexSnp) ?? mergePartners([])
       variants.set(indexSnp, variant)
       const snp = aIsIndex ? snpB : snpA
       if (isNamedSnp(snp)) {
-        byName.set(snp, r2)
         variant.byName.set(snp, r2)
       }
       if ((aIsIndex ? chrB : chrA) === refName) {
         const partnerStart = (aIsIndex ? bpB : bpA) - 1
-        byStart.set(partnerStart, r2)
-        variant.byStart.set(partnerStart, r2)
+        const partners =
+          variant.byStart.get(partnerStart) ?? new Map<string, number>()
+        variant.byStart.set(partnerStart, partners.set(snp, r2))
       }
     }
   }
@@ -163,13 +227,19 @@ export async function ldToIndex(
         listedBy.length <= SPARSE_INDEX_PARTNERS
       ? sparseIndexNotice(listedBy)
       : undefined
-  return { byName, byStart, variants, notice }
+  return {
+    ...mergePartners(variants.values()),
+    ids,
+    indexIds: new Set([...variants.keys()].filter(isNamedSnp)),
+    variants,
+    notice,
+  }
 }
 
 /**
  * The partners of the index's own variant, where the LD file names one at its
  * position by the id the GWAS file gives its row there, or of every variant at
- * the position where the two files share no id.
+ * the position not known to be another (`isOtherVariant`).
  */
 export function ldOfIndex(
   at: LdAtIndex,
@@ -177,9 +247,26 @@ export function ldOfIndex(
   indexStart: number,
 ): LdToIndex {
   const name: unknown =
-    rowsAtIndex[indexRowOf(rowsAtIndex, indexStart)]?.get('name')
+    rowsAtIndex[indexRowOf(rowsAtIndex, indexStart, at.indexIds)]?.get('name')
   const own = typeof name === 'string' ? at.variants.get(name) : undefined
-  return own ? { ...own, notice: at.notice } : at
+  if (own) {
+    return { ...at, ...own }
+  }
+  const ids = { gwas: gwasIds(rowsAtIndex), ld: at.ids }
+  const possible = [...at.variants].filter(
+    ([snp]) => !isOtherVariant(name, snp, ids),
+  )
+  return possible.length === at.variants.size
+    ? at
+    : {
+        ...at,
+        ...mergePartners(possible.map(([, ld]) => ld)),
+        notice: possible.length > 0 ? at.notice : undefined,
+      }
+}
+
+function gwasIds(features: Feature[]): ReadonlySet<unknown> {
+  return new Set(features.map((f): unknown => f.get('name')))
 }
 
 /** A feature's r² to the index and its part in the join. */
@@ -193,18 +280,29 @@ const INDEX: JoinedLd = { r2: 1, role: 'index' }
 /**
  * The index SNP's row: the highest-scoring row at its position, the first
  * among equals, or -1 where the region holds none. A multi-allelic site lists
- * a row per allele, and only one of them is the index.
+ * a row per allele, and only one of them is the index: one of the `indexIds`
+ * the LD file has partners for, ahead of a higher-scoring one it lacks, so the
+ * index drawn is the variant the colors are r² to.
  */
-function indexRowOf(features: Feature[], indexStart: number) {
+function indexRowOf(
+  features: Feature[],
+  indexStart: number,
+  indexIds: ReadonlySet<unknown>,
+) {
   let row = -1
   let best = -Infinity
+  let bestListed = false
   for (const [i, f] of features.entries()) {
-    const score: unknown = f.get('score')
-    const value =
-      typeof score === 'number' && !Number.isNaN(score) ? score : -Infinity
-    if (f.get('start') === indexStart && (row === -1 || value > best)) {
-      row = i
-      best = value
+    if (f.get('start') === indexStart) {
+      const score: unknown = f.get('score')
+      const value =
+        typeof score === 'number' && !Number.isNaN(score) ? score : -Infinity
+      const listed = value > -Infinity && indexIds.has(f.get('name'))
+      if (row === -1 || (listed === bestListed ? value > best : listed)) {
+        row = i
+        best = value
+        bestListed = listed
+      }
     }
   }
   return row
@@ -218,6 +316,7 @@ function partnerOf(
   feature: Feature,
   ld: LdToIndex,
   indexStart: number,
+  ids: SnpIds,
 ): JoinedLd | undefined {
   const name: unknown = feature.get('name')
   const start = feature.get('start')
@@ -225,7 +324,9 @@ function partnerOf(
     start === indexStart
       ? undefined
       : ((isNamedSnp(name) ? ld.byName.get(name) : undefined) ??
-        ld.byStart.get(start))
+        [...(ld.byStart.get(start) ?? [])].findLast(
+          ([snp]) => !isOtherVariant(name, snp, ids),
+        )?.[1])
   return r2 === undefined ? undefined : { r2, role: 'partner' }
 }
 
@@ -243,10 +344,11 @@ export function joinLd(
   indexStart: number,
   region: { start: number; end: number },
 ) {
-  const index = indexRowOf(features, indexStart)
+  const index = indexRowOf(features, indexStart, ld.indexIds)
+  const ids = { gwas: gwasIds(features), ld: ld.ids }
   return {
     joined: features.map((f, i) =>
-      i === index ? INDEX : partnerOf(f, ld, indexStart),
+      i === index ? INDEX : partnerOf(f, ld, indexStart, ids),
     ),
     notice:
       indexStart < region.start || indexStart >= region.end
