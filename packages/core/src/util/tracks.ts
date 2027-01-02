@@ -30,6 +30,7 @@ export {
 } from '@jbrowse/add-track-core'
 
 import {
+  currentTextSearch,
   isLooseTrackConfig,
   looseIndexUri,
   type LooseTrackInput,
@@ -51,7 +52,9 @@ import {
   displayTypesFedBy,
 } from '../pluggableElementTypes/models/baseTrackConfig.ts'
 import { adapterSpelling } from './adapterAssemblyNames.ts'
+import { withAbsoluteLocations } from './addRelativeUris.ts'
 import { chooseDisplay } from './displayChoice.ts'
+import { expandSearchIndexes } from './expandLooseSearchIndex.ts'
 import {
   getFileFromCache,
   noteFileHandleId,
@@ -2022,6 +2025,27 @@ export function allSessionTracks(session: {
   return connectionTracks.length
     ? [...session.tracks, ...connectionTracks]
     : session.tracks
+}
+
+/**
+ * The search indexes `tracks` name for themselves, each with its `trackId` and
+ * the assemblies it covers: what a session keeps of a hub's tracks, so gene
+ * search works before the hub is fetched again.
+ */
+export function trackSearchIndexes(tracks: Record<string, unknown>[]) {
+  return tracks.flatMap(track => {
+    const names = getConfAssemblyNamesOrNone(track)
+    return expandSearchIndexes([currentTextSearch(track)?.adapter], names).map(
+      index => ({
+        ...withAbsoluteLocations(index),
+        assemblyNames:
+          Array.isArray(index.assemblyNames) && index.assemblyNames.length
+            ? index.assemblyNames
+            : names,
+        trackId: track.trackId,
+      }),
+    )
+  })
 }
 
 /**

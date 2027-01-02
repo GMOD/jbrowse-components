@@ -43,10 +43,11 @@ answers.
   Its edits are a `trackConfigDeltas` delta over that copy, as ADR-158 has for
   a session track.
 
-- A JBrowse 2 hub's `aggregateTextSearchAdapters` for the genomes it loads are
-  saved in `connectionTextSearchAdapters`, keyed by `connectionId`: one small
-  object per index, beside the session assemblies they cover, so gene search
-  works while the hub is dormant. Each connect replaces them and
+- A hub's search indexes for the genomes it loads, a JBrowse 2 hub's
+  `aggregateTextSearchAdapters` and the index any hub's track names for itself,
+  are saved in `connectionTextSearchAdapters`, keyed by `connectionId`: one
+  small object per index, a track's with its `trackId`, so gene search works
+  while the hub is dormant. Each connect replaces them and
   `teardownConnection` drops them. A hit names a hub track the dormant session
   cannot resolve, so it navigates without opening that track.
 

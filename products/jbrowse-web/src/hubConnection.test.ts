@@ -508,6 +508,14 @@ describe('a JBrowse 2 hub', () => {
   })
 })
 
+async function reload(session: Session) {
+  const snap = JSON.parse(JSON.stringify(getSnapshot(session)))
+  const rootModel = setupRoot()
+  await getEnv(rootModel).pluginManager.preloadSessionTypes(snap)
+  rootModel.setSession(snap)
+  return rootModel.session!
+}
+
 describe("a JBrowse 2 hub's gene search", () => {
   function serveIndex(name: string, trackId: string) {
     const base = `https://example.com/jb2/trix/${name}`
@@ -530,14 +538,6 @@ describe("a JBrowse 2 hub's gene search", () => {
     })
     serveIndex('a', 'a')
     serveIndex('b', 'b')
-  }
-
-  async function reload(session: Session) {
-    const snap = JSON.parse(JSON.stringify(getSnapshot(session)))
-    const rootModel = setupRoot()
-    await getEnv(rootModel).pluginManager.preloadSessionTypes(snap)
-    rootModel.setSession(snap)
-    return rootModel.session!
   }
 
   async function search(session: Session, assemblyName: string) {
@@ -605,6 +605,24 @@ describe("a JBrowse 2 hub's gene search", () => {
     })
   })
 
+  it("answers from a track's own index through a reload, the track never opened", async () => {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA')],
+      tracks: [
+        { ...track('a', 'asmA'), textSearch: { adapter: 'trix/a.ix' } },
+        track('b', 'asmA'),
+      ],
+    })
+    serveIndex('a', 'a')
+    const session = setup()
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+    const answer = { hits: ['a'], indexCount: 1 }
+    expect(await search(session, 'asmA')).toEqual(answer)
+
+    expect(await search(await reload(session), 'asmA')).toEqual(answer)
+  })
+
   it('searches an index the config already holds once', async () => {
     serveIndexedHub()
     const session = setup(
@@ -652,6 +670,59 @@ describe("a JBrowse 2 hub's gene search", () => {
 })
 
 describe('a UCSC hub', () => {
+  const searchedGenes =
+    'track genes\ntype bigGenePred\nsearchIndex name\nbigDataUrl genes.bb\nshortLabel Genes\nlongLabel Genes'
+
+  const indexedTrackIds = (session: Session) =>
+    session.textSearchManager.relevantIndexes('good').map(i => i.trackId)
+
+  it("keeps its gene track's search index through a reload until it is deleted", async () => {
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] = `${searchedGenes}\n\n${trackDb('other')}`
+    const session = setup()
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+    const [genes] = trackIds(session)
+    expect(indexedTrackIds(session)).toEqual([genes])
+
+    const reloaded = await reload(session)
+    expect(reloaded.connectionInstances).toHaveLength(0)
+    expect(indexedTrackIds(reloaded)).toEqual([genes])
+
+    reloaded.deleteConnection(reloaded.connections[0]!)
+    expect(indexedTrackIds(reloaded)).toEqual([])
+  })
+
+  it('reads the index the last hub saved for a trackId two share', async () => {
+    const session = setup()
+    for (const [hub, file] of [
+      ['one', 'old'],
+      ['two', 'new'],
+    ] as const) {
+      session.setConnectionTextSearchAdapters(hub, [
+        {
+          type: 'TrixTextSearchAdapter',
+          uri: `https://example.com/${file}.ix`,
+          assemblyNames: ['good'],
+          trackId: 'genes',
+        },
+      ])
+    }
+    expect(
+      session.textSearchManager
+        .relevantIndexes('good')
+        .map(i => getSnapshot(i.conf)),
+    ).toEqual([
+      expect.objectContaining({
+        ixLocation: expect.objectContaining({
+          uri: 'https://example.com/new.ix',
+        }),
+      }),
+    ])
+  })
+
   it('loads the genomes whose trackDb it can read and names the one it cannot', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
     serveUcscHub(

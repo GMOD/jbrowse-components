@@ -138,16 +138,20 @@ export default class TextSearchManager {
     const matches = (names: string[] | undefined) =>
       !!wanted && !!names && canonical(names).includes(wanted)
     const session = rootModel?.session
+    const saved = Object.values(
+      session?.connectionTextSearchAdapters ?? {},
+    ).flatMap(indexes =>
+      indexes.filter(
+        ({ assemblyNames }) =>
+          Array.isArray(assemblyNames) && matches(assemblyNames),
+      ),
+    )
     // the config and each hub may name the same file
     const aggregates = new Map<unknown, AnyConfigurationModel>()
     for (const conf of [
       ...this.getAdaptersWithAssembly(matches, aggregateTextSearchAdapters),
-      ...Object.values(session?.connectionTextSearchAdapters ?? {})
-        .flat()
-        .filter(
-          ({ assemblyNames }) =>
-            Array.isArray(assemblyNames) && matches(assemblyNames),
-        )
+      ...saved
+        .filter(index => index.trackId === undefined)
         .flatMap(index => this.hydrateIndex(index) ?? []),
     ]) {
       const key = searchIndexKey(
@@ -157,12 +161,26 @@ export default class TextSearchManager {
         aggregates.set(key, conf)
       }
     }
+    const listed = this.getTrackAdaptersWithAssembly(
+      matches,
+      session ? allSessionTracks(session) : [],
+    )
+    const listedIds = new Set(listed.map(({ trackId }) => trackId))
+    // among hubs sharing a trackId the last wins, as it does among live ones
+    const savedByTrack = new Map<string, TextSearchAdapterConfig>()
+    for (const index of saved) {
+      const { trackId } = index
+      if (typeof trackId === 'string' && !listedIds.has(trackId)) {
+        savedByTrack.set(trackId, index)
+      }
+    }
     return [
       ...[...aggregates.values()].map(conf => ({ conf })),
-      ...this.getTrackAdaptersWithAssembly(
-        matches,
-        session ? allSessionTracks(session) : [],
-      ),
+      ...listed,
+      ...[...savedByTrack].flatMap(([trackId, index]) => {
+        const conf = this.hydrateIndex(index)
+        return conf ? [{ conf, trackId }] : []
+      }),
     ]
   }
 
@@ -175,9 +193,10 @@ export default class TextSearchManager {
     try {
       const configSchema = pluginManager.getTextSearchAdapterType(index.type)
         .configSchema as IAnyType
-      return pluginManager.hydratedTrackConfig(configSchema, index, () =>
-        configSchema.create(index, { pluginManager }),
-      ) as AnyConfigurationModel
+      return pluginManager.hydratedTrackConfig(configSchema, index, () => {
+        const { trackId: _, ...conf } = index
+        return configSchema.create(conf, { pluginManager })
+      }) as AnyConfigurationModel
     } catch (e) {
       console.error(e)
       return undefined

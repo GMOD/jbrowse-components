@@ -7,7 +7,10 @@ import {
   isUriLocation,
 } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
-import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import {
+  isSameAssemblyName,
+  trackSearchIndexes,
+} from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
 import { generateAssembly } from './generateAssembly.ts'
@@ -26,6 +29,7 @@ import type { HubLocation, UnreadInclude } from './util.ts'
 import type { RaStanza } from '@gmod/ucsc-hub'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { ConnectionDoConnectArg } from '@jbrowse/core/pluggableElementTypes/models'
+import type { TextSearchAdapterConfig } from '@jbrowse/core/util/expandLooseSearchIndex'
 
 type Self = ConnectionDoConnectArg<UCSCTrackHubConnectionConfigModel>
 
@@ -163,6 +167,10 @@ async function connectSingleFileHub(
     assemblyName: genomeName,
   })
   self.addTrackConfs(tracks)
+  session.setConnectionTextSearchAdapters?.(
+    self.configuration.connectionId,
+    trackSearchIndexes(tracks),
+  )
   const errors = [
     ...unreadIncludes.map(({ error }) => error),
     ...trackDb.errors,
@@ -222,6 +230,7 @@ async function connectMultiGenomeHub(
   const unreadAssemblies: { genomeName: string; error: unknown }[] = []
   const unreadIncludes: UnreadInclude[] = []
   const trackErrors: Error[] = []
+  const searchIndexes: TextSearchAdapterConfig[] = []
   const genomes = Object.entries(genomesFile.data).filter(([genomeName]) =>
     isListed(session, assemblyNames, genomeName),
   )
@@ -258,6 +267,7 @@ async function connectMultiGenomeHub(
             trackCounts[genomeName] = loaded.tracks.length
             unreadIncludes.push(...loaded.unreadIncludes)
             trackErrors.push(...loaded.trackErrors)
+            searchIndexes.push(...trackSearchIndexes(loaded.tracks))
           } else {
             unreadAssemblies.push({
               genomeName,
@@ -277,6 +287,10 @@ async function connectMultiGenomeHub(
     if (firstUnread && !loadedAny) {
       throw firstUnread.error
     }
+    session.setConnectionTextSearchAdapters?.(
+      self.configuration.connectionId,
+      searchIndexes,
+    )
     const errors = [
       ...[...unreadAssemblies, ...unreadIncludes].map(({ error }) => error),
       ...trackErrors,

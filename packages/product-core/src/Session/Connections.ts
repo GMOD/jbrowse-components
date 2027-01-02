@@ -64,10 +64,10 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
         ),
         /**
          * #property
-         * The aggregate search indexes each connection's hub declares for the
-         * genomes it loads, keyed by connectionId. Persisted, one small entry
-         * per index, so gene search works on session load without
-         * re-establishing the connection.
+         * The search indexes each connection's hub declares for the genomes it
+         * loads, keyed by connectionId. One belonging to a track of the hub
+         * carries its trackId. Persisted, one small entry per index, so gene
+         * search works on session load without re-establishing the connection.
          */
         connectionTextSearchAdapters: types.stripDefault(
           types.frozen<Record<string, TextSearchAdapterConfig[]>>(),

@@ -7,6 +7,7 @@ import {
   expandLooseTrackConfig,
   generateProblemTrackConf,
   isSameAssemblyName,
+  trackSearchIndexes,
 } from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
@@ -120,9 +121,8 @@ export async function doConnect(
       )
     }
     self.addTrackConfs(tracks)
-    session.setConnectionTextSearchAdapters?.(
-      self.configuration.connectionId,
-      expandSearchIndexes(
+    session.setConnectionTextSearchAdapters?.(self.configuration.connectionId, [
+      ...expandSearchIndexes(
         configJson.aggregateTextSearchAdapters,
         onlyGenome ? [onlyGenome] : undefined,
       ).filter(
@@ -133,7 +133,9 @@ export async function doConnect(
             index,
           ),
       ),
-    )
+      // a refused track is a problem track by now, naming no index
+      ...trackSearchIndexes(tracks),
+    ])
     if (!self.silent) {
       session.notify('Successfully loaded', 'success')
     }
