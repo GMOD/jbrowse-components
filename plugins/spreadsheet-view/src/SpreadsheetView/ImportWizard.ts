@@ -408,7 +408,7 @@ export default function stateModelFactory() {
             const typeParser = await fileTypeParsers[self.fileType]()
             return isCurrent()
               ? {
-                  ...typeParser(data),
+                  ...typeParser(data, getFileName(src)),
                   // canonical, as a circle beside the sheet names it
                   assemblyName:
                     getSession(self).assemblyManager.getCanonicalAssemblyName(

@@ -67,8 +67,12 @@ export function filterBedHeaderLines(lines: string[]) {
 
 // a BED-like file's data lines and columns: the core columns its widest data
 // line has, then extras named by its last leading `#` line, or by a first row of
-// column names with no `#`
-export function computeBedColumns(lines: string[], coreColumns: string[]) {
+// column names with no `#`, or else by `schemaNames`, those of its file type
+export function computeBedColumns(
+  lines: string[],
+  coreColumns: string[],
+  schemaNames: string[] = [],
+) {
   const dataLines = filterBedHeaderLines(lines)
   const first = dataLines[0]
   const bareHeader =
@@ -80,15 +84,18 @@ export function computeBedColumns(lines: string[], coreColumns: string[]) {
     lines
       .slice(0, firstDataLine === -1 ? lines.length : firstDataLine)
       .findLast(line => line.startsWith('#'))
-  const headerNames =
-    lastHeaderLine
-      ?.replace(/^#/, '')
-      .split('\t')
-      .map(t => t.trim()) ?? []
   let fieldCount = 0
   for (const line of rest) {
     fieldCount = Math.max(fieldCount, line.split('\t').length)
   }
+  // a `#` line with no tab is a comment and names no columns, as the track
+  // reads it
+  const headerNames = lastHeaderLine?.includes('\t')
+    ? lastHeaderLine
+        .replace(/^#/, '')
+        .split('\t')
+        .map(t => t.trim())
+    : schemaNames.slice(0, fieldCount)
   const numExtraColumns = Math.max(0, fieldCount - coreColumns.length)
   const extraNames = parseExtraColNames(
     headerNames,

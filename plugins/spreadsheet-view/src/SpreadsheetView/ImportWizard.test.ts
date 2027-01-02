@@ -1,3 +1,4 @@
+import { storeBlobLocation } from '@jbrowse/core/util/tracks'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './ImportWizard.ts'
@@ -14,7 +15,9 @@ jest.mock('@jbrowse/core/util', () => ({
     assemblyManager: { getCanonicalAssemblyName: (name: string) => name },
   }),
   fetchAndMaybeUnzip: () =>
-    Promise.resolve(new TextEncoder().encode('chr1\t10\t20\tfeat\n')),
+    Promise.resolve(
+      new TextEncoder().encode('chr1\t10\t20\tfeat\t0\t.\t1\t2\t3\t4\n'),
+    ),
 }))
 
 test('an import reads the file whole without asking its size first', async () => {
@@ -26,4 +29,17 @@ test('an import reads the file whole without asking its size first', async () =>
 
   expect(await wizard.import('hg38')).toBeDefined()
   expect(mockStat).not.toHaveBeenCalled()
+})
+
+test('a picked peak file with a # in its name has its columns named', async () => {
+  const wizard = types
+    .model({ wizard: stateModelFactory() })
+    .create({ wizard: {} }, { pluginManager: {} }).wizard
+  wizard.setFileSource(
+    storeBlobLocation({ blob: new File([], 'sample#1.narrowPeak') }),
+  )
+  wizard.setFileType('BED')
+
+  const sheet = await wizard.import('hg38')
+  expect(sheet?.columns?.map(c => c.name)).toContain('qValue')
 })

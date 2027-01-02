@@ -1,3 +1,5 @@
+import { bedSchemaOf } from '@jbrowse/add-track-core'
+
 import { isNumber } from './isNumber.ts'
 import {
   bufferToLines,
@@ -26,10 +28,13 @@ function sheetColumnNames(positional: string[], headerNames: string[]) {
     : positional
 }
 
-export function parseBedBuffer(buffer: Uint8Array) {
+const peakColumns = ['signalValue', 'pValue', 'qValue', 'peak']
+
+export function parseBedBuffer(buffer: Uint8Array, fileName = '') {
   const { rest, extraNames, headerNames, columns } = computeBedColumns(
     bufferToLines(buffer),
     coreColumns,
+    bedSchemaOf(fileName) ? [...coreColumns, ...peakColumns] : undefined,
   )
   const names = sheetColumnNames(
     columns.map(c => c.name),

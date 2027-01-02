@@ -163,3 +163,23 @@ test('a BED column headed as a BEDPE mate column shows its values', () => {
       .map(name => (cellData as Record<string, unknown>)[name]),
   ).toEqual(['chr2', '9000'])
 })
+
+test('a peak file with no header is named by its file name', () => {
+  const row = 'chr1\t100\t250\tp1\t0\t.\t5.2\t3.1\t2.5\t60'
+  const names = (bed: string, file: string) =>
+    parseBedBuffer(enc(bed), file).columns.map(c => c.name)
+  expect(names(row, 'a.narrowPeak.gz').slice(6)).toEqual([
+    'signalValue',
+    'pValue',
+    'qValue',
+    'peak',
+  ])
+  expect(
+    names(row.slice(0, row.lastIndexOf('\t')), 'a.broadPeak.bgz').slice(6),
+  ).toEqual(['signalValue', 'pValue', 'qValue'])
+  expect(names(`# from MACS\n${row}`, 'a.narrowPeak')).toContain('qValue')
+  expect(names(`#c\ts\te\tn\ts\ts\tfold\n${row}`, 'a.narrowPeak')[6]).toBe(
+    'fold',
+  )
+  expect(names(row, 'a.bed')[6]).toBe('field_0')
+})
