@@ -39,7 +39,13 @@ import {
 import { slangPass } from '../slangPass.ts'
 import { abgrToCssRgba } from './colorFill.ts'
 import { ellipseNearest } from './ellipseDistance.ts'
-import { linkedRegion, paintsOwnRegion, regionPx } from './linkRegion.ts'
+import {
+  linkedRegion,
+  paintsOwnRegion,
+  regionPx,
+  regionTableShift,
+  slotRegion,
+} from './linkRegion.ts'
 import { inkOnStroke, nearestInk, reachesBox } from './markHit.ts'
 import { svgNumber } from './markInk.ts'
 import {
@@ -340,7 +346,7 @@ function reachesX(
     return false
   }
   const x = regionPx(g.regions, g.own, c.x[i]!)
-  const x2 = linkedRegion(g.regions, region)
+  const x2 = linkedRegion(g.regions, g.own, region)
     ? regionPx(g.regions, region, c.x2[i]!)
     : x
   const pad = g.xPadPx + (c.feet?.[i] ? g.footPx : 0)
@@ -425,7 +431,7 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
     g.kind = KIND_NONE
     return
   }
-  if (!linkedRegion(regions, region)) {
+  if (!linkedRegion(regions, g.own, region)) {
     g.kind = KIND_STEM
     g.x2Px = g.xPx
     g.half = 0
@@ -688,18 +694,20 @@ function writeSpan(
   return entry
 }
 
-function fillTable(regions: readonly LinkRegion[]) {
-  const n = Math.min(regions.length, LINK_MAX_REGIONS)
-  for (let i = 0; i < n; i++) {
-    writeEntry(TABLE[i]!, regions[i]!)
-    writeSpan(SPANS[i >> 1]!, (i & 1) === 0 ? 0 : 2, regions[i])
+function fillTable(regions: readonly LinkRegion[], own: number) {
+  const regionShift = regionTableShift(regions.length, own)
+  const regionCount = Math.min(regions.length, LINK_MAX_REGIONS)
+  for (let i = 0; i < regionCount; i++) {
+    const region = regions[slotRegion(i, regionShift)]!
+    writeEntry(TABLE[i]!, region)
+    writeSpan(SPANS[i >> 1]!, (i & 1) === 0 ? 0 : 2, region)
   }
-  return n
+  return { regionShift, regionCount }
 }
 
 /**
  * The view's region table as a view-spanning shader's uniforms take it: the
- * entries in use, their count, and the drawing region's own entry. Shared
+ * entries in use, which regions they are, and the drawing region's own entry. Shared
  * arrays, rewritten per call, so a frame allocates nothing per block.
  */
 export function viewRegionUniforms(
@@ -707,7 +715,7 @@ export function viewRegionUniforms(
   own: number,
 ) {
   return {
-    regionCount: fillTable(regions),
+    ...fillTable(regions, own),
     ownEntry: tableEntry(regions[own]),
     regionTable: TABLE,
   }
@@ -1085,7 +1093,7 @@ export const linkMark: MarkShape<LinkChannels, LinkParams> = {
       linkShape: linkShapeCode(params.linkShape),
       ...linkSizeUniforms(params),
       canvasWidth: frame.canvasWidth,
-      regionCount: fillTable(params.regions),
+      ...fillTable(params.regions, block.displayedRegionIndex),
       zero: 0,
       ownEntry: tableEntry(params.regions[block.displayedRegionIndex]),
       ownSpan: writeSpan(

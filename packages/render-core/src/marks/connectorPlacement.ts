@@ -67,7 +67,7 @@ export function placeConnector(
   const { regions } = params
   const far = c.x2Region[i]!
   const ownRegion = regions[own]
-  const farRegion = linkedRegion(regions, far)
+  const farRegion = linkedRegion(regions, own, far)
   if (!ownRegion || !farRegion) {
     return false
   }

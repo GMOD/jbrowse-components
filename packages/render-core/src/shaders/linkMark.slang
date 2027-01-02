@@ -28,8 +28,8 @@
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! coverage: analytic
-//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_SHAPE_NESTED, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
-//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkWidestStrokePx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
+//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_SHAPE_NESTED, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_HEAD_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
+//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkWidestStrokePx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir, viewRegionSlot
 
 import antialias;
 import curveDistance;
@@ -62,6 +62,7 @@ public static const uint LINK_NO_REGION = 0xFFFFFFFFu;
 // of a pair both of whose ends have records, or a record fetched twice.
 public static const uint LINK_ELSEWHERE = 0xFFFFFFFEu;
 public static const uint LINK_MAX_REGIONS = VIEW_REGION_MAX;
+public static const uint LINK_HEAD_REGIONS = VIEW_REGION_HEAD;
 public static const float LINK_STEM_PX = 12.0;
 // How long a breakend foot is where its region has the room: a tick along
 // the baseline over the arm its junction keeps, BreakpointSplitView's length.
@@ -145,6 +146,8 @@ struct Uniforms {
   float  sizeRangeMin;
   float  sizeRangeMax;
   float  canvasWidth;
+  // How far along the view the table's window starts, for `viewRegionSlot`.
+  uint   regionShift;
   uint   regionCount;
   float  zero;
   // The table entry of the region whose payload is drawing, which every
@@ -153,12 +156,12 @@ struct Uniforms {
   float4 ownEntry;
   // The own region's screen extent, (leftPx, rightPx), which bounds its foot.
   float4 ownSpan;
-  // One entry per displayed region: (anchorPx, anchorBpHi, anchorBpLo,
+  // One entry per region held: (anchorPx, anchorBpHi, anchorBpLo,
   // signedPxPerBp), the anchor a bp of the region near the view so a foot's
   // offset from it stays inside float32.
   float4 regionTable[LINK_MAX_REGIONS];
-  // Each region's screen extent, two to an element: (left, right) of region
-  // 2i in xy and of region 2i + 1 in zw.
+  // Each held region's screen extent, two to an element: (left, right) of
+  // entry 2i in xy and of entry 2i + 1 in zw.
   float4 regionSpan[LINK_MAX_REGIONS / 2u];
   // The keys the bound row table holds, −1 where `row` is the band itself.
   int    rowTableKeys;
@@ -289,9 +292,9 @@ public float linkFootDir(uint feet, uint shift) {
   return d == 1u ? 1.0 : (d == 2u ? -1.0 : 0.0);
 }
 
-float2 regionSpanPx(uint region) {
-  float4 s = u.regionSpan[region / 2u];
-  return (region % 2u) == 0u ? s.xy : s.zw;
+float2 regionSpanPx(uint slot) {
+  float4 s = u.regionSpan[slot / 2u];
+  return (slot % 2u) == 0u ? s.xy : s.zw;
 }
 
 // How far a foot at `x` runs in screen direction `dir`, up to `footPx` and
@@ -413,7 +416,7 @@ LinkVertex curveVertex(LinkInstance inst, LinkEnv e, uint seg, float side) {
 // foot draws nothing, reported through `present`.
 LinkVertex footCorner(LinkInstance inst, LinkEnv e, uint f, uint c, out bool present) {
   float x = f == 0u ? e.xPx : e.x2Px;
-  uint far = min(inst.x2Region, LINK_MAX_REGIONS - 1u);
+  uint far = min(viewRegionSlot(inst.x2Region, u.regionShift), LINK_MAX_REGIONS - 1u);
   float4 entry = f == 0u ? u.ownEntry : u.regionTable[far];
   float2 span = f == 0u ? u.ownSpan.xy : regionSpanPx(far);
   float dir = linkFootDir(inst.feet, f * 2u) * sign(entry.w);
@@ -462,8 +465,9 @@ VsOut drawnVertex(LinkInstance inst, uint vid, uint slot) {
   e.ySign = u.reverse != 0 ? -1.0 : 1.0;
   e.reach = max(u.rowHeight - u.insetPx, 0.0);
   e.xPx = viewRegionPx(inst.x, u.ownEntry, u.zero);
-  e.placed = inst.x2Region < u.regionCount;
-  e.x2Px = e.placed ? viewRegionPx(inst.x2, u.regionTable[inst.x2Region], u.zero) : e.xPx;
+  uint far = viewRegionSlot(inst.x2Region, u.regionShift);
+  e.placed = far < u.regionCount;
+  e.x2Px = e.placed ? viewRegionPx(inst.x2, u.regionTable[far], u.zero) : e.xPx;
 
   uint curveVerts = (u.curveSegments + 1u) * 2u;
   LinkVertex v;

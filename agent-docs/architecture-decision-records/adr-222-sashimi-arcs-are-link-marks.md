@@ -112,11 +112,11 @@ the input to this decision.
   arch from a foot in px: the shader measures it in float32 there, and
   Canvas2D hands the canvas chords, since Skia flattens an ellipse that wide
   into too few curves to hold its foot.
-- **A junction in a displayed region past index 255 draws a stem.** The link
-  shader's region table holds 256 entries (`LINK_MAX_REGIONS`) and places a
-  far foot through it even when the foot is in the instance's own region. The
-  read-connections band has the same limit:
-  [a-link-places-a-foot-in-its-own-region-at-any-index](../ideas/ready/a-link-places-a-foot-in-its-own-region-at-any-index.md).
+- **In a view of more than 256 displayed regions, a far foot in a distant
+  region draws a stem.** The link shader's region table holds 256 entries
+  (`LINK_MAX_REGIONS`): the first 128 regions, where an assembly lists its
+  chromosomes, and 128 about the region drawing. The read-connections band
+  places through the same table.
 
 ## Measured
 

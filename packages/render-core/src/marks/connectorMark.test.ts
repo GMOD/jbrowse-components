@@ -165,20 +165,33 @@ test('a far end on no region the table holds draws and answers nothing', () => {
   void ctx
 })
 
-test('a far end past the shader region table places nowhere, as the shader does', () => {
+test('a far end places where the shader region table holds its region', () => {
   const many = {
     ...params,
-    regions: Array.from({ length: 257 }, (_, i) => ({
+    regions: Array.from({ length: 1000 }, (_, i) => ({
       anchorPx: i * 1000,
       anchorBp: 0,
       signedPxPerBp: 1,
     })),
   }
-  const c = channels([
-    { x: 100, x2: 0, region: 256, row: 10, row2: 10, bits: CONNECTOR_STRAIGHT },
-  ])
-  expect(connectorEnds(c, block, many, 0)).toBeUndefined()
-  expect(hit(c, block, frame, many, 100, 105, [0], 25)).toBeUndefined()
+  const endsFrom = (own: number, region: number) =>
+    connectorEnds(
+      channels([
+        { x: 100, x2: 0, region, row: 10, row2: 10, bits: CONNECTOR_STRAIGHT },
+      ]),
+      { ...block, displayedRegionIndex: own },
+      many,
+      0,
+    )
+  // its own region, a neighbour on either side, and a chromosome at the front
+  for (const region of [600, 599, 601, 0, 127]) {
+    expect(endsFrom(600, region)).toBeDefined()
+  }
+  expect(endsFrom(999, 999)).toBeDefined()
+  expect(endsFrom(0, 255)).toBeDefined()
+  expect(endsFrom(0, 256)).toBeUndefined()
+  expect(endsFrom(600, 128)).toBeUndefined()
+  expect(endsFrom(600, 999)).toBeUndefined()
 })
 
 function paint(c: ConnectorChannels) {

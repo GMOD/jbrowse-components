@@ -812,14 +812,26 @@ interface Connector {
   onReversed?: boolean
 }
 
+const ELSEWHERE_REGION: LinkRegion = {
+  anchorPx: -5000,
+  anchorBp: 0,
+  signedPxPerBp: 1 / CONNECTOR_BP_PER_PX,
+}
+
 function connectorFixture(
   name: string,
   about: string,
   connectors: readonly Connector[],
   budget: Budget,
+  // the displayed region drawing, in a view of many more
+  own = 0,
 ) {
+  const regions = Array.from(
+    { length: own === 0 ? CONNECTOR_REGIONS.length : 1000 },
+    (_, i) => CONNECTOR_REGIONS[i - own] ?? ELSEWHERE_REGION,
+  )
   const params = {
-    regions: CONNECTOR_REGIONS,
+    regions,
     rowOffsetPx: 5,
     rowPitchPx: 8,
     arrowPx: 4,
@@ -829,7 +841,7 @@ function connectorFixture(
     x2: Uint32Array.from(connectors, c =>
       connectorBp(c.onReversed ? -c.x2 : c.x2),
     ),
-    x2Region: Uint32Array.from(connectors, c => (c.onReversed ? 1 : 0)),
+    x2Region: Uint32Array.from(connectors, c => (c.onReversed ? own + 1 : own)),
     row: Uint32Array.from(connectors, c => c.row),
     row2: Uint32Array.from(connectors, c => c.row2),
     bend: Float32Array.from(connectors, c => c.bend),
@@ -843,7 +855,9 @@ function connectorFixture(
   const scene = (dpr: number) =>
     paintOver(
       connectors.map((_, i) => ({
-        inside: strokedCubic(connectorPlacement(channels, params, 0, i, dpr)!),
+        inside: strokedCubic(
+          connectorPlacement(channels, params, own, i, dpr)!,
+        ),
         color: rgba(PALETTE[i % PALETTE.length]!),
       })),
     )
@@ -866,7 +880,7 @@ function connectorFixture(
       maxHandlePx: connector.CONNECTOR_MAX_HANDLE_PX,
       arrowPx: params.arrowPx,
       zero: 0,
-      ...viewRegionUniforms(CONNECTOR_REGIONS, 0),
+      ...viewRegionUniforms(regions, own),
     }),
     reference: (x, y, dpr) => {
       const f = scenes.get(dpr) ?? scene(dpr)
@@ -1126,5 +1140,15 @@ export default [
       { x: 215, x2: 915, row: 4, row2: 4, bend: 40, bits: HOOK_RIGHT },
     ],
     { meanErr: 0.05 },
+  ),
+  connectorFixture(
+    'mark-connector-late-region',
+    'a dip in region 600 of 1000, and one from it into region 601',
+    [
+      { x: 20, x2: 90, row: 1, row2: 1, bend: 20, bits: 0 },
+      { x: 110, x2: 30, row: 3, row2: 5, bend: 20, bits: 0, onReversed: true },
+    ],
+    { meanErr: 0.05 },
+    600,
   ),
 ]

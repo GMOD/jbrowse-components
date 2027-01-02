@@ -9,6 +9,7 @@ import {
   LINK_STEM_PX,
 } from '../shaders/linkMark.consts.generated.ts'
 import * as iface from '../shaders/linkMark.iface.generated.ts'
+import { viewRegionSlot } from '../shaders/linkMark.js.generated.ts'
 import { abgrToCssRgba } from './colorFill.ts'
 import { recordingContext as mockCtx } from './drawAgainstHit.ts'
 import {
@@ -20,6 +21,7 @@ import {
   linksOnCanvas,
   linksReachingX,
 } from './linkMark.ts'
+import { linkedRegion } from './linkRegion.ts'
 import { shapeHitNearest } from './markHit.ts'
 import { HIDDEN_ROW, NO_ROW_COLOR, buildRowTable } from './rowTable.ts'
 
@@ -485,6 +487,36 @@ test('a block past the region table places its own foot through its own entry', 
     3_000_123 % 4096,
     0.5,
   ])
+})
+
+test('the region table the shader indexes holds the regions linkedRegion answers', () => {
+  const many: LinkRegion[] = Array.from({ length: 1000 }, (_, i) => ({
+    anchorPx: i,
+    anchorBp: 0,
+    signedPxPerBp: 1,
+  }))
+  const scratch = new ArrayBuffer(iface.UNIFORMS_SIZE_BYTES)
+  const f32 = new Float32Array(scratch)
+  const u32 = new Uint32Array(scratch)
+  for (const own of [0, 127, 128, 192, 193, 600, 999]) {
+    const at = { ...block, displayedRegionIndex: own }
+    linkMark.writeUniforms(
+      scratch,
+      clipBlock(at, frame.canvasWidth, frame.canvasHeight, { x: 1, y: 1 })!,
+      at,
+      frame,
+      { ...params, regions: many },
+    )
+    const shift = u32[iface.UNIFORM_OFFSET_U32.regionShift]!
+    const count = u32[iface.UNIFORM_OFFSET_U32.regionCount]!
+    const table = iface.UNIFORM_SLOT_ARRAYS.regionTable
+    expect(linkedRegion(many, own, own)).toBe(many[own])
+    for (const region of many.keys()) {
+      const slot = viewRegionSlot(region, shift)
+      const held = slot < count ? f32[table[slot]!] : undefined
+      expect(held).toBe(linkedRegion(many, own, region)?.anchorPx)
+    }
+  }
 })
 
 test('the packed lanes land at the generated offsets', () => {

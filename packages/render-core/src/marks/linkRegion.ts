@@ -1,4 +1,8 @@
-import { LINK_MAX_REGIONS } from '../shaders/linkMark.consts.generated.ts'
+import {
+  LINK_HEAD_REGIONS,
+  LINK_MAX_REGIONS,
+} from '../shaders/linkMark.consts.generated.ts'
+import { viewRegionSlot } from '../shaders/linkMark.js.generated.ts'
 
 import type { RenderBlock } from '../renderBlock.ts'
 import type { MarkFrame } from './types.ts'
@@ -28,9 +32,32 @@ export function regionPx(
   return r.anchorPx + (bp - r.anchorBp) * r.signedPxPerBp
 }
 
-/** Displayed region `index` as a far end finds it: none past the shader's table. */
-export function linkedRegion(regions: readonly LinkRegion[], index: number) {
-  return index < LINK_MAX_REGIONS ? regions[index] : undefined
+/**
+ * How far along the view the window half of the shader's region table starts
+ * while region `own` draws, centred on it short of the view's end. 0 in a view
+ * the table holds whole.
+ */
+export function regionTableShift(regionCount: number, own: number) {
+  const center = (LINK_HEAD_REGIONS + LINK_MAX_REGIONS) / 2
+  return Math.max(0, Math.min(own - center, regionCount - LINK_MAX_REGIONS))
+}
+
+/** The displayed region table entry `slot` holds. */
+export function slotRegion(slot: number, shift: number) {
+  return slot < LINK_HEAD_REGIONS ? slot : slot + shift
+}
+
+/**
+ * Displayed region `index` as a far end finds it from region `own`: none where
+ * the shader's table holds no entry for it.
+ */
+export function linkedRegion(
+  regions: readonly LinkRegion[],
+  own: number,
+  index: number,
+) {
+  const slot = viewRegionSlot(index, regionTableShift(regions.length, own))
+  return slot < LINK_MAX_REGIONS ? regions[index] : undefined
 }
 
 /**

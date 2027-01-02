@@ -86,6 +86,8 @@ struct Uniforms {
   float  rowPitchPx;
   float  maxHandlePx;
   float  arrowPx;
+  // How far along the view the table's window starts, for `viewRegionSlot`.
+  uint   regionShift;
   uint   regionCount;
   float  zero;
   // The table entry of the region whose payload is drawing, which every
@@ -264,8 +266,7 @@ StripVertex armCorner(Cubic c, uint a, uint corner, float hw, float strand2, boo
   return v;
 }
 
-VsOut placedVertex(ConnectorInstance inst, uint vid) {
-  float4 entry2 = u.regionTable[inst.x2Region];
+VsOut placedVertex(ConnectorInstance inst, uint vid, float4 entry2) {
   Cubic c = placeCubic(inst, entry2);
   float halfWidth = 0.5 * flooredStrokeWidthPx(inst.width, u.devicePixelRatio);
   float hw = halfWidth + aaHalfPx(u.devicePixelRatio);
@@ -311,8 +312,9 @@ VsOut vs_main(ConnectorInstance inst, uint vid : SV_VertexID) {
   o.color = float4(0.0);
   o.across = 0.0;
   o.halfWidthPx = 0.0;
-  if (inst.x2Region < u.regionCount) {
-    o = placedVertex(inst, vid);
+  uint far = viewRegionSlot(inst.x2Region, u.regionShift);
+  if (far < u.regionCount) {
+    o = placedVertex(inst, vid, u.regionTable[far]);
   }
   return o;
 }
