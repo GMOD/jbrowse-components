@@ -83,6 +83,7 @@ export interface LayerFiltersModel {
   baseLayer?: BaseLayer
   basesFilter?: BasesFilter
   detectedModificationTypes?: string[]
+  modificationsReady?: boolean
   setBases?: (patch: BasesPatch) => void
 }
 
@@ -112,13 +113,14 @@ export function splitJunctionsPatch(
 /**
  * Which per-base filters the drawn layer applies: the type list wherever
  * modifications draw, and the probability floor in the by-type view and beside
- * any type but 5mC and 5hmC, every call of which the blue view paints. The
- * cytosine context is a Color by row (`cytosineContextItems`), since it picks
+ * any type but 5mC and 5hmC, every call of which the blue view paints. Until
+ * the types are known, one may be coming. The cytosine context is a Color by row (`cytosineContextItems`), since it picks
  * what the coloring scores.
  */
 export function basesRefinementsApplied(model: {
   baseLayer?: BaseLayer
   detectedModificationTypes?: string[]
+  modificationsReady?: boolean
 }) {
   const layer = model.baseLayer
   const isMods = layer?.field === 'modifications'
@@ -127,6 +129,7 @@ export function basesRefinementsApplied(model: {
     probability:
       isMods &&
       (!layer.unmodified ||
+        model.modificationsReady === false ||
         !!model.detectedModificationTypes?.some(
           t => !isMethylationFillType(t),
         )),

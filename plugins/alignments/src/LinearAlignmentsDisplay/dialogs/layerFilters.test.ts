@@ -7,6 +7,7 @@ import {
 } from '../../shared/alignmentsFilter.ts'
 import { basesFilterOf, withBasesFields } from '../../shared/basesFilter.ts'
 import {
+  basesRefinementsApplied,
   declaredLayerFilterState,
   layerBasesPatch,
   layerFilterEntries,
@@ -133,6 +134,19 @@ describe('the More filters... layer sections', () => {
       }),
     )
     expect(blueWith4mC.bases?.probabilityPercent).toBe('50')
+    // and while the types are still loading, so a clear reaches it
+    const loading = makeModel({
+      layer: 'modifications',
+      unmodified: true,
+      types: [],
+    })
+    expect(
+      basesRefinementsApplied({
+        baseLayer: loading.baseLayer,
+        detectedModificationTypes: [],
+        modificationsReady: false,
+      }).probability,
+    ).toBe(true)
     expect(Object.keys(blue.bases ?? {})).toEqual([
       'types',
       'shown',

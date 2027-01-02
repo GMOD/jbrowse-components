@@ -142,23 +142,21 @@ export function extractModifications(
   // probability (ONT's chromatin-accessibility model) would otherwise paint
   // nearly every A blue, and one that lists only confident calls (fibertools'
   // `ft predict -m 254`) says nothing about the rest. Unticked types leave
-  // before the per-position max, so a hidden type never outscores a shown one.
-  const drawn = modifications.filter(
-    m =>
-      admitsCode(filter, m.type) &&
-      !(twoColor && isMethylationFillType(m.type)),
-  )
-  if (drawn.length > 0) {
+  // before the per-position max, so a hidden type never outscores a shown one,
+  // and 5mC and 5hmC stay in it, so a less likely type draws over neither.
+  const admitted = modifications.filter(m => admitsCode(filter, m.type))
+  const drawsHere = (type: string) => !(twoColor && isMethylationFillType(type))
+  if (admitted.some(m => drawsHere(m.type))) {
     const modStrand = strand === -1 ? -1 : 1
     const { min, strict } = filter.probability
     forEachMaxProbMod(
-      drawn,
+      admitted,
       getModProbabilityBytes(feature),
       cigarOps,
       strand,
       window,
       (refPos, { type, base }, prob) => {
-        if (strict ? prob > min : prob >= min) {
+        if (drawsHere(type) && (strict ? prob > min : prob >= min)) {
           modificationsData.push({
             readIndex,
             position: featureStart + refPos,
@@ -284,7 +282,7 @@ export function extractMethylation(
     const noModProb = Math.max(0, 1 - mProb - hProb - otherProb)
     // Another type likeliest (dorado's 4mC_5mC): `extractModifications` has
     // painted it, or left the base bare where it misses the floor.
-    if (otherProb > 0 && otherProb >= Math.max(mProb, hProb, noModProb)) {
+    if (otherProb > Math.max(mProb, hProb) && otherProb >= noModProb) {
       continue
     }
 

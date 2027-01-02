@@ -42,6 +42,10 @@ const TAGS = [
   ['C+h?', 'C+m?', 'G-h?', 'G-m?'],
   // one type of a base called on both strands, the other on one
   ['C+h?', 'C+m?', 'G-m?'],
+  // types on paired bases, and one of any base
+  ['C+m?', 'G+o?'],
+  ['A+a', 'T+17802'],
+  ['N+n?', 'C+m?'],
 ]
 
 function makeReads(groups: string[], random: () => number) {
@@ -68,7 +72,7 @@ function makeReads(groups: string[], random: () => number) {
       const deltas: number[] = []
       let skipped = 0
       for (const b of sequenced) {
-        if (header.startsWith(b)) {
+        if (header.startsWith(b) || header.startsWith('N')) {
           if (random() < 0.7) {
             deltas.push(skipped)
             skipped = 0

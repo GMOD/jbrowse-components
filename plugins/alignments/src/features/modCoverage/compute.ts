@@ -130,9 +130,15 @@ function stackBar(
   relDepth: number,
   heightOf: BinHeight,
 ) {
+  const entries = [...colorMap.values()].sort(compareModEntries)
+  const shares = entries.map(heightOf)
+  // Shares taken over different reads can pass 1, as 5mC on the forward reads
+  // of a column and 8oxoG on the reverse do. A bar never stands above its depth.
+  const total = shares.reduce((a, b) => a + b, 0)
+  const scale = total > 1 ? 1 / total : 1
   let yOffset = 0
-  for (const entry of [...colorMap.values()].sort(compareModEntries)) {
-    const height = heightOf(entry)
+  for (const [i, entry] of entries.entries()) {
+    const height = shares[i]! * scale
     if (height > 0) {
       out.push({
         position,

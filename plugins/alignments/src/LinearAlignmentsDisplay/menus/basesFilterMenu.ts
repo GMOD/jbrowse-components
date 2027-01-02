@@ -19,7 +19,8 @@ import type { Reversible } from '@jbrowse/core/ui/filterMenuItems'
  * dialog.
  */
 export function basesFilterNarrowing(
-  model: ModificationsMenuModel & Pick<LayerFiltersModel, 'declaredFilters'>,
+  model: ModificationsMenuModel &
+    Pick<LayerFiltersModel, 'declaredFilters' | 'modificationsReady'>,
 ): Reversible {
   const applied = basesRefinementsApplied(model)
   const filter = model.basesFilter

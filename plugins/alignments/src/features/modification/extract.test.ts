@@ -557,7 +557,12 @@ describe('the 2-color view weighs 5mC and 5hmC per cytosine', () => {
 
 describe('the 2-color view weighs a cytosine’s other types too', () => {
   // dorado's 4mC_5mC model, one CpG
-  const calls = (ml: number[], spec: Partial<LayerSpec> = {}) =>
+  const calls = (
+    ml: number[],
+    spec: Partial<LayerSpec> = {},
+    MM = 'C+21839?,0;C+m?,0;',
+    seq = 'CG',
+  ) =>
     runFill(
       new SimpleFeature({
         uniqueId: '4mC',
@@ -566,8 +571,8 @@ describe('the 2-color view weighs a cytosine’s other types too', () => {
         end: 102,
         strand: 1,
         CIGAR: '2M',
-        seq: 'CG',
-        tags: { MM: 'C+21839?,0;C+m?,0;', ML: ml },
+        seq,
+        tags: { MM, ML: ml },
       }),
       { field: 'modifications', unmodified: true, ...spec },
     ).map(m => [m.modType, m.noMod])
@@ -598,6 +603,23 @@ describe('the 2-color view weighs a cytosine’s other types too', () => {
       expect(calls([51, 10], { filter })).toEqual([['m', true]])
     },
   )
+
+  test('a tie with 5mC is red, whichever group the tag lists first', () => {
+    for (const MM of ['C+21839?,0;C+m?,0;', 'C+m?,0;C+21839?,0;']) {
+      expect(calls([127, 127], {}, MM)).toEqual([['m', false]])
+    }
+  })
+
+  test('outside the context a less likely 4mC draws over no 5mC', () => {
+    expect(
+      calls(
+        [51, 179],
+        { filter: basesFilterOf([{ field: 'probability', gte: 0.1 }]) },
+        undefined,
+        'CA',
+      ),
+    ).toEqual([])
+  })
 
   test('an unticked 4mC leaves the cytosine to 5mC-or-not', () => {
     expect(
