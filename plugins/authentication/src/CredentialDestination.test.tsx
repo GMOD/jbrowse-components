@@ -42,12 +42,12 @@ test('a domain that no address can match is left out', () => {
       '.',
       '',
       'Old mirrors. Not used.',
-      'm\u00fcnchen.org',
-      '\u202egro.balym',
-      'mylab.org/r\u00e9ads',
-      'my\u212aelvin.org',
+      'm\u00FCnchen.org',
+      '\u202Egro.balym',
+      'mylab.org/r\u00E9ads',
+      'my\u212Aelvin.org',
     ]),
-  ).toEqual(['data.mylab.org', 'my\u212aelvin.org'])
+  ).toEqual(['data.mylab.org', 'my\u212Aelvin.org'])
 })
 
 test('domains that are all left out are said to get no login', () => {
