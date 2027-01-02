@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A multi-way lane pair marks an alignment whose other end is out of view with a tick in its ribbon's color, where the ribbons are colored by a declared category and the ticks cover at most a quarter of the edge; the linear synteny view's marks take the same colors under ADR-138's floor"
+summary: "Where ribbons are colored by a declared category, an alignment with its other end out of view is marked in its ribbon's color, in multi-way lanes up to a quarter of the edge and in the linear synteny view under ADR-138's floor"
 ---
 
 # ADR-310: A lane marks an alignment's off-screen end in its category color
