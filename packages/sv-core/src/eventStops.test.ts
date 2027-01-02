@@ -39,6 +39,31 @@ test('records with no MATEID pair up by their two ends', () => {
   expect(distinctJunctions(pair)).toHaveLength(2)
 })
 
+test("an inversion's two junctions at one pair of positions are two", () => {
+  const sided = (
+    id: string,
+    mateId: string,
+    pos: number,
+    matePos: number,
+    keeps: number,
+  ) => ({
+    ...bnd(id, mateId, 'chr1', pos, 'chr1', matePos),
+    keeps,
+    mateKeeps: keeps,
+  })
+  const inversion = [
+    sided('a1', 'a2', 100, 900, -1),
+    sided('a2', 'a1', 900, 100, -1),
+    sided('b1', 'b2', 100, 900, 1),
+    sided('b2', 'b1', 900, 100, 1),
+  ]
+  expect(distinctJunctions(inversion)).toHaveLength(2)
+  expect(eventStops(inversion, 0, refNameOrder)).toEqual([
+    { refName: 'chr1', pos: 100 },
+    { refName: 'chr1', pos: 900 },
+  ])
+})
+
 test('an event opens one panel per locus, in genome order', () => {
   expect(eventStops(cluster3, 5000, refNameOrder)).toEqual([
     { refName: 'chr3', pos: 139_976_413 },

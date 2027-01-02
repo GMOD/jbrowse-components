@@ -1,4 +1,4 @@
-import { junctionKeys } from './junctionKeys.ts'
+import { junctionKeys, sidedPositionKey } from './junctionKeys.ts'
 import { mergeStopsWithin } from './navToMultiLevelBreak.ts'
 
 import type { Junction } from './walkBreakendChain.ts'
@@ -22,13 +22,14 @@ export function distinctJunctions(junctions: Junction[]) {
     junctions.map(j => ({
       name: j.id,
       mateId: j.mateId,
-      own: { refName: j.refName, pos: j.pos },
-      mate: { refName: j.mateRefName, pos: j.matePos },
+      own: { refName: j.refName, pos: j.pos, keeps: j.keeps ?? 0 },
+      mate: {
+        refName: j.mateRefName,
+        pos: j.matePos,
+        keeps: j.mateKeeps ?? 0,
+      },
     })),
-    ({ own, mate }) =>
-      [`${own.refName}:${own.pos}`, `${mate.refName}:${mate.pos}`]
-        .sort()
-        .join('|'),
+    sidedPositionKey,
   )
   return [...new Map(junctions.map((j, i) => [keys[i], j])).values()]
 }

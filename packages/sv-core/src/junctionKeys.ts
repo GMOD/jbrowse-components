@@ -1,5 +1,7 @@
 import { breakendLocKey } from './util.ts'
 
+import type { JunctionEnd } from '@jbrowse/core/util/svAlt'
+
 interface Locus {
   refName: string
   pos: number
@@ -21,6 +23,35 @@ function driftBetween(a: Locus, b: Locus) {
   return breakendLocKey(a.refName) === breakendLocKey(b.refName)
     ? Math.abs(a.pos - b.pos)
     : Infinity
+}
+
+/**
+ * The key of each end of a junction, by its position and the side it keeps. An
+ * inversion's two junctions can join one pair of positions, one keeping the
+ * left of both and the other the right. Any other pair of sides is left out,
+ * since two records of one junction can disagree on it: the halves of a BEDPE
+ * row with one strand, or TRA records that both state STRANDS as `+-`.
+ */
+export function junctionEndKeys({
+  own,
+  mate,
+}: {
+  own: JunctionEnd
+  mate: JunctionEnd
+}) {
+  const side = own.keeps === mate.keeps ? own.keeps : 0
+  const key = ({ refName, pos }: JunctionEnd) =>
+    breakendLocKey(`${refName}:${pos}:${side}`)
+  return { own: key(own), mate: key(mate) }
+}
+
+/** `junctionKeys`' position key that tells junctions apart by `junctionEndKeys` */
+export function sidedPositionKey(ends: {
+  own: JunctionEnd
+  mate: JunctionEnd
+}) {
+  const { own, mate } = junctionEndKeys(ends)
+  return [own, mate].sort().join('\t')
 }
 
 /**
