@@ -104,7 +104,8 @@ function thresholdKey(bins: MatrixColorBins, descending: boolean | undefined) {
 /**
  * Each value as the painters read it under `bins`: the centre of its
  * interval's band of the banded table, so the bin a value falls in is decided
- * here, exactly, and not by where a 256-entry table rounds it. A value
+ * here, exactly, and not by where a 256-entry table rounds it. The cuts are
+ * compared at the values' float32, so a value on a cut is above it. A value
  * `isValue` refuses, a matrix's no-data sentinel, stays as it is.
  */
 export function binnedColorValues(
@@ -114,10 +115,11 @@ export function binnedColorValues(
 ) {
   const out = new Float32Array(values.length)
   const n = colors.length
+  const edges = cuts.map(Math.fround)
   for (let k = 0; k < values.length; k++) {
     const v = values[k]!
     let bin = 0
-    while (bin < cuts.length && v >= cuts[bin]!) {
+    while (bin < edges.length && v >= edges[bin]!) {
       bin++
     }
     out[k] = isValue(v) ? (bin + 0.5) / n : v
