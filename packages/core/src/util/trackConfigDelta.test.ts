@@ -831,6 +831,31 @@ describe('a keyed object whose field refines another, variant rows', () => {
     })
   })
 
+  test('a default field the merge ignores is not listed as a change', () => {
+    const withDefault: DisplayForms = {
+      ...forms,
+      keyedAt: (type, path) => {
+        const keyed = forms.keyedAt(type, path)
+        return keyed && { ...keyed, unwritten: 'sample' }
+      },
+    }
+    const sort = ['NA12891', 'NA12878']
+    const delta = diffTrackConfig(track({}), track({ sort }), withDefault)
+    expect(asCfg(delta).displays[0]!.rows).toEqual({ field: 'sample', sort })
+
+    const base = track({ field: 'haplotype' })
+    expect(
+      mergeTrackConfig(base, delta, withDefault).displays[0]!.rows,
+    ).toEqual({ field: 'haplotype', sort })
+    expect(flattenTrackConfigDelta(base, delta, withDefault)).toEqual([
+      {
+        path: ['displays', 'LinearVariantDisplay', 'rows', 'sort'],
+        from: undefined,
+        to: sort,
+      },
+    ])
+  })
+
   test('a switch to an unrelated field still drops the arrangement', () => {
     const delta = diffTrackConfig(
       track({ field: 'haplotype' }),

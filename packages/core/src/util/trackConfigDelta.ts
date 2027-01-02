@@ -471,7 +471,8 @@ function walkDelta(
   ) {
     const prior = isPlainObject(base) ? base : {}
     const keyed = keyedAt(at)
-    for (const [k, v] of Object.entries(delta)) {
+    const stated = keyed ? withoutDefaultGuard(keyed, prior, delta) : delta
+    for (const [k, v] of Object.entries(stated)) {
       if (!identityKeys.has(k)) {
         walkDelta(
           keyed?.keyedBy === k ? keyedFieldInForce(keyed, prior) : prior[k],
