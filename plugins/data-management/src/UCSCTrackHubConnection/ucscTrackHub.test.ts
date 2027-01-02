@@ -62,6 +62,25 @@ bigDataUrl https://x.org/tiny.bam?sig=a
   })
 })
 
+test('generateTracks loads a signed CRAM listed as type bam as a CRAM', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(`track signedCram
+type bam
+shortLabel CRAM
+longLabel CRAM alignments
+bigDataUrl https://x.org/r.cram?sig=abc
+`),
+    trackDbLoc: uri('https://x.org/volvox/trackDb.txt'),
+    assemblyName: 'volvox',
+  })
+  expect(tracks[0]).toMatchObject({
+    adapter: {
+      type: 'CramAdapter',
+      craiLocation: { uri: 'https://x.org/r.cram.crai?sig=abc' },
+    },
+  })
+})
+
 test('generateTracks derives category from ancestor container shortLabels', () => {
   // a superTrack container whose child sets no `group`: the folder name must
   // come from the parent shortLabel, not be dropped

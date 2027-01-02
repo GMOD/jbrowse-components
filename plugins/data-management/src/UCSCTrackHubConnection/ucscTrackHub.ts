@@ -1,4 +1,4 @@
-import { withSuffix } from '@jbrowse/add-track-core'
+import { splitQuery, withSuffix } from '@jbrowse/add-track-core'
 import { objectHash } from '@jbrowse/core/util'
 import {
   generateProblemTrackConf,
@@ -299,7 +299,10 @@ function makeTrackConfig({
     (data.shortLabel || '') + (bigDataUrl.includes('xeno') ? ' (xeno)' : '')
 
   let baseType = data.type?.split(/\s+/)[0] || ''
-  if (baseType === 'bam' && bigDataUrl.toLowerCase().endsWith('cram')) {
+  if (
+    baseType === 'bam' &&
+    splitQuery(bigDataUrl).base.toLowerCase().endsWith('cram')
+  ) {
     baseType = 'cram'
   }
 
