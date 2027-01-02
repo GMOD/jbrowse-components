@@ -77,7 +77,7 @@ cytobands.adapter: adapter
 cytobands.uri: string
 cytobands.baseUri: string
 displayName: string
-category: list of string
+category: list of string or string
 uri: string
 baseUri: string
 ```
