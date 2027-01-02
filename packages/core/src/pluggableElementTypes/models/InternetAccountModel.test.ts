@@ -4,9 +4,13 @@ import {
   ConfigurationReference,
   ConfigurationSchema,
 } from '../../configuration/index.ts'
+import { clearCache } from '../../util/io/RemoteFileWithRangeCache.ts'
+import { AuthNeededError } from '../../util/types/data.ts'
 import { InternetAccount } from './InternetAccountModel.ts'
 import { BaseInternetAccountConfig } from './baseInternetAccountConfig.ts'
 import { credentialBinding } from './credentialBinding.ts'
+
+import type { RemoteFileWithRangeCache } from '../../util/io/RemoteFileWithRangeCache.ts'
 
 interface Prompt {
   resolve: (token: string) => void
@@ -254,4 +258,149 @@ describe('a pre-authorization token in the location', () => {
     ).rejects.toMatchObject({ name: 'AuthNeededError', refused: { issue: 7 } })
     expect(prompts).toHaveLength(0)
   })
+})
+
+describe('a file read outside an RPC', () => {
+  const uri = 'https://data.example.com/hub.txt'
+  const location = { locationType: 'UriLocation' as const, uri }
+
+  function serveTo(good: string) {
+    globalThis.fetch = jest.fn(async (_input, init?: RequestInit) =>
+      new Headers(init?.headers).get('Authorization') === good
+        ? new Response('hub')
+        : new Response('', { status: 401 }),
+    )
+  }
+
+  beforeEach(() => {
+    clearCache()
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  test.each(['', 'expired'])(
+    'waits for a login that takes over 30 seconds, with the token "%s" stored',
+    async stored => {
+      const { account, prompts } = makePromptingAccount()
+      if (stored) {
+        account.storeToken(stored)
+      }
+      serveTo('typed')
+
+      const text = account.openLocation(location).readFile('utf8')
+      text.catch(() => {})
+      await jest.advanceTimersByTimeAsync(40_000)
+      expect(prompts).toHaveLength(1)
+      prompts[0]!.resolve('typed')
+
+      await expect(text).resolves.toBe('hub')
+      expect(prompts).toHaveLength(1)
+    },
+  )
+
+  test('asks once for a login the server then refuses', async () => {
+    const { account, prompts } = makePromptingAccount()
+    serveTo('right')
+
+    const text = account.openLocation(location).readFile('utf8')
+    text.catch(() => {})
+    await jest.advanceTimersByTimeAsync(0)
+    prompts[0]!.resolve('wrong')
+
+    await expect(text).rejects.toThrow('HTTP 401')
+    expect(prompts).toHaveLength(1)
+  })
+
+  test('fails when the login is cancelled', async () => {
+    const { account, prompts } = makePromptingAccount()
+    account.storeToken('expired')
+    serveTo('typed')
+
+    const text = account.openLocation(location).readFile('utf8')
+    text.catch(() => {})
+    await jest.advanceTimersByTimeAsync(0)
+    prompts[0]!.reject(new Error('cancelled'))
+
+    await expect(text).rejects.toThrow('cancelled')
+  })
+
+  test.each(['', 'expired'])(
+    'stops waiting for the login when it is aborted, with the token "%s" stored',
+    async stored => {
+      const { account, prompts } = makePromptingAccount()
+      if (stored) {
+        account.storeToken(stored)
+      }
+      serveTo('typed')
+      const controller = new AbortController()
+
+      const text = account
+        .openLocation(location)
+        .readFile({ encoding: 'utf8', signal: controller.signal })
+      text.catch(() => {})
+      await jest.advanceTimersByTimeAsync(0)
+      expect(prompts).toHaveLength(1)
+      controller.abort(new Error('view closed'))
+
+      await expect(text).rejects.toThrow('view closed')
+    },
+  )
+})
+
+describe('a refused file read whose location is pre-authorized with no issue', () => {
+  const uri = 'https://data.example.com/old.bw'
+  const location = {
+    locationType: 'UriLocation' as const,
+    uri,
+    internetAccountPreAuthorization: {
+      internetAccountType: 'InternetAccount',
+      authInfo: { token: 'from-location', configuration: {} },
+    },
+  }
+
+  test.each([
+    ['the whole file', (file: RemoteFileWithRangeCache) => file.readFile()],
+    ['a range', (file: RemoteFileWithRangeCache) => file.read(4, 0)],
+  ])('sends one request for %s', async (_what, read) => {
+    clearCache()
+    const { account, prompts } = makePromptingAccount()
+    account.storeToken('expired')
+    let sent = 0
+    globalThis.fetch = jest.fn(async () => {
+      if (++sent > 50) {
+        throw new Error('sent without end')
+      }
+      return new Response('', { status: 401 })
+    })
+
+    await expect(read(account.openLocation(location))).rejects.toMatchObject({
+      name: 'AuthNeededError',
+    })
+    expect(sent).toBe(1)
+    expect(prompts).toHaveLength(0)
+  })
+})
+
+test('a file read refused each time for a token it did not send gives up', async () => {
+  clearCache()
+  const { account } = makePromptingAccount()
+  account.storeToken('token')
+  const uri = 'https://data.example.com/other.bw'
+  let sent = 0
+  globalThis.fetch = jest.fn(async () => {
+    if (++sent > 50) {
+      throw new Error('sent without end')
+    }
+    throw new AuthNeededError('refused', uri, {
+      internetAccountId: 'another',
+      issue: -1,
+    })
+  })
+
+  await expect(
+    account.openLocation({ locationType: 'UriLocation', uri }).readFile(),
+  ).rejects.toThrow('refused')
 })

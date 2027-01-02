@@ -20,7 +20,6 @@ import { uriMatchesDomains } from './uriMatchesDomains.ts'
 
 import type { UriLocation } from '../../util/types/index.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
-import type { FilehandleOptions } from 'generic-filehandle2'
 import type React from 'react'
 
 let lastIssue = 0
@@ -38,37 +37,124 @@ function preAuthorizedIssue(location: UriLocation) {
   const authInfo = location.internetAccountPreAuthorization?.authInfo as
     | { issue?: number }
     | undefined
-  return authInfo?.issue ?? 0
+  return authInfo?.issue
 }
 
+interface FileAccount {
+  type: string
+  tokenIssue: number
+  getToken: (location: UriLocation) => Promise<string>
+  renewToken: (refusedIssue: number) => Promise<string>
+  getFetcher: (
+    location: UriLocation,
+  ) => (input: RequestInfo, init?: RequestInit) => Promise<Response>
+}
+
+/** `promise`, unless the read waiting on it is aborted first */
+async function unlessAborted<T>(
+  promise: Promise<T>,
+  signal: AbortSignal | null | undefined,
+) {
+  if (!signal) {
+    return promise
+  }
+  let stop = () => {}
+  const aborted = new Promise<void>(resolve => {
+    stop = resolve
+    signal.addEventListener('abort', stop)
+  })
+  if (signal.aborted) {
+    stop()
+  }
+  try {
+    await Promise.race([aborted, promise])
+    signal.throwIfAborted()
+    return await promise
+  } finally {
+    signal.removeEventListener('abort', stop)
+  }
+}
+
+// requests sent with an older token that one read can join before its own
+const MAX_JOINED_REFUSALS = 20
+
 /**
+ * A read gives up after 30 seconds, so one outside an RPC asks for a login
+ * before it starts and renews a refused one after it ends. Inside an RPC the
+ * refusal is thrown, for `withLogin` to renew.
+ *
  * Files on one url share their requests, so a read can join one sent with the
  * token this file's replaced. Refused for that one, it reads again.
  */
 class AccountFile extends RemoteFileWithRangeCache {
-  private issue: number
+  private account: FileAccount
+  private location: UriLocation
+  private inRpc: boolean
 
-  constructor(url: string, opts: FilehandleOptions, issue: number) {
-    super(url, opts)
-    this.issue = issue
+  constructor(account: FileAccount, location: UriLocation) {
+    const inRpc = !!location.internetAccountPreAuthorization
+    // what makes a request throw a refusal where it would prompt
+    const sent = inRpc
+      ? location
+      : {
+          ...location,
+          internetAccountPreAuthorization: {
+            internetAccountType: account.type,
+            authInfo: {},
+          },
+        }
+    super(location.uri, { fetch: account.getFetcher(sent) })
+    this.account = account
+    this.location = location
+    this.inRpc = inRpc
+  }
+
+  private async withToken<T>(
+    signal: AbortSignal | null | undefined,
+    read: () => Promise<T>,
+  ) {
+    const began = lastIssue
+    let joined = 0
+    for (;;) {
+      signal?.throwIfAborted()
+      if (!this.inRpc) {
+        await unlessAborted(this.account.getToken(this.location), signal)
+      }
+      // as `fetchWithToken` names the token it sends
+      const issue = preAuthorizedIssue(this.location) ?? this.account.tokenIssue
+      try {
+        return await read()
+      } catch (e) {
+        if (!(e instanceof AuthNeededError) || !e.refused) {
+          throw e
+        }
+        if (e.refused.issue !== issue) {
+          if (++joined > MAX_JOINED_REFUSALS) {
+            throw e
+          }
+        } else if (this.inRpc || issue > began) {
+          // a login given since this read began is not asked for again
+          throw e
+        } else {
+          await unlessAborted(this.account.renewToken(issue), signal)
+        }
+      }
+    }
   }
 
   protected async fetchBytes(
     ...args: Parameters<RemoteFileWithRangeCache['fetchBytes']>
   ): ReturnType<RemoteFileWithRangeCache['fetchBytes']> {
-    for (;;) {
-      try {
-        return await super.fetchBytes(...args)
-      } catch (e) {
-        if (
-          !(e instanceof AuthNeededError) ||
-          !e.refused ||
-          e.refused.issue === this.issue
-        ) {
-          throw e
-        }
-      }
-    }
+    return this.withToken(args[2].signal, () => super.fetchBytes(...args))
+  }
+
+  async fetch(...args: Parameters<RemoteFileWithRangeCache['fetch']>) {
+    return this.withToken(args[1]?.signal, () => super.fetch(...args))
+  }
+
+  async stat() {
+    // eslint-disable-next-line no-restricted-syntax -- passes a caller's on
+    return this.withToken(undefined, () => super.stat())
   }
 }
 
@@ -380,9 +466,9 @@ export const InternetAccount = types
      * #action
      * Run a request with the current token. If the server refuses it with a
      * 401, this renews it and runs the request once more, unless the user gave
-     * it for this request. Inside an RPC it throws instead, and `withLogin`
-     * renews it and runs the whole call again: a worker cannot prompt, and a
-     * file read gives up after 30 seconds, prompt or no.
+     * it for this request. Inside an RPC or a file read it throws instead, and
+     * `withLogin` or the file renews it and runs again: a worker cannot prompt,
+     * and a read gives up after 30 seconds, prompt or no.
      *
      * @param loc - UriLocation of the resource
      * @param run - issues the request with a given token
@@ -404,7 +490,7 @@ export const InternetAccount = types
           loc.uri,
           {
             internetAccountId: self.internetAccountId,
-            issue: preAuthorizedIssue(loc),
+            issue: preAuthorizedIssue(loc) ?? tokenIssue,
           },
         )
       }
@@ -460,11 +546,7 @@ export const InternetAccount = types
      * @returns A filehandle
      */
     openLocation(location: UriLocation): RemoteFileWithRangeCache {
-      return new AccountFile(
-        location.uri,
-        { fetch: self.getFetcher(location) },
-        preAuthorizedIssue(location),
-      )
+      return new AccountFile(self, location)
     },
   }))
 

@@ -68,8 +68,10 @@ check per location was 200 requests on every RPC for a 200-bigWig
 `expires_in` to renew ahead of time would save one refused request per expiry.
 
 - `renewToken` advances the issue number, since Apollo overrides `removeToken`.
-- A prompt the assembly load opens for an account the config declares sits inside
-  a file read, which gives up after 30 seconds. The next read uses the login.
+- A file read gives up after 30 seconds. Outside an RPC, `AccountFile` asks for a
+  login before the read and renews a refused one after it, so a prompt seldom
+  opens inside one. A read still can meet one when it queues behind more than 20
+  on its origin and the login goes meanwhile.
 - A login that fails or is cancelled is not asked for again by an RPC already
   out, only by the next one. `withLogin` keeps this, since Apollo overrides
   `getToken`.
@@ -77,8 +79,8 @@ check per location was 200 requests on every RPC for a 200-bigWig
   key: some providers read a refresh token used twice as theft and end every
   token of that login, so retrying after a lost race is not a fix. Plain http
   has no locks, and there one of the tabs can still be asked to log in.
-- Open: a main-thread read, the assembly load's included, renews inside
-  `fetchWithToken`, which `withLogin` does not see. Three files refused one
+- Open: a main-thread read, the assembly load's included, renews in
+  `AccountFile`, which `withLogin` does not see. Three files refused one
   after another open three prompts after a cancel.
 - A worker read that catches errors has to pass on `isAuthNeededException`, or
   an expired login reads as missing data.
