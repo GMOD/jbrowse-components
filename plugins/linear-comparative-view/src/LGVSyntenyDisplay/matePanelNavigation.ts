@@ -4,7 +4,6 @@ import { findParent } from '@jbrowse/mobx-state-tree'
 
 import { resolvedMateSpan } from '../LaunchSyntenyView/resolvePanel.ts'
 import { movePanelsToSpan } from '../LinearSyntenyDisplay/moveMatchingPanel.ts'
-import { beginStackMove } from '../SyntenyFollow/stackMove.ts'
 import { hasAlignmentString } from '../syntenyMate.ts'
 
 import type { RegionOfInterest } from '../LaunchSyntenyView/resolvePanel.ts'
@@ -172,8 +171,7 @@ export function matePanelSpan(
  * mapping at that anchor's next move. `showOffscreenMateContig` states the rule
  * at length.
  *
- * `beginStackMove` decides whether the stack has a follow to take at all.
- * `movePanelsToSpan` owns the rest: the release when nothing landed, and the
+ * `movePanelsToSpan` owns the take, its release when nothing landed, and the
  * Undo for a panel that could only be moved by replacing its regions.
  */
 export async function moveMatePanels({
@@ -194,14 +192,13 @@ export async function moveMatePanels({
 }) {
   const span = matePanelSpan(feature, region)
   if (span) {
-    const { restore, anchor } = beginStackMove(stack, anchorIndex)
     await movePanelsToSpan({
+      stack,
+      stayingIndex: anchorIndex,
       panels: indexes
         .map(i => stack.views[i])
         .filter(panel => panel !== undefined),
       span,
-      anchor,
-      restore,
       session,
       followNote: 'and following this panel',
     })

@@ -503,6 +503,37 @@ test('a block with no answer moves nothing and anchors nothing', async () => {
   expect(stack.followAnchorIndex).toBe(1)
 })
 
+// Zoomed into the block's 1000 bp deletion, or panned off the block, the walk
+// collapses to a point, which navigated the neighbour to a single base.
+test.each([
+  ['inside a gap', { start: 1_000_200, end: 1_000_800 }],
+  ['past the alignment', { start: 11_000_000, end: 11_100_000 }],
+])(
+  'a window %s moves nothing, anchors nothing and says so',
+  async (_, region) => {
+    const panel = movablePanel()
+    const stack = followingStack([movablePanel(), panel], {
+      followAnchorIndex: 1,
+    })
+    const takeAnchor = jest.spyOn(stack, 'setFollowAnchorIndex')
+    await moveMatePanels({
+      stack,
+      anchorIndex: 0,
+      indexes: [1],
+      feature: chainFeature(),
+      region,
+      session,
+    })
+    expect(panel.navToCalls).toEqual([])
+    expect(panel.navToLocStringCalls).toEqual([])
+    expect(takeAnchor).not.toHaveBeenCalled()
+    expect(notify).toHaveBeenCalledWith(
+      'Nothing in view aligns, so there is no matching region to show',
+      'info',
+    )
+  },
+)
+
 // The take happens BEFORE the navigation, because the follow propagates away
 // from the anchor and a panel moved while another holds it is pulled straight
 // back. That makes it a state change the navigation has not earned yet: a

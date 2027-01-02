@@ -16,7 +16,7 @@ import type {
   ResolvedSpan,
   SpanOfInterest,
 } from '../LinearSyntenyRPC/resolveAlignmentSpan.ts'
-import type { FollowAnchorTake } from '../SyntenyFollow/stackMove.ts'
+import type { StackMoveHost } from '../SyntenyFollow/stackMove.ts'
 import type { FeatPos, LinearSyntenyDisplayModel } from './model.ts'
 import type { RpcHandles } from '@jbrowse/core/rpc/RpcRegistry'
 import type { NotificationSink } from '@jbrowse/core/util'
@@ -98,11 +98,15 @@ export async function navToResolvedSpan(
 }
 
 /**
- * Move every panel in `panels` to `span`, and SETTLE UP for the anchor that was
- * taken to do it.
+ * Move every panel in `panels` to `span`, taking the follow anchor for the one
+ * that stays, and SETTLE UP for it.
  *
- * The two move items each got the three rules below wrong on their own, so they
+ * The two move items each got the rules below wrong on their own, so they
  * share this function.
+ *
+ * AN EMPTY SPAN IS NOT A PLACE. The staying panel shows only a gap in the
+ * alignment, or none of it, and the walk collapses to a point; the follow holds
+ * its rows there too. Said before the take, so the anchor stays where it was.
  *
  * NOTHING MOVED, NOTHING KEPT. The anchor is taken before the navigation,
  * because the follow propagates away from the anchor and a panel moved while
@@ -124,25 +128,31 @@ export async function navToResolvedSpan(
  * re-places every other panel, so the click moved rows it never named.
  */
 export async function movePanelsToSpan({
+  stack,
+  stayingIndex,
   panels,
   span,
-  anchor,
-  restore,
   session,
   followNote,
 }: {
+  stack: StackMoveHost
+  // where the panel that stays sits in the stack, which the anchor goes to
+  stayingIndex: number
   panels: LinearGenomeViewModel[]
   span: ResolvedSpan
-  anchor: FollowAnchorTake
-  // the whole stack's viewports as captured BEFORE the take, since the follow
-  // re-places every panel and restoring only the moved one leaves the stack
-  // mirrored: the click's arrangement under the pre-click anchor
-  restore: () => void
   session: NotificationSink
   // how the snackbar names the panel the anchor went to, which differs by item:
   // the clicked panel for the LGV display, the one that stayed for a band
   followNote: string
 }) {
+  if (span.end <= span.start) {
+    session.notify(
+      'Nothing in view aligns, so there is no matching region to show',
+      'info',
+    )
+    return
+  }
+  const { restore, anchor } = beginStackMove(stack, stayingIndex)
   const settled = await Promise.allSettled(
     panels.map(panel => navToResolvedSpan(panel, span)),
   )
@@ -341,12 +351,11 @@ export async function moveMatchingPanel({
     if (span) {
       // after the resolve, so an alignment that turns out to have no answer
       // leaves the anchor where the user had it
-      const { restore, anchor } = beginStackMove(stack, stayingIndex)
       await movePanelsToSpan({
+        stack,
+        stayingIndex,
         panels: [movingView],
         span,
-        anchor,
-        restore,
         session,
         followNote: 'and following the panel that stayed',
       })
