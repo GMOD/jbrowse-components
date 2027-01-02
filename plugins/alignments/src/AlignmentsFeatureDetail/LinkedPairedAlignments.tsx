@@ -3,8 +3,8 @@ import BaseCard from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard
 import { adapterRefNameText } from '@jbrowse/core/util'
 import {
   SHOW_BOTH_BREAKENDS,
-  getAssemblyName,
   hasBreakpointSplitView,
+  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -28,7 +28,7 @@ const LinkedPairedAlignments = observer(function LinkedPairedAlignments({
 }) {
   const { uniqueId, refName, start, end, strand, flags, next_ref, next_pos } =
     feature
-  const assemblyName = getAssemblyName(model.view)
+  const assemblyName = widgetAssemblyName(model)
   const mate = computeMateFields({
     uniqueId,
     refName,

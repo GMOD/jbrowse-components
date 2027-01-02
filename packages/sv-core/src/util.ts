@@ -7,9 +7,14 @@ import {
   parseSvAlt,
   readTranslocationMate,
 } from '@jbrowse/core/util/svAlt'
-import { openAssemblyInLinearView } from '@jbrowse/core/util/tracks'
+import {
+  getConfAssemblyNamesOrNone,
+  isSameAssemblyName,
+  openAssemblyInLinearView,
+} from '@jbrowse/core/util/tracks'
 
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
+import type { AnyConfiguration } from '@jbrowse/core/configuration'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -292,9 +297,9 @@ function isLinearGenomeView(view: {
 
 /**
  * #api
- * Navigate a feature widget's view to `locString`. A view that cannot navigate
- * to a locus, such as the circular view, opens the locus in a linear genome
- * view of its first assembly with the widget's track.
+ * Navigate a feature widget's view to `locString` on the genome the widget's
+ * track is on. A view that cannot navigate to a locus, such as the circular
+ * view, opens the locus in a linear genome view of that genome with the track.
  */
 export function navToLoc(
   locString: string,
@@ -308,11 +313,11 @@ export function navToLoc(
     session.notify('No view associated with this widget anymore')
     return
   }
-  const assemblyName = getAssemblyName(view)
+  const assemblyName = widgetAssemblyName(model)
   const trackId: string | undefined = model.trackId
   const navigated =
     'navToLocString' in view
-      ? view.navToLocString(locString, undefined, grow)
+      ? view.navToLocString(locString, assemblyName, grow)
       : assemblyName !== undefined
         ? openAssemblyInLinearView({
             session,
@@ -345,6 +350,26 @@ export interface ViewWithAssemblyNames {
  */
 export function getAssemblyName(view?: ViewWithAssemblyNames) {
   return view?.assemblyNames?.[0]
+}
+
+/**
+ * #api
+ * The genome of a feature widget's view that its track is on, as
+ * `viewAssemblyNameFor` answers for a display, and the view's first where the
+ * track names none of them. Read off `trackConfiguration`, which outlives the
+ * track being closed.
+ */
+export function widgetAssemblyName(model: IAnyStateTreeNode) {
+  const view: ViewWithAssemblyNames | undefined = model.view
+  const conf: AnyConfiguration | undefined = model.trackConfiguration
+  const own = conf ? getConfAssemblyNamesOrNone(conf) : []
+  return (
+    view?.assemblyNames?.find(name =>
+      own.some(o =>
+        isSameAssemblyName(o, name, getSession(model).assemblyManager),
+      ),
+    ) ?? getAssemblyName(view)
+  )
 }
 
 /**

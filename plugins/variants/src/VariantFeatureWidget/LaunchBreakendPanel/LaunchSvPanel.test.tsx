@@ -14,11 +14,11 @@ import type { VCFFeatureSerialized } from '../types.ts'
 jest.mock('@jbrowse/sv-core', () => ({
   SHOW_BOTH_BREAKENDS: 'Show both breakends',
   breakpointSplitViewId: (owner: string) => owner,
-  getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
   linearGenomeViewOf: () => undefined,
   navToLoc: jest.fn(),
+  widgetAssemblyName: () => 'volvox',
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),

@@ -17,13 +17,13 @@ import LaunchBreakendPanel from './LaunchBreakendPanel.tsx'
 jest.mock('@jbrowse/sv-core', () => ({
   SHOW_BOTH_BREAKENDS: 'Show both breakends',
   breakpointSplitViewId: (owner: string) => owner,
-  getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
   linearGenomeViewOf: jest.fn(),
   makeFindJunctionsNear: jest.fn(() => () => Promise.resolve([])),
   navToLoc: jest.fn(),
   placesBothEnds: jest.requireActual('@jbrowse/sv-core').placesBothEnds,
+  widgetAssemblyName: () => 'volvox',
 }))
 jest.mock('@jbrowse/core/util', () => ({
   ...jest.requireActual('@jbrowse/core/util'),

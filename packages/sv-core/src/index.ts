@@ -36,6 +36,7 @@ export {
   readTranslocationMate,
   splitRegionAtPosition,
   svMateLocus,
+  widgetAssemblyName,
 } from './util.ts'
 export type {
   BreakpointSplitViewHost,

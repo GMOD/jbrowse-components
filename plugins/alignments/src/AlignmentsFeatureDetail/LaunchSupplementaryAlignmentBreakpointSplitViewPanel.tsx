@@ -2,7 +2,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import {
   SHOW_ALL_BREAKENDS,
   SHOW_BOTH_BREAKENDS,
-  getAssemblyName,
+  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -23,7 +23,7 @@ const LaunchBreakpointSplitViewPanel = observer(
     model: AlignmentFeatureWidgetModel
     feature: AlignmentFeatureSerialized
   }) {
-    const assemblyName = getAssemblyName(model.view)
+    const assemblyName = widgetAssemblyName(model)
     const segments = splitAlignmentSegments(new SimpleFeature(feature))
     if (segments.length < 2 || !assemblyName) {
       return null

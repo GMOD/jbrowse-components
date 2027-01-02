@@ -5,13 +5,13 @@ import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import {
   SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
-  getAssemblyName,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
   linearGenomeViewOf,
   makeFindJunctionsNear,
   navToLoc,
   placesBothEnds,
+  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -60,7 +60,7 @@ const LaunchBreakpointSplitViewPanel = observer(
     model: VariantFeatureWidgetModel
     feature: SimpleFeatureSerialized
   }) {
-    const assemblyName = getAssemblyName(model.view)
+    const assemblyName = widgetAssemblyName(model)
     const record = new SimpleFeature(feature)
     const ends = junctionEnds(record)
     return assemblyName &&

@@ -10,11 +10,11 @@ import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import {
   SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
-  getAssemblyName,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
   linearGenomeViewOf,
   navToLoc,
+  widgetAssemblyName,
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -31,7 +31,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
   model: VariantFeatureWidgetModel
   feature: VCFFeatureSerialized
 }) {
-  const assemblyName = getAssemblyName(model.view)
+  const assemblyName = widgetAssemblyName(model)
   const { trackId } = model
   const record = new SimpleFeature(feature)
   const view = linearGenomeViewOf(model.view)

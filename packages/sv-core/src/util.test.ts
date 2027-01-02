@@ -15,6 +15,7 @@ import {
   readTranslocationMate,
   splitRegionAtPosition,
   svMateLocus,
+  widgetAssemblyName,
 } from './util.ts'
 
 import type { Assembly } from '@jbrowse/core/assemblyManager/assembly'
@@ -411,6 +412,50 @@ test('navToLoc reports a failed navigation as an error', async () => {
   expect(notifyError).toHaveBeenCalledWith(`${failure}`, failure)
   expect(notify).not.toHaveBeenCalled()
   consoleError.mockRestore()
+})
+
+test("a widget in a view of two genomes navigates on its track's own", () => {
+  const navToLocString = jest.fn(() => Promise.resolve(true))
+  const Widget = types
+    .model('Widget', { assemblyNames: types.array(types.string) })
+    .views(self => ({
+      get view() {
+        return { assemblyNames: ['hg38', 'mm10'], navToLocString }
+      },
+      get trackConfiguration() {
+        return { trackId: 'reads', assemblyNames: [...self.assemblyNames] }
+      },
+    }))
+  const Session = types
+    .model('Session', {
+      configuration: types.optional(types.frozen(), {}),
+      widgets: types.array(Widget),
+    })
+    .views(() => ({
+      get rpcManager() {
+        return {}
+      },
+      get assemblyManager() {
+        return {
+          getCanonicalAssemblyName: (name: string) =>
+            name === 'GRCm38' ? 'mm10' : name,
+        }
+      },
+    }))
+  const { widgets } = Session.create({
+    widgets: [
+      { assemblyNames: ['mm10'] },
+      { assemblyNames: ['GRCm38'] },
+      { assemblyNames: [] },
+    ],
+  })
+  expect(widgets.map(w => widgetAssemblyName(w))).toEqual([
+    'mm10',
+    'mm10',
+    'hg38',
+  ])
+  navToLoc('chr1:1..100', widgets[0]!, 0.2)
+  expect(navToLocString).toHaveBeenCalledWith('chr1:1..100', 'mm10', 0.2)
 })
 
 // A refName may contain a colon, so the separator is the LAST one. GRCh38's
