@@ -52,7 +52,7 @@ floor applies to these joins.
   fetched a within-reference junction's pieces, the band counts it in both
   lanes (Consequences); and where that lane is hidden, the band draws
   nothing and the arc moves to the other piece's lane, since the arcs collect
-  the visible lanes only.
+  the visible lanes only, which can raise that lane's count above the band's.
 - **Each foot runs over the arm its piece keeps**: back over the earlier piece
   from its read-trailing edge, on over the later piece from its read-leading
   edge (`crossJoin`). The four strand pairs give the four foot pairs. No class

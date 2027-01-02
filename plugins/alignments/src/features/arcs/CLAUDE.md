@@ -8,16 +8,17 @@ junctions band's.
   so in the cloud `computeArcShape` falls back to the endpoint gap and rescales
   every lane.
 - Gate arc and tick from one hoisted condition (`connection.interchrom`,
-  `breakpoint.reads`), and test the number the mark draws with. Split junctions
-  are exempt. Pileup connectors take the same verdict (`belowFloor`), band on or
-  off.
+  `breakpoint.reads`). Split junctions are exempt. Pileup connectors take the
+  same verdict (`belowFloor`), band on or off.
 - What a link is, its pair decides, not its feet: a translocated mate's
   supplementary can sit beside its partner, and its pair orientation means
   nothing.
 - The floor exists only for interchromosomal mate links, counted over a fragment
-  length (`clusteredInterchromSupport`) and over every lane. At a coordinate the
-  count is 1 for nearly every pair. A split junction counts its own lane's
-  reads, as the junctions band does.
+  length (`clusteredInterchromSupport`) and over every lane, since a facet
+  scatters a breakpoint's pairs. At a coordinate the count is 1 for nearly every
+  pair. A mark reports its own lane's reads, split or mate, so a normal sample
+  never shows the tumor's. Hiding a lane can raise another's count: a read or
+  pair in both is then filed in the visible one.
 - An interchromosomal connection, split or mate, draws only between records
   placed above MAPQ 0 (`shared/placedReads.ts`).
 - Support counts fragments: a mate link repeating another's unclipped 5' ends is

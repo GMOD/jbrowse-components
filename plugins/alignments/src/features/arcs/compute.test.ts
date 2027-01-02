@@ -481,7 +481,7 @@ describe('computeArcsFromPileupData', () => {
     // Grouping by strand or mapq puts a breakpoint's pairs in whichever lane
     // each read falls in. Counted per lane, a two-pair event split one and one
     // cleared the floor of 2 in neither and vanished from the grouped display.
-    test('a breakpoint split across lanes counts every lane’s reads', () => {
+    test('a breakpoint split across lanes clears the floor on every lane’s reads, and each lane reports its own', () => {
       const lane = (start: number, mateBp: number, name: string) => ({
         ...scattered([start], [mateBp], { upper: 600, lower: 100 }),
         ...namesToBlock([name]),
@@ -501,8 +501,45 @@ describe('computeArcsFromPileupData', () => {
       for (const lane of ['fwd', 'rev']) {
         const ticks = byGroup.get(lane)!.get(0)!
         expect(ticks.numArcLines).toBe(1)
-        expect([...ticks.arcLineSupport]).toEqual([2])
+        expect([...ticks.arcLineSupport]).toEqual([1])
       }
+    })
+
+    test('with both chromosomes displayed, each lane’s arcs report its own pairs', () => {
+      const lane = (starts: number[], tag: string) => ({
+        ...scattered(
+          starts,
+          starts.map(s => s + 3000),
+          { upper: 600, lower: 100 },
+        ),
+        ...namesToBlock(starts.map((_, i) => `${tag}${i}`)),
+      })
+      const arcs = (minInterchromReads: number) => {
+        const { crossRegionByGroup } = computeArcsByGroup(
+          new Map([
+            ['tumor', new Map([[0, lane([2000, 2050, 2100], 't')]])],
+            ['normal', new Map([[0, lane([2130], 'n')]])],
+          ]),
+          {
+            loaded: regions,
+            displayed: [
+              ...regions,
+              {
+                refName: 'chr2',
+                start: 0,
+                end: 1_000_000,
+                displayedRegionIndex: 1,
+              },
+            ],
+          },
+          { filter: { minInterchromReads } },
+        )
+        return ['tumor', 'normal'].map(key =>
+          crossRegionByGroup.get(key)!.map(a => a.support),
+        )
+      }
+      expect(arcs(4)).toEqual([[3, 3, 3], [1]])
+      expect(arcs(5)).toEqual([[], []])
     })
 
     // The connectors over the pileup look the verdict up by QNAME

@@ -1,8 +1,8 @@
 /**
  * Summed off the drawn arcs, so the count matches the picture. Read names in
  * both windows would also count reads split to other loci. An arc between
- * chromosomes carries its whole cluster's support, so each cluster adds once,
- * over the lanes too, since clusters are taken across them.
+ * chromosomes carries its whole cluster's support, so each cluster adds once.
+ * A cluster is in one lane.
  */
 export function readsJoiningRegions(
   arcsByLane: ReadonlyMap<

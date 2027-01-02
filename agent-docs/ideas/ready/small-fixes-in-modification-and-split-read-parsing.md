@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-modification-and-split-read-parsing
-description: "ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, a tooltip argument gives the wrong depth, and an empty split range prints backwards."
+description: "ChEBI and U spellings of an MM header lose fills and coverage, SA entries are decoded by two parsers that disagree on clips, a tooltip argument gives the wrong depth, an empty split range prints backwards, and two junctions share a tick."
 ---
 
 # Small fixes in modification and split-read parsing
@@ -42,6 +42,14 @@ between its ends. Reproduced with a test. `formatLocationRange`
 (`alignments-core/src/locStrings.ts`) adds one to the start alone, so an empty
 range inverts. The junctions and arc cases in `AlignmentsTooltip.tsx` could print
 one position where `end` equals `start`.
+
+## Two junctions on the same bases share a tick's count
+
+A reciprocal translocation with both junctions at `chr1:1000` and `chr2:9000`, 3
+reads on one and 2 on the other, draws two ticks that each say 5; the aggregate
+arcs say 3 and 2. Reproduced with a test. Split clusters in
+`features/arcs/arcClustering.ts` are not keyed by the side each end keeps. An arc
+draws no feet, so it should then sum the clusters it covers.
 
 ## Ruled out
 

@@ -126,6 +126,9 @@ interface BreakendSites {
   x: ComputedLine['x']
   dir: number
   partnerLoci: PartnerLocus[]
+  // The pooled sizes of the clusters this lane's pairs here belong to, summed,
+  // which the floor tests. One reaching it from other lanes alone is not in it.
+  pooledPairs: number
 }
 
 function sumSupport(loci: PartnerLocus[]) {
@@ -133,15 +136,16 @@ function sumSupport(loci: PartnerLocus[]) {
 }
 
 // A breakend's tick, or none below the floor. A split read keeps the tick
-// whatever the sum, but its pairs join it only where their own sum clears the
-// floor, which otherwise hides their connectors and arcs (`belowFloor`).
+// whatever the sum, but its pairs join it only where their clusters, each over
+// every lane, clear the floor, which otherwise hides their connectors and arcs
+// (`belowFloor`).
 function breakendLine(
-  { x, dir, partnerLoci: sites }: BreakendSites,
+  { x, dir, partnerLoci: sites, pooledPairs }: BreakendSites,
   minInterchromReads: number,
 ) {
   const pairsClear = clearsInterchromFloor(
     false,
-    sumSupport(sites.filter(l => !l.split)),
+    pooledPairs,
     minInterchromReads,
   )
   const partnerLoci = pairsClear ? sites : sites.filter(l => l.split)
@@ -200,7 +204,7 @@ export function resolveArcs(
   pendingArcs: PendingArc[],
   settings: ArcSettings,
   regions: ArcRegions,
-  { clusterOf, sizeOf }: InterchromClusters,
+  { clusterOf, sizeOf, pooledSizeOf }: InterchromClusters,
 ) {
   const { displayed: displayedRegions, loaded: loadedRegions } = regions
   // Describes the view, not a connection, so resolved once (`cloudReachBp`).
@@ -244,10 +248,11 @@ export function resolveArcs(
   // each once. The connections at the coordinate would read 1 for nearly every
   // mate pair, since mates straddle a breakpoint; one cluster's size would
   // undercount two events sharing a base, the shape `partnerRefNames` is plural
-  // for. Both coordinates of one event report the whole event, as an arc does.
+  // for. Both coordinates of one event report the lane's share of it, as an arc
+  // does.
   //
-  // `minInterchromReads` is applied to the pairs' sum after coalescing, not to
-  // each addend: gating the addends made the reported count follow the
+  // `minInterchromReads` is applied to the pairs' pooled sum after coalescing,
+  // not to each addend: gating the addends made the reported count follow the
   // setting, and dropped two reads at one breakpoint whose partners landed
   // apart as two clusters of 1. Split clusters are exempt, but carry no pairs
   // past the floor (`breakendLine`).
@@ -271,16 +276,19 @@ export function resolveArcs(
       nearBase: base,
       split,
     }
+    const pooled = split ? 0 : pooledSizeOf[cluster]!
     if (!seen) {
       byLineKey.set(key, {
         x: { refName, bp },
         dir,
         partnerLoci: [locus],
+        pooledPairs: pooled,
         clusters: new Set([cluster]),
       })
     } else if (!seen.clusters.has(cluster)) {
       seen.clusters.add(cluster)
       seen.partnerLoci.push(locus)
+      seen.pooledPairs += pooled
     }
   }
 
@@ -393,9 +401,14 @@ export function resolveArcs(
         p1RegionIndex !== undefined &&
         p2RegionIndex !== undefined
       ) {
-        // Gated on the same number it draws with; the ticks' gate waits for
-        // their sum.
-        if (clearsInterchromFloor(split, support, minInterchromReads)) {
+        // Gated on every lane's reads; the ticks' gate waits for their sum.
+        if (
+          clearsInterchromFloor(
+            split,
+            pooledSizeOf[cluster]!,
+            minInterchromReads,
+          )
+        ) {
           pushArc(
             {
               p1: { refName: p1Ref, bp: p1Bp },
@@ -553,9 +566,8 @@ export function resolveArcs(
 
 /**
  * Which interchromosomal cluster each pending arc belongs to, and each
- * cluster's size: an interchromosomal mark's `support`, which
- * `minInterchromReads` gates. Mate links pool over every lane, since grouping
- * by strand scatters a breakpoint's pairs, and split reads count within theirs
+ * cluster's size: an interchromosomal mark's `support`, counted in its own lane,
+ * and the same over every lane, which `minInterchromReads` gates
  * (`clusteredInterchromSupport`). The window is the
  * library's fragment length (`stats.upper`). Skipped while `interchrom` is
  * excluded.
@@ -572,7 +584,7 @@ function interchromClusters(
         stats?.upper ?? DEFAULT_INTERCHROM_WINDOW_BP,
         laneOf,
       )
-    : { clusterOf: [], sizeOf: [] }
+    : { clusterOf: [], sizeOf: [], pooledSizeOf: [] }
 }
 
 /**
@@ -655,7 +667,7 @@ export function collectArcs(
       cluster >= 0 &&
       !clearsInterchromFloor(
         arc.isSplit,
-        clusters.sizeOf[cluster]!,
+        clusters.pooledSizeOf[cluster]!,
         minInterchromReads,
       )
     ) {
@@ -689,6 +701,7 @@ export function resolveArcsByGroup(
       {
         clusterOf: clusters.clusterOf.slice(offset, offset + pending.length),
         sizeOf: clusters.sizeOf,
+        pooledSizeOf: clusters.pooledSizeOf,
       },
     )
     offset += pending.length

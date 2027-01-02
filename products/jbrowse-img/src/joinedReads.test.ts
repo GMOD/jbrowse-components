@@ -12,7 +12,7 @@ test('sums the reads behind every arc crossing the seam, over the lanes', () => 
   ).toBe(27)
 })
 
-test('counts a cluster of pairs between chromosomes once, over the lanes', () => {
+test('counts a cluster of pairs between chromosomes once', () => {
   expect(
     readsJoiningRegions(
       new Map([
@@ -24,10 +24,10 @@ test('counts a cluster of pairs between chromosomes once, over the lanes', () =>
             { support: 2, cluster: 1 },
           ],
         ],
-        ['-', [{ support: 3, cluster: 0 }, { support: 4 }]],
+        ['-', [{ support: 3, cluster: 2 }, { support: 4 }]],
       ]),
     ),
-  ).toBe(9)
+  ).toBe(12)
 })
 
 test('is zero where no arc crosses', () => {

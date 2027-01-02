@@ -40,8 +40,8 @@ export interface ArcSettings {
   // as the arcs are.
   cloud?: boolean
   // `minInterchromReads` gates interchromosomal mate-link evidence only
-  // (`clearsInterchromFloor`), against the number each mark draws with: a
-  // cluster's size for an arc, the coalesced total for a tick (see `pushLine`).
+  // (`clearsInterchromFloor`), counted over every lane: a cluster's pooled size
+  // for an arc, the sum of those for a tick (see `pushLine`).
   filter?: Partial<ConnectionFilter>
   // Whether the band draws its ordinary pairs: concordant flags for arcs
   // (`isConcordantPairRead`, shared with `svSignal`), a modal |TLEN| for the
@@ -95,9 +95,8 @@ export interface ComputedArc {
   // its breakpoint to the base and a pair's endpoints are its own. An
   // interchromosomal arc counts its windowed cluster
   // (`clusteredInterchromSupport`), since mate pairs scatter over a fragment
-  // length rather than stacking on a base; that is also the
-  // number `minInterchromReads` filters on, so drawn and filtered agree. A tick
-  // is windowed too, but sums every cluster reaching it (`pushLine`).
+  // length rather than stacking on a base. That counts this lane's reads, where
+  // `minInterchromReads` filters on every lane's. A tick is windowed too, but sums every cluster reaching it (`pushLine`).
   support: number
   // The windowed cluster `support` is the size of, on an interchromosomal arc.
   // Every arc of a cluster reports the whole of it, so a sum over arcs takes
@@ -160,7 +159,7 @@ export interface ComputedLine {
   // arc's: the sum of the sizes of the distinct windowed clusters reaching this
   // coordinate, each once. `pushLine` has why, and `ComputedArc.support` the
   // whole-junction case. `minInterchromReads` is applied to the pairs' total
-  // rather than to its addends, and split clusters are exempt.
+  // over every lane rather than to its addends, and split clusters are exempt.
   support: number
   // The refNames on the far side of this breakpoint, sorted and unique; plural
   // because a breakpoint in a complex rearrangement can reach several.

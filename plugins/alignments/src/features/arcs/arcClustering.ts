@@ -62,8 +62,11 @@ export interface InterchromClusters {
   // Cluster index per `pendingArcs` entry, -1 for an intra-chromosomal one. It
   // spans the whole feed so the caller indexes it by its own loop index.
   clusterOf: number[]
-  // Connections in each cluster, indexed by cluster.
+  // Fragments in each cluster, all in one lane, indexed by cluster: what a
+  // mark reports.
   sizeOf: number[]
+  // Fragments in it over every lane, which the floor tests.
+  pooledSizeOf: number[]
 }
 
 // The window is a property of the evidence, not of the chromosomes. A mate
@@ -105,9 +108,10 @@ export function clearsInterchromFloor(
  * gap between neighbours, not a cluster's diameter, so evenly spaced pairs
  * chain without limit; what that means for the floor at depth is open.
  *
- * `laneOf`, parallel to `arcs`, counts a split junction within its lane, as the
- * junctions band does. Mate links pool over every lane, since a facet scatters
- * a breakpoint's pairs and each lane alone could miss the floor.
+ * `laneOf`, parallel to `arcs`, parts each linked group into one cluster per
+ * lane, so a normal sample's mark never reports the tumor's reads. The floor
+ * tests the group whole (`pooledSizeOf`), since a facet scatters a breakpoint's
+ * pairs and each lane alone could miss it.
  */
 export function clusteredInterchromSupport(
   arcs: PendingArc[],
@@ -116,6 +120,12 @@ export function clusteredInterchromSupport(
 ): InterchromClusters {
   const clusterOf = new Array<number>(arcs.length).fill(-1)
   const sizeOf: number[] = []
+  const pooledSizeOf: number[] = []
+  // Fragments, not records: a PCR or optical copy adds nothing.
+  const fragmentsIn = (members: ClusterEntry[]) =>
+    members.length === 1
+      ? 1
+      : new Set(members.map(m => fragmentEndsKey(arcs[m.index]!, m.index))).size
   // Endpoint order is normalized on refName, as in `arcKey`: which mate is p1
   // is chance, so one translocation arrives as both chr1->chr7 and chr7->chr1
   // and keyed raw would split its support. Each tick still draws at its own
@@ -134,7 +144,7 @@ export function clusteredInterchromSupport(
     }
     const swap = arc.p2Ref < arc.p1Ref
     const windowBp = windowFor(arc, mateWindowBp)
-    const bucket = arc.isSplit ? `split${laneOf[i] ?? ''}` : 'mate'
+    const bucket = arc.isSplit ? 'split' : 'mate'
     const key = swap
       ? `${bucket}\0${arc.p2Ref}\0${arc.p1Ref}`
       : `${bucket}\0${arc.p1Ref}\0${arc.p2Ref}`
@@ -148,21 +158,23 @@ export function clusteredInterchromSupport(
     })
   }
   for (const { windowBp, entries } of byContigPair.values()) {
-    for (const cluster of linkWithinWindow(entries, windowBp)) {
-      const id = sizeOf.length
-      // Fragments, not records: a PCR or optical copy adds nothing.
-      sizeOf.push(
-        cluster.length === 1
-          ? 1
-          : new Set(cluster.map(m => fragmentEndsKey(arcs[m.index]!, m.index)))
-              .size,
-      )
-      for (const m of cluster) {
-        clusterOf[m.index] = id
+    for (const linked of linkWithinWindow(entries, windowBp)) {
+      const pooledSize = fragmentsIn(linked)
+      const byLane = new Map<number | undefined, ClusterEntry[]>()
+      for (const m of linked) {
+        getOrCreate(byLane, laneOf[m.index], () => []).push(m)
+      }
+      for (const cluster of byLane.values()) {
+        const id = sizeOf.length
+        sizeOf.push(byLane.size === 1 ? pooledSize : fragmentsIn(cluster))
+        pooledSizeOf.push(pooledSize)
+        for (const m of cluster) {
+          clusterOf[m.index] = id
+        }
       }
     }
   }
-  return { clusterOf, sizeOf }
+  return { clusterOf, sizeOf, pooledSizeOf }
 }
 
 // One cell of a `windowBp`-sized grid over the two coordinates, and the
