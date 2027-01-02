@@ -374,9 +374,13 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     get treeHasBranchLengths(): boolean {
       return !!self.laneTree && lengthsOf(self.laneTree) !== undefined
     },
-    /** #getter */
+    /**
+     * #getter
+     * what the menu offers the tree's toggles on; undefined for a `rows.tree`
+     * that does not read
+     */
     get rowTree(): string | undefined {
-      return getConf(self, ['rows', 'tree', 'newick'])
+      return self.laneTree && getConf(self, ['rows', 'tree', 'newick'])
     },
     /**
      * #getter
