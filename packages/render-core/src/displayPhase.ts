@@ -91,6 +91,11 @@ export interface DisplayActivityInputs {
   /** a fetch is in flight */
   isLoading: boolean
   /**
+   * The fetch in flight is for somewhere the view has left and the screen is
+   * complete without it. The per-region family alone keeps such a fetch running.
+   */
+  fetchOutrun?: boolean
+  /**
    * The user canceled a fetch and has not retried. Outranks every loading term,
    * since what those wait on is the fetch the user stopped. Kept apart from
    * `isLoading` because a cancel is finished, not pending: folded into the
@@ -142,6 +147,7 @@ export function computeActivityPhase(
     fetchInert,
     viewportEmpty,
     isLoading,
+    fetchOutrun = false,
     fetchCanceled,
     awaitingDependentData,
     rendersCanvas,
@@ -154,7 +160,7 @@ export function computeActivityPhase(
     ? 'ready'
     : fetchCanceled
       ? 'canceled'
-      : isLoading ||
+      : (isLoading && !fetchOutrun) ||
           awaitingDependentData ||
           (rendersCanvas && hostMounted() && !canvasDrawn) ||
           !viewportCurrent()

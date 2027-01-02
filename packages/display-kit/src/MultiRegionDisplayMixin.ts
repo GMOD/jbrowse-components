@@ -89,9 +89,14 @@ export default function MultiRegionDisplayMixin() {
       loadedRegions: regionDataMap<LoadedRegion>('loadedRegions'),
       /**
        * #volatile
-       * The spans the last fetch was issued for, by `displayedRegionIndex`.
+       * The last fetch: the spans it was issued for, by
+       * `displayedRegionIndex`, and whether the view is back over data it
+       * holds, so that nothing on screen waits for it.
        */
-      fetchSpans: new Map<number, Region>() as ReadonlyMap<number, Region>,
+      lastFetch: {
+        spans: new Map<number, Region>(),
+        outrun: (): boolean => false,
+      },
     }))
     .views(self => ({
       /**
@@ -185,7 +190,7 @@ export default function MultiRegionDisplayMixin() {
         return (
           self.isLoading &&
           this.trackVisibleRegions.some(block => {
-            const span = self.fetchSpans.get(block.displayedRegionIndex)
+            const span = self.lastFetch.spans.get(block.displayedRegionIndex)
             return (
               span?.refName === block.refName &&
               span.start < block.end &&
@@ -193,6 +198,15 @@ export default function MultiRegionDisplayMixin() {
             )
           })
         )
+      },
+
+      /**
+       * #getter
+       * The running fetch is for a place or zoom the view has left, and the
+       * screen is complete without it.
+       */
+      get fetchOutrun(): boolean {
+        return self.isLoading && self.lastFetch.outrun()
       },
 
       /**
@@ -631,7 +645,6 @@ export default function MultiRegionDisplayMixin() {
           const issued = new Map(
             needed.map(n => [n.displayedRegionIndex, n.region]),
           )
-          self.fetchSpans = issued
           const { bpPerPx } = self.host
           const stored = new Set<number>()
           const answersScreen = () =>
@@ -650,6 +663,7 @@ export default function MultiRegionDisplayMixin() {
             self.dataCurrent
           const heldAtIssue = screenHeld()
           const outrun = () => !heldAtIssue && screenHeld() && !answersScreen()
+          self.lastFetch = { spans: issued, outrun }
           await self.runFetch(async ctx => {
             const regionCtx: RegionFetchContext = {
               ...ctx,

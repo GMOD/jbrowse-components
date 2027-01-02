@@ -83,6 +83,49 @@ test('a zoom there and back keeps what the view holds', async () => {
   await expectHeld(display)
 })
 
+test.each([1, 8])(
+  'the overlay goes once the view is back, from %s times the zoom',
+  async zoom => {
+    const { display, view } = await loaded()
+    display.markCanvasDrawn()
+    const { bpPerPx, offsetPx } = view
+    const away = () => {
+      view.zoomTo(bpPerPx * zoom)
+      view.scrollTo(view.offsetPx + view.width * 4)
+    }
+    const back = () => {
+      view.zoomTo(bpPerPx)
+      view.scrollTo(offsetPx)
+    }
+    away()
+    await jest.advanceTimersByTimeAsync(1000)
+    expect(display.displayPhase).toBe('loading')
+    back()
+    expect(display.isLoading).toBe(true)
+    expect(display.displayPhase).toBe('ready')
+
+    // held, and for another zoom's arguments
+    display.setFetchKey('moved')
+    expect(display.displayPhase).toBe('loading')
+    display.setFetchKey('')
+    expect(display.displayPhase).toBe('ready')
+
+    away()
+    expect(display.displayPhase).toBe('loading')
+  },
+)
+
+test('the overlay stays while the fetch is for what is on screen', async () => {
+  const { display, control } = await loaded()
+  display.markCanvasDrawn()
+  display.setFetchKey('moved')
+  await jest.advanceTimersByTimeAsync(1000)
+  expect(display.displayPhase).toBe('loading')
+  await jest.advanceTimersByTimeAsync(control.fetchDelayMs)
+  expect(display.displayPhase).toBe('ready')
+  expect(display.loadedData.get(0)).toBe('elsewhere')
+})
+
 test('a failure the view came back from raises no error over what it holds', async () => {
   const { display, view, control } = await loaded()
   const home = view.offsetPx
