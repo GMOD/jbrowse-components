@@ -200,8 +200,8 @@ export default async function createViewState(
   )
   // createModel resolves only the view type its session model embeds; the
   // displays a session names are dynamic imports too
-  await pluginManager.preloadSessionTypes(opts.defaultSession)
-  await pluginManager.preloadSessionTypes(opts.session)
+  await pluginManager.preloadSessionTypes(opts.defaultSession, opts.tracks)
+  await pluginManager.preloadSessionTypes(opts.session, opts.tracks)
   const blobs = localFiles ? registerLocalFiles(localFiles) : undefined
   const stateTree = model.create(
     {

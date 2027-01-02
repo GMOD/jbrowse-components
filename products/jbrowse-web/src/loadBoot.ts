@@ -265,7 +265,7 @@ async function resolveSession(
   try {
     if (sessionSource) {
       return sessionSource.type === 'snapshot'
-        ? await loadSnapshot(sessionSource.snapshot as SessionSnap)
+        ? await loadSnapshot(sessionSource.snapshot)
         : { sessionSource }
     } else if (link.type === 'imported') {
       // read from the share service the config names, for a `share-` one
@@ -276,7 +276,7 @@ async function resolveSession(
         ),
         password,
       })
-      return await loadSnapshot(withFreshId(session))
+      return await loadSnapshot(withoutId(session))
     } else if (link.type === 'local') {
       const crashed = readCrashedSession()
       if (
@@ -300,10 +300,17 @@ async function resolveSession(
 }
 
 /**
- * An imported session is a new local one, so opening one link in two tabs does
- * not make them autosave over each other.
+ * An imported session, or a copy, is a new local one, so opening one link in two
+ * tabs does not make them autosave over each other. Without an id, since one
+ * says the session is saved under it (`BaseRootModel.setSession`).
  */
-function withFreshId(session: Snap): SessionSnap {
+function withoutId(session: Snap): SessionSnap {
+  const { id: _id, ...rest } = session
+  return rest
+}
+
+/** A copy saved here before it opens */
+function withFreshId(session: Snap): SessionSnap & { id: string } {
   return { ...session, id: createElementId() }
 }
 
@@ -449,7 +456,7 @@ async function readLocalSession(
     const lost =
       tab && onlyInTab && !(await keepTabCopy(tab, savedWith ?? pageConfig))
     return {
-      snapshot: withFreshId(namedAsCopy(snapshot)),
+      snapshot: withoutId(namedAsCopy(snapshot)),
       notice: `${copyNotice(FROM_ANOTHER_CONFIG)}${lost ? ORIGINAL_NOT_SAVED : ''}`,
     }
   }
@@ -459,10 +466,11 @@ async function readLocalSession(
   if (claim === 'claimed' || (claim === 'unsupported' && tab)) {
     return { snapshot: { ...snapshot, id } }
   }
-  const copy = withFreshId(snapshot)
-  if (onlyInTab) {
-    await keepTabCopy(copy, pageConfig)
+  if (!onlyInTab) {
+    return { snapshot: withoutId(snapshot) }
   }
+  const copy = withFreshId(snapshot)
+  await keepTabCopy(copy, pageConfig)
   return {
     snapshot: copy,
     notice: diverged ? copyNotice(SAVED_ELSEWHERE) : undefined,

@@ -46,7 +46,6 @@ interface RetypedTrack {
   array: MSTArray
   index: number
   snapshot: ReturnType<typeof shownTrackSnapshot>
-  displayType: string
   reopenedAs: string
   displayReset: boolean
 }
@@ -55,60 +54,46 @@ type LoadingSession = IAnyStateTreeNode & {
   notify?: (message: string, level: 'warning') => void
 }
 
-/**
- * `filterSessionInPlace` over a whole session, telling the user which tracks
- * it dropped: one config with a refused value costs its own track, never the
- * session. A track whose config changed type since the session was saved is
- * reopened as the new type instead.
- */
-export function dropUnloadableTracks(session: LoadingSession) {
-  const retyped: RetypedTrack[] = []
-  const dropped = filterSessionInPlace(session, getType(session), [], retyped)
-  const { pluginManager } = getEnv(session)
-  const loads = retyped.flatMap(r => {
-    const record = pluginManager.resolveDisplayTypeRecord(r.displayType)
-    return record && !record.isStateModelLoaded ? [record.loadStateModel()] : []
-  })
-  if (loads.length === 0) {
-    reportReopened(session, dropped, retyped)
-  } else {
-    Promise.all(loads)
-      .then(() => {
-        reportReopened(session, dropped, retyped)
-      })
-      .catch((e: unknown) => {
-        console.error(e)
-        notifyDropped(session, [...dropped, ...retyped.map(r => r.entry)], [])
-      })
-  }
+/** What `settleOpenTracks` did, each line absent when there is none */
+interface TrackLoadReport {
+  removed?: string
+  reopened?: string
 }
 
-function reportReopened(
-  session: LoadingSession,
-  dropped: DroppedSessionNode[],
-  retyped: RetypedTrack[],
-) {
+/**
+ * `filterSessionInPlace` over a whole session, saying which tracks it dropped:
+ * one config with a refused value costs its own track, never the session. A
+ * track whose config changed type since the session was saved is reopened as
+ * the new type instead, with the display code `preloadSessionTypes` loaded for
+ * it, or dropped too if that failed to load.
+ */
+export function settleOpenTracks(session: LoadingSession): TrackLoadReport {
+  const retyped: RetypedTrack[] = []
+  const dropped = filterSessionInPlace(session, getType(session), [], retyped)
   // one batch, so no reaction sees a reopened track that fails to load before
   // it is taken back out
   const reopened = runInAction(() => reinsert(retyped))
-  notifyDropped(
-    session,
-    [
+  return {
+    removed: describeRemoved([
       ...dropped,
       ...retyped.filter(r => !reopened.includes(r)).map(r => r.entry),
-    ],
-    reopened,
-  )
+    ]),
+    reopened: describeReopened(reopened),
+  }
 }
 
-function notifyDropped(
+/** `settleOpenTracks`, telling the user what it did */
+export function dropUnloadableTracks(session: LoadingSession) {
+  const { removed, reopened } = settleOpenTracks(session)
+  notifyLines(session, [removed, reopened])
+}
+
+/** One warning made of the lines there are, on a session still open */
+export function notifyLines(
   session: LoadingSession,
-  removed: DroppedSessionNode[],
-  reopened: RetypedTrack[],
+  lines: (string | undefined)[],
 ) {
-  const message = [describeRemoved(removed), describeReopened(reopened)]
-    .filter(line => line !== undefined)
-    .join('. ')
+  const message = lines.filter(line => line !== undefined).join('. ')
   if (message && isAlive(session)) {
     session.notify?.(message, 'warning')
   }
@@ -240,7 +225,6 @@ function retypedTrack(
               initialSnapshot: rest,
               displayInitialSnapshot: keepsDisplay ? oldDisplay : {},
             }),
-            displayType: picked.type,
             reopenedAs: liveConf.type,
             displayReset: !keepsDisplay,
           }

@@ -718,6 +718,18 @@ export function runtimePluginRecords(
   })
 }
 
+/** Every object in a snapshot, at any depth */
+function* objectsIn(node: unknown): Generator<Record<string, unknown>> {
+  if (node && typeof node === 'object') {
+    if (!Array.isArray(node)) {
+      yield node as Record<string, unknown>
+    }
+    for (const child of Object.values(node)) {
+      yield* objectsIn(child)
+    }
+  }
+}
+
 export default class PluginManager {
   plugins: Plugin[] = []
 
@@ -1438,22 +1450,11 @@ export default class PluginManager {
    */
   private sessionElementTypes(sessionSnapshot: unknown) {
     const names = new Set<string>()
-    const walk = (node: unknown) => {
-      if (Array.isArray(node)) {
-        for (const item of node) {
-          walk(item)
-        }
-      } else if (node && typeof node === 'object') {
-        for (const [key, value] of Object.entries(node)) {
-          if (key === 'type' && typeof value === 'string') {
-            names.add(value)
-          } else {
-            walk(value)
-          }
-        }
+    for (const { type } of objectsIn(sessionSnapshot)) {
+      if (typeof type === 'string') {
+        names.add(type)
       }
     }
-    walk(sessionSnapshot)
     return [...names].flatMap(name => {
       const display = this.resolveDisplayTypeRecord(name)
       return [
@@ -1464,13 +1465,66 @@ export default class PluginManager {
   }
 
   /**
-   * Every async code path that hands a snapshot to a synchronous session
-   * instantiation (`setSession`, `cast`) must await this first.
+   * The displays of each open track whose config now names another track type,
+   * which `setSession` reopens as that type
    */
-  async preloadSessionTypes(sessionSnapshot: unknown) {
-    await Promise.all(
-      this.sessionElementTypes(sessionSnapshot).map(t => t.loadStateModel()),
+  private retypedTrackDisplays(
+    sessionSnapshot: unknown,
+    configTracks: readonly object[],
+  ) {
+    const openAs = new Map<string, string>()
+    const own: object[] = []
+    for (const node of objectsIn(sessionSnapshot)) {
+      const { type, configuration, trackId } = node
+      if (typeof trackId === 'string') {
+        own.push(node)
+      } else if (
+        typeof type === 'string' &&
+        typeof configuration === 'string' &&
+        this.trackTypes.has(type)
+      ) {
+        openAs.set(configuration, type)
+      }
+    }
+    const typeNow = new Map<string, string>()
+    for (const conf of openAs.size > 0 ? [...configTracks, ...own] : []) {
+      const { trackId, aliases, type } = conf as {
+        trackId?: string
+        aliases?: string[]
+        type?: string
+      }
+      for (const id of [trackId, ...(aliases ?? [])]) {
+        if (id !== undefined && type !== undefined && openAs.has(id)) {
+          typeNow.set(id, type)
+        }
+      }
+    }
+    return [...typeNow].flatMap(([id, type]) =>
+      type !== openAs.get(id) && this.trackTypes.has(type)
+        ? this.getTrackType(type).displayTypes
+        : [],
     )
+  }
+
+  /**
+   * Every async code path that hands a snapshot to a synchronous session
+   * instantiation (`setSession`, `cast`) must await this first. `configTracks`
+   * is for a caller that has no root model yet.
+   */
+  async preloadSessionTypes(
+    sessionSnapshot: unknown,
+    configTracks?: readonly object[] | null,
+  ) {
+    const tracks = configTracks ?? this.rootModel?.jbrowse.tracks ?? []
+    await Promise.all([
+      ...this.sessionElementTypes(sessionSnapshot).map(t => t.loadStateModel()),
+      // a failure costs the session that track, which `setSession` reports
+      ...this.retypedTrackDisplays(sessionSnapshot, tracks).map(t =>
+        t.loadStateModel().catch((e: unknown) => {
+          console.error(e)
+        }),
+      ),
+    ])
   }
 
   unloadedSessionTypes(sessionSnapshot: unknown) {

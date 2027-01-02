@@ -165,6 +165,19 @@ export async function writeSessionToIDB(snap: Snap, configPath: string) {
   }
 }
 
+/**
+ * `writeSessionToIDB` for a session read back from storage: a database that
+ * refuses the write can already hold it.
+ */
+export async function keepInIDB(snap: Snap, configPath: string) {
+  return (
+    (await writeSessionToIDB(snap, configPath)) ||
+    // as JSON, since this tab's copy has been through it and a row has not
+    JSON.stringify(await readSessionFromIDB(String(snap.id))) ===
+      JSON.stringify(snap)
+  )
+}
+
 async function fetchConfigJson(configPath: string) {
   const uri = configRequestUrl(configPath)
   const response = await fetch(uri).catch((e: unknown) => {

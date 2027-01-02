@@ -208,8 +208,11 @@ export async function createViewStateAsync(input: AsyncViewStateOptions) {
   const engine = createModel(opts.plugins ?? [], opts.makeWorkerInstance)
   // both: the tree is created from `defaultSession` and a restored `session`
   // is applied afterwards
-  await engine.pluginManager.preloadSessionTypes(opts.defaultSession)
-  await engine.pluginManager.preloadSessionTypes(opts.session)
+  await engine.pluginManager.preloadSessionTypes(
+    opts.defaultSession,
+    opts.tracks,
+  )
+  await engine.pluginManager.preloadSessionTypes(opts.session, opts.tracks)
   return finishCreateViewState(opts, engine)
 }
 

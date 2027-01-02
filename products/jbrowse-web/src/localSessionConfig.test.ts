@@ -188,8 +188,9 @@ test('a copy of a copy is named as one copy', async () => {
 
 test('a reload keeps the copy’s id, before and after its first autosave', async () => {
   saveRow('')
-  const { snapshot: copy } = await openLocalSource()
-  const id = String(copy.id)
+  const { snapshot } = await openLocalSource()
+  const id = 'given by the app'
+  const copy: Record<string, unknown> = { ...snapshot, id }
   mirrorInThisTab(copy)
   expect(await openLocalSource(undefined, id)).toEqual({
     type: 'snapshot',

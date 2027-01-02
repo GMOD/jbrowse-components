@@ -1,5 +1,5 @@
 import { scheduleDetachedDestroy } from '@jbrowse/core/util'
-import { detach } from '@jbrowse/mobx-state-tree'
+import { detach, getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { openAuthoredLayout, takeAuthoredLayout } from '../authoredLayout.ts'
 import { dropMalformedViews } from '../dropMalformedViews.ts'
@@ -8,8 +8,13 @@ import {
   describeUnbuildableNodes,
   pruneUnbuildableNodes,
 } from '../pruneUnbuildableNodes.ts'
+import { namedAsCopy } from '../sessionCopy.ts'
 import { migrateSessionSnapshot } from '../sessionMigrations/index.ts'
-import { dropUnloadableTracks } from '../sessionUtils.ts'
+import {
+  dropUnloadableTracks,
+  notifyLines,
+  settleOpenTracks,
+} from '../sessionUtils.ts'
 import { dropConfigCopies } from './dropConfigCopies.ts'
 
 import type { UnbuildableNode } from '../pruneUnbuildableNodes.ts'
@@ -55,21 +60,41 @@ export function prepareSessionSnapshot(
  */
 export function reportDroppedNodes(
   session: Parameters<typeof dropUnloadableTracks>[0],
-  { dropped, leftOut }: { dropped: UnbuildableNode[]; leftOut?: string },
+  prepared: PreparedReport,
+) {
+  notifyPrepared(session, prepared)
+  dropUnloadableTracks(session)
+}
+
+interface PreparedReport {
+  dropped: UnbuildableNode[]
+  leftOut?: string
+}
+
+function notifyPrepared(
+  session: Parameters<typeof dropUnloadableTracks>[0],
+  { dropped, leftOut }: PreparedReport,
 ) {
   for (const message of [leftOut, describeUnbuildableNodes(dropped)]) {
     if (message) {
       session.notify?.(message, 'warning')
     }
   }
-  dropUnloadableTracks(session)
 }
+
+const ORIGINAL_KEPT = 'The original is kept, and this is a copy of it'
+const ORIGINAL_LOST =
+  'The original could not be saved, so this copy replaces it'
 
 /**
  * Swaps a root's optional `session` slot for a snapshot. `assign` writes the
  * slot and returns what is now in it. If the new session throws, it is called
  * again without the tracks and views that are malformed, and with the old
  * session if that leaves nothing to load.
+ *
+ * A session that lost a track or a view reopens as a copy with its own id where
+ * `keepOriginal` has a saved original to keep, or the first autosave would write
+ * the loss over it.
  */
 export function replaceSession({
   pluginManager,
@@ -78,6 +103,7 @@ export function replaceSession({
   oldSession,
   snapshot,
   assign,
+  keepOriginal,
 }: {
   pluginManager: PluginManager
   sessionModelType: IAnyType
@@ -85,6 +111,8 @@ export function replaceSession({
   oldSession: IAnyStateTreeNode | undefined
   snapshot: Record<string, unknown> | undefined
   assign: (value: unknown) => AbstractSessionModel | undefined
+  /** See `BaseRootModelFactory` */
+  keepOriginal?: () => Promise<boolean> | undefined
 }) {
   const prepared = snapshot
     ? prepareSessionSnapshot(
@@ -97,18 +125,14 @@ export function replaceSession({
   const incoming = prepared && dropConfigCopies(prepared.snapshot, jbrowse)
   const assignLoadable = () => {
     try {
-      return assign(incoming)
+      return { session: assign(incoming), malformed: [] }
     } catch (error) {
       const rest = incoming && dropMalformedViews(incoming, sessionModelType)
       if (!rest) {
         throw error
       }
       console.error(error)
-      const session = assign(rest.snapshot)
-      for (const message of rest.messages) {
-        session?.notify(message, 'warning')
-      }
-      return session
+      return { session: assign(rest.snapshot), malformed: rest.messages }
     }
   }
   // Detach first: assigning over it would destroy it inside this action, and
@@ -123,11 +147,12 @@ export function replaceSession({
   // roll an action back, so without this the root would be left with no
   // session at all and the old tree detached-and-alive forever.
   try {
-    const session = assignLoadable()
+    const { session, malformed } = assignLoadable()
     if (session && prepared) {
-      reportDroppedNodes(session, prepared)
+      const open = settleLoad(session, malformed, assign, keepOriginal)
+      notifyPrepared(open, prepared)
       if (prepared.authoredLayout) {
-        openAuthoredLayout(session, prepared.authoredLayout)
+        openAuthoredLayout(open, prepared.authoredLayout)
       }
     }
   } catch (error) {
@@ -141,4 +166,32 @@ export function replaceSession({
   if (oldSession) {
     scheduleDetachedDestroy(oldSession)
   }
+}
+
+/** Reports what a load removed, and returns the session it leaves open */
+function settleLoad(
+  session: AbstractSessionModel,
+  malformed: string[],
+  assign: (value: unknown) => AbstractSessionModel | undefined,
+  keepOriginal: (() => Promise<boolean> | undefined) | undefined,
+) {
+  const { removed, reopened } = settleOpenTracks(session)
+  const lost = removed ? [...malformed, removed] : malformed
+  const keeping = lost.length > 0 ? keepOriginal?.() : undefined
+  if (keeping) {
+    const { id: _id, ...rest } = getSnapshot<Record<string, unknown>>(session)
+    // assigned over, not detached first: nothing outside has seen this session,
+    // and its own first reactions would run without the root they read
+    const copy = assign(namedAsCopy(rest)) ?? session
+    void keeping.then(kept => {
+      notifyLines(copy, [
+        ...lost,
+        kept ? ORIGINAL_KEPT : ORIGINAL_LOST,
+        reopened,
+      ])
+    })
+    return copy
+  }
+  notifyLines(session, [...lost, reopened])
+  return session
 }

@@ -389,7 +389,7 @@ describe('the session a link asks for', () => {
     })
   })
 
-  it('an encoded one gets an id of its own', async () => {
+  it('an encoded one comes without its id, so the app gives it one', async () => {
     const encoded = await toUrlSafeB64(
       JSON.stringify({ id: 'theirs', name: 'Test' }),
     )
@@ -397,9 +397,9 @@ describe('the session a link asks for', () => {
       configSnapshot,
       ...linkTo({ session: `encoded-${encoded}`, loc: 'chr1:1-1000' }),
     })
-    expect(loader.sessionSource).toMatchObject({
+    expect(loader.sessionSource).toEqual({
       type: 'snapshot',
-      snapshot: { name: 'Test', id: expect.not.stringMatching(/^theirs$/) },
+      snapshot: { name: 'Test' },
     })
   })
 

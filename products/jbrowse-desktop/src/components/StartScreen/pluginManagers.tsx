@@ -11,6 +11,7 @@ import {
 import { resolveStorePluginRefs } from '@jbrowse/core/util'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
 import { holdCrashReports } from '@jbrowse/core/util/crashReports'
+import { createElementId } from '@jbrowse/core/util/types/mst'
 import {
   createNamingFailedPlugins,
   notifyPluginLoadFailures,
@@ -199,10 +200,34 @@ export function createStartScreenPluginManager() {
  * saved. Every way of opening a session funnels through here, so `sessionPath`
  * is set exactly once per session and always alongside the snapshot it belongs
  * to — the pair that used to be assembled separately at each call site.
+ *
+ * `savesToItsFile` says the session was read from `sessionPath`. Then it has an
+ * id, and one that loses a track or a view comes back as a copy under another
+ * (`BaseRootModel.setSession`), which saves to a new autosave so the file keeps
+ * what was lost.
  */
-async function openSession(snap: JBrowseConfigInput, sessionPath: string) {
-  const pm = await createPluginManager(snap)
-  ;(pm.rootModel as DesktopRootModel | undefined)?.setSessionPath(sessionPath)
+async function openSession(
+  snap: JBrowseConfigInput,
+  sessionPath: string,
+  savesToItsFile = false,
+) {
+  const { id: savedId, ...session } = snap.defaultSession ?? {}
+  const id = savesToItsFile ? (savedId ?? createElementId()) : undefined
+  const pm = await createPluginManager({
+    ...snap,
+    ...(id
+      ? { defaultSession: { ...session, id } }
+      : snap.defaultSession
+        ? { defaultSession: session }
+        : {}),
+  })
+  const rootModel = pm.rootModel as DesktopRootModel | undefined
+  if (rootModel) {
+    const isCopy = id !== undefined && rootModel.session?.id !== id
+    rootModel.setSessionPath(
+      isCopy ? await invokeIpc('newAutosavePath') : sessionPath,
+    )
+  }
   return pm
 }
 
@@ -213,7 +238,7 @@ async function openSession(snap: JBrowseConfigInput, sessionPath: string) {
  */
 export async function loadPluginManager(filePath: string) {
   const { snap, sessionPath } = await invokeIpc('loadSession', filePath)
-  return openSession(snap, sessionPath)
+  return openSession(snap, sessionPath, sessionPath === filePath)
 }
 
 /**

@@ -44,7 +44,8 @@ export interface SessionDB extends DBSchema {
 export type { LayoutNode, ViewSpec } from '@jbrowse/app-core'
 
 export interface SessionSnap {
-  id: string
+  // absent on one that is not saved here, and that the app gives an id
+  id?: string
   sessionPlugins?: PluginDefinition[]
   [key: string]: unknown
 }

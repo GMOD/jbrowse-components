@@ -1294,7 +1294,8 @@ last changes are lost once another tab saves that session.
 Each session is recorded with the URL of its config, and **Recent sessions**
 lists the ones saved with the config that is open. A link naming a session saved
 with a different config opens a copy of it, so the original keeps tracks this
-config does not have.
+config does not have. So does one whose track has left the config, or whose
+track or view cannot be loaded, and a warning names what the copy is missing.
 
 ### &session=share-
 
