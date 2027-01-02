@@ -1,5 +1,8 @@
-import { getConf } from '@jbrowse/core/configuration'
-import { getSession, launchOrReplaceView } from '@jbrowse/core/util'
+import {
+  getSession,
+  launchOrReplaceView,
+  viewAssemblyNameFor,
+} from '@jbrowse/core/util'
 import { getIdentifier } from '@jbrowse/mobx-state-tree'
 
 import { buildReadVsRefSpec } from './buildReadVsRefSpec.ts'
@@ -16,11 +19,11 @@ export async function launchLinearReadVsRef({
   replacing,
 }: ReadVsRefLaunchArgs) {
   const session = getSession(track)
-  const [trackAssembly] = getConf(track, 'assemblyNames')
-  if (!trackAssembly) {
-    throw new Error('track has no assembly')
+  const assemblyName = viewAssemblyNameFor(track)
+  if (!assemblyName) {
+    throw new Error('the view shows no assembly')
   }
-  const assembly = await session.assemblyManager.requireAssembly(trackAssembly)
+  const assembly = await session.assemblyManager.requireAssembly(assemblyName)
   const sequenceTrackId = getIdentifier(assembly.configuration.sequence)
   if (!sequenceTrackId) {
     throw new Error('assembly has no reference sequence track')

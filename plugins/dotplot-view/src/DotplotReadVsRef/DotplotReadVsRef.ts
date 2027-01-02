@@ -1,8 +1,8 @@
-import { getConf } from '@jbrowse/core/configuration'
 import {
   getContainingView,
   getSession,
   launchOrReplaceView,
+  viewAssemblyNameFor,
 } from '@jbrowse/core/util'
 
 import { MIN_BORDER } from '../DotplotView/components/util.ts'
@@ -21,11 +21,11 @@ export async function launchDotplotReadVsRef({
   replacing,
 }: ReadVsRefLaunchArgs) {
   const session = getSession(track)
-  const [trackAssembly] = getConf(track, 'assemblyNames')
-  if (!trackAssembly) {
-    throw new Error('track has no assembly')
+  const assemblyName = viewAssemblyNameFor(track)
+  if (!assemblyName) {
+    throw new Error('the view shows no assembly')
   }
-  const assembly = await session.assemblyManager.requireAssembly(trackAssembly)
+  const assembly = await session.assemblyManager.requireAssembly(assemblyName)
   // The dotplot has no width until it is laid out, so the initial bpPerPx is
   // sized against the geometry it will come up in: the width of the view the
   // read was clicked in (the new view docks into the same column) and the

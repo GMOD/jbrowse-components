@@ -10,6 +10,7 @@ import {
   adapterRefName,
   canonicalAdapterRefName,
   getSession,
+  viewAssemblyNameFor,
 } from '@jbrowse/core/util'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { getTag } from '@jbrowse/modifications-utils'
@@ -132,7 +133,7 @@ export async function fetchPrimaryAlignment(
 ) {
   return resolvePrimaryAlignment(preFeature, async loci => {
     const { rpcManager, assemblyManager } = getSession(track)
-    const [asm] = getConf(track, 'assemblyNames')
+    const asm = viewAssemblyNameFor(track)
     // An SA refName is the file's own spelling. The RPC renames a region from
     // the assembly's canonical name into the adapter's, so it is put into the
     // canonical namespace first rather than relying on that rename missing.
