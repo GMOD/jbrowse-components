@@ -1,110 +1,110 @@
 {
   "index": {
-    "chunks": 302,
-    "gzipKb": 525
+    "chunks": 297,
+    "gzipKb": 512
   },
   "color-and-group-by-a-field": {
-    "chunks": 308,
-    "gzipKb": 527
+    "chunks": 304,
+    "gzipKb": 515
   },
   "custom-adapter": {
-    "chunks": 312,
-    "gzipKb": 532
+    "chunks": 309,
+    "gzipKb": 521
   },
   "dark-theme": {
-    "chunks": 303,
-    "gzipKb": 525
+    "chunks": 298,
+    "gzipKb": 512
   },
   "every-chromosome": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 511
   },
   "export-svg": {
-    "chunks": 335,
-    "gzipKb": 551
+    "chunks": 331,
+    "gzipKb": 539
   },
   "feature-details": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 512
   },
   "gene-lanes": {
-    "chunks": 344,
-    "gzipKb": 581
+    "chunks": 340,
+    "gzipKb": 568
   },
   "genome-by-name": {
-    "chunks": 304,
-    "gzipKb": 525
+    "chunks": 299,
+    "gzipKb": 513
   },
   "local-files": {
-    "chunks": 302,
-    "gzipKb": 525
+    "chunks": 297,
+    "gzipKb": 512
   },
   "multiple-tracks": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 511
   },
   "plot-from-json": {
-    "chunks": 308,
-    "gzipKb": 527
+    "chunks": 304,
+    "gzipKb": 515
   },
   "scalebar-and-gridlines": {
-    "chunks": 302,
-    "gzipKb": 525
+    "chunks": 297,
+    "gzipKb": 512
   },
   "search-by-name": {
-    "chunks": 304,
-    "gzipKb": 526
+    "chunks": 299,
+    "gzipKb": 513
   },
   "search-results": {
-    "chunks": 303,
-    "gzipKb": 525
+    "chunks": 298,
+    "gzipKb": 512
   },
   "session-in-url": {
-    "chunks": 306,
-    "gzipKb": 530
+    "chunks": 301,
+    "gzipKb": 517
   },
   "static-first-paint": {
     "chunks": 10,
     "gzipKb": 92
   },
   "synteny": {
-    "chunks": 436,
-    "gzipKb": 728
+    "chunks": 432,
+    "gzipKb": 716
   },
   "table-of-calls": {
-    "chunks": 303,
-    "gzipKb": 525
+    "chunks": 298,
+    "gzipKb": 512
   },
   "track-labels": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 511
   },
   "track-loading-and-errors": {
-    "chunks": 303,
-    "gzipKb": 525
+    "chunks": 298,
+    "gzipKb": 512
   },
   "track-selector": {
-    "chunks": 302,
-    "gzipKb": 525
+    "chunks": 297,
+    "gzipKb": 512
   },
   "track-settings": {
-    "chunks": 304,
-    "gzipKb": 525
+    "chunks": 299,
+    "gzipKb": 512
   },
   "ultraminimal": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 511
   },
   "view-controls": {
-    "chunks": 304,
-    "gzipKb": 526
+    "chunks": 299,
+    "gzipKb": 513
   },
   "view-loading-and-errors": {
-    "chunks": 303,
-    "gzipKb": 525
+    "chunks": 298,
+    "gzipKb": 512
   },
   "web-worker": {
-    "chunks": 302,
-    "gzipKb": 524
+    "chunks": 297,
+    "gzipKb": 511
   }
 }
