@@ -147,7 +147,11 @@ async function confirmDiscard(parent: BrowserWindow, discardLabel: string) {
 // link points at is no answer: any page can write a link to jbrowse.org whose
 // config is its own. The link itself follows, shortened — see
 // describeLaunchLink for why it cannot be shown whole.
-async function confirmOpenLink(url: string, parent: BrowserWindow | null) {
+async function confirmOpenLink(
+  url: string,
+  parent: BrowserWindow | null,
+  sessionOpen: boolean,
+) {
   const { configUrl, origin, displayUrl, refusal } = describeLaunchLink(url)
   const options = refusal
     ? {
@@ -168,7 +172,7 @@ async function confirmOpenLink(url: string, parent: BrowserWindow | null) {
         message: origin
           ? `Open a new session from ${origin}?`
           : 'Open a new session from this link?',
-        detail: `${configUrl ? `Config: ${configUrl}\n\n` : ''}${displayUrl}\n\nThis replaces the session you have open.`,
+        detail: `${configUrl ? `Config: ${configUrl}\n\n` : ''}${displayUrl}${sessionOpen ? '\n\nThis replaces the session you have open.' : ''}`,
       }
   // a macOS sheet on a minimized window, or a Windows dialog its minimized
   // owner hides, would ask a question nobody can see
@@ -361,7 +365,7 @@ function runApp() {
       )
     } else if (
       target?.type === 'link' &&
-      !(await confirmOpenLink(target.url, wm.current))
+      !(await confirmOpenLink(target.url, wm.current, closeGuard.sessionOpen))
     ) {
       await wm.ensureWindow()
     } else {
