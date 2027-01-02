@@ -17,6 +17,7 @@ import {
 import { MISMATCH_MARK, mismatchHit } from '../../features/mismatch/mark.ts'
 import { hitTestModification } from '../../features/modification/hitTest.ts'
 import { modificationsEnabled } from '../../features/modification/mark.ts'
+import { cellBasesAt } from '../../features/pileupShape.ts'
 import { hitTestFeature } from '../../features/read/hitTest.ts'
 import { SOFTCLIP_BASES_MARK } from '../../features/softclipBases/mark.ts'
 import { countedEventsOf } from '../../shared/drawnReads.ts'
@@ -104,9 +105,10 @@ export interface ContextMenuHit {
   // Required — the pipeline only reports a hit inside a resolved block, so a
   // menu built without one was never a real state.
   block: ResolvedBlock
-  // The genomic COLUMN under the cursor, whatever mark answered. The read
-  // menu's position sorts and the cigar submenu's base-pair sort both anchor
-  // here rather than on a mark's own start — see getHitMenuItems.
+  // The genomic COLUMN under the cursor, or the base of the mismatch that
+  // answered, which zoomed out is one of several in the pixel. The read menu's
+  // position sorts and the cigar submenu's base-pair sort both anchor here
+  // rather than on a wider mark's own start — see getHitMenuItems.
   genomicPos: number
   cigarHit?: CigarHitResult
   indicatorHit?: IndicatorHitResult
@@ -153,16 +155,28 @@ export function contextMenuTargetForHit(
     return { featureId: result.nearerId }
   }
   const block = result.resolved
-  const base = { block, genomicPos: canvasXToBasePos(canvasX, block) }
+  const cigarHit =
+    result.type === 'cigar'
+      ? result.hit
+      : result.type === 'modification'
+        ? result.cigarHit
+        : undefined
+  const base = {
+    block,
+    genomicPos:
+      cigarHit?.type === 'mismatch'
+        ? cigarHit.position
+        : canvasXToBasePos(canvasX, block),
+  }
   switch (result.type) {
     case 'cigar':
       return {
-        hit: { ...base, cigarHit: result.hit },
+        hit: { ...base, cigarHit },
         featureId: result.featureHit?.id,
       }
     case 'modification':
       return {
-        hit: { ...base, cigarHit: result.cigarHit, modHit: result.hit },
+        hit: { ...base, cigarHit, modHit: result.hit },
         featureId: result.featureHit?.id,
       }
     case 'indicator':
@@ -306,19 +320,23 @@ function hitTestSignificantGap(
   return gap && gap.length >= minLength ? gap : undefined
 }
 
-// The mismatches at the base under the cursor, back to front: a mismatch cell
-// answers only at its own base, and `mismatchPositions` ascends (a tested
-// contract), so a binary search bounds the run instead of a scan of them all.
-function mismatchesAt(resolved: ResolvedBlock, xPx: number) {
+// The mismatches with ink under the cursor, back to front. `mismatchPositions`
+// ascends (a tested contract), so a binary search bounds the run instead of a
+// scan of them all.
+function mismatchesAt(
+  resolved: ResolvedBlock,
+  xPx: number,
+  hairlinePx: number,
+) {
   const positions = resolved.rpcData.mismatchPositions
-  const basePos = bpAtPx(xPx, markBlock(resolved))
-  const start = lowerBound(positions, basePos)
-  return backToFront(start, lowerBound(positions, basePos + 1, start))
+  const [from, to] = cellBasesAt(xPx, markBlock(resolved), hairlinePx)
+  const start = lowerBound(positions, from)
+  return backToFront(start, lowerBound(positions, to, start))
 }
 
 // Priority chain across CIGAR features, top-down:
 //  1. large insertions (wide boxes that overlap SNPs)
-//  2. mismatches (1bp features under the cursor base)
+//  2. mismatches (1bp features, widened to a pixel zoomed out)
 //  3. small insertions (thin bars that don't overlap SNPs)
 //  4. gaps (deletions/skips spanning the read body)
 //  5. clips (interbase bars at alignment edges; softclip wins over hardclip)
@@ -357,7 +375,10 @@ function hitTestCigarItem(
     return insertionHit(data, large)
   }
   if (perBase) {
-    const mismatch = at(MISMATCH_MARK, mismatchesAt(resolved, xPx))
+    const mismatch = at(
+      MISMATCH_MARK,
+      mismatchesAt(resolved, xPx, state.hairlinePx),
+    )
     if (mismatch !== undefined) {
       return mismatchHit(data, mismatch)
     }

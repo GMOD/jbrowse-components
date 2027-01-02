@@ -353,7 +353,7 @@ export function getHitMenuItems(
     // above. snpBase annotates the widget when the modified base is also a SNP,
     // mirroring the left-click path.
     if (modHit) {
-      const snpBase = snpBaseFromCigar(cigarHit)
+      const snpBase = snpBaseFromCigar(cigarHit, modHit.position)
       items.push({
         label: 'Open modification details',
         icon: MenuOpenIcon,

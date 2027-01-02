@@ -1,5 +1,9 @@
 import { insertionSizeAlpha } from '@jbrowse/alignments-core'
-import { bpAtPx, bpAtPxExact } from '@jbrowse/render-core/canvas2dUtils'
+import {
+  bpAtPx,
+  bpAtPxExact,
+  makeBpMapper,
+} from '@jbrowse/render-core/canvas2dUtils'
 import { sweepMarkAgainstHit } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import {
@@ -167,13 +171,32 @@ function inSpan(
   return bp >= positions[i * 2]! && bp < positions[i * 2 + 1]!
 }
 
+// At 1 bp/px and closer the base under the cursor; past it a cell with ink in
+// the cursor's pixel, unless a later one on the row is drawn over it there.
 function inCell(
   positions: Uint32Array,
+  rows: Uint16Array,
   block: RenderBlock,
+  { hairlinePx }: RenderState,
   i: number,
   xPx: number,
+  answers: (i: number) => boolean = () => true,
 ) {
-  return bpAtPx(xPx, block) === positions[i]
+  if (bpPerPxOf(block) <= 1) {
+    return bpAtPx(xPx, block) === positions[i]
+  }
+  const toX = makeBpMapper(block)
+  const inPixel = (k: number) => {
+    const edge = toX(positions[k]!)
+    const left = block.reversed ? edge - hairlinePx : edge
+    return left < xPx + 1 && left + hairlinePx > xPx
+  }
+  return (
+    inPixel(i) &&
+    !positions.some(
+      (_, k) => k > i && rows[k] === rows[i] && answers(k) && inPixel(k),
+    )
+  )
 }
 
 function gapCase(
@@ -243,9 +266,14 @@ function mismatchCase(
     },
     rows: r => r.mismatchYs,
     withRows: (r, mismatchYs) => ({ ...r, mismatchYs }),
-    contains: (r, block, state, i, xPx) =>
-      inCell(r.mismatchPositions, block, i, xPx) &&
-      passesFrequencyGate(bpPerPxOf(block), r.mismatchFrequencies[i]!),
+    contains: (r, block, state, i, xPx) => {
+      const answers = (k: number) =>
+        passesFrequencyGate(bpPerPxOf(block), r.mismatchFrequencies[k]!)
+      return (
+        answers(i) &&
+        inCell(r.mismatchPositions, r.mismatchYs, block, state, i, xPx, answers)
+      )
+    },
   }
 }
 
@@ -293,8 +321,8 @@ function perBaseQuality(scale: number): Case<PerBaseQualityUploadData> {
     },
     rows: r => r.perBaseQualYs,
     withRows: (r, perBaseQualYs) => ({ ...r, perBaseQualYs }),
-    contains: (r, block, _state, i, xPx) =>
-      inCell(r.perBaseQualPositions, block, i, xPx),
+    contains: (r, block, state, i, xPx) =>
+      inCell(r.perBaseQualPositions, r.perBaseQualYs, block, state, i, xPx),
   }
 }
 
@@ -309,8 +337,8 @@ function perBaseLetter(scale: number): Case<PerBaseLetterUploadData> {
     },
     rows: r => r.perBaseLetterYs,
     withRows: (r, perBaseLetterYs) => ({ ...r, perBaseLetterYs }),
-    contains: (r, block, _state, i, xPx) =>
-      inCell(r.perBaseLetterPositions, block, i, xPx),
+    contains: (r, block, state, i, xPx) =>
+      inCell(r.perBaseLetterPositions, r.perBaseLetterYs, block, state, i, xPx),
   }
 }
 
@@ -325,8 +353,8 @@ function softclipBases(scale: number): Case<SoftclipBasesUploadData> {
     },
     rows: r => r.softclipBaseYs,
     withRows: (r, softclipBaseYs) => ({ ...r, softclipBaseYs }),
-    contains: (r, block, _state, i, xPx) =>
-      inCell(r.softclipBasePositions, block, i, xPx),
+    contains: (r, block, state, i, xPx) =>
+      inCell(r.softclipBasePositions, r.softclipBaseYs, block, state, i, xPx),
   }
 }
 
@@ -343,8 +371,8 @@ function modifications(scale: number): Case<ModificationUploadData> {
     },
     rows: r => r.modificationYs,
     withRows: (r, modificationYs) => ({ ...r, modificationYs }),
-    contains: (r, block, _state, i, xPx) =>
-      inCell(r.modificationPositions, block, i, xPx),
+    contains: (r, block, state, i, xPx) =>
+      inCell(r.modificationPositions, r.modificationYs, block, state, i, xPx),
   }
 }
 

@@ -452,7 +452,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
           mouseoverExtraInformation: formatModificationTooltip(
             result.hit,
             result.resolved.refName,
-            snpBaseFromCigar(result.cigarHit),
+            snpBaseFromCigar(result.cigarHit, result.hit.position),
           ),
         }
       case 'cigar':
@@ -546,7 +546,7 @@ export function useAlignmentsBase(model: LinearAlignmentsDisplayModel) {
           model,
           result.hit,
           result.resolved.refName,
-          snpBaseFromCigar(result.cigarHit),
+          snpBaseFromCigar(result.cigarHit, result.hit.position),
         )
         return
       case 'feature':

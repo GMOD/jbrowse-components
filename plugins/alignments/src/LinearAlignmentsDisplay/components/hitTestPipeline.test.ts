@@ -455,6 +455,80 @@ describe('detailed hit tests still fire when bpPerPx <= threshold', () => {
 
 // The index outlives a switch away from modification coloring until the
 // refetch lands, while the mark stops drawing at once.
+// Zoomed out a mismatch is drawn a pixel wide over the several bases that pixel
+// holds, so each answers wherever its ink is and where the coverage band above
+// names it.
+describe.each([false, true])(
+  'a mismatch is hit across its pixel past 1 bp per pixel (reversed %s)',
+  reversed => {
+    const WIDTH = 40
+    function hits(positions: number[], bpPerPx: number) {
+      const span = WIDTH * bpPerPx
+      const resolved = {
+        ...makeResolved({
+          coverageDepths: new Float32Array(span + 2).fill(1),
+          coverageStartPos: 1000,
+          mismatchPositions: Uint32Array.from(positions),
+          mismatchYs: new Uint16Array(positions.length),
+          mismatchBases: new Uint8Array(positions.length).fill(65),
+          mismatchFrequencies: new Uint8Array(positions.length).fill(255),
+        }),
+        bpRange: [1000, 1000 + span] as [number, number],
+        blockWidth: WIDTH,
+        reversed,
+      }
+      return Array.from({ length: WIDTH }, (_, x) => {
+        const pileup = performHitTest(x, 60, resolved, ZOOMED_OUT_OPTS)
+        const coverage = performHitTest(x, 30, resolved, ZOOMED_OUT_OPTS)
+        const at = contextMenuTargetForHit(pileup, x)?.hit?.genomicPos
+        const mismatch =
+          pileup.type === 'cigar' ? pileup.hit.position : undefined
+        if (mismatch !== undefined) {
+          expect(at).toBe(mismatch)
+        }
+        return {
+          mismatch,
+          coverage:
+            coverage.type === 'coverage' &&
+            positions.includes(coverage.hit.position)
+              ? coverage.hit.position
+              : undefined,
+        }
+      })
+    }
+
+    it.each([1.3, 2, 3, 5, 10, 20, 25])('at %s bp per pixel', bpPerPx => {
+      for (let base = 0; base < 30; base++) {
+        const pos = 1000 + Math.floor(10 * bpPerPx) + base
+        const columns = hits([pos], bpPerPx)
+        const inkLeft = reversed
+          ? WIDTH - (pos - 1000) / bpPerPx - 1
+          : (pos - 1000) / bpPerPx
+        const inked = columns.flatMap((c, x) =>
+          c.mismatch === undefined ? [] : [x],
+        )
+        // where the GPU snaps the cell to
+        expect(inked).toContain(Math.round(inkLeft))
+        expect(inked.every(x => Math.abs(x - inkLeft) < 1 + 1e-9)).toBe(true)
+        for (const { mismatch, coverage } of columns) {
+          expect(coverage === undefined || coverage === mismatch).toBe(true)
+        }
+      }
+    })
+
+    it('answers the one drawn on top of those sharing a pixel', () => {
+      const answers = hits([1102, 1104, 1107], 10).map(c => c.mismatch)
+      expect(new Set(answers)).toEqual(new Set([undefined, 1107]))
+    })
+
+    it('answers the base alone at 1 bp per pixel', () => {
+      const answers = hits([1010], 1).map(c => c.mismatch)
+      expect(answers.filter(a => a !== undefined)).toEqual([1010])
+      expect(answers.indexOf(1010)).toBe(reversed ? WIDTH - 11 : 10)
+    })
+  },
+)
+
 describe('a modification call answers only while the mark draws', () => {
   const fb = new Flatbush(1)
   fb.add(100, 0, 100, 0)
@@ -644,7 +718,7 @@ describe('contextMenuTargetForHit', () => {
         CANVAS_X,
       ),
     ).toEqual({
-      hit: { block: resolved, genomicPos: CLICKED_COLUMN, cigarHit: cigar },
+      hit: { block: resolved, genomicPos: cigar.position, cigarHit: cigar },
       featureId: 'r2',
     })
   })
@@ -681,7 +755,7 @@ describe('contextMenuTargetForHit', () => {
     expect(target).toEqual({
       hit: {
         block: resolved,
-        genomicPos: CLICKED_COLUMN,
+        genomicPos: cigar.position,
         cigarHit: cigar,
         modHit: mod,
       },

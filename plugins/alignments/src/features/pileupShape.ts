@@ -131,8 +131,8 @@ export function pileupChannels({
  * - `span` widens about the mark's midpoint (`fillSpanRect`, the twin of the
  *   shader's `expandMinWidthX`) and contains the FRACTIONAL `genomicPos`.
  * - `cell` floors one-sidedly from the base's low-coordinate edge
- *   (`cellPlacement`, matching `pileupCellX`) and contains the INTEGER
- *   `basePos`.
+ *   (`cellPlacement`, matching `pileupCellX`) and contains the INTEGER bases
+ *   of `cellBasesAt`.
  * - `point` has NO genomic extent — it sits on the edge BETWEEN two reference
  *   bases — so it centres a declared pixel width on the fractional `genomicPos`
  *   and contains a cursor within a declared bp tolerance of it.
@@ -551,6 +551,29 @@ function pointToleranceBp(
     : Math.max(CLIP_HIT_MIN_TOLERANCE_BP, bpPerPx * CLIP_HIT_TOLERANCE_PX)
 }
 
+/**
+ * The bases `[from, to)` whose cell has ink in the pixel at `xPx`: the one base
+ * there at 1 bp/px and closer. Past it, every base in the pixel, as the
+ * coverage band's `coverageBinAt` takes them, and those a hairline below whose
+ * floored cell reaches into it.
+ */
+export function cellBasesAt(
+  xPx: number,
+  block: RenderBlock,
+  hairlinePx: number,
+): [from: number, to: number] {
+  const basePos = bpAtPx(xPx, block)
+  const bpPerPx = 1 / pxPerBpOf(block)
+  if (bpPerPx <= 1) {
+    return [basePos, basePos + 1]
+  }
+  const reachPx = block.reversed ? 1 + hairlinePx : hairlinePx
+  return [
+    Math.floor(bpAtPxExact(xPx, block) - reachPx * bpPerPx) + 1,
+    basePos + (block.reversed ? 1 : Math.ceil(bpPerPx)),
+  ]
+}
+
 // A cell stands on its base's low-coordinate edge and grows toward the next
 // base, leftward on a reversed block: `pileupCellX`, mirrored by `flipX`.
 function cellPlacement(block: RenderBlock, w: number) {
@@ -669,8 +692,8 @@ export function pileupShape(
       const f = frameOf(block, state)
       const { bpPerPx } = f
       const genomicPos = bpAtPxExact(xPx, block)
-      const basePos = bpAtPx(xPx, block)
       const cellBased = pivot === 'cell'
+      const [cellFrom, cellTo] = cellBasesAt(xPx, block, state.hairlinePx)
       let best: MarkHit | undefined
       let bestDistSq = maxDistSq
       for (const i of candidates) {
@@ -689,7 +712,7 @@ export function pileupShape(
             ? Math.abs(genomicPos - startBp) <
               pointToleranceBp(point, c, i, bpPerPx, state)
             : cellBased
-              ? basePos === startBp
+              ? startBp >= cellFrom && startBp < cellTo
               : genomicPos >= startBp && genomicPos < positions[offset + 1]!
         if (!contains || !hitPasses(hit, c, i, bpPerPx)) {
           continue
