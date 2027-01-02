@@ -28,6 +28,20 @@ export interface LegacyUMDPluginDefinition {
   integrity?: string
 }
 
+/**
+ * An `integrity` value holding a hash a browser checks, with any `?option`. The browser ignores any
+ * other token, and one that it checks is enough. Browsers differ on malformed
+ * padding and on which characters besides these separate two hashes.
+ */
+export const CHECKED_INTEGRITY =
+  /(?:^|[\t\n\r ])sha(?:256|384|512)-[A-Za-z0-9+/_-]+={0,2}(?:\?[!-~]*)?(?=[\t\n\r ]|$)/
+
+export const UNCHECKED_INTEGRITY_MESSAGE =
+  'is not a hash the browser can check. Write "sha256-", "sha384-" or "sha512-" and then the base64 hash: a missing prefix is the likely mistake'
+
+export const ESM_INTEGRITY_MESSAGE =
+  'An ES module plugin cannot have an "integrity" hash, which import() does not take. Remove the hash, or name a UMD build with umdUrl'
+
 export type UMDPluginDefinition =
   | UMDLocPluginDefinition
   | UMDUrlPluginDefinition

@@ -8,10 +8,14 @@ import {
   setReExportRegistry,
 } from './ReExports/registry.ts'
 import {
+  CHECKED_INTEGRITY,
+  ESM_INTEGRITY_MESSAGE,
+  UNCHECKED_INTEGRITY_MESSAGE,
   isESMPluginDefinition,
   isUMDPluginDefinition,
   maybePluginUrl,
   pluginDescriptionString,
+  pluginUrl,
   pluginUrlSource,
 } from './pluginDefinitions.ts'
 import { pluginLoadError } from './pluginLoadError.ts'
@@ -65,6 +69,19 @@ function assertRetiredKinds(def: PluginDefinition) {
   }
 }
 
+function assertCheckedIntegrity(def: PluginDefinition) {
+  if ('integrity' in def && def.integrity !== undefined) {
+    if (isESMPluginDefinition(def)) {
+      throw new Error(`${ESM_INTEGRITY_MESSAGE}: ${pluginUrl(def)}`)
+    }
+    if (!CHECKED_INTEGRITY.test(def.integrity)) {
+      throw new Error(
+        `The "integrity" of ${pluginUrl(def)}, ${JSON.stringify(def.integrity)}, ${UNCHECKED_INTEGRITY_MESSAGE}`,
+      )
+    }
+  }
+}
+
 // What a definition *is* — its types, guards, url/name accessors, and
 // same-plugin comparison — lives in pluginDefinitions.ts, which stays free of
 // the ReExports graph this module pulls in. Import from there to inspect a
@@ -89,6 +106,9 @@ export type ReExportLoadersLoader = () => Promise<{
 export interface LoadedPlugin {
   default: PluginConstructor
 }
+
+const INTEGRITY_HINT =
+  'A plugin with an "integrity" hash loads when its file exists and matches the hash, its host sends CORS headers, and any content security policy allows that host in both script-src and connect-src'
 
 function promisifiedLoadScript(
   src: string,
@@ -136,7 +156,11 @@ function promisifiedLoadScript(
     }
     script.onerror = () => {
       window.removeEventListener('error', onWindowError)
-      reject(new Error(`Failed to load script: ${src}`))
+      reject(
+        new Error(
+          `Failed to load script: ${src}${integrity ? `. ${INTEGRITY_HINT}` : ''}`,
+        ),
+      )
     }
     document.head.append(script)
   })
@@ -190,7 +214,13 @@ async function evalInGlobalScope(
   globalName: string,
   integrity?: string,
 ) {
-  const response = await fetch(scriptUrl, { integrity })
+  const response = await fetch(scriptUrl, { integrity }).catch(
+    (error: unknown) => {
+      throw integrity
+        ? new Error(`${String(error)}. ${INTEGRITY_HINT}`, { cause: error })
+        : error
+    },
+  )
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`)
   }
@@ -219,12 +249,13 @@ const pluginTexts = new Map<string, Promise<string | undefined>>()
  * usual route.
  */
 function fetchPluginText(url: string, integrity?: string) {
-  let text = pluginTexts.get(url)
+  const key = `${integrity ?? ''} ${url}`
+  let text = pluginTexts.get(key)
   if (!text) {
     text = fetch(url, { integrity })
       .then(r => (r.ok ? r.text() : undefined))
       .catch(() => undefined)
-    pluginTexts.set(url, text)
+    pluginTexts.set(key, text)
   }
   return text
 }
@@ -278,12 +309,17 @@ async function loadScript(
     await promisifiedLoadScript(scriptUrl, integrity, text !== undefined)
   } else {
     try {
-      const importable = canImportScripts(scope)
-      if (text !== undefined && (!importable || canEval())) {
-        evalScriptText(text, scriptUrl, globalName)
-      } else if (importable) {
+      // a plugin with a hash runs from the text fetched with it
+      const importable = !integrity && canImportScripts(scope)
+      if (importable && (text === undefined || !canEval())) {
         await workerPrefetches.get(scriptUrl)
         scope.importScripts(scriptUrl)
+      } else if (!canEval()) {
+        throw new Error(
+          "a content security policy refuses the eval that runs this plugin. Add 'unsafe-eval' to its script-src",
+        )
+      } else if (text !== undefined) {
+        evalScriptText(text, scriptUrl, globalName)
       } else {
         await evalInGlobalScope(scriptUrl, globalName, integrity)
       }
@@ -458,7 +494,7 @@ export function preloadUMDBundles(defs: PluginDefinition[], baseUri?: string) {
   }
   if (isWebWorker()) {
     for (const def of canImportScripts(globalThis) ? defs : []) {
-      if (isUMDPluginDefinition(def)) {
+      if (isUMDPluginDefinition(def) && !def.integrity) {
         try {
           prefetchWorkerScript(pluginLoadUrl(def, baseUri).href)
         } catch {
@@ -562,6 +598,7 @@ export default class PluginLoader {
   ) {
     assertRetiredKinds(def)
     assertSingleKind(def)
+    assertCheckedIntegrity(def)
     armIfUnderDevelopment(def)
     let plugin: LoadedPlugin
     if (isESMPluginDefinition(def)) {

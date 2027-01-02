@@ -167,6 +167,24 @@ describe('resolvePlugin', () => {
   })
 })
 
+it('keeps an empty hash, for the loader to refuse', () => {
+  const p = plugin({ url: 'https://x/p.js', integrity: '' })
+  expect(resolvePlugin(p, '4.3.0').definition).toEqual({
+    name: 'Test',
+    url: 'https://x/p.js',
+    integrity: '',
+  })
+})
+
+it('keeps the hash of an ES module entry, for the loader to refuse', () => {
+  const p = plugin({ esmUrl: 'https://x/p.esm.js', integrity: 'sha384-z' })
+  expect(resolvePlugin(p, '4.3.0').definition).toEqual({
+    name: 'Test',
+    esmUrl: 'https://x/p.esm.js',
+    integrity: 'sha384-z',
+  })
+})
+
 // The two store surfaces share this, so what one offers is what the other's
 // loader will accept. Every miss here is silent: an entry that vanishes with no
 // diagnostic, or one that installs and does nothing.

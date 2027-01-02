@@ -363,6 +363,196 @@ describe('the registry scan', () => {
   })
 })
 
+describe.each([
+  ['on the page', false],
+  ['in a worker', true],
+])('a plugin with an integrity hash, %s', (_, worker) => {
+  const scope = globalThis as unknown as Record<string, unknown>
+  const url = 'https://example.com/plugin.js'
+  const base64 = 'oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K'
+
+  beforeEach(() => {
+    jest.resetModules()
+    if (worker) {
+      scope.WorkerGlobalScope = class {}
+    }
+  })
+
+  afterEach(() => {
+    delete scope.WorkerGlobalScope
+  })
+
+  async function failure(integrity: string) {
+    const { default: Loader } = await import('./PluginLoader.ts')
+    const append = jest
+      .spyOn(document.head, 'append')
+      .mockImplementation(() => {
+        throw new Error('requested')
+      })
+    const fetched = jest
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('requested'))
+    try {
+      await new Loader().loadPlugin({ name: 'Hashed', url, integrity })
+      return undefined
+    } catch (error) {
+      return String(error)
+    } finally {
+      append.mockRestore()
+      fetched.mockRestore()
+    }
+  }
+
+  it.each([
+    base64,
+    `sha-384${base64}`,
+    `SHA384-${base64}`,
+    `"sha384-${base64}"`,
+    `md5-${base64}`,
+    'sha384-',
+    'sha384-!!!',
+    'sha384-AB===',
+    `sha384-${base64},sha384-${base64}`,
+    `junk\u00A0sha384-${base64}`,
+    `sha384-${base64}?\u00A0`,
+    'sha384-?ct=text/javascript',
+    `junk\fsha384-${base64}`,
+    '',
+  ])('refuses %j and names the prefix', async integrity => {
+    const message = await failure(integrity)
+    expect(message).toContain(JSON.stringify(integrity))
+    expect(message).toMatch(
+      /"sha384-" .* a missing prefix is the likely mistake/,
+    )
+  })
+
+  it.each([
+    `sha256-${base64}`,
+    `sha384-${base64}`,
+    `sha512-${base64}==`,
+    `junk sha384-${base64}`,
+    `sha384-${base64}?ct=text/javascript`,
+    `sha384-${base64}?`,
+    `sha384-${base64}\nsha512-!!!`,
+  ])('requests the file for %j', async integrity => {
+    expect(await failure(integrity)).toContain('requested')
+  })
+})
+
+describe('a worker given a plugin with an integrity hash', () => {
+  const scope = globalThis as unknown as Record<string, unknown>
+  const url = 'https://example.com/hashed.js'
+  const match = 'sha384-match'
+  const spies: jest.SpyInstance[] = []
+  let imported: string[] = []
+
+  beforeEach(() => {
+    jest.resetModules()
+    imported = []
+    scope.WorkerGlobalScope = class {}
+    scope.importScripts = (...urls: string[]) => {
+      imported.push(...urls)
+    }
+    // a browser rejects a hash that does not match as it does a dead host
+    spies.push(
+      jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+        if (init?.integrity && init.integrity !== match) {
+          throw new TypeError('Failed to fetch')
+        }
+        return {
+          ok: true,
+          text: async () => 'var JBrowsePluginHashed={default:class Hashed{}}',
+        } as Response
+      }),
+    )
+  })
+
+  afterEach(() => {
+    for (const spy of spies.splice(0)) {
+      spy.mockRestore()
+    }
+    for (const key of [
+      'WorkerGlobalScope',
+      'importScripts',
+      'JBrowseExports',
+      'JBrowsePluginHashed',
+    ]) {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+      delete scope[key]
+    }
+  })
+
+  function refuseEval() {
+    spies.push(
+      jest.spyOn(globalThis, 'eval').mockImplementation(() => {
+        throw new EvalError('unsafe-eval is not an allowed source of script')
+      }),
+    )
+  }
+
+  async function load(integrity: string, loaderMap: boolean) {
+    const { default: Loader } = await import('./PluginLoader.ts')
+    const records = await new Loader([{ name: 'Hashed', url, integrity }])
+      .installGlobalReExports(
+        globalThis,
+        async () => ({ default: {} }),
+        loaderMap ? async () => ({ default: {} }) : undefined,
+      )
+      .load()
+    return records.map(r => r.plugin.name)
+  }
+
+  describe.each([
+    ['with the loader map', true],
+    ['with no loader map', false],
+  ])('%s', (_, loaderMap) => {
+    it('runs the text it fetched with the hash', async () => {
+      expect(await load(match, loaderMap)).toEqual(['Hashed'])
+      expect(imported).toEqual([])
+    })
+
+    it('says what the hash needs when the fetch fails', async () => {
+      await expect(load('sha384-other', loaderMap)).rejects.toThrow(
+        /Failed to fetch\. A plugin with an "integrity" hash loads when its file exists and matches the hash, its host sends CORS headers, and any content security policy allows that host in both script-src and connect-src/,
+      )
+      expect(imported).toEqual([])
+    })
+
+    it('says what the policy needs when eval is refused', async () => {
+      refuseEval()
+      await expect(load(match, loaderMap)).rejects.toThrow(
+        /refuses the eval that runs this plugin\. Add 'unsafe-eval' to its script-src/,
+      )
+      expect(imported).toEqual([])
+    })
+  })
+
+  it('keeps its text apart from the same url without a hash', async () => {
+    const { default: Loader, preloadPluginTexts } =
+      await import('./PluginLoader.ts')
+    preloadPluginTexts([{ name: 'Hashed', url }])
+    await expect(
+      new Loader([{ name: 'Hashed', url, integrity: 'sha384-other' }])
+        .installGlobalReExports(
+          globalThis,
+          async () => ({ default: {} }),
+          async () => ({ default: {} }),
+        )
+        .load(),
+    ).rejects.toThrow('Failed to fetch')
+  })
+
+  it('refuses a hash on an ES module', async () => {
+    const { default: Loader } = await import('./PluginLoader.ts')
+    const fetchESM = jest.fn()
+    const def = { name: 'Hashed', esmUrl: url, integrity: match }
+    await expect(new Loader([def], { fetchESM }).load()).rejects.toThrow(
+      /Remove the hash, or name a UMD build with umdUrl/,
+    )
+    expect(fetchESM).not.toHaveBeenCalled()
+  })
+})
+
 // load() stays all-or-nothing for callers that cannot degrade (the RPC worker),
 // and rethrows by definition order so which error surfaces doesn't depend on
 // which request happened to fail first.

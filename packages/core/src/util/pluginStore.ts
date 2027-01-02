@@ -104,11 +104,12 @@ function definitionFrom(
   name: string,
   src: UrlFields,
 ): PluginDefinition | undefined {
-  const integrity = src.integrity ? { integrity: src.integrity } : {}
+  const integrity =
+    src.integrity === undefined ? {} : { integrity: src.integrity }
   return src.umdUrl !== undefined
     ? { name, umdUrl: src.umdUrl, ...integrity }
     : src.esmUrl !== undefined
-      ? { name, esmUrl: src.esmUrl }
+      ? { name, esmUrl: src.esmUrl, ...integrity }
       : src.url !== undefined
         ? { name, url: src.url, ...integrity }
         : undefined
