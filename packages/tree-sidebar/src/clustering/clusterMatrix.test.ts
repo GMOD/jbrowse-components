@@ -9,6 +9,7 @@ import {
   imputeMissingToSiteMean,
 } from './clusterMatrix.ts'
 import { gpuDistanceMatrix } from './gpuDistanceMatrix.ts'
+import { rotateClusterRun } from './rotateClusterRun.ts'
 
 import type { NewickNode } from '@gmod/newick'
 
@@ -67,6 +68,33 @@ test('keeps the empty-named row a feature with no value files under', async () =
   })
   expect(leafNames(parseNewick(tree))).toEqual(order.map(i => names[i]))
 })
+
+// The parser trims a bare name, which then matches no row, and two names can
+// differ by the space alone.
+test.each([
+  undefined,
+  [
+    ['K562', 'HepG2 '],
+    ['K562 ', " O'Brien", ''],
+  ],
+])(
+  'keeps the spaces at either end of a row name, banded as %j',
+  async partition => {
+    const names = ['K562 ', 'HepG2 ', 'K562', " O'Brien", '']
+    const rows = names.map(name => ({ name }))
+    const run = await clusterMatrix({
+      data: new Map(names.map((n, i) => [n, [i, (i * 7) % 5]])),
+      partition,
+    })
+    expect(leafNames(parseNewick(run.tree))).toEqual(
+      run.order.map(i => names[i]),
+    )
+    const turned = rotateClusterRun({ rows, ...run, domain: ['K562'] })
+    expect(leafNames(parseNewick(turned.tree!))).toEqual(
+      turned.order.map(i => names[i]),
+    )
+  },
+)
 
 test('leaves a plain row name unquoted', async () => {
   const { tree } = await clusterMatrix({

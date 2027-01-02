@@ -1,7 +1,7 @@
 import { clusterData, toNewick } from '@gmod/hclust'
 import { isAbortException } from '@jbrowse/core/util'
 
-import { renameNewickLeaves } from '../tree/newick.ts'
+import { withReadableNames } from '../tree/newick.ts'
 import { gpuDistanceMatrix } from './gpuDistanceMatrix.ts'
 
 import type { ClusterNode, ClusterProgress } from '@gmod/hclust'
@@ -189,15 +189,20 @@ function sliceMatrix(
   return slices
 }
 
-// hclust writes a row named `''` bare, which parses back as a leaf with no
-// name; the multi-row display's no-value row is that row.
+// The multi-row display's no-value row is named `''`, and a config can name a
+// subtrack with a trailing space.
 function withNamedLeaves(
   data: ClusterMatrix,
   run: { order: number[]; tree: string },
 ) {
-  return data.has('')
-    ? { ...run, tree: renameNewickLeaves(run.tree, name => name ?? '') }
-    : run
+  const names = [...data.keys()]
+  return {
+    ...run,
+    tree: withReadableNames(
+      run.tree,
+      run.order.map(i => names[i]!),
+    ),
+  }
 }
 
 /**
