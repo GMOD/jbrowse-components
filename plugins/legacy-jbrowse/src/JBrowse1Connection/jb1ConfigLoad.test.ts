@@ -253,6 +253,36 @@ test('names the includes it cannot read or parse, and loads the rest', async () 
   ])
 })
 
+test('does not read an include on this computer from a data directory on the web', async () => {
+  files['https://example.com/data/trackList.json'] = JSON.stringify({
+    include: 'file:///etc/more.json',
+  })
+  const { unreadIncludes } = await fetchJb1(dataDir, pluginManager)
+  expect(unreadIncludes).toEqual([
+    {
+      path: 'file:///etc/more.json',
+      error: expect.objectContaining({
+        message: expect.stringContaining('names a file on this computer'),
+      }),
+    },
+  ])
+})
+
+test('does not read an include on this computer that a file on the web names', async () => {
+  const dir = path.join(__dirname, '../../test_data/jb1_web_include')
+  files['https://example.com/more.json'] = JSON.stringify({
+    include: 'file:///etc/more.json',
+    tracks: [{ label: 'genes', urlTemplate: 'g.bam' }],
+  })
+  const { tracks, unreadIncludes } = await fetchJb1(
+    { uri: `file://${dir}`, locationType: 'UriLocation' },
+    pluginManager,
+  )
+  expect(labels(tracks)).toEqual(['genes'])
+  expect(unreadIncludes.map(u => u.path)).toEqual(['file:///etc/more.json'])
+  expect(`${unreadIncludes[0]!.error}`).toMatch(/file on this computer/)
+})
+
 test('leaves NCList {refseq} alone', async () => {
   files['https://example.com/data/trackList.json'] = JSON.stringify({
     tracks: [{ label: 'genes', urlTemplate: 'tracks/g/{refseq}/t.json' }],

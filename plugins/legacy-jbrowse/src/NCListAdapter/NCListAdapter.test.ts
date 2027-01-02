@@ -145,3 +145,47 @@ test('reads a store from a local path', async () => {
   expect(features.length).toBe(94)
   expect(fetchMock).not.toHaveBeenCalled()
 })
+
+function readWebStore(refName: string) {
+  const adapter = new Adapter(
+    configSchema.create({
+      rootUrlTemplate: {
+        uri: '{refseq}/trackData.json',
+        baseUri: 'https://example.com/tracks/',
+        locationType: 'UriLocation',
+      },
+    }),
+  )
+  return firstValueFrom(
+    adapter
+      .getFeatures({ assemblyName: 'a', refName, start: 0, end: 100 })
+      .pipe(toArray()),
+  )
+}
+
+test('a store on the web cannot name its chunks on this computer', async () => {
+  fetchMock.mockResponse(
+    JSON.stringify({
+      featureCount: 1,
+      intervals: {
+        classes: [
+          { attributes: ['Start', 'End'], isArrayAttr: {} },
+          { attributes: ['Start', 'End', 'Chunk'], isArrayAttr: {} },
+        ],
+        lazyClass: 1,
+        nclist: [[1, 0, 100, 1]],
+        urlTemplate: 'file:///etc/lf-{Chunk}.json',
+      },
+    }),
+  )
+  await expect(readWebStore('chr1')).rejects.toThrow(
+    'names a file on this computer (/etc/lf-1.json)',
+  )
+})
+
+test('a sequence name cannot make a store on the web a local one', async () => {
+  await expect(readWebStore('file:')).rejects.toThrow(
+    /names a file on this computer \(.*trackData\.json\)/,
+  )
+  expect(fetchMock).not.toHaveBeenCalled()
+})

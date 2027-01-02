@@ -197,6 +197,68 @@ describe('a JBrowse 2 hub', () => {
     })
   })
 
+  const localAdapter = {
+    type: 'MultiWiggleAdapter',
+    bigWigs: [' file://host/share/x.bw'],
+  }
+  const localHub = {
+    assemblies: [
+      assembly('asmA'),
+      { name: 'local', sequence: { adapter: { uri: 'file:///x.2bit' } } },
+    ],
+    tracks: [
+      track('first', 'asmA'),
+      {
+        ...track('wiggle', 'asmA'),
+        category: ['Signal'],
+        adapter: localAdapter,
+      },
+    ],
+    aggregateTextSearchAdapters: [
+      { uri: 'file:///x.ix', assemblyNames: ['asmA'] },
+      { uri: 'a.ix', assemblyNames: ['asmA'] },
+    ],
+  }
+
+  it('leaves out what names a file on this computer and loads the rest', async () => {
+    files[JB2] = JSON.stringify(localHub)
+    const session = setup()
+
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(sessionAssemblyNames(session)).toEqual(['asmA'])
+    expect(trackIds(session)).toEqual(['first', 'wiggle'])
+    expect(session.connectionInstances[0]!.tracks[1]).toMatchObject({
+      name: 'wiggle name (Unsupported)',
+      category: ['Signal'],
+      description: expect.stringContaining('//host/share/x.bw'),
+    })
+    expect(session.connectionTextSearchAdapters.jb2).toEqual([
+      expect.objectContaining({ uri: 'a.ix' }),
+    ])
+    expect(session.snackbarMessages.at(-1)).toMatchObject({
+      message:
+        'Other site: left out assembly local, search index file:///x.ix. A config on the web can only name files served over http or https, not files on this computer',
+      level: 'warning',
+    })
+  })
+
+  it('keeps the local paths of a hub opened from disk', async () => {
+    const location = 'file:///data/config.json'
+    files[location] = JSON.stringify(localHub)
+    const session = setup()
+
+    session.makeConnection(
+      addJb2Hub(session, { configJsonLocation: uri(location) }),
+    )
+    await settled(session)
+
+    expect(sessionAssemblyNames(session)).toEqual(['asmA', 'local'])
+    expect(session.connectionTextSearchAdapters.jb2).toHaveLength(2)
+    expect(messages(session)).toEqual(['Successfully loaded'])
+  })
+
   it('imports only the genomes assemblyNames lists', async () => {
     files[JB2] = JSON.stringify({
       assemblies: [assembly('asmA'), assembly('asmB')],

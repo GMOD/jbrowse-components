@@ -153,8 +153,9 @@ Web link...** on the start screen, and paste any of these:
 - a [`&hubURL=` link](/docs/user_guides/connections#opening-a-hub-by-url)
 
 The link opens as a new session, and Desktop saves its config with it. A link
-that names a file on your computer is refused. If the session adds plugins,
-Desktop asks whether you trust them.
+that names a file on your computer is refused, and a hub on the web opens
+without the tracks, assemblies and search indexes that name one. If the session
+adds plugins, Desktop asks whether you trust them.
 
 JBrowse Web's Share dialog and the figures in these docs also have an **Open in
 JBrowse Desktop** button. It works on macOS and Windows. On Linux, paste the

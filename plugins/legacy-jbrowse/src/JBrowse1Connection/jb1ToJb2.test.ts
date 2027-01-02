@@ -34,6 +34,39 @@ describe('convertTrackConfig', () => {
     expect(result.adapter?.index?.indexType).toBeUndefined()
   })
 
+  it('lists a track on this computer as unsupported unless the data directory is too', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    const local = track({
+      label: 'my_bam',
+      urlTemplate: 'file://host/share/reads.bam',
+      storeClass: 'JBrowse/Store/SeqFeature/BAM',
+    })
+    expect(convertTrackConfig(local, dataRoot)).toMatchObject({
+      name: 'my_bam (Unsupported)',
+      description: expect.stringContaining('//host/share/reads.bam'),
+    })
+    expect(
+      convertTrackConfig(local, {
+        uri: 'file:///data',
+        locationType: 'UriLocation',
+      }).adapter?.type,
+    ).toBe('BamAdapter')
+  })
+
+  it('reads no file in the text of a track', () => {
+    const result = convertTrackConfig(
+      track({
+        label: 'my_bam',
+        key: 'T:/A ratio',
+        metadata: { description: 'File: GSM123.bam' },
+        urlTemplate: 'reads.bam',
+        storeClass: 'JBrowse/Store/SeqFeature/BAM',
+      }),
+      dataRoot,
+    )
+    expect(result.adapter?.type).toBe('BamAdapter')
+  })
+
   it('names the index of a signed URL before its query', () => {
     const result = convertTrackConfig(
       track({

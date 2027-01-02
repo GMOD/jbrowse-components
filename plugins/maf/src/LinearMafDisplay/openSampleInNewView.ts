@@ -1,6 +1,10 @@
 import { isObject, isSessionWithAddAssembly } from '@jbrowse/core/util'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
-import { openLocation, resolveUriLocation } from '@jbrowse/core/util/io'
+import {
+  localFileRefusal,
+  openLocation,
+  resolveUriLocation,
+} from '@jbrowse/core/util/io'
 import {
   annotationTrackIds,
   openAssemblyInLinearView,
@@ -72,6 +76,10 @@ export async function ensureAssembly(
       throw new Error(`Assembly ${assemblyName} not found in ${configUrl.href}`)
     }
     addRelativeUris(assemblyConf, configUrl)
+    const refusal = localFileRefusal(assemblyConf, assemblyConfigLocation)
+    if (refusal) {
+      throw new Error(`Cannot load ${assemblyName}. ${refusal}`)
+    }
     if (!isSessionWithAddAssembly(session)) {
       throw new Error(
         `This session cannot load ${assemblyName}; open a config that already has it`,

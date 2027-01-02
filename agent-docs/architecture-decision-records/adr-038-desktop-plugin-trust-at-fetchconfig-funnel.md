@@ -100,9 +100,11 @@ The gate holds whatever format a plugin ships in: one evaluated in a
 
 A link's data is held to the same line as its plugins. `launchFromLink` refuses
 a linked config, spec or session that names a file on this machine
-(`StartScreen/linkData.ts`, with core's `locationLocalPath`), since Desktop
+(`StartScreen/linkData.ts`, with core's `localPathIn`), since Desktop
 reads one with Node and on Windows a `file://host/share` location offers the
-user's credentials to that host. The check sits in `launchFromLink`, not
+user's credentials to that host. A hub a link's connection names is read later,
+so each connection's `doConnect` holds a hub on the web to the same line, while
+a hub opened from disk keeps its local paths. The link's check sits in `launchFromLink`, not
 `fetchConfig`: a favorite or a `--config` url is the user's own choice, as a
 local file is. The protocol dialog names the origin of the config the link
 loads, not the page it points at.

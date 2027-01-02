@@ -250,6 +250,40 @@ test('the have-we-got-it probe does not go through get()', async () => {
   expect(views).toHaveLength(1)
 })
 
+test('a genome config on the web cannot name a sequence on this computer', async () => {
+  jest.spyOn(global, 'fetch').mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        assemblies: [
+          {
+            name: 'mm10',
+            sequence: { adapter: { uri: 'file://host/share/mm10.2bit' } },
+          },
+        ],
+      }),
+    ),
+  )
+  const addSessionAssembly = jest.fn()
+  await expect(
+    openSampleInNewView(
+      {
+        addSessionAssembly,
+        assemblyManager: { has: () => false },
+      } as unknown as AbstractSessionModel,
+      'display1',
+      {
+        ...target('SPRET_EiJ', 1000),
+        assemblyConfigLocation: {
+          uri: 'https://example.com/mm10/config.json',
+          locationType: 'UriLocation',
+        },
+      },
+      pluginManager,
+    ),
+  ).rejects.toThrow('names a file on this computer (//host/share/mm10.2bit)')
+  expect(addSessionAssembly).not.toHaveBeenCalled()
+})
+
 test('findAssemblyConf picks the named assembly out of a fetched config', () => {
   const configJson = {
     assemblies: [{ name: 'rn6' }, { name: 'SPRET_EiJ', sequence: {} }],

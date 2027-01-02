@@ -1,4 +1,6 @@
-import { localPathIn } from './index.ts'
+import { localFileRefusal, localPathIn } from './index.ts'
+
+import type { FileLocation } from '../types/data.ts'
 
 const file = { uri: 'file:///x.bb' }
 
@@ -30,4 +32,19 @@ test.each([
   { connectionTextSearchAdapters: { category: [file] } },
 ])('%j names one', value => {
   expect(localPathIn(value)).toBe('/x.bb')
+})
+
+test('a page in a browser reads no path on this computer, so none is refused', async () => {
+  const source: FileLocation = { uri: 'jb1/data', locationType: 'UriLocation' }
+  const rooted = { uri: '/tracks/x.bam' }
+  expect(localFileRefusal(rooted, source)).toMatch(/\/tracks\/x\.bam/)
+
+  jest.resetModules()
+  jest.doMock('../environment.ts', () => ({
+    ...jest.requireActual('../environment.ts'),
+    isNode: false,
+    isElectron: false,
+  }))
+  const inBrowser = await import('./index.ts')
+  expect(inBrowser.localFileRefusal(rooted, source)).toBeUndefined()
 })

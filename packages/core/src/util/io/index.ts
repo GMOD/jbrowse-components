@@ -136,6 +136,22 @@ export function localPathIn(
   )
 }
 
+/**
+ * Why `value`, read from `source`, is not used, or undefined when it is. What a
+ * config on the web names must be on the web too, while one opened from this
+ * machine may name its files. A browser page reads no path on this machine, and
+ * `/data/x.bam` is its own server's.
+ */
+export function localFileRefusal(value: unknown, source: FileLocation) {
+  const path =
+    (isNode || isElectron) && locationLocalPath(source) === undefined
+      ? localPathIn(value)
+      : undefined
+  return path === undefined
+    ? undefined
+    : `It names a file on this computer (${path}), and a config on the web can only name files served over http or https`
+}
+
 export function openLocation(
   location: FileLocation,
   pluginManager?: PluginManager,

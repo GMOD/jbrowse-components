@@ -4,6 +4,7 @@ import {
   withSuffix,
 } from '@jbrowse/add-track-core'
 import { objectHash } from '@jbrowse/core/util'
+import { localFileRefusal } from '@jbrowse/core/util/io'
 import {
   generateProblemTrackConf,
   generateUnknownTrackConf,
@@ -122,7 +123,12 @@ export function convertTrackConfig(
   dataDir: FileLocation,
 ): Jb2Track {
   try {
-    return convertTrack(jb1TrackConfig, dataDir)
+    const conf = convertTrack(jb1TrackConfig, dataDir)
+    const refusal = localFileRefusal(conf, dataDir)
+    if (refusal) {
+      throw new Error(refusal)
+    }
+    return conf
   } catch (e) {
     console.error(e)
     return generateProblemTrackConf(

@@ -1,4 +1,4 @@
-import { openLocation } from '@jbrowse/core/util/io'
+import { localFileRefusal, openLocation } from '@jbrowse/core/util/io'
 
 import { atPath, locationPath, resolveDir, resolvePath } from '../location.ts'
 import { parseJb1 } from './jb1ConfigParse.ts'
@@ -51,6 +51,10 @@ export async function fetchJb1(
     try {
       const url = typeof include === 'string' ? include : include.url
       path = resolvePath(fileDir, fillTemplate(url, { dataRoot }))
+      const refusal = localFileRefusal(atPath(root, path), fileDir)
+      if (refusal) {
+        throw new Error(refusal)
+      }
       if (!seen.has(path)) {
         seen.add(path)
         config = parseJb1(await readText(path), path)

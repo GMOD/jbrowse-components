@@ -1,7 +1,7 @@
 import NCListStore from '@gmod/nclist'
 import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
-import { openLocation } from '@jbrowse/core/util/io'
+import { localFileRefusal, openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import { atPath, locationPath } from '../location.ts'
@@ -33,8 +33,15 @@ export default class NCListAdapter extends BaseFeatureDataAdapter<NCListAdapterC
     this.nclist = new NCListStore({
       baseUrl: '',
       urlTemplate: locationPath(rootUrlTemplate),
-      readFile: (url: string) =>
-        openLocation(atPath(rootUrlTemplate, url), pluginManager).readFile(),
+      // the store's own JSON and a sequence's name both end up in `url`
+      readFile: async (url: string) => {
+        const file = atPath(rootUrlTemplate, url)
+        const refusal = localFileRefusal(file, rootUrlTemplate)
+        if (refusal) {
+          throw new Error(refusal)
+        }
+        return openLocation(file, pluginManager).readFile()
+      },
     })
   }
 
