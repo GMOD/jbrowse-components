@@ -76,7 +76,8 @@ export interface TextJobsEntry {
 
 // A new conf rather than a mutation of the base: a displayed track's hydration
 // cache (ADR-031) is keyed by the base object's identity, so a write in place
-// stays invisible to it and to TextSearchManager.
+// stays invisible to it and to TextSearchManager. What the track says to index
+// stays as written: it may have been edited since the job was filed.
 function indexedTrackConf(
   track: Track,
   {
@@ -94,14 +95,14 @@ function indexedTrackConf(
   return {
     ...withCurrentTextSearch(track),
     textSearch: {
+      attributes,
+      ...(exclude ? { excludeTypes: exclude } : {}),
       ...currentTextSearch(track),
       adapter: createTextSearchConf(
         `${track.trackId}-index`,
         assemblies,
         outLocation,
       ),
-      attributes,
-      ...(exclude ? { excludeTypes: exclude } : {}),
     },
   }
 }
@@ -148,6 +149,11 @@ export default function jobsModelFactory() {
       runningName: '',
       /**
        * #volatile
+       * the running job's track as it was read, to tell a later edit
+       */
+      runningTrack: undefined as string | undefined,
+      /**
+       * #volatile
        * the running job's progress toast, and the session whose snackbar
        * holds it: a session swapped mid-run leaves it in the old one
        */
@@ -190,6 +196,13 @@ export default function jobsModelFactory() {
         )
       },
       /**
+       * #method
+       * The track with the session's edits, as text to compare.
+       */
+      trackText(trackId: string) {
+        return JSON.stringify(this.session.getTrackById(trackId))
+      },
+      /**
        * #getter
        */
       get session() {
@@ -206,6 +219,12 @@ export default function jobsModelFactory() {
        */
       setController(controller?: AbortController) {
         self.controller = controller
+      },
+      /**
+       * #action
+       */
+      setRunningTrack(text?: string) {
+        self.runningTrack = text
       },
       /**
        * #action
@@ -284,6 +303,7 @@ export default function jobsModelFactory() {
           // inside the try: a since-deleted track makes trackToIndex throw, and
           // the catch reports it
           const track = toJS(self.trackToIndex(trackId))
+          self.setRunningTrack(self.trackText(trackId))
           const userData = await invokeIpc('userData')
           const outLocation = await self.rpcManager.call(
             'indexTracksSessionId',
@@ -350,6 +370,7 @@ export default function jobsModelFactory() {
         if (isAlive(self)) {
           self.dequeue()
           self.setController(undefined)
+          self.setRunningTrack(undefined)
         }
       },
       /**
@@ -363,10 +384,18 @@ export default function jobsModelFactory() {
       /**
        * #action
        * Files the track for indexing, starting the queue if it was idle. A
-       * track already queued or running is filed once.
+       * track already queued is filed once, and so is the running one unless it
+       * was edited since, which files it again behind itself.
        */
       queueJob(entry: TextJobsEntry) {
-        if (!self.jobsQueue.some(j => j.trackId === entry.trackId)) {
+        const { trackId } = entry
+        const [running, ...waiting] = self.jobsQueue
+        const covered =
+          waiting.some(j => j.trackId === trackId) ||
+          (running?.trackId === trackId &&
+            (self.runningTrack === undefined ||
+              self.runningTrack === self.trackText(trackId)))
+        if (!covered) {
           self.jobsQueue.push(entry)
           if (self.jobsQueue.length === 1) {
             void this.runQueue()

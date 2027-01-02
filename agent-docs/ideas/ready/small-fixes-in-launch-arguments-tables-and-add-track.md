@@ -51,6 +51,12 @@ hide the new index. Reproduced with a test. `diffValue` in
 `core/src/util/trackConfigDelta.ts` resets an object member by member, which also
 leaves the track a `JBrowse1TextSearchAdapter` nobody wrote.
 
+The same happens to a reader who never touches `textSearch`. Open "Edit as JSON..."
+while the track is being indexed, let the job finish, then change only the file and
+Apply. The editor's old index path is saved as an edit, and every later Re-index
+says it worked while search keeps the old index. Seen in the app. "Reset track
+settings" recovers it and drops the other edits.
+
 One fix to try is calling `updateTrackConfiguration` after `updateTrackBase`, with
 the merged track and the new adapter.
 

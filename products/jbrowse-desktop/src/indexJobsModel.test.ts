@@ -261,6 +261,48 @@ test('queueing a track that is already running files it once and leaves it runni
   expect(call).toHaveBeenCalledTimes(1)
 })
 
+test('a running track edited since is filed once more, and indexed as edited', async () => {
+  const { call, finish } = heldCall()
+  const edits: Record<string, Partial<Track>> = {}
+  const { jobsManager, drained } = setup({ call, edits })
+  jobsManager.queueJob(makeEntry())
+  await flush()
+  edits.t1 = { adapter: { type: 'Gff3Adapter' } }
+  jobsManager.queueJob(makeEntry())
+  jobsManager.queueJob(makeEntry())
+  expect(jobsManager.jobsQueue).toHaveLength(2)
+
+  finish()
+  await flush()
+  finish()
+  await drained()
+  expect(call).toHaveBeenCalledTimes(2)
+  expect(call).toHaveBeenLastCalledWith(
+    'indexTracksSessionId',
+    'TextIndexRpcMethod',
+    expect.objectContaining({
+      track: expect.objectContaining({ adapter: { type: 'Gff3Adapter' } }),
+    }),
+  )
+})
+
+test('a finished job leaves the attributes the track names as they are', async () => {
+  const tracks: Track[] = [
+    {
+      ...makeTrack('t1', 'Gff3TabixAdapter'),
+      textSearch: { attributes: ['Name'], excludeTypes: ['gene'] },
+    },
+  ]
+  const { jobsManager, drained } = setup({ tracks })
+  jobsManager.queueJob(makeEntry({ attributes: ['product'] }))
+  await drained()
+  expect(tracks[0]!.textSearch).toMatchObject({
+    attributes: ['Name'],
+    excludeTypes: ['gene'],
+    adapter: { type: 'TrixTextSearchAdapter' },
+  })
+})
+
 test('a successful run writes the index and says so', async () => {
   const tracks = [makeTrack('t1', 'Gff3TabixAdapter')]
   const originalT1 = tracks[0]
