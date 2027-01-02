@@ -35,10 +35,10 @@ export function withoutUrlSecrets(text: string) {
   // matched whole before its query is looked for, so a long run holding no `?`
   // is scanned once
   return text
-    .replace(/\/\/[^\s"',]*/g, address =>
+    .replaceAll(/\/\/[^\s"',]*/g, address =>
       address.replace(/[?#].*/, '?redacted'),
     )
-    .replace(/\/\/[^/?#\s"']*@/g, '//redacted@')
+    .replaceAll(/\/\/[^/?#\s"']*@/g, '//redacted@')
 }
 
 /**

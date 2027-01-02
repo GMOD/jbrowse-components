@@ -137,16 +137,16 @@ function junctionFlipsPanel(leftKeeps: number, rightKeeps: number): boolean
 ### junctionKeys
 
 The key of the junction each record states, one per record: records of one
-junction share it. `positionKey` files a record by its two ends, and a pair
-whose halves disagree on those is joined by MATEID where both halves are in
-`records`.
+junction share it. `positionKey` files a record by its two ends, by default
+their positions and the sides they keep, and a pair whose halves disagree on
+those is joined by MATEID where both halves are in `records`.
 
 ```ts
 import { junctionKeys } from '@jbrowse/sv-core'
 
 function junctionKeys<R extends PairableRecord>(
   records: readonly R[],
-  positionKey: (record: R) => string,
+  positionKey?: (record: R) => string,
 ): string[]
 ```
 

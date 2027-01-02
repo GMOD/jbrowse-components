@@ -62,7 +62,7 @@ export function idsRemovedWithRow(
 ) {
   const held = new Set(rows.flatMap(r => [r.id, r.indexId]))
   const data = pickedPath(row.id)
-  const indexed = [data, withoutExtension(data)]
+  const indexed = new Set([data, withoutExtension(data)])
   return new Set([
     row.id,
     ...(row.indexId ? [row.indexId] : []),
@@ -71,8 +71,7 @@ export function idsRemovedWithRow(
           .map(locationId)
           .filter(
             id =>
-              !held.has(id) &&
-              indexed.includes(withoutExtension(pickedPath(id))),
+              !held.has(id) && indexed.has(withoutExtension(pickedPath(id))),
           )
       : []),
   ])

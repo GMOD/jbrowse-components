@@ -2955,6 +2955,7 @@
         "clearSequenceFiles",
         "detectAdapterType",
         "formHasSequence",
+        "genbankTrackId",
         "genbankTracks",
         "getAdapterConfig",
         "getAssemblyName",
@@ -4465,6 +4466,7 @@
     "@jbrowse/core/util/transcriptGeometry": {
       "package": "@jbrowse/core",
       "names": [
+        "FRAMESHIFT_GAP",
         "codingBounds",
         "codingRows",
         "exonRows",
@@ -4475,6 +4477,7 @@
         "isExon",
         "isExonType",
         "isIntron",
+        "isSelenocysteine",
         "isSplicedPart",
         "isStopCodon",
         "isUTR",

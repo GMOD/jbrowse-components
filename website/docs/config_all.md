@@ -2361,7 +2361,7 @@ assemblyNames: list of string
 ```text
 namesIndexLocation: file
 assemblyNames: list of string
-retired and ignored: tracks
+retired and ignored: tracks, textSearchAdapterId
 ```
 
 ### TrixTextSearchAdapter

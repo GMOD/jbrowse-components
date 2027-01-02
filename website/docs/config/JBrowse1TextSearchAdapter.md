@@ -43,3 +43,4 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | Key | On load |
 | --- | --- |
 | `tracks` | ignored |
+| `textSearchAdapterId` | ignored |
