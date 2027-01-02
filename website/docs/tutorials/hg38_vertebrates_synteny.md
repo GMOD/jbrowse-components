@@ -342,7 +342,8 @@ the page:
 }
 ```
 
-- **Wide blue block:** an inversion against the lane above.
+- **Wide blue block:** inverted against its flanks, compared with the lane
+  above.
 - **Thin crossing ribbons:** duplicated copies.
 - **`lane flipped`:** the lane runs against human over most of the window.
 
