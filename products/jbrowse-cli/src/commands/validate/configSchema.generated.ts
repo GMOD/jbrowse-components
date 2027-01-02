@@ -1564,7 +1564,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "aggregateField": {
-          "description": "attribute naming the parent gene that the adapter aggregates transcripts into. The adapter groups transcripts by gene_id where the file has one (gene names are not unique within a reference), so this is the gene label, and the grouping key only for files with no gene_id.",
+          "description": "attribute naming the parent gene that the adapter aggregates transcripts into. The adapter groups transcripts by gene_id where the file has one (gene names are not unique within a reference), so this is the gene label, and the grouping key only for files with no gene_id. A gene without it is labelled by its gene attribute, where NCBI writes the symbol, else by its gene_id.",
           "default": "gene_name",
           "if": {
             "type": "null"
@@ -1647,7 +1647,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "aggregateField": {
-          "description": "attribute naming the parent gene that the adapter aggregates transcripts into. The adapter groups transcripts by gene_id where the file has one (gene names are not unique within a reference), so this is the gene label, and the grouping key only for files with no gene_id.",
+          "description": "attribute naming the parent gene that the adapter aggregates transcripts into. The adapter groups transcripts by gene_id where the file has one (gene names are not unique within a reference), so this is the gene label, and the grouping key only for files with no gene_id. A gene without it is labelled by its gene attribute, where NCBI writes the symbol, else by its gene_id.",
           "default": "gene_name",
           "if": {
             "type": "null"
@@ -8337,6 +8337,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
+        "drawCloud": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
         "showLegend": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
@@ -8378,10 +8382,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "drawLongRange": {
-          "deprecated": true,
-          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
-        },
-        "drawCloud": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -14908,6 +14908,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "trackDisplayMode": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackShowLabels": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "trackShowDescriptions": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         }
       }
     },
@@ -14927,7 +14935,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "LinearMultiSampleVariantDisplay",
             "LinearMultiSampleVariantMatrixDisplay",
             "MultiLinearVariantDisplay",
-            "LinearVariantMatrixDisplay"
+            "LinearVariantMatrixDisplay",
+            "LDDisplay"
           ]
         },
         "displayId": {
@@ -16386,6 +16395,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
         "resolution": {
+          "deprecated": true,
+          "description": "Legacy key: a migration rewrites it into current slots when the config loads."
+        },
+        "showSidebar": {
           "deprecated": true,
           "description": "Legacy key: a migration rewrites it into current slots when the config loads."
         },
@@ -20195,6 +20208,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
               "deprecated": true
             },
+            "showSidebar": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebar",
+              "deprecated": true
+            },
             "layout": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
               "deprecated": true
@@ -20692,6 +20709,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/renderers",
               "deprecated": true
             },
+            "drawCloud": {
+              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawCloud",
+              "deprecated": true
+            },
             "showLegend": {
               "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/showLegend",
               "deprecated": true
@@ -20734,10 +20755,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "drawLongRange": {
               "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawLongRange",
-              "deprecated": true
-            },
-            "drawCloud": {
-              "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/drawCloud",
               "deprecated": true
             },
             "drawSingletons": {
@@ -21145,7 +21162,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/Display"
+              "if": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "LDDisplay"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              "then": {
+                "type": "object",
+                "deprecated": true,
+                "description": "A display this track drops when the config loads, so none of its settings are read."
+              },
+              "else": {
+                "$ref": "#/$defs/Display"
+              }
             }
           }
         },
@@ -21543,6 +21580,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "trackDisplayMode": {
               "$ref": "#/$defs/LinearVariantDisplaySlots/properties/trackDisplayMode",
+              "deprecated": true
+            },
+            "trackShowLabels": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/trackShowLabels",
+              "deprecated": true
+            },
+            "trackShowDescriptions": {
+              "$ref": "#/$defs/LinearVariantDisplaySlots/properties/trackShowDescriptions",
               "deprecated": true
             },
             "marks": {
@@ -22287,6 +22332,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
               "deprecated": true
             },
+            "showSidebar": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebar",
+              "deprecated": true
+            },
             "layout": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
               "deprecated": true
@@ -22737,6 +22786,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
               "deprecated": true
             },
+            "showSidebar": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebar",
+              "deprecated": true
+            },
             "layout": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/layout",
               "deprecated": true
@@ -23100,6 +23153,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "resolution": {
               "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/resolution",
+              "deprecated": true
+            },
+            "showSidebar": {
+              "$ref": "#/$defs/LinearWiggleDisplaySlots/properties/showSidebar",
               "deprecated": true
             },
             "layout": {
@@ -26469,7 +26526,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantDisplay",
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
-                  "LinearVariantMatrixDisplay"
+                  "LinearVariantMatrixDisplay",
+                  "LDDisplay"
                 ]
               }
             },
@@ -27744,6 +27802,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
+        "mismatchAlpha": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
         "scale": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -28119,6 +28181,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
+        "mismatchAlpha": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
         "scale": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -28397,6 +28463,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
+        "trackShowDescriptions": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
+        "trackShowLabels": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
         "treeAreaWidth": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
@@ -28419,7 +28493,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "LinearMultiSampleVariantDisplay",
             "LinearMultiSampleVariantMatrixDisplay",
             "MultiLinearVariantDisplay",
-            "LinearVariantMatrixDisplay"
+            "LinearVariantMatrixDisplay",
+            "LDDisplay"
           ]
         },
         "id": {
@@ -28557,6 +28632,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
         "scale": {
+          "deprecated": true,
+          "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
+        },
+        "showSidebar": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."
         },
@@ -29636,7 +29715,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantDisplay",
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
-                  "LinearVariantMatrixDisplay"
+                  "LinearVariantMatrixDisplay",
+                  "LDDisplay"
                 ]
               }
             },
@@ -30590,6 +30670,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
                   "LinearVariantMatrixDisplay",
+                  "LDDisplay",
                   "LDTrackDisplay",
                   "LinearWiggleDisplay",
                   "MultiLinearWiggleDisplay",
@@ -31804,6 +31885,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
                   "LinearVariantMatrixDisplay",
+                  "LDDisplay",
                   "LDTrackDisplay",
                   "LinearWiggleDisplay",
                   "MultiLinearWiggleDisplay",
@@ -32135,6 +32217,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
                   "LinearVariantMatrixDisplay",
+                  "LDDisplay",
                   "LDTrackDisplay",
                   "LinearWiggleDisplay",
                   "MultiLinearWiggleDisplay",
@@ -32490,6 +32573,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "LinearMultiSampleVariantMatrixDisplay",
                   "MultiLinearVariantDisplay",
                   "LinearVariantMatrixDisplay",
+                  "LDDisplay",
                   "LDTrackDisplay",
                   "LinearWiggleDisplay",
                   "MultiLinearWiggleDisplay",

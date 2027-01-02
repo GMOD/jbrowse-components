@@ -263,6 +263,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | <span id="action-settracklabelright">**setTrackLabelRight**</span><br><code>(trackId: string, right: number) =&gt; void</code> |  |
 | <span id="action-setscrollportexcess">**setScrollPortExcess**</span><br><code>(px: number &#124; undefined) =&gt; void</code> |  |
 | <span id="action-resizetracks">**resizeTracks**</span><br><code>(distance: number, from?: Map&lt;string, number&gt;) =&gt; number</code> | Grow or shrink every unminimized track by `distance` px in all, in proportion to its height above the display minimum. `from` is the heights to scale; a drag passes its starting heights. Returns how far the stack moved. |
+| <span id="action-adoptwindow">**adoptWindow**</span><br><code>() =&gt; void</code> | Give a view that holds no window one from its measured width, as part of the undo step it is on: an undo back past the first measure would otherwise leave the view with no window. |
 | <span id="action-setwidth">**setWidth**</span><br><code>(newWidth: number) =&gt; void</code> | A resize keeps the window in bp, so `bpPerPx` follows the new width. |
 | <span id="action-seterror">**setError**</span><br><code>(error: unknown) =&gt; void</code> |  |
 | <span id="action-setisscalebarrefnamemenuopen">**setIsScalebarRefNameMenuOpen**</span><br><code>(isOpen: boolean) =&gt; void</code> |  |

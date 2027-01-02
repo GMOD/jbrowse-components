@@ -3065,6 +3065,7 @@
         "BlockSet",
         "blockKey",
         "contentOrElidedBlock",
+        "wholeBaseDisplayedRegions",
         "wholeBaseRegion",
         "wholeBaseRegions"
       ],
@@ -3118,6 +3119,7 @@
       "package": "@jbrowse/core",
       "names": [
         "CSS_COLOR_NAMES",
+        "DEFAULT_MARK_COLOR",
         "MISCONFIGURED_COLOR",
         "NO_CATEGORY_COLOR",
         "emphasize",
@@ -4375,6 +4377,7 @@
       "names": [
         "amendStep",
         "default",
+        "joinStep",
         "recordStep"
       ],
       "worker": "real"
@@ -4489,7 +4492,8 @@
         "isStopCodon",
         "isUTR",
         "spanOf",
-        "transcribedSpans"
+        "transcribedSpans",
+        "utrsPastStopCodon"
       ],
       "worker": "real"
     },

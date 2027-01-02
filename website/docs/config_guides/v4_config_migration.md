@@ -115,6 +115,8 @@ a file, and fails on a key it does not know.
 | `LDTrackDisplay`, `LinearHicDisplay`, `LinearMafDisplay`, `LinearManhattanDisplay`, `LinearMarkDisplay`, `LinearMultiRowFeatureDisplay`, `LinearWiggleDisplay` | `mouseover` | dropped |
 | `LGVSyntenyDisplay` | `colorBy` | `encoding.color.field` |
 |  | `colorBy` (session), `colorBySetting` (session) | `encoding.color.field` |
+|  | `PileupDisplay` (session) | `coverage.show`, `encoding.color.field`, `pileup.maxLayoutHeight`, `pileup.show`, `readConnections.show`, `unit` |
+|  | `SNPCoverageDisplay` (session) | `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type`, `coverage.show`, `pileup.show`, `readConnections.show`, `unit` |
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay` | `autoscale` | `coverage.encoding.y.scale.fenceQuantile` |
 |  | `featureHeight` | `pileup.mark.height` |
 |  | `hideMismatches: true` | `pileup.mismatches.show: false` |
@@ -139,11 +141,10 @@ a file, and fails on a key it does not know.
 |  | `hideMismatchesSetting` (session) | `pileup.mismatches.show` |
 |  | `lineWidth` (session) | `readConnections.encoding.strokeWidth.value` |
 |  | `lowerPanelType` (session) | `pileup.show`, `readConnections.show`, `unit` |
-|  | `PileupDisplay` (session) | `encoding.color.field`, `pileup.maxLayoutHeight` |
+|  | `mismatchAlpha` (session) | `pileup.mismatches.encoding.opacity.field`, `pileup.mismatches.encoding.opacity.value` |
 |  | `scale` (session) | `coverage.encoding.y.scale.type` |
 |  | `showInterbaseCounts` (session), `showInterbaseIndicators` (session) | `coverage.interbase.show` |
 |  | `showSoftClipping` (session) | `pileup.softclips.show` |
-|  | `SNPCoverageDisplay` (session) | `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type` |
 |  | `snpCovHeight` (session) | `coverage.height` |
 |  | `sortedBy` (session) | `sort.field`, `sort.pos`, `sort.refName` |
 |  | `trackMaxHeight` (session) | `pileup.maxLayoutHeight` |
@@ -152,12 +153,14 @@ a file, and fails on a key it does not know.
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearVariantDisplay`, `LinearWiggleDisplay` | `inverted`, `numStdDev` | dropped |
 | `LGVSyntenyDisplay`, `LinearHicDisplay` | `fetchSizeLimit` | dropped |
 | `LinearAlignmentsDisplay` | `colorBy` | `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
-|  | type `LinearPileupDisplay` | `LinearAlignmentsDisplay` with `coverage.show: false`, `junctions.show: false` |
-|  | type `LinearReadArcsDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false`, `readConnections.show: true`, `coverage.show: false`, `junctions.show: false` |
-|  | type `LinearReadCloudDisplay` | `LinearAlignmentsDisplay` with `unit: "chain"`, `coverage.show: false`, `junctions.show: false` |
-|  | type `LinearSNPCoverageDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false` |
+|  | type `LinearPileupDisplay` | `LinearAlignmentsDisplay` with `unit: "read"`, `coverage.show: false`, `junctions.show: false`, `pileup.show: true`, `readConnections.show: false` |
+|  | type `LinearReadArcsDisplay` | `LinearAlignmentsDisplay` with `unit: "read"`, `coverage.show: false`, `junctions.show: false`, `pileup.show: false`, `readConnections.show: true` |
+|  | type `LinearReadCloudDisplay` | `LinearAlignmentsDisplay` with `unit: "chain"`, `coverage.show: false`, `junctions.show: false`, `pileup.show: true`, `readConnections.show: false` |
+|  | type `LinearSNPCoverageDisplay` | `LinearAlignmentsDisplay` with `unit: "read"`, `coverage.show: true`, `junctions.show: true`, `pileup.show: false`, `readConnections.show: false` |
 |  | `colorBy` (session), `colorBySetting` (session) | `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
+|  | `PileupDisplay` (session) | `coverage.show`, `encoding.color.field`, `junctions.show`, `pileup.maxLayoutHeight`, `pileup.show`, `readConnections.show`, `unit` |
 |  | `showArcs` (session) | `junctions.show` |
+|  | `SNPCoverageDisplay` (session) | `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type`, `coverage.show`, `junctions.show`, `pileup.show`, `readConnections.show`, `unit` |
 | `LinearArcDisplay` | `color`, `renderer` | dropped |
 | `LinearBasicDisplay` | `color3` | `utrs.encoding.color.value` |
 |  | `containerTypes` | `containers.types` |
@@ -191,6 +194,7 @@ a file, and fails on a key it does not know.
 | `LinearMarkDisplay` | type `LinearArcDisplay` | `LinearMarkDisplay` with `marks: [{"mark":"link"}]` |
 |  | type `LinearPairedArcDisplay` | `LinearMarkDisplay` with `marks: [{"mark":"link","transform":[{"type":"mate"}],"encoding":{"x2":{"refName":"mate.refName","pos":"mate.start"}}}]` |
 | `LinearPairedArcDisplay` | `color`, `renderer` | dropped |
+| `LinearReadCloudDisplay` | `drawCloud` | `pileup.show`, `readConnections.mark`, `readConnections.show`, `unit` on `LinearAlignmentsDisplay` |
 | `LinearReferenceSequenceDisplay` | `showForward` (session) | `forward.show` |
 |  | `showReverse` (session) | `reverse.show` |
 |  | `showTranslation` (session) | `translation.show` |
@@ -211,7 +215,7 @@ a file, and fails on a key it does not know.
 |  | `showReferenceAlleles` | `genotypes.reference.show` |
 |  | `showSidebarLabels` | `rows.axis.labels` |
 |  | `showTree` | `rows.axis.tree` |
-|  | type `LinearMultiSampleVariantDisplay`, type `MultiLinearVariantDisplay` | `LinearVariantDisplay` |
+|  | type `LDDisplay`, type `LinearMultiSampleVariantDisplay`, type `MultiLinearVariantDisplay` | `LinearVariantDisplay` |
 |  | type `LinearMultiSampleVariantMatrixDisplay`, type `LinearVariantMatrixDisplay` | `LinearVariantDisplay` with `variantLayout: "columns"` |
 |  | `autoscale`, `maxScore`, `minScore`, `scaleType` | dropped |
 |  | `jexlFilters` (session) | `filter` |
@@ -221,6 +225,8 @@ a file, and fails on a key it does not know.
 |  | `renderingModeSetting` (session) | `rows.field` |
 |  | `rowHeightMode` (session) | `rows.step` |
 |  | `trackDisplayMode` (session) | `records.collapsed`, `records.compactness` |
+|  | `trackShowDescriptions` (session) | `records.labels.description.show` |
+|  | `trackShowLabels` (session) | `records.labels.name.show` |
 |  | `minorAlleleFrequencyFilterSetting` (session) | dropped |
 | `LinearVariantDisplay`, `LinearWiggleDisplay` | `minimalTicks` | dropped |
 |  | `clusterTree` (session) | `rows.tree` |
@@ -242,6 +248,7 @@ a file, and fails on a key it does not know.
 |  | `negColor` (session), `posColor` (session) | `encoding.color.scale.range` |
 |  | `rendererTypeNameState` (session) | `mark.type` |
 |  | `scale` (session) | `encoding.y.scale.type` |
+|  | `showSidebar` (session) | `encoding.y.axis.show`, `legend.show` |
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
 | `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `validateWithHEAD` | dropped |

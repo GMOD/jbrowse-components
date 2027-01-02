@@ -247,6 +247,7 @@ export const displayTable: DisplayTable = {
     "LinearMultiSampleVariantMatrixDisplay": "LinearVariantDisplay",
     "MultiLinearVariantDisplay": "LinearVariantDisplay",
     "LinearVariantMatrixDisplay": "LinearVariantDisplay",
+    "LDDisplay": "LinearVariantDisplay",
     "MultiLinearWiggleDisplay": "LinearWiggleDisplay",
     "LinearGCContentDisplay": "LinearWiggleDisplay",
     "LinearGCContentTrackDisplay": "LinearWiggleDisplay",

@@ -2551,6 +2551,9 @@ export const configManifest: ConfigManifest = {
         "LinearVariantDisplay",
         "LinearMarkDisplay"
       ],
+      "droppedDisplays": [
+        "LDDisplay"
+      ],
       "movedKeys": {
         "textSearching": [
           "textSearch"
@@ -5387,6 +5390,7 @@ export const configManifest: ConfigManifest = {
         "hideLargeIndels",
         "minSubfeatureWidth",
         "renderers",
+        "drawCloud",
         "showLegend",
         "colorBySetting",
         "filterBy",
@@ -5398,7 +5402,6 @@ export const configManifest: ConfigManifest = {
         "showSoftClipping",
         "drawInter",
         "drawLongRange",
-        "drawCloud",
         "drawSingletons",
         "drawProperPairs",
         "scale",
@@ -5489,6 +5492,12 @@ export const configManifest: ConfigManifest = {
           "pileup.mismatches.encoding.opacity.value",
           "pileup.mismatches.show"
         ],
+        "drawCloud": [
+          "pileup.show",
+          "readConnections.mark",
+          "readConnections.show",
+          "unit"
+        ],
         "showLegend": [
           "legend.show"
         ],
@@ -5526,12 +5535,6 @@ export const configManifest: ConfigManifest = {
         "drawLongRange": [
           "filter"
         ],
-        "drawCloud": [
-          "pileup.show",
-          "readConnections.mark",
-          "readConnections.show",
-          "unit"
-        ],
         "drawSingletons": [
           "filter"
         ],
@@ -5561,12 +5564,22 @@ export const configManifest: ConfigManifest = {
           "coverage.interbase.show"
         ],
         "PileupDisplay": [
+          "coverage.show",
           "encoding.color.field",
-          "pileup.maxLayoutHeight"
+          "junctions.show",
+          "pileup.maxLayoutHeight",
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ],
         "SNPCoverageDisplay": [
           "coverage.encoding.y.axis.grid",
-          "coverage.encoding.y.scale.type"
+          "coverage.encoding.y.scale.type",
+          "coverage.show",
+          "junctions.show",
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ],
         "lowerPanelType": [
           "pileup.show",
@@ -6814,12 +6827,20 @@ export const configManifest: ConfigManifest = {
           "coverage.interbase.show"
         ],
         "PileupDisplay": [
+          "coverage.show",
           "encoding.color.field",
-          "pileup.maxLayoutHeight"
+          "pileup.maxLayoutHeight",
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ],
         "SNPCoverageDisplay": [
           "coverage.encoding.y.axis.grid",
-          "coverage.encoding.y.scale.type"
+          "coverage.encoding.y.scale.type",
+          "coverage.show",
+          "pileup.show",
+          "readConnections.show",
+          "unit"
         ],
         "lowerPanelType": [
           "pileup.show",
@@ -8888,7 +8909,9 @@ export const configManifest: ConfigManifest = {
         "minorAlleleFrequencyFilterSetting",
         "referenceDrawingModeSetting",
         "rowHeightMode",
-        "trackDisplayMode"
+        "trackDisplayMode",
+        "trackShowLabels",
+        "trackShowDescriptions"
       ],
       "droppedKeys": [
         "maxDisplayedBpPerPx",
@@ -8916,7 +8939,8 @@ export const configManifest: ConfigManifest = {
         "LinearMultiSampleVariantDisplay",
         "LinearMultiSampleVariantMatrixDisplay",
         "MultiLinearVariantDisplay",
-        "LinearVariantMatrixDisplay"
+        "LinearVariantMatrixDisplay",
+        "LDDisplay"
       ],
       "stateModelProps": [
         "id",
@@ -9012,6 +9036,12 @@ export const configManifest: ConfigManifest = {
         "trackDisplayMode": [
           "records.collapsed",
           "records.compactness"
+        ],
+        "trackShowLabels": [
+          "records.labels.name.show"
+        ],
+        "trackShowDescriptions": [
+          "records.labels.description.show"
         ]
       }
     },
@@ -9829,6 +9859,7 @@ export const configManifest: ConfigManifest = {
         "negColor",
         "summaryScoreMode",
         "resolution",
+        "showSidebar",
         "layout",
         "clusterTree",
         "subtreeFilter",
@@ -9919,6 +9950,10 @@ export const configManifest: ConfigManifest = {
         ],
         "resolution": [
           "data.resolution"
+        ],
+        "showSidebar": [
+          "encoding.y.axis.show",
+          "legend.show"
         ],
         "layout": [
           "rows.colors",
@@ -15274,6 +15309,7 @@ export const configManifest: ConfigManifest = {
       "lineWidth",
       "lowerPanelType",
       "minArcScore",
+      "mismatchAlpha",
       "scale",
       "showArcs",
       "showInterbaseCounts",
@@ -15305,6 +15341,7 @@ export const configManifest: ConfigManifest = {
       "lineWidth",
       "lowerPanelType",
       "minArcScore",
+      "mismatchAlpha",
       "scale",
       "showInterbaseCounts",
       "showInterbaseIndicators",
@@ -15333,6 +15370,8 @@ export const configManifest: ConfigManifest = {
       "showTreeSetting",
       "subtreeFilter",
       "trackDisplayMode",
+      "trackShowDescriptions",
+      "trackShowLabels",
       "treeAreaWidth"
     ],
     "LinearWiggleDisplay": [
@@ -15347,6 +15386,7 @@ export const configManifest: ConfigManifest = {
       "rendererTypeNameState",
       "resolution",
       "scale",
+      "showSidebar",
       "showSidebarLabelsSetting",
       "showTreeSetting",
       "subtreeFilter",

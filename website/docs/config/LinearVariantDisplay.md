@@ -184,3 +184,5 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `referenceDrawingModeSetting` | moved to `genotypes.reference.show` |
 | `rowHeightMode` | moved to `rows.step` |
 | `trackDisplayMode` | moved to `records.collapsed`, `records.compactness` |
+| `trackShowLabels` | moved to `records.labels.name.show` |
+| `trackShowDescriptions` | moved to `records.labels.description.show` |

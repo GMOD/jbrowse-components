@@ -170,6 +170,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `hideLargeIndels` | ignored |
 | `minSubfeatureWidth` | ignored |
 | `renderers` | moved to `pileup.mark.height`, `pileup.maxLayoutHeight`, `pileup.mismatches.encoding.opacity.field`, `pileup.mismatches.encoding.opacity.value`, `pileup.mismatches.show` |
+| `drawCloud` | moved to `pileup.show`, `readConnections.mark`, `readConnections.show`, `unit` |
 | `showLegend` | moved to `legend.show` |
 | `colorBySetting` | moved to `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
 | `filterBy` | moved to `filter` |
@@ -181,7 +182,6 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `showSoftClipping` | moved to `pileup.softclips.show` |
 | `drawInter` | moved to `filter` |
 | `drawLongRange` | moved to `filter` |
-| `drawCloud` | moved to `pileup.show`, `readConnections.mark`, `readConnections.show`, `unit` |
 | `drawSingletons` | moved to `filter` |
 | `drawProperPairs` | moved to `readConnections.ordinaryPairs.show` |
 | `scale` | moved to `coverage.encoding.y.scale.type` |
@@ -191,6 +191,6 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `minArcScore` | moved to `filter` |
 | `showInterbaseCounts` | moved to `coverage.interbase.show` |
 | `showInterbaseIndicators` | moved to `coverage.interbase.show` |
-| `PileupDisplay` | moved to `encoding.color.field`, `pileup.maxLayoutHeight` |
-| `SNPCoverageDisplay` | moved to `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type` |
+| `PileupDisplay` | moved to `coverage.show`, `encoding.color.field`, `junctions.show`, `pileup.maxLayoutHeight`, `pileup.show`, `readConnections.show`, `unit` |
+| `SNPCoverageDisplay` | moved to `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type`, `coverage.show`, `junctions.show`, `pileup.show`, `readConnections.show`, `unit` |
 | `lowerPanelType` | moved to `pileup.show`, `readConnections.show`, `unit` |

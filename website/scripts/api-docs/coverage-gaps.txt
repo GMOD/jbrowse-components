@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1205)
+# model members with no description (1206)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -849,6 +849,7 @@ LinearSyntenyView.setRatio
 LinearSyntenyView.setScrollZoom
 LinearSyntenyView.setViews
 LinearSyntenyView.setWidth
+LinearSyntenyView.takeOutLevels
 LinearSyntenyView.takeOutRows
 LinearSyntenyView.toggleTrack
 LinearSyntenyView.width
@@ -1259,7 +1260,7 @@ YFieldConfigMixin.scoreAxisLabel
 # members the structural pass cannot see (0)
 # fix: add #getter/#method/#action to the local declaration the shorthand returns
 
-# member tags in a file that documents no #stateModel (105)
+# member tags in a file that documents no #stateModel (106)
 # fix: give the file a #stateModel, reach the block from one via .views(name), or drop the tags
 packages/tree-sidebar/src/color/rowColorViews.ts rowColorFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts arrangedRows
@@ -1267,6 +1268,7 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts dealtValueColors
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts dealtValueColorsFor
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts discoveredRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts drawnRows
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts drawsRow
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts drawsRowAnnotations
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts drawsTree
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts expandRows

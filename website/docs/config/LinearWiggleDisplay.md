@@ -137,6 +137,7 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `negColor` | moved to `encoding.color.scale.range` |
 | `summaryScoreMode` | moved to `encoding.y.field`, `mark.extent` |
 | `resolution` | moved to `data.resolution` |
+| `showSidebar` | moved to `encoding.y.axis.show`, `legend.show` |
 | `layout` | moved to `rows.colors`, `rows.sort` |
 | `clusterTree` | moved to `rows.tree` |
 | `subtreeFilter` | moved to `rows.kept` |

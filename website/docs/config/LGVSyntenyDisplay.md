@@ -139,6 +139,6 @@ An older config may still write these. Each loads without an error, and `jbrowse
 | `minArcScore` | moved to `filter` |
 | `showInterbaseCounts` | moved to `coverage.interbase.show` |
 | `showInterbaseIndicators` | moved to `coverage.interbase.show` |
-| `PileupDisplay` | moved to `encoding.color.field`, `pileup.maxLayoutHeight` |
-| `SNPCoverageDisplay` | moved to `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type` |
+| `PileupDisplay` | moved to `coverage.show`, `encoding.color.field`, `pileup.maxLayoutHeight`, `pileup.show`, `readConnections.show`, `unit` |
+| `SNPCoverageDisplay` | moved to `coverage.encoding.y.axis.grid`, `coverage.encoding.y.scale.type`, `coverage.show`, `pileup.show`, `readConnections.show`, `unit` |
 | `lowerPanelType` | moved to `pileup.show`, `readConnections.show`, `unit` |

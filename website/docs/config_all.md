@@ -291,6 +291,7 @@ retired maxHeight: now pileup.maxLayoutHeight
 retired hideMismatches: now a current setting
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
+retired drawCloud: now pileup.show, readConnections.mark, readConnections.show, unit
 retired showLegend: now legend.show
 retired colorBySetting: now encoding.color.field, pileup.bases.encoding.color.field, pileup.bases.show
 retired filterBy: now filter
@@ -302,7 +303,6 @@ retired hideMismatchesSetting: now pileup.mismatches.show (inverted)
 retired showSoftClipping: now pileup.softclips.show
 retired drawInter: now filter
 retired drawLongRange: now filter
-retired drawCloud: now pileup.show, readConnections.mark, readConnections.show, unit
 retired drawSingletons: now filter
 retired drawProperPairs: now readConnections.ordinaryPairs.show
 retired scale: now coverage.encoding.y.scale.type
@@ -312,8 +312,8 @@ retired showArcs: now junctions.show
 retired minArcScore: now filter
 retired showInterbaseCounts: now coverage.interbase.show
 retired showInterbaseIndicators: now coverage.interbase.show
-retired PileupDisplay: now encoding.color.field, pileup.maxLayoutHeight
-retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type
+retired PileupDisplay: now coverage.show, encoding.color.field, junctions.show, pileup.maxLayoutHeight, pileup.show, readConnections.show, unit
+retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type, coverage.show, junctions.show, pileup.show, readConnections.show, unit
 retired lowerPanelType: now pileup.show, readConnections.show, unit
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
 ```
@@ -489,8 +489,8 @@ retired displayCrossHatches: now coverage.encoding.y.axis.grid
 retired minArcScore: now filter
 retired showInterbaseCounts: now coverage.interbase.show
 retired showInterbaseIndicators: now coverage.interbase.show
-retired PileupDisplay: now encoding.color.field, pileup.maxLayoutHeight
-retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type
+retired PileupDisplay: now coverage.show, encoding.color.field, pileup.maxLayoutHeight, pileup.show, readConnections.show, unit
+retired SNPCoverageDisplay: now coverage.encoding.y.axis.grid, coverage.encoding.y.scale.type, coverage.show, pileup.show, readConnections.show, unit
 retired lowerPanelType: now pileup.show, readConnections.show, unit
 retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
 ```
@@ -718,6 +718,8 @@ retired lineZoneHeight: now connectors.height
 retired referenceDrawingModeSetting: now genotypes.reference.show
 retired rowHeightMode: now rows.step
 retired trackDisplayMode: now records.collapsed, records.compactness
+retired trackShowLabels: now records.labels.name.show
+retired trackShowDescriptions: now records.labels.description.show
 retired and ignored: maxDisplayedBpPerPx, maxHeight, autoscale, minScore, maxScore, scaleType, inverted, numStdDev, minimalTicks, minorAlleleFrequencyFilterSetting
 ```
 
@@ -834,6 +836,7 @@ retired posColor: now encoding.color.scale.range
 retired negColor: now encoding.color.scale.range
 retired summaryScoreMode: now encoding.y.field, mark.extent
 retired resolution: now data.resolution
+retired showSidebar: now encoding.y.axis.show, legend.show
 retired layout: now rows.colors, rows.sort
 retired clusterTree: now rows.tree
 retired subtreeFilter: now rows.kept
@@ -1412,7 +1415,6 @@ aliases: list of string
 assemblyNames: list of string
 category: list of string or string
 textSearch: textSearch
-displays: list of display
 formatDetails: FormatDetails
 ```
 
@@ -1423,6 +1425,7 @@ formatDetails: FormatDetails
 `LinearMultiRowFeatureDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1435,6 +1438,7 @@ retired and ignored: rpcDriverName
 `LinearMarkDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1458,6 +1462,7 @@ retired and ignored: rpcDriverName, rendering
 `LinearVariantDisplay`, `LinearMarkDisplay`
 
 ```text
+displays: list of any
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1469,6 +1474,7 @@ retired and ignored: rpcDriverName
 [Details](/docs/config/ldtrack); displays: `LDTrackDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1481,6 +1487,7 @@ retired and ignored: rpcDriverName
 `LinearMarkDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1493,6 +1500,7 @@ retired and ignored: rpcDriverName
 `LinearMarkDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1504,6 +1512,7 @@ retired and ignored: rpcDriverName
 [Details](/docs/config/gccontenttrack); displays: `LinearWiggleDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1516,6 +1525,7 @@ retired and ignored: rpcDriverName
 `LinearMarkDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1527,6 +1537,7 @@ retired and ignored: rpcDriverName
 [Details](/docs/config/hictrack); displays: `LinearHicDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1540,6 +1551,7 @@ retired and ignored: rpcDriverName
 `MultiWaySyntenyDisplay`, `LinearMarkDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
@@ -1551,6 +1563,7 @@ retired and ignored: rpcDriverName, trackIds
 [Details](/docs/config/gwastrack); displays: `LinearManhattanDisplay`
 
 ```text
+displays: list of display
 retired textSearching: now textSearch
 retired textSearchAdapter: now textSearch.adapter
 retired textSearchIndexingAttributes: now textSearch.attributes
