@@ -30,7 +30,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | Member | Description |
 | --- | --- |
 | <span id="volatile-loadedregions">**loadedRegions**</span><br><code>ObservableMap&lt;number, LoadedRegion&gt;</code> | The per-region store, keyed by `displayedRegionIndex`: the span a fetch asked for, the `fetchInputs` it was issued under and the `payload` it brought back, written as one record by `ctx.commitRegion`. Displays read payloads through `regionPayloads`. |
-| <span id="volatile-fetchspans">**fetchSpans**</span><br><code>ReadonlyMap&lt;number, Region&gt;</code> | The spans the last fetch was issued for, by `displayedRegionIndex`. |
+| <span id="volatile-lastfetch">**lastFetch**</span><br><code>{ spans: Map&lt;number, Region&gt;; outrun: () =&gt; boolean; }</code> | The last fetch: the spans it was issued for, by `displayedRegionIndex`, and whether the view is back over data it holds, so that nothing on screen waits for it. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>19 inherited volatiles from 3 models</summary>
@@ -56,6 +56,7 @@ From [RegionTooLargeMixin](../regiontoolargemixin): <span id="volatile-forceload
 | <span id="getter-trackvisibleregions">**trackVisibleRegions**</span><br><code>VisibleBlock[]</code> | The visible blocks on the track's own assemblies, the ones this display fetches and is judged against. A view of several genomes leaves a single-genome track's other regions blank. None before the view has a width, which a reloaded session's autoruns run ahead of. |
 | <span id="getter-viewportwithinloadeddata">**viewportWithinLoadedData**</span><br><code>boolean</code> | Every visible block lies within a fetched region, so the viewport shows loaded data rather than the fringe a pan or zoom-out leaves. Spatial only: whether held data is still what a fetch would bring back is `isCacheValid`, which the export gate reads and the scrim must not, or the overlay would rise on every zoom. |
 | <span id="getter-loadingonscreen">**loadingOnScreen**</span><br><code>boolean</code> | A fetch is running for somewhere on screen, which the fetch plan waits out. One for a place the view has left is replaced instead. |
+| <span id="getter-fetchoutrun">**fetchOutrun**</span><br><code>boolean</code> | The running fetch is for a place or zoom the view has left, and the screen is complete without it. |
 | <span id="getter-viewportempty">**viewportEmpty**</span><br><code>boolean</code> | No content block is on screen, so there is nothing to fetch or paint; see `viewportEmpty.ts`. |
 | <span id="getter-fetchsuspended">**fetchSuspended**</span><br><code>boolean</code> | Overridable hook (default false), read by the fetch plan: the display draws a stand-in and wants no fetch meanwhile, as `CoarseTierMixin` does while MAF's summary tier stands in. Not `fetchInert`, which also drops the scrim and ends the export wait while the stand-in still has to load. |
 | <span id="getter-layoutready">**layoutReady**</span><br><code>boolean</code> | Overridable hook (default false): a searchable feature layout exists. A display with `searchFeatureByID` must override it, so callers can tell "laid out, but off-display" from "no layout yet". False by default so a missing override drops overlays rather than pinning them to an edge. |

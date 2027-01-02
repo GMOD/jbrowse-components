@@ -94,6 +94,7 @@ favorites and recently used tracks, and a group for each connection.
 | <span id="action-clearselection">**clearSelection**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-addtofavorites">**addToFavorites**</span><br><code>(trackId: string) =&gt; void</code> |  |
 | <span id="action-removefromfavorites">**removeFromFavorites**</span><br><code>(trackId: string) =&gt; void</code> |  |
+| <span id="action-setfavorites">**setFavorites**</span><br><code>(trackIds: string[]) =&gt; void</code> |  |
 | <span id="action-clearfavorites">**clearFavorites**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setrecentlyused">**setRecentlyUsed**</span><br><code>(str: string[]) =&gt; void</code> |  |
 | <span id="action-addtorecentlyused">**addToRecentlyUsed**</span><br><code>(id: string) =&gt; void</code> |  |

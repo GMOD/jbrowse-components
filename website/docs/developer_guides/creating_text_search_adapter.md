@@ -233,9 +233,11 @@ const JBrowse1TextSearchAdapter = ConfigurationSchema(
     explicitlyTyped: true,
     closed: true,
     // v4 declared a `tracks` slot nothing read: the index's own track list
-    // names each hit's track
+    // names each hit's track. It required `textSearchAdapterId`, its
+    // identifier.
     retired: {
       tracks: () => ({}),
+      textSearchAdapterId: () => ({}),
     },
   },
 )

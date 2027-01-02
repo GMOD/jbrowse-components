@@ -1389,7 +1389,7 @@ of it each end keeps — the junction and kept side that every launcher, the
 row menu and the chain walk use, whether the record is a VCF breakend, a symbolic SV or a
 paired adapter's row (BEDPE, STAR-Fusion). Refnames are as the record spells
 them. `undefined` for a record naming no other end. A VCF record is read
-through `alt`, its first ALT unless the caller names another.
+through `alt`, its first ALT other than `*` unless the caller names another.
 
 A breakend's or `<TRA>`'s junction is its position. A spanning symbolic
 allele's POS is the padding base and its END the last base it spans, so an
@@ -1443,8 +1443,8 @@ interface JunctionRecord {
 
 The record's `JunctionRecord`, or undefined where it names no other end.
 Tests the fields `junctionEnds` reads a junction from before parsing any:
-a paired adapter's `mate`, or a symbolic or breakend first ALT, so a worker
-can ask it of every record.
+a paired adapter's `mate`, or a symbolic or breakend first ALT other than
+`*`, so a worker can ask it of every record.
 
 ```ts
 import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
@@ -1850,7 +1850,7 @@ interface MateStep {
 
 Whether a record with this `mate` and `ALT` can name another end, read
 without parsing either: a paired adapter's `mate`, or a symbolic or
-breakend first ALT. False means `junctionEnds` answers undefined.
+breakend first ALT other than `*`. False means `junctionEnds` answers undefined.
 
 ```ts
 import { mayNameOtherEnd } from '@jbrowse/core/util/svAlt'
