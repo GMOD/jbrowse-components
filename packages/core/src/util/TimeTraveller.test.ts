@@ -520,8 +520,8 @@ describe('a view that takes its time to launch', () => {
       },
     }))
     .actions(self => ({
-      setView(state: string) {
-        self.views[0]!.state = state
+      setView(state: string, index = 0) {
+        self.views[index]!.state = state
       },
       closeView() {
         self.views.clear()
@@ -537,8 +537,13 @@ describe('a view that takes its time to launch', () => {
       },
     }))
 
-  function make(state = 'original') {
-    const session = Session.create({ views: [{ id: 'v', state }] })
+  function make(...states: string[]) {
+    const session = Session.create({
+      views: (states.length ? states : ['original']).map((state, i) => ({
+        id: `v${i}`,
+        state,
+      })),
+    })
     const undo = TimeTraveller.create(
       { undoIdx: -1, targetPath: '' },
       { targetStore: session },
@@ -596,7 +601,7 @@ describe('a view that takes its time to launch', () => {
     expect(t.session.sessionAssemblies).toEqual(['mm39'])
   })
 
-  test('lets undo past a replayed launch, whatever it writes', () => {
+  test('lets undo past a replayed launch that writes elsewhere as it lands', () => {
     const t = make()
     t.set('launching')
     t.session.setOther(1)
@@ -624,6 +629,31 @@ describe('a view that takes its time to launch', () => {
     expect(t.settle()).toBe('landed/1')
     t.undo.undo()
     expect(t.session.now).toBe('original/0')
+  })
+
+  test('lets undo past two replayed launches that write one field in turn', () => {
+    const t = make('original', 'original')
+    const settle = () => {
+      for (const index of [0, 1]) {
+        if (t.session.views[index]!.state === 'launching') {
+          t.session.setView('landed', index)
+          t.session.setOther(t.session.other + 1)
+          flushDebounce()
+        }
+      }
+      return t.session.now
+    }
+    t.session.setView('launching', 0)
+    t.session.setView('launching', 1)
+    flushDebounce()
+    expect(settle()).toBe('landed,landed/2')
+    const back = []
+    while (t.undo.canUndo && back.length < 10) {
+      t.undo.undo()
+      back.push(settle())
+    }
+    expect(back.at(-1)).toBe('original,original/0')
+    expect(t.undo.canRedo).toBe(true)
   })
 
   test('leaves edits made while a restored view launches steps of their own', () => {

@@ -99,16 +99,22 @@ interface ViewsSnapshot {
   views?: { id?: string }[]
 }
 
+interface Replay {
+  from: unknown
+  to: unknown
+}
+
 /**
  * Whether `after` differs from `before` only by what launching `ids` writes:
- * their own views, and where the launch has run before, what `replay`, a
- * snapshot from after that run, holds too.
+ * their own views, and where the launch has run before, the fields that differ
+ * over `replay`, from before that run to after it. Any value in those, since
+ * launches that share a field land one at a time.
  */
 function onlyLaunchesChanged(
   before: unknown,
   after: unknown,
   ids: string[],
-  replay?: unknown,
+  replay?: Replay,
 ) {
   const rest = (snapshot: unknown): Record<string, unknown> => ({
     ...(snapshot as object),
@@ -121,12 +127,13 @@ function onlyLaunchesChanged(
   })
   const was = rest(before)
   const is = rest(after)
-  const ran = replay === undefined ? undefined : rest(replay)
+  const from = replay && rest(replay.from)
+  const to = replay && rest(replay.to)
   return Object.keys({ ...was, ...is }).every(
     key =>
       deepEqual(was[key], is[key]) ||
       // a launch closes no view, so a view closed again is an edit
-      (ran && key !== 'views' && deepEqual(ran[key], is[key])),
+      (key !== 'views' && !deepEqual(from?.[key], to?.[key])),
   )
 }
 
@@ -169,9 +176,9 @@ const TimeTraveller = types
     // whether the store has gone quiet — see `armRecording`.
     let lastPatchMs = 0
     let pendingViewportOnly = true
-    // while a launch undo or redo started again runs: the entry after the one
-    // applied, which shows what the launch wrote last time
-    let replay: unknown
+    // while a launch undo or redo started again runs: the entry applied and the
+    // one after it, which show what the launch wrote last time
+    let replay: Replay | undefined
 
     const debounceMs = 300
 
@@ -238,7 +245,10 @@ const TimeTraveller = types
         const launching = targetStore.launchingViewIds
         // one still running from before is no rerun
         const relaunching = launching?.some(id => !before.includes(id))
-        replay = relaunching ? self.history[index + 1] : undefined
+        replay =
+          relaunching && index + 1 < self.history.length
+            ? { from: snapshot, to: self.history[index + 1] }
+            : undefined
         if (relaunching) {
           // the genome it needs may be one an earlier undo took away
           targetStore.assemblyManager?.forgetUnrecognized?.()
