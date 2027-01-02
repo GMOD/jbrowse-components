@@ -75,6 +75,7 @@ export function cellDataOf(
 ): CellDataResult {
   return {
     samplePloidy: {},
+    calledPloidy: overrides?.samplePloidy ?? {},
     rowNames: [],
     hasPhasedOrHaploid: false,
     colorRead: undefined,

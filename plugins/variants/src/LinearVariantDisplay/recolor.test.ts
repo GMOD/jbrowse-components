@@ -38,6 +38,7 @@ function featureIndexData() {
 function cellData(colorRead: CellHueRead): CellDataResult {
   return {
     samplePloidy: Object.fromEntries(SAMPLES.map(name => [name, 2])),
+    calledPloidy: Object.fromEntries(SAMPLES.map(name => [name, 2])),
     rowNames: SAMPLES,
     hasPhasedOrHaploid: false,
     colorRead,

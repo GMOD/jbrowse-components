@@ -23,6 +23,7 @@ function cellData({
 }): CellDataResult {
   return {
     samplePloidy: { S0: ploidy },
+    calledPloidy: { S0: ploidy },
     rowNames: ['S0'],
     colorRead: undefined,
     hasConsequence: false,

@@ -27,6 +27,7 @@ function regularCellData(rowNames: string[]): CellDataResult {
   const numCells = rowNames.length
   return {
     samplePloidy: Object.fromEntries(SAMPLES.map(name => [name, 2])),
+    calledPloidy: Object.fromEntries(SAMPLES.map(name => [name, 2])),
     rowNames,
     hasPhasedOrHaploid: false,
     colorRead: undefined,

@@ -83,6 +83,9 @@ export interface RecordsTooDenseResult extends RegionTooLargeResult {
 
 interface CellDataBase {
   samplePloidy: Record<string, number>
+  // the samples this window calls a genotype of, whose ploidy outranks one the
+  // display holds from another window
+  calledPloidy: Record<string, number>
   // Names the worker's row list, aligned to the `cellRowIndices` the cell arrays
   // carry: `rowNames[cellRowIndices[i]]` is the row cell `i` belongs to. The
   // client turns these into screen rows by name — nothing positional survives
@@ -199,6 +202,7 @@ export async function variantCellData({
   const {
     filteredVariants: passing,
     samplePloidy,
+    calledPloidy,
     hasPhasedOrHaploid,
     hasConsequence,
     hasPhaseSet,
@@ -324,6 +328,7 @@ export async function variantCellData({
 
   const value: CellDataResult = {
     samplePloidy,
+    calledPloidy,
     rowNames,
     hasPhasedOrHaploid,
     colorRead: color,

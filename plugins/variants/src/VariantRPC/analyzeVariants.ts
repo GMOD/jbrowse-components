@@ -81,8 +81,12 @@ function ploidyRank(ploidy: number, called: boolean) {
   return called ? ploidy * 256 : ploidy
 }
 
+function isCalledRank(rank: number) {
+  return rank >= 256
+}
+
 function ploidyOfRank(rank: number) {
-  return rank < 256 ? rank : rank >> 8
+  return isCalledRank(rank) ? rank >> 8 : rank
 }
 
 // What a genotype says of the sample carrying it. Scanned once per distinct
@@ -148,6 +152,9 @@ function makeCodeRows(numSamples: number, sites: number) {
 interface AnalyzedVariants {
   filteredVariants: FilteredVariant[]
   samplePloidy: Record<string, number>
+  // `samplePloidy` of the samples with a called genotype; a no-call's ploidy is
+  // only how the file spells it
+  calledPloidy: Record<string, number>
   // Whether any called genotype is phased or haploid data per
   // `isPhasedOrHaploid` in shared/getPhasedColor.ts, i.e. carries no `/`. Not
   // "any `|`": pangenome callsets are haploid per assembly path and write bare
@@ -526,8 +533,13 @@ export function analyzeVariants({
     }
   }
   const samplePloidy: Record<string, number> = {}
+  const calledPloidy: Record<string, number> = {}
   for (const key in ploidyRanks) {
-    samplePloidy[key] = ploidyOfRank(ploidyRanks[key]!)
+    const rank = ploidyRanks[key]!
+    samplePloidy[key] = ploidyOfRank(rank)
+    if (isCalledRank(rank)) {
+      calledPloidy[key] = ploidyOfRank(rank)
+    }
   }
 
   if (pendingRecords.length > 0) {
@@ -559,6 +571,7 @@ export function analyzeVariants({
   return {
     filteredVariants,
     samplePloidy,
+    calledPloidy,
     hasPhasedOrHaploid,
     hasConsequence,
     hasPhaseSet,

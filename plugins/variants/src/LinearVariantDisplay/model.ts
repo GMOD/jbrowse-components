@@ -695,15 +695,16 @@ export function stateModelFactory(
     }))
     .views(self => {
       const ploidy = stableIdentityComputed(
-        () => payloadFactsOf(self)?.samplePloidy,
+        () => (readFor(self, self.payloadFacts) ?? self.cellData)?.samplePloidy,
       )
       return {
         /**
          * #getter
-         * Each sample's ploidy as the payload on screen reports it, or
-         * across a refetch the last one that read genotypes, the same
-         * object while a region arrival reports the same ploidies, so the
-         * phased rows are expanded again only when one changes.
+         * Each sample's ploidy as the payload on screen calls it, else as
+         * the last one that did, which covers a refetch and a window of
+         * no-calls or no records. The same object while a region
+         * arrival reports the same ploidies, so the phased rows are expanded
+         * again only when one changes.
          */
         get samplePloidy(): Readonly<Record<string, number>> | undefined {
           return ploidy.get()
@@ -1098,7 +1099,11 @@ export function stateModelFactory(
           self.payloadFacts = {
             adapterConfig: self.adapterConfig,
             value: {
-              samplePloidy: data.samplePloidy,
+              samplePloidy: {
+                ...data.samplePloidy,
+                ...readFor(self, self.payloadFacts)?.samplePloidy,
+                ...data.calledPloidy,
+              },
               hasPhasedOrHaploid: data.hasPhasedOrHaploid,
               hasPhaseSet: data.hasPhaseSet,
               hasConsequence: data.hasConsequence,
