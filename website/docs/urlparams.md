@@ -215,6 +215,7 @@ and moves to the next step once it is done.
 - `say` is shown with its step, and `done` after the last step.
 - The **Try it live** link under a video in these docs opens its session with
   the video's route as the tour.
+- A tour does not play beside `&adminKey=`.
 
 ### &hubURL=
 

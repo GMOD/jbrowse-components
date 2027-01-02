@@ -50,10 +50,11 @@ const JBrowse = observer(function JBrowse({
   const undoIdx = linkFailed ? (rootModel as WebRootModel).history.undoIdx : 0
 
   // Read once and taken out of the address bar: the session moves on as the
-  // reader takes the steps, so a reload could not resume the route.
+  // reader takes the steps, so a reload could not resume the route. None in
+  // admin mode, whose edits a link must not script.
   const [tour, setTour] = useState(() => {
     const text = readQueryParams(['tour']).tour
-    return text ? parseTour(text) : undefined
+    return text && !session.adminMode ? parseTour(text) : undefined
   })
   useEffect(() => {
     deleteQueryParams(['tour'])

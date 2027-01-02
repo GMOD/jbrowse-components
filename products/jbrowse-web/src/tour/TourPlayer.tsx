@@ -52,6 +52,9 @@ const useStyles = makeStyles()(theme => ({
     transform: 'translateX(-50%)',
     width: 420,
     maxWidth: 'calc(100vw - 32px)',
+    // short enough at the top to leave a login dialog's destination in view
+    maxHeight: '30vh',
+    overflow: 'auto',
     padding: theme.spacing(1.5, 2),
     pointerEvents: 'auto',
   },
