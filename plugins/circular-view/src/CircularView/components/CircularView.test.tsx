@@ -3,7 +3,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material/styles'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import stateModelFactory from '../model.ts'
 import { labelWidthPx } from '../rulerLabels.ts'
@@ -421,4 +421,21 @@ test('a one-chromosome circle keeps its title on screen in a zoom', () => {
   expect(view.circleCenterXY[0]).toBeLessThan(0)
   expect(x).toBeGreaterThan(0)
   expect(x).toBeLessThan(view.width / 2)
+})
+
+test('a canvas that fails says so, and Retry gives it a fresh one', async () => {
+  const { view } = setup()
+  const { chordPass } = view
+  // a backend that starts clears the error, so the failure comes after it
+  await waitFor(() => {
+    expect(chordPass.currentRenderingBackend).toBeTruthy()
+  })
+  const failed = screen.getByTestId('circular-chord-canvas')
+  act(() => {
+    chordPass.setRenderError(new Error('boom-render-error'))
+  })
+  expect(screen.getByText(/boom-render-error/)).toBeTruthy()
+  fireEvent.click(screen.getByTestId('reload_button'))
+  expect(screen.queryByText(/boom-render-error/)).toBeNull()
+  expect(screen.getByTestId('circular-chord-canvas')).not.toBe(failed)
 })
