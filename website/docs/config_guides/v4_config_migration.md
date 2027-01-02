@@ -44,6 +44,9 @@ a file, and fails on a key it does not know.
   [`threshold` scale](/docs/config/wigglecolor/) for a color that depends on the
   score, or a [mark display](/docs/config_guides/mark_display), whose color
   takes a `jexl:` callback.
+- `filled: false` in `renderers`, and a session's `fill` and `minSize` (**Fill
+  mode**), are not read, and the track draws filled bars. `mark: "point"` draws
+  a dot at each bin's score, and `mark: "line"` a level across each bin.
 - `BigWigAdapter`'s `resolutionMultiplier` is dropped, and the track's
   [`data.resolution`](/docs/config/wiggledata/) is its inverse: write
   `"displayDefaults": { "data": { "resolution": 1000 } }` for a multiplier of
