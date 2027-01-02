@@ -6,12 +6,18 @@ import {
   mkdtempSync,
   realpathSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { quietHours, sessionDirs, sweepWorktrees } from './worktreeSweep.ts'
+import {
+  dropWorktree,
+  quietHours,
+  sessionDirs,
+  sweepWorktrees,
+} from './worktreeSweep.ts'
 
 const later = Date.now() + (quietHours + 1) * 3_600_000
 
@@ -50,7 +56,7 @@ function setup() {
 }
 
 function sweep(root: string, opts = {}) {
-  return sweepWorktrees({ root, liveDirs: [], now: later, ...opts })
+  return sweepWorktrees({ root, live: [], now: later, ...opts })
 }
 
 test('removes a landed, clean, quiet worktree and its branch', () => {
@@ -82,8 +88,10 @@ test.each<[string, (dir: string, root: string) => object | undefined]>([
     },
   ],
   [
-    'a running process or Claude session is in it',
-    dir => ({ liveDirs: [path.join(dir, 'website')] }),
+    'process 1 (x) is in it',
+    dir => ({
+      live: [{ dir: path.join(dir, 'website'), who: 'process 1 (x)' }],
+    }),
   ],
   ['used 0.0 hours ago', () => ({ now: Date.now() })],
   [
@@ -143,6 +151,141 @@ test('leaves the worktree it is told to keep, and any outside .claude/worktrees'
   expect(existsSync(dir) && existsSync(outside)).toBe(true)
 })
 
+function drop(root: string, target: string, opts = {}) {
+  return dropWorktree({ root, target, cwd: root, live: [], ...opts })
+}
+
+function commit(dir: string, file: string) {
+  write(dir, file, file)
+  git(dir, 'add', file)
+  git(dir, 'commit', '-qm', file)
+  return git(dir, 'rev-parse', 'HEAD')
+}
+
+test('removes one whose commits are on main under other hashes', () => {
+  const { root, dir } = setup()
+  const sha = commit(dir, 'b')
+  commit(root, 'c')
+  git(root, 'cherry-pick', sha)
+  // saved even so: git cherry calls a patch that differs in whitespace the same
+  const ref = `refs/swept/w-${sha.slice(0, 10)}`
+  expect(sweep(root)).toEqual([`removed w: its commits stay on ${ref}`])
+  expect(git(root, 'rev-parse', ref)).toBe(sha)
+  expect(git(root, 'branch', '--format=%(refname:short)')).toBe('main')
+})
+
+test('removes a quiet detached one and keeps the commit only it held', () => {
+  const { root, dir } = setup()
+  git(dir, 'checkout', '-q', '--detach')
+  const sha = commit(dir, 'b')
+  const ref = `refs/swept/w-${sha.slice(0, 10)}`
+  expect(sweep(root)).toEqual([`removed w: its commits stay on ${ref}`])
+  expect(git(root, 'rev-parse', ref)).toBe(sha)
+})
+
+test('drops an unlanded one just used, and the one inside it, keeping the branch', () => {
+  const { root, dir } = setup()
+  const sha = commit(dir, 'b')
+  git(dir, 'worktree', 'add', '-q', '--detach', '.claude/worktrees/review')
+  expect(drop(root, dir)).toEqual({
+    ok: true,
+    lines: [
+      `removed w/.claude/worktrees/review: detached was at ${sha}`,
+      'removed w: its commits stay on topic',
+    ],
+  })
+  expect(existsSync(dir)).toBe(false)
+  expect(git(root, 'rev-parse', 'topic')).toBe(sha)
+})
+
+test('drops nothing it would lose, and nothing it cannot find', () => {
+  const { root, dir } = setup()
+  write(dir, 'untracked', '')
+  expect(drop(root, 'w')).toEqual({
+    ok: false,
+    lines: ['kept w: has uncommitted files'],
+  })
+  expect(drop(root, 'x').ok).toBe(false)
+  expect(existsSync(dir)).toBe(true)
+})
+
+test('keeps one whose rebase stopped with edits autostashed', () => {
+  const { root, dir } = setup()
+  commit(dir, 'b')
+  write(dir, 'b', 'edited')
+  expect(() =>
+    git(dir, 'rebase', '--autostash', '-x', 'false', 'HEAD~1'),
+  ).toThrow()
+  expect(git(dir, 'status', '--porcelain')).toBe('')
+  const line = 'kept w: is partway through a rebase, merge or bisect'
+  expect(sweep(root)).toEqual([line])
+  expect(drop(root, 'w')).toEqual({ ok: false, lines: [line] })
+})
+
+test('a remote ref is no reason to leave a detached commit unsaved', () => {
+  const { root, dir } = setup()
+  git(dir, 'checkout', '-q', '--detach')
+  const sha = commit(dir, 'b')
+  git(root, 'update-ref', 'refs/remotes/origin/pr', sha)
+  expect(sweep(root)[0]).toContain('refs/swept/w-')
+})
+
+test('a directory name git takes no ref by is still saved under one', () => {
+  const { root } = setup()
+  const dir = path.join(root, '.claude/worktrees/.a b..c')
+  git(root, 'worktree', 'add', '-q', '--detach', dir)
+  const sha = commit(dir, 'b')
+  expect(drop(root, dir).ok).toBe(true)
+  expect(
+    git(root, 'for-each-ref', '--format=%(objectname)', 'refs/swept'),
+  ).toBe(sha)
+})
+
+test.each(['--skip-worktree', '--assume-unchanged'])(
+  'keeps one with an edit %s hides',
+  flag => {
+    const { root, dir } = setup()
+    git(dir, 'update-index', flag, '.gitignore')
+    write(dir, '.gitignore', 'edited')
+    expect(drop(root, 'w').lines).toEqual([
+      'kept w: tells git not to look at .gitignore',
+    ])
+  },
+)
+
+test('sees an untracked file a config hides', () => {
+  const { root, dir } = setup()
+  git(root, 'config', 'status.showUntrackedFiles', 'no')
+  write(dir, 'new', '')
+  expect(drop(root, 'w').lines).toEqual(['kept w: has uncommitted files'])
+})
+
+test('keeps the one a kept worktree is inside', () => {
+  const { root, dir } = setup()
+  write(root, '.git/info/exclude', 'build\n')
+  const inner = path.join(dir, 'build/n')
+  git(dir, 'worktree', 'add', '-q', '--detach', inner)
+  write(inner, 'untracked', '')
+  expect(sweep(root)).toEqual([
+    'kept w/build/n: has uncommitted files',
+    'kept w: holds the worktree build/n',
+  ])
+  expect(existsSync(path.join(inner, 'untracked'))).toBe(true)
+})
+
+test('drops only what is named, once, and not in use', () => {
+  const { root, dir } = setup()
+  git(root, 'worktree', 'add', '-q', '--detach', `${dir}/.claude/worktrees/n`)
+  git(root, 'worktree', 'add', '-q', '--detach', `${root}/.claude/worktrees/n`)
+  expect(drop(root, '', { cwd: dir }).ok).toBe(false)
+  expect(drop(root, 'n', { cwd: dir }).lines[0]).toMatch(/give the path$/)
+  expect(
+    drop(root, dir, { live: [{ dir, who: 'session 1' }] }).lines,
+  ).toContain('kept w: session 1 is in it')
+  expect(existsSync(dir)).toBe(true)
+  expect(existsSync(`${root}/.claude/worktrees/n`)).toBe(true)
+})
+
 test("reads a running session's latest directory from its transcript", () => {
   const home = mkdtempSync(path.join(tmpdir(), 'sweep-home-'))
   const session = (pid: number, id: string) => {
@@ -160,5 +303,17 @@ test("reads a running session's latest directory from its transcript", () => {
   session(process.pid, 'live')
   // above the largest pid Linux gives out
   session(2 ** 22 + 1, 'ended')
-  expect(sessionDirs(home)).toEqual(['/start', '/repo/w'])
+  const agents = '.claude2/projects/p/live/subagents'
+  write(home, `${agents}/agent-a.jsonl`, '{"cwd":"/repo/a"}\n')
+  write(home, `${agents}/agent-old.jsonl`, '{"cwd":"/repo/old"}\n')
+  const longAgo = Date.now() / 1000 - 7200
+  utimesSync(path.join(home, agents, 'agent-old.jsonl'), longAgo, longAgo)
+  expect(sessionDirs(home).map(s => s.dir)).toEqual([
+    '/start',
+    '/repo/w',
+    '/repo/a',
+  ])
+  expect(sessionDirs(home, new Set([process.pid]))).toEqual([])
+  write(home, '.claude2/sessions/1.json', '{"pid":')
+  expect(() => sessionDirs(home)).toThrow()
 })

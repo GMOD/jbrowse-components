@@ -137,7 +137,11 @@ if [ -n "$removals" ]; then
       done
       if [ -n "$named" ] && git -C "$wt" rev-parse -q --verify HEAD >/dev/null 2>&1 &&
         ! git -C "$wt" merge-base --is-ancestor HEAD main 2>/dev/null; then
-        refuse "Refused: $wt holds commits main lacks. Land them first (the merge alone, then read its result), or ask the user before discarding them."
+        case $wt in
+          */.claude/worktrees/*) instead="If the work is finished with (superseded, abandoned, a review checkout), \`pnpm worktree-triage --drop $wt\` removes it and keeps the commits, so there is nothing to ask the user." ;;
+          *) instead='It is outside .claude/worktrees, so ask the user before discarding them.' ;;
+        esac
+        refuse "Refused: $wt holds commits main lacks. To land them, run the merge alone and read its result. $instead"
       fi
     done < <(
       printf '%s\n' "${dirs[@]}" | sort -u |

@@ -165,13 +165,21 @@ follows is what nothing refuses.
 
 Each new worktree's setup hook sweeps the old ones (`scripts/worktreeSweep.ts`):
 one under `.claude/worktrees` goes, with its branch, once every commit is on
-`main`, nothing is uncommitted, no process or Claude session is in it, six hours
-have passed since its last use, and it holds no ignored file that exists nowhere
-else. `~/.claude/worktree-hook.log` has a line per worktree, with the sha a
+`main` (a rebased copy counts), nothing is uncommitted, no process or Claude
+session is in it, six hours have passed since its last use, and it holds no
+ignored file that exists nowhere else. A detached one, as a reviewer leaves,
+goes on the same terms landed or not. `~/.claude/worktree-hook.log` has a line per worktree, with the sha a
 removed branch was at (`git branch <name> <sha>` restores it) or why one stayed.
 `git worktree lock <path>` keeps one.
 
-`pnpm worktree-triage --remove` sweeps now. Any other removal is a human call:
+**Remove your own worktree when you are done with it, without asking**:
+`pnpm worktree-triage --drop <path>` takes it, landed or not, and any worktree
+inside it. Commits `main` lacks stay on their branch, or under `refs/swept/` for a
+detached one. It refuses over uncommitted files, a rebase stopped partway, an
+only copy, or another session or process in it. Another
+session's worktree is left to the sweep, which `pnpm worktree-triage --remove`
+runs now.
+
 `pnpm worktree-triage` classifies each worktree and explains its columns
 (`--branches` adds recent branches with no worktree); re-derive it rather than
 trusting a written list.

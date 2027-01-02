@@ -6,7 +6,8 @@
 // verdict column is a suggestion.
 //
 // `--remove` removes the worktrees worktreeSweep.ts finds nothing against, and
-// says why each other one stays; `--keep <path>` spares one.
+// says why each other one stays; `--keep <path>` spares one. `--drop <path>`
+// removes the one it names, landed or not, and keeps any commit main lacks.
 //
 // `--branches [days]` adds the same rows for local branches with no worktree
 // that were committed to in the last N days (default 30), which is where
@@ -17,7 +18,7 @@ import { statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { sweepWorktrees } from './worktreeSweep.ts'
+import { dropWorktree, sweepWorktrees } from './worktreeSweep.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -168,11 +169,21 @@ function printTable() {
     )
   }
   console.log(
-    '\nlanded: every commit is on main. replayed: every commit has a patch-equivalent on main under another hash. work: commits main lacks. `--remove` removes the landed ones that are clean, unused for hours and hold no file that exists nowhere else.',
+    '\nlanded: every commit is on main. replayed: every commit has a patch-equivalent on main under another hash. work: commits main lacks. `--remove` removes the landed, replayed and detached ones that are clean, unused for hours and hold no file that exists nowhere else. `--drop <path>` removes one that is finished with and keeps its commits.',
   )
 }
 
-if (process.argv.includes('--remove')) {
+const dropFlag = process.argv.indexOf('--drop')
+if (dropFlag !== -1) {
+  const { ok, lines } = dropWorktree({
+    root: primaryRoot(),
+    target: process.argv[dropFlag + 1] ?? '',
+  })
+  for (const line of lines) {
+    console.log(line)
+  }
+  process.exitCode = ok ? 0 : 1
+} else if (process.argv.includes('--remove')) {
   const keepFlag = process.argv.indexOf('--keep')
   const keep = keepFlag === -1 ? [] : [process.argv[keepFlag + 1]!]
   for (const line of sweepWorktrees({ root: primaryRoot(), keep })) {
