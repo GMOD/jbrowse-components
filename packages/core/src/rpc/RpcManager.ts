@@ -133,6 +133,7 @@ export default class RpcManager {
           // are not rebooted on a preference change, which is why the preference
           // asks for a reload.
           numberGrouping: getNumberGrouping(),
+          requireEveryPlugin: this.fallBackToMainThread,
         },
       )
     } else {

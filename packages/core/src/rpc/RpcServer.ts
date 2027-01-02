@@ -157,11 +157,18 @@ export default class RpcServer {
 
   private aborters = new Map<string, AbortController>()
 
-  constructor(methods: Record<string, Procedure>) {
+  /** What to add to the error for a method nothing registered */
+  private describeMissing: () => string
+
+  constructor(
+    methods: Record<string, Procedure>,
+    describeMissing: () => string = () => '',
+  ) {
     if (!workerSelf) {
       throw new Error('RpcServer must be constructed in a worker global scope')
     }
     this.methods = methods
+    this.describeMissing = describeMissing
     this.self = workerSelf
     this.self.addEventListener('message', (e: MessageEvent) => {
       this.handler(e)
@@ -210,7 +217,8 @@ export default class RpcServer {
           this.aborters.delete(uid)
         })
     } else {
-      this.throw(uid, `Unknown RPC method "${method}"`)
+      const why = this.describeMissing()
+      this.throw(uid, `Unknown RPC method "${method}"${why && `.${why}`}`)
     }
   }
 

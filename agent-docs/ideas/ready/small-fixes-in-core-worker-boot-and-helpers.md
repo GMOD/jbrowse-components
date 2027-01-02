@@ -46,7 +46,5 @@ the current key, keeping data across a `mutate()` refetch.
   already share the status window and `AbortSignal`.
 - The weight of the `util/index.ts` barrel: importing `clamp` from it bundles to
   80 bytes.
-- A plugin that fails in the worker stopping every RPC is deliberate (the
-  `loadSettled` comment).
 - A throwing `extendDisplayType` callback on a lazy display is caught and
   logged, and the display still loads.

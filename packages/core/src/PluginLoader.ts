@@ -697,9 +697,11 @@ export default class PluginLoader {
    * already tolerated (the track is simply not usable), so the plugin url was
    * the only field in a config that could still take a whole session down.
    *
-   * Callers that can degrade (the apps) use this and report the failures;
-   * callers that cannot (the RPC worker, where a half-loaded plugin set would
-   * fail renders with a much worse message) keep using `load`.
+   * The apps and the RPC worker use this and report the failures. In the worker
+   * a plugin can fail that the page loaded (one that reads the DOM at module
+   * scope), and an error for a type or RPC method it would have registered names
+   * it (`PluginManager.describeFailures`). A worker whose host falls back to
+   * the main thread uses `load`, so that the host does fall back.
    */
   async loadSettled(baseUri?: string) {
     const records: PluginRecord[] = []

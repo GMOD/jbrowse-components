@@ -1,6 +1,10 @@
+import Plugin from '@jbrowse/core/Plugin'
+import RpcMethodType from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
+
 import { initializeWorker, wrapForRpc } from './rpcWorker.ts'
 
 import type { WorkerOptions } from './rpcWorker.ts'
+import type PluginManager from '@jbrowse/core/PluginManager'
 
 // The worker half of "nobody asked for status". `WebWorkerHandle.call` mints a
 // `channel` only when the caller passed a statusCallback, so the presence of one
@@ -112,6 +116,17 @@ test.each([
 // serializeError copies own-enumerable properties and skips only the ones that
 // are themselves functions, so an error whose `cause` is an object with a method
 // on it travels as an object postMessage cannot clone.
+class Explodes extends Plugin {
+  name = 'Explodes'
+
+  constructor() {
+    super()
+    throw Object.assign(new Error('plugin exploded'), {
+      cause: { read: () => {} },
+    })
+  }
+}
+
 test('a boot failure whose error cannot be cloned is still reported', async () => {
   const posts: unknown[] = []
   const original = globalThis.postMessage
@@ -125,12 +140,7 @@ test('a boot failure whose error cannot be cloned is still reported', async () =
   }) as typeof globalThis.postMessage
 
   try {
-    const booted = initializeWorker([], {
-      fetchESM: () => {
-        const e = new Error('plugin exploded') as Error & { cause: unknown }
-        e.cause = { read: () => {} }
-        throw e
-      },
+    const booted = initializeWorker([Explodes], {
       reExports: () => Promise.resolve({ default: {} }),
     })
     self.dispatchEvent(
@@ -138,7 +148,7 @@ test('a boot failure whose error cannot be cloned is still reported', async () =
         data: {
           message: 'config',
           config: {
-            plugins: [{ esmUrl: 'https://example.com/p.js' }],
+            plugins: [],
             windowHref: 'https://example.com',
             numberGrouping: true,
           },
@@ -197,6 +207,41 @@ class ReadsDocument {
   }
 }
 
+class Works extends Plugin {
+  name = 'Works'
+
+  install(pluginManager: PluginManager) {
+    pluginManager.addRpcMethod(() => new Answers(pluginManager))
+  }
+}
+
+class Answers extends RpcMethodType {
+  name = 'Answers'
+
+  async execute() {
+    return 'an answer'
+  }
+}
+
+class LooksUpAdapter extends RpcMethodType {
+  name = 'LooksUpAdapter'
+
+  async execute() {
+    return this.pluginManager.getAdapterType('OldAdapter').name
+  }
+}
+
+class Core extends Plugin {
+  name = 'Core'
+
+  install(pluginManager: PluginManager) {
+    pluginManager.addRpcMethod(() => new LooksUpAdapter(pluginManager))
+  }
+}
+
+// A page and its worker load the same plugins, and one that reads the DOM loads
+// in the page alone. It used to fail the worker's boot, so that every track
+// showed its error.
 test.each([
   [
     'at module scope',
@@ -206,7 +251,76 @@ test.each([
   ],
   ['in its constructor', async () => ({ default: ReadsDocument })],
 ])(
-  'a plugin that reads the DOM %s is named in the boot failure',
+  'a plugin that reads the DOM %s costs the worker that plugin alone',
+  async (_name, fetchOld) => {
+    const posts: Record<string, unknown>[] = []
+    const original = globalThis.postMessage
+    globalThis.postMessage = ((msg: Record<string, unknown>) => {
+      posts.push(msg)
+    }) as typeof globalThis.postMessage
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const send = (data: unknown) => {
+      self.dispatchEvent(new MessageEvent('message', { data }))
+    }
+    try {
+      const booted = initializeWorker([Core], {
+        fetchESM: (async (url: string) =>
+          url.endsWith('old.js')
+            ? fetchOld()
+            : { default: Works }) as WorkerOptions['fetchESM'],
+        reExports: () => Promise.resolve({ default: {} }),
+      })
+      for (const method of ['Answers', 'LooksUpAdapter', 'OldMethod']) {
+        send({ libRpc: true, method, uid: method, data: {} })
+      }
+      send({
+        message: 'config',
+        config: {
+          plugins: [
+            { name: 'OldPlugin', esmUrl: 'https://example.com/old.js' },
+            { name: 'Works', esmUrl: 'https://example.com/works.js' },
+          ],
+          windowHref: 'https://example.com',
+          numberGrouping: true,
+        },
+      })
+      await booted
+      await new Promise(resolve => {
+        setTimeout(resolve, 0)
+      })
+      expect(logged).toHaveBeenCalledWith(
+        'plugin OldPlugin (https://example.com/old.js) failed in the worker',
+        expect.objectContaining({ message: 'document is not defined' }),
+      )
+    } finally {
+      globalThis.postMessage = original
+      logged.mockRestore()
+    }
+    // the last, since the servers earlier tests built still listen and reply
+    const answer = (uid: string) => posts.findLast(p => p.uid === uid)
+    const why =
+      'Failed plugins: OldPlugin (https://example.com/old.js): document is not defined.'
+    expect(posts.some(p => p.message === 'ready')).toBe(true)
+    expect(answer('Answers')?.data).toBe('an answer')
+    expect(answer('LooksUpAdapter')?.error).toMatchObject({
+      message: expect.stringContaining(why),
+    })
+    expect(answer('OldMethod')?.error).toBe(
+      `Unknown RPC method "OldMethod". ${why}`,
+    )
+  },
+)
+
+test.each([
+  [
+    'at module scope',
+    async () => {
+      throw new ReferenceError('document is not defined')
+    },
+  ],
+  ['in its constructor', async () => ({ default: ReadsDocument })],
+])(
+  'a plugin that reads the DOM %s fails the boot, by name, where the host falls back to the main thread',
   async (_name, fetchESM) => {
     const scope = globalThis as unknown as Record<string, unknown>
     const posts: { message?: string; error?: { message: string } }[] = []
@@ -230,6 +344,7 @@ test.each([
               ],
               windowHref: 'https://example.com',
               numberGrouping: true,
+              requireEveryPlugin: true,
             },
           },
         }),

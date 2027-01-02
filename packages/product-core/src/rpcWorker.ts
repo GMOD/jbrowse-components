@@ -49,6 +49,7 @@ interface WorkerConfiguration {
   plugins: PluginDefinition[]
   windowHref: string
   numberGrouping: boolean
+  requireEveryPlugin?: boolean
 }
 
 interface PluginHint {
@@ -106,6 +107,36 @@ function receiveConfiguration(opts: WorkerOptions) {
   return configurationP
 }
 
+/**
+ * The runtime plugins that load and construct here, and the failures of the
+ * rest. Throws the first failure instead where the host's fallback to the main
+ * thread waits on a failed boot (`requireEveryPlugin`).
+ */
+async function loadRuntimePlugins(
+  config: WorkerConfiguration,
+  opts: WorkerOptions,
+) {
+  const loader = new PluginLoader(config.plugins, opts).installGlobalReExports(
+    self,
+    opts.reExports,
+    opts.reExportLoaders,
+  )
+  if (config.requireEveryPlugin) {
+    const records = await loader.load(config.windowHref)
+    return { runtimePlugins: runtimePluginRecords(records), failures: [] }
+  }
+  const { records, failures } = await loader.loadSettled(config.windowHref)
+  const runtimePlugins = records.flatMap(({ plugin: P, definition, home }) => {
+    try {
+      return [{ plugin: new P(), definition, metadata: { home } }]
+    } catch (error) {
+      failures.push({ definition, error })
+      return []
+    }
+  })
+  return { runtimePlugins, failures }
+}
+
 async function getPluginManager(
   corePlugins: PluginConstructor[],
   opts: WorkerOptions,
@@ -115,17 +146,17 @@ async function getPluginManager(
   // tooltip against the full feature here rather than shipping it back — so it
   // needs the main thread's display preference before any RPC method runs
   setNumberGrouping(config.numberGrouping)
-  const runtimePlugins = await new PluginLoader(config.plugins, opts)
-    .installGlobalReExports(self, opts.reExports, opts.reExportLoaders)
-    .load(config.windowHref)
+  const { runtimePlugins, failures } = await loadRuntimePlugins(config, opts)
   // The definitions ride along: a plugin that resolves a sibling asset from
   // its own bundle url here, as GraphGenomeView's Bandage layout engine does,
   // reads its definition off `runtimePluginDefinitions`.
   const pluginManager = new PluginManager([
     ...corePlugins.map(P => ({ plugin: new P() })),
-    ...runtimePluginRecords(runtimePlugins),
-  ]).createPluggableElements()
-  pluginManager.configure()
+    ...runtimePlugins,
+  ])
+  // before anything looks a type up, so that an error about one names them
+  pluginManager.installFailures.unshift(...failures)
+  pluginManager.createPluggableElements().configure()
   for (const { definition, error } of pluginManager.installFailures) {
     console.error(
       `plugin ${pluginLabel(definition)} failed in the worker`,
@@ -221,7 +252,7 @@ export async function initializeWorker(
         .map(e => [e.name, wrapForRpc(e.invoke.bind(e))]),
     )
 
-    const server = new RpcServer(rpcConfig)
+    const server = new RpcServer(rpcConfig, pluginManager.describeFailures)
     self.rpcServer = server
     self.removeEventListener('message', hold)
     for (const e of early) {

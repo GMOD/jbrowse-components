@@ -112,8 +112,9 @@ too, where `pluginManager.rootModel` is undefined and there is no `window` or
   [no-build plugin's menu item](/docs/developer_guides/no_build_plugin#adding-a-global-menu-item)
   does.
 - **Read the DOM inside a function**, never at module scope. A bundle that
-  throws at module scope fails the worker, and every track shows an error naming
-  the plugin.
+  throws at module scope is left out of the worker, and a track that needs it
+  there shows an error naming the plugin. An embedded component with a worker
+  moves to the main thread instead.
 
 ### When a plugin throws
 

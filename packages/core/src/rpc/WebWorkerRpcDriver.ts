@@ -55,6 +55,12 @@ export interface WebWorkerRpcDriverOptions {
   plugins: PluginDefinition[]
   windowHref: string
   numberGrouping: boolean
+  /**
+   * Fail the boot when a runtime plugin fails in the worker, for a host that
+   * then runs on the main thread, where the plugin may work. Otherwise the
+   * worker boots without that plugin.
+   */
+  requireEveryPlugin?: boolean
 }
 
 function detectHardwareConcurrency() {
@@ -437,10 +443,16 @@ export default class WebWorkerRpcDriver extends BaseRpcDriver {
       // both sides waiting.
       const sendConfig = () => {
         try {
-          const { plugins, windowHref, numberGrouping } = this.options
+          const { plugins, windowHref, numberGrouping, requireEveryPlugin } =
+            this.options
           instance.postMessage({
             message: 'config',
-            config: { plugins, windowHref, numberGrouping },
+            config: {
+              plugins,
+              windowHref,
+              numberGrouping,
+              requireEveryPlugin,
+            },
           })
         } catch (e) {
           fail(

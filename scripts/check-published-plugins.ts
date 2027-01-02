@@ -37,9 +37,9 @@
 //
 //   `worker eval: ...` -- the bundle threw evaluating against the worker's
 //   realm. If the message is a missing global (`document`, `window`), the plugin
-//   reads the DOM at module scope and no ABI change can help: the worker calls
-//   `load`, not `loadSettled`, so this takes the worker down. Only the plugin
-//   can fix it.
+//   reads the DOM at module scope and no ABI change can help: the
+//   worker goes on without the plugin, and its tracks fail. Only the plugin can
+//   fix it.
 //
 // Ideogram 2.0.0's throw is a bare `window` read at module scope, plugin-side.
 // Apollo's store bundle is its JBrowse 4 line, which reads `document` at module
@@ -58,7 +58,7 @@
 // RPC worker export map (`workerReExports.generated.ts`, built here with
 // esbuild, behind the same missing-module error PluginLoader raises), since a plugin loads in the worker too and a UI stub of the wrong shape --
 // `Vs.makeStyles is not a function` -- or a module-scope `document` read is a
-// NetworkError in the browser and error-pages every session naming the plugin.
+// NetworkError in the browser and costs the worker the plugin.
 //
 // The distinction that matters, and that grepping the bundle for a name gets
 // wrong: several plugins *bundle* core helpers (react-msaview carries a pile of

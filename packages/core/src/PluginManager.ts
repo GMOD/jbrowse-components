@@ -12,6 +12,7 @@ import { refuseElseWarnOnce } from './configuration/snapshotPreprocess.ts'
 import LazyStateModelElement from './pluggableElementTypes/LazyStateModelElement.ts'
 import {
   pluginDefinitionMetadata,
+  pluginLabel,
   pluginName,
   samePlugin,
 } from './pluginDefinitions.ts'
@@ -195,8 +196,11 @@ class TypeRecord<ElementClass extends PluggableElementBase> {
   /** Moves whenever the record's membership, or a lazy member's state model, changes. */
   version = 0
 
-  constructor(typeName: string) {
+  private describeFailures: () => string
+
+  constructor(typeName: string, describeFailures: () => string) {
     this.typeName = typeName
+    this.describeFailures = describeFailures
   }
 
   add(name: string, t: ElementClass) {
@@ -225,7 +229,7 @@ class TypeRecord<ElementClass extends PluggableElementBase> {
     const type = this.registeredTypes[name]
     if (!type) {
       throw new Error(
-        `${this.typeName} '${name}' is not registered: a plugin providing it either failed to load or is not in this build's plugin list. Registered ${this.typeName}s: ${this.registeredNames()}`,
+        `${this.typeName} '${name}' is not registered: a plugin providing it either failed to load or is not in this build's plugin list.${this.describeFailures()} Registered ${this.typeName}s: ${this.registeredNames()}`,
       )
     }
     return type
@@ -742,9 +746,24 @@ export default class PluginManager {
   /**
    * runtime plugins that threw from install(), from an element-creation
    * callback or from configure(): one that threw from install() is left out of
-   * this manager, and one that threw later keeps what it had registered
+   * this manager, and one that threw later keeps what it had registered.
+   * The RPC worker adds the plugins that never loaded there.
    */
   installFailures: PluginLoadFailure[] = []
+
+  /**
+   * The failed plugins and what each threw, as a sentence to follow an error
+   * about something missing, or '' where none failed
+   */
+  describeFailures = () =>
+    this.installFailures.length > 0
+      ? ` Failed plugins: ${this.installFailures
+          .map(
+            ({ definition, error }) =>
+              `${pluginLabel(definition)}: ${error instanceof Error && error.message !== '' ? error.message : String(error)}`,
+          )
+          .join('; ')}.`
+      : ''
 
   #installingRuntimePlugin?: RuntimePluginLoadRecord
 
@@ -758,28 +777,45 @@ export default class PluginManager {
 
   pluggableElementsCreated = false
 
-  adapterTypes = new TypeRecord<AdapterType>('AdapterType')
+  adapterTypes = new TypeRecord<AdapterType>(
+    'AdapterType',
+    this.describeFailures,
+  )
 
   textSearchAdapterTypes = new TypeRecord<TextSearchAdapterType>(
     'TextSearchAdapterType',
+    this.describeFailures,
   )
 
-  trackTypes = new TypeRecord<TrackType>('TrackType')
+  trackTypes = new TypeRecord<TrackType>('TrackType', this.describeFailures)
 
-  displayTypes = new TypeRecord<DisplayType>('DisplayType')
+  displayTypes = new TypeRecord<DisplayType>(
+    'DisplayType',
+    this.describeFailures,
+  )
 
-  connectionTypes = new TypeRecord<ConnectionType>('ConnectionType')
+  connectionTypes = new TypeRecord<ConnectionType>(
+    'ConnectionType',
+    this.describeFailures,
+  )
 
-  viewTypes = new TypeRecord<ViewType>('ViewType')
+  viewTypes = new TypeRecord<ViewType>('ViewType', this.describeFailures)
 
-  widgetTypes = new TypeRecord<WidgetType>('WidgetType')
+  widgetTypes = new TypeRecord<WidgetType>('WidgetType', this.describeFailures)
 
-  rpcMethods = new TypeRecord<RpcMethodType>('RpcMethodType')
+  rpcMethods = new TypeRecord<RpcMethodType>(
+    'RpcMethodType',
+    this.describeFailures,
+  )
 
-  addTrackWidgets = new TypeRecord<AddTrackWorkflowType>('AddTrackWorkflow')
+  addTrackWidgets = new TypeRecord<AddTrackWorkflowType>(
+    'AddTrackWorkflow',
+    this.describeFailures,
+  )
 
   internetAccountTypes = new TypeRecord<InternetAccountType>(
     'InternetAccountType',
+    this.describeFailures,
   )
 
   #typeRecords: Record<

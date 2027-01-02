@@ -397,6 +397,25 @@ describe('RpcManager falls back to the main thread when its worker cannot boot',
     )
   })
 
+  test.each([true, false])(
+    'the worker is told whether its host falls back: %s',
+    async fallsBack => {
+      const worker = new FakeWorker()
+      const sent = jest.spyOn(worker, 'postMessage')
+      const manager = makeWorkerManager(
+        () => worker as unknown as Worker,
+        fallsBack,
+      )
+      manager.warmUp()
+      await tick()
+      expect(sent).toHaveBeenCalledWith({
+        message: 'config',
+        config: expect.objectContaining({ requireEveryPlugin: fallsBack }),
+      })
+      manager.destroy()
+    },
+  )
+
   test('so does one when the worker script fails to load', async () => {
     const worker = new FakeWorker()
     const manager = makeWorkerManager(() => worker as unknown as Worker)
