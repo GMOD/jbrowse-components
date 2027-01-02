@@ -234,10 +234,8 @@ test.each([
       setPluginManager(open)
     })
 
-    const opening = setOpenLinkCallback.mock.calls[0]![0]('https://x.org')
-    await act(() =>
-      discard ? opening : expect(opening).rejects.toThrow('could not be saved'),
-    )
+    // keeping it open is the user's choice, so it is no error
+    await act(() => setOpenLinkCallback.mock.calls[0]![0]('https://x.org'))
 
     expect(screen.getByText(shown)).toBeTruthy()
     expect(jest.mocked(destroyPluginManager).mock.calls).toEqual([

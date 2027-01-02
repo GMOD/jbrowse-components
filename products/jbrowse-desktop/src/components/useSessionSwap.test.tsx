@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 
 import { destroyPluginManager } from './StartScreen/util.tsx'
-import { useSessionSwap } from './useSessionSwap.ts'
+import { UnsavedSessionError, useSessionSwap } from './useSessionSwap.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -25,12 +25,14 @@ function setup(overrides: Partial<Parameters<typeof useSessionSwap>[0]> = {}) {
   const flush = jest.fn(async () => {
     await Promise.resolve()
     order.push('flush')
+    return true
   })
+  const confirmDiscard = jest.fn(async () => false)
   const onLoad = jest.fn(() => {
     order.push('onLoad')
   })
 
-  const deps = { flush, onLoad, ...overrides }
+  const deps = { flush, confirmDiscard, onLoad, ...overrides }
   const { result } = renderHook(() => useSessionSwap(deps))
   const load = jest.fn(async () => {
     order.push('load')
@@ -39,6 +41,7 @@ function setup(overrides: Partial<Parameters<typeof useSessionSwap>[0]> = {}) {
   return {
     ...deps,
     flush,
+    onLoad,
     order,
     load,
     swap: (fn: () => Promise<PluginManager> = load, request?: string) =>
@@ -156,6 +159,7 @@ test('a swap superseded during its own flush is destroyed rather than installed'
           releaseFirstFlush = resolve
         })
       }
+      return true
     },
   })
 
@@ -174,27 +178,159 @@ test('a swap superseded during its own flush is destroyed rather than installed'
   expect(onLoad).toHaveBeenCalledWith(pluginManagerB, undefined)
 })
 
-test('a superseded swap whose session was kept open says nothing', async () => {
-  let keepOpen = (_e: Error) => {}
-  const asking = new Promise<void>((_resolve, reject) => {
-    keepOpen = reject
-  })
-  let flushes = 0
-  const { swap, onLoad } = setup({
-    flush: () => (++flushes === 1 ? asking : Promise.resolve()),
-  })
-  const first = swap(() => Promise.resolve(pluginManagerA))
-  await waitFor(() => {
-    expect(flushes).toBe(1)
-  })
-  await swap(() => Promise.resolve(pluginManagerB))
-  keepOpen(new Error('kept open'))
-  await first
+describe('over a session that could not be saved', () => {
+  function setupUnsaved() {
+    let answer = (_discard: boolean) => {}
+    const confirmDiscard = jest.fn(
+      () =>
+        new Promise<boolean>(resolve => {
+          answer = resolve
+        }),
+    )
+    const hook = setup({ flush: async () => false, confirmDiscard })
+    return {
+      ...hook,
+      confirmDiscard,
+      answer: (discard: boolean) => {
+        answer(discard)
+      },
+      asked: () =>
+        waitFor(() => {
+          expect(confirmDiscard).toHaveBeenCalledTimes(1)
+        }),
+    }
+  }
+  const loadB = () => Promise.resolve(pluginManagerB)
 
-  expect(flushes).toBe(2)
-  expect(mockDestroy.mock.calls).toEqual([[pluginManagerA]])
-  expect(onLoad).toHaveBeenCalledTimes(1)
-  expect(onLoad).toHaveBeenCalledWith(pluginManagerB, undefined)
+  test.each([
+    { discard: true, installed: [[pluginManagerB, undefined]] },
+    { discard: false, installed: [] },
+  ])(
+    'a second swap shares the question, and the answer is for it: $discard',
+    async ({ discard, installed }) => {
+      const { swap, confirmDiscard, asked, answer, onLoad } = setupUnsaved()
+      const first = swap()
+      await asked()
+      const second = swap(loadB)
+      await act(async () => {})
+      answer(discard)
+      await Promise.all([first, second])
+
+      expect(confirmDiscard).toHaveBeenCalledTimes(1)
+      expect(onLoad.mock.calls).toEqual(installed)
+      expect(mockDestroy.mock.calls).toHaveLength(discard ? 1 : 2)
+    },
+  )
+
+  test('a swap still loading when the question is answered does not ask it again', async () => {
+    let land = (_pm: PluginManager) => {}
+    const { swap, confirmDiscard, asked, answer, onLoad } = setupUnsaved()
+    const first = swap()
+    await asked()
+    const second = swap(
+      () =>
+        new Promise<PluginManager>(resolve => {
+          land = resolve
+        }),
+    )
+    answer(true)
+    await first
+    land(pluginManagerB)
+    await second
+
+    expect(confirmDiscard).toHaveBeenCalledTimes(1)
+    expect(onLoad.mock.calls).toEqual([[pluginManagerB, undefined]])
+  })
+
+  // "Save session as..." between the answer and the end of the load
+  test.each([undefined, 'mcp-open-1'])(
+    'a swap still loading opens once the session kept open is saved: request %s',
+    async request => {
+      let saved = false
+      let answer = (_discard: boolean) => {}
+      let land = (_pm: PluginManager) => {}
+      const confirmDiscard = jest.fn(
+        () =>
+          new Promise<boolean>(resolve => {
+            answer = resolve
+          }),
+      )
+      const { swap, onLoad } = setup({
+        flush: async () => saved,
+        confirmDiscard,
+      })
+      const first = swap()
+      await waitFor(() => {
+        expect(confirmDiscard).toHaveBeenCalledTimes(1)
+      })
+      const second = swap(
+        () =>
+          new Promise<PluginManager>(resolve => {
+            land = resolve
+          }),
+        request,
+      )
+      answer(false)
+      await first
+      saved = true
+      land(pluginManagerB)
+      await second
+
+      expect(confirmDiscard).toHaveBeenCalledTimes(1)
+      expect(onLoad.mock.calls).toEqual([[pluginManagerB, request]])
+    },
+  )
+
+  test.each([
+    { why: 'its load fails', request: undefined, error: '404' },
+    { why: 'an agent asked', request: 'mcp-open-1', error: 'not be saved' },
+  ])(
+    'the swap that asked still opens when a second one ends because $why',
+    async ({ request, error }) => {
+      const { swap, asked, answer, onLoad } = setupUnsaved()
+      const first = swap()
+      await asked()
+      await expect(
+        swap(request ? loadB : () => Promise.reject(new Error('404')), request),
+      ).rejects.toThrow(error)
+      answer(true)
+      await first
+
+      expect(onLoad.mock.calls).toEqual([[pluginManagerA, undefined]])
+    },
+  )
+
+  test('a swap superseded while it saves asks nothing', async () => {
+    let saved = (_saved: boolean) => {}
+    let flushes = 0
+    const { swap, confirmDiscard, onLoad } = setup({
+      flush: () =>
+        ++flushes === 1
+          ? new Promise(resolve => {
+              saved = resolve
+            })
+          : Promise.resolve(true),
+    })
+    const first = swap()
+    await waitFor(() => {
+      expect(flushes).toBe(1)
+    })
+    await swap(loadB)
+    saved(false)
+    await first
+
+    expect(confirmDiscard).not.toHaveBeenCalled()
+    expect(onLoad.mock.calls).toEqual([[pluginManagerB, undefined]])
+  })
+
+  test('an agent is refused without a question', async () => {
+    const { swap, load, confirmDiscard } = setupUnsaved()
+
+    await expect(swap(load, 'mcp-open-1')).rejects.toThrow(UnsavedSessionError)
+
+    expect(confirmDiscard).not.toHaveBeenCalled()
+    expect(mockDestroy.mock.calls).toEqual([[pluginManagerA]])
+  })
 })
 
 // The pushed route keeps the open session on screen while it loads, so without

@@ -6,6 +6,9 @@ import { destroyPluginManager } from './StartScreen/util.tsx'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 
+/** The open session could not be saved, so what was asked for did not open */
+export class UnsavedSessionError extends Error {}
+
 /**
  * Replaces the open session with a freshly loaded one, for every route that does
  * that: a jbrowse:// link or OS open-file pushed from the main process, File ->
@@ -35,55 +38,88 @@ import type PluginManager from '@jbrowse/core/PluginManager'
  * the earlier one live and the later one's RPC workers the only ones running.
  * Same job as usePluginManagerLoad's `cancelled` flag, for triggers that are
  * events rather than changed props.
+ *
+ * **One question at a time.** An open that starts while the user is being asked
+ * about an unsaved session takes the answer to that question, and if it fails
+ * the open that asked gets its turn back.
  */
 export function useSessionSwap({
   flush,
+  confirmDiscard,
   onLoad,
 }: {
-  // persist the open session; called immediately before it is replaced, which
-  // destroys it. Rejects to keep it open, where it could not be saved. An agent's
-  // `request` has nobody to ask about that.
-  flush: (request?: string) => Promise<void>
+  // persist the open session, and say whether that worked; called immediately
+  // before it is replaced, which destroys it
+  flush: () => Promise<boolean>
+  // ask whether to replace a session that could not be saved. An agent's
+  // `request` has nobody to ask, and is refused
+  confirmDiscard: () => Promise<boolean>
   // install the loaded manager, tearing down the one it replaces
   onLoad: (pluginManager: PluginManager, request?: string) => void
 }) {
-  const generation = useRef(0)
+  const current = useRef<symbol>(undefined)
+  const question = useRef<{ answer: Promise<boolean>; waiting: symbol }>(
+    undefined,
+  )
   const [swapping, setSwapping] = useState(false)
+
+  function ask(launch: symbol) {
+    question.current = {
+      answer:
+        question.current?.answer ??
+        confirmDiscard().finally(() => {
+          question.current = undefined
+        }),
+      waiting: launch,
+    }
+    return question.current.answer
+  }
 
   const swap = useEventCallback(
     async (load: () => Promise<PluginManager>, request?: string) => {
-      const launch = ++generation.current
+      const launch = Symbol('swap')
+      const isCurrent = () => launch === current.current
+      const shownAtStart = question.current?.answer
+      current.current = launch
       setSwapping(true)
+
+      const mayReplace = async (saved: boolean) => {
+        if (request && (question.current || !saved)) {
+          throw new UnsavedSessionError(
+            'The open session could not be saved, so nothing was opened over it',
+          )
+        }
+        return question.current
+          ? ask(launch)
+          : saved || (shownAtStart ?? ask(launch))
+      }
+
+      let loaded: PluginManager | undefined
       try {
-        const pluginManager = await load()
-        // checked again after the flush, not only after the load: the flush is a
-        // disk write over IPC, and a swap started during it took the generation
-        // while this one was still going to install unconditionally on the far
-        // side. Whichever of the two flushes finished last won, so the newer
-        // session could be installed and then replaced by the older one it
-        // superseded — with the newer manager's tree destroyed as the "previous".
-        if (launch === generation.current) {
-          try {
-            await flush(request)
-          } catch (e) {
-            destroyPluginManager(pluginManager)
-            // another swap has the window, so this one has nothing to say
-            if (launch === generation.current) {
-              throw e
-            }
-            return
+        loaded = await load()
+        // checked after each wait, since a swap started meanwhile takes over
+        if (isCurrent()) {
+          const saved = await flush()
+          if (isCurrent() && (await mayReplace(saved)) && isCurrent()) {
+            const pluginManager = loaded
+            loaded = undefined
+            onLoad(pluginManager, request)
           }
         }
-        if (launch !== generation.current) {
-          destroyPluginManager(pluginManager)
-          return
+      } catch (e) {
+        // another swap has the window, so this one has nothing to say
+        if (!loaded || isCurrent()) {
+          throw e
         }
-        onLoad(pluginManager, request)
       } finally {
+        if (loaded) {
+          destroyPluginManager(loaded)
+        }
         // only the swap still current clears the flag: a superseded one finishing
         // must not report that the swap behind it is done
-        if (launch === generation.current) {
-          setSwapping(false)
+        if (isCurrent()) {
+          current.current = question.current?.waiting
+          setSwapping(!!current.current)
         }
       }
     },
@@ -92,7 +128,7 @@ export function useSessionSwap({
   // Supersedes the swap in flight with nothing, for a route that leaves the
   // session by another way than a swap.
   const cancelSwap = useEventCallback(() => {
-    generation.current++
+    current.current = undefined
     setSwapping(false)
   })
 

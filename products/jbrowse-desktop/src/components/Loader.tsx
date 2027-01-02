@@ -30,7 +30,7 @@ import {
 import { removeRecentAction } from './removeRecentAction.ts'
 import { useLaunchTarget } from './useLaunchTarget.ts'
 import { usePluginManagerLoad } from './usePluginManagerLoad.ts'
-import { useSessionSwap } from './useSessionSwap.ts'
+import { UnsavedSessionError, useSessionSwap } from './useSessionSwap.ts'
 
 import type {
   LaunchPlanJson,
@@ -49,9 +49,6 @@ prewarmGraphics()
 function clearTarget() {
   deleteQueryParams(['config', 'specLink', 'launchPlan', 'request'])
 }
-
-/** The open session could not be saved, so what was asked for did not open */
-class UnsavedSessionError extends Error {}
 
 function loadLaunchTarget(target: LaunchTarget) {
   return target.type === 'file'
@@ -201,15 +198,11 @@ const LoaderContents = observer(function LoaderContents() {
   )
 
   const { swap, cancelSwap, swapping } = useSessionSwap({
-    flush: useEventCallback(async (request?: string) => {
-      const open = desktopRootModel(installedRef.current)
-      const saved = (await open?.flushSession()) ?? true
-      if (!saved && (request || !(await invokeIpc('confirmDiscard')))) {
-        throw new UnsavedSessionError(
-          'The open session could not be saved, so nothing was opened over it',
-        )
-      }
-    }),
+    flush: useEventCallback(
+      async () =>
+        (await desktopRootModel(installedRef.current)?.flushSession()) ?? true,
+    ),
+    confirmDiscard: () => invokeIpc('confirmDiscard'),
     onLoad: installLaunch,
   })
 
