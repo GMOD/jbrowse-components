@@ -10,7 +10,6 @@ import {
   anchorInBlocks,
   laneGenome,
   copyLaneFiling,
-  copyLaneName,
   groupsOfField,
   groupsOffAnchor,
   laneFieldOf,
@@ -213,17 +212,15 @@ export function laneGroupViews(self: LaneGroupHost) {
     },
     /**
      * #method
-     * how copy lanes file: `rows.kept` lifts the floor, and the anchor's
-     * own contigs file nowhere, and only the groups the settled viewport
-     * shows weigh against the floor
+     * how copy lanes file: `rows.kept` lifts the floor, a mate on its
+     * anchor's own contig files nowhere, and only the groups the settled
+     * viewport shows weigh against the floor
      */
     copyFiling() {
       const assemblies = self.laneAssemblies
       return copyLaneFiling(
         getConf(self, ['rows', 'kept']),
-        self.lgv.displayedRegions.map(r =>
-          copyLaneName(r.assemblyName, r.refName),
-        ),
+        self.anchorAssemblyName,
         lane => laneKeyIn(assemblies, lane),
         anchorInBlocks(this.settledBlocks, self.anchorCanon),
       )

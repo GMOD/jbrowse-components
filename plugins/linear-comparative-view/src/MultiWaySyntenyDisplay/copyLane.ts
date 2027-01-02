@@ -210,10 +210,10 @@ export interface CopyLaneFiling {
   /** a lane `rows.kept` names, which draws under the floor */
   chosen: (lane: string) => boolean
   /**
-   * a lane on the anchor's own contig, whose mates are the self-diagonal an
-   * all-against-all source states for every gene
+   * a lane on the contig `group` is anchored to, whose mates there are the
+   * self-diagonal an all-against-all source states for every gene
    */
-  onAnchorContig: (lane: string) => boolean
+  onAnchorContig: (lane: string, group: MultiWayGroup) => boolean
   /**
    * a group the window shows: only these weigh against the floor, so a copy
    * whose genes all sit in the fetch's margin past the viewport draws no lane
@@ -254,12 +254,12 @@ export function anchorInBlocks(
 }
 
 /**
- * The filing `rows.kept` and the anchor's contigs, each `{anchor}refName`,
- * call for, every lane compared by its key
+ * The filing `rows.kept` and the anchor's genome call for, every lane
+ * compared by its key
  */
 export function copyLaneFiling(
   kept: readonly string[],
-  anchorContigs: readonly string[],
+  anchorGenome: string,
   keyOf: KeyOf,
   inWindow: (group: MultiWayGroup) => boolean = () => true,
 ): CopyLaneFiling {
@@ -273,10 +273,10 @@ export function copyLaneFiling(
     return key
   }
   const keptKeys = new Set(kept.map(keyOf))
-  const anchorKeys = new Set(anchorContigs.map(keyOf))
   return {
     chosen: lane => keptKeys.has(keyed(lane)),
-    onAnchorContig: lane => anchorKeys.has(keyed(lane)),
+    onAnchorContig: (lane, { anchor }) =>
+      keyed(lane) === keyed(copyLaneName(anchorGenome, anchor.refName)),
     inWindow,
   }
 }
@@ -285,9 +285,10 @@ export function copyLaneFiling(
  * `groups` with each mate filed under its contig's copy lane. A contig holding
  * under `COPY_SHARE` of its genome's heaviest contig's evidence is a stray
  * paralog hit, not a copy, and draws no lane unless `chosen` names it; such a
- * lane is `underFloor`, which the lane dialog offers unticked. A mate on the
- * anchor's own contig files nowhere; one on another contig of the anchor's
- * genome is a copy like any other. Only the groups `inWindow` shows weigh
+ * lane is `underFloor`, which the lane dialog offers unticked. A mate on its
+ * group's own anchor contig files nowhere; one on another contig of the
+ * anchor's genome is a copy like any other, whether or not the view displays
+ * that contig. Only the groups `inWindow` shows weigh
  * against the floor.
  */
 export function fileUnderCopies(
@@ -303,7 +304,7 @@ export function fileUnderCopies(
     for (const [assemblyName, placements] of group.mates) {
       for (const p of placements) {
         const lane = copyLaneName(assemblyName, p.refName)
-        if (!onAnchorContig(lane)) {
+        if (!onAnchorContig(lane, group)) {
           mates.set(lane, [...(mates.get(lane) ?? []), p])
         }
       }

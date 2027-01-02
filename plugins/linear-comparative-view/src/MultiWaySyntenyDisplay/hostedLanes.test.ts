@@ -132,7 +132,7 @@ function layHosted(
   const { groups: filed, pieces } = groupsOfField(
     field,
     fetched,
-    () => copyLaneFiling([], [], name => name, inWindow),
+    () => copyLaneFiling([], 'A', name => name, inWindow),
     unitBp,
     filedBefore,
   )

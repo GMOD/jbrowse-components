@@ -172,7 +172,13 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
     ),
   )
   const barley = file('barley.bed', [['1H', 100, 150, '1Hg1', 0, '+']])
-  const tables = (field: 'auto' | 'assembly', columns = 4) =>
+  const on = (refName: string) => ({ refName, start: 0, end: 1000 })
+  const tables = (
+    field: 'auto' | 'assembly',
+    columns = 4,
+    regions = [on('1A')],
+    displayedRegions = regions,
+  ) =>
     multiwayTables(engine([]), {
       adapterConfig: {
         type: 'MCScanBlocksAdapter',
@@ -192,7 +198,8 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
       },
       anchor: {
         assemblyName: 'wheat',
-        regions: [{ refName: '1A', start: 0, end: 1000 }],
+        regions,
+        displayedRegions,
         width: 800,
       },
       display: { rows: { field } },
@@ -203,6 +210,18 @@ test('wheat beside barley draws its homoeologs as copy lanes and none of them as
     '{wheat}1B',
     '{wheat}1D',
     '{barley}1H',
+  ])
+  const beside = await tables('auto', 4, [on('1A')], ['1A', '1B', '1D'].map(on))
+  expect(beside.lanes.assembly.toSorted()).toEqual(
+    copies.lanes.assembly.toSorted(),
+  )
+  expect(beside.ribbons.alignment).toHaveLength(copies.ribbons.alignment.length)
+  const both = await tables('auto', 3, [on('1A'), on('1B')])
+  expect(both.lanes.assembly.toSorted()).toEqual([
+    'wheat',
+    '{wheat}1A',
+    '{wheat}1B',
+    '{wheat}1D',
   ])
   const genomes = await tables('assembly')
   expect(genomes.lanes.assembly).toEqual(['wheat', 'barley'])

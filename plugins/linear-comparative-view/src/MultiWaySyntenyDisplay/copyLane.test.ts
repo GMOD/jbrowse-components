@@ -143,7 +143,7 @@ describe('fileUnderCopies', () => {
         }),
     ),
   )
-  const filing = copyLaneFiling([], ['{wheat}1A'], lane => lane)
+  const filing = copyLaneFiling([], 'wheat', lane => lane)
 
   test('the anchor’s own genome draws a lane per other copy, never its own contig', () => {
     expect(lanesOf(fileUnderCopies(groupFeatures(wheatRows), filing))).toEqual([
@@ -555,7 +555,7 @@ describe('piece lanes', () => {
     const { groups: filed } = groupsOfField(
       'piece',
       groups,
-      () => copyLaneFiling([], [], name => name),
+      () => copyLaneFiling([], 'peach', name => name),
       WINDOW,
     )
     expect(lanesOf({ groups: filed })).toEqual(['{HG00097.1}CM094061.1[0]'])

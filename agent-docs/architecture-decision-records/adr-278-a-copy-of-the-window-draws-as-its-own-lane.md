@@ -85,10 +85,10 @@ breaks "a gutter draws only what its source states"
   whose header names the other block (`· also at`), since a block's extent
   moves with the window and could not key a label, pin or share link.
 - **Only the anchor's own contig draws no copy lane.** An all-against-all
-  source pairs every anchor gene with itself, so a mate on the anchor's
+  source pairs every anchor gene with itself, so a mate on its own gene's
   contig files nowhere and counts toward no floor (`onAnchorContig`); the
-  anchor genome's other contigs are copies like any other, so wheat anchored
-  at 1A draws 1B and 1D. Genome lanes still drop every mate on the anchor's
+  anchor genome's other contigs are copies like any other, displayed or not,
+  so wheat anchored at 1A draws 1B and 1D. Genome lanes still drop every mate on the anchor's
   assembly. A repeat hit elsewhere in the anchor's genome clears the floor
   only where its contig holds a tenth of the heaviest copy's evidence.
 - **`auto`, the default, draws copy lanes where the track and the lanes its
