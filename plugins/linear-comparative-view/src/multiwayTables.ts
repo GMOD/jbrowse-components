@@ -1433,9 +1433,10 @@ export async function multiwayTables(
       continue
     }
     const [upperRow, toRow] = layer.rows
-    const gutter = rowsVsAnchor ? toRow - 1 : upperRow
     const upper = stack.lanes[upperRow]!
     const lower = stack.lanes[toRow]!
+    // a lane stacked over the anchor has its gutter below it, not above
+    const gutter = rowsVsAnchor && !lower.isAnchor ? toRow - 1 : upperRow
     const pairs = geometry.pairs.get(layer.key)
     // all a lane with no frame draws is its skips of the anchor, a shape each
     const unframed = [upper, lower].find(l => !l.isAnchor && !l.frame)
@@ -1507,7 +1508,7 @@ export async function multiwayTables(
       ribbons.color.push(abgrToHex(packAbgr(r, g, b, 255)))
       ribbons.alpha.push(a * fade)
       ribbons.thin.push(thin)
-      ribbons.bridge.push(toRow !== gutter + 1)
+      ribbons.bridge.push(!rowsVsAnchor && toRow !== upperRow + 1)
     }
   }
 

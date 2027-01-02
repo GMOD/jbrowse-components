@@ -282,6 +282,41 @@ test.each([
   },
 )
 
+test('a ribbon of a lane stacked above the anchor is in the gutter under that lane', async () => {
+  const { lanes, ribbons } = await multiwayTables(engine([]), {
+    adapterConfig: pafAdapter(
+      ...['p', 'q', 'r'].map(
+        contig =>
+          `${contig}\t100000\t0\t40000\t+\tchr1\t1000000\t0\t40000\t40000\t40000\t60\tcg:Z:40000M`,
+      ),
+    ),
+    anchor: {
+      assemblyName: 'anchor',
+      regions: [{ refName: 'chr1', start: 0, end: 40_000 }],
+      width: 800,
+    },
+    display: {
+      rows: {
+        field: 'refName',
+        sort: ['{mate}p', '{mate}q', 'anchor', '{mate}r'],
+      },
+    },
+  })
+  expect(lanes.assembly).toEqual(['{mate}p', '{mate}q', 'anchor', '{mate}r'])
+  expect(
+    ribbons.gutter.map((gutter, i) => [
+      gutter,
+      ribbons.upperLane[i],
+      ribbons.lowerLane[i],
+      ribbons.bridge[i],
+    ]),
+  ).toEqual([
+    [0, 0, 2, false],
+    [1, 1, 2, false],
+    [2, 2, 3, false],
+  ])
+})
+
 test('a ribbon to the second contig on a lane names that contig, as its segment does', async () => {
   const pluginManager = engine(['lanePairsOnAnchor', 'headerLanes'])
   const Adapter = await pluginManager

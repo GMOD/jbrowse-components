@@ -268,7 +268,10 @@ function multiwayParity(
               : [
                   {
                     alignment: target?.feature.id(),
-                    gutter: display.rowsVsAnchor ? toRow - 1 : row,
+                    gutter:
+                      display.rowsVsAnchor && !stack.lanes[toRow]?.isAnchor
+                        ? toRow - 1
+                        : row,
                     upperLane: row,
                     lowerLane: toRow,
                     kind: KIND_WORDS.get(kind) ?? 'match',
